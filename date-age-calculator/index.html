@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="2つの日付の間の日数、満年齢、営業日数（日本の祝日対応）、西暦・和暦の変換、カウントダウンを計算できる無料ツール。" />
+<link rel="canonical" href="https://nhonyx.com/date-age-calculator/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="nhonyx" />
+<meta property="og:title" content="日数・年齢計算ツール" />
+<meta property="og:description" content="2つの日付の間の日数、満年齢、営業日数（日本の祝日対応）、西暦・和暦の変換、カウントダウンを計算できる無料ツール。" />
+<meta property="og:url" content="https://nhonyx.com/date-age-calculator/" />
+<meta name="twitter:card" content="summary" />
 <link rel="icon" href="data:," />
 <title>日数・年齢計算ツール</title>
 <style>
@@ -199,7 +206,8 @@
   table.ref td.nw{white-space:nowrap}
   table.ref td.era{font-weight:700;white-space:nowrap}
   table.ref tr.hl td{background:var(--accent-soft)}
-  table.ref .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:0 6px;margin-left:4px}
+  table.ref small{font-size:12.5px}
+  table.ref .tag{display:inline-block;font-size:12px;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:0 6px;margin-left:4px}
   .sun{color:var(--red)} .sat{color:var(--accent-text)}
 
   /* Countdown */
@@ -207,7 +215,7 @@
   .cd-grid[hidden]{display:none}
   .cd-cell{background:var(--result-bg);padding:10px 6px;text-align:center}
   .cd-cell .c-num{font-size:clamp(20px,6vw,30px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15}
-  .cd-cell .c-lbl{font-size:11.5px;font-weight:700;color:var(--result-muted)}
+  .cd-cell .c-lbl{font-size:12.5px;font-weight:700;color:var(--result-muted)}
   .save-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
   .saved-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
   .saved-list li{display:flex;align-items:center;gap:8px;background:var(--surface-3);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px}
@@ -218,8 +226,25 @@
   .saved-list .sv-del{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;width:40px;height:40px;border-radius:10px;font-size:18px}
   .saved-list .sv-del:hover{background:var(--red-soft);color:var(--red)}
 
+  /* 日付の「年」「月日」のまとまりの途中で折り返さない（狭いカードで1文字だけ次の行に落ちるのを防ぐ） */
+  .nw{white-space:nowrap}
+  .guide p, .guide li, .guide h3, .desc, .note, .mr-sub, .r-sub, .stat .s-value, .field-err, .warn, .err{text-wrap:pretty}
+
+  /* ---- 説明文（使い方・計算の仕組み・注意点・よくある質問） ---- */
+  .guide{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:6px 24px 22px;margin-top:28px;font-size:15px;line-height:1.85}
+  .guide h2{font-size:19px;font-weight:900;line-height:1.4;margin:26px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .guide h3{font-size:16px;font-weight:700;line-height:1.5;margin:20px 0 4px}
+  .guide p{margin:6px 0}
+  .guide ol, .guide ul{margin:6px 0;padding-left:1.4em}
+  .guide li{margin:4px 0}
+  .guide li::marker{color:var(--muted)}
+  .guide .ex{color:var(--muted)}
+
   footer{margin-top:34px;padding:18px 2px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
   footer p{margin:0 0 6px}
+  footer .links{font-size:14px;margin-top:8px}
+  footer .links a{display:inline-block;padding:10px 2px;color:var(--muted)}
+  footer .links a:hover{color:var(--accent-text)}
 
   @media (max-width:640px){
     .card{padding:18px 15px;border-radius:16px}
@@ -227,8 +252,10 @@
     .field-grid .swap-btn{width:100%;height:40px;margin-top:0}
     .field-grid .swap-btn svg{transform:rotate(90deg)}
     .wareki-fields{grid-template-columns:1fr 1fr}
-    .tab-btn .lbl{font-size:11.5px}
+    .tab-btn .lbl{font-size:12px}
     .tab-btn{min-height:50px}
+    .guide{padding:4px 16px 18px;border-radius:16px}
+    .guide h2{font-size:18px}
     .result{padding:16px 16px}
     .stats{grid-template-columns:1fr 1fr;gap:8px}
     .inline-fields .field{flex:1 1 100%}
@@ -236,7 +263,6 @@
     .stat{padding:10px 12px}
     .stat .s-value{font-size:15.5px}
   }
-  @media (max-width:360px){ .tab-btn .lbl{font-size:10.5px} }
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none !important} }
 </style>
 </head>
@@ -538,9 +564,90 @@
     </div>
   </section>
 
+  <!-- 広告を入れる時は、ツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="guide">
+    <h2>使い方</h2>
+    <p>上のタブで使いたい計算を選びます。日付や数字を入れると結果がすぐに表示され、「コピー」ボタンで結果を写せます。</p>
+
+    <h3>日数を数える（日数タブ）</h3>
+    <ol>
+      <li>開始日と終了日を選びます。</li>
+      <li>間の日数と「◯年◯か月◯日」が表示されます。<span class="ex">例：2026年1月1日から2026年12月31日までは364日です。「開始日も1日目として数える」をオンにすると365日になります。</span></li>
+      <li>「日付の足し算・引き算」では、基準の日から◯日後・◯週間後・◯か月前などの日付が分かります。</li>
+    </ol>
+
+    <h3>年齢を調べる（年齢タブ）</h3>
+    <ol>
+      <li>生年月日をカレンダーで選ぶか、「平成2年4月15日」「H2.4.15」「1990/4/15」のように文字で入力します。</li>
+      <li>基準日（最初は今日）の時点の満年齢と、数え年・学年・次の誕生日などが表示されます。</li>
+      <li>「◯歳になる日」に年齢を入れると、その年齢になる日付が分かります。</li>
+    </ol>
+
+    <h3>営業日を数える（営業日タブ）</h3>
+    <ol>
+      <li>開始日と終了日を選ぶと、土日と祝日を除いた営業日の数が表示されます。<span class="ex">例：2026年4月29日〜5月6日（開始日・終了日を含む8日間）の営業日は、4月30日と5月1日の2日です。</span></li>
+      <li>年末年始（12月29日〜1月3日）や、会社独自の休日も休みに加えられます。</li>
+      <li>「◯営業日後・◯営業日前の日付」では、開始日の次の営業日を「1営業日後」として数えます。<span class="ex">例：2026年4月30日の3営業日後は5月8日です。</span></li>
+    </ol>
+
+    <h3>和暦に変換する（和暦タブ）</h3>
+    <p>「西暦 → 和暦」では、日付を選ぶと和暦が表示されます。「和暦 → 西暦」では、元号・年・月・日を選ぶか、「令和8年1月1日」「H31.4.30」のようにまとめて入力します。年だけを変換する早見と、元号の対応表もあります。</p>
+
+    <h3>あと何日かを数える（あと何日タブ）</h3>
+    <p>目標の日を選ぶと、今日からあと何日かが表示されます。時刻も入れると、秒単位のカウントダウンになります。「このカウントダウンを保存」を押すと、次に開いた時も一覧から呼び出せます。</p>
+
+    <h2>計算の仕組み</h2>
+    <h3>日数と「◯年◯か月◯日」</h3>
+    <p>日付を通し番号（ある日から数えた日数）に直してから引き算しています。初期設定は、初日を数えない「経過日数」です（今日から明日までは1日）。</p>
+    <p>「◯年◯か月◯日」は、民法の期間の数え方（民法143条）にそろえています。1か月後にあたる日（応当日）がない月は、その月の末日で1か月とします。<span class="ex">例：2026年1月31日から2026年2月28日までは「1か月0日」です。日付の足し算でも、2026年1月31日の1か月後は2月28日になります。</span></p>
+
+    <h3>満年齢と数え年</h3>
+    <p>満年齢は「年齢計算ニ関スル法律」と民法143条にしたがい、誕生日の前日が終わる時に1歳増えます。このページでは、誕生日の当日から新しい年齢として表示します。</p>
+    <p>2月29日生まれの人は、うるう年でない年は2月28日が終わる時に年を取ります。<span class="ex">例：2000年2月29日生まれの人は、2027年2月28日の時点では26歳で、3月1日から27歳と表示されます。</span></p>
+    <p>数え年は、生まれた年を1歳とし、1月1日が来るたびに1歳を足して数えます。</p>
+
+    <h3>学年と早生まれ</h3>
+    <p>学校教育法では、満6歳になった日の翌日以後の最初の4月1日から小学校に入学します。法律上は誕生日の前日が終わる時に満6歳になるため、4月1日生まれの人は3月31日に満6歳となり、その年の4月に入学します。このため、1月1日〜4月1日生まれを「早生まれ」と呼びます。学年の表示は、留年や飛び級をせずに進学した場合のものです。</p>
+
+    <h3>営業日と祝日</h3>
+    <p>祝日は「国民の祝日に関する法律」にもとづいて年ごとに求めています。祝日が日曜日に重なった時の振替休日（1973年4月12日から）、前後を祝日にはさまれた日の国民の休日（1985年12月27日から）、成人の日などを月曜日に移した変更、2020年・2021年の東京オリンピック・パラリンピックに合わせた祝日の移動も反映しています。<span class="ex">例：2026年は5月3日（憲法記念日）が日曜日のため、5月6日（水）が振替休日です。</span></p>
+
+    <h3>西暦と和暦</h3>
+    <p>改元の日を境に元号を切り替えています。令和は2019年5月1日から、平成は1989年1月8日から、昭和は1926年12月25日から、大正は1912年7月30日からです。年だけなら、令和は「西暦−2018」、平成は「西暦−1988」、昭和は「西暦−1925」で求められます。<span class="ex">例：2026年は令和8年です。改元のあった年は、平成31年4月30日の翌日が令和元年5月1日のように、日付によって元号が変わります。</span></p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>春分の日と秋分の日は、国立天文台が毎年2月に翌年の日付を発表して決まります。このツールは計算式で日付を求めており、2028年以降の春分の日・秋分の日は正式な発表の前の予測です。</li>
+      <li>祝日に対応しているのは1949年〜2099年です。この範囲の外の日付では、祝日を休みとして数えません。法律の改正で祝日が新しくできたり移ったりした場合は、このページを直すまで反映されません。</li>
+      <li>営業日は、土日・祝日と、選んだ休日を除いた日数です。会社・役所・銀行などの休業日はそれぞれ違うため、必要に応じて「会社独自の休日を追加する」で足してください。</li>
+      <li>日本では明治5年12月2日（1872年12月31日）まで旧暦が使われていたため、それより前の日付は和暦の年だけを表示し、月日は換算しません。日数などの計算は、今のグレゴリオ暦をさかのぼって当てはめています。</li>
+      <li>干支は西暦の年（1月1日区切り）で表示しています。立春などで年を区切る考え方とは、1月・2月生まれで違うことがあります。星座は一般的な区切りの日付を使っており、境目の日は年によってずれることがあります。</li>
+      <li>年齢や期間の計算は、法律の一般的なルールにもとづく目安です。役所・学校・勤め先などへの手続きでは、提出先の決まりもあわせて確かめてください。</li>
+      <li>今日の日付と、カウントダウンの時刻は、お使いの端末の時計をもとにしています。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>「今日から100日後」は何月何日ですか？</h3>
+    <p>日数タブの「日付の足し算・引き算」で、基準の日を今日にし、数に100、単位に「日」を選ぶと表示されます。今日を1日目として数えた場合の100日目の日付も、あわせて表示します。</p>
+
+    <h3>2月29日生まれはいつ年を取りますか？</h3>
+    <p>うるう年でない年は、2月28日が終わる時に1歳増えます。このツールでは3月1日から新しい年齢として表示します。</p>
+
+    <h3>4月1日生まれは早生まれですか？</h3>
+    <p>はい。4月1日生まれの人は前日の3月31日に満6歳になるため、1月1日〜3月31日生まれの人と同じ学年になります。<span class="ex">例：2019年4月1日生まれは2025年4月、2019年4月2日生まれは2026年4月に小学校へ入学します。</span></p>
+
+    <h3>営業日に開始日と終了日は入りますか？</h3>
+    <p>初期設定では、開始日と終了日も（休みの日でなければ）営業日として数えます。「開始日・終了日を含める」のチェックを外すと、間の日だけを数えます。</p>
+
+    <h3>入力した生年月日は保存されますか？</h3>
+    <p>計算はこのページの中だけで行い、入力した日付を外部に送ることはありません。記録が残るのは、カウントダウンで「保存」を押した内容だけです。その内容も、お使いのブラウザの中にだけ保存されます。</p>
+  </section>
+
   <footer>
     <p>計算はすべてこのページの中で完結し、入力した日付が外部に送信されることはありません。外部ファイルの読み込みもしていないため、オフラインでも使えます。</p>
     <p>日付は現在のグレゴリオ暦で計算しています（1582年以前の日付も同じ暦法をさかのぼって適用）。</p>
+    <p class="links"><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
   </footer>
 </div>
 
@@ -838,7 +945,13 @@ if(typeof module!=="undefined") module.exports=Cal;
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function todayZ(){ var d=new Date(); return C.z(d.getFullYear(), d.getMonth()+1, d.getDate()); }
   function warekiText(n){ var w=C.toWareki(n); if(!w) return "明治より前"; return w.full + (w.lunar?"（旧暦期）":""); }
+  function nwFmt(n){ return '<span class="nw">'+esc(C.fmt(n))+'</span>'; }
   function wdClass(n){ var g=C.wd(n); return g===0?"sun":(g===6?"sat":""); }
+  /* 日付の文字を「◯年」「◯月◯日」のまとまりで区切り、まとまりの途中では折り返さないようにする（HTMLを返す） */
+  function nwDate(s){
+    var parts=String(s).split("年");
+    return parts.map(function(p,i){ var t=i<parts.length-1?p+"年":p; return t?'<span class="nw">'+esc(t)+'</span>':""; }).join("<wbr>");
+  }
 
   /* フィールドのエラー表示 */
   document.querySelectorAll(".field").forEach(function(f){
@@ -959,7 +1072,7 @@ if(typeof module!=="undefined") module.exports=Cal;
     var total=dInclude.checked?base+1:base;
     var sp=C.span(lo,hi);
     var label=(rev?"終了日が開始日より前です（さかのぼった日数）":(dInclude.checked?"両端を含めた日数":"間の日数（経過日数）"));
-    var sub=C.fmt(a.z)+" → "+C.fmt(b.z)+"<br>期間は <b>"+spanText(sp)+"</b>"+(sp.months? "（<b>"+num(sp.months)+"か月</b>と"+sp.d+"日）":"");
+    var sub=nwFmt(a.z)+" → "+nwFmt(b.z)+"<br>期間は <b>"+spanText(sp)+"</b>"+(sp.months? "（<b>"+num(sp.months)+"か月</b>と"+sp.d+"日）":"");
     rShow(r, label, num(total), "日", sub, C.fmt(a.z)+" → "+C.fmt(b.z)+"："+num(total)+"日"+(dInclude.checked?"（両端を含む）":"")+"／"+spanText(sp));
     var weeks=Math.floor(total/7), wr=total%7;
     $("dStats").innerHTML=statHTML([
@@ -1028,7 +1141,7 @@ if(typeof module!=="undefined") module.exports=Cal;
     if(A.nextBirthday===null) nextHTML="—";
     else {
       var until=A.nextBirthday-t.z, np=C.ymd(A.nextBirthday);
-      nextHTML=C.fmt(A.nextBirthday)+"<br><small>"+(until===0?"今日、"+A.nextAge+"歳の誕生日です 🎉":"あと "+num(until)+"日で "+A.nextAge+"歳")+"</small>";
+      nextHTML=nwDate(C.fmtNoWd(A.nextBirthday))+"<br><small>"+WD_LONG[C.wd(A.nextBirthday)]+"<br>"+(until===0?"今日、"+A.nextAge+"歳の誕生日です 🎉":"あと "+num(until)+"日で "+A.nextAge+"歳")+"</small>";
       if(bp.m===2&&bp.d===29&&!(np.m===2&&np.d===29)) nextHTML+="<br><small>平年のため3月1日から新しい年齢</small>";
     }
     var grade=C.gradeLabel(b.z,t.z);
@@ -1037,7 +1150,7 @@ if(typeof module!=="undefined") module.exports=Cal;
       ["次の誕生日", nextHTML],
       ["数え年", num(A.kazoe)+" <small>歳</small>"],
       ["生まれた曜日", WD_LONG[C.wd(b.z)]],
-      ["生年月日の和暦", esc(w?w.full+(w.alt?"<br><small>（"+w.alt+"）</small>":""):"明治より前")],
+      ["生年月日の和暦", w ? nwDate(w.full)+(w.alt?"<br><small>"+nwDate("（"+w.alt+"）")+"</small>":"") : "明治より前"],
       ["干支・星座", C.eto(bp.y)+"年<br><small>"+C.zodiacSign(bp.m,bp.d)+"</small>"]
     ];
     if(grade) items.splice(3,0,["学年（4月始まり）", grade+"<br><small>ストレートに進学した場合</small>"]);
@@ -1053,7 +1166,7 @@ if(typeof module!=="undefined") module.exports=Cal;
     var d=C.ageReachDate(bz,n);
     if(d===null){ box.classList.add("bad"); box.textContent="計算できる範囲（9999年）を超えています。"; return; }
     var t=todayZ(), diff=d-t;
-    box.innerHTML="<b class='big'>"+C.fmt(d)+"</b> に満"+n+"歳"+"<div class='mr-sub'>"+esc(warekiText(d))+" ／ "+
+    box.innerHTML="<b class='big nw'>"+C.fmt(d)+"</b> <span class='nw'>に満"+n+"歳</span>"+"<div class='mr-sub'>"+esc(warekiText(d))+" ／ "+
       (diff>0?"今日からあと "+num(diff)+"日":diff===0?"今日です":num(-diff)+"日前")+
       " ／ 法律上は前日（"+C.fmtNoWd(d-1)+"）の終了時に満"+n+"歳になります</div>";
   }
@@ -1118,7 +1231,7 @@ if(typeof module!=="undefined") module.exports=Cal;
       else cus++;
     }
     var rangeText=C.fmt(from<=to?from:lo)+" 〜 "+C.fmt(from<=to?to:hi);
-    var sub=(total>0?rangeText:"開始日・終了日を除くと対象の日がありません")+(a.z>b.z?"<br>（日付が逆順だったため入れ替えて計算しました）":"");
+    var sub=(total>0?nwFmt(from<=to?from:lo)+" 〜 "+nwFmt(from<=to?to:hi):"開始日・終了日を除くと対象の日がありません")+(a.z>b.z?"<br>（日付が逆順だったため入れ替えて計算しました）":"");
     rShow(r,"営業日数",num(biz),"営業日",sub, rangeText+"："+num(biz)+"営業日（総日数"+num(total)+"日）");
     var items=[["期間の総日数",num(total)+" <small>日</small>"],["土日",num(weekend)+" <small>日</small>"]];
     if(o.hol) items.push(["祝日・休日（平日分）",num(hol)+" <small>日</small>"]);
