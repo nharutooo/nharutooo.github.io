@@ -1,0 +1,1377 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="2つの日付の間の日数、満年齢、営業日数（日本の祝日対応）、西暦・和暦の変換、カウントダウンを計算できる無料ツール。" />
+<link rel="icon" href="data:," />
+<title>日数・年齢計算ツール</title>
+<style>
+  :root{
+    --bg:#f4f5f7;
+    --surface:#ffffff;
+    --surface-2:#eef0f3;
+    --surface-3:#f8f9fa;
+    --text:#191c22;
+    --muted:#626977;
+    --faint:#9aa1af;
+    --line:#e3e6eb;
+    --line-strong:#cfd4dc;
+    --accent:#1d4ed8;
+    --accent-hover:#1e40af;
+    --accent-soft:#eaf0ff;
+    --accent-text:#1d4ed8;
+    --teal:#0f766e;
+    --teal-soft:#e6f4f1;
+    --amber:#a14a06;
+    --amber-soft:#fdf3e3;
+    --red:#b91c1c;
+    --red-soft:#fdeeee;
+    --result-bg:#191c22;
+    --result-text:#ffffff;
+    --result-muted:#b9bec9;
+    --shadow:0 1px 2px rgba(20,24,40,.05), 0 8px 24px rgba(20,24,40,.05);
+    --radius:18px;
+    --sans:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+    --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101216;
+      --surface:#1a1d24;
+      --surface-2:#232731;
+      --surface-3:#1f232d;
+      --text:#eceef2;
+      --muted:#a3aab8;
+      --faint:#6f7686;
+      --line:#2b303c;
+      --line-strong:#3a4050;
+      --accent:#7d9bff;
+      --accent-hover:#9db4ff;
+      --accent-soft:#232e52;
+      --accent-text:#a9bfff;
+      --teal:#4cc2b2;
+      --teal-soft:#17332f;
+      --amber:#e8a34c;
+      --amber-soft:#3a2c16;
+      --red:#f49a9a;
+      --red-soft:#3d2222;
+      --result-bg:#eceef2;
+      --result-text:#14161b;
+      --result-muted:#535a68;
+      --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.25);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:var(--sans);-webkit-font-smoothing:antialiased;
+    padding-bottom:env(safe-area-inset-bottom, 0px);
+    line-height:1.6;
+  }
+  input, select, button, textarea{font-family:inherit}
+  button{touch-action:manipulation}
+  .wrap{max-width:880px;margin:0 auto;padding:0 max(16px, env(safe-area-inset-left)) 56px}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* ---- Header / today ---- */
+  .site-title{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin:18px 2px 0}
+  .today-strip{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;padding:4px 2px 10px}
+  .today-strip .t-label{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+  .today-strip .t-date{font-family:var(--serif);font-size:clamp(22px,5.4vw,30px);font-weight:900;line-height:1.25}
+  .pill{font-size:13.5px;font-weight:700;color:var(--accent-text);background:var(--accent-soft);padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .pill.hol{color:var(--red);background:var(--red-soft)}
+  .today-strip .t-doy{font-size:13px;color:var(--muted)}
+  .today-strip .t-doy b{color:var(--text);font-variant-numeric:tabular-nums}
+
+  /* ---- Tabs ---- */
+  .tabs{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:8px 0 10px}
+  .tabs-inner{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--surface);
+    border:1px solid var(--line);border-radius:14px;padding:4px;box-shadow:var(--shadow)}
+  .tab-btn{appearance:none;border:0;background:transparent;cursor:pointer;border-radius:10px;padding:8px 2px 7px;min-height:52px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);transition:background .15s, color .15s;min-width:0}
+  .tab-btn svg{width:20px;height:20px;flex-shrink:0}
+  .tab-btn .lbl{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+  .tab-btn:hover{color:var(--text);background:var(--surface-2)}
+  .tab-btn[aria-selected="true"]{background:var(--text);color:var(--bg)}
+  .tab-btn:focus-visible, .chip:focus-visible, .swap-btn:focus-visible, .seg button:focus-visible, .copy-btn:focus-visible, .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---- Panels / cards ---- */
+  .panel[hidden]{display:none}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 20px;margin-top:12px}
+  .card h2{font-size:19px;font-weight:900;margin:0 0 4px;line-height:1.35}
+  .card .desc{font-size:13.5px;color:var(--muted);margin:0 0 18px}
+  .field-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:start}
+  .field-grid.no-swap{grid-template-columns:1fr 1fr}
+  .field{min-width:0}
+  .field label{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px}
+  .field label .opt-tag{font-weight:500;color:var(--faint)}
+  .field input, .field select, .field textarea{
+    width:100%;height:50px;border:1.5px solid var(--line-strong);border-radius:12px;
+    background:var(--surface-3);color:var(--text);font-size:16.5px;font-weight:500;padding:0 12px;font-variant-numeric:tabular-nums;
+    -webkit-appearance:none;appearance:none;min-width:0;
+  }
+  .field input[type="date"], .field input[type="time"]{display:flex;align-items:center}
+  .field select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+    background-position:calc(100% - 18px) 22px, calc(100% - 13px) 22px;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
+  .field textarea{height:auto;min-height:84px;padding:10px 12px;font-size:15px;line-height:1.5;resize:vertical}
+  .field input:focus, .field select:focus, .field textarea:focus{outline:none;border-color:var(--accent);background-color:var(--surface);box-shadow:0 0 0 3px var(--accent-soft)}
+  .field.invalid input, .field.invalid select, .field.invalid textarea{border-color:var(--red);background-color:var(--red-soft)}
+  .field-err{font-size:12.5px;color:var(--red);font-weight:500;margin-top:5px;line-height:1.45}
+  .field-err:empty{display:none}
+  .field-hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45}
+  .swap-btn{appearance:none;width:44px;height:50px;border-radius:12px;cursor:pointer;margin-top:25px;
+    border:1.5px solid var(--line-strong);background:var(--surface-3);color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .swap-btn:hover{color:var(--accent-text);border-color:var(--accent)}
+  .swap-btn svg{width:20px;height:20px}
+  .quick-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{appearance:none;cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--text);
+    font-size:13px;font-weight:500;border-radius:999px;padding:8px 14px;min-height:40px}
+  .chip:hover{border-color:var(--accent);color:var(--accent-text);background:var(--accent-soft)}
+  .btn{appearance:none;cursor:pointer;border:0;background:var(--accent);color:#fff;font-size:14px;font-weight:700;border-radius:12px;padding:0 18px;min-height:44px}
+  .btn:hover{background:var(--accent-hover)}
+  @media (prefers-color-scheme: dark){ .btn{color:#0f1630} }
+  .options-row{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:14px}
+  .opt{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;padding:6px 2px;min-height:40px}
+  .opt input[type="checkbox"]{width:20px;height:20px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;margin:0}
+
+  /* Result hero */
+  .result{position:relative;margin-top:18px;background:var(--result-bg);color:var(--result-text);border-radius:14px;padding:18px 20px 18px}
+  .result .r-label{font-size:12.5px;font-weight:700;color:var(--result-muted);letter-spacing:.04em;padding-right:76px}
+  .result .r-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:2px}
+  .result .r-num{font-size:clamp(38px,10vw,54px);font-weight:900;line-height:1.08;font-variant-numeric:tabular-nums;letter-spacing:-.01em;word-break:break-all}
+  .result .r-num.mid{font-size:clamp(24px,6.4vw,40px)}
+  .result .r-unit{font-size:19px;font-weight:700}
+  .result .r-sub{font-size:14px;color:var(--result-muted);margin-top:6px}
+  .result .r-sub b{color:var(--result-text);font-variant-numeric:tabular-nums}
+  .result.empty .r-num{font-size:20px;font-weight:700;color:var(--result-muted);line-height:1.5}
+  .result.empty .copy-btn{display:none}
+  .copy-btn{position:absolute;top:12px;right:12px;appearance:none;cursor:pointer;border:1px solid color-mix(in srgb, var(--result-muted) 45%, transparent);
+    background:transparent;color:var(--result-text);font-size:12px;font-weight:700;border-radius:999px;padding:5px 12px;min-height:32px}
+  .copy-btn:hover{background:color-mix(in srgb, var(--result-text) 10%, transparent)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
+  .stats:empty{display:none}
+  .stat{background:var(--surface-3);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+  .stat .s-label{font-size:12px;font-weight:700;color:var(--muted)}
+  .stat .s-value{font-size:16.5px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere}
+  .stat .s-value small{font-size:12.5px;color:var(--muted);font-weight:500}
+
+  .note{font-size:12.5px;color:var(--muted);margin:14px 0 0;line-height:1.65}
+  .note b{color:var(--text)}
+  .warn{margin-top:12px;background:var(--amber-soft);color:var(--amber);font-size:13px;font-weight:500;border-radius:10px;padding:10px 14px;line-height:1.55}
+  .warn:empty{display:none}
+  .err{margin-top:12px;background:var(--red-soft);color:var(--red);font-size:13.5px;font-weight:500;border-radius:10px;padding:10px 14px;line-height:1.55}
+  .err:empty{display:none}
+
+  .sub-tool{border-top:1px dashed var(--line-strong);margin-top:24px;padding-top:20px}
+  .sub-tool h3{font-size:15.5px;font-weight:900;margin:0 0 4px}
+  .sub-tool .desc{margin-bottom:14px}
+  .inline-fields{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+  .inline-fields .field{flex:1 1 170px}
+  .inline-fields .field.narrow{flex:1 1 96px;max-width:150px}
+  .mini-result{margin-top:14px;background:var(--accent-soft);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.55}
+  .mini-result b.big{font-size:19px;font-variant-numeric:tabular-nums}
+  .mini-result .mr-sub{font-size:13px;color:var(--muted);margin-top:3px}
+  .mini-result.bad{background:var(--red-soft);color:var(--red)}
+
+  details.more{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--surface-3)}
+  details.more > summary{cursor:pointer;list-style:none;padding:12px 16px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;min-height:46px}
+  details.more > summary::-webkit-details-marker{display:none}
+  details.more > summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex-shrink:0}
+  details.more[open] > summary::before{transform:rotate(45deg)}
+  details.more .more-body{padding:0 16px 16px}
+
+  /* Wareki */
+  .seg{display:inline-flex;background:var(--surface-2);border-radius:11px;padding:4px;gap:4px;margin-bottom:18px;flex-wrap:wrap}
+  .seg button{appearance:none;border:0;background:transparent;cursor:pointer;border-radius:8px;font-size:14px;font-weight:700;color:var(--muted);padding:9px 16px;min-height:42px}
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+  .wareki-fields{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:10px;margin-top:12px}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table.ref{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+  table.ref th, table.ref td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-variant-numeric:tabular-nums;vertical-align:top}
+  table.ref th{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+  table.ref tr:last-child td{border-bottom:0}
+  table.ref td.nw{white-space:nowrap}
+  table.ref td.era{font-weight:700;white-space:nowrap}
+  table.ref tr.hl td{background:var(--accent-soft)}
+  table.ref .tag{display:inline-block;font-size:11px;font-weight:700;color:var(--amber);background:var(--amber-soft);border-radius:6px;padding:0 6px;margin-left:4px}
+  .sun{color:var(--red)} .sat{color:var(--accent-text)}
+
+  /* Countdown */
+  .cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:color-mix(in srgb, var(--result-muted) 35%, transparent);border-radius:12px;overflow:hidden;margin-top:14px}
+  .cd-grid[hidden]{display:none}
+  .cd-cell{background:var(--result-bg);padding:10px 6px;text-align:center}
+  .cd-cell .c-num{font-size:clamp(20px,6vw,30px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1.15}
+  .cd-cell .c-lbl{font-size:11.5px;font-weight:700;color:var(--result-muted)}
+  .save-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .saved-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+  .saved-list li{display:flex;align-items:center;gap:8px;background:var(--surface-3);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 14px}
+  .saved-list .sv-main{flex:1;min-width:0;appearance:none;border:0;background:transparent;text-align:left;cursor:pointer;color:var(--text);padding:6px 0;font-size:14px}
+  .saved-list .sv-main b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .saved-list .sv-main span{font-size:12.5px;color:var(--muted)}
+  .saved-list .sv-left{font-size:14px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .saved-list .sv-del{appearance:none;border:0;background:transparent;color:var(--muted);cursor:pointer;width:40px;height:40px;border-radius:10px;font-size:18px}
+  .saved-list .sv-del:hover{background:var(--red-soft);color:var(--red)}
+
+  footer{margin-top:34px;padding:18px 2px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  footer p{margin:0 0 6px}
+
+  @media (max-width:640px){
+    .card{padding:18px 15px;border-radius:16px}
+    .field-grid, .field-grid.no-swap{grid-template-columns:1fr}
+    .field-grid .swap-btn{width:100%;height:40px;margin-top:0}
+    .field-grid .swap-btn svg{transform:rotate(90deg)}
+    .wareki-fields{grid-template-columns:1fr 1fr}
+    .tab-btn .lbl{font-size:11.5px}
+    .tab-btn{min-height:50px}
+    .result{padding:16px 16px}
+    .stats{grid-template-columns:1fr 1fr;gap:8px}
+    .inline-fields .field{flex:1 1 100%}
+    .inline-fields .field.narrow{flex:1 1 0;max-width:none}
+    .stat{padding:10px 12px}
+    .stat .s-value{font-size:15.5px}
+  }
+  @media (max-width:360px){ .tab-btn .lbl{font-size:10.5px} }
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1 class="site-title">日数・年齢計算ツール</h1>
+  <div class="today-strip" aria-label="今日の日付">
+    <span class="t-label">今日</span>
+    <span class="t-date" id="todayDate">—</span>
+    <span class="pill" id="todayWareki">—</span>
+    <span class="pill hol" id="todayHol" hidden></span>
+    <span class="t-doy" id="todayDoy"></span>
+  </div>
+
+  <nav class="tabs" aria-label="ツールの切り替え">
+    <div class="tabs-inner" role="tablist">
+      <button class="tab-btn" role="tab" id="tab-days" aria-controls="panel-days" aria-selected="true" data-tab="days">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>
+        <span class="lbl">日数</span></button>
+      <button class="tab-btn" role="tab" id="tab-age" aria-controls="panel-age" aria-selected="false" tabindex="-1" data-tab="age">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7"/><path d="M4 16c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0"/><path d="M12 12V8M12 5.5c-.8-.8-.8-2 0-3 .8 1 .8 2.2 0 3z"/><path d="M2.5 21h19"/></svg>
+        <span class="lbl">年齢</span></button>
+      <button class="tab-btn" role="tab" id="tab-biz" aria-controls="panel-biz" aria-selected="false" tabindex="-1" data-tab="biz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>
+        <span class="lbl">営業日</span></button>
+      <button class="tab-btn" role="tab" id="tab-wareki" aria-controls="panel-wareki" aria-selected="false" tabindex="-1" data-tab="wareki">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10M12 4v16M6 9h12M5 20h14"/></svg>
+        <span class="lbl">和暦</span></button>
+      <button class="tab-btn" role="tab" id="tab-countdown" aria-controls="panel-countdown" aria-selected="false" tabindex="-1" data-tab="countdown">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>
+        <span class="lbl">あと何日</span></button>
+    </div>
+  </nav>
+
+  <!-- ① 日数計算 -->
+  <section class="panel" id="panel-days" role="tabpanel" aria-labelledby="tab-days">
+    <div class="card">
+      <h2>2つの日付の間の日数</h2>
+      <p class="desc">開始日と終了日を選ぶと、その間の日数と「◯年◯か月◯日」をすぐに計算します。</p>
+      <div class="field-grid">
+        <div class="field"><label for="dStart">開始日</label><input type="date" id="dStart" min="0001-01-01" max="9999-12-31"></div>
+        <button type="button" class="swap-btn" id="dSwap" aria-label="開始日と終了日を入れ替える" title="入れ替える">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+        </button>
+        <div class="field"><label for="dEnd">終了日</label><input type="date" id="dEnd" min="0001-01-01" max="9999-12-31"></div>
+      </div>
+      <div class="options-row">
+        <label class="opt"><input type="checkbox" id="dInclude"> 開始日も1日目として数える（両端を含む）</label>
+      </div>
+      <div class="quick-row">
+        <button type="button" class="chip" data-days-preset="week">今日 → 1週間後</button>
+        <button type="button" class="chip" data-days-preset="month">今日 → 1か月後</button>
+        <button type="button" class="chip" data-days-preset="100">今日 → 100日後</button>
+        <button type="button" class="chip" data-days-preset="yearend">今日 → 大晦日</button>
+        <button type="button" class="chip" data-days-preset="year">今年の元日 → 大晦日</button>
+      </div>
+      <div class="result" id="dResult" aria-live="polite">
+        <div class="r-label" id="dRLabel">間の日数</div>
+        <div class="r-main"><span class="r-num" id="dRNum">–</span><span class="r-unit" id="dRUnit">日</span></div>
+        <div class="r-sub" id="dRSub"></div>
+        <button type="button" class="copy-btn" data-copy="d">コピー</button>
+      </div>
+      <div class="stats" id="dStats"></div>
+      <p class="note">オフのときは「開始日の翌日を1日目」とする経過日数（例：今日→明日＝1日）です。オンにすると開始日と終了日の両方を数えます（例：今日→明日＝2日）。「◯年◯か月◯日」は民法の期間計算と同じく、応当日がない月（例：1月31日の1か月後）は月末日までを1か月とします。</p>
+
+      <div class="sub-tool">
+        <h3>日付の足し算・引き算</h3>
+        <p class="desc">「100日後は何日？」「3か月前は？」のように、日付から日・週・月・年を進めたり戻したりします。</p>
+        <div class="inline-fields">
+          <div class="field"><label for="xFrom">基準の日</label><input type="date" id="xFrom" min="0001-01-01" max="9999-12-31"></div>
+          <div class="field narrow"><label for="xNum">数</label><input type="number" id="xNum" value="100" min="0" max="999999" step="1" inputmode="numeric"></div>
+          <div class="field narrow"><label for="xUnit">単位</label><select id="xUnit"><option value="d">日</option><option value="w">週間</option><option value="m">か月</option><option value="y">年</option></select></div>
+          <div class="field narrow"><label for="xDir">方向</label><select id="xDir"><option value="1">後</option><option value="-1">前</option></select></div>
+        </div>
+        <div class="mini-result" id="xResult" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ② 年齢計算 -->
+  <section class="panel" id="panel-age" role="tabpanel" aria-labelledby="tab-age" hidden>
+    <div class="card">
+      <h2>生年月日から年齢を計算</h2>
+      <p class="desc">満年齢のほか、数え年・学年・次の誕生日・生まれてからの日数も分かります。</p>
+      <div class="field-grid no-swap">
+        <div class="field">
+          <label for="aBirth">生年月日</label>
+          <input type="date" id="aBirth" min="0001-01-01" max="9999-12-31">
+        </div>
+        <div class="field">
+          <label for="aBirthText">文字で入力 <span class="opt-tag">（任意・和暦もOK）</span></label>
+          <input type="text" id="aBirthText" placeholder="例：1990/4/15、平成2年4月15日、H2.4.15" autocomplete="off" inputmode="text">
+        </div>
+      </div>
+      <div class="field-grid no-swap" style="margin-top:10px">
+        <div class="field">
+          <label for="aBase">基準日（この日時点の年齢）</label>
+          <input type="date" id="aBase" min="0001-01-01" max="9999-12-31">
+        </div>
+        <div class="field" style="align-self:end;padding-bottom:5px">
+          <div class="quick-row" style="margin-top:0">
+            <button type="button" class="chip" id="aTodayBtn">基準日を今日にする</button>
+            <button type="button" class="chip" id="aFyBtn">今年度末（3/31）</button>
+          </div>
+        </div>
+      </div>
+      <div class="result" id="aResult" aria-live="polite">
+        <div class="r-label" id="aRLabel">満年齢</div>
+        <div class="r-main"><span class="r-num" id="aRNum">–</span><span class="r-unit" id="aRUnit">歳</span></div>
+        <div class="r-sub" id="aRSub"></div>
+        <button type="button" class="copy-btn" data-copy="a">コピー</button>
+      </div>
+      <div class="stats" id="aStats"></div>
+      <div class="warn" id="aWarn"></div>
+
+      <div class="sub-tool">
+        <h3>◯歳になる日</h3>
+        <p class="desc">成人（18歳）、定年、年金の受給開始など、指定した年齢に達する日を求めます。</p>
+        <div class="inline-fields">
+          <div class="field narrow"><label for="aTarget">年齢</label><input type="number" id="aTarget" value="65" min="0" max="200" step="1" inputmode="numeric"></div>
+        </div>
+        <div class="mini-result" id="aTargetResult" aria-live="polite"></div>
+      </div>
+
+      <details class="more" id="aSchoolBox">
+        <summary>入学・卒業年の早見表</summary>
+        <div class="more-body">
+          <p class="note" style="margin-top:0">早生まれ（1月1日〜4月1日生まれ）も考慮した、ストレートに進学した場合の年です。</p>
+          <div class="table-wrap"><table class="ref"><thead><tr><th>学校</th><th>入学</th><th>卒業</th></tr></thead><tbody id="aSchoolTable"></tbody></table></div>
+        </div>
+      </details>
+      <p class="note">満年齢は「年齢計算ニ関スル法律」どおり、誕生日の前日が終わる時点で1歳加算されます（このツールでは誕生日当日から新しい年齢として表示）。2月29日生まれの方は、平年は2月28日の終了時に年を取るため、3月1日から新しい年齢になります。4月1日生まれが「早生まれ」になるのも同じ理由です。</p>
+    </div>
+  </section>
+
+  <!-- ③ 営業日 -->
+  <section class="panel" id="panel-biz" role="tabpanel" aria-labelledby="tab-biz" hidden>
+    <div class="card">
+      <h2>営業日数を数える</h2>
+      <p class="desc">期間内の営業日を数えます。土日と日本の祝日（振替休日・国民の休日を含む）を除いた日数です。</p>
+      <div class="field-grid">
+        <div class="field"><label for="bStart">開始日</label><input type="date" id="bStart" min="0001-01-01" max="9999-12-31"></div>
+        <button type="button" class="swap-btn" id="bSwap" aria-label="開始日と終了日を入れ替える" title="入れ替える">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+        </button>
+        <div class="field"><label for="bEnd">終了日</label><input type="date" id="bEnd" min="0001-01-01" max="9999-12-31"></div>
+      </div>
+      <div class="options-row">
+        <label class="opt"><input type="checkbox" id="bHoliday" checked> 祝日を休みにする</label>
+        <label class="opt"><input type="checkbox" id="bNenmatsu"> 年末年始（12/29〜1/3）を休みにする</label>
+        <label class="opt"><input type="checkbox" id="bInclude" checked> 開始日・終了日を含める</label>
+      </div>
+      <details class="more" id="bCustomBox">
+        <summary>会社独自の休日を追加する</summary>
+        <div class="more-body">
+          <div class="field">
+            <label for="bCustom">休日にする日付（改行・カンマ区切り）</label>
+            <textarea id="bCustom" placeholder="例：2026/8/13, 2026/8/14&#10;2026-12-28"></textarea>
+            <div class="field-hint">ここで追加した休日は、下の「◯営業日後」の計算にも使われます。</div>
+          </div>
+        </div>
+      </details>
+      <div class="quick-row">
+        <button type="button" class="chip" data-biz-preset="thismonth">今月</button>
+        <button type="button" class="chip" data-biz-preset="nextmonth">来月</button>
+        <button type="button" class="chip" data-biz-preset="thisyear">今年</button>
+        <button type="button" class="chip" data-biz-preset="fiscal">今年度（4月〜3月）</button>
+      </div>
+      <div class="result" id="bResult" aria-live="polite">
+        <div class="r-label" id="bRLabel">営業日数</div>
+        <div class="r-main"><span class="r-num" id="bRNum">–</span><span class="r-unit" id="bRUnit">営業日</span></div>
+        <div class="r-sub" id="bRSub"></div>
+        <button type="button" class="copy-btn" data-copy="b">コピー</button>
+      </div>
+      <div class="stats" id="bStats"></div>
+      <div class="warn" id="bWarn"></div>
+      <p class="note" id="bHolNote" hidden></p>
+
+      <div class="sub-tool">
+        <h3>◯営業日後・◯営業日前の日付</h3>
+        <p class="desc">納期や締め日の計算に。開始日の翌営業日を「1営業日後」として数えます（上の休日設定を使います）。</p>
+        <div class="inline-fields">
+          <div class="field"><label for="bFrom">開始日</label><input type="date" id="bFrom" min="0001-01-01" max="9999-12-31"></div>
+          <div class="field narrow"><label for="bCount">営業日数</label><input type="number" id="bCount" value="5" min="0" max="5000" step="1" inputmode="numeric"></div>
+          <div class="field narrow"><label for="bDir">方向</label><select id="bDir"><option value="1">後</option><option value="-1">前</option></select></div>
+        </div>
+        <div class="mini-result" id="bAddResult" aria-live="polite"></div>
+      </div>
+
+      <div class="sub-tool">
+        <h3>祝日一覧</h3>
+        <div class="inline-fields">
+          <div class="field" style="max-width:300px"><label for="hYear">年</label><select id="hYear"></select></div>
+        </div>
+        <div class="table-wrap"><table class="ref" aria-label="祝日一覧"><thead><tr><th>日付</th><th>曜日</th><th>名称</th></tr></thead><tbody id="hTable"></tbody></table></div>
+      </div>
+      <p class="note">祝日は「国民の祝日に関する法律」の各年の規定（ハッピーマンデー導入前の日付、2019年の即位関連の休日、2020・2021年の東京五輪に伴う移動など）を反映し、1949〜2099年に対応しています。春分の日・秋分の日は天文計算による日付で、2028年以降は正式発表前の予測値です。</p>
+    </div>
+  </section>
+
+  <!-- ④ 和暦変換 -->
+  <section class="panel" id="panel-wareki" role="tabpanel" aria-labelledby="tab-wareki" hidden>
+    <div class="card">
+      <h2>西暦と和暦の変換</h2>
+      <p class="desc">令和・平成・昭和・大正・明治に対応しています。改元日をまたぐ年も正確に判定します。</p>
+      <div class="seg" role="group" aria-label="変換の方向">
+        <button type="button" id="wModeToWareki" aria-pressed="true">西暦 → 和暦</button>
+        <button type="button" id="wModeToSeireki" aria-pressed="false">和暦 → 西暦</button>
+      </div>
+
+      <div id="wToWareki">
+        <div class="field" style="max-width:320px"><label for="wDate">西暦の日付</label><input type="date" id="wDate" min="0001-01-01" max="9999-12-31"></div>
+        <div class="result" id="wResult" aria-live="polite">
+          <div class="r-label" id="wRLabel">和暦</div>
+          <div class="r-main"><span class="r-num mid" id="wRNum">–</span><span class="r-unit" id="wRUnit"></span></div>
+          <div class="r-sub" id="wRSub"></div>
+          <button type="button" class="copy-btn" data-copy="w">コピー</button>
+        </div>
+      </div>
+
+      <div id="wToSeireki" hidden>
+        <div class="field" style="max-width:420px">
+          <label for="sText">まとめて入力 <span class="opt-tag">（任意）</span></label>
+          <input type="text" id="sText" placeholder="例：令和8年1月1日、H31.4.30、S64/1/7" autocomplete="off">
+        </div>
+        <div class="wareki-fields">
+          <div class="field"><label for="sEra">元号</label>
+            <select id="sEra"><option value="reiwa">令和</option><option value="heisei">平成</option><option value="showa">昭和</option><option value="taisho">大正</option><option value="meiji">明治</option></select></div>
+          <div class="field"><label for="sYear">年（元年＝1）</label><input type="number" id="sYear" min="1" max="999" value="8" inputmode="numeric"></div>
+          <div class="field"><label for="sMonth">月</label><input type="number" id="sMonth" min="1" max="12" value="1" inputmode="numeric"></div>
+          <div class="field"><label for="sDay">日</label><input type="number" id="sDay" min="1" max="31" value="1" inputmode="numeric"></div>
+        </div>
+        <div class="result" id="sResult" aria-live="polite">
+          <div class="r-label" id="sRLabel">西暦</div>
+          <div class="r-main"><span class="r-num mid" id="sRNum">–</span><span class="r-unit" id="sRUnit"></span></div>
+          <div class="r-sub" id="sRSub"></div>
+          <button type="button" class="copy-btn" data-copy="s">コピー</button>
+        </div>
+        <div class="err" id="sErr"></div>
+      </div>
+
+      <div class="sub-tool">
+        <h3>西暦年 ⇔ 和暦年 早見</h3>
+        <p class="desc">年だけを変換します。改元のあった年は両方の元号を期間つきで表示します。</p>
+        <div class="inline-fields">
+          <div class="field narrow" style="max-width:180px"><label for="yYear">西暦年</label><input type="number" id="yYear" min="1" max="9999" inputmode="numeric"></div>
+        </div>
+        <div class="mini-result" id="yResult" aria-live="polite"></div>
+      </div>
+
+      <div class="sub-tool">
+        <h3>元号と西暦の対応表</h3>
+        <div class="table-wrap"><table class="ref" aria-label="元号対応表">
+          <thead><tr><th>元号</th><th>期間</th><th>西暦との差</th></tr></thead>
+          <tbody id="eraTable"></tbody>
+        </table></div>
+        <p class="note">明治5年12月2日（1872年12月31日）までは旧暦（太陰太陽暦）が使われていたため、それ以前は年のみ表示します。大正元年7月30日（＝明治45年7月30日）と昭和元年12月25日（＝大正15年12月25日）は、改元日のため両方の表記が使われます。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ⑤ カウントダウン -->
+  <section class="panel" id="panel-countdown" role="tabpanel" aria-labelledby="tab-countdown" hidden>
+    <div class="card">
+      <h2>指定した日までのカウントダウン</h2>
+      <p class="desc">記念日、試験、締め切りなど、目標の日まであと何日かを表示します。時刻も入れると秒単位で数えます。</p>
+      <div class="field" style="margin-bottom:10px"><label for="cTitle">イベント名 <span class="opt-tag">（任意）</span></label><input type="text" id="cTitle" placeholder="例：誕生日、試験日、旅行の日" maxlength="40"></div>
+      <div class="field-grid no-swap">
+        <div class="field"><label for="cDate">目標の日</label><input type="date" id="cDate" min="0001-01-01" max="9999-12-31"></div>
+        <div class="field"><label for="cTime">時刻 <span class="opt-tag">（任意）</span></label><input type="time" id="cTime"></div>
+      </div>
+      <div class="quick-row">
+        <button type="button" class="chip" data-cd-preset="yearend">今年の大晦日</button>
+        <button type="button" class="chip" data-cd-preset="newyear">来年の元日</button>
+        <button type="button" class="chip" data-cd-preset="week">1週間後</button>
+        <button type="button" class="chip" data-cd-preset="100">100日後</button>
+        <button type="button" class="chip" data-cd-preset="cleartime">時刻を消す</button>
+      </div>
+      <div class="result" id="cResult">
+        <div class="r-label" id="cRLabel">あと</div>
+        <div class="r-main"><span class="r-num" id="cRNum">–</span><span class="r-unit" id="cRUnit">日</span></div>
+        <div class="r-sub" id="cRSub"></div>
+        <div class="cd-grid" id="cGrid" hidden aria-hidden="true">
+          <div class="cd-cell"><div class="c-num" id="cDays">0</div><div class="c-lbl">日</div></div>
+          <div class="cd-cell"><div class="c-num" id="cHours">0</div><div class="c-lbl">時間</div></div>
+          <div class="cd-cell"><div class="c-num" id="cMins">0</div><div class="c-lbl">分</div></div>
+          <div class="cd-cell"><div class="c-num" id="cSecs">0</div><div class="c-lbl">秒</div></div>
+        </div>
+        <button type="button" class="copy-btn" data-copy="c">コピー</button>
+      </div>
+      <div class="stats" id="cStats"></div>
+      <div class="save-row">
+        <button type="button" class="btn" id="cSave">このカウントダウンを保存</button>
+        <span class="note" id="cSaveMsg" style="margin:0" role="status"></span>
+      </div>
+      <ul class="saved-list" id="cSaved" aria-label="保存したカウントダウン"></ul>
+      <p class="note">保存したカウントダウンは、このブラウザの中（localStorage）にだけ記録され、外部には送信されません。</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>計算はすべてこのページの中で完結し、入力した日付が外部に送信されることはありません。外部ファイルの読み込みもしていないため、オフラインでも使えます。</p>
+    <p>日付は現在のグレゴリオ暦で計算しています（1582年以前の日付も同じ暦法をさかのぼって適用）。</p>
+  </footer>
+</div>
+
+<script>
+/* ================================================================
+   計算ロジック（DOMに依存しない）
+   日付は 1970-01-01 を 0 とする「通し日数（整数）」で扱い、
+   Date オブジェクトのタイムゾーン・夏時間・2桁年の問題を避ける。
+   ================================================================ */
+var Cal = (function(){
+  "use strict";
+  function isLeap(y){ return (y%4===0 && y%100!==0) || y%400===0; }
+  function dim(y,m){ return m===2 ? (isLeap(y)?29:28) : [31,0,31,30,31,30,31,31,30,31,30,31][m-1]; }
+  function isInt(n){ return typeof n==="number" && isFinite(n) && Math.floor(n)===n; }
+  function valid(y,m,d){ return isInt(y)&&isInt(m)&&isInt(d)&&y>=1&&y<=9999&&m>=1&&m<=12&&d>=1&&d<=dim(y,m); }
+  function z(y,m,d){
+    y -= m<=2 ? 1 : 0;
+    var era = Math.floor(y/400), yoe = y - era*400;
+    var mp = (m+9)%12;
+    var doy = Math.floor((153*mp+2)/5) + d - 1;
+    var doe = yoe*365 + Math.floor(yoe/4) - Math.floor(yoe/100) + doy;
+    return era*146097 + doe - 719468;
+  }
+  function ymd(n){
+    n += 719468;
+    var era = Math.floor(n/146097), doe = n - era*146097;
+    var yoe = Math.floor((doe - Math.floor(doe/1460) + Math.floor(doe/36524) - Math.floor(doe/146096))/365);
+    var doy = doe - (365*yoe + Math.floor(yoe/4) - Math.floor(yoe/100));
+    var mp = Math.floor((5*doy+2)/153);
+    var d = doy - Math.floor((153*mp+2)/5) + 1;
+    var m = mp<10 ? mp+3 : mp-9;
+    return {y: yoe + era*400 + (m<=2?1:0), m:m, d:d};
+  }
+  function wd(n){ return ((n+4)%7+7)%7; } /* 0=日 … 6=土 */
+  var MIN_Z = z(1,1,1), MAX_Z = z(9999,12,31);
+  function inRange(n){ return n>=MIN_Z && n<=MAX_Z; }
+  function pad(n,w){ n=String(n); while(n.length<(w||2)) n="0"+n; return n; }
+  function iso(n){ var p=ymd(n); return pad(p.y,4)+"-"+pad(p.m)+"-"+pad(p.d); }
+  var WD = ["日","月","火","水","木","金","土"];
+  function fmt(n){ var p=ymd(n); return p.y+"年"+p.m+"月"+p.d+"日（"+WD[wd(n)]+"）"; }
+  function fmtNoWd(n){ var p=ymd(n); return p.y+"年"+p.m+"月"+p.d+"日"; }
+
+  /* 月の加算（応当日がなければ月末日にそろえる：民法143条の考え方） */
+  function addMonths(n, k){
+    var p=ymd(n), M=p.y*12+(p.m-1)+k, y=Math.floor(M/12), m=M-y*12+1;
+    if(y<1||y>9999) return null;
+    var d=Math.min(p.d, dim(y,m));
+    return {z:z(y,m,d), clamped:d!==p.d};
+  }
+  /* lo〜hi の期間を「◯年◯か月◯日」に分解（初日不算入） */
+  function span(lo, hi){
+    var a=ymd(lo), b=ymd(hi);
+    var tm=(b.y-a.y)*12+(b.m-a.m);
+    var t=addMonths(lo,tm);
+    while(tm>0 && (!t || t.z>hi)){ tm--; t=addMonths(lo,tm); }
+    return {y:Math.floor(tm/12), m:tm%12, d:hi-t.z, months:tm};
+  }
+
+  /* ---------- 年齢（年齢計算ニ関スル法律・民法143条） ---------- */
+  /* 生まれた日から k か月後の「応当日」。応当日がない月は翌月1日（前月末日の終了で満了するため） */
+  function monthAnniv(b, k){
+    var M=(b.y*12+b.m-1)+k, y=Math.floor(M/12), m=M-y*12+1;
+    if(y>9999) return null;
+    if(b.d<=dim(y,m)) return z(y,m,b.d);
+    return z(y,m,dim(y,m))+1;
+  }
+  function yearAnniv(b, Y){ return monthAnniv(b, (Y-b.y)*12); }
+  function age(bz, tz){
+    if(tz<bz) return null;
+    var b=ymd(bz), t=ymd(tz);
+    var years=t.y-b.y;
+    if(yearAnniv(b,t.y)>tz) years--;
+    var k=years*12;
+    while(k<years*12+11){ var nx=monthAnniv(b,k+1); if(nx!==null && nx<=tz) k++; else break; }
+    var last=monthAnniv(b,k);
+    var next=yearAnniv(b,t.y); if(next===null || next<tz){ next=(t.y+1<=9999)?yearAnniv(b,t.y+1):null; }
+    return {years:years, months:k-years*12, days:tz-last, lived:tz-bz, nextBirthday:next,
+      nextAge: next===null?null:ymd(next).y-b.y, kazoe:t.y-b.y+1};
+  }
+  function ageReachDate(bz, n){ var b=ymd(bz); if(b.y+n>9999) return null; return yearAnniv(b, b.y+n); }
+  /* 小学校入学年：満6歳に達した日の翌日以後の最初の4月1日。1/1〜4/1生まれは早生まれ */
+  function schoolEntryYear(bz){ var b=ymd(bz); return (b.m<4 || (b.m===4 && b.d===1)) ? b.y+6 : b.y+7; }
+  function gradeLabel(bz, tz){
+    var t=ymd(tz), sy=t.m>=4?t.y:t.y-1, g=sy-schoolEntryYear(bz)+1;
+    if(g<=-3) return null;
+    if(g===-2) return "幼稚園 年少（3歳児）";
+    if(g===-1) return "幼稚園 年中（4歳児）";
+    if(g===0) return "幼稚園 年長（5歳児）";
+    if(g<=6) return "小学"+g+"年生";
+    if(g<=9) return "中学"+(g-6)+"年生";
+    if(g<=12) return "高校"+(g-9)+"年生";
+    if(g<=16) return "大学"+(g-12)+"年生";
+    return null;
+  }
+  var ETO = ["子（ね）","丑（うし）","寅（とら）","卯（う）","辰（たつ）","巳（み）","午（うま）","未（ひつじ）","申（さる）","酉（とり）","戌（いぬ）","亥（い）"];
+  var JIKKAN = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+  var JUNISHI = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+  function eto(y){ return ETO[((y-4)%12+12)%12]; }
+  function kanshi(y){ return JIKKAN[((y-4)%10+10)%10] + JUNISHI[((y-4)%12+12)%12]; }
+  function zodiacSign(m, d){
+    var t=[[1,19,"山羊座","水瓶座"],[2,18,"水瓶座","魚座"],[3,20,"魚座","牡羊座"],[4,19,"牡羊座","牡牛座"],[5,20,"牡牛座","双子座"],[6,21,"双子座","蟹座"],[7,22,"蟹座","獅子座"],[8,22,"獅子座","乙女座"],[9,22,"乙女座","天秤座"],[10,23,"天秤座","蠍座"],[11,22,"蠍座","射手座"],[12,21,"射手座","山羊座"]];
+    var r=t[m-1]; return d<=r[1]?r[2]:r[3];
+  }
+
+  /* ---------- 元号 ---------- */
+  var ERAS = [
+    {key:"reiwa", name:"令和", sy:2019, start:z(2019,5,1),  end:null},
+    {key:"heisei",name:"平成", sy:1989, start:z(1989,1,8),  end:z(2019,4,30)},
+    {key:"showa", name:"昭和", sy:1926, start:z(1926,12,25),end:z(1989,1,7)},
+    {key:"taisho",name:"大正", sy:1912, start:z(1912,7,30), end:z(1926,12,24), endAlt:z(1926,12,25)},
+    {key:"meiji", name:"明治", sy:1868, start:z(1868,1,25), end:z(1912,7,29), endAlt:z(1912,7,30)}
+  ];
+  /* 明治元年は慶応4年1月1日（1868年1月25日）にさかのぼって適用。改元の詔は1868年10月23日 */
+  var GREG_JP = z(1873,1,1); /* 明治6年1月1日：日本でグレゴリオ暦を採用 */
+  function eraByKey(k){ for(var i=0;i<ERAS.length;i++) if(ERAS[i].key===k) return ERAS[i]; return null; }
+  function yLabel(e, y){ return e.name+(y===1?"元":y)+"年"; }
+  function toWareki(n){
+    for(var i=0;i<ERAS.length;i++){
+      var e=ERAS[i];
+      if(n>=e.start && (e.end===null || n<=e.end)){
+        var p=ymd(n), y=p.y-e.sy+1, lunar=n<GREG_JP;
+        var r={era:e, year:y, yearLabel:yLabel(e,y), lunar:lunar,
+          full: lunar ? yLabel(e,y) : yLabel(e,y)+p.m+"月"+p.d+"日", alt:null};
+        for(var j=0;j<ERAS.length;j++){
+          var e2=ERAS[j];
+          if(e2.endAlt===n){ var y2=p.y-e2.sy+1; r.alt=yLabel(e2,y2)+p.m+"月"+p.d+"日"; }
+        }
+        return r;
+      }
+    }
+    return null;
+  }
+  function fromWareki(key, y, m, d){
+    var e=eraByKey(key);
+    if(!e) return {ok:false, msg:"元号を選んでください。"};
+    if(!isInt(y)||y<1) return {ok:false, msg:"年は1以上の整数で入力してください（元年は1）。"};
+    if(!isInt(m)||m<1||m>12) return {ok:false, msg:"月は1〜12で入力してください。"};
+    if(!isInt(d)||d<1||d>31) return {ok:false, msg:"日は1〜31で入力してください。"};
+    var wy=e.sy+y-1;
+    if(wy>9999) return {ok:false, msg:"年が大きすぎます。"};
+    if(e.end!==null){
+      var endY=ymd(e.endAlt||e.end).y-e.sy+1;
+      if(y>endY) return {ok:false, msg:e.name+"は"+endY+"年（"+fmtNoWd(e.endAlt||e.end)+"）までです。"};
+    }
+    if(!valid(wy,m,d)){
+      var why = (m===2 && d===29) ? "（"+yLabel(e,y)+"＝"+wy+"年はうるう年ではありません）" : "";
+      return {ok:false, msg:yLabel(e,y)+m+"月"+d+"日は存在しない日付です"+why+"。"};
+    }
+    var n=z(wy,m,d);
+    if(e.key==="meiji" && n<GREG_JP) return {ok:false, msg:"明治5年までは旧暦（太陰太陽暦）が使われていたため、月日を西暦に換算できません。年単位では "+yLabel(e,y)+" はおおむね西暦"+wy+"年です。"};
+    if(n<e.start){
+      var w=toWareki(n);
+      return {ok:false, msg:e.name+"は"+fmtNoWd(e.start)+"からです。"+(w&&!w.lunar ? "その日付は「"+w.full+"」です。" : "")};
+    }
+    if(e.end!==null && n>e.end){
+      if(e.endAlt===n){
+        var w0=toWareki(n);
+        return {ok:true, z:n, note:"改元日のため「"+w0.full+"」とも表記されます。"};
+      }
+      var w2=toWareki(n);
+      return {ok:false, msg:e.name+"は"+fmtNoWd(e.end)+"までです。その日付は「"+(w2?w2.full:"")+"」です。", suggest:n};
+    }
+    return {ok:true, z:n, note:""};
+  }
+  function yearToWareki(Y){
+    var out=[], a=z(Y,1,1), b=z(Y,12,31);
+    for(var i=ERAS.length-1;i>=0;i--){
+      var e=ERAS[i], s=Math.max(e.start,a), t=Math.min(e.end===null?b:e.end, b);
+      if(s<=t) out.push({era:e, year:Y-e.sy+1, label:yLabel(e,Y-e.sy+1), from:s, to:t, whole:(s===a&&t===b)});
+    }
+    return out;
+  }
+
+  /* ---------- 柔軟な日付入力の解析 ---------- */
+  var ERA_TOKENS = {"令和":"reiwa","r":"reiwa","平成":"heisei","h":"heisei","昭和":"showa","s":"showa","大正":"taisho","t":"taisho","明治":"meiji","m":"meiji"};
+  function parseFlexible(str){
+    var s=String(str==null?"":str);
+    if(s.normalize) s=s.normalize("NFKC");
+    s=s.replace(/\s+/g,"").replace(/[‐-―−ー－]/g,"-").replace(/[(（].*?[)）]/g,"").toLowerCase();
+    if(!s) return {ok:false, empty:true};
+    var m=/^(令和|平成|昭和|大正|明治|[rhstm])(元|\d{1,3})(?:年|[.\/-])(\d{1,2})(?:月|[.\/-])(\d{1,2})日?$/.exec(s);
+    if(m) return fromWareki(ERA_TOKENS[m[1]], m[2]==="元"?1:+m[2], +m[3], +m[4]);
+    m=/^(\d{4})(?:年|[.\/-])(\d{1,2})(?:月|[.\/-])(\d{1,2})日?$/.exec(s) || /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if(m){
+      var y=+m[1], mo=+m[2], d=+m[3];
+      if(y<1) return {ok:false, msg:"西暦1年以降の日付を入力してください。"};
+      if(!valid(y,mo,d)) return {ok:false, msg:y+"年"+mo+"月"+d+"日は存在しない日付です"+(mo===2&&d===29?"（"+y+"年はうるう年ではありません）":"")+"。"};
+      return {ok:true, z:z(y,mo,d), note:""};
+    }
+    return {ok:false, msg:"日付として読み取れませんでした。例：1990/4/15、19900415、平成2年4月15日、H2.4.15"};
+  }
+
+  /* ---------- 祝日（国民の祝日に関する法律, 1949〜2099年） ---------- */
+  var HOL_MIN=1949, HOL_MAX=2099;
+  function nthMonday(y, m, k){ var f=wd(z(y,m,1)); return z(y,m,1+((1-f+7)%7)+(k-1)*7); }
+  function springEquinox(y){
+    if(y<=1979) return Math.floor(20.8357+0.242194*(y-1980)-Math.floor((y-1983)/4));
+    return Math.floor(20.8431+0.242194*(y-1980)-Math.floor((y-1980)/4));
+  }
+  function autumnEquinox(y){
+    if(y<=1979) return Math.floor(23.2588+0.242194*(y-1980)-Math.floor((y-1983)/4));
+    return Math.floor(23.2488+0.242194*(y-1980)-Math.floor((y-1980)/4));
+  }
+  var SPECIAL = [
+    [1959,4,10,"皇太子明仁親王の結婚の儀"],
+    [1989,2,24,"昭和天皇の大喪の礼"],
+    [1990,11,12,"即位礼正殿の儀"],
+    [1993,6,9,"皇太子徳仁親王の結婚の儀"],
+    [2019,5,1,"天皇の即位の日"],
+    [2019,10,22,"即位礼正殿の儀"]
+  ];
+  var holCache={};
+  function holidays(y){
+    if(y<HOL_MIN || y>HOL_MAX) return null;
+    if(holCache[y]) return holCache[y];
+    var shuku={}; /* 国民の祝日 */
+    function put(n,name){ shuku[n]=name; }
+    put(z(y,1,1),"元日");
+    put(y<=1999 ? z(y,1,15) : nthMonday(y,1,2), "成人の日");
+    if(y>=1967) put(z(y,2,11),"建国記念の日");
+    if(y>=2020) put(z(y,2,23),"天皇誕生日");
+    put(z(y,3,springEquinox(y)),"春分の日");
+    if(y<=1988) put(z(y,4,29),"天皇誕生日");
+    else if(y<=2006) put(z(y,4,29),"みどりの日");
+    else put(z(y,4,29),"昭和の日");
+    put(z(y,5,3),"憲法記念日");
+    if(y>=2007) put(z(y,5,4),"みどりの日");
+    put(z(y,5,5),"こどもの日");
+    if(y===2020) put(z(y,7,23),"海の日");
+    else if(y===2021) put(z(y,7,22),"海の日");
+    else if(y>=2003) put(nthMonday(y,7,3),"海の日");
+    else if(y>=1996) put(z(y,7,20),"海の日");
+    if(y===2020) put(z(y,8,10),"山の日");
+    else if(y===2021) put(z(y,8,8),"山の日");
+    else if(y>=2016) put(z(y,8,11),"山の日");
+    if(y>=2003) put(nthMonday(y,9,3),"敬老の日");
+    else if(y>=1966) put(z(y,9,15),"敬老の日");
+    put(z(y,9,autumnEquinox(y)),"秋分の日");
+    if(y===2020) put(z(y,7,24),"スポーツの日");
+    else if(y===2021) put(z(y,7,23),"スポーツの日");
+    else if(y>=2022) put(nthMonday(y,10,2),"スポーツの日");
+    else if(y>=2000) put(nthMonday(y,10,2),"体育の日");
+    else if(y>=1966) put(z(y,10,10),"体育の日");
+    put(z(y,11,3),"文化の日");
+    put(z(y,11,23),"勤労感謝の日");
+    if(y>=1989 && y<=2018) put(z(y,12,23),"天皇誕生日");
+    for(var i=0;i<SPECIAL.length;i++) if(SPECIAL[i][0]===y) put(z(SPECIAL[i][0],SPECIAL[i][1],SPECIAL[i][2]),SPECIAL[i][3]);
+
+    var map={}, k;
+    for(k in shuku) map[k]=shuku[k];
+    /* 振替休日：1973年4月12日施行。2007年以降は「日曜の祝日の後の最初の祝日でない日」、それ以前は翌日（月曜） */
+    var FURIKAE_START=z(1973,4,12), NEW_RULE=z(2007,1,1);
+    for(k in shuku){
+      var n=+k;
+      if(wd(n)!==0 || n<FURIKAE_START) continue;
+      if(n>=NEW_RULE){ var t=n+1; while(shuku[t]) t++; if(!map[t]) map[t]="振替休日"; }
+      else if(!shuku[n+1]) map[n+1]="振替休日";
+    }
+    /* 国民の休日：1985年12月27日施行。前日と翌日がともに国民の祝日である日（2006年までは日曜・振替休日を除く） */
+    var KOKUMIN_START=z(1985,12,27);
+    for(var d=z(y,1,2); d<=z(y,12,30); d++){
+      if(d<KOKUMIN_START || shuku[d] || map[d]) continue;
+      if(shuku[d-1] && shuku[d+1]){
+        if(d<NEW_RULE && wd(d)===0) continue;
+        map[d]="国民の休日";
+      }
+    }
+    holCache[y]=map;
+    return map;
+  }
+  /* 祝日名。祝日でなければ ""、対応範囲外なら null */
+  function holidayName(n){ var h=holidays(ymd(n).y); if(!h) return null; return h[n]||""; }
+  function holidayList(y){
+    var h=holidays(y); if(!h) return null;
+    return Object.keys(h).map(Number).sort(function(a,b){return a-b;}).map(function(n){ return {z:n, name:h[n]}; });
+  }
+
+  return {isLeap:isLeap, dim:dim, valid:valid, z:z, ymd:ymd, wd:wd, iso:iso, fmt:fmt, fmtNoWd:fmtNoWd, WD:WD,
+    MIN_Z:MIN_Z, MAX_Z:MAX_Z, inRange:inRange, addMonths:addMonths, span:span,
+    age:age, ageReachDate:ageReachDate, schoolEntryYear:schoolEntryYear, gradeLabel:gradeLabel, eto:eto, kanshi:kanshi, zodiacSign:zodiacSign,
+    ERAS:ERAS, GREG_JP:GREG_JP, toWareki:toWareki, fromWareki:fromWareki, yearToWareki:yearToWareki, parseFlexible:parseFlexible,
+    HOL_MIN:HOL_MIN, HOL_MAX:HOL_MAX, holidays:holidays, holidayName:holidayName, holidayList:holidayList};
+})();
+if(typeof module!=="undefined") module.exports=Cal;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function(){
+  "use strict";
+  if(typeof document==="undefined") return;
+  var C=Cal, WD=C.WD, WD_LONG=["日曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日"];
+  function $(id){ return document.getElementById(id); }
+  function num(n){ return Number(n).toLocaleString("ja-JP"); }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function todayZ(){ var d=new Date(); return C.z(d.getFullYear(), d.getMonth()+1, d.getDate()); }
+  function warekiText(n){ var w=C.toWareki(n); if(!w) return "明治より前"; return w.full + (w.lunar?"（旧暦期）":""); }
+  function wdClass(n){ var g=C.wd(n); return g===0?"sun":(g===6?"sat":""); }
+
+  /* フィールドのエラー表示 */
+  document.querySelectorAll(".field").forEach(function(f){
+    if(!f.querySelector(".field-err")){ var e=document.createElement("div"); e.className="field-err"; e.setAttribute("aria-live","polite"); f.appendChild(e); }
+  });
+  function setFieldErr(input, msg){
+    var f=input.closest(".field"), e=f.querySelector(".field-err");
+    if(msg){ f.classList.add("invalid"); input.setAttribute("aria-invalid","true"); e.textContent=msg; }
+    else { f.classList.remove("invalid"); input.removeAttribute("aria-invalid"); e.textContent=""; }
+  }
+  /* date入力の読み取り。戻り値 {st:"ok"|"empty"|"bad", z} */
+  function readDate(input){
+    var v=input.value;
+    if(!v){
+      if(input.validity && input.validity.badInput){ setFieldErr(input,"日付が正しくありません（存在しない日付か、入力が途中です）。"); return {st:"bad"}; }
+      setFieldErr(input,""); return {st:"empty"};
+    }
+    var m=/^(\d{4,6})-(\d{2})-(\d{2})$/.exec(v);
+    if(!m){ setFieldErr(input,"日付の形式が正しくありません。"); return {st:"bad"}; }
+    var y=+m[1], mo=+m[2], d=+m[3];
+    if(y<1||y>9999){ setFieldErr(input,"西暦1年〜9999年の範囲で入力してください。"); return {st:"bad"}; }
+    if(!C.valid(y,mo,d)){ setFieldErr(input,"存在しない日付です。"); return {st:"bad"}; }
+    setFieldErr(input,""); return {st:"ok", z:C.z(y,mo,d)};
+  }
+  function readInt(input, min, max, label){
+    var v=String(input.value).trim();
+    if(v===""){ setFieldErr(input, input.validity&&input.validity.badInput ? label+"は数字で入力してください。" : ""); return null; }
+    if(!/^-?\d+$/.test(v)){ setFieldErr(input,label+"は整数で入力してください。"); return null; }
+    var n=parseInt(v,10);
+    if(n<min||n>max){ setFieldErr(input,label+"は"+num(min)+"〜"+num(max)+"の範囲で入力してください。"); return null; }
+    setFieldErr(input,""); return n;
+  }
+  function setDate(input, n){ input.value = C.iso(n); }
+
+  /* 結果エリア */
+  var copyTexts={};
+  function R(p){ return {p:p, box:$(p+"Result"), label:$(p+"RLabel"), num:$(p+"RNum"), unit:$(p+"RUnit"), sub:$(p+"RSub")}; }
+  function rEmpty(r, msg, label){
+    r.box.classList.add("empty"); r.num.textContent=msg; if(r.unit) r.unit.textContent="";
+    r.sub.textContent=""; if(label!=null) r.label.textContent=label; copyTexts[r.p]="";
+  }
+  function rShow(r, label, numText, unit, subHTML, copy){
+    r.box.classList.remove("empty"); r.label.textContent=label; r.num.textContent=numText;
+    if(r.unit) r.unit.textContent=unit||""; r.sub.innerHTML=subHTML||""; copyTexts[r.p]=copy||"";
+  }
+  function statHTML(items){
+    return items.map(function(it){ return '<div class="stat"><div class="s-label">'+it[0]+'</div><div class="s-value">'+it[1]+'</div></div>'; }).join("");
+  }
+  function emptyMsg(states, what){
+    for(var i=0;i<states.length;i++) if(states[i].st==="bad") return "入力内容を確認してください";
+    return what||"日付を選んでください";
+  }
+  function copyToClipboard(text, btn){
+    function done(ok){ var o=btn.textContent; btn.textContent=ok?"コピーしました":"コピーできませんでした"; setTimeout(function(){ btn.textContent=o; },1600); }
+    if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(function(){done(true);},function(){fallback();}); }
+    else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select(); var ok=false; try{ ok=document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); done(ok);
+    }
+  }
+  document.querySelectorAll("[data-copy]").forEach(function(btn){
+    btn.addEventListener("click", function(){ var t=copyTexts[btn.getAttribute("data-copy")]; if(t) copyToClipboard(t, btn); });
+  });
+  function on(els, evs, fn){ els.forEach(function(el){ evs.split(" ").forEach(function(ev){ el.addEventListener(ev, fn); }); }); }
+
+  /* ---------- 今日 ---------- */
+  var T0;
+  function renderToday(){
+    T0=todayZ();
+    var p=C.ymd(T0);
+    $("todayDate").textContent=p.y+"年"+p.m+"月"+p.d+"日 "+WD_LONG[C.wd(T0)];
+    $("todayWareki").textContent=warekiText(T0);
+    var hn=C.holidayName(T0), hEl=$("todayHol");
+    if(hn){ hEl.textContent=hn; hEl.hidden=false; } else hEl.hidden=true;
+    var doy=T0-C.z(p.y,1,1)+1, len=C.isLeap(p.y)?366:365;
+    $("todayDoy").innerHTML="今年 <b>"+doy+"日目</b> ／ 残り <b>"+(len-doy)+"日</b>";
+  }
+  renderToday();
+
+  /* ---------- タブ ---------- */
+  var tabBtns=[].slice.call(document.querySelectorAll(".tab-btn"));
+  function activate(name, focus){
+    var found=false;
+    tabBtns.forEach(function(b){
+      var act=b.getAttribute("data-tab")===name; if(act) found=true;
+      b.setAttribute("aria-selected", act?"true":"false"); b.tabIndex=act?0:-1;
+      $("panel-"+b.getAttribute("data-tab")).hidden=!act;
+      if(act && focus) b.focus();
+    });
+    if(!found) return activate("days");
+    if(history.replaceState) history.replaceState(null,"","#"+name);
+    if(name==="countdown") calcCountdown();
+  }
+  tabBtns.forEach(function(btn, i){
+    btn.addEventListener("click", function(){ activate(btn.getAttribute("data-tab")); });
+    btn.addEventListener("keydown", function(e){
+      var j=null;
+      if(e.key==="ArrowRight") j=(i+1)%tabBtns.length;
+      else if(e.key==="ArrowLeft") j=(i-1+tabBtns.length)%tabBtns.length;
+      else if(e.key==="Home") j=0; else if(e.key==="End") j=tabBtns.length-1;
+      if(j!==null){ e.preventDefault(); activate(tabBtns[j].getAttribute("data-tab"), true); }
+    });
+  });
+
+  function swapDates(a, b, cb){ var t=a.value; a.value=b.value; b.value=t; cb(); }
+
+  /* ---------- ① 日数計算 ---------- */
+  var dStart=$("dStart"), dEnd=$("dEnd"), dInclude=$("dInclude");
+  function spanText(sp){
+    var parts=[]; if(sp.y) parts.push(num(sp.y)+"年"); if(sp.m) parts.push(sp.m+"か月"); if(sp.d||!parts.length) parts.push(sp.d+"日");
+    return parts.join(" ");
+  }
+  function calcDays(){
+    var r=R("d"), a=readDate(dStart), b=readDate(dEnd);
+    if(a.st!=="ok"||b.st!=="ok"){ rEmpty(r, emptyMsg([a,b]), "間の日数"); $("dStats").innerHTML=""; return; }
+    var raw=b.z-a.z, rev=raw<0, lo=rev?b.z:a.z, hi=rev?a.z:b.z, base=Math.abs(raw);
+    var total=dInclude.checked?base+1:base;
+    var sp=C.span(lo,hi);
+    var label=(rev?"終了日が開始日より前です（さかのぼった日数）":(dInclude.checked?"両端を含めた日数":"間の日数（経過日数）"));
+    var sub=C.fmt(a.z)+" → "+C.fmt(b.z)+"<br>期間は <b>"+spanText(sp)+"</b>"+(sp.months? "（<b>"+num(sp.months)+"か月</b>と"+sp.d+"日）":"");
+    rShow(r, label, num(total), "日", sub, C.fmt(a.z)+" → "+C.fmt(b.z)+"："+num(total)+"日"+(dInclude.checked?"（両端を含む）":"")+"／"+spanText(sp));
+    var weeks=Math.floor(total/7), wr=total%7;
+    $("dStats").innerHTML=statHTML([
+      ["週に換算", num(weeks)+"週"+(wr?" と "+wr+"日":"")],
+      ["時間に換算", num(total*24)+" <small>時間</small>"],
+      ["開始日", esc(WD_LONG[C.wd(a.z)])+"<br><small>"+esc(warekiText(a.z))+"</small>"],
+      ["終了日", esc(WD_LONG[C.wd(b.z)])+"<br><small>"+esc(warekiText(b.z))+"</small>"]
+    ]);
+  }
+  on([dStart,dEnd],"input change",calcDays);
+  dInclude.addEventListener("change",calcDays);
+  $("dSwap").addEventListener("click",function(){ swapDates(dStart,dEnd,calcDays); });
+  document.querySelectorAll("[data-days-preset]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var k=btn.getAttribute("data-days-preset"), t=todayZ(), y=C.ymd(t).y;
+      setDate(dStart,t);
+      if(k==="week") setDate(dEnd,t+7);
+      if(k==="month") setDate(dEnd,C.addMonths(t,1).z);
+      if(k==="100") setDate(dEnd,t+100);
+      if(k==="yearend") setDate(dEnd,C.z(y,12,31));
+      if(k==="year"){ setDate(dStart,C.z(y,1,1)); setDate(dEnd,C.z(y,12,31)); }
+      calcDays();
+    });
+  });
+
+  // 日付の足し算・引き算
+  var xFrom=$("xFrom"), xNum=$("xNum"), xUnit=$("xUnit"), xDir=$("xDir");
+  function calcAdd(){
+    var box=$("xResult"), a=readDate(xFrom), n=readInt(xNum,0,999999,"数");
+    box.classList.remove("bad");
+    if(a.st!=="ok"||n===null){ box.textContent= a.st==="bad"||xNum.getAttribute("aria-invalid") ? "入力内容を確認してください。" : "基準の日と数を入力してください。"; return; }
+    var dir=+xDir.value, u=xUnit.value, res=null, clamped=false, unitName={d:"日",w:"週間",m:"か月",y:"年"}[u];
+    if(u==="d") res=a.z+dir*n;
+    else if(u==="w") res=a.z+dir*n*7;
+    else { var mm=C.addMonths(a.z, dir*n*(u==="y"?12:1)); if(mm){ res=mm.z; clamped=mm.clamped; } }
+    if(res===null || !C.inRange(res)){ box.classList.add("bad"); box.textContent="計算結果が西暦1年〜9999年の範囲を超えました。"; return; }
+    var html="<b class='big'>"+C.fmt(res)+"</b><div class='mr-sub'>"+C.fmt(a.z)+" の "+num(n)+unitName+(dir>0?"後":"前")+" ／ "+esc(warekiText(res));
+    var hn=C.holidayName(res); if(hn) html+=" ／ "+esc(hn);
+    html+="</div>";
+    if(clamped) html+="<div class='mr-sub'>※応当日がないため、その月の末日にしています。</div>";
+    if(u==="d" && n>0 && dir>0) html+="<div class='mr-sub'>基準の日を1日目として数える場合、"+num(n)+"日目は "+C.fmt(a.z+n-1)+" です。</div>";
+    box.innerHTML=html;
+  }
+  on([xFrom,xNum,xUnit,xDir],"input change",calcAdd);
+
+  /* ---------- ② 年齢計算 ---------- */
+  var aBirth=$("aBirth"), aBirthText=$("aBirthText"), aBase=$("aBase"), aTarget=$("aTarget");
+  function calcAge(){
+    var r=R("a"), b=readDate(aBirth), t=readDate(aBase), stats=$("aStats"), warn=$("aWarn");
+    warn.textContent="";
+    var invalidText=aBirthText.getAttribute("aria-invalid")==="true";
+    if(b.st!=="ok"||t.st!=="ok"){
+      rEmpty(r, (invalidText||b.st==="bad"||t.st==="bad") ? "入力内容を確認してください" : (b.st==="empty"?"生年月日を入力してください":"基準日を入力してください"), "満年齢");
+      stats.innerHTML=""; renderTarget(null); renderSchool(null); return;
+    }
+    if(b.z>t.z){
+      rEmpty(r,"生年月日が基準日より後です","満年齢"); stats.innerHTML="";
+      setFieldErr(aBase,"基準日は生年月日以降の日付にしてください。");
+      renderTarget(b.z); renderSchool(b.z); return;
+    }
+    var A=C.age(b.z,t.z), bp=C.ymd(b.z), w=C.toWareki(b.z);
+    var detail=num(A.years)+"歳 "+A.months+"か月 "+A.days+"日";
+    rShow(r, t.z===todayZ()?"満年齢（今日時点）":"満年齢（"+C.fmtNoWd(t.z)+"時点）", num(A.years), "歳",
+      "正確には <b>"+detail+"</b>", C.fmtNoWd(b.z)+"生まれ："+C.fmtNoWd(t.z)+"時点で満"+A.years+"歳（"+detail+"）");
+    var nextHTML;
+    if(A.nextBirthday===null) nextHTML="—";
+    else {
+      var until=A.nextBirthday-t.z, np=C.ymd(A.nextBirthday);
+      nextHTML=C.fmt(A.nextBirthday)+"<br><small>"+(until===0?"今日、"+A.nextAge+"歳の誕生日です 🎉":"あと "+num(until)+"日で "+A.nextAge+"歳")+"</small>";
+      if(bp.m===2&&bp.d===29&&!(np.m===2&&np.d===29)) nextHTML+="<br><small>平年のため3月1日から新しい年齢</small>";
+    }
+    var grade=C.gradeLabel(b.z,t.z);
+    var items=[
+      ["生まれてからの日数", num(A.lived)+" <small>日</small><br><small>生まれた日を1日目とすると "+num(A.lived+1)+"日目</small>"],
+      ["次の誕生日", nextHTML],
+      ["数え年", num(A.kazoe)+" <small>歳</small>"],
+      ["生まれた曜日", WD_LONG[C.wd(b.z)]],
+      ["生年月日の和暦", esc(w?w.full+(w.alt?"<br><small>（"+w.alt+"）</small>":""):"明治より前")],
+      ["干支・星座", C.eto(bp.y)+"年<br><small>"+C.zodiacSign(bp.m,bp.d)+"</small>"]
+    ];
+    if(grade) items.splice(3,0,["学年（4月始まり）", grade+"<br><small>ストレートに進学した場合</small>"]);
+    stats.innerHTML=statHTML(items);
+    if(w && w.lunar) warn.textContent="明治5年（1872年）以前は旧暦が使われていたため、当時の記録上の生年月日と西暦の月日は一致しないことがあります。";
+    renderTarget(b.z); renderSchool(b.z);
+  }
+  function renderTarget(bz){
+    var box=$("aTargetResult"); box.classList.remove("bad");
+    if(bz==null){ box.textContent="生年月日を入力すると表示されます。"; return; }
+    var n=readInt(aTarget,0,200,"年齢");
+    if(n===null){ box.textContent="年齢を入力してください。"; return; }
+    var d=C.ageReachDate(bz,n);
+    if(d===null){ box.classList.add("bad"); box.textContent="計算できる範囲（9999年）を超えています。"; return; }
+    var t=todayZ(), diff=d-t;
+    box.innerHTML="<b class='big'>"+C.fmt(d)+"</b> に満"+n+"歳"+"<div class='mr-sub'>"+esc(warekiText(d))+" ／ "+
+      (diff>0?"今日からあと "+num(diff)+"日":diff===0?"今日です":num(-diff)+"日前")+
+      " ／ 法律上は前日（"+C.fmtNoWd(d-1)+"）の終了時に満"+n+"歳になります</div>";
+  }
+  function renderSchool(bz){
+    var tb=$("aSchoolTable");
+    if(bz==null){ tb.innerHTML="<tr><td colspan='3'>生年月日を入力すると表示されます。</td></tr>"; return; }
+    var e=C.schoolEntryYear(bz);
+    function yl(y, m){ if(y>9999) return "—"; var w=C.toWareki(C.z(y,m,1)); return y+"年"+m+"月"+(w?"<br><small>"+w.yearLabel+"</small>":""); }
+    var rows=[["小学校",e,6],["中学校",e+6,3],["高校",e+9,3],["大学（4年制）",e+12,4]];
+    tb.innerHTML=rows.map(function(r){ return "<tr><td class='era'>"+r[0]+"</td><td>"+yl(r[1],4)+"</td><td>"+yl(r[1]+r[2],3)+"</td></tr>"; }).join("");
+  }
+  aBirthText.addEventListener("input",function(){
+    var p=C.parseFlexible(aBirthText.value);
+    if(p.empty){ setFieldErr(aBirthText,""); calcAge(); return; }
+    if(p.ok){ setFieldErr(aBirthText,""); setDate(aBirth,p.z); }
+    else setFieldErr(aBirthText,p.msg);
+    calcAge();
+  });
+  on([aBirth],"input change",function(){ if(aBirthText.value){ aBirthText.value=""; setFieldErr(aBirthText,""); } calcAge(); });
+  on([aBase],"input change",calcAge);
+  on([aTarget],"input change",calcAge);
+  $("aTodayBtn").addEventListener("click",function(){ setDate(aBase,todayZ()); calcAge(); });
+  $("aFyBtn").addEventListener("click",function(){ var p=C.ymd(todayZ()); setDate(aBase,C.z(p.m>=4?p.y+1:p.y,3,31)); calcAge(); });
+
+  /* ---------- ③ 営業日 ---------- */
+  var bStart=$("bStart"), bEnd=$("bEnd"), bHoliday=$("bHoliday"), bNenmatsu=$("bNenmatsu"), bInclude=$("bInclude"), bCustom=$("bCustom");
+  function readCustom(){
+    var set={}, bad=[], count=0;
+    String(bCustom.value).split(/[\s,、，;；]+/).forEach(function(tok){
+      if(!tok) return;
+      var p=C.parseFlexible(tok);
+      if(p.ok){ if(!set[p.z]) count++; set[p.z]=true; } else bad.push(tok);
+    });
+    setFieldErr(bCustom, bad.length ? "読み取れない日付があります："+bad.slice(0,5).join("、")+(bad.length>5?" ほか":"")+"（例：2026/8/13）" : "");
+    return {set:set, count:count, bad:bad.length};
+  }
+  function bizOpts(){ return {hol:bHoliday.checked, nen:bNenmatsu.checked, custom:readCustom().set}; }
+  /* 休みの理由を返す（営業日なら null） */
+  function offReason(n, o){
+    var g=C.wd(n);
+    if(g===0||g===6) return {t:"weekend"};
+    if(o.hol){ var hn=C.holidayName(n); if(hn) return {t:"holiday", name:hn}; if(hn===null) o.outOfRange=true; }
+    if(o.nen){ var p=C.ymd(n); if((p.m===12&&p.d>=29)||(p.m===1&&p.d<=3)) return {t:"nenmatsu"}; }
+    if(o.custom[n]) return {t:"custom"};
+    return null;
+  }
+  function calcBiz(){
+    var r=R("b"), a=readDate(bStart), b=readDate(bEnd), stats=$("bStats"), warn=$("bWarn"), note=$("bHolNote");
+    warn.textContent=""; note.hidden=true;
+    if(a.st!=="ok"||b.st!=="ok"){ rEmpty(r, emptyMsg([a,b]), "営業日数"); stats.innerHTML=""; return; }
+    var lo=Math.min(a.z,b.z), hi=Math.max(a.z,b.z);
+    if(hi-lo>36600){ rEmpty(r,"期間が長すぎます","営業日数"); stats.innerHTML=""; warn.textContent="営業日の計算は100年以内の期間で指定してください。"; return; }
+    var o=bizOpts(), biz=0, weekend=0, hol=0, nen=0, cus=0, total=0, holList=[];
+    var from=bInclude.checked?lo:lo+1, to=bInclude.checked?hi:hi-1;
+    for(var n=from;n<=to;n++){
+      total++;
+      var rs=offReason(n,o);
+      if(!rs) biz++;
+      else if(rs.t==="weekend") weekend++;
+      else if(rs.t==="holiday"){ hol++; holList.push(n); }
+      else if(rs.t==="nenmatsu") nen++;
+      else cus++;
+    }
+    var rangeText=C.fmt(from<=to?from:lo)+" 〜 "+C.fmt(from<=to?to:hi);
+    var sub=(total>0?rangeText:"開始日・終了日を除くと対象の日がありません")+(a.z>b.z?"<br>（日付が逆順だったため入れ替えて計算しました）":"");
+    rShow(r,"営業日数",num(biz),"営業日",sub, rangeText+"："+num(biz)+"営業日（総日数"+num(total)+"日）");
+    var items=[["期間の総日数",num(total)+" <small>日</small>"],["土日",num(weekend)+" <small>日</small>"]];
+    if(o.hol) items.push(["祝日・休日（平日分）",num(hol)+" <small>日</small>"]);
+    if(o.nen) items.push(["年末年始（平日分）",num(nen)+" <small>日</small>"]);
+    if(cus) items.push(["追加した休日（平日分）",num(cus)+" <small>日</small>"]);
+    stats.innerHTML=statHTML(items);
+    if(o.outOfRange) warn.textContent="期間に"+C.HOL_MIN+"〜"+C.HOL_MAX+"年の範囲外の日付が含まれています。範囲外の年の祝日は計算に含まれていません。";
+    if(holList.length){
+      var shown=holList.slice(0,40).map(function(n){ var p=C.ymd(n); return (p.y!==C.ymd(lo).y||C.ymd(lo).y!==C.ymd(hi).y?p.y+"/":"")+p.m+"/"+p.d+"（"+WD[C.wd(n)]+"）"+esc(C.holidayName(n)); });
+      note.innerHTML="<b>期間内の平日の祝日・休日：</b>"+shown.join("、")+(holList.length>40?" ほか"+(holList.length-40)+"日":"");
+      note.hidden=false;
+    }
+  }
+  function calcBizAll(){ calcBiz(); calcBizAdd(); }
+  on([bStart,bEnd],"input change",calcBiz);
+  on([bHoliday,bNenmatsu,bInclude],"change",calcBizAll);
+  bCustom.addEventListener("input",calcBizAll);
+  $("bSwap").addEventListener("click",function(){ swapDates(bStart,bEnd,calcBiz); });
+  document.querySelectorAll("[data-biz-preset]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var k=btn.getAttribute("data-biz-preset"), p=C.ymd(todayZ());
+      if(k==="thismonth"){ setDate(bStart,C.z(p.y,p.m,1)); setDate(bEnd,C.z(p.y,p.m,C.dim(p.y,p.m))); }
+      if(k==="nextmonth"){ var ny=p.m===12?p.y+1:p.y, nm=p.m===12?1:p.m+1; setDate(bStart,C.z(ny,nm,1)); setDate(bEnd,C.z(ny,nm,C.dim(ny,nm))); }
+      if(k==="thisyear"){ setDate(bStart,C.z(p.y,1,1)); setDate(bEnd,C.z(p.y,12,31)); }
+      if(k==="fiscal"){ var fy=p.m>=4?p.y:p.y-1; setDate(bStart,C.z(fy,4,1)); setDate(bEnd,C.z(fy+1,3,31)); }
+      bInclude.checked=true; calcBiz();
+    });
+  });
+
+  var bFrom=$("bFrom"), bCount=$("bCount"), bDir=$("bDir");
+  function calcBizAdd(){
+    var box=$("bAddResult"), a=readDate(bFrom), n=readInt(bCount,0,5000,"営業日数");
+    box.classList.remove("bad");
+    if(a.st!=="ok"||n===null){ box.textContent=(a.st==="bad"||bCount.getAttribute("aria-invalid"))?"入力内容を確認してください。":"開始日と営業日数を入力してください。"; return; }
+    var o=bizOpts(), step=+bDir.value, cur=a.z, left=n, guard=0;
+    while(left>0){
+      cur+=step; guard++;
+      if(!C.inRange(cur)||guard>n*30+400){ box.classList.add("bad"); box.textContent="計算できませんでした（範囲外、または休日の設定が多すぎます）。"; return; }
+      if(!offReason(cur,o)) left--;
+    }
+    var label=n===0?"同じ日":num(n)+"営業日"+(step>0?"後":"前");
+    var html="<b class='big'>"+C.fmt(cur)+"</b><div class='mr-sub'>"+C.fmt(a.z)+" から "+label+"（暦日で"+num(Math.abs(cur-a.z))+"日"+(step>0?"後":"前")+"）</div>";
+    var fromOff=offReason(a.z,o);
+    if(fromOff) html+="<div class='mr-sub'>※開始日は休日です。"+(n===0?"":"開始日の次の営業日を1営業日"+(step>0?"後":"前")+"として数えています。")+"</div>";
+    if(o.outOfRange) html+="<div class='mr-sub'>※"+C.HOL_MIN+"〜"+C.HOL_MAX+"年の範囲外の祝日は考慮されていません。</div>";
+    box.innerHTML=html;
+  }
+  on([bFrom,bCount,bDir],"input change",calcBizAdd);
+
+  // 祝日一覧
+  var hYear=$("hYear");
+  (function(){
+    var html="", cy=C.ymd(todayZ()).y;
+    for(var y=C.HOL_MAX;y>=C.HOL_MIN;y--) html+="<option value='"+y+"'"+(y===cy?" selected":"")+">"+y+"年（"+esc(C.yearToWareki(y).map(function(x){return x.label;}).join("・"))+"）</option>";
+    hYear.innerHTML=html;
+  })();
+  function renderHolidays(){
+    var list=C.holidayList(+hYear.value)||[];
+    $("hTable").innerHTML=list.map(function(h){
+      var p=C.ymd(h.z), sp=(h.name==="振替休日"||h.name==="国民の休日");
+      return "<tr><td class='nw'>"+p.m+"月"+p.d+"日</td><td class='"+wdClass(h.z)+"'>"+WD[C.wd(h.z)]+"</td><td>"+esc(h.name)+(sp?"<span class='tag'>休日</span>":"")+"</td></tr>";
+    }).join("")+"<tr><td colspan='3'><small>計 "+list.length+"日（うち平日 "+list.filter(function(h){var g=C.wd(h.z);return g!==0&&g!==6;}).length+"日）</small></td></tr>";
+  }
+  hYear.addEventListener("change",renderHolidays);
+
+  /* ---------- ④ 和暦変換 ---------- */
+  var wDate=$("wDate");
+  function calcToWareki(){
+    var r=R("w"), a=readDate(wDate);
+    if(a.st!=="ok"){ rEmpty(r, emptyMsg([a]), "和暦"); return; }
+    var w=C.toWareki(a.z);
+    if(!w){ rEmpty(r,"明治より前の日付です","和暦"); r.sub.textContent="このツールは明治（1868年1月25日〜）以降に対応しています。"; return; }
+    var sub="西暦 <b>"+C.fmt(a.z)+"</b>";
+    if(w.alt) sub+="<br>改元日のため「<b>"+esc(w.alt)+"</b>」とも表記されます。";
+    if(w.lunar) sub+="<br>明治5年12月2日（1872年12月31日）までは旧暦のため、月日は表示していません。";
+    var ap=C.ymd(a.z);
+    sub+="<br>干支は "+C.kanshi(ap.y)+"（"+C.eto(ap.y).charAt(0)+"年）";
+    rShow(r, w.lunar?"和暦（年のみ）":"和暦", w.full, "", sub, C.fmtNoWd(a.z)+" ＝ "+w.full+(w.alt?"（"+w.alt+"）":""));
+  }
+  on([wDate],"input change",calcToWareki);
+
+  var sText=$("sText"), sEra=$("sEra"), sYear=$("sYear"), sMonth=$("sMonth"), sDay=$("sDay");
+  function calcToSeireki(){
+    var r=R("s"), err=$("sErr"); err.textContent="";
+    var y=readInt(sYear,1,999,"年"), m=readInt(sMonth,1,12,"月"), d=readInt(sDay,1,31,"日");
+    if(y===null||m===null||d===null){ rEmpty(r, (sYear.getAttribute("aria-invalid")||sMonth.getAttribute("aria-invalid")||sDay.getAttribute("aria-invalid"))?"入力内容を確認してください":"年月日を入力してください","西暦"); return; }
+    var res=C.fromWareki(sEra.value,y,m,d);
+    var eraName=sEra.options[sEra.selectedIndex].text, wl=eraName+(y===1?"元":y)+"年"+m+"月"+d+"日";
+    if(!res.ok){ rEmpty(r,"変換できません","西暦"); err.textContent=res.msg; return; }
+    var p=C.ymd(res.z);
+    rShow(r, wl+" は", p.y+"年"+p.m+"月"+p.d+"日", "", WD_LONG[C.wd(res.z)]+(res.note?"<br>"+esc(res.note):""), wl+" ＝ "+C.fmt(res.z));
+  }
+  sText.addEventListener("input",function(){
+    var raw=sText.value;
+    if(!raw.trim()){ setFieldErr(sText,""); return; }
+    var s=raw.normalize?raw.normalize("NFKC"):raw;
+    var p=C.parseFlexible(raw);
+    var m=/^(令和|平成|昭和|大正|明治|[rhstmRHSTM])\s*(元|\d{1,3})(?:年|[.\/\-．])\s*(\d{1,2})(?:月|[.\/\-．])\s*(\d{1,2})/.exec(s.replace(/\s+/g,""));
+    if(m){
+      var map={"令和":"reiwa","平成":"heisei","昭和":"showa","大正":"taisho","明治":"meiji",r:"reiwa",h:"heisei",s:"showa",t:"taisho",m:"meiji"};
+      sEra.value=map[m[1].toLowerCase()]||map[m[1]]; sYear.value=m[2]==="元"?1:+m[2]; sMonth.value=+m[3]; sDay.value=+m[4];
+      setFieldErr(sText,""); calcToSeireki(); return;
+    }
+    if(p.ok){ setFieldErr(sText,"西暦の日付です。和暦（例：令和8年1月1日）を入力してください。"); return; }
+    setFieldErr(sText,"読み取れませんでした。例：令和8年1月1日、R8.1.1、H31/4/30");
+  });
+  on([sEra,sYear,sMonth,sDay],"input change",calcToSeireki);
+
+  var mToW=$("wModeToWareki"), mToS=$("wModeToSeireki");
+  function wMode(toW){
+    mToW.setAttribute("aria-pressed",toW?"true":"false"); mToS.setAttribute("aria-pressed",toW?"false":"true");
+    $("wToWareki").hidden=!toW; $("wToSeireki").hidden=toW;
+  }
+  mToW.addEventListener("click",function(){ wMode(true); });
+  mToS.addEventListener("click",function(){ wMode(false); });
+
+  var yYear=$("yYear");
+  function calcYear(){
+    var box=$("yResult"), Y=readInt(yYear,1,9999,"西暦年");
+    if(Y===null){ box.textContent="西暦年を入力してください。"; return; }
+    var list=C.yearToWareki(Y);
+    if(!list.length){ box.innerHTML="<b class='big'>"+Y+"年</b><div class='mr-sub'>明治より前の年です（"+C.kanshi(Y)+"年）。</div>"; return; }
+    box.innerHTML="<b class='big'>"+Y+"年 ＝ "+list.map(function(x){ return esc(x.label); }).join(" ／ ")+"</b>"+
+      (list.length>1 || !list[0].whole ? "<div class='mr-sub'>"+list.map(function(x){ var a=C.ymd(x.from), b=C.ymd(x.to); return esc(x.label)+"："+a.m+"月"+a.d+"日〜"+b.m+"月"+b.d+"日"; }).join("、")+"</div>" : "")+
+      "<div class='mr-sub'>干支："+C.kanshi(Y)+"（"+C.eto(Y).charAt(0)+"年）"+(Y<1873?" ／ 明治5年以前は旧暦のため、和暦の年の区切りは西暦と少しずれます。":"")+"</div>";
+  }
+  on([yYear],"input change",calcYear);
+
+  (function(){
+    var t=todayZ();
+    $("eraTable").innerHTML=C.ERAS.map(function(e){
+      var hl=(t>=e.start&&(e.end===null||t<=e.end))?" class='hl'":"";
+      return "<tr"+hl+"><td class='era'>"+e.name+"</td><td class='nw'>"+C.fmtNoWd(e.start)+" 〜<br>"+(e.end===null?"現在":C.fmtNoWd(e.end))+"</td><td class='nw'>西暦 − "+(e.sy-1)+"</td></tr>";
+    }).join("");
+  })();
+
+  /* ---------- ⑤ カウントダウン ---------- */
+  var cDate=$("cDate"), cTime=$("cTime"), cTitle=$("cTitle");
+  function cdTarget(n, timeStr){
+    var p=C.ymd(n), d=new Date(0), hh=0, mm=0;
+    if(timeStr){ var t=timeStr.split(":"); hh=+t[0]||0; mm=+t[1]||0; }
+    d.setFullYear(p.y,p.m-1,p.d); d.setHours(hh,mm,0,0); return d;
+  }
+  function calcCountdown(){
+    var r=R("c"), a=readDate(cDate), grid=$("cGrid"), stats=$("cStats");
+    var title=cTitle.value.trim(), name=title?"「"+title+"」":"目標の日";
+    if(a.st!=="ok"){ rEmpty(r, emptyMsg([a]), "あと"); grid.hidden=true; stats.innerHTML=""; return; }
+    var hasTime=!!cTime.value, t=todayZ(), dayDiff=a.z-t;
+    var diffMs=cdTarget(a.z,cTime.value).getTime()-Date.now();
+    var when=C.fmt(a.z)+(hasTime?" "+cTime.value:"");
+    if(dayDiff>0) rShow(r, name+"まで あと", num(dayDiff), "日", esc(when), name+"（"+when+"）まで あと"+num(dayDiff)+"日");
+    else if(dayDiff===0){
+      if(hasTime && diffMs>0) rShow(r, name+"は", "今日", cTime.value+" から", esc(when), name+"は今日（"+when+"）");
+      else if(hasTime) rShow(r, name+"は", "今日", "（時刻を過ぎました）", esc(when), name+"は今日（"+when+"）");
+      else rShow(r, name+"は", "今日", "です", esc(when), name+"は今日（"+when+"）");
+    }
+    else rShow(r, name+"から", num(-dayDiff), "日が経過", esc(when)+" は過ぎています", name+"（"+when+"）から"+num(-dayDiff)+"日経過");
+    if(hasTime){
+      grid.hidden=false;
+      var s=Math.floor(Math.abs(diffMs)/1000);
+      $("cDays").textContent=num(Math.floor(s/86400)); $("cHours").textContent=Math.floor(s%86400/3600);
+      $("cMins").textContent=Math.floor(s%3600/60); $("cSecs").textContent=s%60;
+      if(diffMs<=0 && dayDiff>=0) grid.hidden=true;
+    } else grid.hidden=true;
+    if(cdStatsKey!==a.z+"|"+t){ cdStatsKey=a.z+"|"+t; renderCdStats(a.z,t); }
+  }
+  var cdStatsKey="";
+  function renderCdStats(n,t){
+    var stats=$("cStats"), items=[], hn=C.holidayName(n);
+    items.push(["目標の日", WD_LONG[C.wd(n)]+(hn?"・"+esc(hn):"")+"<br><small>"+esc(warekiText(n))+"</small>"]);
+    if(n>t){
+      var dd=n-t, sp=C.span(t,n);
+      items.push(["期間にすると", (sp.y||sp.m? spanText(sp) : num(dd)+"日")+"<br><small>約"+(Math.round(dd/7*10)/10)+"週間</small>"]);
+      if(dd<=36600){
+        var o={hol:true,nen:false,custom:{}}, biz=0, we=0, wkends=0;
+        for(var k=t+1;k<=n;k++){
+          var rs=offReason(k,o), g=C.wd(k);
+          if(!rs) biz++; else if(rs.t==="weekend") we++;
+          if(g===6 || (g===0 && k===t+1)) wkends++;
+        }
+        items.push(["目標日までの営業日", num(biz)+" <small>日</small><br><small>明日から目標日まで・土日祝を除く</small>"]);
+        items.push(["目標日までの週末", num(wkends)+" <small>回</small><br><small>土日 計"+num(we)+"日</small>"]);
+      }
+    }
+    stats.innerHTML=statHTML(items);
+  }
+  on([cDate,cTime],"input change",function(){ cdStatsKey=""; calcCountdown(); });
+  cTitle.addEventListener("input",calcCountdown);
+  document.querySelectorAll("[data-cd-preset]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var k=btn.getAttribute("data-cd-preset"), t=todayZ(), y=C.ymd(t).y;
+      if(k==="yearend") setDate(cDate,C.z(y,12,31));
+      if(k==="newyear") setDate(cDate,C.z(y+1,1,1));
+      if(k==="week") setDate(cDate,t+7);
+      if(k==="100") setDate(cDate,t+100);
+      if(k==="cleartime") cTime.value="";
+      cdStatsKey=""; calcCountdown();
+    });
+  });
+
+  // 保存
+  var STORE="dateAgeCalc.countdowns.v1";
+  function loadSaved(){ try{ var v=JSON.parse(localStorage.getItem(STORE)||"[]"); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+  function storeSaved(list){ try{ localStorage.setItem(STORE, JSON.stringify(list)); return true; }catch(e){ return false; } }
+  function renderSaved(){
+    var list=loadSaved(), ul=$("cSaved"), t=todayZ();
+    ul.innerHTML=list.map(function(it,i){
+      var p=C.parseFlexible(it.date); if(!p.ok) return "";
+      var dd=p.z-t, left=dd>0?"あと"+num(dd)+"日":dd===0?"今日":num(-dd)+"日経過";
+      return "<li><button type='button' class='sv-main' data-load='"+i+"'><b>"+esc(it.title||"（名前なし）")+"</b><span>"+C.fmt(p.z)+(it.time?" "+esc(it.time):"")+"</span></button><span class='sv-left'>"+left+"</span><button type='button' class='sv-del' data-del='"+i+"' aria-label='"+esc(it.title||"この項目")+"を削除'>×</button></li>";
+    }).join("");
+  }
+  $("cSave").addEventListener("click",function(){
+    var a=readDate(cDate), msg=$("cSaveMsg");
+    if(a.st!=="ok"){ msg.textContent="目標の日を入力してください。"; return; }
+    var list=loadSaved(), item={title:cTitle.value.trim().slice(0,40), date:C.iso(a.z), time:cTime.value||""};
+    list=list.filter(function(x){ return !(x.title===item.title&&x.date===item.date&&x.time===item.time); });
+    list.unshift(item); if(list.length>20) list.length=20;
+    msg.textContent=storeSaved(list)?"保存しました。":"保存できませんでした（ブラウザの設定で保存が無効になっている可能性があります）。";
+    setTimeout(function(){ msg.textContent=""; },2500);
+    renderSaved();
+  });
+  $("cSaved").addEventListener("click",function(e){
+    var el=e.target.closest("[data-load],[data-del]"); if(!el) return;
+    var list=loadSaved();
+    if(el.hasAttribute("data-del")){ list.splice(+el.getAttribute("data-del"),1); storeSaved(list); renderSaved(); return; }
+    var it=list[+el.getAttribute("data-load")]; if(!it) return;
+    cTitle.value=it.title||""; cDate.value=it.date; cTime.value=it.time||""; cdStatsKey=""; calcCountdown();
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  /* ---------- 初期値 ---------- */
+  function initValues(){
+    var t=T0, p=C.ymd(t);
+    setDate(dStart,t); setDate(dEnd,t+30);
+    setDate(xFrom,t);
+    setDate(aBase,t);
+    setDate(bStart,C.z(p.y,p.m,1)); setDate(bEnd,C.z(p.y,p.m,C.dim(p.y,p.m))); setDate(bFrom,t);
+    setDate(wDate,t);
+    var w=C.toWareki(t); if(w){ sEra.value=w.era.key; sYear.value=w.year; sMonth.value=p.m; sDay.value=p.d; }
+    yYear.value=p.y;
+    setDate(cDate,C.z(p.y,12,31)===t?C.z(p.y+1,1,1):C.z(p.y,12,31));
+  }
+  function recalcAll(){ calcDays(); calcAdd(); calcAge(); calcBiz(); calcBizAdd(); renderHolidays(); calcToWareki(); calcToSeireki(); calcYear(); cdStatsKey=""; calcCountdown(); renderSaved(); }
+  initValues(); recalcAll();
+  activate((location.hash||"#days").slice(1));
+
+  /* 1秒ごと：カウントダウン更新・日付が変わったら全体を再計算 */
+  setInterval(function(){
+    if(todayZ()!==T0){ renderToday(); recalcAll(); return; }
+    if(!$("panel-countdown").hidden) calcCountdown();
+  },1000);
+})();
+</script>
+</body>
+</html>
