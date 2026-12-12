@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>政令月収の計算｜市営住宅・公営住宅の収入分位と申込資格（無料）</title>
+<meta name="description" content="市営住宅・公営住宅の政令月収（収入月額）を、世帯員ごとの給与・年金・事業収入と控除から計算。収入分位と家賃算定基礎額、15.8万・21.4万・25.9万円の申込可否、基準までの余裕額も出します。">
+<link rel="canonical" href="https://nhonyx.com/public-housing-income-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="政令月収の計算｜市営住宅・公営住宅の収入分位と申込資格（無料）">
+<meta property="og:description" content="市営住宅・公営住宅の政令月収（収入月額）を、世帯員ごとの給与・年金・事業収入と控除から計算。収入分位と家賃算定基礎額、15.8万・21.4万・25.9万円の申込可否、基準までの余裕額も出します。">
+<meta property="og:url" content="https://nhonyx.com/public-housing-income-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a4b00; --warn-bg: #fff4e0; --ng: #a50e0e; --ng-bg: #fdf3f2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --warn: #fdd663; --warn-bg: #33290f; --ng: #f6aea9; --ng-bg: #2c1f20;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .nb { display: inline-block; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card-h { font-size: 19px; line-height: 1.4; margin: 0 0 10px; }
+  .field { margin: 0 0 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; line-height: 1.5; }
+  input, select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
+    background-position: calc(100% - 23px) 50%, calc(100% - 17px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  input[type="checkbox"] { width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0 10px 0 0; flex: none; accent-color: var(--accent); }
+  .check { display: flex; align-items: flex-start; min-height: 44px; padding: 8px 0; font-weight: 600; cursor: pointer; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; white-space: pre-line; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .two .field { margin-bottom: 10px; }
+  details.opt { border-top: 1px solid var(--line); margin: 6px 0 0; }
+  details.opt summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; line-height: 1.4; }
+  details.opt[open] summary { margin-bottom: 6px; }
+  .opt-body { padding: 0 0 6px; }
+
+  .member { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 6px; margin: 0 0 12px; background: var(--card); }
+  .mhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+  .mhead h3 { font-size: 17px; line-height: 1.4; margin: 0; }
+  .rm { font: inherit; font-size: 14px; min-height: 44px; padding: 6px 14px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--sub); flex: none; }
+  .adds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 6px; }
+  .add { font: inherit; font-size: 15px; line-height: 1.4; min-height: 48px; padding: 8px 10px; border-radius: 12px; cursor: pointer; border: 1px dashed var(--accent); background: var(--accent-weak); color: var(--accent); font-weight: 600; }
+  .add:disabled { opacity: .45; cursor: not-allowed; }
+
+  .result { margin-top: 4px; padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .result-label { font-size: 15px; color: var(--sub); font-weight: 600; line-height: 1.5; }
+  .result-value { display: block; font-size: 34px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .result-value small { font-size: 18px; font-weight: 600; }
+  .result-sub { margin: 4px 0 0; font-size: 15px; line-height: 1.65; }
+  .rankbox { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .rankbox > div { padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); }
+  .rankbox .k { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .rankbox .v { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  .rankbox .v small { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }
+  .small { font-size: 14px; line-height: 1.65; color: var(--sub); margin: 8px 0 0; }
+  .block { margin-top: 20px; }
+  .block h3 { font-size: 17px; line-height: 1.45; margin: 0 0 6px; }
+  .block p { margin: 6px 0; font-size: 15px; line-height: 1.65; }
+  .verdict { padding: 12px 14px; border-radius: 10px; border: 2px solid var(--ok); background: var(--ok-bg); margin: 6px 0 10px; }
+  .verdict.ng { border-color: var(--ng); background: var(--ng-bg); }
+  .verdict .t { font-size: 19px; font-weight: 700; line-height: 1.4; color: var(--ok); }
+  .verdict.ng .t { color: var(--ng); }
+  .verdict p { margin: 4px 0 0; font-size: 14px; line-height: 1.6; }
+  .rows { margin: 8px 0 0; padding: 0; list-style: none; }
+  .rows li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.6; }
+  .rows li.sel { background: var(--accent-weak); margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 8px; }
+  .rows .k { display: block; font-weight: 600; }
+  .rows .v { display: block; }
+  .rows .s { display: block; font-size: 14px; color: var(--sub); }
+  .rows .lab { display: block; font-size: 14px; font-weight: 400; color: var(--sub); line-height: 1.5; }
+  .badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-right: 6px; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .badge.ng { background: var(--ng-bg); color: var(--ng); border-color: var(--ng); }
+  .badge.sel { background: var(--accent); color: var(--card); border-color: var(--accent); }
+  .table-wrap { overflow-x: auto; margin-top: 6px; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+  .cmp th, .cmp td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .cmp th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .cmp td.n, .cmp th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cmp tr.total td { font-weight: 700; }
+  .notice { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); font-size: 14px; line-height: 1.65; }
+  .notice p { margin: 4px 0; }
+  .notice .t { font-weight: 700; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin-top: 14px;
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .empty-msg { margin: 0; padding: 14px; border-radius: 10px; background: var(--bg); color: var(--sub); font-size: 16px; line-height: 1.7; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ol, .text ul { padding-left: 1.4em; }
+  .text .ex { display: block; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+  .text table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; margin: 8px 0; }
+  .text th, .text td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .text th { font-size: 13px; color: var(--sub); font-weight: 600; white-space: nowrap; }
+  .text td.n, .text th.n { text-align: right; white-space: nowrap; }
+  .text .src { font-size: 14px; color: var(--sub); }
+  .text table.rates th, .text table.rates td { white-space: normal; }
+  .text table.rates td:first-child { white-space: nowrap; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .result-value { font-size: 30px; }
+    .two { grid-template-columns: 1fr; }
+    .two.keep { grid-template-columns: 1fr 1fr; gap: 0 8px; }
+    .two.keep input { padding-left: 10px; padding-right: 10px; }
+    .adds { gap: 6px; }
+    .add { font-size: 14px; padding: 6px 4px; }
+    .rankbox { gap: 8px; }
+    .rankbox > div { padding: 10px 12px; }
+    .rankbox .v { font-size: 18px; }
+    table.cmp, .text table { font-size: 14px; }
+    .cmp th, .cmp td, .text th, .text td { padding: 8px 4px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1><span class="nb">公営住宅</span> <span class="nb">政令月収・収入分位・</span><span class="nb">申込資格計算</span></h1>
+  <p class="lead">市営住宅・県営住宅の「政令月収（収入月額）」を、世帯の給与・年金・事業収入と控除から計算します。収入分位と家賃算定基礎額、申込できる収入か、基準まであといくらかも分かります。</p>
+
+  <section class="card" id="in-card" aria-labelledby="in-heading">
+    <h2 id="in-heading" class="card-h">世帯の収入を入れる</h2>
+
+    <div class="field">
+      <label for="year">所得の年分</label>
+      <select id="year" aria-describedby="year-hint year-err">
+        <option value="r6">令和6年分以前（2024年の所得）</option>
+        <option value="r7" selected>令和7年分（2025年の所得）</option>
+        <option value="r8">令和8・9年分（2026・2027年の所得）</option>
+      </select>
+      <p class="hint" id="year-hint">募集案内の「令和◯年中の所得」にあたる年です。申込の時期ごとに決まっています。令和10年分以後は未対応です。</p>
+      <p class="err" id="year-err" role="alert" hidden></p>
+    </div>
+
+    <div id="members"></div>
+
+    <div class="adds" id="adds">
+      <button type="button" class="add" id="add-spouse">＋ 配偶者</button>
+      <button type="button" class="add" id="add-cohab">＋ 同居の家族</button>
+      <button type="button" class="add" id="add-away">＋ 別居の扶養親族</button>
+    </div>
+    <p class="hint" id="adds-hint">入居する予定の全員（本人を含めて最大10人）を入れてください。別居の扶養親族は、収入を合算せず控除だけを数えます。</p>
+
+    <details class="opt" id="opt-detail">
+      <summary>詳細な設定（調整控除・ひとり親控除の額）</summary>
+      <div class="opt-body">
+        <label class="check" for="adjust"><input id="adjust" type="checkbox"><span>所得金額調整控除を使う（給与と年金の両方がある人）</span></label>
+        <p class="hint">神戸市・大阪市は使う案内です。自治体によって扱いが違うので、募集案内で確認してください。</p>
+        <div class="field">
+          <label for="hitori">ひとり親控除の額</label>
+          <select id="hitori">
+            <option value="35" selected>35万円（現行）</option>
+            <option value="38">38万円（令和10年7月1日以後の計算・申込）</option>
+          </select>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="std-card" aria-labelledby="std-heading">
+    <h2 id="std-heading" class="card-h">申込基準（自治体で決まります）</h2>
+    <div class="field">
+      <label for="preset">申し込む自治体</label>
+      <select id="preset" aria-describedby="preset-hint">
+        <option value="none" selected>選ばない（3つの基準を並べる）</option>
+        <option value="osakafu">大阪府営住宅</option>
+        <option value="osakashi">大阪市営住宅（令和8年11月募集）</option>
+        <option value="kobe">神戸市営住宅</option>
+        <option value="ako">赤穂市営住宅</option>
+        <option value="manual">基準の金額を自分で入れる</option>
+      </select>
+      <p class="hint" id="preset-hint"></p>
+    </div>
+    <div class="field" id="cls-field" hidden>
+      <label for="cls">あなたの世帯の区分</label>
+      <select id="cls" aria-describedby="cls-hint"></select>
+      <p class="hint" id="cls-hint"></p>
+    </div>
+    <div id="manual-box" hidden>
+      <div class="field">
+        <label for="lim-general">一般世帯の基準（月額・円）</label>
+        <input id="lim-general" type="text" inputmode="numeric" autocomplete="off" value="158000" aria-describedby="lim-general-err">
+        <p class="err" id="lim-general-err" role="alert" hidden></p>
+      </div>
+      <div class="two">
+        <div class="field">
+          <label for="lim-a">条例で定める区分の基準（1）</label>
+          <input id="lim-a" type="text" inputmode="numeric" autocomplete="off" placeholder="例：214000（なければ空）" aria-describedby="lim-a-err">
+          <p class="err" id="lim-a-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="lim-b">条例で定める区分の基準（2）</label>
+          <input id="lim-b" type="text" inputmode="numeric" autocomplete="off" placeholder="例：259000（なければ空）" aria-describedby="lim-b-err">
+          <p class="err" id="lim-b-err" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="result-card" aria-labelledby="result-heading">
+    <h2 id="result-heading" class="card-h">計算結果</h2>
+    <p class="empty-msg" id="res-empty">上の欄に、給与・年金・事業などの収入を入れると、ここに政令月収と申込できる収入かが出ます。</p>
+    <div id="res-body" aria-live="polite" hidden>
+      <div class="result" id="res-main"></div>
+      <div class="rankbox" id="res-rank"></div>
+      <p class="small" id="res-rent"></p>
+      <div class="block" id="res-judge-block">
+        <h3>申込の収入基準との比較</h3>
+        <div id="res-verdict"></div>
+        <ul class="rows" id="res-judge"></ul>
+      </div>
+      <div class="block">
+        <h3>あといくらまで？（余裕額の逆算）</h3>
+        <div class="field" id="rv-field" hidden>
+          <label for="rv-member">給与収入を変えて試す人</label>
+          <select id="rv-member"></select>
+        </div>
+        <ul class="rows" id="res-margin"></ul>
+      </div>
+      <div class="block">
+        <h3>入居したあとの目安（収入超過・高額所得者）</h3>
+        <div id="res-after"></div>
+      </div>
+      <details class="opt" id="opt-breakdown">
+        <summary>計算の内訳（世帯員ごとの所得と控除）</summary>
+        <div class="opt-body" id="res-detail"></div>
+      </details>
+      <div id="res-notes"></div>
+    </div>
+    <div class="notice" id="res-confirm">
+      <p class="t">募集案内・条例で必ず確認してください</p>
+      <p>この結果は目安です。基準の金額、収入の数え方、年齢を判定する日、申込できる世帯の条件は自治体ごとに違い、募集のたびに変わることもあります。申し込む自治体の募集案内（収入の計算方法の欄）と照らしてください。</p>
+    </div>
+    <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「所得の年分」を選びます。募集案内に「令和◯年中の所得」と書かれている年です。2026年末の募集では令和7年分（2025年の所得）が多く、選んだ年で給与所得控除の最低額が変わります。</li>
+      <li>本人の年齢と、給与収入（源泉徴収票の「支払金額」）、課税される公的年金の収入、事業・不動産・利子などの所得金額（収入から必要経費を引いた額）を、1年分で入れます。空の欄は0円として計算します。</li>
+      <li>入居する予定の家族がいれば、「＋配偶者」「＋同居の家族」で人を足して、同じように入れます。別居の親などを扶養している場合は「＋別居の扶養親族」で年齢だけを入れます。障害者・寡婦・ひとり親の方は、各世帯員の「障害・寡婦・ひとり親の控除」を開いて選びます。</li>
+      <li>「申込基準」で、申し込む自治体と世帯の区分を選びます。自治体を選ばなければ、15.8万円・21.4万円・25.9万円の3つの基準を並べて見られます。</li>
+    </ol>
+    <span class="ex">例：単身で、給与収入が2,967,999円（令和7年分）。<br>→ 給与所得は1,994,800円、給与所得者の控除10万円を引いた年額が1,894,800円で、政令月収は157,900円（第4分位・家賃算定基礎額51,200円）です。一般世帯の基準15.8万円以下なので、収入の面では申込できる範囲です。給与収入が1円増えて2,968,000円になると、4,000円刻みの計算で政令月収は158,133.33円となり、基準を超えます。</span>
+
+    <h2>計算の仕組み</h2>
+    <p>公営住宅法施行令の定めでは、政令月収は「入居者と同居者の過去1年間の所得金額の合計から、控除の合計を引き、12で割った額」です。所得は収入そのものではなく、所得税の考え方で出した「所得」（給与所得、公的年金等の雑所得、事業所得など）です。このツールは、年額で基準と比べます（年額が基準×12以下なら基準以内）。月額の端数による1円のずれを避けるためです。</p>
+    <p>給与収入は、所得税法の別表第五の考え方で給与所得に直します。660万円未満は収入を4,000円単位に切り捨ててから式に当てはめます。たとえば令和7年分は、収入が190万円以上360万円未満なら「収入×0.7−8万円」、360万円以上660万円未満なら「収入×0.8−44万円」、660万円以上850万円未満なら「収入×0.9−110万円」、850万円以上なら「収入−195万円」です。公的年金は、65歳以上か未満かで控除額が違う表で年金所得に直します。遺族年金・障害年金・雇用保険・生活保護などの非課税のものは入れません。</p>
+    <p>そこから、次の控除を世帯の人数や状況に応じて引きます。</p>
+    <table>
+      <thead><tr><th>控除</th><th class="n">金額（1人）</th><th>対象</th></tr></thead>
+      <tbody>
+        <tr><td>給与所得者・年金所得者</td><td class="n">10万円</td><td>給与所得か年金所得がある人。両方あっても1人10万円まで（所得が10万円未満ならその額）</td></tr>
+        <tr><td>同居者・扶養親族</td><td class="n">38万円</td><td>申込者以外の同居者全員と、別居の扶養親族</td></tr>
+        <tr><td>老人扶養</td><td class="n">10万円</td><td>70歳以上の同一生計配偶者・扶養親族</td></tr>
+        <tr><td>特定扶養</td><td class="n">25万円</td><td>16歳以上23歳未満の扶養親族（配偶者は対象外）</td></tr>
+        <tr><td>障害者／特別障害者</td><td class="n">27万円／40万円</td><td>重ねては引けません</td></tr>
+        <tr><td>寡婦</td><td class="n">27万円</td><td>本人の所得からイの控除を引いた残りが上限。合計所得500万円以下</td></tr>
+        <tr><td>ひとり親</td><td class="n">35万円</td><td>寡婦と同じ上限と条件。令和10年7月1日以後の計算は38万円</td></tr>
+      </tbody>
+    </table>
+    <p>同居者を扶養親族として数えるときの所得の上限は、令和6年分以前が48万円、令和7年分が58万円、令和8・9年分が62万円です。</p>
+    <p>政令月収で、収入分位と家賃算定基礎額が決まります（施行令2条2項）。境目はどれも「以下」です。</p>
+    <table>
+      <thead><tr><th>分位</th><th>政令月収（万円）</th><th class="n">収入分位</th><th class="n">家賃算定基礎額</th></tr></thead>
+      <tbody>
+        <tr><td>第1</td><td>〜10.4</td><td class="n">〜10%</td><td class="n">34,400円</td></tr>
+        <tr><td>第2</td><td>10.4超〜12.3</td><td class="n">10〜15%</td><td class="n">39,700円</td></tr>
+        <tr><td>第3</td><td>12.3超〜13.9</td><td class="n">15〜20%</td><td class="n">45,400円</td></tr>
+        <tr><td>第4</td><td>13.9超〜15.8</td><td class="n">20〜25%</td><td class="n">51,200円</td></tr>
+        <tr><td>第5</td><td>15.8超〜18.6</td><td class="n">25〜32.5%</td><td class="n">58,500円</td></tr>
+        <tr><td>第6</td><td>18.6超〜21.4</td><td class="n">32.5〜40%</td><td class="n">67,500円</td></tr>
+        <tr><td>第7</td><td>21.4超〜25.9</td><td class="n">40〜50%</td><td class="n">79,000円</td></tr>
+        <tr><td>第8</td><td>25.9超</td><td class="n">50%〜</td><td class="n">91,100円</td></tr>
+      </tbody>
+    </table>
+    <p>実際の家賃は「家賃算定基礎額 × 市町村立地係数 × 規模係数 × 経過年数係数 × 利便性係数」で、100円未満を切り捨てます。係数は住宅ごとに違い（立地係数は市町村ごとに国が告示、規模係数は床面積÷65㎡など）、近傍同種の住宅の家賃が上限です。このツールは基礎額までを出します。住宅ごとの家賃は募集案内で確認してください。</p>
+    <p>申込できる収入の基準は、法23条と施行令6条で次の考え方になっています。国は「15.8万円」を参酌基準（収入分位25%）として示し、実際の金額は自治体が条例で決めます。高齢者・障害者・子育て世帯など「特に居住の安定を図る必要がある」世帯は、政令の上限25.9万円（収入分位50%）以下で、条例で別の基準を置けます。21.4万円は、以前の政令で裁量階層の上限だった額で、今も多くの自治体が条例で使っています。「子育て世帯は25.9万円」も国の一律のルールではなく、自治体の選択です。</p>
+    <p>入居後は、3年以上入居して政令月収が基準を超えると「収入超過者」になり、明け渡しの努力義務と割増家賃の対象です（法28条、施行令8条）。基準は、その世帯に当てはまる入居収入基準（一般世帯なら15.8万円など）です。割増家賃は「（近傍同種家賃−本来の家賃）×率＋本来の家賃」で、100円未満を切り捨てます。率は、基準を超えてから何年度目か、政令月収がどの区分かで決まります。</p>
+    <table class="rates">
+      <thead><tr><th>年度</th><th class="n">18.6万円以下</th><th class="n">18.6超〜21.4万円</th><th class="n">21.4超〜25.9万円</th><th class="n">25.9万円超</th></tr></thead>
+      <tbody>
+        <tr><td>初年度</td><td class="n">1/5</td><td class="n">1/4</td><td class="n">1/2</td><td class="n">1</td></tr>
+        <tr><td>2年度目</td><td class="n">2/5</td><td class="n">2/4</td><td class="n">1</td><td class="n">1</td></tr>
+        <tr><td>3年度目</td><td class="n">3/5</td><td class="n">3/4</td><td class="n">1</td><td class="n">1</td></tr>
+        <tr><td>4年度目</td><td class="n">4/5</td><td class="n">1</td><td class="n">1</td><td class="n">1</td></tr>
+        <tr><td>5年度目以降</td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n">1</td></tr>
+      </tbody>
+    </table>
+    <p>例：本来の家賃30,000円・近傍同種家賃80,000円で、政令月収が18.6万円超〜21.4万円なら、初年度は（80,000−30,000）×1/4＋30,000＝42,500円、2年度目は×2/4で55,000円です。</p>
+    <p>5年以上入居して、最近2年間引き続き政令月収が31.3万円を超えると「高額所得者」で、明け渡しの請求の対象になります（法29条、施行令9条）。判定のときだけ、配偶者以外の同居者の所得は124.8万円を超える部分だけを合算します。</p>
+    <p>計算例（令和7年分）：</p>
+    <ul>
+      <li>単身・給与収入2,967,999円 → 4,000円単位に切り捨てて2,964,000円。2,964,000×0.7−8万円＝1,994,800円。イの控除10万円を引いて1,894,800円。÷12＝157,900円（第4分位、基礎額51,200円）。</li>
+      <li>単身・給与収入2,968,000円 → 2,968,000×0.7−8万円＝1,997,600円。イを引いて1,897,600円。÷12＝158,133.33円（第5分位、基礎額58,500円）。15.8万円を超えます。</li>
+      <li>夫の給与収入4,471,999円・妻・子2人（収入なし）→ 4,468,000×0.8−44万円＝3,134,400円。イ10万円と、同居者3人の38万円×3＝114万円を引いて1,894,400円。÷12＝157,866.67円（第4分位）。</li>
+    </ul>
+    <p class="src">出典：公営住宅法（16条・23条・28条・29条）、公営住宅法施行令（1条・2条・6条・8条・9条・10条）、国土交通省「公営住宅法施行令等の一部改正について」、国税庁タックスアンサー No.1410（給与所得控除）・No.1600（公的年金等の課税関係）・No.1180（扶養控除）、大阪府営住宅条例、大阪市・神戸市・赤穂市の募集案内・公開資料（調査：2026年12月）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li><strong>結果は目安です。</strong>基準の金額、対象になる世帯、収入の数え方、年齢を判定する日（その年の12月31日・申込最終日・1月1日など）は自治体ごとに違います。必ず申し込む自治体の募集案内と条例で確認してください。</li>
+      <li>収入の基準を満たしても、申込にはほかの条件（住宅に困っていること、同居する親族の要件、市内に住んでいることなど）があります。ここでは収入の基準だけを見ています。</li>
+      <li>月額の端数の処理は自治体で違います（小数第2位を切り上げて0.1円単位にする、1円未満を切り捨てる、など）。基準の1円〜11円上は、自治体の計算だと分位や可否が変わることがあるため、注記を出します。</li>
+      <li>所得金額調整控除を使うかどうかは自治体で扱いが違うため、設定で切り替えます。給与収入が850万円を超える人の別の調整控除（特別障害者や23歳未満の扶養親族がいる場合）は扱っていません。この収入帯は、どの基準も超えるため結果が変わりません。</li>
+      <li>19〜22歳で所得が扶養の上限を超える同居の家族（特定親族）は、このツールでは扶養親族として数えません（同居者の38万円のみ）。自治体で扱いが違う可能性があるため、注記を出します。</li>
+      <li>令和10年分以後の給与所得（給与所得控除の最低額が69万円になる）、就職後1年未満など前年の所得が使えない場合の「認定収入」、2か所以上の給与の合算（合計額を1人の給与収入に入れてください）、公的年金等以外の所得が1,000万円を超える場合の年金控除の減額、改良住宅などの別の制度は扱っていません。</li>
+      <li>入力した内容は、この端末のブラウザの中だけで計算します。外部に送信せず、保存もしません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>政令月収とは何ですか？</h3>
+    <p>公営住宅の申込資格や家賃を決めるために使う、世帯の収入の月額です。「世帯の過去1年間の所得の合計から、扶養などの控除を引いて12で割った額」で、会社員の月給や手取りとは違います。募集案内では「収入月額」「月額所得額」とも呼ばれます。</p>
+    <h3>年収から政令月収を出すにはどうしますか？</h3>
+    <p>給与収入（年収）を給与所得に直し、世帯員の所得を足して、控除を引き、12で割ります。このツールは、世帯員ごとの給与・年金・事業の収入を入れるだけで、その手順をまとめて計算します。</p>
+    <h3>申込できる収入の目安はいくらですか？</h3>
+    <p>一般の世帯は、多くの自治体で政令月収15.8万円以下です。高齢者・障害者・子育て世帯などは、21.4万円や25.9万円まで広げている自治体があります。単身で給与収入が約296万円まで、夫婦と子2人の世帯で約447万円までが15.8万円以内の目安です（令和7年分）。自治体によって違うので、申し込む自治体を選んで確かめてください。</p>
+    <h3>収入が基準を超えたらどうなりますか？</h3>
+    <p>申込のときは、基準を超えると申込できません。入居後に3年以上たって基準を超えると収入超過者となり、割増家賃がかかります。5年以上入居し、最近2年間引き続き政令月収が31.3万円を超えると高額所得者で、明け渡しの請求の対象になります。</p>
+    <h3>年金だけの世帯や、パート収入の場合はどうなりますか？</h3>
+    <p>年金は、年金収入から控除額を引いた年金所得（65歳以上なら収入が110万円以下は0円）で数えます。パートの給与も給与収入として入れます。年金収入と給与収入の両方がある人は、「所得金額調整控除」を使う自治体では、詳細な設定でオンにすると反映できます。遺族年金・障害年金は非課税のため入れません。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。保存もしません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   お金は円の整数で計算し、割合は整数の分数（×3/4・×17/20・×19/20・×9/10）で、1円未満を切り捨てる。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var MAX_YEN = 10000000000;        /* 入力の上限（100億円） */
+  var MAX_MEMBERS = 10;
+  var BOUNDS = [104000, 123000, 139000, 158000, 186000, 214000, 259000]; /* 分位1〜7の上限（政令月収） */
+  var BASES = [34400, 39700, 45400, 51200, 58500, 67500, 79000, 91100];  /* 家賃算定基礎額（施行令2条2項） */
+  var PCTS = ["0〜10%", "10〜15%", "15〜20%", "20〜25%", "25〜32.5%", "32.5〜40%", "40〜50%", "50%〜"];
+  var KOGAKU = 313000;              /* 高額所得者の基準（施行令9条） */
+  var KOGAKU_CAP = 1248000;         /* 高額判定で、配偶者以外の同居者の所得のうち合算しない額（施行令9条2項） */
+  var FUYO = { r6: 480000, r7: 580000, r8: 620000 };   /* 扶養親族・同一生計配偶者の所得の上限（以下） */
+  var LIMIT_MAX = 259000;           /* 申込基準の上限（施行令6条1項の裁量階層の上限） */
+
+  /** 申込基準の自治体プリセット（調査：2026年12月。最新は各自治体の募集案内で確認） */
+  var PRESETS = {
+    none: {
+      name: "自治体を選ばない",
+      note: "国の参酌基準15.8万円と、条例で使われる21.4万円・25.9万円を並べて見られます。21.4万円・25.9万円がどの世帯に当てはまるかは自治体の条例で決まります。",
+      limits: [
+        { key: "general", limit: 158000, label: "一般世帯の基準（国の参酌基準）", who: "一般世帯" },
+        { key: "a", limit: 214000, label: "21.4万円の基準（旧政令の裁量階層の上限）", who: "21.4万円の区分" },
+        { key: "b", limit: 259000, label: "25.9万円の基準（政令の裁量階層の上限）", who: "25.9万円の区分" }
+      ]
+    },
+    osakafu: {
+      name: "大阪府営住宅",
+      note: "大阪府営住宅条例にもとづく区分です。住宅の種別や募集の時期で変わることがあります。",
+      limits: [
+        { key: "general", limit: 158000, label: "一般世帯", who: "一般世帯" },
+        { key: "a", limit: 214000, label: "高齢者・障害者・戦傷病者・被爆者・引揚者などの世帯", who: "高齢者・障害者など" },
+        { key: "b", limit: 259000, label: "子育て世帯（18歳に達した後の最初の3月31日までの子がいる世帯）", who: "子育て世帯" }
+      ]
+    },
+    osakashi: {
+      name: "大阪市営住宅（令和8年11月募集）",
+      note: "令和8年11月募集の案内にもとづきます。高齢者世帯など優遇区分はすべて25.9万円で、21.4万円の区分はありません。",
+      limits: [
+        { key: "general", limit: 158000, label: "一般世帯", who: "一般世帯" },
+        { key: "b", limit: 259000, label: "高齢者世帯などの優遇区分", who: "高齢者世帯など" }
+      ]
+    },
+    kobe: {
+      name: "神戸市営住宅",
+      note: "神戸市の申込資格の案内にもとづきます。改良住宅は基準が違うため対象外です。",
+      limits: [
+        { key: "general", limit: 158000, label: "一般世帯", who: "一般世帯" },
+        { key: "a", limit: 214000, label: "高齢者・障害者・戦傷病者・被爆者・引揚者・難病などの世帯", who: "高齢者・障害者など" },
+        { key: "b", limit: 259000, label: "子育て世帯（中学校卒業まで）・若年夫婦（合計年齢70歳以下）", who: "子育て・若年夫婦" }
+      ]
+    },
+    ako: {
+      name: "赤穂市営住宅",
+      note: "赤穂市の入居収入基準の案内にもとづきます。",
+      limits: [
+        { key: "general", limit: 158000, label: "一般世帯", who: "一般世帯" },
+        { key: "a", limit: 214000, label: "高齢者・障害者・戦傷病者・被爆者・引揚者などの世帯", who: "高齢者・障害者など" },
+        { key: "b", limit: 259000, label: "子育て世帯（中学校卒業まで）・新婚世帯（合計80歳未満・婚姻2年以内）", who: "子育て・新婚" }
+      ]
+    }
+  };
+
+  /* ---------------- 入力の読み取り ---------------- */
+
+  /** 入力の文字を整える：全角→半角、空白・カンマを除く、いろいろなマイナス記号を "-" に */
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,、]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 金額（円）を読み取る。opt.kind==="other" は事業所得の案内を足す。空は {empty:true} */
+  function parseYen(s, opt) {
+    opt = opt || {};
+    var t = normalize(s).replace(/円$/, "");
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?\d+(\.\d*)?$/.test(t)) {
+      return { ok: false, error: "金額として読み取れません。", fix: "円の数字で入力してください（例：2967999）。" };
+    }
+    if (t.charAt(0) === "-") {
+      return {
+        ok: false, error: "マイナスの金額は使えません。",
+        fix: "0以上で入力してください。" + (opt.kind === "other" ? "赤字の事業所得は0円にしてください。" : "")
+      };
+    }
+    var parts = t.split(".");
+    if (parts[1] && /[1-9]/.test(parts[1])) {
+      return { ok: false, error: "円未満の小数は使えません。", fix: "整数の円で入力してください。" };
+    }
+    if (parts[0].replace(/^0+/, "").length > 11 || Number(parts[0]) > MAX_YEN) {
+      return { ok: false, error: "大きすぎます。", fix: "100億円以下で入力してください。" };
+    }
+    return { ok: true, value: Number(parts[0]) };
+  }
+
+  /** 年齢を読み取る（0〜120の整数。末尾の「歳」可）。空は {empty:true} */
+  function parseAge(s) {
+    var t = normalize(s).replace(/歳$/, "");
+    if (t === "") return { ok: false, empty: true };
+    var bad = { ok: false, error: "年齢として読み取れません。", fix: "0〜120の整数で入力してください。" };
+    if (!/^-?\d+(\.\d*)?$/.test(t)) return bad;
+    var parts = t.split(".");
+    if (parts[1] && /[1-9]/.test(parts[1])) return bad;
+    var v = Number(parts[0]);
+    if (v < 0 || v > 120) return { ok: false, error: "年齢が範囲外です。", fix: "0〜120の範囲で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /** 手入力の申込基準（月額・円。1〜259,000）を読み取る */
+  function parseLimit(s) {
+    var t = normalize(s).replace(/円$/, "");
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?\d+(\.\d*)?$/.test(t)) {
+      return { ok: false, error: "基準額として読み取れません。", fix: "円の数字で入力してください（例：158000）。" };
+    }
+    var parts = t.split(".");
+    if (parts[1] && /[1-9]/.test(parts[1])) return { ok: false, error: "円未満の小数は使えません。", fix: "整数の円で入力してください。" };
+    var v = Number(parts[0]);
+    if (t.charAt(0) === "-" || v < 1) return { ok: false, error: "基準額は1円以上にしてください。", fix: "月額の円で入力してください（例：158000）。" };
+    if (v > LIMIT_MAX) return { ok: false, error: "施行令の裁量階層の上限（25.9万円）を超えています。", fix: "259,000円以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /* ---------------- 所得への換算 ---------------- */
+
+  /** 給与収入 → 給与所得（所得税法 別表第五の考え方。year: r6=令和6年分以前／r7／r8=令和8・9年分） */
+  function salaryIncome(S, year) {
+    S = Math.floor(S);
+    var min = year === "r6" ? 550000 : year === "r7" ? 650000 : 740000; /* 給与所得控除の最低額 */
+    if (S < min + 1000) return 0;
+    var D = Math.floor(S / 4000) * 4000;                                   /* 4,000円単位に切り捨て */
+    if (year === "r6") {
+      if (S < 1619000) return S - 550000;
+      if (S < 1620000) return 1069000;                                     /* 段階表（1,619,000〜1,627,999円） */
+      if (S < 1622000) return 1070000;
+      if (S < 1624000) return 1072000;
+      if (S < 1628000) return 1074000;
+      if (S < 1800000) return D * 3 / 5 + 100000;                          /* ×0.6＋10万円 */
+    } else if (year === "r7") {
+      if (S < 1900000) return S - 650000;
+    } else {
+      if (S < 2191000) return S - 740000;
+      if (S < 2193000) return 1451000;                                     /* 令和8・9年分の段階表（2,191,000〜2,199,999円） */
+      if (S < 2196000) return 1453000;
+      if (S < 2200000) return 1456000;
+    }
+    if (S < 3600000) return D * 7 / 10 - 80000;                            /* ×0.7−8万円 */
+    if (S < 6600000) return D * 4 / 5 - 440000;                            /* ×0.8−44万円 */
+    if (S < 8500000) return Math.floor(S * 9 / 10) - 1100000;              /* ×0.9−110万円 */
+    return S - 1950000;                                                    /* 収入−195万円 */
+  }
+
+  /** 公的年金等の収入 → 年金所得（公的年金等以外の合計所得1,000万円以下の表） */
+  function pensionIncome(P, over65) {
+    P = Math.floor(P);
+    if (over65) {
+      if (P <= 1100000) return 0;
+      if (P < 3300000) return P - 1100000;
+    } else {
+      if (P <= 600000) return 0;
+      if (P < 1300000) return P - 600000;
+      if (P < 3300000) return Math.floor(P * 3 / 4) - 275000;
+    }
+    if (P < 4100000) return Math.floor(P * 3 / 4) - 275000;
+    if (P < 7700000) return Math.floor(P * 17 / 20) - 685000;
+    if (P < 10000000) return Math.floor(P * 19 / 20) - 1455000;
+    return P - 1955000;
+  }
+
+  /* ---------------- 収入分位 ---------------- */
+
+  /** 年額 → 収入分位。境目は「以下」 */
+  function rankOf(annual) {
+    for (var i = 0; i < BOUNDS.length; i++) {
+      if (annual <= BOUNDS[i] * 12) {
+        return { rank: i + 1, base: BASES[i], pct: PCTS[i], lower: i ? BOUNDS[i - 1] : 0, upper: BOUNDS[i] };
+      }
+    }
+    return { rank: 8, base: BASES[7], pct: PCTS[7], lower: BOUNDS[6], upper: null };
+  }
+
+  function group(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  /** 年額から月額（÷12）の表示文字。小数第2位まで（整数なら小数なし） */
+  function fmtMonthly(annual) {
+    var cents = Math.round(annual * 25 / 3);
+    var whole = Math.floor(cents / 100), frac = cents % 100;
+    return group(whole) + (frac ? "." + (frac < 10 ? "0" : "") + frac : "");
+  }
+
+  /* ---------------- 世帯の計算 ---------------- */
+
+  function fail(errors) {
+    return { ok: false, errors: errors, error: errors[0].error, fix: errors[0].fix };
+  }
+
+  /** 入力全体を読み取る。成功なら { ok:true, year, pms }、失敗・空なら compute と同じ形 */
+  function parseAll(input) {
+    input = input || {};
+    var year = input.year;
+    if (year !== "r6" && year !== "r7" && year !== "r8") {
+      if (/^r(1[0-9]|[2-9][0-9])$/.test(String(year))) {
+        return fail([{ member: -1, field: "year", error: "令和10年分以後は計算に対応していません。", fix: "令和8・9年分までを選んでください。" }]);
+      }
+      return fail([{ member: -1, field: "year", error: "所得の年分が選ばれていません。", fix: "一覧から選んでください。" }]);
+    }
+    var ms = input.members;
+    if (!ms || !ms.length) return fail([{ member: -1, field: "members", error: "世帯員がいません。", fix: "本人の収入を入力してください。" }]);
+    if (ms.length > MAX_MEMBERS) return fail([{ member: -1, field: "members", error: "世帯員は10人までです。", fix: "10人以内にしてください。" }]);
+
+    var errors = [], pms = [], entered = false;
+    for (var i = 0; i < ms.length; i++) {
+      var m = ms[i] || {};
+      var role = m.role;
+      var okRole = i === 0 ? role === "self" : role === "spouse" || role === "cohab" || role === "away";
+      if (!okRole) { errors.push({ member: i, field: "role", error: "世帯員の区分が正しくありません。", fix: "一覧から選んでください。" }); continue; }
+      var dis = m.dis || "none", single = m.single || "none";
+      if (dis !== "none" && dis !== "normal" && dis !== "special") { errors.push({ member: i, field: "dis", error: "障害の区分が正しくありません。", fix: "一覧から選んでください。" }); continue; }
+      if (single !== "none" && single !== "widow" && single !== "hitori") { errors.push({ member: i, field: "single", error: "寡婦・ひとり親の区分が正しくありません。", fix: "一覧から選んでください。" }); continue; }
+      var p = { role: role, age: null, salary: 0, pension: 0, other: 0, dis: dis, single: role === "away" ? "none" : single };
+      var names = role === "away" ? [] : ["salary", "pension", "other"];
+      for (var k = 0; k < names.length; k++) {
+        var r = parseYen(m[names[k]], { kind: names[k] });
+        if (r.empty) continue;
+        entered = true;
+        if (!r.ok) errors.push({ member: i, field: names[k], error: r.error, fix: r.fix });
+        else p[names[k]] = r.value;
+      }
+      var a = parseAge(m.age);
+      if (a.ok) p.age = a.value;
+      else if (!a.empty) errors.push({ member: i, field: "age", error: a.error, fix: a.fix });
+      else if (p.pension > 0) {
+        errors.push({ member: i, field: "age", error: "年金の計算には年齢が必要です。", fix: "65歳以上か未満かで計算が変わります。年齢を入力してください。" });
+      }
+      pms.push(p);
+    }
+    if (errors.length) return fail(errors);
+    if (!entered) return { ok: false, empty: true };
+    return { ok: true, year: year, pms: pms };
+  }
+
+  /** 世帯の所得合計・控除合計を計算する（kogaku=true は高額所得者の判定：施行令9条2項） */
+  function core(pms, year, adjust, hitori38, kogaku) {
+    var fuyoMax = FUYO[year];
+    var hitoriAmt = hitori38 ? 380000 : 350000;
+    var out = { members: [], by: { i: 0, ro: 0, ha: 0, ni: 0, sho: 0, kafu: 0, hitori: 0 }, sh: 0, ko: 0, tokutei: false, widowOver: false };
+    for (var i = 0; i < pms.length; i++) {
+      var m = pms[i];
+      var ks = 0, ns = 0, s = 0;
+      var k = { i: 0, ro: 0, ha: 0, ni: 0, sho: 0, kafu: 0, hitori: 0 };
+      if (m.role !== "away") {
+        ks = salaryIncome(m.salary, year);
+        ns = pensionIncome(m.pension, m.age !== null && m.age >= 65);
+        if (adjust) ks -= Math.max(0, Math.min(ks, 100000) + Math.min(ns, 100000) - 100000);   /* 所得金額調整控除（給与所得と年金所得の両方） */
+        s = ks + ns + m.other;
+        k.i = Math.min(100000, ks + ns);                                                     /* イ：給与・年金所得者控除 */
+      }
+      if (m.role !== "self") k.ro = 380000;                                                  /* ロ：同居者・扶養親族 */
+      var fuyo = m.role === "away" ? true : (m.role !== "self" && s <= fuyoMax);
+      if (fuyo && m.age !== null) {
+        if (m.age >= 70) k.ha = 100000;                                                      /* ハ：老人扶養（70歳以上） */
+        if (m.age >= 16 && m.age < 23 && m.role !== "spouse") k.ni = 250000;                 /* ニ：特定扶養（16歳以上23歳未満） */
+      }
+      if (m.role === "cohab" && m.age !== null && m.age >= 19 && m.age <= 22 && s > fuyoMax && s <= 1230000) out.tokutei = true;
+      if (m.dis === "special") k.sho = 400000; else if (m.dis === "normal") k.sho = 270000;  /* ホ：障害者 */
+      if (m.single !== "none") {
+        if (s > 5000000) out.widowOver = true;                                               /* 合計所得500万円以下の人だけ */
+        else if (m.single === "widow") k.kafu = Math.min(270000, Math.max(0, s - k.i));      /* ヘ：寡婦 */
+        else k.hitori = Math.min(hitoriAmt, Math.max(0, s - k.i));                           /* ト：ひとり親 */
+      }
+      var counted = s;
+      if (kogaku && m.role === "cohab") counted = Math.max(0, s - KOGAKU_CAP);
+      var sum = 0, key;
+      for (key in k) { if (k.hasOwnProperty(key)) { sum += k[key]; out.by[key] += k[key]; } }
+      out.members.push({ role: m.role, ks: ks, ns: ns, other: m.other, shotoku: s, koujo: sum, parts: k });
+      out.sh += counted;
+      out.ko += sum;
+    }
+    out.annual = Math.max(0, out.sh - out.ko);
+    return out;
+  }
+
+  /**
+   * 世帯の政令月収を計算する。
+   * input: { year, adjust, hitori38, members:[{role,age,salary,pension,other,dis,single}], limits:[{key,limit,…}] }
+   * 成功 { ok:true, annual, monthly, monthlyText, rank, next, limits, kogaku, members, koujoByKind, shotokuTotal, koujoTotal, notes }
+   * 失敗 { ok:false, errors:[{member,field,error,fix}], error, fix }／空 { ok:false, empty:true }
+   */
+  function compute(input) {
+    var p = parseAll(input);
+    if (!p.ok) return p;
+    var c = core(p.pms, p.year, !!input.adjust, !!input.hitori38, false);
+    var annual = c.annual;
+    var rank = rankOf(annual);
+    var limits = (input.limits || []).map(function (l) {
+      var o = {};
+      for (var key in l) { if (l.hasOwnProperty(key)) o[key] = l[key]; }
+      o.ok = annual <= l.limit * 12;
+      o.marginAnnual = l.limit * 12 - annual;
+      return o;
+    });
+    var kc = core(p.pms, p.year, !!input.adjust, !!input.hitori38, true);
+    var notes = [];
+    var bounds = BOUNDS.concat([KOGAKU]);
+    for (var i = 0; i < limits.length; i++) bounds.push(limits[i].limit);
+    for (var j = 0; j < bounds.length; j++) {
+      var d = annual - bounds[j] * 12;
+      if (d > 0 && d < 12) { notes.push("fracBoundary"); break; }
+    }
+    for (var q = 1; q < p.pms.length; q++) {
+      if (p.pms[q].age === null) { notes.push("ageMissing"); break; }
+    }
+    if (c.tokutei) notes.push("tokutei");
+    if (c.widowOver) notes.push("widowOver");
+    return {
+      ok: true,
+      year: p.year,
+      annual: annual,
+      monthly: annual / 12,
+      monthlyText: fmtMonthly(annual),
+      rank: rank,
+      next: rank.upper === null ? null : { limit: rank.upper, marginAnnual: rank.upper * 12 - annual },
+      limits: limits,
+      kogaku: { annual: kc.annual, monthly: kc.annual / 12, monthlyText: fmtMonthly(kc.annual), over: kc.annual > KOGAKU * 12 },
+      members: c.members,
+      koujoByKind: c.by,
+      shotokuTotal: c.sh,
+      koujoTotal: c.ko,
+      notes: notes
+    };
+  }
+
+  /**
+   * 世帯員 memberIndex の給与収入だけを変えて、年額 ≦ limitMonthly×12 を満たす最大の給与収入を二分探索で求める。
+   * 戻り { ok:true, status:"max"|"impossible", maxSalary(整数|null), current }
+   * 政令月収は給与収入に対して減らない（給与所得も、控除の消える方向も、年額を増やす向き）ので二分探索ができる。
+   */
+  function reverseSalary(input, memberIndex, limitMonthly) {
+    var p = parseAll(input);
+    if (!p.ok) return p;
+    var m = p.pms[memberIndex];
+    if (!m || m.role === "away") {
+      return fail([{ member: memberIndex, field: "salary", error: "この世帯員の給与収入は逆算できません。", fix: "収入を入れる世帯員を選んでください。" }]);
+    }
+    var target = limitMonthly * 12;
+    var current = m.salary;
+    function f(s) {
+      m.salary = s;
+      var v = core(p.pms, p.year, !!input.adjust, !!input.hitori38, false).annual;
+      m.salary = current;
+      return v;
+    }
+    if (f(0) > target) return { ok: true, status: "impossible", maxSalary: null, current: current };
+    var lo = 0, hi = MAX_YEN;
+    if (f(hi) <= target) return { ok: true, status: "max", maxSalary: hi, current: current };
+    while (hi - lo > 1) {
+      var mid = Math.floor((lo + hi) / 2);
+      if (f(mid) <= target) lo = mid; else hi = mid;
+    }
+    return { ok: true, status: "max", maxSalary: lo, current: current };
+  }
+
+  return {
+    PRESETS: PRESETS, KOGAKU: KOGAKU, MAX_MEMBERS: MAX_MEMBERS,
+    parseYen: parseYen, parseAge: parseAge, parseLimit: parseLimit,
+    salaryIncome: salaryIncome, pensionIncome: pensionIncome, rankOf: rankOf, fmtMonthly: fmtMonthly, group: group,
+    compute: compute, reverseSalary: reverseSalary
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var ROLE_LABEL = { self: "本人（申込者）", spouse: "配偶者（同居）", cohab: "その他の同居者", away: "別居の扶養親族" };
+  var ROLE_SHORT = { self: "本人", spouse: "配偶者", cohab: "同居者", away: "別居の扶養親族" };
+  var YEAR_LABEL = { r6: "令和6年分以前", r7: "令和7年分", r8: "令和8・9年分" };
+  var members = [];       /* { uid, el, role } */
+  var nextUid = 1;
+  var lastText = "";
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function yen(n) { return C.group(n) + "円"; }
+  function man(limit) { return limit / 10000 + "万円"; }
+
+  /* ---------- 世帯員の入力欄 ---------- */
+
+  function memberHtml(uid, role) {
+    var p = "m" + uid + "-";
+    function f(name, label, ph, hint) {
+      return '<div class="field" data-f="' + name + '"><label for="' + p + name + '">' + label + "</label>" +
+        '<input id="' + p + name + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + ph + '" aria-describedby="' + p + name + "-err" + (hint ? " " + p + name + "-hint" : "") + '">' +
+        (hint ? '<p class="hint" id="' + p + name + '-hint">' + hint + "</p>" : "") +
+        '<p class="err" id="' + p + name + '-err" role="alert" hidden></p></div>';
+    }
+    var h = '<section class="member" id="mem-' + uid + '" data-uid="' + uid + '" aria-labelledby="' + p + 'head">';
+    h += '<div class="mhead"><h3 id="' + p + 'head"></h3>';
+    if (uid !== 0) h += '<button type="button" class="rm" id="' + p + 'rm" aria-label="この世帯員を削除">削除</button>';
+    h += "</div>";
+    if (uid !== 0) {
+      h += '<div class="field"><label for="' + p + 'role">区分</label><select id="' + p + 'role">' +
+        '<option value="spouse"' + (role === "spouse" ? " selected" : "") + ">配偶者（同居）</option>" +
+        '<option value="cohab"' + (role === "cohab" ? " selected" : "") + ">その他の同居者（子・親など）</option>" +
+        '<option value="away"' + (role === "away" ? " selected" : "") + ">別居の扶養親族</option></select></div>";
+    }
+    h += '<div class="two keep"><div class="field-wrap">' + f("age", "年齢（歳）", "例：45", "") + "</div>";
+    h += '<div class="field-wrap inc">' + f("salary", "給与収入", "例：3000000", "") + "</div></div>";
+    h += '<div class="two keep inc"><div class="field-wrap">' + f("pension", "年金収入", "なければ空", "") + "</div>";
+    h += '<div class="field-wrap">' + f("other", "事業などの所得", "なければ空", "") + "</div></div>";
+    h += '<p class="hint" id="' + p + 'hint">' + (uid === 0
+      ? "金額はすべて1年分の円です。給与収入＝源泉徴収票の「支払金額」、年金収入＝課税される年金のみ、事業などの所得＝収入−必要経費。年齢は自治体が決める判定日の年齢です。"
+      : "年齢は、本人と同じ判定日の年齢を入れます。金額は1年分の円です。") + "</p>";
+    h += '<details class="opt" id="' + p + 'opt"><summary>障害・寡婦・ひとり親の控除</summary><div class="opt-body two">' +
+      '<div class="field"><label for="' + p + 'dis">障害者控除</label><select id="' + p + 'dis"><option value="none" selected>なし</option><option value="normal">障害者（27万円）</option><option value="special">特別障害者（40万円）</option></select></div>' +
+      '<div class="field single-f"><label for="' + p + 'single">寡婦・ひとり親控除</label><select id="' + p + 'single"><option value="none" selected>なし</option><option value="widow">寡婦（27万円）</option><option value="hitori">ひとり親</option></select></div>' +
+      "</div></details></section>";
+    return h;
+  }
+
+  function addMember(role) {
+    if (members.length >= C.MAX_MEMBERS) return null;
+    var uid = members.length === 0 ? 0 : nextUid++;
+    var wrap = document.createElement("div");
+    wrap.innerHTML = memberHtml(uid, role);
+    var el = wrap.firstChild;
+    $("members").appendChild(el);
+    var mm = { uid: uid, el: el, role: role };
+    members.push(mm);
+    applyRoleView(mm);
+    renumber();
+    return mm;
+  }
+
+  function applyRoleView(mm) {
+    var away = mm.role === "away";
+    var incs = mm.el.querySelectorAll(".inc");
+    for (var i = 0; i < incs.length; i++) incs[i].hidden = away;
+    var sf = mm.el.querySelector(".single-f");
+    if (sf) sf.hidden = away;
+    if (mm.uid !== 0) {
+      $("m" + mm.uid + "-hint").textContent = away
+        ? "年齢は、本人と同じ判定日の年齢を入れます。収入は聞きません（控除だけを数えます）。"
+        : "年齢は、本人と同じ判定日の年齢を入れます。金額は1年分の円です。";
+    }
+  }
+
+  function memberName(i) {
+    var mm = members[i];
+    return i === 0 ? "本人" : "世帯員" + (i + 1) + "（" + ROLE_SHORT[mm.role] + "）";
+  }
+
+  function renumber() {
+    for (var i = 0; i < members.length; i++) {
+      var mm = members[i];
+      $("m" + mm.uid + "-head").textContent = i === 0 ? "本人（申込者）" : "世帯員" + (i + 1) + "：" + ROLE_LABEL[mm.role];
+    }
+    var full = members.length >= C.MAX_MEMBERS;
+    $("add-spouse").disabled = full; $("add-cohab").disabled = full; $("add-away").disabled = full;
+    refreshRv();
+  }
+
+  function refreshRv() {
+    var sel = $("rv-member");
+    var prev = sel.value;
+    var html = "", count = 0, found = false;
+    for (var i = 0; i < members.length; i++) {
+      if (members[i].role === "away") continue;
+      count++;
+      if (String(members[i].uid) === prev) found = true;
+      html += '<option value="' + members[i].uid + '">' + esc(i === 0 ? "本人" : "世帯員" + (i + 1) + "（" + ROLE_SHORT[members[i].role] + "）") + "</option>";
+    }
+    sel.innerHTML = html;
+    sel.value = found ? prev : "0";
+    $("rv-field").hidden = count < 2;
+  }
+
+  function val(uid, name) { return $("m" + uid + "-" + name).value; }
+
+  /* ---------- 申込基準 ---------- */
+
+  function currentStd() {
+    var key = $("preset").value;
+    var std = { key: key, name: "", note: "", limits: [], selKey: null, errors: [] };
+    if (key === "manual") {
+      std.name = "基準の金額を自分で入れる";
+      std.note = "自治体の募集案内に書かれた金額（月額・円）を入れてください。上限は25.9万円（259,000円）です。";
+      var defs = [["general", "lim-general", "一般世帯の基準", "一般世帯"], ["a", "lim-a", "条例で定める区分の基準（1）", "区分（1）"], ["b", "lim-b", "条例で定める区分の基準（2）", "区分（2）"]];
+      for (var i = 0; i < defs.length; i++) {
+        var r = C.parseLimit($(defs[i][1]).value);
+        if (r.ok) std.limits.push({ key: defs[i][0], limit: r.value, label: defs[i][2], who: defs[i][3] });
+        else if (!r.empty) std.errors.push({ id: defs[i][1], error: r.error, fix: r.fix });
+      }
+      std.selKey = $("cls").value;
+    } else {
+      var P = C.PRESETS[key];
+      std.name = P.name; std.note = P.note; std.limits = P.limits.map(function (l) { return { key: l.key, limit: l.limit, label: l.label, who: l.who }; });
+      std.selKey = key === "none" ? null : $("cls").value;
+    }
+    return std;
+  }
+
+  function refreshStd() {
+    var key = $("preset").value;
+    var std = currentStd();
+    $("manual-box").hidden = key !== "manual";
+    $("preset-hint").textContent = std.note;
+    var prev = $("cls").value;
+    var html = "", found = false;
+    for (var i = 0; i < std.limits.length; i++) {
+      if (std.limits[i].key === prev) found = true;
+      html += '<option value="' + std.limits[i].key + '">' + esc(std.limits[i].who + "（" + man(std.limits[i].limit) + "）") + "</option>";
+    }
+    $("cls").innerHTML = html;
+    $("cls").value = found ? prev : "general";
+    $("cls-field").hidden = key === "none";
+    var sel = std.limits.filter(function (l) { return l.key === $("cls").value; })[0];
+    $("cls-hint").textContent = key === "none" ? "" : (key !== "manual" && sel && sel.label !== sel.who ? sel.label + "。" : "") + "自治体の募集案内で、あなたの世帯が当てはまる区分を確かめてください。";
+  }
+
+  /* ---------- 入力の読み出しと表示 ---------- */
+
+  function readInput(std) {
+    return {
+      year: $("year").value,
+      adjust: $("adjust").checked,
+      hitori38: $("hitori").value === "38",
+      members: members.map(function (mm) {
+        var o = { role: mm.role, age: val(mm.uid, "age"), salary: "", pension: "", other: "", dis: val(mm.uid, "dis"), single: "none" };
+        if (mm.role !== "away") {
+          o.salary = val(mm.uid, "salary"); o.pension = val(mm.uid, "pension"); o.other = val(mm.uid, "other"); o.single = val(mm.uid, "single");
+        }
+        return o;
+      }),
+      limits: std.limits
+    };
+  }
+
+  function setErr(inputId, e) {
+    var inp = $(inputId), err = $(inputId + "-err");
+    if (!inp || !err) return;
+    if (e) {
+      err.textContent = e.error + "\n" + e.fix;
+      err.hidden = false;
+      inp.setAttribute("aria-invalid", "true");
+    } else {
+      err.textContent = "";
+      err.hidden = true;
+      inp.removeAttribute("aria-invalid");
+    }
+  }
+
+  function clearErrors() {
+    var errs = document.querySelectorAll(".err");
+    for (var i = 0; i < errs.length; i++) {
+      errs[i].hidden = true;
+      errs[i].textContent = "";
+    }
+    var inv = document.querySelectorAll('[aria-invalid="true"]');
+    for (var j = 0; j < inv.length; j++) inv[j].removeAttribute("aria-invalid");
+  }
+
+  function openFor(inputId) {
+    var d = $(inputId);
+    while (d && d.tagName !== "DETAILS") d = d.parentNode;
+    if (d) d.open = true;
+  }
+
+  /* ---------- 結果の組み立て ---------- */
+
+  function row(cls, k, v, s) {
+    return '<li class="' + cls + '"><span class="k">' + k + '</span><span class="v">' + v + "</span>" + (s ? '<span class="s">' + s + "</span>" : "") + "</li>";
+  }
+
+  function marginText(marginAnnual) {
+    return marginAnnual >= 0
+      ? "月額であと" + C.fmtMonthly(marginAnnual) + "円（年額" + yen(marginAnnual) + "）まで"
+      : "月額で" + C.fmtMonthly(-marginAnnual) + "円（年額" + yen(-marginAnnual) + "）超えています";
+  }
+
+  function render() {
+    var std = currentStd();
+    var input = readInput(std);
+    var r = C.compute(input);
+    clearErrors();
+    var stdBad = std.errors.length > 0;
+    for (var i = 0; i < std.errors.length; i++) setErr(std.errors[i].id, std.errors[i]);
+    var hasErr = !r.ok && r.errors;
+    if (hasErr) {
+      for (var k = 0; k < r.errors.length; k++) {
+        var e = r.errors[k];
+        if (e.member === -1) { if (e.field === "year") setErr("year", e); continue; }
+        var mm = members[e.member];
+        if (!mm) continue;
+        var id = "m" + mm.uid + "-" + e.field;
+        setErr(id, e);
+        openFor(id);
+      }
+    }
+    var body = $("res-body"), empty = $("res-empty"), copyBtn = $("copy");
+    if (!r.ok) {
+      body.hidden = true;
+      empty.hidden = false;
+      empty.textContent = hasErr ? "赤字の入力を直すと、結果が出ます。" : "上の欄に、給与・年金・事業などの収入を入れると、ここに政令月収と申込できる収入かが出ます。";
+      copyBtn.disabled = true;
+      lastText = "";
+      return;
+    }
+    empty.hidden = true;
+    body.hidden = false;
+    copyBtn.disabled = false;
+
+    var lines = [];
+    var yl = YEAR_LABEL[r.year];
+    /* 1 政令月収 */
+    $("res-main").innerHTML = '<div class="result-label">政令月収（月額）</div><span class="result-value">' + r.monthlyText + '<small>円</small></span>' +
+      '<p class="result-sub"><strong>年額 ' + yen(r.annual) + ' ÷ 12</strong><br>所得合計−控除合計。' + yl + 'の所得・世帯' + members.length + '人。</p>';
+    lines.push("公営住宅 政令月収の目安（" + yl + "の所得・世帯" + members.length + "人）");
+    lines.push("政令月収：" + r.monthlyText + "円（年額 " + yen(r.annual) + "）");
+    /* 2 分位 */
+    $("res-rank").innerHTML = '<div><div class="k">収入分位</div><div class="v">第' + r.rank.rank + "分位<small>収入分位 " + r.rank.pct + "</small></div></div>" +
+      '<div><div class="k">家賃算定基礎額</div><div class="v">' + yen(r.rank.base) + "<small>係数をかけて家賃が決まります</small></div></div>";
+    $("res-rent").textContent = "実際の家賃＝家賃算定基礎額 × 市町村立地係数 × 規模係数（床面積÷65㎡など）× 経過年数係数 × 利便性係数（100円未満切り捨て）。係数は住宅ごとに違うため、住宅ごとの家賃は募集案内で確認してください。";
+    lines.push("収入分位：第" + r.rank.rank + "分位（" + r.rank.pct + "）／家賃算定基礎額 " + yen(r.rank.base));
+    /* 3 申込基準 */
+    var jb = $("res-judge-block");
+    if (r.limits.length === 0) {
+      jb.hidden = true;
+    } else {
+      jb.hidden = false;
+      var verdict = "";
+      var selLimit = null;
+      for (var a = 0; a < r.limits.length; a++) if (r.limits[a].key === std.selKey) selLimit = r.limits[a];
+      if (selLimit) {
+        verdict = '<div class="verdict ' + (selLimit.ok ? "" : "ng") + '"><div class="t">' + (selLimit.ok ? "収入の基準を満たしています" : "収入の基準を超えています") + "</div>" +
+          "<p>" + esc(std.name) + "／" + esc(selLimit.who) + "の基準 " + man(selLimit.limit) + "（月額" + yen(selLimit.limit) + "）に対して、政令月収は" + r.monthlyText + "円です。" +
+          (selLimit.ok ? "収入の面では申込できる範囲です（ほかの資格は自治体で確認してください）。" : "この区分では収入の面で申込できません。") + "</p></div>";
+        lines.push("申込基準（" + std.name + "／" + selLimit.who + " " + man(selLimit.limit) + "）：" + (selLimit.ok ? "基準内" : "基準を超えています"));
+      }
+      $("res-verdict").innerHTML = verdict;
+      var jr = "";
+      for (var b = 0; b < r.limits.length; b++) {
+        var l = r.limits[b];
+        var isSel = std.selKey === l.key;
+        jr += row(isSel ? "sel" : "", '<span class="badge ' + (l.ok ? "" : "ng") + '">' + (l.ok ? "基準内" : "超過") + "</span>" + man(l.limit) + (isSel ? '<span class="badge sel" style="margin-left:6px">あなたの区分</span>' : ""),
+          esc(l.label), marginText(l.marginAnnual));
+        lines.push("　" + man(l.limit) + "（" + l.who + "）：" + (l.ok ? "基準内" : "超過") + "（" + marginText(l.marginAnnual) + "）");
+      }
+      $("res-judge").innerHTML = jr;
+    }
+    /* 4 逆算 */
+    var rvUid = Number($("rv-member").value || 0);
+    var rvIndex = 0;
+    for (var m2 = 0; m2 < members.length; m2++) if (members[m2].uid === rvUid) rvIndex = m2;
+    var rvName = memberName(rvIndex);
+    var targets = [];
+    var stdLimits = r.limits.map(function (l) { return l.limit; });
+    if (r.next) {
+      var dup = stdLimits.indexOf(r.next.limit) >= 0;
+      if (!dup) targets.push({ title: "第" + r.rank.rank + "分位のままでいられる上限", lab: "家賃算定基礎額が" + yen(r.rank.base) + "のままの範囲", limit: r.next.limit });
+    }
+    for (var c2 = 0; c2 < r.limits.length; c2++) {
+      var lim = r.limits[c2];
+      var extra = r.next && r.next.limit === lim.limit ? "。第" + r.rank.rank + "分位のままでいられる上限でもあります" : "";
+      targets.push({ title: man(lim.limit) + "を超えない上限", lab: lim.label + extra, limit: lim.limit });
+    }
+    if (targets.length === 0) targets.push({ title: "15.8万円を超えない上限", lab: "一般世帯の基準（国の参酌基準）", limit: 158000 });
+    var mr = "";
+    for (var t2 = 0; t2 < targets.length; t2++) {
+      var tg = targets[t2];
+      var rv = C.reverseSalary(input, rvIndex, tg.limit);
+      var line1 = "所得（控除後）では、" + marginText(tg.limit * 12 - r.annual);
+      var line2 = "";
+      if (rv.ok && rv.status === "impossible") {
+        line2 = esc(rvName) + "の給与収入を0円にしても、この基準を超えています。";
+      } else if (rv.ok) {
+        var delta = rv.maxSalary - rv.current;
+        line2 = delta >= 0
+          ? esc(rvName) + "の給与収入が、いまの" + yen(rv.current) + "から" + yen(delta) + "増えて" + yen(rv.maxSalary) + "になるまで、この基準内です。"
+          : esc(rvName) + "の給与収入を" + yen(-delta) + "減らして" + yen(rv.maxSalary) + "以下にすると、この基準内に入ります（いまは" + yen(rv.current) + "）。";
+        lines.push("　逆算：" + tg.title + "（" + (tg.lab || "") + "）→ " + rvName + "の給与収入 " + yen(rv.maxSalary) + " まで");
+      }
+      mr += row("", esc(tg.title) + '<small class="lab">' + esc(tg.lab || "") + "</small>", line2, line1);
+    }
+    $("res-margin").innerHTML = mr;
+    /* 5 入居後 */
+    var after = "";
+    var applied = r.limits.filter(function (l) { return l.key === (std.selKey || "general"); })[0];
+    var gen = applied || { limit: 158000, ok: r.annual <= 158000 * 12, who: "一般世帯" };
+    after += "<p><strong>収入超過者</strong>：3年以上入居していて、政令月収があなたの区分の基準（" + man(gen.limit) + "）を超えると該当します。明け渡しの努力義務と割増家賃（近傍同種家賃との差額に応じた加算）の対象です。いまの政令月収は基準" + (gen.ok ? "以下です。" : "を超えています。") + "</p>";
+    after += "<p><strong>高額所得者</strong>：5年以上入居していて、最近2年間引き続き政令月収が31.3万円を超えると該当します。判定のときは、配偶者以外の同居者の所得を124.8万円を超える部分だけ合算します。この世帯の判定用の政令月収は" + r.kogaku.monthlyText + "円で、31.3万円を" + (r.kogaku.over ? "超えています。" : "超えていません。") + "</p>";
+    $("res-after").innerHTML = after;
+    lines.push("高額所得者の判定の目安：" + r.kogaku.monthlyText + "円（31.3万円を" + (r.kogaku.over ? "超える" : "超えない") + "）");
+    /* 6 内訳 */
+    var dt = '<div class="table-wrap"><table class="cmp"><thead><tr><th>世帯員</th><th class="n">所得</th><th class="n">控除</th></tr></thead><tbody>';
+    for (var d2 = 0; d2 < r.members.length; d2++) {
+      dt += "<tr><td>" + esc(memberName(d2)) + "</td><td class=\"n\">" + (members[d2].role === "away" ? "合算しない" : yen(r.members[d2].shotoku)) + '</td><td class="n">' + yen(r.members[d2].koujo) + "</td></tr>";
+    }
+    dt += '<tr class="total"><td>合計</td><td class="n">' + yen(r.shotokuTotal) + '</td><td class="n">' + yen(r.koujoTotal) + "</td></tr>";
+    dt += '<tr class="total"><td>所得−控除（0未満は0）</td><td class="n" colspan="2">' + yen(r.annual) + "</td></tr></tbody></table></div>";
+    var kn = [["i", "給与・年金所得者（10万円まで）"], ["ro", "同居者・別居の扶養親族（1人38万円）"], ["ha", "老人扶養（70歳以上）"], ["ni", "特定扶養（16〜22歳）"], ["sho", "障害者・特別障害者"], ["kafu", "寡婦"], ["hitori", "ひとり親"]];
+    var kl = "";
+    for (var q = 0; q < kn.length; q++) if (r.koujoByKind[kn[q][0]] > 0) kl += "<li>" + kn[q][1] + "：" + yen(r.koujoByKind[kn[q][0]]) + "</li>";
+    dt += '<p class="small">控除の内訳</p><ul class="small">' + (kl || "<li>控除はありません</li>") + "</ul>";
+    $("res-detail").innerHTML = dt;
+    /* 7 注記 */
+    var nt = "";
+    if (r.notes.indexOf("fracBoundary") >= 0) nt += "<p><strong>月額の端数に注意：</strong>基準をわずか（年額で11円以内）に超えています。自治体が月額の1円未満を切り捨てる計算だと、基準内として扱われることがあります。判定は自治体に確認してください。</p>";
+    if (r.notes.indexOf("ageMissing") >= 0) nt += "<p><strong>年齢が空の世帯員がいます：</strong>老人扶養控除（70歳以上）と特定扶養控除（16〜22歳）は入れていません。年齢を入れると反映されます。</p>";
+    if (r.notes.indexOf("tokutei") >= 0) nt += "<p><strong>特定親族の可能性：</strong>19〜22歳で所得が扶養の上限を超える同居の家族は、扶養親族として数えていません（同居者の38万円のみ）。自治体で扱いが違う可能性があります。</p>";
+    if (r.notes.indexOf("widowOver") >= 0) nt += "<p><strong>寡婦・ひとり親控除は入れていません：</strong>合計所得が500万円を超えているためです。</p>";
+    $("res-notes").innerHTML = nt ? '<div class="notice">' + nt + "</div>" : "";
+    lines.push("※結果は目安です。自治体の募集案内・条例で必ず確認してください。（nhonyx.com/public-housing-income-calculator/）");
+    lastText = lines.join("\n");
+  }
+
+  /* ---------- イベント ---------- */
+
+  $("members").addEventListener("input", render);
+  $("members").addEventListener("change", function (ev) {
+    var t = ev.target;
+    var m = /^m(\d+)-role$/.exec(t.id || "");
+    if (m) {
+      for (var i = 0; i < members.length; i++) {
+        if (String(members[i].uid) === m[1]) { members[i].role = t.value; applyRoleView(members[i]); }
+      }
+      renumber();
+    }
+    render();
+  });
+  $("members").addEventListener("click", function (ev) {
+    var t = ev.target;
+    var m = /^m(\d+)-rm$/.exec(t.id || "");
+    if (!m) return;
+    for (var i = 0; i < members.length; i++) {
+      if (String(members[i].uid) === m[1]) {
+        members[i].el.parentNode.removeChild(members[i].el);
+        members.splice(i, 1);
+        break;
+      }
+    }
+    renumber();
+    render();
+  });
+  function add(role) { return function () { var mm = addMember(role); renumber(); render(); if (mm) $("m" + mm.uid + "-age").focus(); }; }
+  $("add-spouse").addEventListener("click", add("spouse"));
+  $("add-cohab").addEventListener("click", add("cohab"));
+  $("add-away").addEventListener("click", add("away"));
+  $("year").addEventListener("change", render);
+  $("adjust").addEventListener("change", render);
+  $("hitori").addEventListener("change", render);
+  $("rv-member").addEventListener("change", render);
+  $("preset").addEventListener("change", function () { refreshStd(); render(); });
+  $("cls").addEventListener("change", function () { refreshStd(); render(); });
+  ["lim-general", "lim-a", "lim-b"].forEach(function (id) {
+    $(id).addEventListener("input", function () { refreshStd(); render(); });
+  });
+
+  $("copy").addEventListener("click", function () {
+    var text = lastText, btn = $("copy");
+    if (!text) return;
+    function done() {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  addMember("self");
+  refreshStd();
+  render();
+})();
+</script>
+</body>
+</html>
