@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>インフルエンザ・コロナはいつから登校？出席停止の計算（保育園対応）</title>
+<meta name="description" content="インフルエンザや新型コロナで学校・保育園を休む時に、発症日と解熱した日から、いつから登校・登園できるかと出席停止の期間を計算します。土日祝の数え方を日ごとの表で示し、学校・園への連絡文も作れます。">
+<link rel="canonical" href="https://nhonyx.com/school-return-date-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="インフルエンザ・コロナはいつから登校？出席停止の計算（保育園対応）">
+<meta property="og:description" content="インフルエンザや新型コロナで学校・保育園を休む時に、発症日と解熱した日から、いつから登校・登園できるかと出席停止の期間を計算します。土日祝の数え方を日ごとの表で示し、学校・園への連絡文も作れます。">
+<meta property="og:url" content="https://nhonyx.com/school-return-date-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --stop: #a50e0e; --stop-bg: #fdf3f2; --warn: #8a4b00; --warn-bg: #fff4e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --stop: #f6aea9; --stop-bg: #2c1f20; --warn: #fdd663; --warn-bg: #33290f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .h1-sub { display: block; font-size: 16px; line-height: 1.5; color: var(--sub); margin-top: 2px; }
+  .nw { white-space: nowrap; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card-h { font-size: 19px; line-height: 1.4; margin: 0 0 6px; }
+  .field { margin: 0 0 14px; }
+  fieldset.field { border: 0; padding: 0; min-width: 0; }
+  label, legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  input, select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"] { min-width: 0; display: block; }
+  input[type="radio"], input[type="checkbox"] {
+    width: 22px; height: 22px; min-height: 0; padding: 0; margin: 0; flex: none; accent-color: var(--accent);
+  }
+  input:focus, select:focus, textarea:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; white-space: pre-line; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg label {
+    display: flex; align-items: center; gap: 8px; min-height: 52px; margin: 0; padding: 8px 10px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); line-height: 1.35;
+  }
+  .seg label small { display: block; font-size: 13px; font-weight: 400; color: var(--sub); word-break: keep-all; }
+  .seg label:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-weight: 600; cursor: pointer; }
+  details.opt { border-bottom: 1px solid var(--line); margin: 8px 0 0; }
+  details.opt summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; }
+  details.opt[open] summary { margin-bottom: 6px; }
+  .opt-body { padding: 0 0 6px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .two .field { margin-bottom: 10px; }
+
+  .result { margin-top: 8px; padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .result-label { font-size: 15px; color: var(--sub); font-weight: 600; }
+  .result-value { display: block; font-size: 32px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .result-value .y { font-size: 18px; font-weight: 600; margin-right: 4px; }
+  .result-value.rule { font-size: 22px; line-height: 1.5; }
+  .result-value.none { color: var(--sub); }
+  .result-sub { margin: 6px 0 0; font-size: 15px; line-height: 1.65; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 0 8px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); vertical-align: middle; }
+  .actual { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--card); border: 2px solid var(--ok); }
+  .actual-label { font-size: 14px; color: var(--sub); font-weight: 600; }
+  .actual-value { font-size: 24px; font-weight: 700; line-height: 1.35; color: var(--ok); }
+  .actual p { margin: 4px 0 0; font-size: 14px; line-height: 1.6; }
+  .facts { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6; }
+  .facts li { padding: 8px 0; border-top: 1px solid var(--line); }
+  .facts .k { display: block; font-size: 13px; color: var(--sub); font-weight: 600; }
+  .facts .mark { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent); }
+  .facts li.warn { color: var(--warn); }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin-top: 12px;
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .notice { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); font-size: 14px; line-height: 1.65; }
+  .notice p { margin: 4px 0; }
+
+  .table-wrap { overflow-x: auto; margin-top: 8px; }
+  table.cal { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+  .cal th, .cal td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .cal th { font-size: 13px; color: var(--sub); font-weight: 600; white-space: nowrap; }
+  .cal td.d { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cal td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cal td.n.done { font-weight: 700; }
+  .cal tr.stop td.st { color: var(--stop); }
+  .cal tr.stop { background: var(--stop-bg); }
+  .cal tr.return, .cal tr.first { background: var(--ok-bg); }
+  .cal tr.return td.st, .cal tr.first td.st { color: var(--ok); font-weight: 700; }
+  .cal tr.off td, .cal tr.return-off td { color: var(--sub); }
+  .cal .nt { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }
+  .legend { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+
+  .msg-h { font-size: 16px; margin: 18px 0 6px; }
+  textarea {
+    width: 100%; font: inherit; font-size: 16px; line-height: 1.65; padding: 10px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); resize: vertical;
+  }
+
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ol, .text ul { padding-left: 1.4em; }
+  .text .ex { display: block; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+  .text .src { font-size: 14px; color: var(--sub); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .result-value { font-size: 28px; }
+    .result-value.rule { font-size: 20px; }
+    .two { grid-template-columns: 1fr; }
+    table.cal { font-size: 14px; }
+    .cal th, .cal td { padding: 8px 4px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>感染症の出席停止・登校日計算<span class="visually-hidden">｜</span><span class="h1-sub">インフルエンザ・コロナ・保育園対応</span></h1>
+  <p class="lead">病名と発症日・解熱した日から、学校や保育園に行ける最初の日を計算します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">登校・登園できる日を計算する</h2>
+
+    <div class="field">
+      <label for="disease">病名</label>
+      <select id="disease" aria-describedby="disease-err">
+        <optgroup label="日付を計算できる病気">
+          <option value="flu" selected>インフルエンザ</option>
+          <option value="covid">新型コロナウイルス感染症</option>
+          <option value="measles">麻しん（はしか）</option>
+          <option value="pcf">咽頭結膜熱（プール熱）</option>
+          <option value="mumps">流行性耳下腺炎（おたふくかぜ）</option>
+        </optgroup>
+        <optgroup label="症状で決まる病気（日付は出しません）">
+          <option value="pertussis">百日咳</option>
+          <option value="rubella">風しん</option>
+          <option value="varicella">水痘（水ぼうそう）</option>
+          <option value="tb">結核</option>
+          <option value="meningococcal">髄膜炎菌性髄膜炎</option>
+          <option value="class3">第三種の感染症（腸管出血性大腸菌感染症など）</option>
+          <option value="class1">第一種の感染症（エボラ出血熱など）</option>
+        </optgroup>
+      </select>
+      <p class="err" id="disease-err" role="alert" hidden></p>
+    </div>
+
+    <fieldset class="field" id="cat-field">
+      <legend>区分</legend>
+      <div class="seg">
+        <label><input type="radio" name="category" id="cat-infant" value="infant"><span>幼児<small>保育所・<wbr>幼稚園など</small></span></label>
+        <label><input type="radio" name="category" id="cat-school" value="school"><span>小学生以上<small>小・中・<wbr>高校など</small></span></label>
+      </div>
+      <p class="hint" id="cat-hint">解熱後の日数：幼児3日・小学生以上2日</p>
+    </fieldset>
+
+    <div class="field" id="asym-field" hidden>
+      <label class="check"><input type="checkbox" id="asym"> 症状がない（無症状で陽性）</label>
+    </div>
+
+    <div class="field" id="onset-field">
+      <label for="onset" id="onset-label">発症日（熱が出た日）</label>
+      <input id="onset" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="onset-hint onset-err">
+      <p class="hint" id="onset-hint">熱が出なかった場合は、症状が最初に出た日です。</p>
+      <p class="err" id="onset-err" role="alert" hidden></p>
+    </div>
+
+    <div class="field" id="recovery-field">
+      <label for="recovery" id="recovery-label">解熱した日</label>
+      <input id="recovery" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="recovery-hint recovery-err">
+      <p class="hint" id="recovery-hint">解熱剤を使わずに平熱に戻り、その後また熱が出なかった最初の日です。また熱が出たら、最後に下がった日を入れ直してください。</p>
+      <p class="err" id="recovery-err" role="alert" hidden></p>
+    </div>
+
+    <div class="field" id="sample-field" hidden>
+      <label for="sample">検体を採取した日（検査をした日）</label>
+      <input id="sample" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="sample-hint sample-err">
+      <p class="hint" id="sample-hint">この日を0日目として数えます。</p>
+      <p class="err" id="sample-err" role="alert" hidden></p>
+    </div>
+
+
+    <div class="result" id="result-box" aria-live="polite">
+      <div class="result-label" id="r-label">登校・登園できる最初の日</div>
+      <output class="result-value none" id="r-main">—</output>
+      <p class="result-sub" id="r-sub"></p>
+      <div class="actual" id="r-actual" hidden>
+        <div class="actual-label" id="r-actual-label">実際の最初の登校日</div>
+        <div class="actual-value" id="r-actual-value"></div>
+        <p id="r-actual-why"></p>
+      </div>
+      <ul class="facts" id="r-facts" hidden></ul>
+      <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+    </div>
+
+    <details class="opt" id="opt">
+      <summary>土曜日・冬休みなどの設定（任意）</summary>
+      <div class="opt-body">
+        <p class="hint" style="margin-top:0">「実際の最初の登校日」を出す時に使います。基準上の日は変わりません。</p>
+        <div class="field">
+          <label class="check"><input type="checkbox" id="saturday"> 土曜日も通う（保育所の土曜保育など）</label>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="breakFrom">休みの最初の日（冬休みなど）</label>
+            <input id="breakFrom" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="breakFrom-err">
+            <p class="err" id="breakFrom-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="breakTo">休みの最後の日</label>
+            <input id="breakTo" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="breakTo-err">
+            <p class="err" id="breakTo-err" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div class="notice" id="notice">
+      <p><b>医療の判断ではありません。</b>出席停止の指示と再開の判断は、校長・園と医師が行います。医師が「感染のおそれがない」と認めた場合は、期間が短くなることがあります（学校保健安全法施行規則 第19条ただし書）。</p>
+      <p>治癒証明書・登校届・意見書が必要かは、通っている学校・園に確認してください（インフルエンザと新型コロナは、国が治癒証明書などを求めないよう示しています）。</p>
+    </div>
+  </section>
+
+  <section class="card" id="cal-card" aria-labelledby="cal-h" hidden>
+    <h2 class="card-h" id="cal-h">日ごとの数え方</h2>
+    <p class="legend">症状が出た日・解熱した日は「0日目」で、翌日が<span class="nw">1日目</span>です。土日・祝日も<span class="nw">1日</span>と数えます。</p>
+    <div class="table-wrap">
+      <table class="cal">
+        <thead><tr id="cal-head"><th scope="col">日付</th></tr></thead>
+        <tbody id="cal-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="msg-card" aria-labelledby="msg-h" hidden>
+    <h2 class="card-h" id="msg-h">学校・園への連絡文（例）</h2>
+    <p class="legend">国が決めた書き方はありません。学校・園の様式や連絡アプリがあれば、そちらを優先してください。「〇」の部分は送る前に書きかえてください。</p>
+    <p class="hint" id="msg-need" hidden>区分（幼児か、小学生以上か）を選ぶと、連絡文を作れます。</p>
+    <div id="msg-body">
+      <label class="msg-h" for="msg-absence">欠席の連絡（診断が出た日）</label>
+      <textarea id="msg-absence" rows="5"></textarea>
+      <button type="button" class="copy" id="copy-absence">欠席の連絡文をコピー</button>
+      <label class="msg-h" for="msg-resume" id="msg-resume-label">登校再開の連絡（前日まで）</label>
+      <textarea id="msg-resume" rows="4"></textarea>
+      <p class="hint" id="msg-resume-none" hidden>解熱した日などを入れて結果が確定すると、再開の連絡文も作れます。</p>
+      <button type="button" class="copy" id="copy-resume">再開の連絡文をコピー</button>
+    </div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>病名を選びます。インフルエンザ・新型コロナ・麻しん・咽頭結膜熱・流行性耳下腺炎は、日付を計算できます。</li>
+      <li>区分を選びます。保育所・幼稚園・認定こども園に通う幼児か、小学生以上かです。インフルエンザは、解熱後に休む日数が違います。</li>
+      <li>発症日（熱が出た日）と、解熱した日を入れます。新型コロナで症状がない場合は「症状がない」に印を付け、検体を採取した日を入れます。</li>
+      <li>登校・登園できる最初の日、出席停止の最終日、日ごとの数え方の表、学校・園への連絡文が出ます。</li>
+    </ol>
+    <p><span class="ex">例：小学生が12月7日（月）に発熱し、12月8日（火）に解熱した場合、基準上の登校できる最初の日は<span class="nw">12月13日（日）です。</span>日曜日なので、実際の最初の登校日は<span class="nw">12月14日（月）です。</span></span></p>
+    <p>まだ熱が下がっていない時は、発症日だけを入れてください。「何日までに熱が下がれば、早くて何日から登校できるか」という見込みが出ます。保育所の土曜保育や冬休みがある場合は、「土曜日・冬休みなどの設定」を開くと、実際の最初の登校日に反映できます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>学校で出席停止になる期間の基準は、学校保健安全法施行規則 第19条が病気ごとに決めています。保育所は、こども家庭庁の「保育所における感染症対策ガイドライン」が、ほぼ同じ基準を登園のめやすとして示しています。</p>
+    <h3>日数の数え方</h3>
+    <p>症状が出た日や解熱した日は「0日目」として数えず、その翌日を1日目とします。基準の日数が過ぎた次の日が、登校・登園できる最初の日です。土日・祝日も1日として数えます（暦の日数で数えます）。</p>
+    <p>式にすると「登校できる最初の日 ＝ 起算日 ＋ 基準の日数 ＋ 1日」です。インフルエンザや新型コロナのように条件が2つある病気は、両方を満たす遅い方の日になります。出席停止の最終日は、その前の日です。</p>
+    <p><span class="ex">計算例：小学生が12月7日（月）に発熱し、12月11日（金）に解熱した場合、「発症後5日経過」の翌日は12月13日（日）、「解熱後2日経過」の翌日は12月14日（月）です。遅い方の12月14日（月）から登校でき、出席停止の最終日は12月13日（日）です。同じ日付で幼児なら「解熱後3日経過」の翌日の12月15日（火）から登園できます。</span></p>
+    <p>文部科学省の解説では「月曜日に解熱した場合、火曜日と水曜日が解熱後1日目・2日目で、木曜日から登校できる」、保育所のガイドラインでは「月曜日に解熱した場合、火・水・木曜日を休み、金曜日から登園できる」という例が示されていて、このツールも同じ数え方です。</p>
+    <h3>病気ごとの基準</h3>
+    <ul>
+      <li><b>インフルエンザ</b>：発症した後5日を経過し、かつ、解熱した後2日（幼児は3日）を経過するまで。「発症」は一般に熱が出た日で、熱がないのに診断された場合は症状が最初に出た日です。</li>
+      <li><b>新型コロナウイルス感染症</b>：発症した後5日を経過し、かつ、症状が軽快した後1日を経過するまで（幼児も同じ）。「症状軽快」は、解熱剤を使わずに熱が下がり、せきなどの呼吸器の症状がよくなってきていることです。症状がない場合は、検体を採取した日を0日目として5日を経過するまでです。発症から10日を経過するまでは、マスクの着用がすすめられています（出席停止の期間ではありません）。</li>
+      <li><b>麻しん（はしか）</b>：解熱した後3日を経過するまで。</li>
+      <li><b>咽頭結膜熱（プール熱）</b>：主要症状が消えた後2日を経過するまで。</li>
+      <li><b>流行性耳下腺炎（おたふくかぜ）</b>：耳の下などの腫れが出た後5日を経過し、かつ、全身の状態が良好になるまで。このツールは5日の部分だけを計算します。全身の状態は医師に確認してください。</li>
+      <li><b>百日咳</b>：特有の咳が消えるまで、または5日間の適正な抗菌薬による治療が終わるまで。治療日数の数え方が確認できないため、日付は計算しません。</li>
+      <li><b>風しん</b>：発しんが消えるまで。<b>水痘（水ぼうそう）</b>：すべての発しんがかさぶたになるまで。<b>結核・髄膜炎菌性髄膜炎・第三種の感染症</b>：医師が感染のおそれがないと認めるまで。<b>第一種の感染症</b>：治るまで。いずれも症状で決まるため、日付は計算しません。</li>
+    </ul>
+    <h3>実際の最初の登校日</h3>
+    <p>基準上の日が土日や祝日に当たる場合は、土曜日・日曜日・祝日（振替休日・国民の休日を含む）を避けた最初の日を「実際の最初の登校日」として出します。祝日は国民の祝日に関する法律にもとづいて計算しています。「土曜日も通う」に印を付けると土曜日を避けず、休みの期間を入れるとその期間も避けます。</p>
+    <p class="src">出典（確認日：2026年12月11日）：学校保健安全法施行規則 第18条・第19条・第20条（最終改正 令和5年文部科学省令第22号）／文部科学省 通知 5文科初第345号・5文科初第347号（2023年4月28日）／文部科学省『学校において予防すべき感染症の解説』（平成25年3月）／保育所における感染症対策ガイドライン（2018年改訂版・2023年10月一部修正）／厚生労働省 事務連絡「新型コロナウイルス感染症及び季節性インフルエンザに係る医療機関・保健所からの証明書等の取得に対する配慮について」（2022年11月4日）</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは、法令とガイドラインの基準から日付を計算する目安で、医療の判断ではありません。出席停止の指示と再開の判断は、校長・園と医師が行います。医師が「感染のおそれがない」と認めた場合は、期間が短くなることがあります（施行規則 第19条ただし書）。</li>
+      <li>「解熱」を何度以下とするか、解熱剤を使った日の扱い、解熱した後にまた熱が出た場合の数え方、新型コロナで検査の後に症状が出た場合の起算日は、国の文書で確かめられていません。学校・園・医師に確認してください。また熱が出た場合は、最後に解熱した日を入れ直して計算し直してください。</li>
+      <li>認定こども園に、幼児の基準（解熱後3日）と小学生以上の基準（解熱後2日）のどちらを当てるかは、国の文書で明記が確認できていません。園に確認してください。</li>
+      <li>学校・園ごとの休業日（冬休み・春休み・行事の振替休業日など）は自動では分かりません。「休みの期間」に入れた期間だけを避けます。長い休みの間を出席停止の日数としてどう扱うかも、学校ごとに違います。</li>
+      <li>治癒証明書・登校届・意見書には全国共通の決まりがなく、学校・自治体・園ごとに違います。インフルエンザと新型コロナについては、国が治癒証明書や検査の陰性証明を求めないよう示しています（厚生労働省 事務連絡 2022年11月4日、文部科学省 5文科初第345号）。この事務連絡が今も有効かは確認できていないため、学校・園に確かめてください。</li>
+      <li>祝日は2000年〜2099年の日付に対応しています。春分の日・秋分の日は天文計算による日付です（2028年以降は正式な発表の前の予測）。</li>
+      <li>入力した内容は保存しません。ページを閉じると消えます。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>インフルエンザでは何日休みますか？</h3>
+    <p>小学生以上は「発症後5日を経過し、かつ、解熱後2日を経過するまで」が出席停止の期間です。熱が早く下がれば、発症した日を含めて6日間休み、発症日の6日後から登校できます。例えば12月7日に発熱し、12月10日までに熱が下がれば、12月13日から登校できます。熱が下がるのが遅れると、その分だけ延びます。</p>
+    <h3>土日や祝日も日数に数えますか？</h3>
+    <p>はい、数えます。施行規則は「〇日を経過するまで」と日数で決めていて、休日を除く決まりはありません。ただし、休日を含めることをはっきり書いた国の文書は確認できていないため、気になる場合は学校・園に確認してください。基準上の日が休日に当たる場合は、このツールが実際の最初の登校日を別に出します。</p>
+    <h3>保育園と小学校で日数は違いますか？</h3>
+    <p>インフルエンザの解熱後の日数だけが違います。幼児（保育所・幼稚園など）は解熱後3日、小学生以上は解熱後2日です。新型コロナやほかの病気は、幼児と小学生以上で同じです。</p>
+    <h3>治癒証明書や登校届は必要ですか？</h3>
+    <p>学校・自治体・園ごとに決まっています。インフルエンザと新型コロナは、国が治癒証明書などを求めないよう示していますが、園によっては保護者が書く登園届を求めることがあります。通っている学校・園に確認してください。</p>
+    <h3>新型コロナで症状がない時は、いつから登校できますか？</h3>
+    <p>検体を採取した日を0日目として、5日を経過するまでが出席停止の期間です。例えば12月9日に検体を採取した場合、12月15日から登校できます。検査の後に症状が出た場合の数え方は、学校・園・医師に確認してください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。保存もしません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   日付は 1970-01-01 を 0 とする「通し日数（整数）」で扱い、
+   Date のタイムゾーン・夏時間による1日のずれを避ける。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 通し日数 ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return m === 2 ? (isLeap(y) ? 29 : 28) : [31, 0, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function z(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var mp = (m + 9) % 12;
+    var doy = Math.floor((153 * mp + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function ymd(n) {
+    n += 719468;
+    var era = Math.floor(n / 146097), doe = n - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153);
+    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp < 10 ? mp + 3 : mp - 9;
+    return { y: yoe + era * 400 + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function wd(n) { return ((n + 4) % 7 + 7) % 7; } /* 0=日 … 6=土 */
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  function pad(n) { n = String(n); return n.length < 2 ? "0" + n : n; }
+  function iso(n) { var p = ymd(n); return p.y + "-" + pad(p.m) + "-" + pad(p.d); }
+  function fromIso(s) { return z(+s.slice(0, 4), +s.slice(5, 7), +s.slice(8, 10)); }
+  /** 12月7日（月） */
+  function md(n) { var p = ymd(n); return p.m + "月" + p.d + "日（" + WD[wd(n)] + "）"; }
+  /** 2026年12月7日（月） */
+  function full(n) { return ymd(n).y + "年" + md(n); }
+  /** 12/7(月)（表用） */
+  function short(n) { var p = ymd(n); return p.m + "/" + p.d + "(" + WD[wd(n)] + ")"; }
+
+  /* ---------- 祝日（国民の祝日に関する法律。date-age-calculator と同じ方式） ----------
+     入力は2099年までだが、登校日を探すと2100年1月まで進むことがあるので2100年まで求める
+     （2100年に使われるのは1月の元日・成人の日だけ）。 */
+  var HOL_MIN = 1949, HOL_MAX = 2100;
+  function nthMonday(y, m, k) { var f = wd(z(y, m, 1)); return z(y, m, 1 + ((1 - f + 7) % 7) + (k - 1) * 7); }
+  function springEquinox(y) {
+    if (y <= 1979) return Math.floor(20.8357 + 0.242194 * (y - 1980) - Math.floor((y - 1983) / 4));
+    return Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  }
+  function autumnEquinox(y) {
+    if (y <= 1979) return Math.floor(23.2588 + 0.242194 * (y - 1980) - Math.floor((y - 1983) / 4));
+    return Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  }
+  var SPECIAL = [
+    [1959, 4, 10, "皇太子明仁親王の結婚の儀"], [1989, 2, 24, "昭和天皇の大喪の礼"], [1990, 11, 12, "即位礼正殿の儀"],
+    [1993, 6, 9, "皇太子徳仁親王の結婚の儀"], [2019, 5, 1, "天皇の即位の日"], [2019, 10, 22, "即位礼正殿の儀"]
+  ];
+  var holCache = {};
+  function holidays(y) {
+    if (y < HOL_MIN || y > HOL_MAX) return null;
+    if (holCache[y]) return holCache[y];
+    var shuku = {};
+    function put(n, name) { shuku[n] = name; }
+    put(z(y, 1, 1), "元日");
+    put(y <= 1999 ? z(y, 1, 15) : nthMonday(y, 1, 2), "成人の日");
+    if (y >= 1967) put(z(y, 2, 11), "建国記念の日");
+    if (y >= 2020) put(z(y, 2, 23), "天皇誕生日");
+    put(z(y, 3, springEquinox(y)), "春分の日");
+    if (y <= 1988) put(z(y, 4, 29), "天皇誕生日");
+    else if (y <= 2006) put(z(y, 4, 29), "みどりの日");
+    else put(z(y, 4, 29), "昭和の日");
+    put(z(y, 5, 3), "憲法記念日");
+    if (y >= 2007) put(z(y, 5, 4), "みどりの日");
+    put(z(y, 5, 5), "こどもの日");
+    if (y === 2020) put(z(y, 7, 23), "海の日");
+    else if (y === 2021) put(z(y, 7, 22), "海の日");
+    else if (y >= 2003) put(nthMonday(y, 7, 3), "海の日");
+    else if (y >= 1996) put(z(y, 7, 20), "海の日");
+    if (y === 2020) put(z(y, 8, 10), "山の日");
+    else if (y === 2021) put(z(y, 8, 8), "山の日");
+    else if (y >= 2016) put(z(y, 8, 11), "山の日");
+    if (y >= 2003) put(nthMonday(y, 9, 3), "敬老の日");
+    else if (y >= 1966) put(z(y, 9, 15), "敬老の日");
+    put(z(y, 9, autumnEquinox(y)), "秋分の日");
+    if (y === 2020) put(z(y, 7, 24), "スポーツの日");
+    else if (y === 2021) put(z(y, 7, 23), "スポーツの日");
+    else if (y >= 2022) put(nthMonday(y, 10, 2), "スポーツの日");
+    else if (y >= 2000) put(nthMonday(y, 10, 2), "体育の日");
+    else if (y >= 1966) put(z(y, 10, 10), "体育の日");
+    put(z(y, 11, 3), "文化の日");
+    put(z(y, 11, 23), "勤労感謝の日");
+    if (y >= 1989 && y <= 2018) put(z(y, 12, 23), "天皇誕生日");
+    for (var i = 0; i < SPECIAL.length; i++) if (SPECIAL[i][0] === y) put(z(SPECIAL[i][0], SPECIAL[i][1], SPECIAL[i][2]), SPECIAL[i][3]);
+    var map = {}, k;
+    for (k in shuku) map[k] = shuku[k];
+    /* 振替休日：1973年4月12日施行。2007年以降は「日曜の祝日の後の最初の祝日でない日」、それ以前は翌日 */
+    var FURIKAE_START = z(1973, 4, 12), NEW_RULE = z(2007, 1, 1);
+    for (k in shuku) {
+      var n = +k;
+      if (wd(n) !== 0 || n < FURIKAE_START) continue;
+      if (n >= NEW_RULE) { var t = n + 1; while (shuku[t]) t++; if (!map[t]) map[t] = "振替休日"; }
+      else if (!shuku[n + 1]) map[n + 1] = "振替休日";
+    }
+    /* 国民の休日：1985年12月27日施行。前日と翌日がともに国民の祝日である日（2006年までは日曜を除く） */
+    var KOKUMIN_START = z(1985, 12, 27);
+    for (var d = z(y, 1, 2); d <= z(y, 12, 30); d++) {
+      if (d < KOKUMIN_START || shuku[d] || map[d]) continue;
+      if (shuku[d - 1] && shuku[d + 1]) {
+        if (d < NEW_RULE && wd(d) === 0) continue;
+        map[d] = "国民の休日";
+      }
+    }
+    holCache[y] = map;
+    return map;
+  }
+  /** 祝日名（祝日でなければ ""）。通し日数か "YYYY-MM-DD" を受ける */
+  function holidayName(x) {
+    var n = typeof x === "string" ? fromIso(x) : x;
+    var h = holidays(ymd(n).y);
+    return (h && h[n]) || "";
+  }
+  /** その年の祝日・休日の一覧 [["2026-01-01","元日"], …] */
+  function holidaysOf(y) {
+    var h = holidays(y);
+    if (!h) return [];
+    return Object.keys(h).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return [iso(n), h[n]]; });
+  }
+
+  /* ---------- 入力の読み取り ---------- */
+  var MIN_Z = z(2000, 1, 1), MAX_Z = z(2099, 12, 31);
+  var BREAK_MAX = 120;
+  /** 日付を読む。全角・空白・「年月日」「/」「.」「-」の区切り・8桁の数字に対応 */
+  function parseDate(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/\s+/g, "").replace(/[‐-―−ー－]/g, "-");
+    if (s === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(s) ||
+      /^(\d{4})年(\d{1,2})月(\d{1,2})日?$/.exec(s) ||
+      /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2026-12-07 のように、年・月・日の順で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 2000 || y > 2099) return { ok: false, error: "2000年〜2099年の日付だけ計算できます。", fix: "日付の年を確かめてください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではないので、2月29日はありません。", fix: "2月28日までの日付を入力してください。" };
+      return { ok: false, error: y + "年" + mo + "月" + d + "日はありません。", fix: mo + "月は" + dim(y, mo) + "日までです。その月の日数（2月は28日まで、うるう年は29日まで）を確かめてください。" };
+    }
+    return { ok: true, z: z(y, mo, d) };
+  }
+
+  /* ---------- 病気ごとの決まり ---------- */
+  var RULE3 = "病状により学校医その他の医師において感染のおそれがないと認めるまで";
+  var DIS = {
+    flu: { name: "インフルエンザ" },
+    covid: { name: "新型コロナウイルス感染症" },
+    measles: { name: "麻しん（はしか）" },
+    pcf: { name: "咽頭結膜熱（プール熱）" },
+    mumps: { name: "流行性耳下腺炎（おたふくかぜ）" },
+    pertussis: { name: "百日咳", rule: "特有の咳が消失するまで又は五日間の適正な抗菌性物質製剤による治療が終了するまで" },
+    rubella: { name: "風しん", rule: "発しんが消失するまで" },
+    varicella: { name: "水痘（水ぼうそう）", rule: "すべての発しんが痂皮化するまで" },
+    tb: { name: "結核", rule: RULE3 },
+    meningococcal: { name: "髄膜炎菌性髄膜炎", rule: RULE3 },
+    class1: { name: "第一種の感染症（エボラ出血熱など）", rule: "治癒するまで" },
+    class3: { name: "第三種の感染症（腸管出血性大腸菌感染症など）", rule: RULE3 }
+  };
+  function isInfo(key) { return !!(DIS[key] && DIS[key].rule); }
+
+  /** 欄の名前・説明（画面とエラー文で同じ言葉を使う） */
+  var FEVER_HINT = "解熱剤を使わずに平熱に戻り、その後また熱が出なかった最初の日です。また熱が出たら、最後に下がった日を入れ直してください。";
+  function fieldText(key) {
+    var t = {
+      onset: "発症日", onsetLabel: "発症日（熱が出た日）", onsetHint: "熱が出なかった場合は、症状が最初に出た日です。", onsetEvent: "発症した日",
+      recovery: "解熱した日", recLabel: "解熱した日", recHint: FEVER_HINT, recEvent: "解熱した日",
+      gapNote: "熱が続いた間", situation: "解熱の状況"
+    };
+    if (key === "covid") {
+      t.onsetLabel = "発症日（症状が出た日）"; t.onsetHint = "症状が最初に出た日です。";
+      t.recovery = "症状が軽くなった日"; t.recLabel = "症状が軽くなった日（症状軽快日）";
+      t.recHint = "解熱剤を使わずに熱が下がり、せきなどの呼吸器の症状がよくなってきた日です。";
+      t.recEvent = "症状が軽くなった日"; t.gapNote = "症状が続いた間"; t.situation = "症状の状況";
+    } else if (key === "pcf") {
+      t.recovery = "主な症状が消えた日"; t.recLabel = "主な症状が消えた日";
+      t.recHint = "熱・のどの痛み・目の充血などの主な症状がなくなった日です。迷う時は医師に確認してください。";
+      t.recEvent = "主な症状が消えた日"; t.situation = "症状の状況";
+    } else if (key === "mumps") {
+      t.onset = "腫れが出た日"; t.onsetLabel = "腫れが出た日"; t.onsetHint = "耳の下やあごの下が腫れ始めた日です。";
+      t.onsetEvent = "腫れが出た日"; t.situation = "体調";
+    }
+    return t;
+  }
+
+  function fail(errors) {
+    return { ok: false, error: errors[0].error, fix: errors[0].fix, field: errors[0].field, errors: errors };
+  }
+
+  /**
+   * 計算の本体。
+   * input: { disease, category, asymptomatic, onset, recovery, sample, saturday, breakFrom, breakTo, today }
+   */
+  function calc(input) {
+    input = input || {};
+    var key = String(input.disease == null ? "" : input.disease);
+    var dz = Object.prototype.hasOwnProperty.call(DIS, key) ? DIS[key] : null;
+    if (!dz) return fail([{ field: "disease", error: "病名が選ばれていません。", fix: "一覧から病名を選んでください。" }]);
+    if (dz.rule) return { ok: true, kind: "info", disease: key, name: dz.name, rule: dz.rule };
+
+    var cat = input.category === "infant" || input.category === "school" ? input.category : "";
+    var asym = key === "covid" && !!input.asymptomatic;
+    var T = fieldText(key);
+    var use = {
+      onset: key === "flu" || key === "mumps" || (key === "covid" && !asym),
+      recovery: key === "flu" || key === "measles" || key === "pcf" || (key === "covid" && !asym),
+      sample: asym, breakFrom: true, breakTo: true
+    };
+
+    /* 読み取り（使わない欄は見ない） */
+    var errors = [], v = {};
+    ["onset", "recovery", "sample", "breakFrom", "breakTo"].forEach(function (f) {
+      v[f] = null;
+      if (!use[f]) return;
+      var p = parseDate(input[f]);
+      if (p.ok) v[f] = p.z;
+      else if (!p.empty) errors.push({ field: f, error: p.error, fix: p.fix });
+    });
+    if (v.onset !== null && v.recovery !== null && v.recovery < v.onset) {
+      errors.push({ field: "recovery", error: T.recovery + "が" + T.onset + "より前になっています。", fix: T.recovery + "は、" + T.onset + "と同じ日か、それより後の日を入力してください。" });
+    }
+    if (v.breakFrom !== null && v.breakTo !== null) {
+      var len = v.breakTo - v.breakFrom + 1;
+      if (len < 1) errors.push({ field: "breakTo", error: "休みの最後の日が、最初の日より前になっています。", fix: "最後の日は、最初の日と同じ日か後の日にしてください。" });
+      else if (len > BREAK_MAX) errors.push({ field: "breakTo", error: "休みの期間が長すぎます（" + len + "日）。", fix: BREAK_MAX + "日以内で入力してください。" });
+    }
+    if (errors.length) return fail(errors);
+
+    /* 足りない入力（赤字は出さず、次に入れるものを案内する） */
+    var on = v.onset, rc = v.recovery, sp = v.sample, need = null;
+    if (key === "flu") need = on === null && rc === null ? "dates" : on === null ? "onset" : !cat ? "category" : null;
+    else if (key === "covid") need = asym ? (sp === null ? "sample" : null) : (on === null && rc === null ? "dates" : on === null ? "onset" : null);
+    else if (key === "measles" || key === "pcf") need = rc === null ? "recovery" : null;
+    else if (key === "mumps") need = on === null ? "onset" : null;
+    if (need) return { ok: false, empty: true, need: need, disease: key };
+
+    /* 条件ごとの日付：起算日（0日目）＋ 基準の日数 ＋ 1日 */
+    var N = key === "flu" ? (cat === "infant" ? 3 : 2) : 1;
+    var conds = [];
+    function cond(k, label, head, base, days) { conds.push({ key: k, label: label, head: head, baseZ: base, days: days, dateZ: base === null ? null : base + days + 1 }); }
+    if (key === "flu" || (key === "covid" && !asym)) {
+      cond("onset", "発症後5日経過", "発症後", on, 5);
+      if (key === "flu") cond("recovery", "解熱後" + N + "日経過", "解熱後", rc, N);
+      else cond("recovery", "症状軽快後1日経過", "軽快後", rc, 1);
+    } else if (asym) cond("sample", "検体採取後5日経過", "採取後", sp, 5);
+    else if (key === "measles") cond("recovery", "解熱後3日経過", "解熱後", rc, 3);
+    else if (key === "pcf") cond("recovery", "主要症状の消退後2日経過", "消退後", rc, 2);
+    else cond("onset", "腫れが出てから5日経過", "腫れた後", on, 5);
+
+    var provisional = conds.length === 2 && rc === null;
+    var ret = null;
+    conds.forEach(function (c) { if (c.dateZ !== null && (ret === null || c.dateZ > ret)) ret = c.dateZ; });
+    var decidedBy = conds.length === 1 ? "single" : provisional ? "onset" :
+      conds[0].dateZ === conds[1].dateZ ? "both" : conds[0].dateZ > conds[1].dateZ ? "onset" : "recovery";
+
+    /* 実際の最初の登校日：休みの日を飛ばす */
+    var sat = !!input.saturday;
+    var useBreak = v.breakFrom !== null && v.breakTo !== null;
+    function offReason(n) {
+      var h = holidayName(n);
+      if (h) return h;
+      var w = wd(n);
+      if (w === 0) return "日曜日";
+      if (w === 6 && !sat) return "土曜日";
+      if (useBreak && n >= v.breakFrom && n <= v.breakTo) return "休みの期間";
+      return "";
+    }
+    var first = ret, skipped = [], guard = 0, why;
+    while (guard++ < 400 && (why = offReason(first))) { skipped.push({ date: iso(first), reason: why }); first++; }
+
+    var tp = parseDate(input.today);
+    var today = tp.ok ? tp.z : null;
+    var future = [];
+    if (today !== null) ["onset", "recovery", "sample"].forEach(function (f) { if (v[f] !== null && v[f] > today) future.push(f); });
+    var warnings = [];
+    if (on !== null && rc !== null && rc - on >= 15) {
+      warnings.push(T.onset + "から" + T.recovery + "まで" + (rc - on) + "日あります。日付が合っているか確かめてください。");
+    }
+
+    /* 日ごとの数え方の表 */
+    var start = null;
+    conds.forEach(function (c) { if (c.baseZ !== null && (start === null || c.baseZ < start)) start = c.baseZ; });
+    function events(n) {
+      var e = [];
+      if (asym && n === sp) e.push("検体を採取した日");
+      if (use.onset && n === on) e.push(T.onsetEvent);
+      if (use.recovery && n === rc) e.push(T.recEvent);
+      return e.join("・");
+    }
+    var raw = [];
+    for (var n = start; n <= first; n++) {
+      var counts = conds.map(function (c) { return c.baseZ === null || n < c.baseZ || n - c.baseZ > c.days ? null : n - c.baseZ; });
+      var status = n < ret ? "stop" : n === ret ? (ret === first ? "return" : "return-off") : n < first ? "off" : "first";
+      var note = status === "stop" ? events(n) : status === "return-off" || status === "off" ? offReason(n) : "";
+      raw.push({ z: n, counts: counts, status: status, note: note });
+    }
+    function isGap(x) { return x.status === "stop" && !x.note && x.counts.every(function (c) { return c === null; }); }
+    function offSummary(list) {
+      var wk = false, hol = false, brk = false;
+      list.forEach(function (x) {
+        if (x.note === "土曜日" || x.note === "日曜日") wk = true;
+        else if (x.note === "休みの期間") brk = true;
+        else hol = true;
+      });
+      return [wk ? "土日" : "", hol ? "祝日" : "", brk ? "休み期間" : ""].filter(Boolean).join("・");
+    }
+    var rows = [], i = 0;
+    while (i < raw.length) {
+      var x = raw[i], j = i;
+      if (isGap(x)) { while (j + 1 < raw.length && isGap(raw[j + 1])) j++; }
+      else if (x.status === "off") { while (j + 1 < raw.length && raw[j + 1].status === "off") j++; }
+      if (j - i + 1 >= 3) {
+        rows.push({ from: iso(raw[i].z), to: iso(raw[j].z), counts: conds.map(function () { return null; }), status: x.status,
+          note: x.status === "off" ? offSummary(raw.slice(i, j + 1)) : T.gapNote });
+        i = j + 1;
+      } else {
+        rows.push({ from: iso(x.z), to: iso(x.z), counts: x.counts, status: x.status, note: x.note });
+        i++;
+      }
+    }
+
+    return {
+      ok: true, kind: "date", disease: key, name: dz.name, category: cat, asymptomatic: asym,
+      noun: cat === "infant" ? "登園" : cat === "school" ? "登校" : "登校・登園",
+      onset: on === null ? null : iso(on), recovery: rc === null ? null : iso(rc), sample: sp === null ? null : iso(sp),
+      provisional: provisional,
+      returnDate: iso(ret), lastStopDate: iso(ret - 1), firstDay: iso(first),
+      decidedBy: decidedBy,
+      conds: conds.map(function (c) {
+        return { key: c.key, label: c.label, head: c.head, base: c.baseZ === null ? null : iso(c.baseZ), days: c.days, date: c.dateZ === null ? null : iso(c.dateZ) };
+      }),
+      skipped: skipped, saturday: sat, breakUsed: useBreak,
+      today: today === null ? null : iso(today), daysFromToday: today === null ? null : ret - today,
+      future: future, warnings: warnings,
+      maskUntil: key === "covid" && !asym ? iso(on + 10) : null,
+      needsDoctor: key === "mumps",
+      latestRecovery: provisional ? iso(on + 5 - N) : null,
+      startDate: iso(start),
+      rows: rows, text: T
+    };
+  }
+
+  /* ---------- 連絡文（区分が選ばれている時だけ作る） ---------- */
+  function messages(r) {
+    if (!r || !r.ok || r.kind !== "date" || !r.category) return { absence: null, resume: null };
+    var infant = r.category === "infant";
+    var noun = infant ? "登園" : "登校";
+    var hello = infant ? "〇〇組 〇〇〇〇の保護者です。" : "〇年〇組 〇〇〇〇の保護者です。";
+    var T = r.text, ret = md(fromIso(r.returnDate)), first = md(fromIso(r.firstDay));
+    var anchor;
+    if (r.asymptomatic) anchor = "症状はありませんが、検査で検体を採取した日は" + md(fromIso(r.sample)) + "です。";
+    else if (r.disease === "flu") anchor = "発症日（発熱した日）は" + md(fromIso(r.onset)) + "です。";
+    else if (r.disease === "covid") anchor = "発症日（症状が出た日）は" + md(fromIso(r.onset)) + "です。";
+    else if (r.disease === "mumps") anchor = "腫れが出た日は" + md(fromIso(r.onset)) + "です。";
+    else anchor = T.recEvent + "は" + md(fromIso(r.recovery)) + "です。";
+    var early = r.provisional || r.needsDoctor;
+    var situation = r.asymptomatic ? "体調" : T.situation;
+    var absence = [
+      hello,
+      "本日、医療機関で" + r.name + "と診断されました。",
+      anchor,
+      infant ? "登園のめやすの期間に当たるため、しばらくお休みします。" : "出席停止の基準に当たるため、しばらく欠席します。",
+      noun + "できる見込みは" + (early ? "、早くて" : "") + ret + "以降です。" + situation + "により変わる場合は改めて連絡します。"
+    ].join("\n");
+    if (r.provisional) return { absence: absence, resume: null };
+    var off = infant ? "お休み" : "欠席";
+    var why;
+    if (r.asymptomatic) why = "検体を採取した日（" + md(fromIso(r.sample)) + "）から基準の期間を過ぎたため、";
+    else if (r.disease === "covid") why = md(fromIso(r.recovery)) + "に症状が軽快し（解熱剤を使わずに熱が下がり）、基準の期間を過ぎたため、";
+    else if (r.disease === "pcf") why = md(fromIso(r.recovery)) + "に主な症状が消え、基準の期間を過ぎたため、";
+    else if (r.disease === "mumps") why = md(fromIso(r.onset)) + "に腫れが出てから基準の期間を過ぎ、全身の状態もよくなったため、";
+    else why = md(fromIso(r.recovery)) + "に解熱剤を使わずに熱が下がり、基準の期間を過ぎたため、";
+    var resume = [
+      hello,
+      r.name + (r.asymptomatic ? "（無症状）" : "") + "で" + off + "していましたが、" + why + first + "から" + noun + "します。",
+      "（必要な場合）" + (infant ? "登園届" : "登校届") + "・意見書は当日持たせます。"
+    ].join("\n");
+    return { absence: absence, resume: resume };
+  }
+
+  /* ---------- 結果のコピー文 ---------- */
+  var DISCLAIMER = "※学校保健安全法施行規則 第19条などの基準から計算した目安です。出席停止の指示と再開の判断は、校長・園と医師が行います。";
+  function summary(r) {
+    if (!r || !r.ok) return "";
+    if (r.kind === "info") {
+      return [r.name, "出席停止の期間の基準：" + r.rule, "症状で決まるため、日付は計算できません。登校・登園してよいかは医師に確認してください。", DISCLAIMER].join("\n");
+    }
+    var T = r.text, lines = [];
+    var catText = r.category === "infant" ? "幼児" : r.category === "school" ? "小学生以上" : "";
+    lines.push(r.name + (r.asymptomatic ? "（無症状）" : "") + (catText ? "（" + catText + "）" : ""));
+    if (r.asymptomatic) lines.push("検体を採取した日：" + full(fromIso(r.sample)));
+    if (r.onset) lines.push(T.onset + "：" + full(fromIso(r.onset)));
+    if (r.recovery) lines.push(T.recovery + "：" + full(fromIso(r.recovery)));
+    if (r.provisional) {
+      lines.push(r.noun + "できる最初の日（見込み）：早くて" + full(fromIso(r.returnDate)) + "（" + md(fromIso(r.latestRecovery)) + "までに" + T.recEvent.replace(/日$/, "") + "場合）");
+    } else {
+      lines.push(r.noun + "できる最初の日（基準上）：" + full(fromIso(r.returnDate)));
+    }
+    if (r.firstDay !== r.returnDate) lines.push("実際の最初の" + r.noun + "日：" + full(fromIso(r.firstDay)));
+    lines.push((r.category === "infant" ? "お休みの最終日" : "出席停止の最終日") + (r.provisional ? "（見込み）" : "") + "：" + full(fromIso(r.lastStopDate)));
+    if (r.needsDoctor) lines.push("全身の状態が良好になっていることも条件です（医師に確認）。");
+    lines.push(DISCLAIMER);
+    return lines.join("\n");
+  }
+
+  return {
+    z: z, iso: iso, fromIso: fromIso, wd: wd, md: md, full: full, short: short,
+    holidayName: holidayName, holidaysOf: holidaysOf, parseDate: parseDate,
+    isInfo: isInfo, fieldText: fieldText, diseaseName: function (k) { return DIS[k] ? DIS[k].name : ""; },
+    calc: calc, messages: messages, summary: summary
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   入力は健康の情報なので、localStorage にも保存しない（依頼書の方針）。
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var DATE_FIELDS = ["onset", "recovery", "sample", "breakFrom", "breakTo"];
+  var disease = $("disease"), asym = $("asym"), saturday = $("saturday"), opt = $("opt");
+  var rLabel = $("r-label"), rMain = $("r-main"), rSub = $("r-sub"), rFacts = $("r-facts");
+  var rActual = $("r-actual"), copyBtn = $("copy");
+  var lastSummary = "";
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+  function todayIso() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function category() {
+    var c = document.querySelector('input[name="category"]:checked');
+    return c ? c.value : "";
+  }
+  function show(el, on) { el.hidden = !on; }
+  function mdIso(s) { return C.md(C.fromIso(s)); }
+  function shortIso(s) { return C.short(C.fromIso(s)); }
+  /** 「2026年」を小さく、「12月13日（日）」を大きく */
+  function bigDate(s) {
+    var n = C.fromIso(s);
+    return '<span class="y">' + s.slice(0, 4) + '年</span><span class="nw">' + esc(C.md(n)) + "</span>";
+  }
+
+  /** 病名・無症状に合わせて、見せる欄と言葉を変える */
+  function applyDisease() {
+    var key = disease.value, info = C.isInfo(key), isAsym = key === "covid" && asym.checked;
+    var T = C.fieldText(key);
+    show($("cat-field"), !info);
+    show($("asym-field"), key === "covid");
+    show($("onset-field"), !info && (key === "flu" || key === "mumps" || (key === "covid" && !isAsym)));
+    show($("recovery-field"), !info && (key === "flu" || key === "measles" || key === "pcf" || (key === "covid" && !isAsym)));
+    show($("sample-field"), isAsym);
+    show(opt, !info);
+    $("onset-label").textContent = T.onsetLabel;
+    $("onset-hint").textContent = T.onsetHint;
+    $("recovery-label").textContent = T.recLabel;
+    $("recovery-hint").textContent = T.recHint;
+    $("cat-hint").textContent = key === "flu"
+      ? "解熱後の日数：幼児3日・小学生以上2日"
+      : "この病気は区分で日数が変わりません（連絡文に使います）。";
+  }
+
+  function setErr(id, e) {
+    var input = $(id), errEl = $(id + "-err");
+    if (!errEl) return;
+    errEl.textContent = e ? e.error + (e.fix ? "\n" + e.fix : "") : "";
+    errEl.hidden = !e;
+    if (e) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
+
+  function needText(need, key, noun) {
+    var T = C.fieldText(key);
+    if (need === "category") return "区分（幼児か、小学生以上か）を選んでください。インフルエンザは解熱後の日数が違います。";
+    if (need === "onset") return T.onsetLabel + "も入れてください。";
+    if (need === "recovery") return T.recLabel + "を入れると、ここに" + noun + "できる最初の日が出ます。";
+    if (need === "sample") return "検体を採取した日を入れると、ここに" + noun + "できる最初の日が出ます。";
+    if (key === "covid") return "発症日と症状が軽くなった日を入れると、ここに" + noun + "できる最初の日が出ます。まだ症状がある時は、発症日だけでも見込みが出ます。";
+    return "発症日と解熱した日を入れると、ここに" + noun + "できる最初の日が出ます。まだ熱がある時は、発症日だけでも見込みが出ます。";
+  }
+
+  function li(k, html, cls) { return liH(k ? esc(k) : "", html, cls); }
+  /** 見出し（k）に HTML を使う版（日付の部分を改行させないため） */
+  function liH(kh, html, cls) { return "<li" + (cls ? ' class="' + cls + '"' : "") + ">" + (kh ? '<span class="k">' + kh + "</span>" : "") + html + "</li>"; }
+
+  function renderResult(r, ui) {
+    var noun = ui.noun;
+    rMain.className = "result-value";
+    rActual.hidden = true;
+    rFacts.hidden = true;
+    rFacts.innerHTML = "";
+    lastSummary = "";
+    if (!r.ok) {
+      rLabel.textContent = noun + "できる最初の日";
+      rMain.textContent = "—";
+      rMain.className = "result-value none";
+      rSub.textContent = r.empty ? needText(r.need, r.disease || disease.value, noun) : "入力を直すと、ここに結果が出ます。";
+      copyBtn.disabled = true;
+      return;
+    }
+    lastSummary = C.summary(r);
+    copyBtn.disabled = false;
+    if (r.kind === "info") {
+      rLabel.textContent = "出席停止の期間の基準";
+      rMain.textContent = r.rule;
+      rMain.className = "result-value rule";
+      rSub.textContent = "学校保健安全法施行規則 第19条の基準です。症状で決まるため、日付は計算できません。登校・登園してよいかは、医師に確認してください。";
+      return;
+    }
+    var T = r.text, rn = r.noun;
+    if (r.provisional) rLabel.innerHTML = esc("早くて" + rn + "できる日") + ' <span class="badge">見込み</span>';
+    else if (r.needsDoctor) rLabel.innerHTML = esc("早くて" + rn + "できる日") + ' <span class="badge">医師に確認</span>';
+    else rLabel.textContent = rn + "できる最初の日（基準上）";
+    rMain.innerHTML = bigDate(r.returnDate);
+
+    /* 基準上の日の下の一文 */
+    if (r.provisional) {
+      var cv = r.disease === "covid";
+      rSub.innerHTML = esc(shortIso(r.latestRecovery) + "までに" + (cv ? "症状が軽くなった" : "解熱した") + "場合の日付です。") + "<br>" +
+        esc((cv ? "軽快した日" : "解熱した日") + "を入れると確定します。");
+    } else if (r.firstDay === r.returnDate) {
+      rSub.textContent = (C.wd(C.fromIso(r.returnDate)) === 6 ? "土曜日も通う設定なので、" : "土日・祝日ではないので、") + "この日から" + rn + "できます。";
+    } else {
+      rSub.textContent = "";
+    }
+    if (r.firstDay !== r.returnDate) {
+      rActual.hidden = false;
+      $("r-actual-label").textContent = "実際の最初の" + rn + "日";
+      $("r-actual-value").innerHTML = (r.firstDay.slice(0, 4) !== r.returnDate.slice(0, 4) ? r.firstDay.slice(0, 4) + "年" : "") + esc(mdIso(r.firstDay));
+      var sk = r.skipped, why;
+      if (sk.length <= 3) why = sk.map(function (s) { return '<span class="nw">' + esc(shortIso(s.date) + " " + s.reason) + "</span>"; }).join("、");
+      else why = '<span class="nw">' + esc(shortIso(sk[0].date) + "〜" + shortIso(sk[sk.length - 1].date)) + "</span> 休みの日";
+      why = "避けた日：" + why;
+      if (!r.breakUsed) why += "<br>" + esc("冬休みなど学校・園の休みは含みません（下の「土曜日・冬休みなどの設定」で入れられます）。");
+      $("r-actual-why").innerHTML = why;
+    }
+
+    /* くわしい内訳 */
+    var h = "";
+    var stopLabel = r.category === "infant" ? "お休みの最終日" : "出席停止の最終日";
+    var startEv = r.asymptomatic ? "検体を採取した日" : r.onset ? T.onsetEvent : "";
+    var days = C.fromIso(r.lastStopDate) - C.fromIso(r.startDate) + 1;
+    h += li(stopLabel + (r.provisional ? "（見込み）" : ""), '<span class="nw">' + esc(mdIso(r.lastStopDate)) + "</span>" +
+      (startEv && !r.provisional ? '<span class="nw">' + esc("（" + startEv + "を含めて" + days + "日間）") + "</span>" : ""));
+    r.conds.forEach(function (c) {
+      var mark = "";
+      if ((r.decidedBy === c.key || r.decidedBy === "both") && r.conds.length === 2 && !r.provisional) mark = ' <span class="mark">' + (r.decidedBy === "both" ? "← 同じ日" : "← 遅い方で決まり") + "</span>";
+      var val;
+      if (c.date) val = '<span class="nw">' + esc(mdIso(c.date)) + "</span>" + mark;
+      else val = esc("まだ分かりません。") + "<br>" + esc(shortIso(r.latestRecovery) + "までに" + (r.disease === "covid" ? "症状が軽くなれば" : "解熱すれば") + "、発症後5日の条件で決まります。");
+      h += liH(esc(c.label + "の翌日") + (c.base ? '<span class="nw">' + esc("（" + shortIso(c.base) + "が0日目）") + "</span>" : ""), val);
+    });
+    if (r.daysFromToday !== null) {
+      var d = r.daysFromToday, t;
+      if (d > 0) t = "あと" + d + "日です";
+      else if (d === 0) t = "今日が基準上の" + rn + "できる最初の日です";
+      else t = "基準上の日は" + (-d) + "日前に過ぎています";
+      h += li("今日から", esc(t) + '<span class="nw">' + esc("（今日は" + mdIso(r.today) + "）") + "</span>");
+    }
+    if (r.future.length) {
+      var names = r.future.map(function (f) { return f === "sample" ? "検体を採取した日" : f === "onset" ? T.onset : T.recovery; });
+      h += li("", esc(names.join("・") + "が今日より後の日付なので、予定として計算しています。"), "warn");
+    }
+    r.warnings.forEach(function (w) { h += li("", esc(w), "warn"); });
+    if (r.needsDoctor) h += li("", esc("全身の状態が良好になっていることも条件です。" + rn + "してよいかは、医師に確認してください。"), "warn");
+    if (r.maskUntil) h += li("マスク", esc("発症から10日を経過する" + mdIso(r.maskUntil) + "までは、マスクの着用がすすめられています（出席停止ではありません）。"));
+    if (r.asymptomatic) h += li("", esc("検査の後に症状が出た場合の数え方は、国の文書で確認できていません。学校・園・医師に確認してください。"), "warn");
+    rFacts.innerHTML = h;
+    rFacts.hidden = false;
+  }
+
+  function renderCalendar(r) {
+    var card = $("cal-card");
+    if (!r.ok || r.kind !== "date") { card.hidden = true; return; }
+    card.hidden = false;
+    var head = '<th scope="col">日付</th>';
+    r.conds.forEach(function (c) { head += '<th scope="col">' + esc(c.head) + "</th>"; });
+    head += '<th scope="col">この日は</th>';
+    $("cal-head").innerHTML = head;
+    var rn = r.noun, body = "";
+    r.rows.forEach(function (row) {
+      var date = row.from === row.to ? shortIso(row.from) : esc(row.from.slice(5).replace(/^0/, "").replace("-0", "/").replace("-", "/") + "〜" + row.to.slice(5).replace(/^0/, "").replace("-0", "/").replace("-", "/"));
+      var tds = '<td class="d">' + date + "</td>";
+      row.counts.forEach(function (n, i) {
+        var done = n !== null && n === r.conds[i].days;
+        tds += '<td class="n' + (done ? " done" : "") + '">' + (n === null ? "" : n + "日目") + "</td>";
+      });
+      var st, note = row.note;
+      if (row.status === "stop") st = "休む";
+      else if (row.status === "return") st = rn + "できる日";
+      else if (row.status === "return-off") st = "基準上の" + rn + "日";
+      else if (row.status === "off") st = "休みの日";
+      else st = "最初の" + rn + "日";
+      if (r.provisional && row.status !== "stop") note = note ? note + "・見込み" : "見込み";
+      tds += '<td class="st"><span class="nw">' + esc(st) + "</span>" + (note ? '<span class="nt">' + esc(note) + "</span>" : "") + "</td>";
+      body += '<tr class="' + row.status + '">' + tds + "</tr>";
+    });
+    $("cal-body").innerHTML = body;
+  }
+
+  function renderMessages(r) {
+    var card = $("msg-card");
+    if (!r.ok || r.kind !== "date") { card.hidden = true; return; }
+    card.hidden = false;
+    var m = C.messages(r);
+    show($("msg-need"), !m.absence);
+    show($("msg-body"), !!m.absence);
+    if (!m.absence) return;
+    $("msg-absence").value = m.absence;
+    $("msg-resume-label").textContent = (r.category === "infant" ? "登園" : "登校") + "再開の連絡（前日まで）";
+    show($("msg-resume"), !!m.resume);
+    show($("copy-resume"), !!m.resume);
+    show($("msg-resume-none"), !m.resume);
+    $("msg-resume").value = m.resume || "";
+    fit($("msg-absence"));
+    if (m.resume) fit($("msg-resume"));
+  }
+  /** 連絡文の欄の高さを中身に合わせる（全文が見えるように） */
+  function fit(ta) {
+    ta.style.height = "auto";
+    ta.style.height = ta.scrollHeight + 2 + "px";
+  }
+
+  function render() {
+    applyDisease();
+    var input = {
+      disease: disease.value, category: category(), asymptomatic: asym.checked,
+      onset: $("onset").value, recovery: $("recovery").value, sample: $("sample").value,
+      saturday: saturday.checked, breakFrom: $("breakFrom").value, breakTo: $("breakTo").value,
+      today: todayIso()
+    };
+    var r = C.calc(input);
+    /* 赤字：計算の結果のエラー＋日付欄の書きかけ（ブラウザが日付と認めない入力） */
+    var errs = {};
+    if (!r.ok && !r.empty && r.errors) r.errors.forEach(function (e) { if (!errs[e.field]) errs[e.field] = e; });
+    var bad = false;
+    DATE_FIELDS.forEach(function (id) {
+      var el = $(id), wrap = $(id + "-field");
+      if ((!wrap || !wrap.hidden) && !el.value && el.validity && el.validity.badInput) {
+        errs[id] = { error: "日付が最後まで入っていないか、ない日付です。", fix: "年・月・日をすべて入れるか、カレンダーから選んでください。" };
+        bad = true;
+      }
+    });
+    DATE_FIELDS.forEach(function (id) { setErr(id, errs[id]); });
+    setErr("disease", errs.disease);
+    if (errs.breakFrom || errs.breakTo) opt.open = true;
+    if (bad) r = { ok: false };
+    var cat = category();
+    renderResult(r, { noun: cat === "infant" ? "登園" : cat === "school" ? "登校" : "登校・登園" });
+    renderCalendar(r);
+    renderMessages(r);
+  }
+
+  function copyText(text, btn) {
+    var label = btn.textContent;
+    function done() {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = label; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+  copyBtn.addEventListener("click", function () { if (lastSummary) copyText(lastSummary, copyBtn); });
+  $("copy-absence").addEventListener("click", function () { copyText($("msg-absence").value, $("copy-absence")); });
+  $("copy-resume").addEventListener("click", function () { copyText($("msg-resume").value, $("copy-resume")); });
+
+  var watch = [disease, asym, saturday].concat(DATE_FIELDS.map($), Array.prototype.slice.call(document.querySelectorAll('input[name="category"]')));
+  watch.forEach(function (el) {
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+  DATE_FIELDS.forEach(function (id) { $(id).addEventListener("blur", render); });
+  render();
+})();
+</script>
+</body>
+</html>
