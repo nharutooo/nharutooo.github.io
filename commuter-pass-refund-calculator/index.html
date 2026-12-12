@@ -499,18 +499,22 @@ var Calc = (function () {
 
   /** 払い戻し（その日の額） */
   function refundOn(ctx, R) {
-    if (R < ctx.S) return { amount: Math.max(0, ctx.P - FEE), gross: ctx.P, kind: "before", usedMonths: 0, usedDays: 0, deduction: 0, needOneway: false };
-    if (R > ctx.end) return { amount: 0, gross: 0, kind: "expired", usedMonths: null, usedDays: null, deduction: null, needOneway: false };
+    if (R < ctx.S) return { amount: Math.max(0, ctx.P - FEE), gross: ctx.P, kind: "before", usedMonths: 0, usedDays: 0, deduction: 0, needOneway: false, monthlyNote: null };
+    if (R > ctx.end) return { amount: 0, gross: 0, kind: "expired", usedMonths: null, usedDays: null, deduction: null, needOneway: false, monthlyNote: null };
     var days = R - ctx.S + 1;
     var mon = monthlyOn(ctx, R);
     if (days <= 7 && ctx.seven === "always") {
-      if (ctx.oneway === null) return { amount: null, gross: null, kind: "seven", usedMonths: mon.usedMonths, usedDays: days, deduction: null, needOneway: true };
+      if (ctx.oneway === null) return { amount: null, gross: null, kind: "seven", usedMonths: mon.usedMonths, usedDays: days, deduction: null, needOneway: true, monthlyNote: null };
       var ded = ctx.oneway * 2 * days;
       var g = ctx.P - ded;
-      return { amount: Math.max(0, g - FEE), gross: Math.max(0, g), kind: "seven", usedMonths: mon.usedMonths, usedDays: days, deduction: ded, needOneway: false };
+      var sevenAmount = Math.max(0, g - FEE);
+      /* 特例の額が月割より少ない時だけ、月割の額を注記として添える（画面の払い戻し額は特例の式のまま） */
+      var note = mon.amount > sevenAmount ? { amount: mon.amount, diff: mon.amount - sevenAmount, usedMonths: mon.usedMonths } : null;
+      return { amount: sevenAmount, gross: Math.max(0, g), kind: "seven", usedMonths: mon.usedMonths, usedDays: days, deduction: ded, needOneway: false, monthlyNote: note };
     }
     mon.usedDays = days;
     mon.needOneway = false;
+    mon.monthlyNote = null;
     return mon;
   }
 
@@ -815,6 +819,8 @@ if (typeof module !== "undefined") module.exports = Calc;
 
   function sevenAltHtml(r) {
     var s = r.seven;
+    var mn = r.refund.monthlyNote;
+    if (mn) return "参考：月割（使用" + mn.usedMonths + "か月目）で払い戻すと <b>" + nw(yen(mn.amount)) + "</b> です（" + nw("今回の7日以内の特例より") + " " + nw("<b>" + yen(mn.diff) + "</b> 多い）。") + " " + nw("どちらが適用されるかは") + nw("会社に確認してください。");
     if (!s || s.applies === "always") return "";
     if (s.amount === null) return "片道の普通運賃を入れると、7日以内の特例を使った場合の額も出ます（" + r.companyName + "は" + (s.applies === "conditional" ? "購入の誤りなどの場合に限られます" : "適用の条件が未確認です") + "）。";
     var calcText = "（" + yen(r.P) + " − 往復" + yen(r.oneway * 2) + "×" + s.days + "日 − 手数料220円）";
