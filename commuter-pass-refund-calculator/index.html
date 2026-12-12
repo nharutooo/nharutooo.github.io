@@ -1,0 +1,1093 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>定期券の払い戻し計算｜いくら戻る？いつまでなら得？区間変更も比較</title>
+<meta name="description" content="定期券の払い戻し額を開始日・期間・運賃から自動計算。何日までに手続きすれば多く戻るかの期限と1日遅れた時の差額、区間変更（旬割）との比較、7日以内の特例まで1画面で分かります。JR東日本・東急など7社対応。">
+<link rel="canonical" href="https://nhonyx.com/commuter-pass-refund-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="定期券の払い戻し計算｜いくら戻る？いつまでなら得？区間変更も比較">
+<meta property="og:description" content="定期券の払い戻し額を開始日・期間・運賃から自動計算。何日までに手続きすれば多く戻るかの期限と1日遅れた時の差額、区間変更（旬割）との比較、7日以内の特例まで1画面で分かります。JR東日本・東急など7社対応。">
+<meta property="og:url" content="https://nhonyx.com/commuter-pass-refund-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn-bg: #fff4e0; --warn-line: #f0b35a; --warn-text: #7a4a00; --on-accent: #ffffff; --now: #fff8d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn-bg: #3a2c14; --warn-line: #a8762a; --warn-text: #ffd28a; --on-accent: #10151c; --now: #33300f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .field { margin: 0 0 14px; }
+  fieldset.field { border: 0; padding: 0; min-width: 0; }
+  label, legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  .opt { font-weight: 400; color: var(--sub); font-size: 14px; }
+  input, select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"] { min-width: 0; }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg); }
+  .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+  .seg label {
+    flex: 1 1 0; margin: 0; min-height: 48px; display: flex; align-items: center; justify-content: center;
+    font-size: 17px; cursor: pointer; border-left: 1px solid var(--line);
+  }
+  .seg label:first-of-type { border-left: 0; }
+  .seg input:checked + label { background: var(--accent); color: var(--on-accent); }
+  .seg input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: -3px; }
+  .fares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+  .fares label { font-weight: 600; font-size: 15px; }
+  .with-btn { display: flex; gap: 8px; }
+  .with-btn input { flex: 1 1 auto; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 48px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); white-space: nowrap;
+  }
+  .tools-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 4px 0 0; }
+  .tools-row .btn { min-height: 44px; }
+  .tools-row .hint { margin: 0; }
+
+  .result { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 18px; }
+  .result-main { padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .result-label { font-size: 14px; color: var(--sub); line-height: 1.5; }
+  .result-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .result-value { flex: 1 1 auto; font-size: 34px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .deadline { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--card); border: 2px solid var(--accent); }
+  .deadline:empty { display: none; }
+  .deadline.muted { border: 1px dashed var(--line); color: var(--sub); }
+  .dl-main { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.55; }
+  .dl-sub { margin: 4px 0 0; font-size: 15px; line-height: 1.65; }
+  .loss { color: var(--err); font-weight: 700; }
+  .nw { white-space: nowrap; }
+  .formula { margin: 10px 2px 0; font-size: 14px; color: var(--sub); line-height: 1.65; }
+  .formula:empty { display: none; }
+  .alt { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: 15px; line-height: 1.65; }
+  .alt b { color: var(--warn-text); }
+  .sub-h { font-size: 17px; margin: 22px 0 8px; line-height: 1.4; }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cmp { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+  .cmp.best { border: 2px solid var(--accent); }
+  .cmp-t { font-weight: 700; font-size: 15px; line-height: 1.45; }
+  .cmp-t small { display: block; font-weight: 400; font-size: 13px; color: var(--sub); }
+  .cmp-v { font-size: 24px; font-weight: 700; margin: 4px 0 2px; line-height: 1.3; }
+  .cmp-s { font-size: 13px; color: var(--sub); line-height: 1.6; }
+  .cmp-note { font-size: 14px; color: var(--sub); margin: 8px 2px 0; line-height: 1.65; }
+  table.tl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tl th, .tl td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; line-height: 1.5; }
+  .tl th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .tl td.num, .tl th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .tl td.num b { font-size: 16px; }
+  .tl tr.now td { background: var(--now); }
+  .tl .kind { display: block; font-size: 13px; color: var(--sub); }
+  .badge { display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700; line-height: 1.7; }
+  .tl-note { font-size: 14px; color: var(--sub); margin: 8px 2px 0; line-height: 1.65; }
+  .tl-note:empty { display: none; }
+  details.more { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+  details.more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 15px; }
+  details.more[open] { padding-bottom: 12px; }
+  .co-notes { margin-top: 18px; font-size: 14px; line-height: 1.7; }
+  .co-notes h3 { font-size: 15px; margin: 0 0 4px; }
+  .co-notes ul { margin: 0; padding-left: 1.3em; color: var(--sub); }
+  [hidden] { display: none !important; }
+
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; text-wrap: pretty; }
+  .text ol, .text ul { padding-left: 1.4em; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  .text td.num { text-align: right; white-space: nowrap; }
+  .formula-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    .row2 { grid-template-columns: 1fr; }
+    .compare { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .result-value { font-size: 30px; }
+    .fares { gap: 0 8px; }
+    .fares input { padding: 10px 10px; }
+    .result-main { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>定期券の払い戻し計算（期限・区間変更の比較）</h1>
+  <p class="lead">定期券を今やめるといくら戻るか、何日までに手続きすれば多く戻るかを計算します。区間変更（旬割）とも比べられます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">払い戻し額を計算する</h2>
+
+    <div class="row2">
+      <div class="field">
+        <label for="company">鉄道会社</label>
+        <select id="company" aria-describedby="company-hint company-err">
+          <option value="jre">JR東日本</option>
+          <option value="jrw">JR西日本</option>
+          <option value="tokyu">東急</option>
+          <option value="odakyu">小田急</option>
+          <option value="kintetsu">近鉄</option>
+          <option value="hankyu">阪急</option>
+          <option value="hanshin">阪神</option>
+        </select>
+        <p class="hint" id="company-hint">京王・京急・西武・東武などは未対応です。</p>
+        <p class="err" id="company-err" role="alert" hidden></p>
+      </div>
+
+      <fieldset class="field" aria-describedby="months-err">
+        <legend>定期の期間</legend>
+        <div class="seg">
+          <input type="radio" name="months" id="months-1" value="1"><label for="months-1">1か月</label>
+          <input type="radio" name="months" id="months-3" value="3"><label for="months-3">3か月</label>
+          <input type="radio" name="months" id="months-6" value="6" checked><label for="months-6">6か月</label>
+        </div>
+        <p class="err" id="months-err" role="alert" hidden></p>
+      </fieldset>
+    </div>
+
+    <div class="field">
+      <label for="start">有効開始日<span class="opt">（定期券に「から」と書かれた日）</span></label>
+      <input id="start" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="start-err">
+      <p class="err" id="start-err" role="alert" hidden></p>
+    </div>
+
+    <fieldset class="field">
+      <legend>同じ区間の定期運賃（円）</legend>
+      <div class="fares">
+        <div id="m1-wrap">
+          <label for="m1">1か月</label>
+          <input id="m1" type="text" inputmode="numeric" autocomplete="off" placeholder="10000" aria-describedby="fares-hint m1-err">
+        </div>
+        <div id="m3-wrap">
+          <label for="m3">3か月</label>
+          <input id="m3" type="text" inputmode="numeric" autocomplete="off" placeholder="28500" aria-describedby="fares-hint m3-err">
+        </div>
+        <div id="m6-wrap">
+          <label for="m6">6か月</label>
+          <input id="m6" type="text" inputmode="numeric" autocomplete="off" placeholder="54000" aria-describedby="fares-hint m6-err">
+        </div>
+      </div>
+      <p class="err" id="m1-err" role="alert" hidden></p>
+      <p class="err" id="m3-err" role="alert" hidden></p>
+      <p class="err" id="m6-err" role="alert" hidden></p>
+      <p class="hint" id="fares-hint">使った月数分を差し引くのに、短い期間の運賃も使います。</p>
+    </fieldset>
+
+    <div class="row2">
+      <div class="field">
+        <label for="oneway">片道の普通運賃（円）<span class="opt">任意</span></label>
+        <input id="oneway" type="text" inputmode="numeric" autocomplete="off" placeholder="300" aria-describedby="oneway-hint oneway-err">
+        <p class="hint" id="oneway-hint">開始日から7日以内の計算に使います。</p>
+        <p class="err" id="oneway-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="date">手続きする日</label>
+        <div class="with-btn">
+          <input id="date" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="date-err">
+          <button type="button" class="btn" id="today">今日</button>
+        </div>
+        <p class="err" id="date-err" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="tools-row">
+      <button type="button" class="btn" id="example">計算例を入れる</button>
+      <p class="hint">入力すると自動で計算します。</p>
+    </div>
+
+    <div class="result" id="result-box">
+      <div class="result-main">
+        <div aria-live="polite" aria-atomic="true">
+          <div class="result-label" id="result-label">払い戻し額</div>
+          <div class="result-row">
+            <output class="result-value" id="result">—</output>
+            <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+          </div>
+          <div class="deadline muted" id="deadline"></div>
+        </div>
+        <p class="formula" id="formula"></p>
+      </div>
+      <div class="alt" id="seven-alt" hidden></div>
+
+      <div id="more" hidden>
+        <h3 class="sub-h">区間変更（旬割）と比べる</h3>
+        <div class="compare" id="compare"></div>
+        <p class="cmp-note" id="cmp-note"></p>
+
+        <h3 class="sub-h">手続きする日ごとの払い戻し額</h3>
+        <table class="tl" id="timeline"></table>
+        <p class="tl-note" id="tl-note"></p>
+
+        <details class="more">
+          <summary>区間変更（旬割）の旬ごとの額を見る</summary>
+          <p class="tl-note" id="jun-note"></p>
+          <table class="tl" id="jun-table"></table>
+        </details>
+
+        <div class="co-notes" id="co-notes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>鉄道会社と定期の期間（1か月・3か月・6か月）を選び、定期券に書かれている有効開始日を入れます。</li>
+      <li>同じ区間の1か月・3か月・6か月の定期運賃を入れます。6か月定期の払い戻しでも、使った月数分を差し引くために1か月と3か月の運賃を使います。運賃は、定期券に書かれた額や各社の運賃検索で確かめられます。</li>
+      <li>開始日から7日以内に払い戻すかもしれない場合は、片道の普通運賃も入れておきます。</li>
+      <li>手続きする日（最初は今日）を入れると、その日の払い戻し額と「何日までに手続きすれば多く戻るか」がすぐに出ます。手続きする日を変えると、1日遅れた場合や月をまたいだ場合の額も確かめられます。</li>
+    </ol>
+    <p>例：1か月10,000円・3か月28,500円・6か月54,000円の区間で、6か月定期を4月1日から使い、4月15日に払い戻すと43,780円です。4月30日までに手続きすれば43,780円、5月1日からは33,780円になるため、1日遅れると10,000円少なくなります。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>払い戻しの手数料は、対応している7社とも1回220円です。通勤定期と通学定期で計算のしかたは変わりません。</p>
+
+    <h3>使用開始前の払い戻し</h3>
+    <p>有効開始日の前日までに払い戻すと、発売額から手数料220円を引いた額が戻ります。</p>
+
+    <h3>使い始めた後の払い戻し（月割）</h3>
+    <p class="formula-box">払い戻し額 ＝ 発売額 − 使った月数分の定期運賃 − 手数料220円</p>
+    <p>使った月数は手続きする日を含めて数え、1か月に満たない日数は1か月に切り上げます。月の区切りは、開始日と同じ日付の日（応当日）です。4月1日開始なら、4月30日までが1か月目、5月1日からが2か月目です。差し引く額は、1か月なら1か月定期運賃、2か月なら1か月定期運賃の2倍、3か月なら3か月定期運賃、4か月なら3か月定期運賃と1か月定期運賃、5か月なら3か月定期運賃と1か月定期運賃の2倍です。残りの期間が1か月未満になると、払い戻しはありません。</p>
+
+    <h3>開始日から7日以内の特例</h3>
+    <p class="formula-box">払い戻し額 ＝ 発売額 − 片道の普通運賃×2（往復）×使った日数 − 手数料220円</p>
+    <p>開始日を1日目として7日目までに払い戻す場合の計算です。東急・近鉄・阪急・阪神と、小田急の1か月定期はこの計算になります。JR東日本では購入の誤りなど理由が限られ、JR西日本と小田急の3か月・6か月定期は適用の条件を確かめられていないため、このツールでは別枠の参考額として表示します。</p>
+
+    <h3>区間変更（旬割）</h3>
+    <p class="formula-box">精算額 ＝ 発売額 − 日割額×10×使った旬の数 − 手数料220円</p>
+    <p>引っ越しなどで区間を変えて新しい定期券を買う時は、今の定期券を10日（1旬）単位で精算します。日割額は、発売額を「期間の月数×30日」で割って1円未満を切り上げた額です。旬は開始日から10日ずつ数え、各月を30日とみなします（31日は30日と同じ扱いで、2月などは翌月1日に足りない日を飛ばします）。最後の旬に入ると精算額はありません。阪急・阪神では、旬割と月割の多い方になります。</p>
+
+    <h3>何日までに手続きすれば得か（期限の区切り）</h3>
+    <p>戻る額が下がるのは、「有効開始日」「開始から8日目」「毎月の応当日」「旬の変わり目」です。区切りの前日までに手続きすれば、一段階多く戻ります。</p>
+
+    <h3>計算例</h3>
+    <p>1か月10,000円・3か月28,500円・6か月54,000円の区間で、6か月定期（54,000円）を4月1日から使った場合の払い戻し額（JR東日本の月割）です。</p>
+    <table>
+      <thead><tr><th>手続きする日</th><th>計算</th><th>戻る額</th></tr></thead>
+      <tbody>
+        <tr><td class="nw">3月31日まで</td><td>54,000−220</td><td class="num">53,780円</td></tr>
+        <tr><td class="nw">4月1日〜30日</td><td>54,000−10,000−220</td><td class="num">43,780円</td></tr>
+        <tr><td class="nw">5月1日〜31日</td><td>54,000−20,000−220</td><td class="num">33,780円</td></tr>
+        <tr><td class="nw">6月1日〜30日</td><td>54,000−28,500−220</td><td class="num">25,280円</td></tr>
+        <tr><td class="nw">7月1日〜31日</td><td>54,000−38,500−220</td><td class="num">15,280円</td></tr>
+        <tr><td class="nw">8月1日〜31日</td><td>54,000−48,500−220</td><td class="num">5,280円</td></tr>
+        <tr><td class="nw">9月1日から</td><td>残り1か月未満</td><td class="num">0円</td></tr>
+      </tbody>
+    </table>
+    <p>同じ定期券が東急なら、4月1日〜4月7日は7日以内の特例で、4月1日は53,180円、4月7日は49,580円（1日ごとに往復運賃600円ずつ減る）、4月8日〜4月30日は43,780円です。</p>
+    <p>区間変更の例：3か月定期（28,500円）を4月1日から使い、4月25日に区間変更すると、日割額は28,500÷90＝316.6…を切り上げて317円、4月25日は3旬目なので、28,500−317×10×3−220＝18,770円です。同じ日の月割の払い戻しは18,280円です。5月31日なら旬割9,260円・月割8,280円、6月9日なら旬割6,090円・月割0円です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>計算結果は目安です。実際の額は、窓口で定期券を確認したうえで各社が決めます。手続きの前に、利用する会社の窓口やホームページで確かめてください。</li>
+      <li>対応しているのはJR東日本・JR西日本・東急・小田急・近鉄・阪急・阪神の7社です。京王・京急・西武・東武など、ほかの会社のルールは調べていないため、この結果を当てはめないでください。</li>
+      <li>2社以上にまたがる連絡定期券、新幹線を含む定期券、モバイル定期券だけのルール、なくした定期券には対応していません。</li>
+      <li>確かめられていないこと：JR東日本・JR西日本・阪急・阪神の区間変更の日割額の決め方と端数の扱い、JR西日本の7日以内の特例の条件、小田急の3か月・6か月定期の7日以内の特例、7日以内の特例に使う普通運賃がIC運賃かきっぷの運賃か（東急は10円単位と案内）、旬割と月割の多い方を選べるか（阪急・阪神以外）、最後の旬の扱い（JR・小田急・近鉄）、29日〜31日に始まる定期券で応当日がない月の区切り（このツールでは、その月の末日までを1か月として計算）。これらは同じ式で計算した目安です。</li>
+      <li>手続きは窓口などの営業時間内に必要です。区切りの日の当日中に手続きできるよう、余裕をもってください。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>定期券の払い戻しはいつまでにすれば得ですか？</h3>
+    <p>月割の払い戻し額は、毎月の応当日（開始日と同じ日付の日）に1か月分下がります。4月1日開始なら、4月30日までと5月1日からで1か月定期運賃の分だけ差が出ます。このツールで手続きする日を入れると、「何日までに手続きすれば何円か」と、次に下がる日を表示します。</p>
+    <h3>6ヶ月定期を途中で払い戻すといくら戻りますか？</h3>
+    <p>発売額から、使った月数分の定期運賃と手数料220円を引いた額です。5か月目に払い戻す場合は、3か月定期運賃と1か月定期運賃の2か月分を引きます。6か月目（残り1か月未満）に入ると戻りません。</p>
+    <h3>区間変更の旬割とは？払い戻しとどちらが得？</h3>
+    <p>旬割は10日単位で精算する方法で、区間を変えて新しい定期券を買う時に使われます。月の途中では、月割の払い戻しより多く戻ることがあり、残り1か月未満で月割の払い戻しがなくなった後も戻る場合があります。定期券をやめるだけなら払い戻し、区間を変えて使い続けるなら区間変更です。</p>
+    <h3>1か月定期は払い戻せますか？</h3>
+    <p>使い始めた後は残りが1か月未満になるため、月割の払い戻しはありません。東急・近鉄・阪急・阪神と小田急は、開始日から7日以内なら、往復運賃×使った日数と手数料を引いた額が戻ります。JR東日本は購入の誤りなどの場合に限られます。</p>
+    <h3>Suica定期券をカードごと返すとどうなりますか？</h3>
+    <p>JR東日本では、定期券の払い戻し額にチャージ残額とデポジット（預り金）500円が加わり、手数料220円は1回だけ引かれます。上の6か月定期を4月30日にカードごと返し、チャージ残額が1,000円なら、（54,000−10,000）＋1,000−220＋500＝45,280円です。このツールの画面では、定期券の部分だけを計算します。</p>
+
+    <h2>出典</h2>
+    <p>2026年12月11日に各社の公式の案内を確認して作りました。</p>
+    <ul>
+      <li>JR東日本「きっぷの払いもどし」、旅客営業規則第277条、Suicaの払いもどし</li>
+      <li>JR西日本「モバイルICOCA定期券の払いもどし・区間変更」、旅客営業規則第7章</li>
+      <li>東急電鉄「定期券」</li>
+      <li>小田急電鉄「定期券の払いもどし」</li>
+      <li>近畿日本鉄道「定期券払い戻しのご案内」</li>
+      <li>阪急電鉄「払戻し」、よくあるご質問（区間変更）</li>
+      <li>阪神電気鉄道「払いもどしについて」、よくあるご質問（区間変更）</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   日付は Date を使わず、通し日数（1970-01-01 を 0 とする日数）で数える。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var FEE = 220;            /* 払い戻し手数料（7社共通） */
+  var DEPOSIT = 500;        /* Suica のデポジット（預り金） */
+  var MAX_FARE = 3000000;   /* 定期運賃の上限（円） */
+  var MAX_ONEWAY = 100000;  /* 片道運賃の上限（円） */
+  var MAX_BALANCE = 20000;  /* Suica のチャージ残額の上限（円） */
+
+  /* seven：7日以内の特例の扱い（always＝無条件／conditional＝購入誤りなどに限る／unconfirmed＝条件未確認）
+     maxRule：区間変更で旬割と月割の多い方を適用（確認済みの会社だけ true） */
+  var COMPANIES = {
+    jre: { name: "JR東日本", seven: "conditional", maxRule: false },
+    jrw: { name: "JR西日本", seven: "unconfirmed", maxRule: false },
+    tokyu: { name: "東急", seven: "always", maxRule: false },
+    odakyu: { name: "小田急", seven: "always", sevenOnlyOneMonth: true, maxRule: false },
+    kintetsu: { name: "近鉄", seven: "always", maxRule: false },
+    hankyu: { name: "阪急", seven: "always", maxRule: true },
+    hanshin: { name: "阪神", seven: "always", maxRule: true }
+  };
+  var ORDER = ["company", "months", "start", "m1", "m3", "m6", "oneway", "date"];
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+
+  /* ---------- 暦 ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) { return m === 2 ? (isLeap(y) ? 29 : 28) : [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  /** 年月日 → 通し日数 */
+  function toSerial(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400);
+    var yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  /** 通し日数 → 年月日 */
+  function fromSerial(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097);
+    var doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153);
+    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp + (mp < 10 ? 3 : -9);
+    return { y: yoe + era * 400 + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function isoOf(z) { var d = fromSerial(z); return d.y + "-" + pad2(d.m) + "-" + pad2(d.d); }
+  function weekday(z) { return (((z % 7) + 7) % 7 + 4) % 7; } /* 1970-01-01 は木曜日 */
+  /** 'YYYY-MM-DD' → 「4月30日（金）」（withYear で「2027年4月30日（金）」） */
+  function dateLabel(iso, withYear) {
+    var y = +iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
+    return (withYear ? y + "年" : "") + m + "月" + d + "日（" + WD[weekday(toSerial(y, m, d))] + "）";
+  }
+  /** 開始日 st の k か月後の応当日の前日。応当日がない月は、その月の末日（民法143条2項と同じ考え方） */
+  function monthEndSerial(st, k) {
+    var t = st.m - 1 + k;
+    var ty = st.y + Math.floor(t / 12);
+    var tm = (t % 12) + 1;
+    var dim = daysInMonth(ty, tm);
+    return st.d <= dim ? toSerial(ty, tm, st.d) - 1 : toSerial(ty, tm, dim);
+  }
+
+  /* ---------- 入力を読む ---------- */
+  function clean(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/\s+/g, "");
+  }
+  function fail(error, fix) { return { ok: false, error: error, fix: fix }; }
+
+  /** 金額（円の整数）。opt: { max, maxLabel, zeroFix, allowZero } */
+  function parseYen(s, opt) {
+    opt = opt || {};
+    var t = clean(s).replace(/[,円¥\\]/g, "").replace(/[‐-―−ー－]/g, "-");
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return fail("金額として読み取れません。", "数字で入力してください（例：28,500）。");
+    var v = Number(t);
+    if (v < 0) return fail("マイナスの金額は使えません。", "0より大きい金額を入力してください。");
+    if (Math.floor(v) !== v) return fail("1円未満の端数は使えません。", "円単位の整数で入力してください（例：28500）。");
+    if (v === 0 && !opt.allowZero) return fail("0円では計算できません。", opt.zeroFix || "金額を入力してください。");
+    var max = opt.max || MAX_FARE;
+    if (v > max) return fail("金額が大きすぎます（" + (opt.maxLabel || max) + "まで）。", "金額の桁を確かめてください。");
+    return { ok: true, value: v };
+  }
+
+  /** 日付（2027-04-01／2027/4/1／2027年4月1日／20270401、全角も可） */
+  function parseDate(s) {
+    var t = clean(s);
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return fail("日付として読み取れません。", "2027-04-01 や 2027/4/1 の形で入力してください。");
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12) return fail(mo + "月という月はありません。", "月は1〜12で入力してください。");
+    if (d < 1 || d > daysInMonth(y, mo)) {
+      if (mo === 2 && d === 29) return fail(y + "年2月29日はありません（" + y + "年はうるう年ではありません）。", "日付を確かめてください。");
+      return fail(y + "年" + mo + "月" + d + "日はありません。", "日付を確かめてください。");
+    }
+    if (y < 2000 || y > 2099) return fail("2000年〜2099年の日付だけ計算できます。", "日付を確かめてください。");
+    return { ok: true, y: y, m: mo, d: d, serial: toSerial(y, mo, d) };
+  }
+
+  function parseMonths(s) {
+    var t = clean(s).replace(/(か|ヶ|ケ|カ|ヵ|箇)?月$/, "");
+    if (t === "") return { ok: false, empty: true };
+    if (t === "1" || t === "3" || t === "6") return { ok: true, value: +t };
+    return fail("定期の期間は1か月・3か月・6か月のどれかです。", "期間を選び直してください。");
+  }
+
+  function parseCompany(s) {
+    var t = clean(s);
+    if (t === "") return { ok: false, empty: true };
+    if (Object.prototype.hasOwnProperty.call(COMPANIES, t)) return { ok: true, value: t };
+    return fail("この会社には対応していません。", "一覧から会社を選んでください（対応は7社）。");
+  }
+
+  /* ---------- 1日分の計算（ctx は calc の中で作る） ---------- */
+  function usedMonthsOn(ctx, R) {
+    for (var k = 1; k <= ctx.months; k++) if (R <= ctx.ends[k]) return k;
+    return ctx.months + 1;
+  }
+
+  /** 月割（S ≦ R ≦ 有効期間の最終日） */
+  function monthlyOn(ctx, R) {
+    var n = usedMonthsOn(ctx, R);
+    if (n >= ctx.months) return { amount: 0, gross: 0, kind: "none", usedMonths: n, deduction: null };
+    var ded = n === 1 ? ctx.m1 : n === 2 ? ctx.m1 * 2 : n === 3 ? ctx.m3 : n === 4 ? ctx.m3 + ctx.m1 : ctx.m3 + ctx.m1 * 2;
+    var gross = ctx.P - ded;
+    return { amount: Math.max(0, gross - FEE), gross: Math.max(0, gross), kind: "monthly", usedMonths: n, deduction: ded };
+  }
+
+  /** 払い戻し（その日の額） */
+  function refundOn(ctx, R) {
+    if (R < ctx.S) return { amount: Math.max(0, ctx.P - FEE), gross: ctx.P, kind: "before", usedMonths: 0, usedDays: 0, deduction: 0, needOneway: false };
+    if (R > ctx.end) return { amount: 0, gross: 0, kind: "expired", usedMonths: null, usedDays: null, deduction: null, needOneway: false };
+    var days = R - ctx.S + 1;
+    var mon = monthlyOn(ctx, R);
+    if (days <= 7 && ctx.seven === "always") {
+      if (ctx.oneway === null) return { amount: null, gross: null, kind: "seven", usedMonths: mon.usedMonths, usedDays: days, deduction: null, needOneway: true };
+      var ded = ctx.oneway * 2 * days;
+      var g = ctx.P - ded;
+      return { amount: Math.max(0, g - FEE), gross: Math.max(0, g), kind: "seven", usedMonths: mon.usedMonths, usedDays: days, deduction: ded, needOneway: false };
+    }
+    mon.usedDays = days;
+    mon.needOneway = false;
+    return mon;
+  }
+
+  /** 7日以内の特例の額（7日以内でなければ null） */
+  function sevenOn(ctx, R) {
+    if (R < ctx.S || R > ctx.end) return null;
+    var days = R - ctx.S + 1;
+    if (days > 7) return null;
+    var ded = ctx.oneway === null ? null : ctx.oneway * 2 * days;
+    return { amount: ded === null ? null : Math.max(0, ctx.P - ded - FEE), days: days, applies: ctx.seven, deduction: ded, needOneway: ctx.oneway === null };
+  }
+
+  /** 区間変更（旬割。阪急・阪神は月割との多い方） */
+  function changeOn(ctx, R) {
+    var res = { daily: ctx.daily, junAmount: ctx.daily * 10, rule: ctx.maxRule ? "max" : "jun" };
+    if (R < ctx.S) {
+      res.amount = res.junValue = res.monthly = Math.max(0, ctx.P - FEE);
+      res.kind = "before"; res.jun = 0; res.from = "jun";
+      return res;
+    }
+    if (R > ctx.end) {
+      res.amount = res.junValue = res.monthly = 0;
+      res.kind = "expired"; res.jun = null; res.from = "jun";
+      return res;
+    }
+    var r = fromSerial(R);
+    /* 各月を30日とみなした「何日目か」（31日は30日と同じ扱い） */
+    var vd = 30 * ((r.y - ctx.st.y) * 12 + (r.m - ctx.st.m)) + (Math.min(r.d, 30) - Math.min(ctx.st.d, 30)) + 1;
+    var last = 3 * ctx.months;
+    var jun = Math.min(Math.ceil(vd / 10), last);
+    var isLast = jun >= last;
+    var jv = isLast ? 0 : Math.max(0, ctx.P - ctx.daily * 10 * jun - FEE);
+    var mv = monthlyOn(ctx, R).amount;
+    res.kind = isLast ? "last" : "jun";
+    res.jun = jun;
+    res.virtualDays = vd;
+    res.junValue = jv;
+    res.monthly = mv;
+    res.amount = ctx.maxRule ? Math.max(jv, mv) : jv;
+    res.from = ctx.maxRule && mv > jv ? "monthly" : "jun";
+    return res;
+  }
+
+  /** 開始日の前日〜有効期間の最終日を、同じ額が続く区間にまとめる */
+  function buildTimeline(ctx, fn, withJun) {
+    var b = fn(ctx, ctx.S - 1);
+    var rows = [{ fromS: null, toS: ctx.S - 1, amount: b.amount, kind: "before", jun: 0, usedMonths: 0 }];
+    var cur = null;
+    for (var d = ctx.S; d <= ctx.end; d++) {
+      var r = fn(ctx, d);
+      var key = r.amount + "|" + r.kind + (withJun ? "|" + r.jun : "");
+      if (cur && cur.key === key) cur.toS = d;
+      else {
+        cur = { key: key, fromS: d, toS: d, amount: r.amount, kind: r.kind, jun: r.jun, usedMonths: r.usedMonths, usedDays: r.usedDays };
+        rows.push(cur);
+      }
+    }
+    return rows;
+  }
+
+  /** 期限：R の額が続く最後の日・次の額・1日遅れの差・額が出る最後の日 */
+  function deadlineFrom(rows, R, end) {
+    var i = 0;
+    while (i < rows.length - 1 && R > rows[i].toS) i++;
+    if (R > end) return { amount: 0, lastDay: null, nextDay: null, nextAmount: null, loss: null, lastPositiveDay: null };
+    var a = rows[i].amount;
+    if (a === null) return null;
+    var res = { amount: a, lastDay: null, nextDay: null, nextAmount: null, loss: null, lastPositiveDay: null };
+    var j = i + 1;
+    while (j < rows.length && rows[j].amount === a) j++;
+    if (j < rows.length) {
+      res.lastDay = isoOf(rows[j].fromS - 1);
+      res.nextDay = isoOf(rows[j].fromS);
+      res.nextAmount = rows[j].amount;
+      res.loss = rows[j].amount === null ? null : a - rows[j].amount;
+    } else if (a > 0) {
+      res.lastDay = isoOf(end);
+      res.nextDay = isoOf(end + 1);
+      res.nextAmount = 0;
+      res.loss = a;
+    }
+    for (var k = rows.length - 1; k >= i; k--) {
+      if (rows[k].amount === null || rows[k].amount > 0) { res.lastPositiveDay = isoOf(rows[k].toS); break; }
+    }
+    return res;
+  }
+
+  function publicRows(rows) {
+    return rows.map(function (x) {
+      return { from: x.fromS === null ? null : isoOf(x.fromS), to: isoOf(x.toS), amount: x.amount, kind: x.kind, jun: x.jun, usedMonths: x.usedMonths, usedDays: x.usedDays };
+    });
+  }
+
+  /**
+   * 計算の本体。入力はすべて文字列（画面の値そのまま）。
+   * input: { company, months, start, date, m1, m3, m6, oneway }
+   */
+  function calc(input) {
+    input = input || {};
+    var errors = {}, missing = [];
+    function take(name, r) {
+      if (r.empty) missing.push(name);
+      else if (!r.ok) errors[name] = { error: r.error, fix: r.fix };
+      return r;
+    }
+    var co = take("company", parseCompany(input.company));
+    var mo = take("months", parseMonths(input.months));
+    var st = take("start", parseDate(input.start));
+    var months = mo.ok ? mo.value : 6;
+    var fareOpt = { max: MAX_FARE, maxLabel: "300万円", zeroFix: "定期券に書かれた運賃（発売額）を入力してください。" };
+    var f1 = take("m1", parseYen(input.m1, fareOpt));
+    var f3 = months >= 3 ? take("m3", parseYen(input.m3, fareOpt)) : null;
+    var f6 = months >= 6 ? take("m6", parseYen(input.m6, fareOpt)) : null;
+    var ow = parseYen(input.oneway, { max: MAX_ONEWAY, maxLabel: "10万円", zeroFix: "片道の普通運賃を入力してください（使わない時は空のままで構いません）。" });
+    if (!ow.ok && !ow.empty) errors.oneway = { error: ow.error, fix: ow.fix };
+    var dt = take("date", parseDate(input.date));
+
+    /* 運賃の大小（期間が長いほど高い） */
+    if (f1.ok && f3 && f3.ok && f3.value < f1.value) {
+      errors.m3 = { error: "3か月定期の運賃が1か月定期より安くなっています。", fix: "1か月と3か月の欄が入れ替わっていないか確かめてください。", order: true };
+    }
+    if (f3 && f3.ok && f6 && f6.ok && f6.value < f3.value) {
+      errors.m6 = { error: "6か月定期の運賃が3か月定期より安くなっています。", fix: "3か月と6か月の欄が入れ替わっていないか確かめてください。", order: true };
+    }
+    for (var i = 0; i < ORDER.length; i++) {
+      var e = errors[ORDER[i]];
+      if (e) return { ok: false, field: ORDER[i], error: e.error, fix: e.fix, errors: errors };
+    }
+    if (missing.length) return { ok: false, empty: true, missing: missing };
+
+    var rule = COMPANIES[co.value];
+    var P = months === 1 ? f1.value : months === 3 ? f3.value : f6.value;
+    var S = st.serial, R = dt.serial;
+    var ends = [S - 1];
+    for (var k = 1; k <= months; k++) ends.push(monthEndSerial(st, k));
+    var ctx = {
+      months: months, P: P, m1: f1.value, m3: f3 ? f3.value : null, S: S, st: st, ends: ends, end: ends[months],
+      oneway: ow.ok ? ow.value : null,
+      seven: rule.sevenOnlyOneMonth && months !== 1 ? "unconfirmed" : rule.seven,
+      maxRule: rule.maxRule,
+      daily: Math.floor((P + 30 * months - 1) / (30 * months)) /* 日割額：1円未満切り上げ */
+    };
+
+    var refund = refundOn(ctx, R);
+    var change = changeOn(ctx, R);
+    var sevenEnd = Math.min(S + 6, ctx.end);
+    var sevenRange = ctx.oneway === null ? null : {
+      from: isoOf(S), to: isoOf(sevenEnd), step: ctx.oneway * 2,
+      first: Math.max(0, P - ctx.oneway * 2 - FEE), last: Math.max(0, P - ctx.oneway * 2 * (sevenEnd - S + 1) - FEE)
+    };
+
+    var res = {
+      ok: true,
+      company: co.value, companyName: rule.name, months: months, P: P,
+      m1: f1.value, m3: ctx.m3, m6: f6 ? f6.value : null, oneway: ctx.oneway, fee: FEE,
+      start: isoOf(S), date: isoOf(R), end: isoOf(ctx.end),
+      sevenRule: ctx.seven, maxRule: ctx.maxRule,
+      refund: refund,
+      seven: sevenOn(ctx, R),
+      change: change,
+      sevenRange: sevenRange
+    };
+    /* 一覧と期限は、使う時に1回だけ作る（毎日を数えるので、使わない時は作らない） */
+    var tl = null, ctl = null;
+    function tlRows() { return tl || (tl = buildTimeline(ctx, refundOn, false)); }
+    function ctlRows() { return ctl || (ctl = buildTimeline(ctx, changeOn, true)); }
+    lazy(res, "deadline", function () { return refund.amount === null ? null : deadlineFrom(tlRows(), R, ctx.end); });
+    lazy(res, "changeDeadline", function () { return deadlineFrom(ctlRows(), R, ctx.end); });
+    lazy(res, "timeline", function () { return publicRows(tlRows()); });
+    lazy(res, "changeTimeline", function () { return publicRows(ctlRows()); });
+    return res;
+  }
+
+  function lazy(obj, name, make) {
+    var done = false, value;
+    Object.defineProperty(obj, name, {
+      enumerable: true, configurable: true,
+      get: function () { if (!done) { value = make(); done = true; } return value; }
+    });
+  }
+
+  /**
+   * Suica 定期をカードごと返す時（JR東日本）：定期部分（手数料を引く前）＋チャージ残額−手数料220円＋デポジット500円。
+   * 手数料は1回だけ。画面では使わない（仕様メモ #20 の確認用）。
+   */
+  function calcIcReturn(input) {
+    var r = calc(input);
+    if (!r.ok) return r;
+    var b = parseYen(input.balance, { max: MAX_BALANCE, maxLabel: "2万円", allowZero: true });
+    if (b.empty) b = { ok: true, value: 0 };
+    if (!b.ok) return { ok: false, field: "balance", error: b.error, fix: b.fix };
+    if (r.refund.gross === null) return { ok: false, empty: true, missing: ["oneway"] };
+    var teiki = r.refund.gross;
+    return { ok: true, amount: Math.max(0, teiki + b.value - FEE + DEPOSIT), teiki: teiki, balance: b.value, fee: FEE, deposit: DEPOSIT };
+  }
+
+  function formatYen(v) { return Number(v).toLocaleString("ja-JP") + "円"; }
+
+  return {
+    calc: calc, calcIcReturn: calcIcReturn, parseDate: parseDate, parseYen: parseYen,
+    dateLabel: dateLabel, formatYen: formatYen, toSerial: toSerial, fromSerial: fromSerial, isoOf: isoOf,
+    COMPANIES: COMPANIES, FEE: FEE
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "commuter-pass-refund-calculator:v1"; /* 手続きする日は保存しない（開くたびに今日） */
+  var $ = function (id) { return document.getElementById(id); };
+  var NAMES = ["company", "start", "m1", "m3", "m6", "oneway", "date"];
+  var els = {};
+  NAMES.forEach(function (n) { els[n] = $(n); });
+  var radios = Array.prototype.slice.call(document.querySelectorAll('input[name="months"]'));
+  var out = $("result"), copyBtn = $("copy"), dl = $("deadline"), more = $("more");
+  var LABELS = { company: "鉄道会社", months: "定期の期間", start: "有効開始日", m1: "1か月の定期運賃", m3: "3か月の定期運賃", m6: "6か月の定期運賃", date: "手続きする日" };
+  var typing = null, typingTimer = null, lastText = "";
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function todayIso() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function yen(v) { return C.formatYen(v); }
+  function getMonths() { for (var i = 0; i < radios.length; i++) if (radios[i].checked) return radios[i].value; return ""; }
+  function setMonths(v) { radios.forEach(function (r) { r.checked = r.value === String(v); }); }
+
+  function readInput() {
+    return {
+      company: els.company.value, months: getMonths(), start: els.start.value, date: els.date.value,
+      m1: els.m1.value, m3: els.m3.value, m6: els.m6.value, oneway: els.oneway.value
+    };
+  }
+
+  function setErr(name, msg) {
+    var errEl = $(name + "-err");
+    var input = name === "months" ? null : els[name];
+    errEl.textContent = msg;
+    errEl.hidden = !msg;
+    if (!input) return;
+    if (msg) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+  }
+
+  function updateFareFields() {
+    var m = getMonths();
+    $("m3-wrap").hidden = m === "1";
+    $("m6-wrap").hidden = m !== "6";
+  }
+
+  /* ---------- 表示用の文 ---------- */
+  function startYear(r) { return r.start.slice(0, 4); }
+  function lbl(r, iso) { return C.dateLabel(iso, iso.slice(0, 4) !== startYear(r)); }
+  function nw(s) { return '<span class="nw">' + s + "</span>"; }
+  function range(r, from, to) { return from === to ? nw(lbl(r, from)) : nw(lbl(r, from) + "〜") + nw(lbl(r, to)); }
+
+  function monthsText(r, n) {
+    if (n === 1) return nw("1か月分 " + yen(r.m1));
+    if (n === 2) return nw("2か月分 " + yen(r.m1 * 2)) + nw("（1か月定期×2）");
+    if (n === 3) return nw("3か月分 " + yen(r.m3)) + nw("（3か月定期）");
+    if (n === 4) return nw("4か月分 " + yen(r.m3 + r.m1)) + nw("（3か月＋1か月定期）");
+    return nw("5か月分 " + yen(r.m3 + r.m1 * 2)) + nw("（3か月＋1か月定期×2）");
+  }
+
+  function formulaHtml(r) {
+    var f = r.refund, P = nw(yen(r.P)), fee = nw("手数料220円");
+    var zero = f.amount === 0 ? "（0円未満のため払い戻し額なし）" : "";
+    if (f.kind === "before") return "使用開始前：" + P + "（発売額）− " + fee + zero;
+    if (f.kind === "expired") return "有効期間（" + nw(lbl(r, r.end) + "まで") + "）が終わっているため、払い戻しはありません。";
+    if (f.kind === "none") return "使用" + f.usedMonths + "か月目で、残りの期間が1か月未満のため、払い戻しはありません。";
+    if (f.kind === "seven") {
+      if (f.amount === null) return "開始日から" + f.usedDays + "日目なので、7日以内の特例（" + P + " − " + nw("片道運賃×2×" + f.usedDays + "日") + " − " + fee + "）で計算します。";
+      return "7日以内の特例（" + f.usedDays + "日目）：" + P + " − " + nw("往復" + yen(r.oneway * 2) + "×" + f.usedDays + "日") + " − " + fee + zero;
+    }
+    return "月割（使用" + f.usedMonths + "か月目）：" + P + " − " + monthsText(r, f.usedMonths) + " − " + fee + zero;
+  }
+
+  function deadlineHtml(r) {
+    var d = r.deadline, f = r.refund;
+    if (f.amount === null) {
+      return '<p class="dl-main">片道運賃の入力が必要です</p><p class="dl-sub">開始日から7日以内は、往復の普通運賃×使った日数を差し引く計算です。</p>';
+    }
+    if (d.amount > 0 && d.nextDay) {
+      var when = d.lastDay === r.date ? nw(lbl(r, d.lastDay) + "中に") : nw(lbl(r, d.lastDay) + "までに");
+      var h = '<p class="dl-main">' + when + nw("手続きすれば") + " " + nw(yen(d.amount)) + "</p>";
+      if (d.nextAmount === null) h += '<p class="dl-sub">' + nw(lbl(r, d.nextDay) + "から") + "は7日以内の特例の計算になります（片道運賃を入れると額が出ます）。</p>";
+      else if (d.nextAmount === 0) h += '<p class="dl-sub">' + nw(lbl(r, d.nextDay) + "から") + "は払い戻しなし（" + nw('1日遅れると<span class="loss">−' + yen(d.loss) + "</span>") + "）</p>";
+      else h += '<p class="dl-sub">' + nw(lbl(r, d.nextDay) + "から") + "は" + nw(yen(d.nextAmount)) + "（" + nw('1日遅れると<span class="loss">−' + yen(d.loss) + "</span>") + "）</p>";
+      if (d.lastPositiveDay && d.lastPositiveDay !== d.lastDay && d.nextAmount !== 0) h += '<p class="dl-sub">払い戻しは' + nw(lbl(r, d.lastPositiveDay) + "まで") + "。</p>";
+      return h;
+    }
+    /* 0円の時：受けられた最後の日と、区間変更の案内 */
+    var lastPos = null;
+    r.timeline.forEach(function (row) { if (row.to < r.date && (row.amount === null || row.amount > 0)) lastPos = row.to; });
+    var main = f.kind === "expired" ? "有効期間が終わっています" : "この日に手続きしても払い戻し額はありません";
+    var s = lastPos ? "払い戻しを受けられたのは" + nw(lbl(r, lastPos)) + "まででした。" : "";
+    if (r.change.amount > 0) s += "区間を変えて買い直す（区間変更）なら、旬割で" + nw(yen(r.change.amount)) + "戻る計算です。";
+    return '<p class="dl-main">' + main + "</p>" + (s ? '<p class="dl-sub">' + s + "</p>" : "");
+  }
+
+  function sevenAltHtml(r) {
+    var s = r.seven;
+    if (!s || s.applies === "always") return "";
+    if (s.amount === null) return "片道の普通運賃を入れると、7日以内の特例を使った場合の額も出ます（" + r.companyName + "は" + (s.applies === "conditional" ? "購入の誤りなどの場合に限られます" : "適用の条件が未確認です") + "）。";
+    var calcText = "（" + yen(r.P) + " − 往復" + yen(r.oneway * 2) + "×" + s.days + "日 − 手数料220円）";
+    if (s.applies === "conditional") return "<b>購入の誤りなどで払い戻す場合</b>は、7日以内の特例で <b>" + yen(s.amount) + "</b>" + calcText + "。" + r.companyName + "では理由が限られます。";
+    return "<b>7日以内の特例が使える場合</b>は <b>" + yen(s.amount) + "</b>" + calcText + "。" + r.companyName + (r.company === "odakyu" ? "の" + r.months + "か月定期" : "") + "は適用の条件が未確認のため、窓口で確かめてください。";
+  }
+
+  function nextText(r, d) {
+    if (!d || !d.nextDay || d.amount === 0) return "";
+    if (d.nextAmount === null) return "次の区切りは" + nw(lbl(r, d.nextDay));
+    return "次に下がるのは" + nw(lbl(r, d.nextDay)) + "（" + nw("−" + yen(d.loss)) + "）";
+  }
+
+  function compareHtml(r) {
+    var f = r.refund, c = r.change;
+    var refundSub = f.kind === "before" ? "使用開始前" : f.kind === "seven" ? "7日以内の特例" : f.kind === "monthly" ? "月割・" + f.usedMonths + "か月目" : f.kind === "expired" ? "期限切れ" : "残り1か月未満";
+    var n1 = nextText(r, r.deadline);
+    var changeSub;
+    if (c.kind === "before") changeSub = "使用開始前";
+    else if (c.kind === "expired") changeSub = "期限切れ";
+    else if (c.kind === "last") changeSub = c.jun + "旬目（最後の旬）";
+    else changeSub = c.jun + "旬目・日割" + yen(c.daily) + (c.from === "monthly" ? "・この日は月割の方が多い" : "");
+    var n2 = nextText(r, r.changeDeadline);
+    var fa = f.amount, ca = c.amount;
+    var bestRefund = fa !== null && fa > ca, bestChange = fa !== null && ca > fa;
+    return (
+      '<div class="cmp' + (bestRefund ? " best" : "") + '"><div class="cmp-t">払い戻し' + (bestRefund ? '<span class="badge">多い方</span>' : "") + "<small>定期券をやめる</small></div>" +
+      '<div class="cmp-v">' + (fa === null ? "—" : yen(fa)) + '</div><div class="cmp-s">' + refundSub + (n1 ? "／" + n1 : "") + "</div></div>" +
+      '<div class="cmp' + (bestChange ? " best" : "") + '"><div class="cmp-t">区間変更（旬割）' + (bestChange ? '<span class="badge">多い方</span>' : "") + "<small>区間を変えて買い直す</small></div>" +
+      '<div class="cmp-v">' + yen(ca) + '</div><div class="cmp-s">' + changeSub + (n2 ? "／" + n2 : "") + "</div></div>"
+    );
+  }
+
+  function cmpNote(r) {
+    var s = "区間変更は、引っ越しなどで区間を変えて新しい定期券を買う時の精算です。";
+    if (r.maxRule) s += r.companyName + "は旬割と月割の多い方になります（この日の旬割 " + yen(r.change.junValue) + "・月割 " + yen(r.change.monthly) + "）。";
+    else s += "旬割と月割の多い方を選べるかは未確認です。";
+    return s;
+  }
+
+  function timelineHtml(r) {
+    var merged = [];
+    r.timeline.forEach(function (row) {
+      var last = merged[merged.length - 1];
+      if (row.kind === "seven" && last && last.kind === "seven") { last.to = row.to; last.lastAmount = row.amount; }
+      else merged.push({ from: row.from, to: row.to, amount: row.amount, kind: row.kind, usedMonths: row.usedMonths, firstAmount: row.amount, lastAmount: row.amount });
+    });
+    var h = '<thead><tr><th scope="col">手続きする日</th><th scope="col" class="num">払い戻し額</th></tr></thead><tbody>';
+    var R = r.date, found = false;
+    merged.forEach(function (m) {
+      var now = m.from === null ? R <= m.to : R >= m.from && R <= m.to;
+      if (now) found = true;
+      var when = m.from === null ? nw(lbl(r, m.to) + "まで") : range(r, m.from, m.to);
+      var kind, amt;
+      if (m.kind === "before") kind = "使用開始前";
+      else if (m.kind === "seven") kind = "7日以内の特例" + (m.from !== m.to && r.oneway ? "（1日ごとに" + yen(r.oneway * 2) + "ずつ減る）" : "");
+      else if (m.kind === "monthly") kind = m.usedMonths + "か月目（月割）";
+      else kind = "残り1か月未満";
+      if (m.kind === "seven") {
+        if (m.firstAmount === null) amt = "片道運賃が必要";
+        else if (m.firstAmount === m.lastAmount) amt = "<b>" + yen(m.firstAmount) + "</b>";
+        else amt = "<b>" + yen(m.firstAmount) + "</b><br>→ " + yen(m.lastAmount);
+      } else amt = m.amount === 0 ? "0円" : "<b>" + yen(m.amount) + "</b>";
+      h += "<tr" + (now ? ' class="now"' : "") + "><td>" + when + '<span class="kind">' + kind + (now ? '<span class="badge">手続きする日</span>' : "") + '</span></td><td class="num">' + amt + "</td></tr>";
+    });
+    if (!found && R > r.end) {
+      var nextDay = C.isoOf(C.toSerial(+r.end.slice(0, 4), +r.end.slice(5, 7), +r.end.slice(8, 10)) + 1);
+      h += '<tr class="now"><td>' + nw(lbl(r, nextDay) + "から") + '<span class="kind">有効期間の後<span class="badge">手続きする日</span></span></td><td class="num">0円</td></tr>';
+    }
+    return h + "</tbody>";
+  }
+
+  function timelineNote(r) {
+    var sr = r.sevenRange;
+    if (r.sevenRule === "always") return "";
+    var who = r.sevenRule === "conditional" ? "購入の誤りなどで払い戻す場合" : "7日以内の特例が使える場合（条件は未確認）";
+    if (!sr) return who + "は、開始日から7日間は7日以内の特例の計算になります（片道の普通運賃を入れると額が出ます）。";
+    return who + "は、" + range(r, sr.from, sr.to) + "は7日以内の特例で" + nw(yen(sr.first) + (sr.first !== sr.last ? "〜" + yen(sr.last) : "") + "です。");
+  }
+
+  function junHtml(r) {
+    var h = '<thead><tr><th scope="col">旬・手続きする日</th><th scope="col" class="num">精算額</th></tr></thead><tbody>';
+    var R = r.date;
+    r.changeTimeline.forEach(function (row) {
+      var now = row.from === null ? R <= row.to : R >= row.from && R <= row.to;
+      var name = row.kind === "before" ? "開始前" : row.jun + "旬目" + (row.kind === "last" ? "（最後）" : "");
+      var when = row.from === null ? nw(lbl(r, row.to) + "まで") : range(r, row.from, row.to);
+      h += "<tr" + (now ? ' class="now"' : "") + "><td>" + name + '<span class="kind">' + when + '</span></td><td class="num">' + (row.amount === 0 ? "0円" : "<b>" + yen(row.amount) + "</b>") + "</td></tr>";
+    });
+    return h + "</tbody>";
+  }
+
+  function junNote(r) {
+    var s = "日割額 " + yen(r.change.daily) + "（" + yen(r.P) + "÷" + r.months * 30 + "日、1円未満切り上げ）、1旬 " + yen(r.change.junAmount) + "。";
+    if (r.maxRule) s += r.companyName + "は月割の方が多い日は月割の額です。";
+    return s;
+  }
+
+  function companyNotes(r) {
+    var n = [];
+    var c = r.company;
+    if (c === "jre") n.push("7日以内の特例は、購入の誤りなどで払い戻す場合に限られます。");
+    if (c === "jrw") n.push("7日以内の特例の適用条件は未確認です（新幹線を含む定期券では、往復の特急料金も日数分差し引かれます）。");
+    if (c === "odakyu") n.push(r.months === 1 ? "1か月定期は、開始日から7日以内でないと払い戻しできません。" : "3か月・6か月定期に7日以内の特例が使えるかは未確認です。");
+    if (c === "kintetsu" || c === "hanshin") { if (r.months === 1) n.push("1か月定期は、開始後8日以上たつと払い戻しできません。"); }
+    if (c === "hankyu" && r.months === 1) n.push("1か月定期は、開始日から7日を超えると払い戻しできません。");
+    if (c === "tokyu") n.push("7日以内の特例の普通運賃は、10円単位の運賃で計算すると案内されています。");
+    else n.push("7日以内の特例に使う普通運賃が、IC運賃かきっぷの運賃かは未確認です。");
+    if (c === "jre" || c === "jrw" || c === "hankyu" || c === "hanshin") n.push("区間変更の日割額の決め方と端数の扱いは未確認のため、東急・近鉄と同じ式で計算した目安です。");
+    if (r.maxRule) n.push("区間変更は、旬割と月割の多い方になります。");
+    else n.push("区間変更で旬割と月割の多い方を選べるかは未確認です。");
+    if (c !== "tokyu" && c !== "hankyu" && c !== "hanshin") n.push("最後の旬の扱いは未確認です（式の上でも0円以下になります）。");
+    if (+r.start.slice(8, 10) >= 29) n.push("開始日が29日〜31日のため、応当日がない月は、その月の末日までを1か月として計算しています（各社の扱いは未確認）。");
+    n.push("手数料220円を差し引いています。結果は目安です。手続きの前に窓口などで確かめてください。");
+    return "<h3>この計算の前提（" + r.companyName + "）</h3><ul><li>" + n.join("</li><li>") + "</li></ul>";
+  }
+
+  function copyText(r) {
+    var f = r.refund, d = r.deadline;
+    var lines = ["定期券の払い戻し額（" + r.companyName + "・" + r.months + "か月定期・" + C.dateLabel(r.start, true) + "開始）"];
+    lines.push(C.dateLabel(r.date, true) + "に手続き：" + (f.amount === null ? "片道運賃の入力が必要" : yen(f.amount)));
+    if (d && d.amount > 0 && d.nextDay && d.nextAmount !== null) lines.push(C.dateLabel(d.lastDay) + "までなら" + yen(d.amount) + "、" + C.dateLabel(d.nextDay) + "からは" + yen(d.nextAmount));
+    lines.push("区間変更（旬割）なら：" + yen(r.change.amount));
+    lines.push("※目安です。https://nhonyx.com/commuter-pass-refund-calculator/");
+    return lines.join("\n");
+  }
+
+  /* ---------- 描画 ---------- */
+  function showEmpty(r, badDates) {
+    out.textContent = "—";
+    copyBtn.disabled = true;
+    lastText = "";
+    more.hidden = true;
+    $("seven-alt").hidden = true;
+    $("formula").textContent = "";
+    $("result-label").innerHTML = "払い戻し額";
+    dl.className = "deadline muted";
+    var msg = "";
+    if (r && r.empty) {
+      var miss = [];
+      (r.missing || []).forEach(function (n) {
+        if (badDates[n]) return;
+        var name = /^m\d$/.test(n) ? "定期運賃" : LABELS[n];
+        if (name && miss.indexOf("「" + name + "」") < 0) miss.push("「" + name + "」");
+      });
+      if (miss.length) msg = miss.join("と") + "を入れると、払い戻し額と期限が出ます。";
+      else msg = "赤字の欄を直すと、払い戻し額と期限が出ます。";
+    } else msg = "赤字の欄を直すと、払い戻し額と期限が出ます。";
+    dl.innerHTML = '<p class="dl-sub">' + msg + "</p>";
+  }
+
+  function showResult(r) {
+    var f = r.refund;
+    $("result-label").innerHTML = "払い戻し額（" + nw(C.dateLabel(r.date, true)) + nw("に手続きした場合") + "）";
+    out.textContent = f.amount === null ? "—" : yen(f.amount);
+    dl.className = "deadline" + (f.amount === null || f.amount === 0 ? " muted" : "");
+    dl.innerHTML = deadlineHtml(r);
+    $("formula").innerHTML = formulaHtml(r);
+    var alt = sevenAltHtml(r);
+    $("seven-alt").innerHTML = alt;
+    $("seven-alt").hidden = !alt;
+    $("compare").innerHTML = compareHtml(r);
+    $("cmp-note").textContent = cmpNote(r);
+    $("timeline").innerHTML = timelineHtml(r);
+    $("tl-note").innerHTML = timelineNote(r);
+    $("jun-note").textContent = junNote(r);
+    $("jun-table").innerHTML = junHtml(r);
+    $("co-notes").innerHTML = companyNotes(r);
+    more.hidden = false;
+    lastText = copyText(r);
+    copyBtn.disabled = f.amount === null;
+  }
+
+  function render() {
+    updateFareFields();
+    var r = C.calc(readInput());
+    var errs = (r && r.errors) || {};
+    var badDates = {};
+    ["start", "date"].forEach(function (n) { if (els[n].validity && els[n].validity.badInput) badDates[n] = true; });
+    ["company", "months", "start", "m1", "m3", "m6", "oneway", "date"].forEach(function (n) {
+      var msg = "";
+      if (errs[n]) msg = errs[n].error + errs[n].fix;
+      else if (badDates[n]) msg = "日付が正しくありません（存在しない日付か、入力が途中です）。年・月・日を確かめるか、カレンダーから選んでください。";
+      if (n === typing) msg = ""; /* 入力の途中は、手が止まるまで赤字を出さない */
+      setErr(n, msg);
+    });
+    if (r.ok && !badDates.start && !badDates.date) showResult(r);
+    else showEmpty(r, badDates);
+    save();
+  }
+
+  function save() {
+    try {
+      var v = readInput();
+      delete v.date;
+      localStorage.setItem(STORE, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      if (typeof v.company === "string" && C.COMPANIES[v.company]) els.company.value = v.company;
+      if (v.months === "1" || v.months === "3" || v.months === "6") setMonths(v.months);
+      ["start", "m1", "m3", "m6", "oneway"].forEach(function (n) { if (typeof v[n] === "string") els[n].value = v[n]; });
+    } catch (e) {}
+  }
+
+  function onInput(e) {
+    var id = e.target.id;
+    typing = id;
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(function () { typing = null; render(); }, 900);
+    render();
+  }
+  function onCommit() {
+    typing = null;
+    clearTimeout(typingTimer);
+    render();
+  }
+
+  ["m1", "m3", "m6", "oneway"].forEach(function (n) {
+    els[n].addEventListener("input", onInput);
+    els[n].addEventListener("change", onCommit);
+    els[n].addEventListener("blur", onCommit);
+  });
+  ["start", "date"].forEach(function (n) {
+    els[n].addEventListener("input", onCommit);
+    els[n].addEventListener("change", onCommit);
+    els[n].addEventListener("blur", onCommit);
+  });
+  els.company.addEventListener("input", onCommit);
+  els.company.addEventListener("change", onCommit);
+  radios.forEach(function (r) { r.addEventListener("change", onCommit); });
+
+  $("today").addEventListener("click", function () { els.date.value = todayIso(); onCommit(); });
+  $("example").addEventListener("click", function () {
+    var t = todayIso();
+    setMonths("6");
+    els.start.value = t.slice(0, 8) + "01";
+    els.m1.value = "10000";
+    els.m3.value = "28500";
+    els.m6.value = "54000";
+    els.oneway.value = "300";
+    els.date.value = t;
+    onCommit();
+  });
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastText || out.textContent;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  load();
+  if (!els.date.value) els.date.value = todayIso();
+  render();
+})();
+</script>
+</body>
+</html>
