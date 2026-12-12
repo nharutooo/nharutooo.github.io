@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>賃貸解約の通知期限・二重家賃計算｜何ヶ月前までかすぐ分かる（無料）</title>
+<meta name="description" content="賃貸の解約通知はいつまで？退去したい日から通知期限（30日前・1か月前など）を逆算し、遅れた時の追加家賃、新居との二重家賃、更新料の注意まで1画面で計算します。">
+<link rel="canonical" href="https://nhonyx.com/rental-cancellation-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="賃貸解約の通知期限・二重家賃計算｜何ヶ月前までかすぐ分かる（無料）">
+<meta property="og:description" content="賃貸の解約通知はいつまで？退去したい日から通知期限（30日前・1か月前など）を逆算し、遅れた時の追加家賃、新居との二重家賃、更新料の注意まで1画面で計算します。">
+<meta property="og:url" content="https://nhonyx.com/rental-cancellation-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a4b00; --warn-bg: #fff4e0; --late: #a50e0e; --late-bg: #fdf3f2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --warn: #fdd663; --warn-bg: #33290f; --late: #f6aea9; --late-bg: #2c1f20;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card-h { font-size: 19px; line-height: 1.4; margin: 0 0 8px; }
+  .field { margin: 0 0 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  input, select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"] { min-width: 0; display: block; }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
+    background-position: calc(100% - 23px) 50%, calc(100% - 17px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; white-space: pre-line; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .two .field { margin-bottom: 10px; }
+  details.opt { border-top: 1px solid var(--line); margin: 6px 0 0; }
+  details.opt summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; line-height: 1.4; }
+  details.opt[open] summary { margin-bottom: 6px; }
+  .opt-body { padding: 0 0 6px; }
+
+  .result { margin-top: 4px; padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .result-label { font-size: 15px; color: var(--sub); font-weight: 600; line-height: 1.5; }
+  .result-value { display: block; font-size: 32px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .result-value .wd { font-size: 20px; font-weight: 600; margin-left: 2px; }
+  .result-value.none { font-size: 17px; font-weight: 400; color: var(--sub); line-height: 1.7; }
+  .result-sub { margin: 6px 0 0; font-size: 16px; line-height: 1.65; }
+  .result-sub.late { color: var(--late); font-weight: 600; }
+  .actual { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--card); border: 2px solid var(--ok); }
+  .actual.late { border-color: var(--late); }
+  .actual-label { font-size: 14px; color: var(--sub); font-weight: 600; }
+  .actual-value { font-size: 24px; font-weight: 700; line-height: 1.35; color: var(--ok); }
+  .actual.late .actual-value { color: var(--late); }
+  .actual-value .wd { font-size: 17px; font-weight: 600; margin-left: 2px; }
+  .actual p { margin: 4px 0 0; font-size: 14px; line-height: 1.6; }
+  .facts { margin: 12px 0 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.6; }
+  .facts li { padding: 8px 0; border-top: 1px solid var(--line); }
+  .facts .k { display: block; font-size: 13px; color: var(--sub); font-weight: 600; }
+  .facts .v { font-weight: 600; }
+  .facts li.warn .v { color: var(--late); }
+  .block { margin-top: 18px; }
+  .block h3 { font-size: 17px; line-height: 1.45; margin: 0 0 6px; }
+  .block p { margin: 6px 0; font-size: 15px; line-height: 1.65; }
+  .table-wrap { overflow-x: auto; margin-top: 6px; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+  .cmp th, .cmp td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .cmp th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .cmp td.n, .cmp th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .cmp td small { display: block; font-size: 13px; color: var(--sub); font-weight: 400; }
+  .cmp tr.sel { background: var(--accent-weak); }
+  .cmp tr.sel td { font-weight: 700; }
+  .notice { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); font-size: 14px; line-height: 1.65; }
+  .notice.bad { background: var(--late-bg); }
+  .notice.good { background: var(--ok-bg); }
+  .notice p { margin: 4px 0; }
+  .notice .t { font-weight: 700; }
+  .sources { font-size: 13px; color: var(--sub); }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin-top: 14px;
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ol, .text ul { padding-left: 1.4em; }
+  .text .ex { display: block; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+  .text table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; margin: 8px 0; }
+  .text th, .text td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .text th { font-size: 13px; color: var(--sub); font-weight: 600; white-space: nowrap; }
+  .text .src { font-size: 14px; color: var(--sub); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .result-value { font-size: 28px; }
+    .two { grid-template-columns: 1fr; }
+    table.cmp, .text table { font-size: 14px; }
+    .cmp th, .cmp td, .text th, .text td { padding: 8px 4px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>賃貸解約の通知期限・二重家賃計算</h1>
+  <p class="lead">退去したい日を入れるだけで、解約通知の期限と、遅れた時の家賃、新居との二重家賃をまとめて計算します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">通知期限と家賃を計算する</h2>
+
+    <div class="two">
+      <div class="field">
+        <label for="today">通知が貸主に届く日（今日）</label>
+        <input id="today" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="today-hint today-err">
+        <p class="hint" id="today-hint">郵送なら届く日です。</p>
+        <p class="err" id="today-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="desired">退去希望日（解約したい日）</label>
+        <input id="desired" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="desired-hint desired-err">
+        <p class="hint" id="desired-hint">家賃を払う最後の日です。</p>
+        <p class="err" id="desired-err" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="noticeType">予告期間のきまり（契約書の「解約予告」）</label>
+      <select id="noticeType" aria-describedby="noticeType-hint noticeType-err">
+        <option value="d30a" selected>30日前まで（標準契約書）</option>
+        <option value="d30b">30日前（通知日が1日目）</option>
+        <option value="m1">1か月前まで</option>
+        <option value="m2">2か月前まで</option>
+        <option value="m3">3か月前まで（民法の原則）</option>
+        <option value="prev">前月末日まで（途中解約可）</option>
+        <option value="prevEnd">前月末日まで（月末のみ）</option>
+        <option value="days">日数を入れる（〇日前まで）</option>
+      </select>
+      <p class="hint" id="noticeType-hint">契約書で確認してください。わからないときは最初の「30日前まで」で計算できます。</p>
+      <p class="err" id="noticeType-err" role="alert" hidden></p>
+    </div>
+
+    <div class="field" id="days-field" hidden>
+      <label for="customDays">何日前までに通知するか</label>
+      <input id="customDays" type="text" inputmode="numeric" autocomplete="off" placeholder="例：45" aria-describedby="customDays-hint customDays-err">
+      <p class="hint" id="customDays-hint">1〜365日で入力します。通知日の翌日から数えます。</p>
+      <p class="err" id="customDays-err" role="alert" hidden></p>
+    </div>
+
+    <div class="two">
+      <div class="field">
+        <label for="rent">家賃（月額・円）</label>
+        <input id="rent" type="text" inputmode="numeric" autocomplete="off" placeholder="例：85000" aria-describedby="rent-err">
+        <p class="err" id="rent-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="common">共益費・管理費（月額・円）</label>
+        <input id="common" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空" aria-describedby="common-err">
+        <p class="err" id="common-err" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="method">最終月の家賃の数え方（契約書の「日割り」）</label>
+      <select id="method" aria-describedby="method-hint method-err">
+        <option value="m30" selected>日割り（1か月＝30日）</option>
+        <option value="cal">日割り（その月の日数）</option>
+        <option value="year">日割り（1年の日数）</option>
+        <option value="half">半月割り（15日まで半額）</option>
+        <option value="whole">月割り（途中でも満額）</option>
+      </select>
+      <p class="hint" id="method-hint">国の標準契約書は「1か月を30日とした日割り」です。契約書の定めを選んでください。</p>
+      <p class="err" id="method-err" role="alert" hidden></p>
+    </div>
+
+    <details class="opt" id="opt-new">
+      <summary>新居の家賃開始日がある（二重家賃を計算）</summary>
+      <div class="opt-body two">
+        <div class="field">
+          <label for="newStart">新居の家賃が始まる日</label>
+          <input id="newStart" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="newStart-err">
+          <p class="err" id="newStart-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="newRent">新居の家賃（月額・円）</label>
+          <input id="newRent" type="text" inputmode="numeric" autocomplete="off" placeholder="任意" aria-describedby="newRent-err">
+          <p class="err" id="newRent-err" role="alert" hidden></p>
+        </div>
+      </div>
+    </details>
+
+    <details class="opt" id="opt-term">
+      <summary>契約満了日がある（更新料の注意を出す）</summary>
+      <div class="opt-body">
+        <div class="field">
+          <label for="termEnd">今の契約の満了日</label>
+          <input id="termEnd" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="termEnd-err">
+          <p class="err" id="termEnd-err" role="alert" hidden></p>
+        </div>
+      </div>
+    </details>
+
+    <details class="opt" id="opt-penalty">
+      <summary>短期解約の違約金の特約がある</summary>
+      <div class="opt-body">
+        <div class="field">
+          <label for="contractStart">契約開始日</label>
+          <input id="contractStart" type="date" min="2000-01-01" max="2099-12-31" aria-describedby="contractStart-err">
+          <p class="err" id="contractStart-err" role="alert" hidden></p>
+        </div>
+        <div class="two">
+          <div class="field">
+            <label for="penaltyMonths">何か月未満の解約か</label>
+            <input id="penaltyMonths" type="text" inputmode="numeric" autocomplete="off" placeholder="空なら12" aria-describedby="penaltyMonths-err">
+            <p class="err" id="penaltyMonths-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="penaltyAmount">違約金の額（円）</label>
+            <input id="penaltyAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="任意" aria-describedby="penaltyAmount-err">
+            <p class="err" id="penaltyAmount-err" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="opt" id="opt-detail">
+      <summary>端数・日割りの細かい設定</summary>
+      <div class="opt-body">
+        <div class="field">
+          <label for="rounding">円未満の端数</label>
+          <select id="rounding">
+            <option value="floor" selected>切り捨て</option>
+            <option value="round">四捨五入</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="yearBasis">「年365日で割る」の日数</label>
+          <select id="yearBasis">
+            <option value="365" selected>いつも365日</option>
+            <option value="actual">その年の日数（うるう年は366日）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="halfLimit">半月割りで半額になる最終日</label>
+          <select id="halfLimit">
+            <option value="15" selected>15日まで半額</option>
+            <option value="16">16日まで半額</option>
+          </select>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading" class="card-h">計算結果</h2>
+    <div id="result-box" aria-live="polite"></div>
+    <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「退去希望日」に、解約したい日（家賃を払う最後の日）を入れます。「通知が貸主に届く日」は、はじめは今日の日付です。別の日に通知するつもりなら変えてください。</li>
+      <li>契約書の「解約予告」の欄を見て、「予告期間のきまり」を選びます。「30日前」「1か月前」など、書かれているとおりに選びます。</li>
+      <li>家賃と共益費を入れると、最終月の家賃や、期限に遅れた時の追加家賃が金額で出ます。契約書に日割りの書き方があれば、「最終月の家賃の数え方」も合わせます。</li>
+      <li>引っ越し先が決まっているときは、「新居の家賃開始日がある」を開いて日付と家賃を入れると、二重家賃が分かります。契約満了日や短期解約の違約金の特約があるときも、同じように開いて入れます。</li>
+    </ol>
+    <span class="ex">例：30日前の契約で、3月31日に退去したい。今日は3月10日。<br>→ 通知期限は3月1日で、すでに9日過ぎています。今日通知すると、最短で4月9日の解約です。月額9万円（家賃8.5万円＋共益費0.5万円）で1か月を30日とする日割りなら、4月1日〜9日の9日分、27,000円が余分にかかります。</span>
+
+    <h2>計算の仕組み</h2>
+    <p>通知日は、解約の申し入れが貸主（管理会社）に<strong>届いた日</strong>です（民法97条。到達主義）。発送した日ではありません。解約日は家賃を払う最後の日で、部屋を空ける日（退去日）とは分けて考えます。</p>
+    <p>予告期間は、通知日の翌日から数えます（民法140条。初日は数えない）。型ごとの数え方は次のとおりです。</p>
+    <table>
+      <thead><tr><th>きまり</th><th>通知期限（希望日に解約するために）</th><th>今日通知した場合の最短解約日</th></tr></thead>
+      <tbody>
+        <tr><td>30日前まで</td><td>希望日の30日前</td><td>通知日の30日後</td></tr>
+        <tr><td>30日前まで（通知日を1日目に数える）</td><td>希望日の29日前</td><td>通知日の29日後</td></tr>
+        <tr><td>1か月前・2か月前・3か月前まで</td><td>最短解約日が希望日以前になる、いちばん遅い通知日</td><td>通知日の翌日から数えて、1・2・3か月後の応当日の前日（応当日がなければその月の末日。民法143条）</td></tr>
+        <tr><td>前月末日まで</td><td>希望日の前の月の末日</td><td>通知日の翌月1日（月末の解約だけの契約は翌月の末日）</td></tr>
+      </tbody>
+    </table>
+    <p>「30日前」と「1か月前」は違います。30日は月の長さに関係なく30日ですが、1か月は暦で数えるので、2月をまたぐと28〜29日、31日の月だと31日になることがあります。例：1月31日に1か月前で通知すると、最短の解約日は2月28日（うるう年は29日）です。</p>
+    <p>最終月の家賃は、契約書の定めで次のように決まります。1か月まるごとの月は、どの方式でも月額です。</p>
+    <table>
+      <thead><tr><th>方式</th><th>月の途中までの家賃（月額R・日数d）</th></tr></thead>
+      <tbody>
+        <tr><td>1か月を30日とする日割り</td><td>R × d ÷ 30（月額が上限）。国の標準契約書の方式</td></tr>
+        <tr><td>その月の実際の日数での日割り</td><td>R × d ÷ その月の日数</td></tr>
+        <tr><td>年365日での日割り</td><td>R × 12 ÷ 365 × d</td></tr>
+        <tr><td>半月割り</td><td>15日まで R ÷ 2、16日以降は R</td></tr>
+        <tr><td>月割り</td><td>月の途中でも R</td></tr>
+      </tbody>
+    </table>
+    <p>遅れた時の追加家賃は、「実際の解約日までの家賃」から「希望日までの家賃」を引いた差です。二重家賃は、新居の家賃開始日から旧居の解約日までの重なりで、旧居側は同じ考え方（新居の開始日の前日までとの差）で求めます。新居側の金額は、重なる期間を月ごとに日割り（その月の実際の日数）にした参考額です。</p>
+    <p>契約満了日を入れると、解約日が満了日を1日でも超える場合に更新料の注意を出します。契約開始日を入れると、開始日から指定の月数が満了する日より前の解約かどうかを判定します（解約日を基準にしています）。</p>
+    <p class="src">出典：民法97条・140条・143条・617条、国土交通省「賃貸住宅標準契約書」（平成30年3月版）第4条・第6条・第11条、消費者契約法9条、最高裁判所 平成23年7月15日判決（更新料条項）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li><strong>契約書の定めが優先します。</strong>予告期間、通知の方法（書面のみか、電話・メールでよいか）、数え方、日割りの方式、更新料、違約金は契約ごとに違います。このツールは目安で、法的な助言ではありません。必ず契約書の「解約」「賃料」の欄を確認し、不安なときは管理会社や専門家に確かめてください。</li>
+      <li>民法の原則は、期間の定めのない賃貸借で3か月前の申し入れです（617条）。契約書にそれより短い予告期間が書かれていれば、書かれたほうが使われます。期間の定めがある契約で、途中解約の定めがない場合は、期間の途中では解約できないのが原則です。</li>
+      <li>通知期限の日が土日祝でも、期限は延びない前提で計算しています。管理会社が休みの日に届くとは限らないので、その前の営業日までに届くようにしてください。</li>
+      <li>「30日前」の数え方（通知日を数えるか）は契約で違う場合があります。画面には、反対の数え方での期限も補足で出します。</li>
+      <li>金額は「敷金から差し引かれる前の負担額」です。原状回復の費用、敷引・償却、更新事務手数料、新居の初期費用は含みません。</li>
+      <li>更新料は、契約書に具体的に書かれていれば有効とされた最高裁の判断があります。ただし、法定更新（自動的に更新される場合）でも払うかどうかは条項の書き方で判断が分かれており、このツールは警告を出すだけで、請求できるかは判断しません。</li>
+      <li>短期解約の違約金は、居住用で「1年未満の解約で家賃1か月分」程度は有効とされやすく、それを超える部分は消費者契約法9条により無効と判断された例があります。個別の事情で変わるため、ここでは家賃1か月分との比較を示すだけです。</li>
+      <li>対象は、個人が借りる居住用の普通の賃貸借で、借主から解約する場合です。定期借家契約や、貸主から解約する場合は対象外です。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>賃貸の解約は何ヶ月前に言えばいいですか？</h3>
+    <p>契約書に書かれた予告期間に従います。国の標準契約書は「少なくとも30日前」で、契約書には「1か月前」「2か月前」などと書かれていることもあります。民法の原則は3か月前ですが、これより短い特約があれば特約が使われます。このツールで予告期間のきまりを選ぶと、希望日に合わせた期限が分かります。</p>
+    <h3>解約通知はいつまでに出せば間に合いますか？</h3>
+    <p>退去希望日から、予告期間をさかのぼった日が期限です。大事なのは「貸主に届く日」で、郵送なら配達に日数がかかります。期限の日に届くように、余裕を持って出してください。</p>
+    <h3>30日前と1か月前は何が違いますか？</h3>
+    <p>30日前は月の長さに関係なく30日です。1か月前は暦で数えるので、月によって28〜31日になります。たとえば3月31日に解約したいとき、30日前なら期限は3月1日、1か月前なら2月28日です。</p>
+    <h3>退去したら、家賃は日割りで精算されますか？</h3>
+    <p>契約書の定めによります。日割りなら、解約日までの日数分の家賃です。半月割りや月割りの契約だと、月の途中で退去しても半月分や1か月分になることがあります。このツールの「最終月の家賃の数え方」で5つの方式を比べられます。</p>
+    <h3>二重家賃を減らすにはどうすればよいですか？</h3>
+    <p>解約の通知をできるだけ早く出すのが基本です。新居の家賃が始まる日を相談できるか、旧居の最終月を日割りで精算できる契約かも確認してください。遅れた時の追加家賃は、方式ごとに大きく違うことがあります。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。保存もしません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   日付は「1970-01-01 を 0 とする通し日数」で計算する（Date の時差・夏時間に頼らない）。
+   お金は円の整数。割り算は「整数の分子 ÷ 分母」を切り捨て／四捨五入する。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 暦 ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  /** 年月日 → 通し日数 */
+  function z(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  /** 通し日数 → { y, m, d } */
+  function ymd(n) {
+    n += 719468;
+    var era = Math.floor(n / 146097), doe = n - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp < 10 ? mp + 3 : mp - 9;
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(n) { var t = ymd(n); return t.y + "-" + pad(t.m) + "-" + pad(t.d); }
+  function fromIso(s) { return z(+s.slice(0, 4), +s.slice(5, 7), +s.slice(8, 10)); }
+  function wd(n) { return (((n + 4) % 7) + 7) % 7; } /* 0=日 … 6=土（1970-01-01 は木曜） */
+  function monthStart(n) { var t = ymd(n); return z(t.y, t.m, 1); }
+  function monthEnd(n) { var t = ymd(n); return z(t.y, t.m, dim(t.y, t.m)); }
+
+  /**
+   * 民法143条：start（起算日）から n か月の期間が満了する日。
+   * 起算日に応当する日の前日。最後の月に応当する日がなければ、その月の末日。
+   */
+  function periodEnd(start, n) {
+    var t = ymd(start), idx = t.m - 1 + n;
+    var ty = t.y + Math.floor(idx / 12), tm = (((idx % 12) + 12) % 12) + 1;
+    if (t.d <= dim(ty, tm)) return z(ty, tm, t.d) - 1;
+    return z(ty, tm, dim(ty, tm));
+  }
+
+  var TYPES = {
+    d30a: { label: "30日前" },
+    d30b: { label: "30日前・通知日を1日目に数える" },
+    m1: { label: "1か月前", n: 1 },
+    m2: { label: "2か月前", n: 2 },
+    m3: { label: "3か月前・民法617条の原則", n: 3 },
+    prev: { label: "前月末日まで" },
+    prevEnd: { label: "前月末日まで・月末の解約のみ" },
+    days: { label: "日数指定" }
+  };
+  var METHODS = ["m30", "cal", "year", "half", "whole"];
+  var METHOD_LABEL = {
+    m30: "1か月を30日とする日割り", cal: "実際の日数での日割り", year: "1年の日数での日割り",
+    half: "半月割り", whole: "月割り"
+  };
+
+  /** 通知日 n に届いた場合の最短解約日（家賃を払う最後の日）の通し日数 */
+  function minEndZ(n, type, k) {
+    switch (type) {
+      case "d30a": return n + 30;
+      case "d30b": return n + 29;
+      case "days": return n + k;
+      case "prev": return monthEnd(n) + 1;
+      case "prevEnd": return monthEnd(monthEnd(n) + 1);
+      default: return periodEnd(n + 1, TYPES[type].n);
+    }
+  }
+  /** 解約日 d に間に合う、いちばん遅い通知日の通し日数 */
+  function deadlineZ(d, type, k) {
+    switch (type) {
+      case "d30a": return d - 30;
+      case "d30b": return d - 29;
+      case "days": return d - k;
+      case "prev": case "prevEnd": return monthStart(d) - 1;
+      default:
+        var n = TYPES[type].n, x = d - 28 * n; /* 最短解約日 ≧ 通知日＋28×n日。ここから戻って探す */
+        while (minEndZ(x, type, k) > d) x--;
+        return x;
+    }
+  }
+
+  /* ---------- 入力の読み取り ---------- */
+  var MIN_Z = z(2000, 1, 1), MAX_Z = z(2099, 12, 31);
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s　]+/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 日付を読む。全角・空白・「年月日」「/」「.」「-」の区切り・8桁の数字に対応 */
+  function parseDate(s) {
+    s = norm(s);
+    if (s === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(s) ||
+      /^(\d{4})年(\d{1,2})月(\d{1,2})日?$/.exec(s) ||
+      /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2027-03-31 のように、年・月・日の順で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 2000 || y > 2099) return { ok: false, error: "2000年〜2099年の日付だけ計算できます。", fix: "日付の年を確かめてください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではないので、2月29日はありません。", fix: "2月28日までの日付を入力してください。" };
+      return { ok: false, error: y + "年" + mo + "月" + d + "日はありません。", fix: mo + "月は" + dim(y, mo) + "日までです。" };
+    }
+    return { ok: true, z: z(y, mo, d) };
+  }
+  /** 金額（円の整数）を読む。「円」・カンマ・全角に対応 */
+  function parseYen(s, max, label) {
+    s = norm(s).replace(/円$/, "").replace(/,/g, "");
+    if (s === "") return { ok: false, empty: true };
+    if (!/^-?\d+(\.\d*)?$/.test(s)) return { ok: false, error: "金額として読み取れません。", fix: "円の数字で入力してください（例：85000）。" };
+    if (s.charAt(0) === "-") return { ok: false, error: "マイナスの金額は使えません。", fix: "0円以上で入力してください。" };
+    if (s.indexOf(".") >= 0) return { ok: false, error: "円未満の小数は使えません。", fix: "円の整数で入力してください（例：85000）。" };
+    var v = Number(s);
+    if (v > max) return { ok: false, error: "大きすぎます。", fix: label + "以下で入力してください。" };
+    return { ok: true, v: v };
+  }
+  function parseInt1(s, min, max, name) {
+    s = norm(s);
+    if (s === "") return { ok: false, empty: true };
+    if (!/^-?\d+$/.test(s)) return { ok: false, error: name + "は整数で入力してください。", fix: min + "〜" + max + " の整数で入力してください。" };
+    var v = Number(s);
+    if (v < min || v > max) return { ok: false, error: name + "は " + min + "〜" + max + " の範囲で入力してください。", fix: min + "〜" + max + " の整数で入力してください。" };
+    return { ok: true, v: v };
+  }
+
+  /* ---------- お金 ---------- */
+  /** 分子 ÷ 分母 を整数にする（floor：切捨て／round：四捨五入＝0.5は切上げ） */
+  function divide(num, den, rd) { return rd === "round" ? Math.floor((2 * num + den) / (2 * den)) : Math.floor(num / den); }
+  /** その月の y年m月に days 日分払う額（days が月の日数と同じなら丸1か月＝R） */
+  function partial(R, y, m, days, method, o) {
+    var len = dim(y, m), rd = o.rounding === "round" ? "round" : "floor";
+    if (days >= len || method === "whole") return R;
+    var v;
+    if (method === "cal") v = divide(R * days, len, rd);
+    else if (method === "year") v = divide(R * 12 * days, o.yearBasis === "actual" ? (isLeap(y) ? 366 : 365) : 365, rd);
+    else if (method === "half") v = days <= (Number(o.halfLimit) === 16 ? 16 : 15) ? divide(R, 2, rd) : R;
+    else v = divide(R * days, 30, rd);
+    return Math.min(R, v);
+  }
+  /** from（月初）から to までの家賃。月ごとに、丸1か月は R、最後の月は方式で計算 */
+  function costZ(R, from, to, method, o) {
+    if (to < from) return 0;
+    var a = ymd(from), b = ymd(to), total = 0, y = a.y, m = a.m;
+    while (y < b.y || (y === b.y && m <= b.m)) {
+      total += (y === b.y && m === b.m) ? partial(R, y, m, b.d, method, o) : R;
+      m++; if (m > 12) { m = 1; y++; }
+    }
+    return total;
+  }
+  function cost(R, fromIso, toIso, method, opts) { return costZ(R, fromIso2(fromIso), fromIso2(toIso), method, opts || {}); }
+  function fromIso2(s) { return typeof s === "number" ? s : fromIso(s); }
+  /** 新居側の参考額：重なる期間を月ごとに実際の日数で日割り */
+  function newSideAmount(rent, from, to, rd) {
+    var total = 0, n = from;
+    while (n <= to) {
+      var t = ymd(n), end = Math.min(to, z(t.y, t.m, dim(t.y, t.m))), days = end - n + 1;
+      total += days === dim(t.y, t.m) ? rent : divide(rent * days, dim(t.y, t.m), rd);
+      n = end + 1;
+    }
+    return total;
+  }
+
+  /* ---------- 表示用の文字 ---------- */
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  function yen(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "円"; }
+  function fmtDate(s) { var n = fromIso(s), t = ymd(n); return t.y + "年" + t.m + "月" + t.d + "日（" + WD[wd(n)] + "）"; }
+  function fmtMD(s) { var t = ymd(fromIso(s)); return t.m + "月" + t.d + "日"; }
+
+  function fail(errors) { return { ok: false, error: errors[0].error, fix: errors[0].fix, field: errors[0].field, errors: errors }; }
+
+  /**
+   * 計算の本体。
+   * input: { today, desired, noticeType, customDays, rent, common, method, rounding, yearBasis, halfLimit,
+   *          newStart, newRent, termEnd, contractStart, penaltyMonths, penaltyAmount }（すべて文字列）
+   */
+  function calc(input) {
+    input = input || {};
+    var errors = [];
+    function bad(field, r) { errors.push({ field: field, error: r.error, fix: r.fix }); }
+
+    var type = norm(input.noticeType) || "d30a";
+    if (!Object.prototype.hasOwnProperty.call(TYPES, type)) {
+      errors.push({ field: "noticeType", error: "予告期間のきまりが選ばれていません。", fix: "一覧から選んでください。" });
+      type = "d30a";
+    }
+    var method = norm(input.method) || "m30";
+    if (METHODS.indexOf(method) < 0) {
+      errors.push({ field: "method", error: "精算方式が選ばれていません。", fix: "一覧から選んでください。" });
+      method = "m30";
+    }
+    var opts = { rounding: input.rounding === "round" ? "round" : "floor", yearBasis: input.yearBasis === "actual" ? "actual" : "365", halfLimit: Number(input.halfLimit) === 16 ? 16 : 15 };
+
+    var today = parseDate(input.today); if (!today.ok && !today.empty) bad("today", today);
+    var desired = parseDate(input.desired); if (!desired.ok && !desired.empty) bad("desired", desired);
+    var k = 0, customEmpty = false;
+    if (type === "days") {
+      var cd = parseInt1(input.customDays, 1, 365, "日数");
+      if (cd.empty) customEmpty = true; else if (!cd.ok) bad("customDays", cd); else k = cd.v;
+    }
+    var rentP = parseYen(input.rent, 10000000, "1,000万円"); if (!rentP.ok && !rentP.empty) bad("rent", rentP);
+    var commonP = parseYen(input.common, 10000000, "1,000万円"); if (!commonP.ok && !commonP.empty) bad("common", commonP);
+    var newStart = parseDate(input.newStart); if (!newStart.ok && !newStart.empty) bad("newStart", newStart);
+    var newRentP = parseYen(input.newRent, 10000000, "1,000万円"); if (!newRentP.ok && !newRentP.empty) bad("newRent", newRentP);
+    var termEnd = parseDate(input.termEnd); if (!termEnd.ok && !termEnd.empty) bad("termEnd", termEnd);
+    var cStart = parseDate(input.contractStart); if (!cStart.ok && !cStart.empty) bad("contractStart", cStart);
+    var pm = parseInt1(input.penaltyMonths, 1, 120, "月数"); if (!pm.ok && !pm.empty) bad("penaltyMonths", pm);
+    var pa = parseYen(input.penaltyAmount, 100000000, "1億円"); if (!pa.ok && !pa.empty) bad("penaltyAmount", pa);
+
+    if (today.ok && desired.ok && desired.z < today.z) {
+      errors.push({ field: "desired", error: "退去希望日が、通知する日（今日）より前になっています。", fix: "退去希望日は、通知する日と同じ日か、それより後の日にしてください。" });
+    }
+    if (desired.ok && cStart.ok && cStart.z > desired.z) {
+      errors.push({ field: "contractStart", error: "契約開始日が、退去希望日より後になっています。", fix: "契約開始日は、退去希望日と同じ日か前の日にしてください。" });
+    }
+    if (errors.length) return fail(errors);
+    if (today.empty) return { ok: false, empty: true, need: "today" };
+    if (desired.empty) return { ok: false, empty: true, need: "desired" };
+    if (customEmpty) return { ok: false, empty: true, need: "customDays" };
+
+    /* ---- 期限・最短解約日 ---- */
+    var D = desired.z, adjusted = false;
+    if (type === "prevEnd" && monthEnd(D) !== D) { D = monthEnd(D); adjusted = true; }
+    var dl = deadlineZ(D, type, k), minE = minEndZ(today.z, type, k);
+    var late = today.z > dl;
+    var actualEnd = late ? minE : D;
+    var r = {
+      ok: true, today: iso(today.z), desired: iso(desired.z), end: iso(D), adjusted: adjusted,
+      typeKey: type, typeLabel: type === "days" ? k + "日前" : TYPES[type].label,
+      deadline: iso(dl), daysLeft: dl - today.z, late: late,
+      minEnd: iso(minE), actualEnd: iso(actualEnd), lateDays: actualEnd - D,
+      alt: null, weekend: wd(dl) === 6 ? "土" : wd(dl) === 0 ? "日" : null,
+      money: null, rentNeeded: rentP.empty, double: null, renewal: null, penalty: null
+    };
+    if (type === "d30a") r.alt = { label: "B", deadline: iso(D - 29), minEnd: iso(today.z + 29) };
+    else if (type === "d30b") r.alt = { label: "A", deadline: iso(D - 30), minEnd: iso(today.z + 30) };
+    else if (type === "days") r.alt = { label: "B", deadline: iso(D - (k - 1)), minEnd: iso(today.z + k - 1) };
+
+    /* ---- 金額 ---- */
+    var rent = rentP.ok ? rentP.v : null, common = commonP.ok ? commonP.v : 0;
+    var R = rent === null ? null : rent + common;
+    var m0 = monthStart(D);
+    if (R !== null) {
+      var money = { rent: rent, common: common, total: R, method: method, rounding: opts.rounding, extra: null, extraRentOnly: null, lastMonth: null };
+      var lm = monthStart(actualEnd);
+      money.lastMonth = { from: iso(lm), to: iso(actualEnd), amount: costZ(R, lm, actualEnd, method, opts) };
+      if (late) {
+        money.extra = {};
+        METHODS.forEach(function (mk) { money.extra[mk] = costZ(R, m0, actualEnd, mk, opts) - costZ(R, m0, D, mk, opts); });
+        if (common > 0) money.extraRentOnly = costZ(rent, m0, actualEnd, method, opts) - costZ(rent, m0, D, method, opts);
+      }
+      r.money = money;
+    }
+
+    /* ---- 二重家賃 ---- */
+    if (newStart.ok) {
+      var ns = newStart.z, dbl = { start: iso(ns), overlap: ns <= actualEnd, days: 0, gapDays: 0, old: null, oldSelected: null, newSide: null };
+      if (dbl.overlap) {
+        dbl.days = actualEnd - ns + 1;
+        if (R !== null) {
+          var m1 = Math.min(m0, monthStart(ns));
+          dbl.old = {};
+          METHODS.forEach(function (mk) { dbl.old[mk] = costZ(R, m1, actualEnd, mk, opts) - costZ(R, m1, ns - 1, mk, opts); });
+          dbl.oldSelected = dbl.old[method];
+        }
+        if (newRentP.ok) dbl.newSide = newSideAmount(newRentP.v, ns, actualEnd, opts.rounding);
+      } else {
+        dbl.gapDays = ns - actualEnd - 1;
+      }
+      r.double = dbl;
+    }
+
+    /* ---- 更新料 ---- */
+    if (termEnd.ok) {
+      r.renewal = { termEnd: iso(termEnd.z), level: D > termEnd.z ? "after" : actualEnd > termEnd.z ? "late" : "ok", termDeadline: iso(deadlineZ(termEnd.z, type, k)) };
+    }
+
+    /* ---- 短期解約違約金 ---- */
+    if (cStart.ok) {
+      var months = pm.ok ? pm.v : 12, full = periodEnd(cStart.z, months);
+      r.penalty = {
+        months: months, fullDate: iso(full), applies: actualEnd < full,
+        amount: pa.ok ? pa.v : null, oneMonth: rent, exceeds: pa.ok && rent !== null ? pa.v > rent : null
+      };
+    }
+    return r;
+  }
+
+  /** コピー用の文章 */
+  function summary(r) {
+    if (!r || !r.ok) return "";
+    var L = [];
+    L.push("賃貸解約の計算結果（目安・契約書の定めが優先）");
+    L.push("・予告期間のきまり：" + r.typeLabel);
+    L.push("・退去希望日：" + fmtDate(r.end));
+    L.push("・通知期限（貸主に届く日）：" + fmtDate(r.deadline) + (r.late ? "（" + (-r.daysLeft) + "日過ぎています）" : r.daysLeft === 0 ? "（今日が期限です）" : "（あと" + r.daysLeft + "日）"));
+    L.push("・" + fmtDate(r.today) + "に通知した場合の最短解約日：" + fmtDate(r.minEnd));
+    L.push("・実際の解約日（見込み）：" + fmtDate(r.actualEnd) + (r.late ? "（希望日より" + r.lateDays + "日遅れ）" : ""));
+    if (r.money) {
+      L.push("・最終月の家賃（" + fmtMD(r.money.lastMonth.from) + "〜" + fmtMD(r.money.lastMonth.to) + "・" + METHOD_LABEL[r.money.method] + "）：" + yen(r.money.lastMonth.amount));
+      if (r.money.extra) L.push("・遅れで増える家賃：" + yen(r.money.extra[r.money.method]) + "（" + METHOD_LABEL[r.money.method] + "）");
+    }
+    if (r.double) {
+      if (r.double.overlap) L.push("・二重家賃：" + r.double.days + "日（" + fmtMD(r.double.start) + "〜" + fmtMD(r.actualEnd) + "）" + (r.double.oldSelected !== null ? "、旧居側 " + yen(r.double.oldSelected) : "") + (r.double.newSide !== null ? "、新居側（参考）" + yen(r.double.newSide) : ""));
+      else L.push("・二重家賃：なし（新居の開始日は解約日の後）");
+    }
+    if (r.renewal && r.renewal.level !== "ok") L.push("・更新料の注意：解約日が契約満了日（" + fmtDate(r.renewal.termEnd) + "）を超えます。契約書を確認してください。");
+    if (r.penalty && r.penalty.applies) L.push("・短期解約の違約金：" + r.penalty.months + "か月未満の解約にあたります。契約書を確認してください。");
+    L.push("※金額は敷金から差し引かれる前の負担額です。https://nhonyx.com/rental-cancellation-calculator/");
+    return L.join("\n");
+  }
+
+  return {
+    parseDate: parseDate, iso: iso, fromIso: fromIso, addMonths: function (s, n) { var t = ymd(fromIso(s)); var idx = t.m - 1 + n; var ty = t.y + Math.floor(idx / 12), tm = (((idx % 12) + 12) % 12) + 1; return iso(z(ty, tm, Math.min(t.d, dim(ty, tm)))); },
+    minEnd: function (n, type, k) { return iso(minEndZ(fromIso(n), type, Number(k) || 0)); },
+    deadline: function (d, type, k) { return iso(deadlineZ(fromIso(d), type, Number(k) || 0)); },
+    cost: cost, calc: calc, summary: summary,
+    fmtDate: fmtDate, fmtMD: fmtMD, yen: yen, METHODS: METHODS, METHOD_LABEL: METHOD_LABEL, TYPES: TYPES
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var FIELDS = ["today", "desired", "noticeType", "customDays", "rent", "common", "method", "rounding", "yearBasis", "halfLimit",
+    "newStart", "newRent", "termEnd", "contractStart", "penaltyMonths", "penaltyAmount"];
+  var box = $("result-box"), copyBtn = $("copy"), lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function read() { var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; }); return o; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dateHtml(s) { var t = C.fmtDate(s), i = t.indexOf("（"); return esc(t.slice(0, i)) + '<span class="wd">' + esc(t.slice(i)) + "</span>"; }
+
+  /** 間違えた入力には、理由と直し方を赤字で出す（空のときは何も出さない） */
+  function showErrors(r) {
+    var map = {};
+    if (r && !r.ok && !r.empty) r.errors.forEach(function (e) { if (!map[e.field]) map[e.field] = e; });
+    FIELDS.forEach(function (f) {
+      var errEl = $(f + "-err"); if (!errEl) return;
+      var e = map[f], input = $(f);
+      errEl.textContent = e ? e.error + "\n" + e.fix : "";
+      errEl.hidden = !e;
+      if (e) {
+        input.setAttribute("aria-invalid", "true");
+        var d = input.closest("details"); if (d && !d.open) d.open = true; /* 閉じた欄の中の間違いが見えなくならないように */
+      } else input.removeAttribute("aria-invalid");
+    });
+  }
+
+  function methodTable(vals, sel, head) {
+    var rows = C.METHODS.map(function (mk) {
+      return '<tr class="' + (mk === sel ? "sel" : "") + '"><td>' + esc(C.METHOD_LABEL[mk]) + (mk === sel ? "<small>選んでいる方式</small>" : "") + '</td><td class="n">' + esc(C.yen(vals[mk])) + "</td></tr>";
+    }).join("");
+    return '<div class="table-wrap"><table class="cmp"><thead><tr><th>精算方式</th><th class="n">' + esc(head) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  function build(r) {
+    var h = [];
+    /* 通知期限 */
+    var sub;
+    if (r.late) sub = '<p class="result-sub late">期限は' + (-r.daysLeft) + "日前に過ぎています。</p>";
+    else if (r.daysLeft === 0) sub = '<p class="result-sub"><strong>今日が期限です。</strong>今日中に届くようにしてください。</p>';
+    else sub = '<p class="result-sub">今日（' + esc(C.fmtMD(r.today)) + "）から<strong>あと" + r.daysLeft + "日</strong>です。</p>";
+    h.push('<div class="result"><div class="result-label">解約の通知は、この日までに貸主へ届くように（' + esc(r.typeLabel) + "）</div>" +
+      '<output class="result-value" id="result">' + dateHtml(r.deadline) + "</output>" + sub + "</div>");
+    if (r.weekend) h.push('<div class="notice"><p>期限の日は<strong>' + r.weekend + "曜日</strong>です。期限は延びない前提なので、管理会社が休みでも届くか確かめるか、その前の営業日までに届けてください。</p></div>");
+    if (r.adjusted) h.push('<div class="notice"><p>この型は月末の解約だけなので、希望日を<strong>' + esc(C.fmtMD(r.end)) + "</strong>（その月の末日）として計算しました。</p></div>");
+
+    /* 実際の解約日 */
+    var act = r.late
+      ? "希望日（" + C.fmtMD(r.end) + "）より" + r.lateDays + "日遅くなります。この間の家賃がかかります。"
+      : "期限までに届けば、希望日どおりに解約できます。";
+    h.push('<div class="actual' + (r.late ? " late" : "") + '"><div class="actual-label">実際の解約日（見込み）</div><div class="actual-value">' + dateHtml(r.actualEnd) + "</div><p>" + esc(act) + "</p></div>");
+
+    /* 事実の一覧 */
+    var f = [];
+    f.push('<li><span class="k">' + esc(C.fmtMD(r.today)) + "に通知した場合の最短解約日</span><span class=\"v\">" + esc(C.fmtDate(r.minEnd)) + "</span></li>");
+    if (r.money) {
+      var lm = r.money.lastMonth;
+      f.push("<li><span class=\"k\">最終月の家賃（" + esc(C.fmtMD(lm.from) + "〜" + C.fmtMD(lm.to)) + "・" + esc(C.METHOD_LABEL[r.money.method]) + "）</span><span class=\"v\">" + esc(C.yen(lm.amount)) + "</span></li>");
+      if (r.money.extra) f.push('<li class="warn"><span class="k">遅れで増える家賃（' + esc(C.METHOD_LABEL[r.money.method]) + "）</span><span class=\"v\">" + esc(C.yen(r.money.extra[r.money.method])) + "</span></li>");
+    } else {
+      f.push('<li><span class="k">金額</span><span class="v">家賃を入れると、最終月の家賃や追加家賃の金額も出ます。</span></li>');
+    }
+    if (r.alt) {
+      var altText = r.alt.label === "B"
+        ? "「通知日を1日目に数える」契約なら、期限は" + C.fmtMD(r.alt.deadline) + "、最短解約日は" + C.fmtMD(r.alt.minEnd) + "です。"
+        : "「通知日の翌日から数える」契約なら、期限は" + C.fmtMD(r.alt.deadline) + "、最短解約日は" + C.fmtMD(r.alt.minEnd) + "です。";
+      f.push('<li><span class="k">数え方が違う契約の場合（補足）</span><span class="v">' + esc(altText) + "</span></li>");
+    }
+    h.push('<ul class="facts">' + f.join("") + "</ul>");
+
+    /* 遅れた時の追加家賃 */
+    if (r.late && r.money) {
+      var b = '<div class="block" id="blk-late"><h3>遅れた時の追加家賃（方式ごとの比べ方）</h3>' + methodTable(r.money.extra, r.money.method, "追加の家賃");
+      b += "<p>希望日（" + esc(C.fmtMD(r.end)) + "）から実際の解約日（" + esc(C.fmtMD(r.actualEnd)) + "）までの家賃の差です。契約書の方式に合う行を見てください。</p>";
+      if (r.money.extraRentOnly !== null) b += "<p>共益費を希望日までしか払わない契約（国の標準契約書の考え方）なら、追加は家賃だけで<strong>" + esc(C.yen(r.money.extraRentOnly)) + "</strong>です（選んだ方式）。</p>";
+      h.push(b + "</div>");
+    }
+
+    /* 二重家賃 */
+    if (r.double) {
+      var d = r.double, bd = '<div class="block" id="blk-double"><h3>新居との二重家賃</h3>';
+      if (d.overlap) {
+        bd += "<p>新居の家賃が始まる" + esc(C.fmtMD(d.start)) + "から旧居の解約日（" + esc(C.fmtMD(r.actualEnd)) + "）まで、<strong>" + d.days + "日間</strong>、家賃が重なります。</p>";
+        if (d.old) bd += methodTable(d.old, r.money.method, "旧居側の負担額");
+        else bd += "<p>家賃を入れると、旧居側の金額が出ます。</p>";
+        if (d.newSide !== null) bd += "<p>同じ期間の新居の家賃（その月の実際の日数で日割りした参考額）は、約<strong>" + esc(C.yen(d.newSide)) + "</strong>です。新居の精算方式は契約で決まります。</p>";
+      } else {
+        bd += "<p>新居の家賃開始日（" + esc(C.fmtMD(d.start)) + "）は、旧居の解約日（" + esc(C.fmtMD(r.actualEnd)) + "）より後なので、<strong>家賃は重なりません</strong>（間が" + d.gapDays + "日あります）。</p>";
+      }
+      h.push(bd + "</div>");
+    }
+
+    /* 更新料 */
+    if (r.renewal) {
+      var rn = r.renewal;
+      if (rn.level === "after") h.push('<div class="notice bad" id="note-renewal"><p class="t">更新料の注意</p><p>退去希望日の' + esc(C.fmtMD(r.end)) + "が、契約満了日の" + esc(C.fmtDate(rn.termEnd)) + "より後です。更新後の期間に入るため、更新料や家賃がかかる場合があります。契約書の更新料の条項を確認してください。</p></div>");
+      else if (rn.level === "late") h.push('<div class="notice bad" id="note-renewal"><p class="t">更新料の注意（通知が遅れています）</p><p>今日通知すると解約日が' + esc(C.fmtMD(r.actualEnd)) + "になり、契約満了日の" + esc(C.fmtDate(rn.termEnd)) + "を超えます。満了日に解約するための通知期限は" + esc(C.fmtDate(rn.termDeadline)) + "でした。更新料が請求される場合があるので、契約書を確認し、管理会社に相談してください。</p></div>");
+      else h.push('<div class="notice good" id="note-renewal"><p class="t">更新料</p><p>解約日の' + esc(C.fmtMD(r.actualEnd)) + "は、契約満了日の" + esc(C.fmtDate(rn.termEnd)) + "以内なので、更新料は通常かかりません。更新前の通知などを求める特約があれば別です。</p></div>");
+    }
+
+    /* 短期解約違約金 */
+    if (r.penalty) {
+      var p = r.penalty, tx;
+      if (p.applies) {
+        tx = '<div class="notice bad" id="note-penalty"><p class="t">短期解約の違約金</p><p>解約日の' + esc(C.fmtMD(r.actualEnd)) + "は、契約開始から" + p.months + "か月が満了する日の" + esc(C.fmtDate(p.fullDate)) + "より前なので、違約金の特約の対象になります。";
+        if (p.amount !== null) tx += "違約金は" + esc(C.yen(p.amount)) + "です。";
+        tx += "</p>";
+        if (p.exceeds) tx += "<p>これは家賃1か月分（" + esc(C.yen(p.oneMonth)) + "）を超えています。居住用では、1か月分を超える部分は消費者契約法9条により無効と判断された例があります（個別の事情で変わります）。契約書と管理会社の説明を確かめてください。</p>";
+        tx += "</div>";
+      } else {
+        tx = '<div class="notice good" id="note-penalty"><p class="t">短期解約の違約金</p><p>解約日の' + esc(C.fmtMD(r.actualEnd)) + "は、契約開始から" + p.months + "か月が満了する日の" + esc(C.fmtDate(p.fullDate)) + "以後なので、「" + p.months + "か月未満の解約」の違約金の対象外です。解約日を基準にした場合で、基準日は契約で決まります。</p></div>";
+      }
+      h.push(tx);
+    }
+
+    h.push('<div class="notice"><p class="t">必ず契約書で確認してください</p><p>予告期間・通知の方法・日割りの方式・更新料・違約金は契約書の定めが優先します。この結果は目安で、法的な助言ではありません。金額は敷金から差し引かれる前の負担額で、原状回復の費用は含みません。</p></div>');
+    return h.join("");
+  }
+
+  function render() {
+    var r = C.calc(read());
+    showErrors(r);
+    $("days-field").hidden = $("noticeType").value !== "days";
+    if (r.ok) {
+      box.innerHTML = build(r);
+      lastText = C.summary(r);
+      copyBtn.disabled = false;
+    } else {
+      var msg = r.empty
+        ? (r.need === "today" ? "通知が貸主に届く日を入れてください。" : r.need === "customDays" ? "何日前までに通知するかを入れると、通知期限が出ます。" : "退去希望日（解約したい日）を入れると、通知期限と、今日通知した場合の解約日が出ます。")
+        : "入力の赤字を直すと、結果が出ます。";
+      box.innerHTML = '<div class="result"><output class="result-value none" id="result">' + esc(msg) + "</output></div>";
+      lastText = "";
+      copyBtn.disabled = true;
+    }
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    if (!text) return;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  FIELDS.forEach(function (f) { $(f).addEventListener("input", render); $(f).addEventListener("change", render); });
+  var now = new Date();
+  if (now.getFullYear() >= 2000 && now.getFullYear() <= 2099) $("today").value = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  render();
+})();
+</script>
+</body>
+</html>
