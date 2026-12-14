@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>在職老齢年金の計算｜65万円の壁・賞与12か月の推移（無料）</title>
+<meta name="description" content="在職老齢年金の支給停止額を、基準額65万円（2026年度）で計算。賞与が12か月入り続ける影響と抜ける月、今後24か月の月別推移、全額受給できる月給・賞与の上限が分かります。">
+<link rel="canonical" href="https://nhonyx.com/working-pension-suspension-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="在職老齢年金 65万円の壁・賞与12か月推移計算">
+<meta property="og:description" content="在職老齢年金の支給停止額を、基準額65万円（2026年度）で計算。賞与が12か月入り続ける影響と抜ける月、今後24か月の月別推移、全額受給できる月給・賞与の上限が分かります。">
+<meta property="og:url" content="https://nhonyx.com/working-pension-suspension-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --pay: #0b57d0; --stop: #e8820c; --stop-text: #9a5200; --stop-bg: #fff3e0; --ok: #137333; --ok-bg: #e6f4ea; --mute-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --pay: #8ab4f8; --stop: #f0a040; --stop-text: #f6b86a; --stop-bg: #3a2a14; --ok: #81c995; --ok-bg: #1b3325; --mute-bg: #2a2f36;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .row-amt { display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 10px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--sub); font-size: 14px; }
+  input[type="text"], select {
+    width: 100%; min-width: 0; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  @media (prefers-color-scheme: dark) {
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; }
+  .check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+  .seg { display: flex; gap: 8px; flex-wrap: wrap; }
+  .seg label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; margin: 0; font-weight: 600; cursor: pointer; background: var(--bg); }
+  .seg input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+  .seg label:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); color: var(--accent); }
+  details { margin: 4px 0 14px; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+  details[open] { padding-bottom: 12px; }
+  .nw { white-space: nowrap; }
+  details .hint { margin: 2px 0 14px; }
+  summary { cursor: pointer; min-height: 44px; padding: 8px 0; display: flex; align-items: center; font-weight: 600; color: var(--accent); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 14px 0 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(45deg); }
+  .group-title { font-size: 15px; font-weight: 700; color: var(--sub); margin: 20px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .group-title:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+  .bonus-row { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+  .bonus-row .row-amt { grid-template-columns: 180px minmax(0, 1fr); margin-bottom: 4px; }
+  .bonus-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .btn { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--card); color: var(--accent); }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .placeholder { margin: 0; color: var(--sub); }
+  .headline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; }
+  .headline .ym { font-size: 18px; font-weight: 700; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 2px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; border: 1px solid transparent; white-space: nowrap; }
+  .chip::before { font-size: 12px; }
+  .chip-none { color: var(--ok); background: var(--ok-bg); border-color: var(--ok); }
+  .chip-none::before { content: "✓"; }
+  .chip-partial { color: var(--stop-text); background: var(--stop-bg); border-color: var(--stop); }
+  .chip-partial::before { content: "▲"; }
+  .chip-full { color: #fff; background: var(--stop-text); border-color: var(--stop-text); }
+  .chip-full::before { content: "■"; }
+  @media (prefers-color-scheme: dark) { .chip-full { color: #1b1f24; background: var(--stop); border-color: var(--stop); } }
+  .chip-out { color: var(--sub); background: var(--mute-bg); border-color: var(--line); }
+  .chip-out::before { content: "−"; }
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .kpi { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .kpi.pay { background: var(--accent-weak); border-color: transparent; }
+  .kpi.stop { background: var(--stop-bg); }
+  .kpi dt { font-size: 13px; color: var(--sub); line-height: 1.4; }
+  .kpi dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .kpi.stop dd { color: var(--stop-text); }
+  .kpi dd small { font-size: 13px; font-weight: 400; color: var(--sub); }
+  .sum { margin: 0 0 14px; padding: 12px 14px; background: var(--bg); border-radius: 10px; font-size: 15px; }
+  .sum p { margin: 2px 0; }
+  .sec-title { font-size: 17px; margin: 20px 0 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--sub); margin: 0 0 6px; padding: 0; list-style: none; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legend .l-pay { background: var(--pay); }
+  .legend .l-stop { background: var(--stop); }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .chart text { fill: var(--sub); font-size: 24px; font-family: inherit; }
+  .bar-pay { fill: var(--pay); }
+  .bar-stop { fill: var(--stop); }
+  .axis { stroke: var(--line); stroke-width: 2; }
+  .mk { fill: var(--text); stroke: var(--text); stroke-width: 2; }
+  .mk.out { fill: none; }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; }
+  th, td { padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 13px; color: var(--sub); font-weight: 600; line-height: 1.4; white-space: nowrap; }
+  td { white-space: nowrap; }
+  td:first-child { white-space: normal; }
+  legend { padding: 0; }
+  tr.r-partial td { background: var(--stop-bg); }
+  tr.r-full td { background: var(--stop-bg); font-weight: 600; }
+  td .sub { display: block; font-size: 13px; color: var(--sub); font-weight: 400; line-height: 1.4; }
+  td .chip { margin-top: 2px; padding: 0 8px; font-size: 13px; }
+  .rev { display: grid; gap: 8px; margin: 0; }
+  .rev > div { background: var(--bg); border-radius: 10px; padding: 10px 14px; }
+  .rev dt { font-size: 14px; color: var(--sub); }
+  .rev dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; }
+  .rev dd small { display: block; font-size: 14px; font-weight: 400; color: var(--sub); }
+  .notes { margin: 8px 0 0; padding-left: 1.2em; font-size: 14px; color: var(--sub); }
+  .notes li { margin: 4px 0; }
+  .res-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; }
+  .text li { margin: 4px 0; }
+  .text table { font-size: 14px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .bonus-row { padding: 8px; }
+    .bonus-row .row-amt { grid-template-columns: 168px minmax(0, 1fr); }
+    .bonus-row select { padding-left: 12px; padding-right: 40px; background-position: right 14px center; }
+    .bonus-row input[type="text"] { padding-left: 10px; padding-right: 10px; }
+    .row2 { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi:first-child { grid-column: 1 / -1; }
+    .kpi dd { font-size: 20px; }
+    th, td { padding: 8px 4px; font-size: 14px; }
+    td:nth-child(3) { padding-right: 10px; }
+    td .chip-out::before { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>在職老齢年金 65万円の壁・賞与12か月推移計算</h1>
+  <p class="lead">働きながら老齢厚生年金を受け取る人向け。賞与が12か月入り続ける影響と、抜ける月を含む今後24か月の支給停止額を、基準額65万円（2026年度）で出します。</p>
+
+  <section class="card" aria-labelledby="in-heading">
+    <h2 id="in-heading" class="visually-hidden">入力</h2>
+
+    <div class="group-title">年金</div>
+    <div class="field">
+      <label for="age">年齢区分</label>
+      <select id="age">
+        <option value="60-64">60〜64歳（特別支給・繰上げ）</option>
+        <option value="65-69" selected>65〜69歳</option>
+        <option value="70+">70歳以上（勤務を続ける場合）</option>
+      </select>
+      <p class="hint">開始月の年齢で、24か月とも同じ区分として計算します。</p>
+    </div>
+
+    <div class="field">
+      <label for="pension">老齢厚生年金の額</label>
+      <div class="row-amt">
+        <input type="text" id="pension" inputmode="numeric" autocomplete="off" placeholder="例：1200000" aria-describedby="pension-hint pension-err">
+        <select id="pensionUnit" aria-label="年額か月額か">
+          <option value="year" selected>年額</option>
+          <option value="month">月額</option>
+        </select>
+      </div>
+      <p class="hint" id="pension-hint">年金証書・ねんきん定期便の老齢厚生年金（報酬比例部分）。加給年金額・繰下げ加算額・経過的加算額は含めません。</p>
+      <p class="err" id="pension-err" role="alert" hidden></p>
+    </div>
+
+    <div class="field" id="teigakuField" hidden>
+      <label for="teigaku">定額部分 <span class="opt">（支給されている場合だけ）</span></label>
+      <input type="text" id="teigaku" inputmode="numeric" autocomplete="off" placeholder="例：480000（上の単位と同じ）" aria-describedby="teigaku-err">
+      <p class="hint">60〜64歳の特別支給の老齢厚生年金に定額部分があるときは、その額も入れます（上の年額・月額と同じ単位）。</p>
+      <p class="err" id="teigaku-err" role="alert" hidden></p>
+    </div>
+
+    <div class="field">
+      <label class="check" for="kakyuHas"><input type="checkbox" id="kakyuHas">加給年金額がある</label>
+      <div id="kakyuBox" hidden>
+        <input type="text" id="kakyuAmount" inputmode="numeric" autocomplete="off" placeholder="加給年金の年額（任意）" aria-label="加給年金額（年額）" aria-describedby="kakyu-err">
+        <p class="hint">額は空でも使えます。全額停止の月に、加給年金も止まるかどうかを表示します。</p>
+      </div>
+      <p class="err" id="kakyu-err" role="alert" hidden></p>
+    </div>
+
+    <div class="group-title">働き方（標準報酬月額）</div>
+    <fieldset>
+      <legend class="lab">標準報酬月額の決め方</legend>
+      <div class="seg">
+        <label><input type="radio" name="stdMode" value="std" checked>等級から選ぶ</label>
+        <label><input type="radio" name="stdMode" value="salary">月給から換算</label>
+      </div>
+    </fieldset>
+    <div class="field" id="stdBox">
+      <label for="stdSel">標準報酬月額（70歳以上は「相当する額」）</label>
+      <select id="stdSel" aria-describedby="std-hint std-err"></select>
+      <p class="hint" id="std-hint">給与明細・保険料の通知書にある等級の額を選びます。2027年9月以降の上限引上げには自動で追従しません。</p>
+      <p class="err" id="std-err" role="alert" hidden></p>
+    </div>
+    <div class="field" id="salaryBox" hidden>
+      <label for="salary">月給（報酬月額・額面）</label>
+      <input type="text" id="salary" inputmode="numeric" autocomplete="off" placeholder="例：395000" aria-describedby="salary-hint salary-err">
+      <p class="hint" id="salary-hint">通勤手当・残業代を含む月々の額面。等級表で月ごとに換算します。</p>
+      <p class="err" id="salary-err" role="alert" hidden></p>
+    </div>
+
+    <div class="group-title">賞与</div>
+    <div id="bonusRows"></div>
+    <p class="err" id="bonus-err" role="alert" hidden></p>
+    <div class="bonus-foot">
+      <button type="button" class="btn plain" id="addBonus">賞与の行を追加</button>
+    </div>
+    <p class="hint">チェックなしは、その月に1回だけ支給される賞与です。「毎年この月に同じ額が出る」にすると、前の年の分も12か月の窓に入れて計算します。額が空の行は無視します。年4回以上支給される賞与は月給側（標準報酬月額）に含めます。</p>
+
+    <div class="group-title">計算の条件</div>
+    <div class="row2">
+      <div class="field">
+        <label for="startYm">開始月</label>
+        <select id="startYm" aria-describedby="startYm-err"></select>
+        <p class="err" id="startYm-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="threshold">基準額</label>
+        <select id="threshold">
+          <option value="auto" selected>自動（年度ごと）</option>
+          <option value="510000">51万円（2025年度）で固定</option>
+          <option value="650000">65万円（2026年度）で固定</option>
+          <option value="custom">手入力</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="thresholdCustomBox" hidden>
+      <label for="thresholdCustom">基準額（月額・手入力）</label>
+      <input type="text" id="thresholdCustom" inputmode="numeric" autocomplete="off" placeholder="例：650000" aria-describedby="threshold-err">
+      <p class="err" id="threshold-err" role="alert" hidden></p>
+    </div>
+
+    <details id="subjDetails">
+      <summary><span>資格取得月・退職月・再就職月<span class="nw">（任意）</span></span></summary>
+      <p class="hint">入社した月は停止の対象外で、翌月分から停止されます。退職しても、退職した月までは停止の対象です。空なら「ずっと加入している」前提です。</p>
+      <div class="field"><label for="acqYm">資格取得月（入社・再雇用で加入した月）</label><select id="acqYm"></select><p class="err" id="acqYm-err" role="alert" hidden></p></div>
+      <div class="field"><label for="quitYm">退職月（退職日の属する月）</label><select id="quitYm"></select><p class="err" id="quitYm-err" role="alert" hidden></p></div>
+      <div class="field"><label for="rehireYm">再就職して再び加入した月</label><select id="rehireYm"></select><p class="err" id="rehireYm-err" role="alert" hidden></p></div>
+    </details>
+
+    <details id="koyouDetails" hidden>
+      <summary>高年齢雇用継続給付との調整（60〜64歳・任意）</summary>
+      <p class="hint">雇用保険の高年齢雇用継続給付を受けると、年金がさらに標準報酬月額の最大4％（2025年3月31日以前に60歳になった人は最大6％）止まります。</p>
+      <div class="field"><label class="check" for="koyouUse"><input type="checkbox" id="koyouUse">この給付を受けている</label></div>
+      <div id="koyouBox" hidden>
+        <div class="field">
+          <label for="wage60">60歳に到達した時の賃金月額（円）</label>
+          <input type="text" id="wage60" inputmode="numeric" autocomplete="off" placeholder="例：350000" aria-describedby="wage60-err">
+          <p class="err" id="wage60-err" role="alert" hidden></p>
+        </div>
+        <div class="field"><label class="check" for="before2025"><input type="checkbox" id="before2025">60歳に到達したのが2025年3月31日以前</label></div>
+        <div class="field"><label for="koyouEnd">給付が終わる月（65歳に到達する月）<span class="opt">（任意）</span></label><select id="koyouEnd"></select></div>
+        <div class="field"><label class="check" for="kuriage"><input type="checkbox" id="kuriage">繰上げ受給をしている</label></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="resultCard" aria-labelledby="res-heading">
+    <h2 id="res-heading" class="sec-title" style="margin-top:0">結果</h2>
+    <div id="out" aria-live="polite">
+      <p class="placeholder">老齢厚生年金の額を入力すると、今後24か月の支給停止額の推移がここに出ます。</p>
+    </div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>老齢厚生年金の額（年金証書・ねんきん定期便）と、標準報酬月額（または月給）を入力します。</li>
+      <li>賞与の支給月と額を入れます。毎年同じ月に同じ額が出る場合は、「毎年この月に同じ額が出る」にチェックを入れます。</li>
+      <li>結果で、開始月の支給停止額と、24か月の推移・賞与が抜ける月・全額受給できる月給や賞与の上限を見ます。</li>
+    </ol>
+    <p>入力例：年金年額120万円（月10万円）、標準報酬月額50万円、2026年12月に賞与120万円。12月分〜翌年11月分は、総報酬月額相当額が60万円、停止額が月2.5万円（受け取る年金は月7.5万円）で、2027年12月分から停止額は0円に戻ります。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>在職老齢年金は、「基本月額＋総報酬月額相当額」が基準額を超えると、超えた分の2分の1が年金から止まる仕組みです（厚生年金保険法第46条）。</p>
+    <ul>
+      <li>基本月額：加給年金額・繰下げ加算額・経過的加算額を除いた老齢厚生年金の年額÷12。60〜64歳の特別支給は、支給されている定額部分も含めます。</li>
+      <li>総報酬月額相当額：その月の標準報酬月額＋「その月以前1年間の標準賞与額の合計」÷12。賞与は支給された月から数えて12か月目の月分まで入り続け、13か月目の月分で抜けます（2026年12月の賞与は、2027年11月分まで入り、2027年12月分から抜ける）。</li>
+      <li>標準賞与額：同じ月に支給された賞与を合算してから、千円未満を切り捨て、1か月150万円を上限にします。</li>
+      <li>停止額（月）＝（基本月額＋総報酬月額相当額−基準額）÷2。基準額以下なら停止はありません。</li>
+      <li>全額停止：総報酬月額相当額が「基準額＋基本月額」以上のとき、老齢厚生年金は全額止まり、加給年金も止まります。</li>
+    </ul>
+    <p>基準額は毎年度の4月分から改定されます。2024年度は50万円、2025年度は51万円、2026年度（2026年4月分〜）は65万円です。「62万円」は法律が成立した2025年6月時点の額で、実際の2026年度の額は65万円です。2027年度以降の額は発表されていないため、このツールの「自動」は最新の確定額（65万円）で仮に計算し、「仮」と表示します。</p>
+    <p>計算例（基準額65万円）：年金の基本月額15万円、標準報酬月額41万円、賞与が年144万円の場合、総報酬月額相当額は41万円＋144万円÷12＝53万円。（15万円＋53万円−65万円）÷2＝1.5万円が停止され、13.5万円を受け取れます（日本年金機構の例）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この計算は目安です。実際の支給額は年金事務所・ねんきんネットで確認してください。</li>
+      <li>停止額・受取額の円未満の処理は、公式の資料で確認できていません。このツールは年額で計算してから12で割り、四捨五入しています。実際の額と1円程度ずれることがあります。</li>
+      <li>65〜69歳で働き続けると、毎年10月分から年金額（基本月額）が少し増えます（在職定時改定）。退職後1か月を過ぎると退職改定もあります。このツールは基本月額を一定として計算します。</li>
+      <li>繰下げ受給をしている場合、在職老齢年金で止まる分は繰下げの増額の対象になりません。繰下げの増額は計算しません。</li>
+      <li>2027年9月分以降は標準報酬月額の上限が段階的に引き上げられる予定ですが、追加される等級の範囲が決まっていません。月給から換算する場合は「仮」と表示します。標準報酬月額を直接選ぶ方法をお勧めします。</li>
+      <li>複数の年金（共済など）がある場合の按分や、厚生年金基金の代行部分は計算しません。</li>
+      <li>「全額受給できる上限」などの逆算は、開始月の時点の値です。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>在職老齢年金はいくらまで働けますか？</h3>
+    <p>基本月額と総報酬月額相当額（月給＋賞与の12分の1）の合計が基準額65万円（2026年度）以下なら、年金は全額受け取れます。結果の下の「逆算」で、あなたの年金額での標準報酬月額と賞与の上限が分かります。</p>
+    <h3>62万円と65万円はどちらを使えばよいですか？</h3>
+    <p>2026年度（2026年4月分〜）の基準額は65万円です。62万円は法律に書かれた本則の額で、2024年度価格です。このツールの基準額は「自動」のままで年度ごとに切り替わります。</p>
+    <h3>賞与はいつまで影響しますか？</h3>
+    <p>賞与を受けた月から12か月分（支給月を含む12か月）、総報酬月額相当額に入ります。結果の表で、賞与が入る月・抜ける月を確かめられます。</p>
+    <h3>全額停止になると加給年金はどうなりますか？</h3>
+    <p>老齢厚生年金が全額停止になる月は、加給年金も止まります。一部でも年金が支給される月は、加給年金は支給されると考えられます（公式のQ&Aで明記されていないため、年金事務所で確認してください）。</p>
+    <h3>2027年度以降の基準額はいくらですか？</h3>
+    <p>まだ発表されていません。このツールは65万円のまま仮計算し、該当する月に「仮」と表示します。基準額の欄で手入力もできます。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* 標準報酬月額の等級表（協会けんぽ令和8年度保険料額表の厚生年金欄）：[標準報酬月額, 報酬月額の下限（以上）] */
+  var GR32 = [[88000, 0], [98000, 93000], [104000, 101000], [110000, 107000], [118000, 114000], [126000, 122000], [134000, 130000], [142000, 138000],
+    [150000, 146000], [160000, 155000], [170000, 165000], [180000, 175000], [190000, 185000], [200000, 195000], [220000, 210000], [240000, 230000],
+    [260000, 250000], [280000, 270000], [300000, 290000], [320000, 310000], [340000, 330000], [360000, 350000], [380000, 370000], [410000, 395000],
+    [440000, 425000], [470000, 455000], [500000, 485000], [530000, 515000], [560000, 545000], [590000, 575000], [620000, 605000], [650000, 635000]];
+  var GR31 = GR32.slice(0, 31);
+  var TH = { 2022: 470000, 2023: 480000, 2024: 500000, 2025: 510000, 2026: 650000 };
+  var LAST_FY = 2026;
+  var KLIMIT = [[2024 * 12 + 7, 376750], [2025 * 12 + 7, 386922], [2026 * 12 + 7, 397369]]; /* 高年齢雇用継続給付の支給限度額（8月から） */
+  var BONUS_MAX = 1500000;
+  var MIN_IDX = 2025 * 12 + 3, MAX_IDX = 2040 * 12 + 11;
+
+  function mi(y, m) { return y * 12 + m - 1; }
+  function ymOf(idx) { var y = Math.floor(idx / 12), m = idx % 12 + 1; return (y < 1000 ? ("000" + y).slice(-4) : String(y)) + "-" + (m < 10 ? "0" : "") + m; }
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,，、]/g, "").replace(/[‐-―−ー]/g, "-");
+  }
+  function fmt(n) { return Number(n).toLocaleString("ja-JP"); }
+
+  function parseYm(s) {
+    var t = normalize(s);
+    if (!t) return null;
+    t = t.replace("年", "-").replace(/月$/, "").replace(/[\/.]/g, "-");
+    var m = /^(\d{4})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})$/.exec(t);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2];
+    if (mo < 1 || mo > 12) return null;
+    return { y: y, m: mo, idx: mi(y, mo) };
+  }
+
+  /** 整数を読む。空 → {empty}、失敗 → {error, fix, field} */
+  function readInt(s, o) {
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { ok: false, field: o.field, error: o.label + "が数として読み取れません。", fix: "数字で入力してください（例：1200000）。" };
+    var v = Number(t);
+    if (v !== Math.floor(v)) return { ok: false, field: o.field, error: o.label + "に小数は使えません。", fix: "円の整数で入力してください。" };
+    if (v < 0) return { ok: false, field: o.field, error: o.label + "に負の数は使えません。", fix: "0以上の整数で入力してください。" };
+    var min = o.min || 0;
+    if (v < min) {
+      if (min === 1) return { ok: false, field: o.field, error: o.label + "が0円では計算できません。", fix: "1円以上で入力してください。" };
+      return { ok: false, field: o.field, error: o.label + "が小さすぎます。", fix: fmt(min) + "円以上で入力してください。" };
+    }
+    if (v > o.max) return { ok: false, field: o.field, error: o.label + "が大きすぎます。", fix: fmt(o.max) + "円以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function bad(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+
+  /** 標準賞与額（同じ月の合計に対して、千円未満切捨て・150万円上限） */
+  function stdBonus(monthTotal) { return Math.min(Math.floor(monthTotal / 1000) * 1000, BONUS_MAX); }
+
+  function gradeTableFor(ym) { return ym < "2026-03" ? GR31 : GR32; }
+  /** 報酬月額 → 等級・標準報酬月額 */
+  function gradeOf(salary, ym) {
+    var T = gradeTableFor(ym), g = 0, i;
+    for (i = 0; i < T.length; i++) if (salary >= T[i][1]) g = i;
+    return { grade: g + 1, std: T[g][0], lo: T[g][1], hi: g + 1 < T.length ? T[g + 1][1] : null };
+  }
+  function capFor(idx) {
+    if (idx >= mi(2029, 9)) return 750000;
+    if (idx >= mi(2028, 9)) return 710000;
+    if (idx >= mi(2027, 9)) return 680000;
+    return 650000;
+  }
+
+  /** 基準額。spec は "auto" か金額 */
+  function thresholdFor(y, m, spec) {
+    var fy = m >= 4 ? y : y - 1;
+    if (spec !== "auto" && spec !== undefined && spec !== null && spec !== "") return { S: Number(spec), assumed: false };
+    if (TH[fy] != null) return { S: TH[fy], assumed: false };
+    if (fy > LAST_FY) return { S: TH[LAST_FY], assumed: true };
+    return { S: TH[2022], assumed: true };
+  }
+
+  function koyouLimit(idx) {
+    var v = KLIMIT[0][1], i;
+    for (i = 0; i < KLIMIT.length; i++) if (idx >= KLIMIT[i][0]) v = KLIMIT[i][1];
+    return v;
+  }
+  /** 高年齢雇用継続給付による年金の停止率（％）。std：標準報酬月額、wage60：60歳到達時賃金月額 */
+  function koyouRate(std, wage60, before2025) {
+    var thr = before2025 ? 61 : 64, max = before2025 ? 6 : 4;
+    if (std * 100 >= 75 * wage60) return 0;
+    if (std * 100 <= thr * wage60) return max;
+    var X = std * 100 / wage60, Y;
+    if (before2025) Y = (-183 * X + 13725) / (280 * X) * 100;
+    else Y = (-64 * X + 4800) / (110 * X) * 100;
+    return Math.round(Y * 0.4 * 100) / 100;
+  }
+  function koyouEstimated(std, wage60, before2025) {
+    var thr = before2025 ? 61 : 64;
+    if (std * 100 <= thr * wage60 || std * 100 >= 75 * wage60) return false;
+    return before2025 || (std * 100) % wage60 !== 0;
+  }
+
+  function subjectOf(idx, c) {
+    if (c.acq !== null && idx <= c.acq) return { s: false, r: "acq" };
+    if (c.quit !== null && idx > c.quit) {
+      if (c.rehire !== null && idx > c.rehire) return { s: true };
+      if (c.rehire !== null && idx === c.rehire) return { s: false, r: "rehire" };
+      return { s: false, r: "retired" };
+    }
+    return { s: true };
+  }
+
+  function rowFor(k, c) {
+    var idx = c.startIdx + k, y = Math.floor(idx / 12), m = idx % 12 + 1, ym = ymOf(idx), d;
+    var th = thresholdFor(y, m, c.threshold), S = th.S;
+    var std, provisional = false;
+    if (c.stdMode === "std") std = c.std;
+    else if (idx < mi(2027, 9)) std = gradeOf(c.salary, ym).std;
+    else { std = Math.min(gradeOf(c.salary, "2027-08").std, capFor(idx)); provisional = true; }
+    var bonusSum = 0;
+    for (d = 0; d < 12; d++) if (c.bonusStd[idx - d]) bonusSum += c.bonusStd[idx - d];
+    var T = std + bonusSum / 12;
+    var sj = subjectOf(idx, c), P = c.P, Bm = Math.round(P / 12);
+    var stopZ = 0, fullByZ = false;
+    if (sj.s) {
+      var A2 = P + 12 * std + bonusSum - 12 * S; /* 停止年額の2倍 */
+      if (A2 > 0) stopZ = Math.round(Math.floor((A2 + 1) / 2) / 12);
+      fullByZ = 12 * std + bonusSum >= 12 * S + P;
+    }
+    var stopK = 0, kRate = 0, kEst = false;
+    if (c.koyou && sj.s && (c.koyouEnd === null || idx <= c.koyouEnd) && std < koyouLimit(idx)) {
+      kRate = koyouRate(std, c.koyou.wage60, c.koyou.before);
+      stopK = Math.floor(std * Math.round(kRate * 100) / 10000);
+      kEst = koyouEstimated(std, c.koyou.wage60, c.koyou.before);
+    }
+    var stop = fullByZ ? Bm : Math.min(Bm, stopZ + stopK);
+    var fullStop = stop >= Bm || fullByZ;
+    var state = !sj.s ? "out" : fullStop ? "full" : stop > 0 ? "partial" : "none";
+    var bonusIn = c.bonusStd[idx] ? [ymOf(idx)] : [];
+    var bonusOut = c.bonusStd[idx - 12] ? [ymOf(idx - 12)] : [];
+    return {
+      ym: ym, S: S, assumed: th.assumed, std: std, provisional: provisional, bonusSum: bonusSum, T: T, B: Bm,
+      subject: sj.s, subjectReason: sj.r || null, stopZaishoku: stopZ, stopKoyou: stopK, koyouRate: kRate, koyouEstimated: kEst,
+      stop: stop, pay: Bm - stop, fullStop: fullStop, state: state,
+      kakyu: !c.kakyuHas ? "none" : fullStop ? "stopped" : "paid", bonusIn: bonusIn, bonusOut: bonusOut
+    };
+  }
+
+  /** 画面と同じ文字列の入力で全体を計算する */
+  function calc(inp) {
+    inp = inp || {};
+    var age = inp.age || "65-69", r, i;
+    if (age !== "60-64" && age !== "65-69" && age !== "70+") return bad("age", "年齢区分が正しくありません。", "60〜64歳・65〜69歳・70歳以上から選んでください。");
+    var mul = inp.pensionUnit === "month" ? 12 : 1;
+
+    r = readInt(inp.pension, { field: "pension", label: "老齢厚生年金", min: 1, max: 99999999 });
+    if (!r.ok) return r;
+    var P = r.value * mul;
+    if (age === "60-64") {
+      r = readInt(inp.teigaku, { field: "teigaku", label: "定額部分", min: 0, max: 99999999 });
+      if (!r.ok && !r.empty) return r;
+      if (r.ok) P += r.value * mul;
+    }
+
+    var stdMode = inp.stdMode === "salary" ? "salary" : "std", std = 0, salary = 0;
+    if (stdMode === "salary") {
+      r = readInt(inp.salary, { field: "salary", label: "月給", min: 1, max: 99999999 });
+      if (!r.ok) return r;
+      salary = r.value;
+    } else {
+      r = readInt(inp.std, { field: "std", label: "標準報酬月額", min: 0, max: 99999999 });
+      if (!r.ok) return r;
+      std = r.value;
+      var okStd = false;
+      for (i = 0; i < GR32.length; i++) if (GR32[i][0] === std) okStd = true;
+      if (!okStd) {
+        if (std > 650000) return bad("std", "標準報酬月額" + fmt(std) + "円は上限（650,000円）を超えています。", "650,000円以下の等級から選んでください（2027年9月以降の引上げ後の等級は、まだ決まっていません）。");
+        if (std < 88000) return bad("std", "標準報酬月額" + fmt(std) + "円は最低等級（88,000円）を下回っています。", "88,000円以上の等級から選んでください。");
+        var lo = 88000, hi = 650000;
+        for (i = 0; i < GR32.length; i++) { if (GR32[i][0] < std) lo = GR32[i][0]; }
+        for (i = GR32.length - 1; i >= 0; i--) { if (GR32[i][0] > std) hi = GR32[i][0]; }
+        return bad("std", "標準報酬月額" + fmt(std) + "円は等級表にない額です。", "近い等級は " + fmt(lo) + "円と " + fmt(hi) + "円です。等級の額から選ぶか、月給から換算を使ってください。");
+      }
+    }
+
+    var sy = parseYm(inp.startYm);
+    if (!sy || sy.idx < MIN_IDX + 0 || sy.idx > MAX_IDX) return bad("startYm", "開始月は2025年4月〜2040年12月の間で指定してください。", "開始月を選び直してください（例：2026-12）。");
+    var startIdx = sy.idx;
+
+    var tspec = "auto";
+    var tv = normalize(inp.threshold);
+    if (tv !== "" && tv !== "auto") {
+      r = readInt(inp.threshold, { field: "threshold", label: "基準額", min: 100000, max: 2000000 });
+      if (!r.ok) return r.empty ? bad("threshold", "基準額が空です。", "10万円〜200万円の範囲で入力してください。") : r;
+      tspec = String(r.value);
+    }
+
+    var acq = null, quit = null, rehire = null, pr;
+    function optYm(v, field, label) {
+      if (normalize(v) === "") return { ok: true, idx: null };
+      var p = parseYm(v);
+      if (!p) return bad(field, label + "を読み取れません。", "月を選んでください（例：2027-03）。");
+      return { ok: true, idx: p.idx };
+    }
+    pr = optYm(inp.acqYm, "acqYm", "資格取得月"); if (!pr.ok) return pr; acq = pr.idx;
+    pr = optYm(inp.quitYm, "quitYm", "退職月"); if (!pr.ok) return pr; quit = pr.idx;
+    pr = optYm(inp.rehireYm, "rehireYm", "再就職月"); if (!pr.ok) return pr; rehire = pr.idx;
+    if (rehire !== null && quit === null) return bad("rehireYm", "再就職月を入れるには、退職月も必要です。", "退職月を選ぶか、再就職月を空にしてください。");
+    if (rehire !== null && rehire <= quit) return bad("rehireYm", "再就職月が退職月と同じか、それより前です。", "再就職月は退職月より後の月にしてください。");
+    if (acq !== null && quit !== null && quit < acq) return bad("quitYm", "退職月が資格取得月より前です。", "退職月は資格取得月以後の月にしてください。");
+
+    var kakyuHas = !!(inp.kakyu && inp.kakyu.has), kakyuAnnual = null;
+    if (kakyuHas) {
+      r = readInt(inp.kakyu.amount, { field: "kakyu", label: "加給年金額", min: 0, max: 99999999 });
+      if (!r.ok && !r.empty) return r;
+      if (r.ok && r.value > 0) kakyuAnnual = r.value;
+    }
+
+    var kin = inp.koyou || {}, koyou = null, koyouEnd = null;
+    if (age === "60-64" && kin.use) {
+      r = readInt(kin.wage60, { field: "wage60", label: "60歳到達時の賃金月額", min: 1, max: 99999999 });
+      if (r.empty) return bad("wage60", "60歳到達時の賃金月額が空です。", "60歳に到達した時の賃金月額を入力してください。");
+      if (!r.ok) return r;
+      if (kin.receiving !== false) koyou = { wage60: r.value, before: !!kin.before20250401 };
+      if (normalize(kin.endYm) !== "") {
+        var ep = parseYm(kin.endYm);
+        if (!ep) return bad("koyouEnd", "給付が終わる月を読み取れません。", "月を選んでください。");
+        koyouEnd = ep.idx;
+      }
+    }
+
+    /* 賞与：同じ月は先に合算してから、千円未満切捨て・150万円上限 */
+    var lo0 = startIdx - 11, hi0 = startIdx + 23, byIdx = {}, items = inp.bonuses || [], capped = false;
+    for (i = 0; i < items.length; i++) {
+      var b = items[i] || {};
+      r = readInt(b.amount, { field: "bonus", label: "賞与の額", min: 0, max: 99999999 });
+      if (r.empty) continue;
+      if (!r.ok) return r;
+      if (r.value === 0) continue;
+      var bp = parseYm(b.ym);
+      if (!bp) return bad("bonus", "賞与の支給月を読み取れません。", "支給月を選んでください（例：2026-12）。");
+      if (bp.y < 2000 || bp.y > 2045) return bad("bonus", "賞与の支給月が範囲外です。", "2000年〜2045年の間の月を選んでください。");
+      if (b.repeat) {
+        var Y;
+        for (Y = Math.floor(lo0 / 12); Y <= Math.floor(hi0 / 12); Y++) {
+          var ix = Y * 12 + bp.m - 1;
+          if (ix >= lo0 && ix <= hi0) byIdx[ix] = (byIdx[ix] || 0) + r.value;
+        }
+      } else {
+        byIdx[bp.idx] = (byIdx[bp.idx] || 0) + r.value;
+      }
+    }
+    var bonusStd = {}, key;
+    for (key in byIdx) {
+      if (byIdx[key] > BONUS_MAX && Number(key) >= lo0 - 12 && Number(key) <= hi0) capped = true;
+      bonusStd[key] = stdBonus(byIdx[key]);
+    }
+
+    var ctx = { startIdx: startIdx, threshold: tspec, stdMode: stdMode, std: std, salary: salary, P: P, bonusStd: bonusStd,
+      acq: acq, quit: quit, rehire: rehire, kakyuHas: kakyuHas, koyou: koyou, koyouEnd: koyouEnd };
+    var rows = [], k;
+    for (k = 0; k < 24; k++) rows.push(rowFor(k, ctx));
+
+    /* 逆算（開始月の値） */
+    var f = rows[0], S = f.S, tbl = gradeTableFor(f.ym), room = 12 * S - P - f.bonusSum, g, maxStd = null, maxGrade = null;
+    for (g = 0; g < tbl.length; g++) if (12 * tbl[g][0] <= room) { maxStd = tbl[g][0]; maxGrade = g + 1; }
+    var maxStdHi = maxGrade !== null && maxGrade < tbl.length ? tbl[maxGrade][1] : null;
+    var rawBonus = Math.max(0, Math.floor((12 * S - P - 12 * f.std) / 1000) * 1000);
+    var distAnnual = 12 * S + P - 12 * f.std - f.bonusSum;
+    var reverse = {
+      maxStd: maxStd, maxStdGrade: maxGrade, maxStdLimit: room / 12, maxStdPayHi: maxStdHi, noGrade: maxStd === null,
+      maxBonusAnnual: rawBonus, maxBonusAnnualEffective: Math.min(rawBonus, 4500000), over450: rawBonus > 4500000,
+      distanceMonthly: distAnnual / 12, distanceAnnual: distAnnual, alreadyFull: distAnnual <= 0
+    };
+
+    var totalStop = 0, totalPay = 0, stopMonths = 0, fullMonths = 0, firstStop = -1, firstFreeYm = null;
+    for (k = 0; k < rows.length; k++) {
+      totalStop += rows[k].stop; totalPay += rows[k].pay;
+      if (rows[k].stop > 0) stopMonths++;
+      if (rows[k].state === "full") fullMonths++;
+      if (firstStop < 0 && rows[k].stop > 0) firstStop = k;
+      else if (firstStop >= 0 && firstFreeYm === null && rows[k].stop === 0) firstFreeYm = rows[k].ym;
+    }
+    var summary = { first: f, totalStop: totalStop, totalPay: totalPay, stopMonths: stopMonths, fullMonths: fullMonths, firstFreeYm: firstFreeYm,
+      kakyuAnnual: kakyuAnnual, P: P, B: f.B, age: age };
+
+    var notes = [];
+    function anyRow(fn) { for (var q = 0; q < rows.length; q++) if (fn(rows[q])) return true; return false; }
+    if (tspec === "auto" && anyRow(function (x) { return x.assumed; })) notes.push({ key: "thresholdAssumed", text: "2027年4月分以降の基準額はまだ発表されていないため、2026年度の65万円で仮に計算しています（表の「仮」）。" });
+    if (stdMode === "salary" && anyRow(function (x) { return x.provisional; })) notes.push({ key: "stdProvisional", text: "2027年9月分以降は標準報酬月額の上限が引き上げられる予定ですが、追加される等級の範囲が決まっていないため、月給からの換算は仮です（表の「仮」）。標準報酬月額を直接選ぶと確かめやすくなります。" });
+    if (stdMode === "std" && startIdx + 23 >= mi(2027, 9)) notes.push({ key: "stdDirectNoFollow", text: "標準報酬月額を等級から選んだ場合、2027年9月以降の上限引上げ（68万円〜）には自動で追従せず、選んだ額のままで計算します。" });
+    if (capped) notes.push({ key: "bonusCapped", text: "同じ月の賞与が150万円を超えているため、標準賞与額は150万円（上限）で計算しています。" });
+    if (anyRow(function (x) { return x.koyouEstimated; })) notes.push({ key: "koyouEstimated", text: "高年齢雇用継続給付による年金の停止率は、比率が整数でない（または旧制度の中間の）場合、推定式で計算した目安です。" });
+    if (inp.kuriage && age === "60-64") notes.push({ key: "kuriage", text: "繰上げ受給の場合の減額率の扱いは確認できていません。数値は繰上げの減額を考慮していない目安です。年金事務所で確認してください。" });
+
+    return { ok: true, rows: rows, summary: summary, reverse: reverse, notes: notes };
+  }
+
+  return {
+    normalize: normalize, parseYm: parseYm, fmt: fmt, stdBonus: stdBonus, gradeOf: gradeOf, capFor: capFor, thresholdFor: thresholdFor,
+    koyouRate: koyouRate, koyouLimit: koyouLimit, calc: calc, GRADES: GR32, ymOf: ymOf, mi: mi
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "working-pension-suspension-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var ids = ["age", "pension", "pensionUnit", "teigaku", "kakyuAmount", "stdSel", "salary", "startYm", "threshold", "thresholdCustom", "acqYm", "quitYm", "rehireYm", "koyouEnd", "wage60"];
+  var errFields = ["pension", "teigaku", "kakyu", "std", "salary", "bonus", "startYm", "threshold", "acqYm", "quitYm", "rehireYm", "wage60"];
+  var out = $("out");
+  var lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(n) { return C.fmt(Math.round(n)) + "円"; }
+  function jym(ym) { return ym.slice(0, 4) + "年" + Number(ym.slice(5)) + "月"; }
+  function man(n) { var v = n / 10000; return (Math.round(v * 10) / 10) + "万"; }
+
+  /* ---------- 選択肢 ---------- */
+  var nowIdx = (function () { var d = new Date(); return d.getFullYear() * 12 + d.getMonth(); })();
+  var startVal = "";
+  function monthOpts(from, to, blank) {
+    var h = blank ? '<option value="">（なし）</option>' : "", i;
+    for (i = from; i <= to; i++) h += '<option value="' + C.ymOf(i) + '">' + jym(C.ymOf(i)) + "</option>";
+    return h;
+  }
+  function setSelect(el, html, keep) {
+    var prev = keep === undefined ? el.value : keep;
+    el.innerHTML = html;
+    if (prev && el.querySelector('option[value="' + prev + '"]')) el.value = prev;
+  }
+  function initStd() {
+    var h = "", i, g = C.GRADES;
+    for (i = 0; i < g.length; i++) h += '<option value="' + g[i][0] + '">' + C.fmt(g[i][0]) + "円（第" + (i + 1) + "級）</option>";
+    $("stdSel").innerHTML = h;
+    $("stdSel").value = "300000";
+  }
+  function initStart() {
+    var from = Math.max(2025 * 12 + 3, nowIdx - 12), to = Math.min(2040 * 12 + 11, nowIdx + 12);
+    var cur = Math.min(Math.max(nowIdx, from), to);
+    $("startYm").innerHTML = monthOpts(from, to, false);
+    $("startYm").value = C.ymOf(cur);
+  }
+  function startIdx() { var p = C.parseYm($("startYm").value); return p ? p.idx : nowIdx; }
+  function rebuildMonthSelects() {
+    var s = startIdx();
+    var list = monthOpts(s - 11, s + 23, false), listBlank = monthOpts(s - 11, s + 23, true);
+    setSelect($("acqYm"), listBlank); setSelect($("quitYm"), listBlank); setSelect($("rehireYm"), listBlank); setSelect($("koyouEnd"), listBlank);
+    var rows = document.querySelectorAll(".bonus-row"), i;
+    for (i = 0; i < rows.length; i++) {
+      var sel = rows[i].querySelector(".bm-ym"), prev = sel.value;
+      var mm = prev ? Number(prev.slice(5)) : (i === 0 ? 6 : 12);
+      sel.innerHTML = list;
+      var j, pick = null;
+      if (prev && sel.querySelector('option[value="' + prev + '"]')) pick = prev;
+      else for (j = s - 11; j <= s; j++) if (j % 12 + 1 === mm) pick = C.ymOf(j);
+      if (pick) sel.value = pick;
+    }
+  }
+
+  /* ---------- 賞与の行 ---------- */
+  var bonusCount = 0;
+  function addBonusRow(state) {
+    if (document.querySelectorAll(".bonus-row").length >= 8) return;
+    var n = ++bonusCount, div = document.createElement("div");
+    div.className = "bonus-row";
+    div.innerHTML =
+      '<div class="row-amt"><select class="bm-ym" aria-label="賞与の支給月（' + n + '行目）"></select>' +
+      '<input type="text" class="bm-amt" inputmode="numeric" autocomplete="off" placeholder="額（円）" aria-label="賞与の額（' + n + '行目）"></div>' +
+      '<div class="bonus-foot"><label class="check"><input type="checkbox" class="bm-rep">毎年この月に同じ額が出る</label>' +
+      '<button type="button" class="btn plain bm-del" aria-label="この行を削除">削除</button></div>';
+    $("bonusRows").appendChild(div);
+    var s = startIdx(), list = monthOpts(s - 11, s + 23, false), sel = div.querySelector(".bm-ym");
+    sel.innerHTML = list;
+    var want = state && state.ym ? Number(state.ym.slice(5)) : (document.querySelectorAll(".bonus-row").length === 1 ? 6 : 12), j;
+    for (j = s - 11; j <= s; j++) if (j % 12 + 1 === want) sel.value = C.ymOf(j);
+    if (state && state.ym && sel.querySelector('option[value="' + state.ym + '"]')) sel.value = state.ym;
+    if (state) { div.querySelector(".bm-amt").value = state.amount || ""; div.querySelector(".bm-rep").checked = state.repeat === true; }
+  }
+
+  /* ---------- 入力の読み取り ---------- */
+  function readForm() {
+    var rows = document.querySelectorAll(".bonus-row"), bs = [], i;
+    for (i = 0; i < rows.length; i++) bs.push({ ym: rows[i].querySelector(".bm-ym").value, amount: rows[i].querySelector(".bm-amt").value, repeat: rows[i].querySelector(".bm-rep").checked });
+    var mode = document.querySelector('input[name="stdMode"]:checked').value;
+    var th = $("threshold").value;
+    return {
+      age: $("age").value, pension: $("pension").value, pensionUnit: $("pensionUnit").value, teigaku: $("teigaku").value,
+      kakyu: { has: $("kakyuHas").checked, amount: $("kakyuAmount").value },
+      stdMode: mode, std: $("stdSel").value, salary: $("salary").value, bonuses: bs,
+      startYm: $("startYm").value, threshold: th === "custom" ? $("thresholdCustom").value : th,
+      acqYm: $("acqYm").value, quitYm: $("quitYm").value, rehireYm: $("rehireYm").value,
+      koyou: { use: $("koyouUse").checked, wage60: $("wage60").value, before20250401: $("before2025").checked, receiving: true, endYm: $("koyouEnd").value },
+      kuriage: $("kuriage").checked
+    };
+  }
+  function save() {
+    try {
+      var o = {}, f = readForm();
+      ["age", "pension", "pensionUnit", "teigaku", "stdMode", "std", "salary", "threshold"].forEach(function (k) { o[k] = f[k]; });
+      o.kakyu = f.kakyu; o.bonuses = f.bonuses; o.thresholdCustom = $("thresholdCustom").value; o.thresholdSel = $("threshold").value;
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!o) return false;
+      if (typeof o.age === "string") $("age").value = o.age;
+      if (typeof o.pension === "string") $("pension").value = o.pension;
+      if (typeof o.pensionUnit === "string") $("pensionUnit").value = o.pensionUnit;
+      if (typeof o.teigaku === "string") $("teigaku").value = o.teigaku;
+      if (o.kakyu) { $("kakyuHas").checked = !!o.kakyu.has; $("kakyuAmount").value = o.kakyu.amount || ""; }
+      if (o.stdMode === "salary") document.querySelector('input[name="stdMode"][value="salary"]').checked = true;
+      if (typeof o.std === "string" && $("stdSel").querySelector('option[value="' + o.std + '"]')) $("stdSel").value = o.std;
+      if (typeof o.salary === "string") $("salary").value = o.salary;
+      if (typeof o.thresholdSel === "string") $("threshold").value = o.thresholdSel;
+      if (typeof o.thresholdCustom === "string") $("thresholdCustom").value = o.thresholdCustom;
+      if (o.bonuses && o.bonuses.length) {
+        $("bonusRows").innerHTML = "";
+        o.bonuses.slice(0, 8).forEach(function (b) { addBonusRow(b); });
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- 表示 ---------- */
+  var REASON = { acq: "資格取得月", retired: "退職後", rehire: "再就職月" };
+  function chip(state, row) {
+    if (state === "none") return '<span class="chip chip-none">停止なし</span>';
+    if (state === "partial") return '<span class="chip chip-partial">一部停止</span>';
+    if (state === "full") return '<span class="chip chip-full">全額停止</span>';
+    return '<span class="chip chip-out">対象外</span>';
+  }
+
+  function chartSvg(rows) {
+    var W = 720, H = 274, L = 64, R = 8, top = 12, bot = 86, pw = W - L - R, ph = H - top - bot, n = rows.length;
+    var B = rows[0].B || 1, slot = pw / n, bw = slot * 0.7, y0 = top + ph, s = "", i, prevMon = 99;
+    s += '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="今後24か月の月別の年金（受け取る額と停止される額）">';
+    s += '<line class="axis" x1="' + L + '" y1="' + y0 + '" x2="' + (W - R) + '" y2="' + y0 + '"/>';
+    s += '<text x="' + (L - 8) + '" y="' + (top + 18) + '" text-anchor="end">' + man(B) + "</text>";
+    s += '<text x="' + (L - 8) + '" y="' + y0 + '" text-anchor="end">0</text>';
+    for (i = 0; i < n; i++) {
+      var r = rows[i], x = L + slot * i + (slot - bw) / 2;
+      var hp = r.pay / B * ph, hs = r.stop / B * ph;
+      if (hp > 0) s += '<rect class="bar-pay" x="' + x.toFixed(1) + '" y="' + (y0 - hp).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hp.toFixed(1) + '"/>';
+      if (hs > 0) s += '<rect class="bar-stop" x="' + x.toFixed(1) + '" y="' + (y0 - hp - hs).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hs.toFixed(1) + '"/>';
+      var cx = x + bw / 2, mon = Number(r.ym.slice(5));
+      if (i % 3 === 0) {
+        s += '<text x="' + cx.toFixed(1) + '" y="' + (y0 + 52) + '" text-anchor="middle">' + mon + "月</text>";
+        if (i === 0 || mon < prevMon) s += '<text x="' + cx.toFixed(1) + '" y="' + (y0 + 78) + '" text-anchor="middle">' + r.ym.slice(0, 4) + "</text>";
+        prevMon = mon;
+      }
+      var both = r.bonusIn.length && r.bonusOut.length, hw = both ? 6 : 9, ci = both ? cx - 7 : cx, co = both ? cx + 7 : cx, mt = y0 + 8, mb = y0 + 8 + hw * 1.6;
+      /* 賞与マーカーは棒の外（X軸の下・月ラベルの上）に置く。▲＝入る、▽＝抜ける */
+      if (r.bonusIn.length) s += '<polygon class="mk" points="' + (ci - hw).toFixed(1) + "," + mb.toFixed(1) + " " + (ci + hw).toFixed(1) + "," + mb.toFixed(1) + " " + ci.toFixed(1) + "," + mt + '"/>';
+      if (r.bonusOut.length) s += '<polygon class="mk out" points="' + (co - hw).toFixed(1) + "," + mt + " " + (co + hw).toFixed(1) + "," + mt + " " + co.toFixed(1) + "," + mb.toFixed(1) + '"/>';
+    }
+    return s + "</svg>";
+  }
+
+  function tableHtml(rows) {
+    var h = '<div class="tbl-wrap"><table><colgroup><col style="width:28%"><col style="width:26%"><col style="width:23%"><col style="width:23%"></colgroup><thead><tr><th scope="col">月分</th><th scope="col">総報酬月額<br>相当額</th><th scope="col">停止額<br>（月）</th><th scope="col">受け取る<br>年金（月）</th></tr></thead><tbody>', i;
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i], cls = r.state === "partial" ? "r-partial" : r.state === "full" ? "r-full" : "";
+      var sub = "";
+      if (r.bonusIn.length) sub += '<span class="sub">▲賞与入り</span>';
+      if (r.bonusOut.length) sub += '<span class="sub">▽賞与抜け</span>';
+      if (r.assumed && !(i > 0 && rows[i - 1].assumed)) sub += '<span class="sub">基準額は仮 ↓</span>';
+      if (r.provisional && !(i > 0 && rows[i - 1].provisional)) sub += '<span class="sub">等級は仮 ↓</span>';
+      if (r.state === "out") sub += '<span class="sub">' + REASON[r.subjectReason] + "</span>";
+      var stopCell = r.state === "out" ? '<span class="chip chip-out">対象外</span>' : yen(r.stop) + (r.state === "full" ? "<br>" + chip("full") : "");
+      h += '<tr class="' + cls + '"><td>' + jym(r.ym) + sub + "</td><td>" + yen(r.T) + "</td><td>" + stopCell + "</td><td>" + yen(r.pay) + "</td></tr>";
+    }
+    return h + '</tbody></table></div><p class="hint">色のついた行は、支給停止がある月です。「仮 ↓」は、その月分から下の月も仮の値という意味です。「対象外」の月は在職老齢年金の停止がかかりません（資格取得月・再就職月は翌月分から停止、退職後は停止なし）。</p>';
+  }
+
+  function render() {
+    var f = readForm(), res = C.calc(f), i;
+    errFields.forEach(function (k) {
+      var el = $(k + "-err"); if (el) { el.hidden = true; el.textContent = ""; }
+    });
+    ["pension", "teigaku", "salary", "wage60", "startYm", "threshold", "acqYm", "quitYm", "rehireYm", "stdSel", "kakyuAmount"].forEach(function (k) { $(k).removeAttribute("aria-invalid"); });
+    $("thresholdCustom").removeAttribute("aria-invalid");
+    var bonusAmt = document.querySelectorAll(".bm-amt"); for (i = 0; i < bonusAmt.length; i++) bonusAmt[i].removeAttribute("aria-invalid");
+
+    /* 月給からの換算のヒント */
+    if (f.stdMode === "salary") {
+      var sp = C.normalize(f.salary), sv = Number(sp);
+      $("salary-hint").textContent = /^\d+$/.test(sp) && sv > 0 ? "報酬月額 " + yen(sv) + " → 標準報酬月額 " + yen(C.gradeOf(sv, f.startYm).std) + "（第" + C.gradeOf(sv, f.startYm).grade + "級）に換算します。" : "通勤手当・残業代を含む月々の額面。等級表で月ごとに換算します。";
+    }
+
+    if (!res.ok) {
+      if (res.empty) { out.innerHTML = '<p class="placeholder">老齢厚生年金の額' + (f.stdMode === "salary" ? "と月給" : "") + 'を入力すると、今後24か月の支給停止額の推移がここに出ます。</p>'; lastText = ""; $("copyBtn") && ($("copyBtn").disabled = true); save(); return; }
+      var map = { std: "stdSel", kakyu: "kakyuAmount", bonus: null, koyouEnd: null };
+      var ef = res.field, err = $(ef + "-err") || $("std-err");
+      if (ef === "koyouEnd") err = null;
+      if (err) { err.textContent = res.error + res.fix; err.hidden = false; }
+      var target = map[ef] === undefined ? $(ef) : (map[ef] ? $(map[ef]) : null);
+      if (ef === "bonus") { var ba = document.querySelectorAll(".bm-amt"); for (i = 0; i < ba.length; i++) ba[i].setAttribute("aria-invalid", "true"); }
+      else if (ef === "threshold" && f.threshold !== "auto" && $("threshold").value === "custom") $("thresholdCustom").setAttribute("aria-invalid", "true");
+      else if (target) target.setAttribute("aria-invalid", "true");
+      if (ef === "acqYm" || ef === "quitYm" || ef === "rehireYm") $("subjDetails").open = true;
+      if (ef === "wage60") $("koyouDetails").open = true;
+      out.innerHTML = '<p class="placeholder">入力を直すと、結果がここに出ます。</p>'; lastText = ""; save(); return;
+    }
+
+    var rows = res.rows, s = res.summary, fr = s.first, rv = res.reverse, h = "";
+    var headChip = chip(fr.state);
+    var reason = fr.state === "out" ? "（" + REASON[fr.subjectReason] + "）" : "";
+    h += '<p class="headline"><span class="ym">' + jym(fr.ym) + "分</span>" + headChip + "<span>" + reason + "</span></p>";
+    h += '<dl class="kpis"><div class="kpi stop"><dt>支給停止額（月）</dt><dd>' + yen(fr.stop) + "</dd></div>" +
+      '<div class="kpi pay"><dt>受け取る年金（月）</dt><dd>' + yen(fr.pay) + "</dd></div>" +
+      '<div class="kpi"><dt>総報酬月額相当額</dt><dd>' + yen(fr.T) + "</dd></div></dl>";
+    h += '<div class="sum"><p>基本月額 ' + yen(fr.B) + " ＋ 総報酬月額相当額 " + yen(fr.T) + " ＝ <strong>" + yen(fr.B + fr.T) + "</strong>（基準額 " + yen(fr.S) + (fr.assumed ? "・仮" : "") + "）</p>";
+    if (fr.stopKoyou > 0) h += "<p>うち高年齢雇用継続給付による停止 " + yen(fr.stopKoyou) + "（在職老齢年金による停止 " + yen(fr.stopZaishoku) + "）</p>";
+    if (s.kakyuAnnual || f.kakyu.has) h += "<p>加給年金：" + (fr.kakyu === "stopped" ? "全額停止の月は加給年金も止まります（この月は停止）" : "一部でも年金が出る月は加給年金も支給されます（この月は支給）") + (s.kakyuAnnual ? "。年額 " + yen(s.kakyuAnnual) : "") + "</p>";
+    h += "<p>今後24か月で、停止額の合計 " + yen(s.totalStop) + "・停止がある月 " + s.stopMonths + "か月" + (s.fullMonths ? "（うち全額停止 " + s.fullMonths + "か月）" : "") + "。";
+    if (s.firstFreeYm) {
+      var frow = null; for (i = 0; i < rows.length; i++) if (rows[i].ym === s.firstFreeYm) frow = rows[i];
+      h += jym(s.firstFreeYm) + "分で停止額が0円に戻ります" + (frow && frow.bonusOut.length ? "（賞与が12か月の窓から抜けるため）" : "") + "。";
+    }
+    h += "</p></div>";
+
+    h += '<h3 class="sec-title">今後24か月の推移</h3>';
+    h += '<ul class="legend"><li><i class="l-pay"></i>受け取る年金</li><li><i class="l-stop"></i>止まる年金</li><li>▲ 賞与が入る月</li><li>▽ 賞与が抜ける月</li></ul>';
+    h += '<div class="chart">' + chartSvg(rows) + "</div>";
+    h += tableHtml(rows);
+
+    h += '<h3 class="sec-title">逆算（' + jym(fr.ym) + "分の条件）</h3><dl class=\"rev\">";
+    if (rv.noGrade) h += "<div><dt>全額受け取れる標準報酬月額の上限</dt><dd>該当する等級なし<small>基準額から基本月額と賞与分を引くと88,000円に届かず、最低等級でも一部停止になります。</small></dd></div>";
+    else h += "<div><dt>全額受け取れる標準報酬月額の上限（今の賞与のまま）</dt><dd>" + yen(rv.maxStd) + "（第" + rv.maxStdGrade + "級）<small>月給（報酬月額）では " + (rv.maxStdPayHi ? yen(rv.maxStdPayHi) + "未満" : "上限なし（最高等級）") + " がおおよその目安です。計算上の上限額は " + yen(Math.floor(rv.maxStdLimit)) + "。</small></dd></div>";
+    h += "<div><dt>全額受け取れる年間の標準賞与額の合計（今の標準報酬月額のまま）</dt><dd>" + yen(rv.maxBonusAnnual) + "<small>" + (rv.over450 ? "月150万円・年3回までなので、実際の上限は最大450万円です。" : "千円単位です。1か月150万円・年3回までの賞与が対象です（最大450万円）。") + "</small></dd></div>";
+    if (rv.alreadyFull) h += "<div><dt>全額停止までの距離</dt><dd>すでに全額停止のラインに達しています<small>総報酬月額相当額が「基準額＋基本月額」以上のため、老齢厚生年金は全額停止（加給年金も停止）です。</small></dd></div>";
+    else h += "<div><dt>全額停止（加給年金も停止）までの距離</dt><dd>総報酬月額相当額であと月 " + yen(rv.distanceMonthly) + "<small>12か月分の賞与に換算すると、標準賞与額の合計であと " + yen(rv.distanceAnnual) + "。</small></dd></div>";
+    h += "</dl>";
+
+    h += '<ul class="notes">';
+    res.notes.forEach(function (n) { h += "<li>" + esc(n.text) + "</li>"; });
+    h += "<li>円未満の処理は公式資料で確認できていないため目安です。年金事務所・ねんきんネットで確認してください。</li>";
+    h += "<li>基本月額は24か月とも一定として計算しています（在職定時改定・退職改定は含みません）。</li>";
+    h += "</ul>";
+    h += '<div class="res-foot"><button type="button" class="btn" id="copyBtn">結果をコピー</button></div>';
+    out.innerHTML = h;
+
+    var lines = ["在職老齢年金の推移（" + jym(fr.ym) + "分から24か月）", "基本月額 " + yen(fr.B) + "／標準報酬月額 " + yen(fr.std) + "／基準額 " + yen(fr.S) + (fr.assumed ? "（仮）" : "")];
+    lines.push("月分\t総報酬月額相当額\t停止額\t受け取る年金\t状態");
+    rows.forEach(function (r) { lines.push([jym(r.ym), yen(r.T), yen(r.stop), yen(r.pay), { none: "停止なし", partial: "一部停止", full: "全額停止", out: "対象外" }[r.state]].join("\t")); });
+    lines.push("※目安です。実際の額は年金事務所で確認してください。");
+    lastText = lines.join("\n");
+    save();
+  }
+
+  /* ---------- コピー ---------- */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t && t.id === "copyBtn") {
+      var text = lastText;
+      var done = function () { t.textContent = "コピーしました"; setTimeout(function () { t.textContent = "結果をコピー"; }, 1500); };
+      var fallback = function () {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (er) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+    if (t && t.classList && t.classList.contains("bm-del")) {
+      var row = t.closest(".bonus-row");
+      if (document.querySelectorAll(".bonus-row").length > 1) row.parentNode.removeChild(row);
+      else { row.querySelector(".bm-amt").value = ""; }
+      render();
+    }
+  });
+  $("addBonus").addEventListener("click", function () { addBonusRow(null); rebuildMonthSelects(); render(); });
+
+  /* ---------- 表示の切り替え ---------- */
+  function toggles() {
+    var age = $("age").value, mode = document.querySelector('input[name="stdMode"]:checked').value;
+    $("teigakuField").hidden = age !== "60-64";
+    $("koyouDetails").hidden = age !== "60-64";
+    $("kakyuBox").hidden = !$("kakyuHas").checked;
+    $("stdBox").hidden = mode !== "std";
+    $("salaryBox").hidden = mode !== "salary";
+    $("koyouBox").hidden = !$("koyouUse").checked;
+    $("thresholdCustomBox").hidden = $("threshold").value !== "custom";
+  }
+  var form = document.querySelector("section.card");
+  form.addEventListener("input", function () { toggles(); render(); });
+  form.addEventListener("change", function (e) { if (e.target && e.target.id === "startYm") rebuildMonthSelects(); toggles(); render(); });
+
+  initStd();
+  initStart();
+  addBonusRow({ ym: "2026-06", amount: "", repeat: false });
+  addBonusRow({ ym: "2026-12", amount: "", repeat: false });
+  load();
+  rebuildMonthSelects();
+  toggles();
+  render();
+})();
+</script>
+</body>
+</html>
