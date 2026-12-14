@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>子ども・子育て支援金 いくら引かれる？給与・賞与の天引き額を計算</title>
+<meta name="description" content="月給（報酬月額）とボーナスから、子ども・子育て支援金の天引き額を本人・会社別に計算。等級を自動判定し、年間総額、令和9・10年度（2028年）の見込み、給与明細からの逆算まで一画面で確認できます。">
+<link rel="canonical" href="https://nhonyx.com/child-support-levy-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="子ども・子育て支援金 いくら引かれる？給与・賞与の天引き額を計算">
+<meta property="og:description" content="月給（報酬月額）とボーナスから、子ども・子育て支援金の天引き額を本人・会社別に計算。等級を自動判定し、年間総額、令和9・10年度（2028年）の見込み、給与明細からの逆算まで一画面で確認できます。">
+<meta property="og:url" content="https://nhonyx.com/child-support-levy-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #8a5300; --warn-bg: #fff4e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f2c26b; --warn-bg: #3a2f1a;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .brow { display: grid; grid-template-columns: 132px 1fr; gap: 0 12px; align-items: start; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--sub); font-size: 14px; white-space: nowrap; }
+  input, select {
+    width: 100%; min-width: 0; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  @media (prefers-color-scheme: dark) {
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  }
+  input:focus, select:focus, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grade-line { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; background: var(--accent-weak); font-size: 15px; font-weight: 400; color: var(--text); line-height: 1.6; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  details { margin: 4px 0 14px; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+  details[open] { padding-bottom: 12px; }
+  details[open] > summary { margin-bottom: 8px; }
+  .nw { white-space: nowrap; }
+  summary { cursor: pointer; min-height: 44px; padding: 8px 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; color: var(--accent); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 6px 3px 0; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; }
+  details[open] > summary::after { transform: rotate(-135deg); margin-bottom: -3px; }
+  .group-title { font-size: 15px; font-weight: 700; color: var(--sub); margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .result { margin-top: 8px; padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .result-label { font-size: 14px; color: var(--sub); }
+  .result-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .result-value { flex: 1 1 auto; font-size: 34px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .badges li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 14px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .placeholder { color: var(--sub); margin: 8px 0 0; }
+  .detail h3 { font-size: 16px; margin: 20px 0 6px; }
+  .detail p { margin: 6px 0; }
+  .tbl-wrap { overflow-x: auto; margin: 6px 0; -webkit-overflow-scrolling: touch; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 8px; text-align: right; vertical-align: top; white-space: nowrap; }
+  th { color: var(--sub); font-weight: 600; font-size: 14px; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  td.note, .memo { text-align: left; font-size: 13px; color: var(--sub); white-space: normal; display: block; line-height: 1.5; }
+  td.note { display: table-cell; font-size: 14px; }
+  .unit { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .tag { display: inline-block; white-space: nowrap; font-size: 12px; border-radius: 999px; padding: 0 8px; border: 1px solid var(--line); color: var(--sub); }
+  .tag.warn { color: var(--warn); border-color: var(--warn); }
+  .notes { margin: 8px 0 0; padding: 12px 14px 12px 32px; background: var(--warn-bg); color: var(--warn); border-radius: 10px; font-size: 14px; line-height: 1.7; }
+  .notes li { margin: 4px 0; }
+  .info { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--accent-weak); font-size: 15px; }
+  .rev-out { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: var(--accent-weak); }
+  .rev-out p { margin: 4px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ol, .text ul { padding-left: 24px; margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .result-value { font-size: 30px; }
+    .row2 { grid-template-columns: 1fr; }
+    .brow { grid-template-columns: 116px 1fr; }
+    th, td { padding: 8px 5px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>子ども・子育て支援金 天引き計算（給与・賞与・2028年見込み）</h1>
+  <p class="lead">月給とボーナスを入れると、子ども・子育て支援金がいくら引かれるか（本人・会社）と、年間の合計、令和9・10年度の見込み額まで自動で計算します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading">あなたの給与・賞与から計算する</h2>
+
+    <div class="row2">
+      <div class="field">
+        <label for="status">加入している保険</label>
+        <select id="status">
+          <option value="employee">会社の健康保険（給与天引き）</option>
+          <option value="voluntary">任意継続（全額本人負担）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mode">月給の入れ方</label>
+        <select id="mode">
+          <option value="reward">報酬月額（等級を自動で判定）</option>
+          <option value="std">標準報酬月額が分かっている</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="amount"><span id="amount-label">毎月の給与の総額（報酬月額・円）</span></label>
+      <input id="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300000" aria-describedby="amount-hint amount-err">
+      <p class="hint" id="amount-hint">交通費・残業代などを含む、税金や保険料を引く前の毎月の総額です。</p>
+      <p class="err" id="amount-err" role="alert" hidden></p>
+      <p class="grade-line" id="grade-line" hidden></p>
+    </div>
+
+    <div id="bonus-block">
+      <div class="group-title">賞与（ボーナス）<span class="opt">　年3回まで・空欄なら「なし」</span></div>
+      <div class="field">
+        <label for="b0-amount">1回目</label>
+        <div class="brow">
+          <select id="b0-month" aria-label="1回目の賞与の支給月"></select>
+          <input id="b0-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：500000" aria-describedby="b0-err">
+        </div>
+        <p class="err" id="b0-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="b1-amount">2回目</label>
+        <div class="brow">
+          <select id="b1-month" aria-label="2回目の賞与の支給月"></select>
+          <input id="b1-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：500000" aria-describedby="b1-err">
+        </div>
+        <p class="err" id="b1-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="b2-amount">3回目</label>
+        <div class="brow">
+          <select id="b2-month" aria-label="3回目の賞与の支給月"></select>
+          <input id="b2-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300000" aria-describedby="b2-err">
+        </div>
+        <p class="err" id="b2-err" role="alert" hidden></p>
+        <p class="hint">賞与の額面（税引き前）を入れます。同じ月に2回出る賞与は、同じ月を選べば合算して計算します。年4回以上支給の賞与は毎月の報酬として扱われるため、このツールには入れません。</p>
+      </div>
+    </div>
+
+    <details id="adv">
+      <summary>くわしい設定（会社負担・控除時期・産休育休）</summary>
+      <div id="adv-employee">
+        <div class="row2">
+          <div class="field">
+            <label for="employerPct">会社負担の割合 <span class="opt">％（原則50）</span></label>
+            <input id="employerPct" type="text" inputmode="numeric" autocomplete="off" placeholder="50" aria-describedby="employerPct-err">
+            <p class="err" id="employerPct-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="deduct">給与からの控除時期</label>
+            <select id="deduct">
+              <option value="next">翌月控除（一般的）</option>
+              <option value="same">当月控除</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="prior">令和8年度にすでに支給された賞与 <span class="opt">任意・標準賞与額の累計（円）</span></label>
+          <input id="prior" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1000000" aria-describedby="prior-hint prior-err">
+          <p class="hint" id="prior-hint">年度（4月〜翌3月）の途中で使うときだけ。累計が573万円に達すると、以後の賞与は対象外です。</p>
+          <p class="err" id="prior-err" role="alert" hidden></p>
+        </div>
+        <div class="group-title">産休・育休で免除される場合</div>
+        <div class="field">
+          <label for="leaveKind">休業の種類</label>
+          <select id="leaveKind">
+            <option value="none">なし</option>
+            <option value="maternity">産前産後休業（産休）</option>
+            <option value="childcare">育児休業等（育休）</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="leaveStart">休業の初日</label>
+            <input id="leaveStart" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026/6/10" aria-describedby="leaveStart-err">
+            <p class="err" id="leaveStart-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="leaveEnd">休業の最終日</label>
+            <input id="leaveEnd" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026/9/30" aria-describedby="leaveEnd-err">
+            <p class="err" id="leaveEnd-err" role="alert" hidden></p>
+          </div>
+        </div>
+        <p class="hint">最終日は、復帰の前日です。免除は令和8年度（2026年4月〜2027年3月）の分だけに反映します。</p>
+      </div>
+      <p class="hint" id="adv-voluntary" hidden>任意継続は全額本人負担で、賞与にはかからず、産休・育休の免除もありません。会社負担・控除時期・賞与・休業の設定は使いません。</p>
+    </details>
+
+    <div class="result" id="result-box" aria-live="polite">
+      <div class="result-label" id="result-label">毎月の天引き（本人負担）</div>
+      <div class="result-main">
+        <output class="result-value" id="result">—</output>
+        <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+      </div>
+      <ul class="badges" id="badges"></ul>
+      <p class="placeholder" id="placeholder">毎月の給与の総額を入れると、ここに結果が出ます。</p>
+    </div>
+    <div class="detail" id="detail-a" aria-live="polite"></div>
+    <div id="future-block" hidden>
+      <div class="detail"><h3>令和9・10年度の見込み</h3></div>
+      <div class="field">
+        <label for="rate2027">令和9年度（2027年度）の率を仮定する <span class="opt">任意・％</span></label>
+        <input id="rate2027" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0.3" aria-describedby="rate-hint rate2027-err">
+        <p class="hint" id="rate-hint">令和9年度の率は公式にはまだ公表されていません。仮定した率での額を、下の表に出します。</p>
+        <p class="err" id="rate2027-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="detail" id="detail-b" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="rev-heading">
+    <h2 id="rev-heading">給与明細の金額から、標準報酬月額を逆算する</h2>
+    <div class="field">
+      <label for="rev-x">明細の「子ども・子育て支援金」の額（本人負担・円）</label>
+      <input id="rev-x" type="text" inputmode="numeric" autocomplete="off" placeholder="例：345" aria-describedby="rev-hint rev-err">
+      <p class="hint" id="rev-hint">令和8年度（0.23%）・労使折半・会社員の場合の目安です。給与明細で支援金が別の行に出ている場合に使えます。</p>
+      <p class="err" id="rev-err" role="alert" hidden></p>
+    </div>
+    <div class="rev-out" id="rev-out" aria-live="polite" hidden></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「加入している保険」を選びます。会社員・公務員・パートで健康保険に入っている人は上、退職後に任意継続をしている人は下です。</li>
+      <li>毎月の給与の総額（報酬月額）を入れます。たとえば30万円なら「300000」です。標準報酬月額が分かっている人は、「月給の入れ方」を切り替えて直接入れられます。</li>
+      <li>ボーナスがあれば、支給月と金額を入れます。同じ月に2回出る場合は同じ月を選びます。</li>
+      <li>結果に、毎月の本人負担・会社負担、賞与ごとの額、令和8年度の年間合計、令和9・10年度の見込み額が出ます。給与明細の額が合っているか確かめたいときは、下の「逆算」欄に明細の額を入れます。</li>
+    </ol>
+    <p>入れた内容は、お使いの端末のブラウザの中だけで計算します。外部には送信しません。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>子ども・子育て支援金は、2026年4月分の保険料から、健康保険などの医療保険の保険料と一緒に集められています。会社の健康保険（協会けんぽ・健康保険組合・共済組合）に入っている人は、次の式で決まります。</p>
+    <ul>
+      <li>毎月分：標準報酬月額 × 支援金率。令和8年度（2026年度）の率は0.23%です。</li>
+      <li>賞与分：標準賞与額（賞与の1,000円未満を切り捨てた額）× 支援金率。標準賞与額は、年度（4月〜翌年3月）の合計で573万円までが対象です。</li>
+      <li>負担は原則として、本人と会社で半分ずつ（労使折半）です。</li>
+    </ul>
+    <p>標準報酬月額は、毎月の給与（報酬月額）を健康保険の50段階の等級に当てはめて決まります。たとえば報酬月額が29万円以上31万円未満なら22等級で、標準報酬月額は30万円です。</p>
+    <p>計算例（令和8年度）：報酬月額30万円は22等級（標準報酬月額30万円）で、全額は300,000円 × 0.23% ＝ 690円、本人は690円 ÷ 2 ＝ 345円、会社も345円です。賞与50万円なら、500,000円 × 0.23% ÷ 2 ＝ 本人575円です。賞与50万円を2回もらう人の1年間は、345円 × 12か月 ＋ 575円 × 2回 ＝ 5,290円です。</p>
+    <p>端数は、本人負担について「50銭以下は切り捨て、50銭を超えたら切り上げ」で1円単位にします（例：126.5円は126円）。会社負担は、「全額（円未満切り捨て）− 本人負担」を1人あたりの参考値として表示しています。任意継続は全額が本人負担で、1円未満を切り捨てます（例：289.8円は289円）。</p>
+    <p>令和10年度（2028年度）は、こども家庭庁が約0.4%と見込んでいます。令和9年度の率は公式にはまだ公表されていないため、このツールでは利用者が入れた仮定値で計算します。休業中の免除は、日本年金機構が示している社会保険料の免除の考え方に沿っています。</p>
+    <p>主な出典：厚生労働省・こども家庭庁「子ども・子育て支援金に関するQ&amp;A」（令和8年2月12日）、こども家庭庁の支援金制度の資料、協会けんぽの令和8年度保険料額表、日本年金機構の産休・育休中の保険料免除の案内。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは、支援金だけを単独で計算した目安です。実際の給与からの控除は、健康保険料（40歳以上は介護保険料を含む場合があります）と合算した率で端数を処理します。そのため、明細の合算額から支援金の分を切り分けると、±1円ずれることがあります。</li>
+      <li>会社負担は1人あたりの参考値です。実際の会社の納付額は、全従業員分をまとめて決まります。健康保険組合の規約で、会社の負担割合が高い場合は「くわしい設定」で変えられます。</li>
+      <li>令和9年度の率は未公表、令和10年度の約0.4%は見込みです。賃上げなどで率が変わる可能性があり、確定した額ではありません。</li>
+      <li>等級の表は協会けんぽのものです。健康保険組合・共済組合は等級の表や規約が異なる場合があります。任意継続の標準報酬月額の上限（320,000円）も協会けんぽの令和8年度の値で、健康保険組合は異なる場合があります。</li>
+      <li>国民健康保険・後期高齢者医療に入っている人は、市区町村や広域連合の条例で決まるため、このツールでは計算できません。自治体の案内を確認してください。</li>
+      <li>産休・育休の免除は、事業主が届出をして初めて適用されます。育休の免除の「1か月超」の数え方や就業日がある場合の扱いなど、細かい判定は年金事務所や勤め先に確認してください。役員は育児休業の免除の対象外です。免除となった賞与も、このツールは年度の累計573万円に含めて計算しています（公式の説明は確認できていません）。</li>
+      <li>当月控除の会社で、4月支給の給与から控除されるかについて、公式の説明は確認できていません。会社の運用を確認してください。</li>
+      <li>子ども・子育て拠出金（令和8年度0.36%）は、会社だけが負担する別の制度です。このツールの対象ではありません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>子ども・子育て支援金は、いくら引かれますか？</h3>
+    <p>令和8年度は、標準報酬月額の0.23%を会社と半分ずつ負担します。標準報酬月額30万円なら本人は月345円です。こども家庭庁の年収別の試算は、年収400万円で月384円、年収600万円で月575円です。実際は標準報酬月額の等級やボーナスの有無でずれるため、上の欄に月給を入れてください。</p>
+    <h3>ボーナスからも引かれますか？上限はありますか？</h3>
+    <p>引かれます。標準賞与額（賞与の1,000円未満を切り捨てた額）に0.23%をかけ、半分が本人負担です。標準賞与額は年度（4月〜翌3月）の累計で573万円が上限で、超えた分には支援金がかかりません。</p>
+    <h3>会社も負担しますか？</h3>
+    <p>原則として、支援金の半分を会社が負担します。このツールでは、会社の負担を「全額（円未満切り捨て）− 本人負担」の整数で参考表示しています。任意継続は全額が本人負担です。</p>
+    <h3>独身税と言われるのはなぜですか？子どもがいない人も払いますか？</h3>
+    <p>支援金は、子どもの有無や婚姻に関係なく、医療保険に入っている全員が負担する仕組みです。児童手当の拡充など、子育て支援の財源にあてられます。「独身税」は通称で、制度の名前ではありません。</p>
+    <h3>2027年度・2028年度は、いくらになりますか？</h3>
+    <p>令和10年度（2028年度）の率は、こども家庭庁が約0.4%と見込んでおり、このツールの表に出ます。令和9年度（2027年度）の率は公式にはまだ公表されていないため、「令和9年度の率を仮定する」欄に入れた率で、仮定値として計算します。</p>
+
+    <h2>標準報酬月額別の早見表（令和8年度・本人の毎月の目安）</h2>
+    <p>等級ごとの、支援金の毎月の額です。本人は50銭以下切り捨ての参考値、会社は「全額（円未満切り捨て）− 本人」の参考値です。令和10年度は見込みの率0.4%で計算しています。</p>
+    <details>
+      <summary>50等級の早見表を開く</summary>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>等級</th><th>標準報酬月額</th><th>報酬月額</th><th>本人（令和8年度）</th><th>会社（参考）</th><th>本人（令和10年度見込み）</th></tr></thead>
+          <tbody id="quick"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---- 年度ごとの率の表（年度が変わったら、ここだけ差し替える）----
+     rate は 0.001% 単位の整数（0.23% ＝ 230）。
+     status: confirmed＝確定／estimate＝公式の見込み・試算／unpublished＝公式未公表（利用者が仮定値を入れる）
+     率が公表されたら、rate に数を入れて status を "confirmed" にする。 */
+  var RATE_DEN = 100000;
+  var RATE_TABLE = [
+    { fy: 2026, label: "令和8年度（2026年度）", rate: 230, status: "confirmed" },
+    { fy: 2027, label: "令和9年度（2027年度）", rate: null, status: "unpublished" },
+    { fy: 2028, label: "令和10年度（2028年度）", rate: 400, status: "estimate" }
+  ];
+  var BONUS_CAP = 5730000;      /* 標準賞与額の年度累計の上限（円）。年度ごとに確認 */
+  var VOLUNTARY_CAP = 320000;   /* 任意継続の標準報酬月額の上限（協会けんぽ・令和8年度） */
+  var MAX_REWARD = 100000000, MAX_BONUS = 1000000000;
+
+  /* ---- 健康保険の等級表（全50等級）。標準報酬月額と、報酬月額の下限（以上） ---- */
+  var STD = [58000, 68000, 78000, 88000, 98000, 104000, 110000, 118000, 126000, 134000, 142000, 150000, 160000, 170000,
+    180000, 190000, 200000, 220000, 240000, 260000, 280000, 300000, 320000, 340000, 360000, 380000, 410000, 440000, 470000,
+    500000, 530000, 560000, 590000, 620000, 650000, 680000, 710000, 750000, 790000, 830000, 880000, 930000, 980000,
+    1030000, 1090000, 1150000, 1210000, 1270000, 1330000, 1390000];
+  var LOWER = [0, 63000, 73000, 83000, 93000, 101000, 107000, 114000, 122000, 130000, 138000, 146000, 155000, 165000, 175000,
+    185000, 195000, 210000, 230000, 250000, 270000, 290000, 310000, 330000, 350000, 370000, 395000, 425000, 455000, 485000,
+    515000, 545000, 575000, 605000, 635000, 665000, 695000, 730000, 770000, 810000, 855000, 905000, 955000, 1005000,
+    1055000, 1115000, 1175000, 1235000, 1295000, 1355000];
+  var GRADES = STD.map(function (std, i) {
+    return { no: i + 1, std: std, lower: LOWER[i], upper: i + 1 < STD.length ? LOWER[i + 1] : null };
+  });
+
+  /* ---- 数の道具（整数だけで計算し、小数の誤差を避ける）---- */
+  function idiv(a, b) { return (a - (a % b)) / b; }
+  function comma(n) {
+    var neg = n < 0, s = String(Math.abs(n)), out = "";
+    while (s.length > 3) { out = "," + s.slice(-3) + out; s = s.slice(0, -3); }
+    return (neg ? "-" : "") + s + out;
+  }
+  /** 分数 num/den を小数の文字列にする（桁区切りつき・末尾の0なし） */
+  function decimalText(num, den) {
+    var q = idiv(num, den), rem = num - q * den, frac = "";
+    if (rem > 0) {
+      var digits = 0, d = den;
+      while (d > 1) { d = d / 10; digits++; }
+      frac = String(rem).padStart(digits, "0").replace(/0+$/, "");
+    }
+    return comma(q) + (frac ? "." + frac : "");
+  }
+  /** 50銭以下切捨て・50銭超切上げ（num/den を整数円に） */
+  function roundHalfDown(num, den) {
+    var q = idiv(num, den), rem = num - q * den;
+    return rem * 2 <= den ? q : q + 1;
+  }
+  function round2(num, den) { return idiv(2 * num * 100 + den, 2 * den) / 100; } /* 小数第3位で四捨五入して小数第2位まで */
+
+  /* ---- 入力の読み取り ---- */
+  function normalizeText(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 円の整数を読む。opt: {label, min, max} */
+  function parseInteger(s, opt) {
+    opt = opt || {};
+    var label = opt.label || "値";
+    var t = normalizeText(s).replace(/円$/, "");
+    if (t === "") return { ok: false, empty: true };
+    if (/^-\d/.test(t)) return { ok: false, error: label + "がマイナスです。", fix: "0以上の整数で入力してください。" };
+    if (/^\d+\.\d*$/.test(t) || /^\.\d+$/.test(t)) return { ok: false, error: label + "に小数は使えません。", fix: "円単位の整数で入力してください（例：300000）。" };
+    if (!/^\d+$/.test(t)) return { ok: false, error: label + "を数として読み取れません。", fix: "数字で入力してください（例：300000）。" };
+    if (t.length > 12) return { ok: false, error: label + "が大きすぎます。", fix: comma(opt.max) + "円以下で入力してください。" };
+    var v = Number(t);
+    if (opt.max !== undefined && v > opt.max) return { ok: false, error: label + "が大きすぎます。", fix: comma(opt.max) + "円以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  /** 率（％）を読む。0.001％単位の整数にする。0.001〜5％、小数第3位まで */
+  function parseRate(s) {
+    var t = normalizeText(s).replace(/[%]$/, "");
+    if (t === "") return { ok: false, empty: true };
+    if (/^-/.test(t)) return { ok: false, error: "率がマイナスです。", fix: "0より大きい率を入力してください（例：0.3）。" };
+    var m = /^(\d+)(?:\.(\d*))?$/.exec(t);
+    if (!m) return { ok: false, error: "率を数として読み取れません。", fix: "％の数字で入力してください（例：0.3）。" };
+    var frac = m[2] || "";
+    if (frac.length > 3) return { ok: false, error: "率の小数が細かすぎます。", fix: "小数第3位までで入力してください（例：0.3）。" };
+    if (m[1].length > 3) return { ok: false, error: "率が大きすぎます。", fix: "5％以下で入力してください。" };
+    var rate = Number(m[1]) * 1000 + Number((frac + "000").slice(0, 3));
+    if (rate <= 0) return { ok: false, error: "率が0です。", fix: "0より大きい率を入力してください（例：0.3）。" };
+    if (rate > 5000) return { ok: false, error: "率が大きすぎます。", fix: "5％以下で入力してください。" };
+    return { ok: true, rate: rate };
+  }
+  function rateText(rate) { return String(Number((rate / 1000).toFixed(3))) + "%"; }
+
+  /* ---- 日付（通し日数で計算。時差・夏時間に頼らない）---- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysIn(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function serial(y, m, d) { /* 1970-01-01 からの通し日数 */
+    var yy = m <= 2 ? y - 1 : y, era = Math.floor(yy / 400), yoe = yy - era * 400;
+    var doy = idiv(153 * (m + (m > 2 ? -3 : 9)) + 2, 5) + d - 1;
+    var doe = yoe * 365 + idiv(yoe, 4) - idiv(yoe, 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function nextDay(D) { return D.d < daysIn(D.y, D.m) ? { y: D.y, m: D.m, d: D.d + 1 } : (D.m < 12 ? { y: D.y, m: D.m + 1, d: 1 } : { y: D.y + 1, m: 1, d: 1 }); }
+  function addOneMonth(D) { var y = D.m < 12 ? D.y : D.y + 1, m = D.m < 12 ? D.m + 1 : 1; return { y: y, m: m, d: Math.min(D.d, daysIn(y, m)) }; }
+  function sv(D) { return serial(D.y, D.m, D.d); }
+  function parseDate(s) {
+    var t = normalizeText(s);
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[\/\-.年](\d{1,2})[\/\-.月](\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2026/6/10 のように、年/月/日で入力してください。" };
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (y < 2020 || y > 2040) return { ok: false, error: y + "年は対応範囲外です。", fix: "2020年〜2040年の日付で入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > daysIn(y, mo)) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年2月29日はありません。" + y + "年はうるう年ではありません。", fix: "2月は28日までです。" };
+      return { ok: false, error: y + "年" + mo + "月" + d + "日はありません。", fix: mo + "月は" + daysIn(y, mo) + "日までです。" };
+    }
+    return { ok: true, y: y, m: mo, d: d };
+  }
+
+  /* ---- 等級 ---- */
+  function gradeAt(i) { var g = GRADES[i]; return { ok: true, grade: g.no, std: g.std, lower: g.lower, upper: g.upper }; }
+  function gradeFromReward(s) {
+    var p = parseInteger(s, { label: "報酬月額", max: MAX_REWARD });
+    if (!p.ok) return p;
+    var i = 0;
+    while (i + 1 < GRADES.length && p.value >= GRADES[i + 1].lower) i++;
+    return gradeAt(i);
+  }
+  function gradeFromStd(s) {
+    var p = parseInteger(s, { label: "標準報酬月額", max: MAX_REWARD });
+    if (!p.ok) return p;
+    for (var i = 0; i < STD.length; i++) if (STD[i] === p.value) return gradeAt(i);
+    var lo = null, hi = null;
+    for (var j = 0; j < STD.length; j++) { if (STD[j] < p.value) lo = STD[j]; if (STD[j] > p.value && hi === null) hi = STD[j]; }
+    var near = [lo, hi].filter(function (x) { return x !== null; }).map(function (x) { return comma(x) + "円"; }).join("・");
+    return { ok: false, error: "標準報酬月額は等級表にある額（58,000円〜1,390,000円）のみ入力できます。", fix: "近い額は " + near + " です。月給の入れ方を「報酬月額」にすると等級を自動で判定します。" };
+  }
+
+  /* ---- 月額・賞与・年間 ---- */
+  /** std（標準報酬または標準賞与額）1回分：全額・本人・会社 */
+  function amounts(std, rate, voluntary, employerPct) {
+    var num = std * rate, fullFloor = idiv(num, RATE_DEN);
+    var self, employer;
+    if (voluntary) { self = fullFloor; employer = 0; }
+    else {
+      self = roundHalfDown(num * (100 - employerPct), RATE_DEN * 100);
+      employer = Math.max(0, fullFloor - self);
+    }
+    return { fullText: decimalText(num, RATE_DEN), fullFloor: fullFloor, self: self, employer: employer };
+  }
+  /** 休業：その月（保険料の対象月）が免除か。S・E は parseDate の結果（初日・最終日） */
+  function leaveMonthExempt(kind, S, E, y, m) {
+    var sKey = S.y * 12 + S.m - 1, nx = nextDay(E), eKey = nx.y * 12 + nx.m - 1, key = y * 12 + m - 1;
+    if (sKey <= key && key < eKey) return true;
+    if (kind === "childcare" && sKey === eKey && key === sKey) return sv(E) - sv(S) + 1 >= 14; /* 育休のみ：同じ月内で14日以上 */
+    return false;
+  }
+  /** 休業：その月に支給の賞与が免除か（月の末日が休業中。育休は連続1か月超も必要） */
+  function leaveBonusExempt(kind, S, E, y, m) {
+    var last = serial(y, m, daysIn(y, m));
+    if (last < sv(S) || last > sv(E)) return false;
+    if (kind === "maternity") return true;
+    return sv(nextDay(E)) > sv(addOneMonth(S));
+  }
+
+  /* 年度の月（0〜11）→ 暦の年月。4月が0 */
+  function fyMonth(fy, i) { var m = ((i + 3) % 12) + 1; return { y: fy + (m < 4 ? 1 : 0), m: m }; }
+  function monthIndex(m) { return (m + 8) % 12; }
+
+  /** 賞与の行を作る。list: [{amount, month?}]（amount は円の整数） */
+  function bonusRows(list, prior, rate, pct, fy, leave) {
+    var merged = [];
+    list.forEach(function (b) {
+      if (b.month !== undefined) {
+        for (var i = 0; i < merged.length; i++) {
+          if (merged[i].month === b.month) { merged[i].amount += b.amount; merged[i].parts++; return; }
+        }
+      }
+      merged.push({ month: b.month, amount: b.amount, parts: 1 });
+    });
+    merged = merged.map(function (b, i) { return { b: b, i: i }; });
+    merged.sort(function (p, q) {
+      var a = p.b.month === undefined ? -1 : monthIndex(p.b.month), c = q.b.month === undefined ? -1 : monthIndex(q.b.month);
+      return a - c || p.i - q.i;
+    });
+    var cum = prior, rows = [];
+    merged.forEach(function (o) {
+      var b = o.b, std = idiv(b.amount, 1000) * 1000;
+      var exempt = false;
+      if (leave && b.month !== undefined) {
+        var ym = fyMonth(fy, monthIndex(b.month));
+        exempt = leaveBonusExempt(leave.kind, leave.S, leave.E, ym.y, ym.m);
+      }
+      var eligible = exempt ? 0 : Math.max(0, Math.min(std, BONUS_CAP - cum));
+      cum += std; /* 免除でも標準賞与額は年度累計に数える（公式の説明は未確認の前提） */
+      var a = amounts(eligible, rate, false, pct);
+      rows.push({ month: b.month, amount: b.amount, parts: b.parts, std: std, eligible: eligible, exempt: exempt, capped: !exempt && eligible < std, self: a.self, employer: a.employer, fullText: a.fullText });
+    });
+    return rows;
+  }
+
+  function buildYear(entry, rate, rateStatus, ctx, isFirst) {
+    var y = { fy: entry.fy, label: entry.label, rate: rate, rateStatus: rateStatus, available: rate !== null };
+    if (rate === null) return y;
+    y.monthly = amounts(ctx.std, rate, ctx.voluntary, ctx.pct);
+    var leave = isFirst && !ctx.voluntary ? ctx.leave : null;
+    var exempt = 0;
+    if (leave) for (var i = 0; i < 12; i++) { var ym = fyMonth(entry.fy, i); if (leaveMonthExempt(leave.kind, leave.S, leave.E, ym.y, ym.m)) exempt++; }
+    y.exemptMonths = exempt;
+    y.payMonths = 12 - exempt;
+    y.bonuses = ctx.voluntary ? [] : bonusRows(ctx.bonuses, isFirst ? ctx.prior : 0, rate, ctx.pct, entry.fy, leave);
+    y.selfYear = y.monthly.self * y.payMonths + y.bonuses.reduce(function (s, b) { return s + b.self; }, 0);
+    y.employerYear = y.monthly.employer * y.payMonths + y.bonuses.reduce(function (s, b) { return s + b.employer; }, 0);
+    return y;
+  }
+
+  /** 国の年収別試算の式：年収 × 率 ÷ 12 ÷ 2（円未満切上げ。小数第2位まで）*/
+  function officialEstimate(income, rate) {
+    var num = income * rate, den = RATE_DEN * 24;
+    return { value: round2(num, den), ceil: idiv(num + den - 1, den) };
+  }
+
+  /* ---- 明細額からの逆算（令和8年度・折半・会社員）---- */
+  function reverse(s, rate) {
+    rate = rate || RATE_TABLE[0].rate;
+    var p = parseInteger(s, { label: "明細の額", max: 99999 });
+    if (!p.ok) return p;
+    var x = p.value;
+    if (x === 0) return { ok: true, kind: "none", zero: true, grades: [] };
+    var exact = [], near = [];
+    GRADES.forEach(function (g) {
+      var num = g.std * rate * 50, den = RATE_DEN * 100;
+      var item = { grade: g.no, std: g.std, lower: g.lower, upper: g.upper, self: roundHalfDown(num, den), valueText: decimalText(num, den), diff: Math.round(Math.abs(num - x * den) / den * 100) / 100 };
+      if (item.self === x) exact.push(item);
+      else if (Math.abs(num - x * den) <= den) near.push(item);
+    });
+    if (exact.length) return { ok: true, kind: "exact", grades: exact };
+    near.sort(function (a, b) { return a.diff - b.diff; });
+    if (near.length) return { ok: true, kind: "approx", grades: near };
+    return { ok: true, kind: "none", grades: [] };
+  }
+
+  /* ---- まとめて計算（画面はこれを呼ぶだけ）---- */
+  function fail(field, r) { return { ok: false, field: field, error: r.error, fix: r.fix, errors: [{ field: field, error: r.error, fix: r.fix }] }; }
+
+  function calculate(input) {
+    var voluntary = input.status === "voluntary";
+    var amountR = input.mode === "std" ? gradeFromStd(input.amount) : gradeFromReward(input.amount);
+    // エラーは全項目分を集める（画面は全部の項目に同時に赤字を出す）。先頭の1件は field / error / fix にも入れる（互換）
+    var errors = [];
+    function bad(field, r) { errors.push({ field: field, error: r.error, fix: r.fix }); }
+    if (!amountR.ok && !amountR.empty) bad("amount", amountR);
+
+    var pct = 50, bonuses = [], prior = 0, leave = null;
+    if (!voluntary) {
+      var pr = parseInteger(input.employerPct, { label: "会社負担の割合", max: 1000 });
+      if (pr.ok) {
+        if (pr.value < 50) bad("employerPct", { error: "会社負担は50％未満にはできません。", fix: "50〜100の整数で入力してください（原則は50）。" });
+        else if (pr.value > 100) bad("employerPct", { error: "会社負担が100％を超えています。", fix: "50〜100の整数で入力してください（原則は50）。" });
+        else pct = pr.value;
+      } else if (!pr.empty) bad("employerPct", pr);
+
+      var list = input.bonuses || [];
+      for (var i = 0; i < list.length; i++) {
+        var br = parseInteger(list[i].amount, { label: (i + 1) + "回目の賞与", max: MAX_BONUS });
+        if (br.empty) continue;
+        if (!br.ok) { bad("bonus" + i, br); continue; }
+        bonuses.push({ amount: br.value, month: list[i].month });
+      }
+      var pp = parseInteger(input.prior, { label: "すでに支給された賞与の累計", max: MAX_BONUS });
+      if (pp.ok) prior = pp.value; else if (!pp.empty) bad("prior", pp);
+
+      var lv = input.leave || { kind: "none" };
+      if (lv.kind === "maternity" || lv.kind === "childcare") {
+        var sR = parseDate(lv.start), eR = parseDate(lv.end);
+        if (sR.empty && eR.empty) leave = null;
+        else {
+          if (!sR.ok && !sR.empty) bad("leaveStart", sR);
+          if (!eR.ok && !eR.empty) bad("leaveEnd", eR);
+          if (sR.empty) bad("leaveStart", { error: "休業の初日が入力されていません。", fix: "初日を入力してください（例：2026/6/10）。" });
+          if (eR.empty) bad("leaveEnd", { error: "休業の最終日が入力されていません。", fix: "最終日（復帰の前日）を入力してください（例：2026/9/30）。" });
+          if (sR.ok && eR.ok) {
+            if (sv(eR) < sv(sR)) bad("leaveEnd", { error: "最終日が初日より前になっています。", fix: "最終日は初日と同じか、それより後の日付にしてください。" });
+            else leave = { kind: lv.kind, S: sR, E: eR };
+          }
+        }
+      }
+    }
+    var rateInput = parseRate(input.rate2027);
+    if (!rateInput.ok && !rateInput.empty) bad("rate2027", rateInput);
+
+    if (errors.length) return { ok: false, field: errors[0].field, error: errors[0].error, fix: errors[0].fix, errors: errors };
+    if (amountR.empty) return { ok: false, empty: true };
+
+    var std = amountR.std, clamped = false, stdInput = amountR.std, gradeNo = amountR.grade, lower = amountR.lower, upper = amountR.upper;
+    if (voluntary && std > VOLUNTARY_CAP) {
+      clamped = true; std = VOLUNTARY_CAP; gradeNo = 23; lower = LOWER[22]; upper = LOWER[23];
+    }
+    var ctx = { std: std, voluntary: voluntary, pct: pct, bonuses: bonuses, prior: prior, leave: leave };
+    var years = RATE_TABLE.map(function (e, idx) {
+      var rate = e.rate, status = e.status;
+      if (rate === null) { if (rateInput.ok) { rate = rateInput.rate; status = "assumed"; } else status = "unpublished"; }
+      return buildYear(e, rate, status, ctx, idx === 0);
+    });
+
+    var official = null;
+    if (!voluntary) {
+      var y0 = years[0];
+      var income = std * 12 + y0.bonuses.reduce(function (s, b) { return s + b.std; }, 0);
+      var est = officialEstimate(income, y0.rate);
+      official = { income: income, value: est.value, ceil: est.ceil, actualAverage: round2(y0.selfYear, 12) };
+    }
+
+    var notes = [];
+    if (voluntary) {
+      notes.push("任意継続は全額本人負担です。協会けんぽの任意継続の保険料は、健康保険料・介護保険料・支援金を合算してから1円未満を切り捨てるため、支援金を単体で切り捨てた額と、最大1円ずれることがあります。");
+      if (clamped) notes.push("標準報酬月額が上限の" + comma(VOLUNTARY_CAP) + "円（協会けんぽ・令和8年度）を超えるため、" + comma(VOLUNTARY_CAP) + "円で計算しました。健康保険組合の任意継続は上限が異なる場合があります。");
+      notes.push("任意継続は、賞与にはかからず、産休・育休の免除もありません。賞与・休業の入力は使っていません。");
+    } else {
+      notes.push("支援金だけを単独で計算した参考値です。実際の給与控除は、健康保険料（介護保険料を含む場合あり）と合算した率で端数を処理するため、明細の合算額から支援金の分を切り分けると±1円の差が出ることがあります。");
+      notes.push("会社負担は「全額（円未満切り捨て）− 本人負担」の1人あたり参考値です。実際の会社の納付額は全被保険者分を合算して決まるため、本人＋会社が小数の全額より少し小さくなることがあります。");
+      if (years[0].bonuses.some(function (b) { return b.parts > 1; })) notes.push("同じ月に支給された賞与は、合算してから1,000円未満を切り捨てています。");
+      if (years[0].bonuses.some(function (b) { return b.capped; })) notes.push("年度（4月〜翌3月）の標準賞与額の累計が573万円を超えた分は、支援金の対象外として計算しています。");
+      if (years[0].bonuses.some(function (b) { return b.exempt; })) notes.push("免除となった賞与も、年度の累計573万円には含めて計算しています（公式の説明は確認できていません）。");
+      if (leave) notes.push("休業の免除は令和8年度の分だけに反映しています。日数の数え方や就業日がある場合の扱いなど、細かい判定は年金事務所や勤め先に確認してください。");
+      if (prior > 0) notes.push("令和9・10年度の試算には、すでに支給された賞与の累計を含めていません。入力した賞与だけで計算しています。");
+    }
+    if (years[1].rateStatus === "assumed") notes.push("令和9年度の率は公式にはまだ公表されていません。入力された" + rateText(years[1].rate) + "は仮定値で、実際の率ではありません。");
+    notes.push("令和10年度の" + rateText(RATE_TABLE[2].rate) + "は、こども家庭庁の見込み・試算です。賃上げなどで総報酬が伸びれば下がる可能性があり、確定した率ではありません。令和9・10年度は、同じ標準報酬月額・同じ賞与が続くと仮定した額です。");
+
+    var first;
+    if (voluntary) first = "任意継続は給与からの天引きではなく、2026年4月分の保険料から、本人が納付します。";
+    else if (input.deduct === "same") first = "令和8年度分は、2026年4月支給の給与から引かれます（当月控除の会社の場合。公式の説明は確認できていないため、会社の運用を確認してください）。";
+    else first = "令和8年度分は、2026年5月支給の給与から引かれます（4月分の保険料を翌月に控除する、一般的な会社の場合）。";
+
+    return {
+      ok: true, status: voluntary ? "voluntary" : "employee",
+      grade: { no: gradeNo, std: std, stdInput: stdInput, lower: lower, upper: upper, clamped: clamped },
+      years: years, official: official, firstDeduction: first, notes: notes, employerPct: pct
+    };
+  }
+
+  return {
+    RATE_TABLE: RATE_TABLE, GRADES: GRADES, BONUS_CAP: BONUS_CAP, VOLUNTARY_CAP: VOLUNTARY_CAP,
+    parseInteger: parseInteger, parseRate: parseRate, parseDate: parseDate, rateText: rateText, comma: comma,
+    gradeFromReward: gradeFromReward, gradeFromStd: gradeFromStd, amounts: amounts,
+    leaveMonthExempt: leaveMonthExempt, leaveBonusExempt: leaveBonusExempt, officialEstimate: officialEstimate,
+    reverse: reverse, calculate: calculate
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "child-support-levy-calculator:v1"; /* localStorage のキーはツール名で始める */
+  var $ = function (id) { return document.getElementById(id); };
+  var IDS = ["status", "mode", "amount", "b0-month", "b0-amount", "b1-month", "b1-amount", "b2-month", "b2-amount",
+    "rate2027", "employerPct", "deduct", "prior", "leaveKind", "leaveStart", "leaveEnd", "rev-x"];
+  var ERR_ID = { amount: "amount", employerPct: "employerPct", prior: "prior", rate2027: "rate2027", leaveStart: "leaveStart", leaveEnd: "leaveEnd", bonus0: "b0", bonus1: "b1", bonus2: "b2" };
+  var INPUT_ID = { amount: "amount", employerPct: "employerPct", prior: "prior", rate2027: "rate2027", leaveStart: "leaveStart", leaveEnd: "leaveEnd", bonus0: "b0-amount", bonus1: "b1-amount", bonus2: "b2-amount" };
+  var yen = function (n) { return C.comma(n) + "円"; };
+
+  /* 賞与の支給月（4月〜翌3月の順） */
+  [4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2, 3].forEach(function (m) {
+    ["b0-month", "b1-month", "b2-month"].forEach(function (id) {
+      var o = document.createElement("option"); o.value = String(m); o.textContent = m + "月"; $(id).appendChild(o);
+    });
+  });
+  $("b0-month").value = "6"; $("b1-month").value = "12"; $("b2-month").value = "3";
+
+  function setErr(field, r) {
+    Object.keys(ERR_ID).forEach(function (f) {
+      var e = $(ERR_ID[f] + "-err"), inp = $(INPUT_ID[f]);
+      var hit = r && !r.ok && !r.empty && (r.errors || []).filter(function (x) { return x.field === f; })[0];
+      var bad = !!hit;
+      e.textContent = bad ? hit.error + (hit.fix || "") : "";
+      e.hidden = !bad;
+      if (bad) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+  }
+
+  function collect() {
+    return {
+      status: $("status").value, mode: $("mode").value, amount: $("amount").value, employerPct: $("employerPct").value,
+      deduct: $("deduct").value, prior: $("prior").value, rate2027: $("rate2027").value,
+      bonuses: [0, 1, 2].map(function (i) { return { amount: $("b" + i + "-amount").value, month: Number($("b" + i + "-month").value) }; }),
+      leave: { kind: $("leaveKind").value, start: $("leaveStart").value, end: $("leaveEnd").value }
+    };
+  }
+
+  function tagFor(y) {
+    if (y.rateStatus === "estimate") return '<span class="tag warn">見込み</span>';
+    if (y.rateStatus === "assumed") return '<span class="tag warn">仮定値</span>';
+    if (y.rateStatus === "unpublished") return '<span class="tag warn">率未公表</span>';
+    return '<span class="tag">確定</span>';
+  }
+  function monthName(m) { return m === undefined ? "—" : m + "月"; }
+
+  var num = function (n) { return C.comma(n); };
+  function nw(t) { return '<span class="nw">' + t + "</span>"; }
+
+  /* 結果の上半分：賞与・年間・控除時期 */
+  function renderA(r, vol) {
+    var y0 = r.years[0], h = "";
+    if (!vol) {
+      h += "<h3>賞与（令和8年度）</h3>";
+      if (y0.bonuses.length) {
+        h += '<div class="tbl-wrap"><table><thead><tr><th>支給月</th><th>標準賞与額</th><th>本人</th><th>会社（参考）</th></tr></thead><tbody>';
+        y0.bonuses.forEach(function (b) {
+          var memo = b.exempt ? "休業中のため免除" : (b.capped ? "累計573万円を超えた分は対象外（対象 " + yen(b.eligible) + "）" : (b.parts > 1 ? "同じ月の" + b.parts + "回を合算" : ""));
+          h += "<tr><td>" + monthName(b.month) + (memo ? '<span class="memo">' + memo + "</span>" : "") + "</td><td>" + num(b.std) + "</td><td>" + num(b.self) + "</td><td>" + num(b.employer) + "</td></tr>";
+        });
+        h += '</tbody></table></div><p class="unit">単位：円</p>';
+      } else h += "<p>賞与は入力されていません。</p>";
+    }
+    h += "<h3>令和8年度（2026年4月〜2027年3月分）の年間合計</h3>";
+    h += "<p><strong>本人 " + nw(yen(y0.selfYear)) + "</strong>" + (vol ? "（全額本人負担）" : "／会社（参考値の合計） " + nw(yen(y0.employerYear))) + "</p>";
+    if (y0.exemptMonths > 0) h += "<p>休業の免除で、毎月分のうち " + y0.exemptMonths + "か月分は引かれません（" + y0.payMonths + "か月分で計算）。</p>";
+    h += '<p class="info">' + r.firstDeduction + "</p>";
+    return h;
+  }
+
+  /* 結果の下半分：令和9・10年度の表・国の式との違い・注記 */
+  function renderB(r, vol) {
+    var y0 = r.years[0], h = "";
+    h += '<div class="tbl-wrap"><table><thead><tr><th>年度・率</th><th>毎月<br>本人</th><th>年額<br>本人</th>' + (vol ? "" : "<th>年額<br>会社（参考）</th>") + "</tr></thead><tbody>";
+    var unpublished = false;
+    r.years.forEach(function (y) {
+      var name = "<td>" + y.label.replace(/（.*）/, "") + (y.available ? "<br>" + C.rateText(y.rate) : "") + "<br>" + tagFor(y) + "</td>";
+      if (!y.available) {
+        unpublished = true;
+        h += "<tr>" + name + "<td>—</td><td>—</td>" + (vol ? "" : "<td>—</td>") + "</tr>";
+      } else {
+        h += "<tr>" + name + "<td>" + num(y.monthly.self) + "</td><td>" + num(y.selfYear) + "</td>" + (vol ? "" : "<td>" + num(y.employerYear) + "</td>") + "</tr>";
+      }
+    });
+    h += '</tbody></table></div><p class="unit">単位：円（令和8年度は2026年度、令和9年度は2027年度、令和10年度は2028年度）</p>';
+    if (unpublished) h += "<p>令和9年度の率は公式に公表されていません。上の欄に率を入れると、仮定値で計算します。</p>";
+
+    if (r.official) {
+      var o = r.official;
+      h += "<h3>国の年収別試算の式との違い</h3>";
+      h += "<p>年収（標準報酬ベース：標準報酬月額×12＋標準賞与額）が " + nw(yen(o.income)) + " のとき、こども家庭庁の試算の式（年収×率÷12÷2、円未満切り上げ）では、本人は月 " + nw(yen(o.ceil)) + "（計算値 " + o.value + "円）です。一方、実際の天引きは、等級の標準報酬月額で毎月分が決まり、賞与は支給月に別にかかります。このツールの毎月分は " + nw(yen(y0.monthly.self)) + "、年額÷12は約 " + nw(o.actualAverage + "円") + "です。</p>";
+    }
+    h += '<ul class="notes">' + r.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("") + "</ul>";
+    return h;
+  }
+
+  function summaryText(r, vol) {
+    var y0 = r.years[0], t = [];
+    t.push("子ども・子育て支援金（令和8年度 " + C.rateText(y0.rate) + "）" + (vol ? "任意継続" : ""));
+    t.push(r.grade.no + "等級・標準報酬月額 " + yen(r.grade.std));
+    t.push("毎月 本人 " + yen(y0.monthly.self) + (vol ? "" : "／会社（参考） " + yen(y0.monthly.employer)));
+    y0.bonuses.forEach(function (b) { t.push(monthName(b.month) + "の賞与 本人 " + yen(b.self)); });
+    t.push("令和8年度の年間 本人 " + yen(y0.selfYear) + (vol ? "" : "／会社（参考） " + yen(y0.employerYear)));
+    r.years.slice(1).forEach(function (y) { if (y.available) t.push(y.label + " " + C.rateText(y.rate) + "（" + (y.rateStatus === "assumed" ? "仮定値" : "見込み") + "）毎月 本人 " + yen(y.monthly.self) + "／年額 " + yen(y.selfYear)); });
+    t.push("※目安です。実際の天引き額は健康保険料との合算処理で±1円ずれることがあります。");
+    return t.join("\n");
+  }
+
+  var lastSummary = "";
+  function render() {
+    var vol = $("status").value === "voluntary";
+    $("bonus-block").hidden = vol;
+    $("adv-employee").hidden = vol;
+    $("adv-voluntary").hidden = !vol;
+    var std = $("mode").value === "std";
+    $("amount-label").textContent = std ? "標準報酬月額（円）" : "毎月の給与の総額（報酬月額・円）";
+    $("amount-hint").textContent = std ? "健康保険の通知書や給与明細に出ている、標準報酬月額（58,000円〜1,390,000円の等級の額）を入れます。" : "交通費・残業代などを含む、税金や保険料を引く前の毎月の総額です。";
+    $("amount").placeholder = std ? "例：300000" : "例：300000";
+
+    var r = C.calculate(collect());
+    setErr(null, r);
+    var gl = $("grade-line"), badges = $("badges"), out = $("result"), ph = $("placeholder");
+    $("future-block").hidden = !(r.ok || (r.errors || []).some(function (x) { return x.field === "rate2027"; }));
+    if (!r.ok) {
+      gl.hidden = true; badges.innerHTML = ""; $("detail-a").innerHTML = ""; $("detail-b").innerHTML = "";
+      out.textContent = "—"; $("copy").disabled = true; lastSummary = "";
+      ph.hidden = false;
+      ph.textContent = r.empty ? "毎月の給与の総額を入れると、ここに結果が出ます。" : "赤字の入力を直すと、結果が出ます。";
+      $("result-label").textContent = "毎月の天引き（本人負担）";
+      return;
+    }
+    ph.hidden = true;
+    var y0 = r.years[0];
+    gl.hidden = false;
+    gl.textContent = r.grade.no + "等級・標準報酬月額 " + yen(r.grade.std) + (r.grade.clamped ? "（上限で計算）" : "") + "（報酬月額 " + yen(r.grade.lower) + "以上" + (r.grade.upper ? yen(r.grade.upper) + "未満" : "") + "）";
+    $("result-label").innerHTML = (vol ? "毎月の納付額（任意継続・全額本人負担）" : "毎月の天引き（本人負担）") + " " + nw("令和8年度・" + C.rateText(y0.rate));
+    out.textContent = yen(y0.monthly.self);
+    var b = ['<li>全額 ' + y0.monthly.fullText + "円</li>"];
+    if (!vol) b.unshift("<li>会社負担（参考）" + yen(y0.monthly.employer) + "</li>");
+    b.push("<li>令和8年度の年間 本人 " + yen(y0.selfYear) + "</li>");
+    badges.innerHTML = b.join("");
+    $("detail-a").innerHTML = renderA(r, vol);
+    $("detail-b").innerHTML = renderB(r, vol);
+    lastSummary = summaryText(r, vol);
+    $("copy").disabled = false;
+    save();
+  }
+
+  function renderRev() {
+    var r = C.reverse($("rev-x").value), box = $("rev-out"), e = $("rev-err");
+    var bad = !r.ok && !r.empty;
+    e.textContent = bad ? r.error + (r.fix || "") : ""; e.hidden = !bad;
+    if (bad) $("rev-x").setAttribute("aria-invalid", "true"); else $("rev-x").removeAttribute("aria-invalid");
+    if (!r.ok) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    var h = "";
+    function range(g) { return yen(g.lower) + "以上" + (g.upper ? yen(g.upper) + "未満" : ""); }
+    if (r.kind === "exact") {
+      r.grades.forEach(function (g) { h += "<p><strong>" + g.grade + "等級・標準報酬月額 " + yen(g.std) + "</strong>（毎月の給与の総額が " + range(g) + "）</p>"; });
+      h += "<p>この額は、0.23%・労使折半で計算した本人負担（" + r.grades[0].valueText + "円を50銭ルールで丸めた額）と一致します。</p>";
+    } else if (r.kind === "approx") {
+      h += "<p>ぴったり一致する等級はありません。近い候補です（参考）。</p>";
+      r.grades.forEach(function (g) { h += "<p><strong>" + g.grade + "等級・標準報酬月額 " + yen(g.std) + "</strong>（計算値 " + g.valueText + "円、差 " + g.diff + "円／報酬月額 " + range(g) + "）</p>"; });
+      h += "<p>実際の控除は健康保険料と合算して端数を処理するため、支援金の額が±1円ずれることがあります。</p>";
+    } else if (r.zero) {
+      h += "<p>0円の場合は、産休・育休などで免除されているか、支援金が健康保険料に含まれて別の行になっていない可能性があります。</p>";
+    } else {
+      h += "<p>該当する等級が見つかりません。率（令和8年度は0.23%）・会社の負担割合・任意継続かどうか・健康保険料との合算処理を確認してください。この逆算は、会社員で労使折半の場合のものです。</p>";
+    }
+    box.innerHTML = h;
+  }
+
+  function renderQuick() {
+    var h = "";
+    C.GRADES.forEach(function (g) {
+      var a = C.amounts(g.std, C.RATE_TABLE[0].rate, false, 50), f = C.amounts(g.std, C.RATE_TABLE[2].rate, false, 50);
+      h += "<tr><td>" + g.no + "</td><td>" + C.comma(g.std) + "円</td><td>" + C.comma(g.lower) + "円〜" + (g.upper ? C.comma(g.upper) + "円未満" : "") + "</td><td>" + C.comma(a.self) + "円</td><td>" + C.comma(a.employer) + "円</td><td>" + C.comma(f.self) + "円</td></tr>";
+    });
+    $("quick").innerHTML = h;
+  }
+
+  function save() {
+    try { var o = {}; IDS.forEach(function (id) { o[id] = $(id).value; }); localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v) IDS.forEach(function (id) { if (typeof v[id] === "string") $(id).value = v[id]; });
+    } catch (e) {}
+  }
+
+  $("copy").addEventListener("click", function () {
+    var text = lastSummary, btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  IDS.forEach(function (id) {
+    if (id === "rev-x") $(id).addEventListener("input", function () { renderRev(); save(); });
+    else { $(id).addEventListener("input", render); $(id).addEventListener("change", render); }
+  });
+  load();
+  renderQuick();
+  render();
+  renderRev();
+})();
+</script>
+</body>
+</html>
