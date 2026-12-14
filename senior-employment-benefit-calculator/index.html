@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>高年齢雇用継続給付金 計算｜10%・15%判定と65歳までの総額（無料）</title>
+<meta name="description" content="生年月日と賃金を入れるだけで、高年齢雇用継続給付金の月額・10%／15%の判定・65歳までの総額・年金調整後の実質まで自動で計算。60歳再雇用で給料が下がる人向け。登録不要・無料。">
+<link rel="canonical" href="https://nhonyx.com/senior-employment-benefit-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="高年齢雇用継続給付金 計算｜10%・15%判定と65歳までの総額（無料）">
+<meta property="og:description" content="生年月日と賃金を入れるだけで、高年齢雇用継続給付金の月額・10%／15%の判定・65歳までの総額・年金調整後の実質まで自動で計算。60歳再雇用で給料が下がる人向け。登録不要・無料。">
+<meta property="og:url" content="https://nhonyx.com/senior-employment-benefit-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --warn-bg: #fff4e0; --warn: #8a5a00; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e; --warn-bg: #33291a; --warn: #f0c36a;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--sub); font-size: 14px; }
+  input, select {
+    width: 100%; min-width: 0; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: ellipsis;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  @media (prefers-color-scheme: dark) {
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  }
+  input:focus, select:focus, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  details { margin: 4px 0 14px; border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; }
+  details[open] { padding-bottom: 12px; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent); }
+  .group-title { font-size: 15px; font-weight: 700; color: var(--sub); margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .result { margin-top: 8px; padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .result-label { font-size: 14px; color: var(--sub); }
+  .result-main { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .result-value { flex: 1 1 auto; font-size: 34px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+  .badges li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font-size: 14px; }
+  .reason { margin: 8px 0 0; color: var(--warn); background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; font-size: 15px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .block { margin-top: 18px; }
+  .block h3 { font-size: 17px; margin: 0 0 6px; }
+  .block p { margin: 6px 0; }
+  dl.kv { margin: 0; display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 4px 12px; font-size: 15px; }
+  dl.kv dt { color: var(--sub); }
+  dl.kv dd { margin: 0; overflow-wrap: anywhere; font-weight: 600; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.cmp th, table.cmp td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
+  table.cmp th { font-size: 14px; color: var(--sub); font-weight: 600; }
+  .note { font-size: 14px; color: var(--sub); }
+  .sum { font-weight: 700; font-size: 22px; }
+  .confirm { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--text); font-size: 14px; }
+  .confirm strong { color: var(--warn); }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .row2 { grid-template-columns: 1fr; }
+    .result-value { font-size: 30px; }
+    dl.kv { grid-template-columns: 1fr; gap: 0; }
+    dl.kv dd { margin-bottom: 6px; }
+    dl.kv dt { font-size: 14px; }
+    table.cmp th, table.cmp td { padding: 6px 4px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>高年齢雇用継続給付金 計算</h1>
+  <p class="lead">60歳以降に給料が下がったとき、雇用保険から月いくら出るかを計算します。生年月日で10%／15%（新・旧制度）を自動で判定し、65歳までの総額と、年金が止まる分を引いた実質まで出します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">計算する</h2>
+
+    <div class="field">
+      <label for="type">給付の種類</label>
+      <select id="type">
+        <option value="basic">基本給付金（働き続ける）</option>
+        <option value="reemploy">再就職給付金（再就職した）</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="birth">生年月日</label>
+      <input id="birth" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1966/4/10" aria-describedby="birth-hint birth-err">
+      <p class="hint" id="birth-hint">「1966/4/10」「19660410」「1966年4月10日」のどれでも読み取れます。</p>
+      <p class="err" id="birth-err" role="alert" hidden></p>
+    </div>
+
+    <div class="field" id="g-basic">
+      <label for="fiveYear">雇用保険の加入期間が通算5年になった日 <span class="opt">（60歳より後の場合だけ）</span></label>
+      <input id="fiveYear" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝60歳のときすでに5年以上" aria-describedby="fiveYear-err">
+      <p class="err" id="fiveYear-err" role="alert" hidden></p>
+    </div>
+
+    <div id="g-reemploy" hidden>
+      <div class="field">
+        <label for="reDate">再就職した日</label>
+        <input id="reDate" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026/4/15" aria-describedby="reDate-err">
+        <p class="err" id="reDate-err" role="alert" hidden></p>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="remain">基本手当の支給残日数</label>
+          <input id="remain" type="text" inputmode="numeric" autocomplete="off" placeholder="例：150" aria-describedby="remain-hint remain-err">
+          <p class="hint" id="remain-hint">就職日の前日時点。100日以上が必要。</p>
+          <p class="err" id="remain-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="reAge">離職時の年齢区分</label>
+          <select id="reAge">
+            <option value="">60歳以上（標準）</option>
+            <option value="under60">59歳以下（要確認）</option>
+          </select>
+          <p class="hint">上限額が変わる可能性があります。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="wm">60歳到達時の賃金月額（円）</label>
+        <input id="wm" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300000" aria-describedby="wm-hint wm-err">
+        <p class="hint" id="wm-hint">賞与を除く直近6か月の賃金合計÷180×30。</p>
+        <p class="err" id="wm-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="wage">今の毎月の賃金（円）</label>
+        <input id="wage" type="text" inputmode="numeric" autocomplete="off" placeholder="例：200000" aria-describedby="wage-hint wage-err">
+        <p class="hint" id="wage-hint">実際に支払われる額（税・保険料を引く前）。</p>
+        <p class="err" id="wage-err" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <details>
+      <summary>くわしい設定（みなし賃金など）</summary>
+      <div class="field">
+        <label for="minashi">みなし賃金の加算額（円） <span class="opt">（任意）</span></label>
+        <input id="minashi" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝0円" aria-describedby="minashi-hint minashi-err">
+        <p class="hint" id="minashi-hint">欠勤・休業などで賃金が減った分を、減らなかったものとして足す額。判定に使い、給付額は実際の賃金に掛けます。</p>
+        <p class="err" id="minashi-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="cm">計算する月 <span class="opt">（任意）</span></label>
+        <input id="cm" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝今月（例：2026/12）" aria-describedby="cm-err">
+        <p class="err" id="cm-err" role="alert" hidden></p>
+      </div>
+    </details>
+
+    <p class="group-title">年金との調整</p>
+    <div class="field">
+      <label for="pension">65歳未満の老齢厚生年金（特別支給・繰上げ）を受けていますか</label>
+      <select id="pension" aria-describedby="pension-hint">
+        <option value="">選んでください</option>
+        <option value="no">受けていない</option>
+        <option value="yes">受けている</option>
+      </select>
+      <p class="hint" id="pension-hint">1965年4月2日以後生まれで繰上げ受給をしていなければ「受けていない」です。</p>
+    </div>
+    <div id="pen-fields" hidden>
+      <div class="row2">
+        <div class="field">
+          <label for="std">標準報酬月額（円）</label>
+          <input id="std" type="text" inputmode="numeric" autocomplete="off" placeholder="例：200000" aria-describedby="std-err">
+          <p class="err" id="std-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="remainP">在職停止後の年金月額（円） <span class="opt">（任意）</span></label>
+          <input id="remainP" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100000" aria-describedby="remainP-err">
+          <p class="err" id="remainP-err" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="result" aria-live="polite" id="result-box">
+      <div id="result-empty" class="note">生年月日・賃金月額・今の賃金を入れると、ここに結果が出ます。</div>
+      <div id="result-ok" hidden>
+        <div class="result-label" id="r-label">今月の給付額</div>
+        <div class="result-main">
+          <output class="result-value" id="r-main">—</output>
+          <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+        </div>
+        <ul class="badges" id="r-badges"></ul>
+        <p class="reason" id="r-reason" hidden></p>
+        <p id="r-net" style="margin:10px 0 0;font-weight:600" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="detail" hidden aria-label="くわしい結果">
+    <div class="block" style="margin-top:0">
+      <h3>判定のもと</h3>
+      <dl class="kv" id="r-kv"></dl>
+    </div>
+    <div class="block">
+      <h3>あと、いくらで変わる？（境目と余裕）</h3>
+      <div id="r-edge"></div>
+    </div>
+    <div class="block">
+      <h3>賃金の水準別の月額（賃金月額に対する割合）</h3>
+      <table class="cmp" id="r-table"><thead><tr><th>割合</th><th>賃金</th><th>支給率</th><th>給付額</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="block">
+      <h3>65歳までの総額</h3>
+      <div id="r-total"></div>
+    </div>
+    <div class="block">
+      <h3>年金との調整（年金が止まる分）</h3>
+      <div id="r-pension"></div>
+    </div>
+    <div class="confirm">
+      <p style="margin:0 0 6px"><strong>要確認の点</strong>（断定できないため、申請前に管轄のハローワークで確かめてください）</p>
+      <ul style="margin:0;padding-left:20px">
+        <li>年金の停止率（逓減部分）は、最大率の比から求めた推定式です。日本年金機構・年金事務所で確認してください。</li>
+        <li>賃金月額の上限・下限の再評価（8月の改定時）、最低限度額の基準月、賞与の扱いは、運用により異なることがあります。</li>
+        <li>再就職給付金：月初めの就職の終期の数え方、離職時59歳以下の上限額の適用は未確認です。</li>
+        <li>賃金・みなし賃金は毎月同じ額が続く前提です。昇給・賞与・欠勤で変わる月は、その月の額で計算し直してください。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「生年月日」と「60歳到達時の賃金月額」「今の毎月の賃金」を入れます。入力すると自動で計算されます。</li>
+      <li>年金の欄で「受けていない／受けている」を選びます。受けている場合は、標準報酬月額（と、わかれば在職停止後の年金月額）も入れます。</li>
+      <li>結果の「判定のもと」で新制度か旧制度か、「境目と余裕」で給付がなくなる賃金までのあとの額、「65歳までの総額」で全体の目安を確かめます。</li>
+    </ol>
+    <p>例：賃金月額30万円の人が、再雇用で毎月20万円になった場合は、月14,540円が目安です（新制度）。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>高年齢雇用継続給付は、60歳以降の賃金が、60歳到達時の賃金月額の75%未満に下がったときに、雇用保険から出る給付です。いくら出るかは、賃金が賃金月額の何%になったか（低下率）で決まります。</p>
+    <ul>
+      <li><strong>新制度</strong>（60歳到達日などが2025年4月1日以後）：低下率64%以下は賃金の10%。64%を超えて75%未満は、率が少しずつ下がります。75%以上は支給されません。</li>
+      <li><strong>旧制度</strong>（2025年3月31日以前）：低下率61%以下は賃金の15%。61%を超えて75%未満は、率が少しずつ下がります。</li>
+      <li>低下率と支給率は小数第3位を四捨五入し、給付額は「実際の賃金×支給率」の1円未満を切り捨てます。</li>
+      <li>賃金が支給限度額（2026年8月〜は397,369円）以上だと不支給。賃金と給付額の合計が限度額を超えるときは、超えない額まで減らします。計算した額が最低限度額（2,562円）以下のときも不支給です。</li>
+    </ul>
+    <p>計算例（新制度）：賃金月額30万円、賃金20万円のとき、低下率は66.67%、支給率は7.27%、給付額は200,000×7.27%＝14,540円です。賃金18万円（60%）なら、支給率は10%で18,000円です。</p>
+    <p>年金との調整：特別支給の老齢厚生年金（繰上げ受給を含む）を受けている人は、給付を受けると年金が一部止まります。停止額は、標準報酬月額の最大4%（旧制度は6%）です。標準報酬月額が賃金月額の75%以上のとき、標準報酬月額が支給限度額以上のとき、給付が出ない月は調整されません。例：年金10万円・賃金月額35万円・賃金20万円・標準報酬月額20万円なら、給付20,000円、年金の停止8,000円で、実質の増分は12,000円です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。実際の支給可否と金額は、事業所を管轄するハローワークが決めます。申請前に確認してください。</li>
+      <li>支給の条件には、雇用保険の加入期間が通算5年以上、各月の初日から末日まで被保険者であること、などがあります。このツールでは、これらの条件を満たす前提で計算します。</li>
+      <li>賃金月額は、基本手当の賃金日額の上限・下限（2026年8月〜は522,000円・96,090円）に補正します。賃金月額そのものの算出（賞与を除く6か月の賃金÷180×30）は、このツールでは行いません。</li>
+      <li>2027年8月以降の限度額などは未公表のため、2026年8月〜の額で仮計算します。2024年7月以前の月は総額に含めません。</li>
+      <li>年金の停止額は、在職老齢年金による停止とは別に、さらに止まる額です。在職停止後の年金額を入力すると、止まる額が年金額を超えないように上限をかけます。</li>
+      <li>入力した内容は、ブラウザの中だけで計算します。外部には送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>高年齢雇用継続給付金はいくらもらえますか？</h3>
+    <p>新制度では、賃金が60歳到達時の64%以下に下がった人で、賃金の最大10%（旧制度は15%）が目安です。たとえば賃金月額30万円・賃金18万円なら月18,000円です。賃金が賃金月額の75%以上のときは出ません。</p>
+    <h3>15%と10%はどちらですか？</h3>
+    <p>60歳に達した日（誕生日の前日）が2025年3月31日以前なら15%（旧制度）、2025年4月1日以後なら10%（新制度）です。1965年4月1日生まれまでが旧制度、4月2日生まれからが新制度です。加入期間が60歳より後に5年になる人は、5年になった日で判定します。</p>
+    <h3>もらうと年金は減りますか？</h3>
+    <p>65歳になる前の老齢厚生年金（特別支給の老齢厚生年金や繰上げ受給）を受けている人は、給付を受ける間、年金の一部が止まります。受けていない人は、年金への影響はありません。</p>
+    <h3>いつまでもらえますか？いつ申請しますか？</h3>
+    <p>基本給付金は、60歳に達した日の属する月から65歳に達する日の属する月までです。初回の申請は、最初に支給を受ける月の初日から4か月以内が目安です。通常は事業主がハローワークへ申請します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var NEW_FROM = "2025-04-01";
+  var FIRST_MONTH = "2024-08";
+  var LAST_FIXED_MONTH = "2027-07";
+  var YEN_MAX = 99999999;
+  /* 毎年8月1日改定（仕様メモ 2-1）。upUnder60：離職時59歳以下（45歳以上60歳未満の区分）の上限（要確認） */
+  var TABLE = [
+    { from: "2024-08", up: 494700, lo: 86070, limit: 376750, minPay: 2295 },
+    { from: "2025-08", up: 508200, lo: 90420, limit: 386922, minPay: 2411 },
+    { from: "2026-08", up: 522000, lo: 96090, limit: 397369, minPay: 2562, upUnder60: 546600 }
+  ];
+
+  /* ---------- 文字・数の読み取り ---------- */
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function formatNumber(v) {
+    v = Math.round(Number(v));
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  /** 円・日数などの整数。opt: { min, max, unit, maxFix } */
+  function parseYen(s, opt) {
+    opt = opt || {};
+    var unit = opt.unit || "円";
+    var min = opt.min === undefined ? 0 : opt.min;
+    var max = opt.max === undefined ? YEN_MAX : opt.max;
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    if (/^-?(\d+\.\d*|\.\d+)$/.test(t)) {
+      return { ok: false, error: "小数は使えません。", fix: "整数で入力してください（例：200000）。" };
+    }
+    if (!/^-?\d+$/.test(t)) {
+      return { ok: false, error: "数として読み取れません。", fix: "数字だけで入力してください（例：200000）。「円」や文字は付けません。" };
+    }
+    var v = Number(t) + 0;
+    if (v < min) return { ok: false, error: min + unit + "より小さい値は使えません。", fix: min + unit + "以上で入力してください。" };
+    if (v > max) return { ok: false, error: formatNumber(max) + unit + "を超えています。", fix: opt.maxFix || (formatNumber(max) + unit + "以下で入力してください。") };
+    return { ok: true, value: v };
+  }
+
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysIn(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+  function parseIso(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s == null ? "" : s));
+    return m ? { y: +m[1], m: +m[2], d: +m[3] } : null;
+  }
+  function addDays(isoStr, n) {
+    var p = parseIso(isoStr);
+    var t = new Date(Date.UTC(p.y, p.m - 1, p.d) + n * 86400000);
+    return iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+  }
+
+  /** 日付。「1966/4/10」「19660410」「1966年4月10日」など。opt: { minYear, maxYear } */
+  function parseDate(s, opt) {
+    opt = opt || {};
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[年月\/.]/g, "-").replace(/日$/, "").replace(/-+$/, "");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) {
+      if (/^\d{4}-\d{1,2}$/.test(t)) return { ok: false, error: "日が入っていません。", fix: "日まで入力してください（例：1966/4/10）。" };
+      return { ok: false, error: "日付として読み取れません。", fix: "「1966/4/10」のように、年・月・日を入力してください。" };
+    }
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月は存在しません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > daysIn(y, mo)) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではありません。", fix: "2月は28日までです。日を直してください。" };
+      return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しない日付です。", fix: mo + "月は" + daysIn(y, mo) + "日までです。日を直してください。" };
+    }
+    if ((opt.minYear !== undefined && y < opt.minYear) || (opt.maxYear !== undefined && y > opt.maxYear)) {
+      return { ok: false, error: y + "年は対象の範囲外です。", fix: opt.minYear + "年〜" + opt.maxYear + "年の日付を入力してください。" };
+    }
+    return { ok: true, value: iso(y, mo, d) };
+  }
+
+  /** 月（YYYY-MM）。空は { empty } */
+  function parseMonth(s) {
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[年\/.]/g, "-").replace(/月$/, "").replace(/-+$/, "");
+    var m = /^(\d{4})-(\d{1,2})$/.exec(t);
+    if (!m || +m[2] < 1 || +m[2] > 12) return { ok: false, error: "月として読み取れません。", fix: "「2026/12」のように、年と月を入力してください。" };
+    return { ok: true, value: m[1] + "-" + pad(+m[2]) };
+  }
+
+  /* ---------- 月・年次表 ---------- */
+  function monthKey(s) {
+    var m = /^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/.exec(typeof s === "string" ? s : "");
+    if (!m || +m[2] < 1 || +m[2] > 12) return null;
+    return +m[1] * 12 + (+m[2] - 1);
+  }
+  function monthStr(k) { return Math.floor(k / 12) + "-" + pad((k % 12) + 1); }
+  function monthOfDate(isoStr) { return monthKey(isoStr.slice(0, 7)); }
+
+  function tableAt(month) {
+    var k = monthKey(month);
+    if (k === null) return null;
+    var row = null;
+    for (var i = 0; i < TABLE.length; i++) if (monthKey(TABLE[i].from) <= k) row = TABLE[i];
+    if (!row) return null;
+    return { from: row.from, up: row.up, lo: row.lo, limit: row.limit, minPay: row.minPay, upUnder60: row.upUnder60 || null,
+      provisional: k > monthKey(LAST_FIXED_MONTH) };
+  }
+
+  /* ---------- 到達日・制度 ---------- */
+  function ageDate(birth, years) {
+    var p = parseIso(birth);
+    if (!p) return null;
+    var y = p.y + years;
+    if (p.d > daysIn(y, p.m)) return iso(y, p.m, daysIn(y, p.m)); /* 応当日がない（2/29生まれ）→ 月末が満了日 */
+    return addDays(iso(y, p.m, p.d), -1);
+  }
+  function age60Date(birth) { return ageDate(birth, 60); }
+  function age65Date(birth) { return ageDate(birth, 65); }
+
+  function regime(o) {
+    o = o || {};
+    var a60 = age60Date(o.birth);
+    var base;
+    if (o.type === "reemploy") {
+      base = o.reemployDate && parseIso(o.reemployDate) ? o.reemployDate : null;
+    } else {
+      if (!a60) return null;
+      base = o.fiveYear && parseIso(o.fiveYear) && o.fiveYear > a60 ? o.fiveYear : a60;
+    }
+    if (!base) return null;
+    return { reg: base >= NEW_FROM ? "NEW" : "OLD", regBase: base };
+  }
+
+  /* ---------- 支給率・月額（整数で計算：率は百分率×100の整数） ---------- */
+  function x100(wm, b) {
+    if (!(b > 0)) return 0;
+    return Math.floor((2 * wm * 10000 + b) / (2 * b)); /* 四捨五入（小数第3位） */
+  }
+  function rate100(X, reg) {
+    if (X >= 7500) return 0;
+    var isNew = reg !== "OLD";
+    if (X <= (isNew ? 6400 : 6100)) return isNew ? 1000 : 1500;
+    var num = isNew ? (480000 - 64 * X) * 10000 : (1372500 - 183 * X) * 10000;
+    var den = isNew ? 110 * X : 280 * X;
+    return Math.floor((2 * num + den) / (2 * den));
+  }
+
+  function monthlyT(W, minashi, B, reg, t) {
+    var out = { amt: 0, raw: 0, X: null, Y: null, reason: null, provisional: t.provisional, adjusted: false };
+    if (!(B > 0)) { out.reason = "賃金月額が不正"; return out; }
+    var wm = W + minashi;
+    if (wm >= t.limit) { out.reason = "賃金が支給限度額以上"; return out; }
+    var X = x100(wm, B);
+    out.X = X / 100;
+    if (X >= 7500) { out.reason = "低下率が75%以上"; return out; }
+    var Y = rate100(X, reg);
+    out.Y = Y / 100;
+    var raw = Math.floor(W * Y / 10000);
+    out.raw = raw;
+    var amt = raw;
+    if (W + amt > t.limit) { amt = t.limit - W; out.adjusted = true; }
+    if (amt <= t.minPay) { out.reason = "最低限度額以下"; return out; }
+    out.amt = amt;
+    return out;
+  }
+  function monthly(W, minashi, B, reg, month) {
+    var t = tableAt(month);
+    if (!t) return { amt: 0, raw: 0, X: null, Y: null, reason: "対象期間外", provisional: false, adjusted: false };
+    return monthlyT(W, minashi, B, reg, t);
+  }
+
+  /** 丸めで低下率が threshold（百分率×100）以上になる最小の「みなし込み賃金」 */
+  function firstWageWithXAtLeast(B, threshold) {
+    var lo = 0, hi = B;
+    while (lo < hi) {
+      var mid = Math.floor((lo + hi) / 2);
+      if (x100(mid, B) >= threshold) hi = mid; else lo = mid + 1;
+    }
+    return lo;
+  }
+  /** 最大率（新10%／旧15%）のままでいられる「みなし込み賃金」の上限 */
+  function maxWageAtMaxRate(B, reg) {
+    var maxX = reg === "OLD" ? 6100 : 6400;
+    var lo = 0, hi = B;
+    while (lo < hi) {
+      var mid = Math.ceil((lo + hi) / 2);
+      if (x100(mid, B) <= maxX) lo = mid; else hi = mid - 1;
+    }
+    return lo;
+  }
+  /** 実際に給付が出る（最低限度額を超える）最大の「実際の賃金」。見つからなければ null */
+  function payableMax(B, reg, month, minashi) {
+    var t = tableAt(month);
+    minashi = minashi || 0;
+    if (!t || !(B > 0)) return null;
+    var start = Math.min(firstWageWithXAtLeast(B, 7500) - 1, t.limit - 1) - minashi;
+    for (var w = start; w >= 0; w--) {
+      if (monthlyT(w, minashi, B, reg, t).amt > 0) return w;
+    }
+    return null;
+  }
+
+  /* ---------- 年金との調整 ---------- */
+  function pensionStop(stdPay, B, reg, benefitPaid, pension, month) {
+    var zero = function (status) { return { stop: 0, stopRate: 0, maxStop: 0, capped: false, referenceOnly: false, status: status }; };
+    if (!pension || !pension.receiving) return zero("none");
+    if (!benefitPaid) return zero("noBenefit");
+    var t = tableAt(month);
+    if (!t) return zero("noTable");
+    if (typeof stdPay !== "number" || !(stdPay >= 0) || !(B > 0)) {
+      return { stop: null, stopRate: null, maxStop: null, capped: false, referenceOnly: false, status: "needStd" };
+    }
+    if (stdPay >= t.limit) return zero("overLimit");
+    var r = x100(stdPay, B);
+    if (r >= 7500) return zero("over75");
+    var isNew = reg !== "OLD";
+    var rate = r <= (isNew ? 6400 : 6100) ? 400 * (isNew ? 1 : 1.5)
+      : Math.floor((rate100(r, reg) * 4 + 5) / 10); /* 停止率＝支給率×4/10（旧も6/15で同じ比）。小数第3位四捨五入（推定式・要確認） */
+    var maxStop = Math.floor(stdPay * rate / 10000);
+    var rem = pension.remainingMonthly;
+    if (rem === null || rem === undefined) {
+      return { stop: null, stopRate: rate / 100, maxStop: maxStop, capped: false, referenceOnly: true, status: "reference" };
+    }
+    var stop = Math.min(maxStop, rem);
+    return { stop: stop, stopRate: rate / 100, maxStop: maxStop, capped: stop < maxStop, referenceOnly: false, status: "active" };
+  }
+
+  /* ---------- 全体の計算 ---------- */
+  var ORDER = ["birth", "fiveYear", "reemployDate", "remainDays", "wageMonthly", "wage", "minashi", "currentMonth", "stdPay", "pensionRemain"];
+
+  function calc(input) {
+    input = input || {};
+    var type = input.type === "reemploy" ? "reemploy" : "basic";
+    var errors = {}, empty = {}, v = {};
+    function take(name, res, required) {
+      if (res.ok) v[name] = res.value;
+      else if (res.empty) { if (required) empty[name] = true; }
+      else errors[name] = { error: res.error, fix: res.fix };
+    }
+    take("birth", parseDate(input.birth, { minYear: 1930, maxYear: 2010 }), true);
+    take("wageMonthly", parseYen(input.wageMonthly, { min: 1 }), true);
+    take("wage", parseYen(input.wage, { min: 0 }), true);
+    take("minashi", parseYen(input.minashi, { min: 0 }), false);
+    take("currentMonth", parseMonth(input.currentMonth), false);
+    if (type === "basic") {
+      take("fiveYear", parseDate(input.fiveYear, { minYear: 1985, maxYear: 2100 }), false);
+    } else {
+      take("reemployDate", parseDate(input.reemployDate, { minYear: 2000, maxYear: 2100 }), true);
+      take("remainDays", parseYen(input.remainDays, { min: 0, max: 330, unit: "日",
+        maxFix: "基本手当の所定給付日数は最大330日です。支給残日数を確かめてください。" }), true);
+    }
+    var pensionSel = input.pension === "yes" ? "yes" : input.pension === "no" ? "no" : "";
+    if (pensionSel === "yes") {
+      take("stdPay", parseYen(input.stdPay, { min: 0 }), false);
+      take("pensionRemain", parseYen(input.pensionRemain, { min: 0 }), false);
+    }
+    function fail() {
+      var first = null;
+      for (var i = 0; i < ORDER.length; i++) if (errors[ORDER[i]]) { first = errors[ORDER[i]]; break; }
+      return { ok: false, errors: errors, error: first.error, fix: first.fix };
+    }
+    if (Object.keys(errors).length) return fail();
+    if (Object.keys(empty).length) return { ok: false, empty: true };
+
+    var age60 = age60Date(v.birth), age65 = age65Date(v.birth);
+    var endKey = monthOfDate(age65);
+    var firstKey = monthKey(FIRST_MONTH);
+    if (endKey < firstKey) {
+      errors.birth = { error: "65歳に達する日（" + age65 + "）が2024年7月以前のため、計算できる月がありません。", fix: "この計算は2024年8月以降の支給対象月が対象です。生年月日を確かめてください。" };
+      return fail();
+    }
+    var startKey, base;
+    if (type === "basic") {
+      if (v.fiveYear && v.fiveYear > age65) {
+        errors.fiveYear = { error: "5年になった日が65歳到達日（" + age65 + "）より後です。", fix: "65歳までに5年になる日を入力してください。" };
+        return fail();
+      }
+      base = v.fiveYear && v.fiveYear > age60 ? v.fiveYear : age60;
+      startKey = monthOfDate(base);
+    } else {
+      if (v.reemployDate < age60 || v.reemployDate > age65) {
+        errors.reemployDate = { error: "再就職日が60歳到達日（" + age60 + "）〜65歳到達日（" + age65 + "）の範囲外です。", fix: "60歳以後・65歳になる前の就職日を入力してください。" };
+        return fail();
+      }
+      if (v.remainDays < 100) {
+        errors.remainDays = { error: "支給残日数が100日未満です。", fix: "再就職給付金は、就職日の前日の基本手当の支給残日数が100日以上必要です。" };
+        return fail();
+      }
+      var hp = parseIso(v.reemployDate);
+      startKey = monthOfDate(v.reemployDate) + (hp.d === 1 ? 0 : 1);
+      endKey = Math.min(endKey, monthOfDate(v.reemployDate) + (v.remainDays >= 200 ? 24 : 12));
+      base = v.reemployDate;
+      if (startKey > endKey) {
+        errors.reemployDate = { error: "支給対象月がありません（就職日の翌月が65歳到達月より後になります）。", fix: "65歳に達する月より前に就職した場合が対象です。" };
+        return fail();
+      }
+    }
+    var rg = regime({ type: type, birth: v.birth, fiveYear: v.fiveYear, reemployDate: v.reemployDate });
+    var reg = rg.reg;
+    var fromKey = Math.max(startKey, firstKey);
+    var cutBefore = startKey < firstKey;
+
+    /* 賃金月額の補正（計算する月の年次表） */
+    var curKeyIn = v.currentMonth ? monthKey(v.currentMonth) : null;
+    var tc = tableAt(curKeyIn !== null ? v.currentMonth : monthStr(fromKey)) || tableAt(monthStr(fromKey));
+    var upper = type === "reemploy" && input.reemployAge === "under60" && tc.upUnder60 ? tc.upUnder60 : tc.up;
+    var B = v.wageMonthly, clampedBy = null;
+    if (B > upper) { B = upper; clampedBy = "upper"; }
+    else if (B < tc.lo) { B = tc.lo; clampedBy = "lower"; }
+    var W = v.wage, minashi = v.minashi || 0;
+
+    var pension = { receiving: pensionSel === "yes", remainingMonthly: v.pensionRemain === undefined ? null : v.pensionRemain };
+    var stdPay = v.stdPay === undefined ? null : v.stdPay;
+
+    var rows = [], k;
+    for (k = fromKey; k <= endKey; k++) {
+      var ms = monthStr(k);
+      var row = monthly(W, minashi, B, reg, ms);
+      row.month = ms;
+      if (pensionSel === "yes" && stdPay !== null) row.ps = pensionStop(stdPay, B, reg, row.amt > 0, pension, ms);
+      rows.push(row);
+    }
+    var count = rows.length, idx = 0, ended = false;
+    if (curKeyIn !== null) {
+      if (curKeyIn > endKey) { idx = count - 1; ended = true; }
+      else if (curKeyIn >= fromKey) idx = curKeyIn - fromKey;
+    }
+    var cur = rows[idx];
+    var total = 0, totalFromCur = 0, provisional = false, i;
+    for (i = 0; i < count; i++) {
+      total += rows[i].amt;
+      if (!ended && i >= idx) totalFromCur += rows[i].amt;
+      if (rows[i].provisional) provisional = true;
+    }
+
+    /* 年金（総額との連携） */
+    var pensionInfo, netGain = null, receiveTotal = null;
+    var stopTotal = null, stopTotalFromCur = null, netTotal = null, netTotalFromCur = null, stopRefTotalFromCur = null;
+    if (pensionSel === "") {
+      pensionInfo = { status: "unselected", stop: null, stopRate: null, maxStop: null, capped: false, referenceOnly: false };
+    } else if (pensionSel === "no") {
+      pensionInfo = pensionStop(stdPay, B, reg, cur.amt > 0, { receiving: false, remainingMonthly: null }, cur.month);
+      pensionInfo.status = "none";
+    } else if (stdPay === null) {
+      pensionInfo = { status: "needStd", stop: null, stopRate: null, maxStop: null, capped: false, referenceOnly: false };
+    } else {
+      pensionInfo = cur.ps;
+    }
+    if (pensionInfo.stop !== null && pensionInfo.stop !== undefined) {
+      netGain = cur.amt - pensionInfo.stop;
+      if (pensionSel === "yes" && pension.remainingMonthly !== null) receiveTotal = W + cur.amt + pension.remainingMonthly - pensionInfo.stop;
+    }
+    var pensionKnown = pensionSel === "no" || (pensionSel === "yes" && stdPay !== null);
+    if (pensionKnown) {
+      var st = 0, stc = 0, ref = 0, refOnly = false;
+      for (i = 0; i < count; i++) {
+        var ps = pensionSel === "yes" ? rows[i].ps : { stop: 0, maxStop: 0, referenceOnly: false };
+        if (ps.referenceOnly) { refOnly = true; ref += (!ended && i >= idx) ? ps.maxStop : 0; }
+        else { st += ps.stop; if (!ended && i >= idx) stc += ps.stop; }
+      }
+      if (refOnly) stopRefTotalFromCur = ref;
+      else { stopTotal = st; stopTotalFromCur = stc; netTotal = total - st; netTotalFromCur = totalFromCur - stc; }
+    }
+
+    /* 境目と比較表 */
+    var wmNow = W + minashi;
+    var line64 = maxWageAtMaxRate(B, reg);
+    var pmax = payableMax(B, reg, cur.month, minashi);
+    var tbl = [], tcur = tableAt(cur.month);
+    for (var p = 50; p <= 80; p += 5) {
+      var wt = Math.floor(B * p / 100);
+      var mo = monthlyT(wt, 0, B, reg, tcur);
+      tbl.push({ pct: p, wage: wt, amt: mo.amt, X: mo.X, Y: mo.Y });
+    }
+    return {
+      ok: true, type: type, reg: reg, regBase: rg.regBase, age60: age60, age65: age65,
+      startMonth: monthStr(startKey), endMonth: monthStr(endKey), cutBefore: cutBefore,
+      Braw: v.wageMonthly, B: B, clampedBy: clampedBy, W: W, minashi: minashi, limit: tcur.limit, minPay: tcur.minPay,
+      rows: rows, count: count, total: total, countFromCur: ended ? 0 : count - idx, totalFromCur: totalFromCur,
+      cur: cur, ended: ended, provisional: provisional,
+      line64: line64, margin64: line64 - wmNow, line75Approx: Math.floor(B * 3 / 4), firstZeroByRate: firstWageWithXAtLeast(B, 7500),
+      payableMaxWage: pmax, marginToPayableMax: pmax === null ? null : pmax - W,
+      table: tbl, pensionInfo: pensionInfo, netGain: netGain, receiveTotal: receiveTotal,
+      stopTotal: stopTotal, stopTotalFromCur: stopTotalFromCur, netTotal: netTotal, netTotalFromCur: netTotalFromCur,
+      stopRefTotalFromCur: stopRefTotalFromCur
+    };
+  }
+
+  return {
+    normalize: normalize, formatNumber: formatNumber, parseYen: parseYen, parseDate: parseDate, parseMonth: parseMonth,
+    tableAt: tableAt, age60Date: age60Date, age65Date: age65Date, regime: regime,
+    x100: x100, rate100: rate100, monthly: monthly, firstWageWithXAtLeast: firstWageWithXAtLeast,
+    maxWageAtMaxRate: maxWageAtMaxRate, payableMax: payableMax, pensionStop: pensionStop, calc: calc
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "senior-employment-benefit-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var FIELDS = { type: "type", birth: "birth", fiveYear: "fiveYear", reemployDate: "reDate", remainDays: "remain", reemployAge: "reAge",
+    wageMonthly: "wm", wage: "wage", minashi: "minashi", currentMonth: "cm", pension: "pension", stdPay: "std", pensionRemain: "remainP" };
+  var ERR_IDS = ["birth", "fiveYear", "reDate", "remain", "wm", "wage", "minashi", "cm", "std", "remainP"];
+  var KEY2ID = { birth: "birth", fiveYear: "fiveYear", reemployDate: "reDate", remainDays: "remain", wageMonthly: "wm", wage: "wage",
+    minashi: "minashi", currentMonth: "cm", stdPay: "std", pensionRemain: "remainP" };
+  var copyBtn = $("copy"), copyText = "";
+
+  function yen(n) { return C.formatNumber(n) + "円"; }
+  function ym(s) { return s.slice(0, 4) + "年" + (+s.slice(5, 7)) + "月"; }
+  function dj(s) { return s.slice(0, 4) + "年" + (+s.slice(5, 7)) + "月" + (+s.slice(8, 10)) + "日"; }
+  function pct(n) { return n === null || n === undefined ? "—" : (Math.round(n * 100) / 100).toFixed(2) + "%"; }
+  function todayMonth() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1);
+  }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+
+  function collect() {
+    var o = {};
+    Object.keys(FIELDS).forEach(function (k) { o[k] = $(FIELDS[k]).value; });
+    if (String(o.currentMonth).trim() === "") o.currentMonth = todayMonth();
+    return o;
+  }
+
+  function showErrors(errors) {
+    ERR_IDS.forEach(function (id) {
+      var el = $(id + "-err"), inp = $(id);
+      el.textContent = ""; el.hidden = true; inp.removeAttribute("aria-invalid");
+    });
+    Object.keys(errors || {}).forEach(function (key) {
+      var id = KEY2ID[key];
+      if (!id) return;
+      var el = $(id + "-err");
+      el.textContent = errors[key].error + errors[key].fix;
+      el.hidden = false;
+      $(id).setAttribute("aria-invalid", "true");
+    });
+  }
+
+  function edgeHtml(r) {
+    var h = "";
+    var wm = r.W + r.minashi;
+    var maxName = r.reg === "NEW" ? "10%" : "15%";
+    if (r.margin64 >= 0) h += "<p>最大率（" + maxName + "）：賃金が<strong>" + yen(r.line64) + "</strong>以下なら最大率です。今の賃金はあと" + yen(r.margin64) + "まで上がっても同じ率です。</p>";
+    else h += "<p>最大率（" + maxName + "）：賃金が" + yen(r.line64) + "以下なら最大率です。今の賃金は<strong>" + yen(-r.margin64) + "超えている</strong>ため、率が下がっています。</p>";
+    h += "<p>75%のライン：賃金月額の75%は" + yen(r.line75Approx) + "（目安）。丸めの関係で、みなし賃金を含めた賃金が<strong>" + yen(r.firstZeroByRate) + "</strong>以上になると不支給です。</p>";
+    if (r.payableMaxWage === null) h += "<p>実際に給付が出る賃金の上限：この条件では見つかりません（給付が最低限度額以下になります）。</p>";
+    else if (r.marginToPayableMax >= 0) h += "<p>実際に給付が出る賃金の上限：<strong>" + yen(r.payableMaxWage) + "</strong>（最低限度額" + yen(r.minPay) + "を超える給付が出る上限）。今の賃金はあと" + yen(r.marginToPayableMax) + "の余裕があります。</p>";
+    else h += "<p>実際に給付が出る賃金の上限：" + yen(r.payableMaxWage) + "。今の賃金は<strong>" + yen(-r.marginToPayableMax) + "超えている</strong>ため、給付は出ません。</p>";
+    h += '<p class="note">75%ライン（目安）と、実際に給付が出る上限は別の額です。給付が最低限度額以下になる分だけ、実際の上限が低くなります。</p>';
+    return h;
+  }
+
+  function totalHtml(r) {
+    var h = "<p>支給対象月：" + ym(r.startMonth) + "〜" + ym(r.endMonth) + "（" + r.count + "か月" + (r.cutBefore ? "・2024年7月以前を除く" : "") + "）</p>";
+    h += '<p>全期間の総額：<span class="sum">' + yen(r.total) + "</span>" + (r.provisional ? "（仮計算）" : "") + "</p>";
+    if (r.ended) h += "<p>65歳到達月を過ぎているため、今月以降の給付はありません。</p>";
+    else h += "<p>今月以降（" + r.countFromCur + "か月）：<strong>" + yen(r.totalFromCur) + "</strong></p>";
+    if (r.provisional) h += '<p class="note">2027年8月以降の限度額・最低限度額は未公表のため、2026年8月〜の額で仮計算しています。</p>';
+    if (r.cutBefore) h += '<p class="note">2024年7月以前の月は年次表がないため、総額に含めていません。</p>';
+    h += '<p class="note">賃金・みなし賃金が今の額のまま続く前提です。</p>';
+    if (r.stopTotal !== null && r.pensionInfo.status !== "none" && r.stopTotal > 0) {
+      h += "<p>年金の停止の総額（全期間）：−" + yen(r.stopTotal) + " → 年金の停止を引いた実質の総額：<strong>" + yen(r.netTotal) + "</strong>" + (!r.ended ? "（今月以降 " + yen(r.netTotalFromCur) + "）" : "") + "</p>";
+    } else if (r.stopRefTotalFromCur !== null) {
+      h += '<p class="note">年金の停止は、年金額が未入力のため総額に反映していません（参考：最大で今月以降 −' + yen(r.stopRefTotalFromCur) + "）。</p>";
+    }
+    return h;
+  }
+
+  function pensionHtml(r) {
+    var p = r.pensionInfo, h;
+    switch (p.status) {
+      case "unselected": return "<p>上の「年金との調整」で、65歳未満の老齢厚生年金を受けているかを選ぶと、年金の停止額と実質の増分を表示します。</p>";
+      case "none": return "<p>年金を受けていないため、調整はありません。給付額がそのまま収入の増分です（<strong>+" + yen(r.cur.amt) + "</strong>／月）。</p>";
+      case "needStd": return "<p>標準報酬月額を入力すると、年金の停止額を計算します。</p>";
+      case "noBenefit": return "<p>この月は給付が出ないため、年金の調整もありません。</p>";
+      case "overLimit": return "<p>標準報酬月額が支給限度額（" + yen(r.limit) + "）以上のため、年金の調整はありません。</p>";
+      case "over75": return "<p>標準報酬月額が賃金月額の75%以上のため、年金の調整はありません。</p>";
+      case "reference":
+        return "<p>停止率：<strong>" + pct(p.stopRate) + "</strong>（最大" + yen(p.maxStop) + "／月）。</p><p class=\"note\">在職停止後の年金月額が未入力のため、上限を適用していない参考値です。実質の増分は、年金額を入れると表示します。</p>";
+      default:
+        h = "<p>停止率：" + pct(p.stopRate) + "。年金の停止額：<strong>−" + yen(p.stop) + "</strong>／月" + (p.capped ? "（計算上は" + yen(p.maxStop) + "ですが、在職停止後の年金額を上限にしています）" : "") + "</p>";
+        h += "<p>給付 " + yen(r.cur.amt) + " − 年金の停止 " + yen(p.stop) + " ＝ 実質の増分 <strong>" + (r.netGain >= 0 ? "+" : "−") + yen(Math.abs(r.netGain)) + "</strong>／月</p>";
+        if (r.receiveTotal !== null) h += "<p>賃金＋給付＋年金（停止後）の受取合計：" + yen(r.receiveTotal) + "／月</p>";
+        h += '<p class="note">停止率は推定式による参考値です（要確認）。</p>';
+        return h;
+    }
+  }
+
+  function render() {
+    var type = $("type").value;
+    $("g-basic").hidden = type !== "basic";
+    $("g-reemploy").hidden = type !== "reemploy";
+    $("pen-fields").hidden = $("pension").value !== "yes";
+    var r = C.calc(collect());
+    showErrors(r.errors);
+    var okBox = $("result-ok"), emptyBox = $("result-empty"), detail = $("detail");
+    if (!r.ok) {
+      okBox.hidden = true; detail.hidden = true; emptyBox.hidden = false;
+      emptyBox.textContent = r.errors ? "赤字の入力を直すと、ここに結果が出ます。" : "生年月日・賃金月額・今の賃金を入れると、ここに結果が出ます。";
+      copyBtn.disabled = true; copyText = "";
+      save();
+      return;
+    }
+    emptyBox.hidden = true; okBox.hidden = false; detail.hidden = false;
+    var c = r.cur;
+    var monthLabel = ym(c.month);
+    $("r-label").textContent = r.ended ? "65歳到達月を過ぎています。最後の支給対象月（" + monthLabel + "）の給付額"
+      : (c.month === C.parseMonth(collect().currentMonth).value ? "今月（" + monthLabel + "）の給付額" : "最初の支給対象月（" + monthLabel + "）の給付額");
+    $("r-main").textContent = yen(c.amt);
+    var badges = [
+      (r.reg === "NEW" ? "新制度（最大10%）" : "旧制度（最大15%）"),
+      "低下率 " + pct(c.X),
+      "支給率 " + (c.Y === null ? "—" : pct(c.Y))
+    ];
+    if (c.provisional) badges.push("仮計算（限度額は未公表）");
+    $("r-badges").innerHTML = badges.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("");
+    var rs = $("r-reason");
+    if (c.amt === 0) {
+      rs.hidden = false;
+      rs.textContent = "給付は出ません：" + c.reason + (c.reason === "最低限度額以下" ? "（計算上は" + yen(c.raw) + "。最低限度額" + yen(r.minPay) + "以下は不支給）" : "") + "。";
+    } else if (c.adjusted) {
+      rs.hidden = false;
+      rs.textContent = "賃金と給付の合計が支給限度額（" + yen(r.limit) + "）を超えるため、計算額（" + yen(c.raw) + "）から減らした額です。";
+    } else rs.hidden = true;
+
+    var net = $("r-net");
+    if (r.netGain !== null && r.pensionInfo.stop > 0) {
+      net.hidden = false;
+      net.textContent = "年金の停止 −" + yen(r.pensionInfo.stop) + " を引いた実質の増分：" + (r.netGain >= 0 ? "+" : "−") + yen(Math.abs(r.netGain)) + "／月";
+    } else if (r.pensionInfo.status === "reference") {
+      net.hidden = false;
+      net.textContent = "年金の停止：最大 −" + yen(r.pensionInfo.maxStop) + "／月（年金額が未入力のため参考値）";
+    } else net.hidden = true;
+    var kv = "";
+    kv += "<dt>制度</dt><dd>" + (r.reg === "NEW" ? "新制度（最大10%）" : "旧制度（最大15%）") + "</dd>";
+    kv += "<dt>判定の根拠日</dt><dd>" + (r.type === "reemploy" ? "再就職日 " + dj(r.regBase) : (r.regBase === r.age60 ? "60歳到達日 " + dj(r.age60) : "5年到達日 " + dj(r.regBase) + "（60歳到達日 " + dj(r.age60) + "）")) + "（2025年4月1日以後が新制度）</dd>";
+    kv += "<dt>65歳到達日</dt><dd>" + dj(r.age65) + "</dd>";
+    kv += "<dt>賃金月額</dt><dd>" + yen(r.B) + (r.clampedBy ? "（入力" + yen(r.Braw) + "を" + (r.clampedBy === "upper" ? "上限" : "下限") + "に補正）" : "") + "</dd>";
+    kv += "<dt>賃金＋みなし賃金</dt><dd>" + yen(r.W + r.minashi) + "（賃金月額の" + pct(c.X) + "）</dd>";
+    kv += "<dt>支給限度額・最低限度額</dt><dd>" + yen(r.limit) + "・" + yen(r.minPay) + "</dd>";
+    $("r-kv").innerHTML = kv;
+    $("r-edge").innerHTML = edgeHtml(r);
+    $("r-table").querySelector("tbody").innerHTML = r.table.map(function (x) {
+      return "<tr><td>" + x.pct + "%</td><td>" + yen(x.wage) + "</td><td>" + (x.Y === null ? "—" : pct(x.Y)) + "</td><td>" + (x.amt > 0 ? yen(x.amt) : "0円") + "</td></tr>";
+    }).join("");
+    $("r-total").innerHTML = totalHtml(r);
+    $("r-pension").innerHTML = pensionHtml(r);
+
+    var lines = ["高年齢雇用継続給付金の計算結果", "・" + $("r-label").textContent + "：" + yen(c.amt),
+      "・" + (r.reg === "NEW" ? "新制度（最大10%）" : "旧制度（最大15%）") + "、低下率 " + pct(c.X) + "、支給率 " + (c.Y === null ? "—" : pct(c.Y)),
+      "・賃金月額 " + yen(r.B) + "、毎月の賃金 " + yen(r.W),
+      "・支給対象月 " + ym(r.startMonth) + "〜" + ym(r.endMonth) + "（" + r.count + "か月）、全期間の総額 " + yen(r.total) + (r.provisional ? "（仮計算）" : "")];
+    if (r.pensionInfo.stop) lines.push("・年金の停止 −" + yen(r.pensionInfo.stop) + "／月、実質の増分 " + (r.netGain >= 0 ? "+" : "−") + yen(Math.abs(r.netGain)) + "／月");
+    lines.push("※目安です。申請前にハローワークで確認してください。");
+    copyText = lines.join("\n");
+    copyBtn.disabled = false;
+    save();
+  }
+
+  function save() {
+    try {
+      var o = {};
+      Object.keys(FIELDS).forEach(function (k) { o[k] = $(FIELDS[k]).value; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      Object.keys(FIELDS).forEach(function (k) { if (typeof v[k] === "string") $(FIELDS[k]).value = v[k]; });
+      if (["basic", "reemploy"].indexOf($("type").value) < 0) $("type").value = "basic";
+    } catch (e) {}
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = copyText;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  Object.keys(FIELDS).forEach(function (k) {
+    var el = $(FIELDS[k]);
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
