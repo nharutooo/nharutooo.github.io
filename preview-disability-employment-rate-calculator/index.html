@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>障害者雇用率の計算｜法定雇用人数・あと何人・納付金（2.7%対応）</title>
+<meta name="description" content="障害者雇用率2.7%（2026年7月〜）の法定雇用人数・実雇用率・不足人数を計算。重度のダブルカウント、除外率、採用あと何人、納付金・調整金・報奨金の年額見込みまで一画面でわかります。">
+<link rel="canonical" href="https://nhonyx.com/disability-employment-rate-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="障害者雇用率・法定雇用人数・納付金計算（2.7%対応）">
+<meta property="og:description" content="障害者雇用率2.7%（2026年7月〜）の法定雇用人数・実雇用率・不足人数を計算。重度のダブルカウント、除外率、採用あと何人、納付金・調整金・報奨金の年額見込みまで一画面でわかります。">
+<meta property="og:url" content="https://nhonyx.com/disability-employment-rate-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a5300; --warn-bg: #fff4e0; --na-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #16301f; --warn: #fdd663; --warn-bg: #3a2f12; --na-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .sec { font-size: 18px; line-height: 1.4; margin: 0 0 4px; }
+  .sec-gap { margin-top: 24px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input, select {
+    width: 100%; min-width: 0; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  .office input, .office select, .kgrid input { background-color: var(--card); }
+  select { -webkit-appearance: none; appearance: none; padding-right: 44px; text-overflow: ellipsis; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px; }
+  @media (prefers-color-scheme: dark) {
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 8px; line-height: 1.6; }
+  .errs p { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.55; }
+  .errs { margin-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
+  .grid > * { min-width: 0; }
+  .office { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; background: var(--bg); }
+  .office-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .office-title { font-size: 16px; margin: 0; }
+  .kind { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 2px; margin: 10px 0; background: var(--bg); }
+  .kind-title { font-size: 15px; font-weight: 700; margin: 0 0 4px; line-height: 1.5; }
+  .kgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 10px; }
+  .kgrid > div { min-width: 0; }
+  .kgrid label { font-size: 13px; font-weight: 400; color: var(--sub); line-height: 1.45; white-space: nowrap; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .link-btn {
+    font: inherit; font-size: 14px; min-height: 44px; padding: 6px 8px; background: none; border: none; color: var(--accent);
+    cursor: pointer; text-decoration: underline;
+  }
+  .result-card h2 { font-size: 20px; margin: 0 0 8px; }
+  .muted { color: var(--sub); }
+  .verdict { padding: 14px 16px; border-radius: 12px; font-weight: 700; font-size: 17px; line-height: 1.55; margin: 8px 0 12px; }
+  .v-ok { background: var(--ok-bg); color: var(--ok); }
+  .v-ng { background: var(--warn-bg); color: var(--warn); }
+  .v-na { background: var(--na-bg); color: var(--text); }
+  .meters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+  .meter { background: var(--accent-weak); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .m-label { font-size: 14px; color: var(--sub); }
+  .m-value { font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .m-sub { font-size: 13px; color: var(--sub); line-height: 1.5; }
+  .r-h { font-size: 16px; margin: 20px 0 6px; }
+  .dl { margin: 0; display: grid; grid-template-columns: 1fr; }
+  .dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .dl dt { color: var(--sub); font-size: 15px; }
+  .dl dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
+  .box-title { font-size: 17px; font-weight: 700; line-height: 1.5; }
+  .box p { margin: 6px 0 0; }
+  .yen { font-size: 26px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; margin-right: 6px; }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-na { background: var(--na-bg); color: var(--text); }
+  .notes { margin: 8px 0 0; padding-left: 20px; font-size: 15px; }
+  .notes li { margin: 6px 0; }
+  .copy-row { margin-top: 16px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul, .text ol { margin: 8px 0; padding-left: 22px; }
+  .text li { margin: 4px 0; }
+  .tbl-wrap { overflow-x: auto; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--accent-weak); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .m-value { font-size: 22px; }
+    .yen { font-size: 22px; }
+    .meters { gap: 8px; }
+    .meter { padding: 10px; }
+    .office { padding: 10px 12px; }
+    .grid { gap: 0 8px; }
+    .kgrid { gap: 0 6px; }
+    .dl div { flex-direction: column; }
+    input, select { font-size: 16px; padding: 8px 10px; }
+    select { padding-right: 44px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>障害者雇用率・法定雇用人数・納付金計算（2.7%対応）</h1>
+  <p class="lead">労働者数と雇用している障害者の人数を入れると、法定雇用障害者数・実雇用率・不足人数を出します。採用パターン別の「あと何人」と、納付金・調整金・報奨金の年額見込みもわかります。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="sec">① 事業主と時点</h2>
+    <div class="field"><label for="employer">事業主の区分</label>
+      <select id="employer">
+        <option value="private">民間企業（一般の民間事業主）</option>
+        <option value="gov">国・地方公共団体</option>
+        <option value="edu">都道府県等の教育委員会</option>
+        <option value="special">特殊法人等</option>
+      </select></div>
+    <div class="field"><label for="ym">どの時点の率で計算するか</label>
+      <select id="ym">
+        <option value="2026-07">2026年7月以降</option>
+        <option value="2026-06">2026年6月まで</option>
+      </select>
+      <p class="hint" id="ym-hint"></p></div>
+
+    <h2 class="sec sec-gap">② 労働者の人数（障害者を含む）</h2>
+    <p class="hint">週の所定労働時間で分けて、人数を入れます。雇っている障害者も含めてください。週20時間未満の人は入れません。</p>
+    <div class="grid">
+      <div class="field"><label for="f-w-0-ft">週30時間以上（人）</label>
+        <input id="f-w-0-ft" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100" data-w="0" data-f="ft"></div>
+      <div class="field"><label for="f-w-0-pt">週20〜30時間（人）</label>
+        <input id="f-w-0-pt" type="text" inputmode="numeric" autocomplete="off" placeholder="例：4" data-w="0" data-f="pt"></div>
+    </div>
+    <div class="errs" id="err-workers" role="alert" hidden></div>
+    <div id="office-area">
+      <p class="hint">除外率が設定された業種の事業所（建設業・医療業など）がある場合は、その事業所の分を上の欄ではなくここに入れます。事業所ごとに除外率を使って計算します。</p>
+      <div id="offices"></div>
+      <button type="button" class="btn" id="add-office">＋ 除外率業種の事業所を追加</button>
+    </div>
+    <p class="hint" id="office-na" hidden>除外率は民間企業のみ入力できます。国・地方公共団体などの控除は別の制度のため、控除した後の人数を上に入れてください。</p>
+
+    <h2 class="sec sec-gap">③ 雇用している障害者の人数</h2>
+    <p class="hint">障害の種別と週の所定労働時間ごとに、人数を入れます。複数の障害がある人は、主たる障害の1つだけで数えます。就労継続支援A型の利用者（週10〜20時間）は入れません。</p>
+    <div id="kinds"></div>
+    <div class="errs" id="err-disabled" role="alert" hidden></div>
+
+    <h2 class="sec sec-gap">④ 年額の見込み（民間企業のみ）</h2>
+    <div class="field"><label for="fy">年度</label>
+      <select id="fy" aria-describedby="fy-hint">
+        <option value="R8">令和8年度（2026年4月〜）</option>
+        <option value="R9">令和9年度（2027年4月〜）</option>
+      </select>
+      <p class="hint" id="fy-hint">上の人数が年間（12か月）ずっと同じだった場合の見込みです。令和8年度は4〜6月が2.5%、7月以降が2.7%で計算します。</p></div>
+  </section>
+
+  <section class="card result-card" aria-labelledby="result-heading">
+    <h2 id="result-heading">結果</h2>
+    <div id="result" aria-live="polite"></div>
+    <div class="copy-row"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>事業主の区分（民間企業など）と、どの時点の率で計算するかを選びます。2026年7月以降は民間企業2.7%です。</li>
+      <li>常用雇用労働者の人数を、週30時間以上と週20〜30時間に分けて入れます。雇っている障害者も含めた人数です。</li>
+      <li>雇用している障害者を、種別（重度身体・重度以外の身体・重度知的・重度以外の知的・精神）と週の労働時間ごとに入れます。</li>
+      <li>結果に、法定雇用障害者数・実雇用率・不足人数、採用パターン別の「あと何人」、従業員が増えても法定人数が増えない余裕、納付金・調整金・報奨金の年額見込みが出ます。</li>
+    </ol>
+    <p>例：従業員100人（全員が週30時間以上）で、重度の身体障害者を週30時間以上で1人雇っている場合、法定雇用障害者数は2人（100×2.7%＝2.7を切り捨て）、対象障害者数は2.0人（重度は1人で2人分）で、達成です。実雇用率は2.00%になります。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>根拠は障害者雇用促進法（43条・54条など）と同法施行令、厚生労働省・JEED（高齢・障害・求職者雇用支援機構）の資料です。</p>
+    <ul>
+      <li><strong>法定雇用障害者数</strong>：算定基礎の労働者数×法定雇用率の1人未満を切り捨てた人数です。民間企業は2026年7月から2.7%（6月までは2.5%）、国・地方公共団体と特殊法人等は3.0%、都道府県等の教育委員会は2.9%です。雇用義務が生じる規模は、民間企業で37.5人以上です。</li>
+      <li><strong>労働者数の数え方</strong>：週30時間以上を1人、週20時間以上30時間未満を0.5人として合計します。週20時間未満の人は入れません。</li>
+      <li><strong>障害者数の数え方</strong>：重度の身体・知的障害者は、週30時間以上で2人分、週20〜30時間で1人分、週10〜20時間で0.5人分です。重度以外の身体・知的は、それぞれ1・0.5・0です。精神障害者は、週30時間以上で1人分、週20〜30時間でも当分の間は1人分（特例）、週10〜20時間で0.5人分です。</li>
+      <li><strong>達成の判定</strong>：率ではなく人数で判定します。対象障害者数が法定雇用障害者数以上なら、実雇用率が2.7%を下回っていても達成です。実雇用率は、対象障害者数÷算定基礎の労働者数を小数第3位で四捨五入して出します。</li>
+      <li><strong>除外率</strong>：除外率が設定された業種の事業所は、労働者数×除外率の1人未満を切り捨てた人数を、労働者数から引きます。このツールは事業所ごとに計算します。除外率は納付金の計算にだけ使い、調整金・報奨金の計算には使いません。</li>
+      <li><strong>あと何人</strong>：1人採用すると労働者数（分母）も増えるため、法定人数が1人繰り上がることがあります。そのため「不足÷1人あたりの人数」では足りない場合があり、採用人数を増やしながら、達成する最小の人数を探して出しています。</li>
+      <li><strong>余裕</strong>：法定雇用障害者数が増えない範囲で、算定上の労働者数があと何人増やせるかです。週20〜30時間の人は0.5人分なので、実人数は余裕の2倍まで増やせます。</li>
+      <li><strong>納付金・調整金・報奨金</strong>：毎月の法定雇用障害者数の年度合計（A）と、対象障害者数の年度合計（B）を比べます。A＞Bなら、不足1人月あたり50,000円が納付金です。B＞Aなら、超過1人月あたり29,000円が調整金（120人月を超える部分は23,000円）です。常用労働者が100人以下の事業主は、超過1人月あたり21,000円の報奨金（420人月を超える部分は16,000円）です。報奨金の基準は、各月の労働者数の4%の年度合計と72人の多い方です。</li>
+    </ul>
+    <p>計算例：令和8年度に従業員300人・障害者7人（週30時間以上）の場合、法定雇用障害者数は4〜6月が7人（2.5%）、7月以降が8人（2.7%）で、年度合計は7×3＋8×9＝93人月です。障害者は7×12＝84人月なので、差の9人月×50,000円＝450,000円が納付金の見込みです。</p>
+    <p>余裕の例：従業員100人（法定2人）の場合、111.0人までは法定2人のままで、あと11.0人の余裕があります。111.5人になると、111.5×2.7%＝3.0105となり、法定が3人に増えます。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は目安です。実際の申告・報告の前に、厚生労働省・JEED・ハローワークの最新の案内で確認してください。</li>
+      <li>除外率が設定される業種に当たるかは、日本標準産業分類に沿った個別の判断です。このツールは、利用者が選んだ業種で計算します。業種の判定は、ハローワークに確認してください。</li>
+      <li>特例子会社・関係会社・企業グループ・事業協同組合等の算定特例は、認定が前提のため計算しません。認定を受けている場合は、合算した人数を入れると、同じ計算式で出せます。</li>
+      <li>役員・兼務役員の扱い、休職者の扱い、派遣労働者の扱い、手帳の更新切れ、診断書での重度の確認など、細かい扱いは公式資料で確認できていない点があります。迷う場合はハローワークで確認してください。</li>
+      <li>国・地方公共団体・教育委員会・特殊法人等は、納付金・調整金・報奨金の対象外です。金額は出さず、法定雇用障害者数・実雇用率・不足だけを計算します。特殊法人等に当たる法人の範囲は、政令で定められています。</li>
+      <li>雇用状況報告は、毎年6月1日現在の状況を、7月15日までにハローワークへ提出します。2027年6月1日分から2.7%・37.5人以上で判定する見込みですが、公式の告知は確認できていません。</li>
+      <li>納付金の申告・納付は、翌年度の4月1日から45日以内です。令和8年度分（2027年）は、5月15日が土曜のため、5月17日（月）が期限です。納付金が100万円以上で、申告時に申請すると、3回に分けて納めることができます。</li>
+      <li>年額の見込みは、年間ずっと同じ人数の前提です。月ごとに人数が変わる場合は、実際の月ごとの人数で計算する必要があります。納付金の申告対象は、常用労働者が100人を超える月が年度に5か月以上ある事業主です。</li>
+      <li>調整金・報奨金の超過が0.5人月になる場合の扱いは、公式資料で確認できていないため、半額で計算しています。在宅就業障害者特例調整金（在宅就業の発注）は計算に含みません。</li>
+      <li>入力した内容は、お使いのブラウザの中だけで計算し、外部には送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>障害者雇用率はいくつですか？ 何人雇う必要がありますか？</h3>
+    <p>2026年7月から、民間企業は2.7%です。常用労働者に法定雇用率をかけた人数（1人未満切り捨て）以上の障害者を雇う義務があります。たとえば従業員100人なら2人、200人なら5人です。このツールで、労働者数と雇用している障害者から不足人数を出せます。</p>
+    <h3>37.5人とは何ですか？</h3>
+    <p>民間企業で、障害者の雇用義務が生じる最小の規模です。37.5人×2.7%＝1.0125で、切り捨てると1人になります。37.0人では0.999で0人です。労働者数は、週20〜30時間の人を0.5人として数えるため、0.5人刻みになります。2026年6月までは、2.5%で40.0人以上でした。</p>
+    <h3>障害者雇用納付金はいくらですか？</h3>
+    <p>常用労働者が100人を超える月が年度に5か月以上ある事業主は、毎月の「法定雇用障害者数−対象障害者数」を年度で合計し、不足1人月あたり50,000円を納めます。このツールの④で、年間ずっと同じ人数の場合の見込みを出せます。</p>
+    <h3>除外率とは何ですか？</h3>
+    <p>建設業・医療業など、障害者の就業が一般的に困難と認められる業種で、雇用義務を軽くする制度です。労働者数から除外率に当たる人数を引いて、法定雇用障害者数を出します。2025年4月に全業種で10ポイント引き下げられました。納付金の計算にだけ使い、調整金・報奨金には使いません。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   人数は 0.5 刻みを「2倍した整数」で持ち、率は千分率の整数（2.7%＝27）で持つ。浮動小数の誤差を避けるため。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var MAX = 1000000;          /* 1欄の人数の上限 */
+  var LIMIT = 2000000;        /* 採用人数の探索上限 */
+  var YM_SWITCH = "2026-07";  /* 率が上がる月 */
+  var RATES = {               /* 千分率 [2026年6月まで, 2026年7月から] */
+    private: [25, 27], special: [28, 30], gov: [28, 30], edu: [27, 29]
+  };
+  var EXCLUSION = {           /* 除外率（千分率）。2025年4月1日以降 */
+    nonferrous: 50, cargo: 50,
+    construction: 100, steel: 100, roadfreight: 100, postal: 100,
+    port: 150, security: 150,
+    railway: 200, medical: 200, roken: 200, kaigoiryo: 200, highered: 200,
+    forestry: 250, metalmine: 300, childwelfare: 300, specialsupport: 350, coal: 400,
+    roadpassenger: 450, elementary: 450, kindergarten: 500, nintei: 500, ship: 700
+  };
+  /* 種別ごとの分子カウント（×2の整数）[週30h以上, 週20〜30h, 週10〜20h] */
+  var KINDS = {
+    sevPhys: [4, 2, 1], phys: [2, 1, 0], sevInt: [4, 2, 1], int: [2, 1, 0], mental: [2, 2, 1]
+  };
+  /* 採用パターン：c2＝分子（対象障害者数）の増え方、w2＝分母（算定基礎）の増え方（どちらも×2の整数） */
+  var PATTERNS = {
+    sevFT: { c2: 4, w2: 2 }, sevPT: { c2: 2, w2: 1 },
+    mildFT: { c2: 2, w2: 2 }, mildPT: { c2: 1, w2: 1 },
+    mentalFT: { c2: 2, w2: 2 }, mentalPT: { c2: 2, w2: 1 },
+    short: { c2: 1, w2: 0 }
+  };
+  var FY_MONTHS = {
+    R8: ["2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12", "2027-01", "2027-02", "2027-03"],
+    R9: ["2027-04", "2027-05", "2027-06", "2027-07", "2027-08", "2027-09", "2027-10", "2027-11", "2027-12", "2028-01", "2028-02", "2028-03"]
+  };
+  var DEADLINE = { R8: "2027-05-17", R9: "2028-05-15" };
+  var has = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  var isObj = function (x) { return x !== null && typeof x === "object"; };
+  var fail = function (error, fix, field) { return { ok: false, error: error, fix: fix, field: field || null }; };
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 人数（0以上の整数）を読み取る。空は {empty:true}。 */
+  function parseCount(s, opt) {
+    var max = opt && opt.max !== undefined ? opt.max : MAX;
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (/^-/.test(t)) return { ok: false, error: "マイナスの人数は使えません。", fix: "0以上の整数で入力してください。" };
+    if (!/^\d+(\.0*)?$/.test(t)) {
+      if (/^\d*\.\d+$/.test(t)) return { ok: false, error: "小数は使えません。", fix: "人数は整数で入力してください（週20〜30時間の人は、その人数をそのまま入れます）。" };
+      return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：100）。" };
+    }
+    var v = Number(t.replace(/\..*$/, ""));
+    if (v > max) return { ok: false, error: "大きすぎます。", fix: "1欄あたり" + max.toLocaleString("ja-JP") + "人以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  function rateOf(employer, ym) { return RATES[employer][ym < YM_SWITCH ? 0 : 1]; }
+
+  /** 入力を検査して整える。成功なら rows・dis などを持つ ctx を返す */
+  function prep(input) {
+    if (!isObj(input)) return fail("入力が読み取れません。", "ページを開き直してください。");
+    var employer = input.employer;
+    if (typeof employer !== "string" || !has(RATES, employer)) return fail("事業主の区分が選ばれていません。", "事業主の区分を選んでください。", "employer");
+    var ym = input.ym;
+    if (typeof ym !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(ym)) return fail("時点の指定が正しくありません。", "時点を選び直してください。", "ym");
+    if (!Array.isArray(input.workers)) return fail("労働者の人数が読み取れません。", "労働者の人数を入力してください。", "w:0:ft");
+    var rows = [], any = false, i, f;
+    for (i = 0; i < input.workers.length; i++) {
+      var w = input.workers[i];
+      if (!isObj(w)) return fail("労働者の人数が読み取れません。", "入力し直してください。", "w:" + i + ":ft");
+      var ind = w.industry == null || w.industry === "" ? null : w.industry;
+      var exRate = 0;
+      if (ind !== null) {
+        if (typeof ind !== "string" || !has(EXCLUSION, ind)) return fail("除外率の業種が正しくありません。", "業種を選び直してください。", "w:" + i + ":ind");
+        if (employer !== "private") return fail("この事業主の区分には、民間の除外率は使えません。", "除外率は民間企業だけに使います。国・地方公共団体などは、控除した後の人数を入力してください。", "w:" + i + ":ind");
+        exRate = EXCLUSION[ind];
+      }
+      var row = { industry: ind, ft: 0, pt: 0, exRate: exRate };
+      var fs = ["ft", "pt"];
+      for (f = 0; f < 2; f++) {
+        var p = parseCount(w[fs[f]]);
+        if (p.empty) continue;
+        if (!p.ok) return fail((fs[f] === "ft" ? "週30時間以上の" : "週20〜30時間の") + "労働者：" + p.error, p.fix, "w:" + i + ":" + fs[f]);
+        row[fs[f]] = p.value;
+        any = true;
+      }
+      rows.push(row);
+    }
+    var dis = [];
+    var list = input.disabled == null ? [] : input.disabled;
+    if (!Array.isArray(list)) return fail("障害者の人数が読み取れません。", "入力し直してください。");
+    var band0 = 0, band1 = 0;
+    for (i = 0; i < list.length; i++) {
+      var d = list[i];
+      if (!isObj(d)) return fail("障害者の人数が読み取れません。", "入力し直してください。");
+      if (typeof d.kind !== "string" || !has(KINDS, d.kind)) return fail("障害の種別が正しくありません。", "種別を選び直してください。");
+      if (d.band !== 0 && d.band !== 1 && d.band !== 2) return fail("労働時間の区分が正しくありません。", "時間の区分を選び直してください。");
+      var pn = parseCount(d.n);
+      var field = "d:" + d.kind + ":" + d.band;
+      if (!pn.ok && !pn.empty) return fail("障害者の人数：" + pn.error, pn.fix, field);
+      var n = pn.ok ? pn.value : 0;
+      if (pn.ok) any = true;
+      if (d.band === 0) band0 += n;
+      if (d.band === 1) band1 += n;
+      dis.push({ kind: d.kind, band: d.band, n: n, typeA: !!d.typeA });
+    }
+    if (!any) return { ok: false, empty: true };
+    var ft = 0, pt = 0, total2 = 0, exclusion = 0, exRows = [];
+    for (i = 0; i < rows.length; i++) {
+      ft += rows[i].ft; pt += rows[i].pt;
+      var t2 = rows[i].ft * 2 + rows[i].pt;
+      var ex = Math.floor(t2 * rows[i].exRate / 2000);   /* 事業所ごとに1人未満を切り捨てる */
+      exRows.push(ex);
+      total2 += t2; exclusion += ex;
+    }
+    if (band0 > ft) return fail("週30時間以上の障害者（" + band0 + "人）が、週30時間以上の労働者（" + ft + "人）を超えています。", "労働者の人数に、雇用している障害者を含めて入力してください。", "band:0");
+    if (band1 > pt) return fail("週20〜30時間の障害者（" + band1 + "人）が、週20〜30時間の労働者（" + pt + "人）を超えています。", "労働者の人数に、雇用している障害者を含めて入力してください。", "band:1");
+    var d2 = 0;
+    for (i = 0; i < dis.length; i++) {
+      if (dis[i].band === 2 && dis[i].typeA) continue;      /* 就労継続支援A型の利用者は特定短時間として算入しない */
+      d2 += KINDS[dis[i].kind][dis[i].band] * dis[i].n;
+    }
+    return { ok: true, employer: employer, ym: ym, rate: rateOf(employer, ym), rows: rows, exRows: exRows, total2: total2, exclusion: exclusion, base2: total2 - 2 * exclusion, d2: d2 };
+  }
+
+  function legalOf(base2, rate) { return Math.floor(base2 * rate / 2000); }
+
+  /** 今の状態：法定雇用障害者数・実雇用率・達成・不足・報告義務・余裕 */
+  function status(input) {
+    var c = prep(input);
+    if (!c.ok) return c;
+    var legal = legalOf(c.base2, c.rate);
+    var need2 = Math.floor(((legal + 1) * 2000 + c.rate - 1) / c.rate);   /* 法定が legal+1 になる最小の算定基礎（×2） */
+    var duty = null;
+    if (c.employer === "private" || c.employer === "special") duty = c.base2 >= Math.floor((2000 + c.rate - 1) / c.rate);
+    return {
+      ok: true, employer: c.employer, ym: c.ym, rate: c.rate,
+      total2: c.total2, total: c.total2 / 2, exclusion: c.exclusion, exRows: c.exRows,
+      base2: c.base2, base: c.base2 / 2,
+      legal: legal, legalNoEx: legalOf(c.total2, c.rate),
+      d2: c.d2, d: c.d2 / 2,
+      actual: c.base2 === 0 ? null : Math.floor((2 * c.d2 * 10000 + c.base2) / (2 * c.base2)) / 100,
+      achieved: c.d2 >= legal * 2,
+      shortage: Math.max(0, legal * 2 - c.d2) / 2,
+      reportDuty: duty,
+      headroom: (need2 - 1 - c.base2) / 2,
+      nextThreshold: (need2 - c.base2) / 2
+    };
+  }
+
+  /** あと何人採用すれば達成か（採用で分母も増える）。k＝人数、届かなければ null */
+  function hires(input, pattern, target) {
+    var c = prep(input);
+    if (!c.ok) return c;
+    var pat = null;
+    if (typeof pattern === "string" && has(PATTERNS, pattern)) pat = PATTERNS[pattern];
+    else if (isObj(pattern) && typeof pattern.c2 === "number" && typeof pattern.w2 === "number" && pattern.c2 >= 0 && pattern.w2 >= 0 && pattern.c2 % 1 === 0 && pattern.w2 % 1 === 0) pat = pattern;
+    if (!pat) return fail("採用の型が正しくありません。", "採用の型を選び直してください。");
+    var tr = null;
+    if (target !== undefined && target !== null) {
+      if (typeof target !== "number" || target % 1 !== 0 || target < 0 || target >= c.rows.length) return fail("採用先の事業所が正しくありません。", "採用先を選び直してください。");
+      tr = c.rows[target];
+    }
+    var L0 = legalOf(c.base2, c.rate);
+    if (c.d2 >= L0 * 2) return { ok: true, k: 0 };
+    if (pat.c2 <= 0) return { ok: true, k: null };
+    var trTot = tr ? tr.ft * 2 + tr.pt : 0;
+    var exOld = tr ? Math.floor(trTot * tr.exRate / 2000) : 0;
+    for (var k = 1; k <= LIMIT; k++) {
+      var total2 = c.total2 + k * pat.w2;
+      var ex = tr ? c.exclusion - exOld + Math.floor((trTot + k * pat.w2) * tr.exRate / 2000) : c.exclusion;
+      if (c.d2 + k * pat.c2 >= legalOf(total2 - 2 * ex, c.rate) * 2) return { ok: true, k: k };
+    }
+    return { ok: true, k: null };
+  }
+
+  /** 年額の見込み：納付金・調整金・報奨金（民間のみ） */
+  function annual(input) {
+    if (!isObj(input)) return fail("入力が読み取れません。", "ページを開き直してください。");
+    if (typeof input.employer !== "string" || !has(RATES, input.employer)) return fail("事業主の区分が選ばれていません。", "事業主の区分を選んでください。", "employer");
+    var months, fy = typeof input.fy === "string" ? input.fy : null;
+    if (input.months !== undefined && input.months !== null) {
+      if (!Array.isArray(input.months) || input.months.length !== 12) return fail("月ごとの入力が12か月分ありません。", "12か月分を指定してください。");
+      months = input.months;
+    } else {
+      if (!fy || !has(FY_MONTHS, fy)) return fail("年度が選ばれていません。", "年度を選んでください。", "fy");
+      months = FY_MONTHS[fy].map(function (ym) { return { ym: ym, workers: input.workers, disabled: input.disabled }; });
+    }
+    if (input.employer !== "private") {
+      return { ok: true, eligible: false, reason: "納付金・調整金・報奨金の対象は一般の民間事業主だけです（国・地方公共団体・教育委員会・特殊法人等は対象外）。" };
+    }
+    var A = 0, Aadj = 0, Rw = 0, B2 = 0, over = 0;
+    for (var i = 0; i < 12; i++) {
+      var m = months[i];
+      if (!isObj(m)) return fail("月ごとの入力が正しくありません。", "入力し直してください。");
+      var c = prep({ employer: "private", ym: m.ym, workers: m.workers, disabled: m.disabled });
+      if (!c.ok) return c;
+      A += legalOf(c.base2, c.rate);               /* 納付金の法定人数：除外率を使う */
+      Aadj += legalOf(c.total2, c.rate);           /* 調整金の法定人数：除外率を使わない */
+      Rw += Math.floor(c.total2 * 40 / 2000);      /* 報奨金の基準：各月の労働者数×4%（1人未満切捨て） */
+      B2 += c.d2;
+      if (c.total2 >= 201) over++;                 /* 100.5人以上＝100人を超える月 */
+    }
+    var res = { ok: true, eligible: true, over100Months: over, deadline: fy ? DEADLINE[fy] : null, B: B2 / 2 };
+    if (over >= 5) {
+      res.group = "levy";
+      var diff2 = Math.max(0, A * 2 - B2);
+      res.levy = { A: A, B: B2 / 2, shortage: diff2 / 2, amount: diff2 * 25000 };
+      var ex2 = Math.max(0, B2 - 2 * Aadj);
+      res.adjustment = { A: Aadj, B: B2 / 2, excess: ex2 / 2, amount: Math.min(ex2, 240) * 14500 + Math.max(0, ex2 - 240) * 11500 };
+      res.installmentOK = res.levy.amount >= 1000000;
+    } else {
+      res.group = "reward";
+      var base = Math.max(Rw, 72);
+      var rx2 = Math.max(0, B2 - 2 * base);
+      res.reward = { A: base, B: B2 / 2, excess: rx2 / 2, amount: Math.min(rx2, 840) * 10500 + Math.max(0, rx2 - 840) * 8000 };
+    }
+    return res;
+  }
+
+  function formatNumber(v, dec) {
+    return Number(v).toLocaleString("ja-JP", { minimumFractionDigits: dec || 0, maximumFractionDigits: dec === undefined ? 1 : dec });
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, parseCount: parseCount, formatNumber: formatNumber,
+    status: status, hires: hires, annual: annual,
+    EXCLUSION: EXCLUSION, PATTERNS: PATTERNS, KINDS: KINDS, FY_MONTHS: FY_MONTHS, RATES: RATES
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "disability-employment-rate-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var IND = [
+    ["nonferrous", "非鉄金属第一次製錬・精製業"], ["cargo", "貨物運送取扱業"], ["construction", "建設業"], ["steel", "鉄鋼業"],
+    ["roadfreight", "道路貨物運送業"], ["postal", "郵便業（信書便を含む）"], ["port", "港湾運送業"], ["security", "警備業"],
+    ["railway", "鉄道業"], ["medical", "医療業"], ["roken", "介護老人保健施設"], ["kaigoiryo", "介護医療院"],
+    ["highered", "高等教育機関"], ["forestry", "林業（狩猟業を除く）"], ["metalmine", "金属鉱業"], ["childwelfare", "児童福祉事業"],
+    ["specialsupport", "特別支援学校（視覚障害専門を除く）"], ["coal", "石炭・亜炭鉱業"], ["roadpassenger", "道路旅客運送業"],
+    ["elementary", "小学校"], ["kindergarten", "幼稚園"], ["nintei", "幼保連携型認定こども園"], ["ship", "船員等による船舶運航等の事業"]
+  ];
+  var INDNAME = {};
+  IND.forEach(function (x) { INDNAME[x[0]] = x[1]; });
+  var KLIST = [
+    ["sevPhys", "重度身体障害者"], ["phys", "重度以外の身体障害者"], ["sevInt", "重度知的障害者"], ["int", "重度以外の知的障害者"], ["mental", "精神障害者（手帳あり）"]
+  ];
+  var BANDS = ["週30時間以上", "週20〜30時間", "週10〜20時間"];
+  var PATLABEL = {
+    sevFT: "重度身体・重度知的（週30時間以上）", sevPT: "重度身体・重度知的（週20〜30時間）",
+    mildFT: "重度以外の身体・知的（週30時間以上）", mildPT: "重度以外の身体・知的（週20〜30時間）",
+    mentalFT: "精神（週30時間以上）", mentalPT: "精神（週20〜30時間）",
+    short: "特定短時間（週10〜20時間の重度身体・重度知的・精神）"
+  };
+  var RATENAME = { private: "民間企業", gov: "国・地方公共団体", edu: "都道府県等の教育委員会", special: "特殊法人等" };
+  var offices = [];   /* {ind, ft, pt} */
+  var copyText = "";
+
+  /* ---- 入力欄の組み立て ---- */
+  function buildKinds() {
+    var h = "";
+    KLIST.forEach(function (k) {
+      h += '<div class="kind"><p class="kind-title">' + k[1] + '</p><div class="kgrid">';
+      for (var b = 0; b < 3; b++) {
+        var id = "f-d-" + k[0] + "-" + b;
+        h += '<div><label for="' + id + '">' + BANDS[b] + '</label><input id="' + id + '" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-d="' + k[0] + ':' + b + '"></div>';
+      }
+      h += "</div></div>";
+    });
+    $("kinds").innerHTML = h;
+  }
+  function buildOffices() {
+    var h = "";
+    offices.forEach(function (o, i) {
+      var n = i + 1;
+      h += '<div class="office"><div class="office-head"><h3 class="office-title">除外率業種の事業所 ' + n + '</h3><button type="button" class="link-btn" data-del="' + i + '">削除</button></div>';
+      h += '<div class="field"><label for="f-w-' + n + '-ind">業種</label><select id="f-w-' + n + '-ind" data-o="' + i + '" data-f="ind">';
+      h += '<option value="">選んでください</option>';
+      IND.forEach(function (x) { h += '<option value="' + x[0] + '"' + (o.ind === x[0] ? " selected" : "") + ">" + x[1] + "（" + (C.EXCLUSION[x[0]] / 10) + "%）</option>"; });
+      h += '</select></div><div class="grid">';
+      h += '<div class="field"><label for="f-w-' + n + '-ft">週30時間以上（人）</label><input id="f-w-' + n + '-ft" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="' + o.ft + '" data-o="' + i + '" data-f="ft"></div>';
+      h += '<div class="field"><label for="f-w-' + n + '-pt">週20〜30時間（人）</label><input id="f-w-' + n + '-pt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="' + o.pt + '" data-o="' + i + '" data-f="pt"></div>';
+      h += "</div></div>";
+    });
+    $("offices").innerHTML = h;
+    $("add-office").disabled = offices.length >= 10;
+  }
+
+  /* ---- 画面の値 → 計算の入力 ---- */
+  function readState() {
+    var employer = $("employer").value;
+    var priv = employer === "private";
+    var workers = [{ industry: null, ft: $("f-w-0-ft").value, pt: $("f-w-0-pt").value }];
+    if (priv) offices.forEach(function (o) { workers.push({ industry: o.ind || null, ft: o.ft, pt: o.pt }); });
+    var disabled = [];
+    KLIST.forEach(function (k) {
+      for (var b = 0; b < 3; b++) disabled.push({ kind: k[0], band: b, n: $("f-d-" + k[0] + "-" + b).value });
+    });
+    return { employer: employer, ym: $("ym").value, fy: $("fy").value, workers: workers, disabled: disabled };
+  }
+
+  function save() {
+    try {
+      var s = readState();
+      localStorage.setItem(STORE, JSON.stringify({
+        employer: s.employer, ym: s.ym, fy: s.fy, ft: $("f-w-0-ft").value, pt: $("f-w-0-pt").value, offices: offices,
+        d: s.disabled.map(function (x) { return x.n; })
+      }));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v || typeof v !== "object") return;
+      if (typeof v.employer === "string" && $("employer").querySelector('option[value="' + v.employer + '"]')) $("employer").value = v.employer;
+      if (typeof v.ym === "string" && $("ym").querySelector('option[value="' + v.ym + '"]')) $("ym").value = v.ym;
+      if (typeof v.fy === "string" && $("fy").querySelector('option[value="' + v.fy + '"]')) $("fy").value = v.fy;
+      if (typeof v.ft === "string") $("f-w-0-ft").value = v.ft;
+      if (typeof v.pt === "string") $("f-w-0-pt").value = v.pt;
+      if (Array.isArray(v.offices)) offices = v.offices.slice(0, 10).filter(function (o) { return o && typeof o === "object"; }).map(function (o) { return { ind: typeof o.ind === "string" ? o.ind : "", ft: String(o.ft == null ? "" : o.ft), pt: String(o.pt == null ? "" : o.pt) }; });
+      if (Array.isArray(v.d)) { var i = 0; KLIST.forEach(function (k) { for (var b = 0; b < 3; b++, i++) if (typeof v.d[i] === "string") $("f-d-" + k[0] + "-" + b).value = v.d[i]; }); }
+    } catch (e) {}
+  }
+
+  /* ---- 表示の部品 ---- */
+  function P(x, dec) { return C.formatNumber(x, dec); }
+  function yen(n) { return Number(n).toLocaleString("ja-JP") + "円"; }
+  function dateJa(iso) { var m = /^(\d+)-(\d+)-(\d+)$/.exec(iso || ""); return m ? m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日" : ""; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function product(base2, rate) { return Number((base2 * rate / 2000).toFixed(4)); }
+
+  function clearInvalid() {
+    var els = document.querySelectorAll('[aria-invalid="true"]');
+    for (var i = 0; i < els.length; i++) els[i].removeAttribute("aria-invalid");
+  }
+  function markField(field) {
+    if (!field) return;
+    var ids = [], p = field.split(":");
+    if (p[0] === "w") ids.push("f-w-" + p[1] + "-" + p[2]);
+    else if (p[0] === "d") ids.push("f-d-" + p[1] + "-" + p[2]);
+    else if (p[0] === "band") KLIST.forEach(function (k) { ids.push("f-d-" + k[0] + "-" + p[1]); });
+    ids.forEach(function (id) { var e = $(id); if (e) e.setAttribute("aria-invalid", "true"); });
+  }
+  function showErr(where, r) {
+    ["err-workers", "err-disabled"].forEach(function (id) { $(id).hidden = true; $(id).innerHTML = ""; });
+    if (!r || r.ok || r.empty) return;
+    var f = r.field || "", id = f.charAt(0) === "d" || f.indexOf("band") === 0 ? "err-disabled" : "err-workers";
+    $(id).innerHTML = "<p>" + esc(r.error) + esc(r.fix || "") + "</p>";
+    $(id).hidden = false;
+    markField(f);
+  }
+
+  /* ---- 結果 ---- */
+  function render() {
+    clearInvalid();
+    var s = readState();
+    var priv = s.employer === "private";
+    $("office-area").hidden = !priv;
+    $("office-na").hidden = priv;
+    $("fy").disabled = !priv;
+    /* 時点の選択肢に率を出す */
+    var r1 = C.RATES[s.employer];
+    $("ym").options[0].textContent = "2026年7月以降（" + (r1[1] / 10) + "%）";
+    $("ym").options[1].textContent = "2026年6月まで（" + (r1[0] / 10) + "%）";
+    $("ym-hint").textContent = "2026年7月から" + RATENAME[s.employer] + "の法定雇用率は" + (r1[1] / 10) + "%です。6月までの率で見たい時は、下を選びます。";
+    var out = $("result"), copyBtn = $("copy");
+    var st = C.status({ employer: s.employer, ym: s.ym, workers: s.workers, disabled: s.disabled });
+    showErr("", st);
+    if (!st.ok) {
+      copyText = ""; copyBtn.disabled = true;
+      out.innerHTML = st.empty ? '<p class="muted">人数を入れると、ここに結果が出ます。</p>' : '<p class="muted">入力の赤字を直すと、結果が出ます。</p>';
+      save();
+      return;
+    }
+    var h = "", cp = [];
+    var rateTxt = (st.rate / 10) + "%";
+    /* 判定 */
+    if (st.legal === 0) {
+      h += '<div class="verdict v-na">法定雇用障害者数は0人です。算定基礎の労働者数が' + P(st.base) + '人で、' + P(st.base) + '人×' + rateTxt + '＝' + product(st.base2, st.rate) + '（1人未満は切り捨て）のため、今の人数では雇用義務は生じません。</div>';
+      cp.push("法定雇用障害者数：0人（算定基礎" + P(st.base) + "人×" + rateTxt + "＝" + product(st.base2, st.rate) + "）");
+    } else if (st.achieved) {
+      h += '<div class="verdict v-ok">法定雇用率を達成しています。法定雇用障害者数' + st.legal + '人に対し、対象障害者数は' + P(st.d, 1) + '人です。</div>';
+      cp.push("達成：法定" + st.legal + "人／対象障害者数" + P(st.d, 1) + "人");
+    } else {
+      h += '<div class="verdict v-ng">あと' + P(st.shortage, 1) + '人分、不足しています。法定雇用障害者数' + st.legal + '人に対し、対象障害者数は' + P(st.d, 1) + '人です。</div>';
+      cp.push("不足：" + P(st.shortage, 1) + "人（法定" + st.legal + "人／対象障害者数" + P(st.d, 1) + "人）");
+    }
+    h += '<div class="meters">';
+    h += '<div class="meter"><div class="m-label">法定雇用障害者数</div><div class="m-value">' + st.legal + '人</div><div class="m-sub">' + P(st.base) + '人×' + rateTxt + '＝' + product(st.base2, st.rate) + '、1人未満を切り捨て</div></div>';
+    h += '<div class="meter"><div class="m-label">対象障害者数</div><div class="m-value">' + P(st.d, 1) + '人</div><div class="m-sub">重度は2人分などで数えた合計</div></div>';
+    h += '<div class="meter"><div class="m-label">実雇用率</div><div class="m-value">' + (st.actual === null ? "—" : P(st.actual, 2) + "%") + '</div><div class="m-sub">法定雇用率は' + rateTxt + '。達成は人数で判定します</div></div>';
+    h += '<div class="meter"><div class="m-label">不足</div><div class="m-value">' + P(st.shortage, 1) + '人</div><div class="m-sub">0.5人刻みで表示</div></div>';
+    h += "</div>";
+    cp.push("実雇用率：" + (st.actual === null ? "—" : P(st.actual, 2) + "%") + "（算定基礎" + P(st.base) + "人、対象障害者数" + P(st.d, 1) + "人、法定雇用率" + rateTxt + "）");
+    /* 内訳 */
+    h += '<h3 class="r-h">内訳</h3><dl class="dl">';
+    h += "<div><dt>常用雇用労働者の総数</dt><dd>" + P(st.total) + "人</dd></div>";
+    if (st.exclusion > 0) {
+      h += "<div><dt>除外率で控除する人数（事業所ごとに切り捨て）</dt><dd>" + st.exclusion + "人</dd></div>";
+      h += "<div><dt>算定基礎の労働者数（控除後）</dt><dd>" + P(st.base) + "人</dd></div>";
+      h += "<div><dt>除外率を使わない場合の法定人数（調整金・報奨金の算定用）</dt><dd>" + st.legalNoEx + "人</dd></div>";
+    } else {
+      h += "<div><dt>算定基礎の労働者数</dt><dd>" + P(st.base) + "人</dd></div>";
+    }
+    if (st.reportDuty === true) h += '<div><dt>雇用状況報告（毎年6月1日現在）</dt><dd><span class="badge b-warn">義務あり</span>報告対象の規模以上です</dd></div>';
+    else if (st.reportDuty === false) h += '<div><dt>雇用状況報告（毎年6月1日現在）</dt><dd><span class="badge b-na">義務なし</span>報告対象の規模に届きません</dd></div>';
+    else h += '<div><dt>雇用状況報告・通報</dt><dd><span class="badge b-na">要確認</span>国・地方公共団体等は別の通報制度です</dd></div>';
+    h += "</dl>";
+    /* 採用 */
+    var target = null;
+    var named = [];
+    if (priv) offices.forEach(function (o, i) { if (o.ind) named.push([i + 1, "除外率の事業所 " + (i + 1) + "（" + INDNAME[o.ind] + "）"]); });
+    var sel = "";
+    if (named.length) {
+      var cur = $("target") ? $("target").value : "";
+      sel = '<div class="field"><label for="target">採用する事業所</label><select id="target"><option value="">除外率のない事業所（既定）</option>';
+      named.forEach(function (x) { sel += '<option value="' + x[0] + '"' + (String(x[0]) === cur ? " selected" : "") + ">" + x[1] + "</option>"; });
+      sel += "</select></div>";
+      if (cur) target = Number(cur);
+    }
+    h += '<h3 class="r-h">あと何人採用すれば達成？</h3>';
+    if (st.legal === 0 || st.achieved) {
+      h += '<p class="muted">' + (st.legal === 0 ? "法定雇用障害者数が0人のため、採用は必要ありません。" : "すでに達成しているため、追加の採用は必要ありません。") + "</p>";
+    } else {
+      h += '<p class="hint">採用すると労働者数（分母）も増えるため、法定雇用障害者数が繰り上がる場合も含めて数えています。</p>' + sel + '<dl class="dl">';
+      Object.keys(PATLABEL).forEach(function (key) {
+        var r = C.hires({ employer: s.employer, ym: s.ym, workers: s.workers, disabled: s.disabled }, key, target);
+        var txt = !r.ok ? "—" : r.k === null ? "この型では達成できません" : r.k === 0 ? "必要なし" : r.k.toLocaleString("ja-JP") + "人";
+        h += "<div><dt>" + PATLABEL[key] + "</dt><dd>" + txt + "</dd></div>";
+        if (r.ok && r.k) cp.push("採用 " + PATLABEL[key] + "：" + r.k + "人");
+      });
+      h += "</dl>";
+    }
+    /* 余裕 */
+    h += '<h3 class="r-h">従業員が増えても法定人数が増えない余裕</h3>';
+    if (st.headroom > 0) {
+      h += '<p>算定基礎の労働者数があと<strong>' + P(st.headroom, 1) + "人分</strong>増えるまでは、法定雇用障害者数は" + st.legal + "人のままです。あと" + P(st.nextThreshold, 1) + "人分増えると、法定雇用障害者数が" + (st.legal + 1) + "人になります。</p>";
+      h += '<p class="hint">週20〜30時間の人は0.5人分なので、実人数は余裕の2倍（' + P(st.headroom * 2) + "人）まで増やせます。除外率の事業所で増える場合は、控除後の人数で考えます。</p>";
+    } else {
+      h += "<p>余裕はありません。算定基礎の労働者数があと<strong>" + P(st.nextThreshold, 1) + "人分</strong>（週20〜30時間の人なら1人）増えると、法定雇用障害者数が" + (st.legal + 1) + "人になります。</p>";
+    }
+    cp.push("余裕：あと" + P(st.headroom, 1) + "人分まで法定" + st.legal + "人のまま（あと" + P(st.nextThreshold, 1) + "人分で" + (st.legal + 1) + "人）");
+    /* 年額 */
+    h += '<h3 class="r-h">年額の見込み（' + (s.fy === "R8" ? "令和8年度" : "令和9年度") + "、年間同じ人数の場合）</h3>";
+    var an = C.annual({ employer: s.employer, fy: s.fy, workers: s.workers, disabled: s.disabled });
+    if (!an.ok) {
+      h += '<p class="muted">年額を計算できません。入力を確かめてください。</p>';
+    } else if (!an.eligible) {
+      h += '<div class="box"><span class="badge b-na">対象外</span>' + esc(an.reason) + "</div>";
+      cp.push("納付金・調整金・報奨金：制度の対象外（" + RATENAME[s.employer] + "）");
+    } else if (an.group === "levy") {
+      var lv = an.levy, ad = an.adjustment;
+      if (lv.amount > 0) {
+        h += '<div class="box"><div class="box-title">障害者雇用納付金</div><div class="yen">' + yen(lv.amount) + '</div><p>不足' + P(lv.shortage, 1) + "人月×50,000円。法定雇用障害者数の年度合計" + lv.A + "人月に対し、対象障害者数の年度合計は" + P(lv.B, 1) + "人月です。</p>";
+        h += "<p>" + (an.installmentOK ? "100万円以上のため、申告時に申請すると3回に分けて納める（延納）ことができます。" : "100万円未満のため、延納の対象外です。") + "</p></div>";
+        cp.push("障害者雇用納付金：" + yen(lv.amount) + "（不足" + P(lv.shortage, 1) + "人月）");
+      } else if (ad.amount > 0) {
+        h += '<div class="box"><div class="box-title">障害者雇用調整金</div><div class="yen">' + yen(ad.amount) + '</div><p>超過' + P(ad.excess, 1) + "人月（120人月までは1人月29,000円、超える部分は23,000円）。除外率は使わず、法定人数の年度合計は" + ad.A + "人月、対象障害者数の年度合計は" + P(ad.B, 1) + "人月です。</p></div>";
+        cp.push("障害者雇用調整金：" + yen(ad.amount) + "（超過" + P(ad.excess, 1) + "人月）");
+      } else {
+        h += '<div class="box"><div class="box-title">納付金・調整金：0円</div><p>法定人数の年度合計（納付金用' + lv.A + "人月、調整金用" + ad.A + "人月）と、対象障害者数の年度合計" + P(lv.B, 1) + "人月が等しいか、その間にあるため、納付金も調整金も0円の見込みです。</p></div>";
+        cp.push("納付金・調整金：0円");
+      }
+      h += '<p class="hint">常用労働者が100人を超える月が5か月以上のため、納付金の申告対象です（達成していても申告が必要です）。申告・納付の期限は' + (an.deadline ? dateJa(an.deadline) + (s.fy === "R9" ? "の見込み（4月1日から45日以内、土日にあたる場合は翌平日）" : "（5月15日が土曜のため）") : "") + "です。</p>";
+    } else {
+      var rw = an.reward;
+      h += '<div class="box"><div class="box-title">障害者雇用報奨金</div><div class="yen">' + yen(rw.amount) + '</div><p>' + (rw.amount > 0 ? "超過" + P(rw.excess, 1) + "人月（420人月までは1人月21,000円、超える部分は16,000円）。" : "対象障害者数の年度合計" + P(rw.B, 1) + "人月が、基準の" + rw.A + "人月以下のため、0円の見込みです。") + "基準は、各月の労働者数の4%の年度合計と72人月の多い方（" + rw.A + "人月）です。除外率は使いません。</p></div>";
+      h += '<p class="hint">常用労働者が100人を超える月が5か月未満のため、納付金の申告対象ではなく、報奨金の申請ができる側として計算しています（申請は4月1日〜7月31日）。</p>';
+      cp.push("障害者雇用報奨金：" + yen(rw.amount));
+    }
+    /* 注記 */
+    h += '<h3 class="r-h">確認してください</h3><ul class="notes">';
+    h += "<li>除外率の業種や、特例子会社・グループ算定の適用は、ハローワークで確認してください（このツールは選んだとおりに計算します）。</li>";
+    h += "<li>手帳の確認、重度の区分、休職者・役員・派遣の扱いは、入力どおりに計算しています。迷う場合は厚生労働省・JEEDの案内で確認してください。</li></ul>";
+    out.innerHTML = h;
+    copyText = "障害者雇用率の計算結果（" + RATENAME[s.employer] + "・" + rateTxt + "）\n" + cp.join("\n");
+    copyBtn.disabled = false;
+    save();
+  }
+
+  /* ---- 操作 ---- */
+  document.addEventListener("input", function (ev) {
+    var e = ev.target;
+    if (e.getAttribute && e.getAttribute("data-o") !== null) offices[Number(e.getAttribute("data-o"))][e.getAttribute("data-f")] = e.value;
+    render();
+  });
+  document.addEventListener("change", function (ev) {
+    var e = ev.target;
+    if (e.getAttribute && e.getAttribute("data-o") !== null) offices[Number(e.getAttribute("data-o"))][e.getAttribute("data-f")] = e.value;
+    render();
+  });
+  document.addEventListener("click", function (ev) {
+    var e = ev.target;
+    if (e.id === "add-office") {
+      if (offices.length < 10) { offices.push({ ind: "", ft: "", pt: "" }); buildOffices(); render(); }
+    } else if (e.getAttribute && e.getAttribute("data-del") !== null) {
+      offices.splice(Number(e.getAttribute("data-del")), 1);
+      buildOffices(); render();
+    }
+  });
+  $("copy").addEventListener("click", function () {
+    var text = copyText, btn = $("copy");
+    function done() {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  buildKinds();
+  load();
+  buildOffices();
+  render();
+})();
+</script>
+</body>
+</html>
