@@ -1,0 +1,1107 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>登録販売者 管理者要件の計算｜研修中はいつまで？1920時間・月80時間</title>
+<meta name="description" content="登録販売者の研修中はいつまで？月別の従事時間から管理者要件（月80時間×24か月・1,920時間みなし）を判定し、不足月数・最速到達月・研修中に戻る時期まで計算します。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/registered-seller-manager-requirement-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="登録販売者 管理者要件の計算｜研修中はいつまで？1920時間・月80時間">
+<meta property="og:description" content="登録販売者の研修中はいつまで？月別の従事時間から管理者要件（月80時間×24か月・1,920時間みなし）を判定し、不足月数・最速到達月・研修中に戻る時期まで計算します。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/registered-seller-manager-requirement-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a4b00; --warn-bg: #fff4e0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --warn: #f5c26b; --warn-bg: #3a2c12;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 19px; margin: 0 0 8px; line-height: 1.4; }
+  .step { font-size: 16px; font-weight: 700; margin: 20px 0 6px; line-height: 1.4; }
+  .step:first-of-type { margin-top: 0; }
+  .field { margin-bottom: 12px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label, .label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px; min-width: 0;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  input[type="date"] { -webkit-appearance: none; appearance: none; display: block; text-align: left; }
+  .row input, .row select { background-color: var(--card); }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer; text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 23px) 50%, calc(100% - 17px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 8px; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; }
+  .warn-note { color: var(--sub); font-size: 14px; margin: 6px 0 0; line-height: 1.6; }
+  .row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+  .row-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
+  .row-grid .field { margin-bottom: 0; }
+  .row-grid .field.wide { grid-column: span 2; }
+  .row-grid label { font-size: 14px; }
+  .row-title { font-size: 14px; color: var(--sub); font-weight: 700; margin: 0 0 6px; }
+  .row-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; font-size: 16px; margin: 0; cursor: pointer; }
+  .check input { width: 22px; height: 22px; min-height: 0; flex: none; accent-color: var(--accent); }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  #result + .btns { margin-top: 14px; }
+  details.more { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 8px; }
+  details.more > summary, details.notes > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: list-item; list-style: none; padding: 10px 0 10px 1.6em; position: relative; line-height: 1.5; }
+  details.more > summary::-webkit-details-marker, details.notes > summary::-webkit-details-marker { display: none; }
+  details.more > summary::before, details.notes > summary::before { content: ""; position: absolute; left: 4px; top: 50%; width: 0; height: 0; margin-top: -6px; border-style: solid; border-width: 6px 0 6px 10px; border-color: transparent transparent transparent var(--accent); transition: transform .15s; }
+  details[open].more > summary::before, details[open].notes > summary::before { transform: rotate(90deg); }
+  .verdict { border-radius: 12px; padding: 16px; margin: 8px 0 14px; }
+  .verdict.ok { background: var(--ok-bg); }
+  .verdict.ng { background: var(--warn-bg); }
+  .verdict-label { font-size: 14px; color: var(--sub); }
+  .verdict-main { font-size: 24px; font-weight: 700; line-height: 1.4; margin: 2px 0; }
+  .verdict.ok .verdict-main { color: var(--ok); }
+  .verdict.ng .verdict-main { color: var(--warn); }
+  .verdict-meta { font-size: 14px; color: var(--sub); margin-top: 4px; }
+  .route { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .route-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .route-name { font-weight: 700; font-size: 16px; }
+  .badge { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 12px; border-radius: 999px; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.ng { background: var(--warn-bg); color: var(--warn); }
+  .route-cond { font-size: 14px; color: var(--sub); margin: 2px 0 6px; }
+  .dl { margin: 0; font-size: 15px; }
+  .dl div { display: flex; gap: 10px; padding: 4px 0; border-top: 1px dashed var(--line); }
+  .dl dt { flex: 0 0 12em; color: var(--sub); }
+  .dl dd { margin: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+  .dl dd .short { color: var(--warn); font-weight: 700; white-space: nowrap; }
+  .dl dd .done { color: var(--ok); font-weight: 700; white-space: nowrap; }
+  .near { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .fc { border-left: 4px solid var(--accent); background: var(--accent-weak); padding: 10px 14px; border-radius: 8px; margin: 8px 0; font-size: 15px; }
+  .fc.alert { border-left-color: var(--warn); background: var(--warn-bg); }
+  .fc strong { font-weight: 700; white-space: nowrap; }
+  .sub-h { font-size: 16px; font-weight: 700; margin: 18px 0 6px; }
+  .notes ul { margin: 6px 0 0; padding-left: 1.3em; font-size: 14px; color: var(--sub); line-height: 1.65; }
+  .notes li { margin: 4px 0; }
+  .placeholder { color: var(--sub); margin: 8px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul, .text ol { margin: 8px 0; padding-left: 1.4em; }
+  .text li { margin: 4px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--accent-weak); }
+  .text td:first-child, .text th:first-child { min-width: 5.5em; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .row-grid { grid-template-columns: 1fr 1fr; }
+    .row-grid .field.wide { grid-column: 1 / -1; }
+    select { padding-left: 10px; padding-right: 32px; background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%; }
+    .dl div { flex-direction: column; gap: 0; }
+    .dl dt { flex: none; }
+    .verdict-main { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>登録販売者 管理者要件・研修中卒業 1920時間計算</h1>
+  <p class="lead">月ごとの従事時間を入れると、第2類・第3類の店舗管理者になれる3ルート（＋経過措置）を判定し、不足月数・不足時間、最速で満たす月、5年の枠から古い月が落ちて研修中に戻る時期までを一画面で出します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading">入力する</h2>
+
+    <p class="step">1. 判定日と、今の区分</p>
+    <div class="field-row">
+      <div class="field">
+        <label for="judge">判定日</label>
+        <input id="judge" type="date" autocomplete="off" aria-describedby="judge-err">
+        <p class="err" id="judge-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="status">今の区分</label>
+        <select id="status">
+          <option value="trainee">研修中</option>
+          <option value="registered">研修中でない</option>
+          <option value="manager">店舗管理者</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint">判定日の前月までの実績で数えます（設定で変更できます）。同じ月に複数の勤務先がある時の数え方が、区分で変わります。</p>
+
+    <p class="step">2. 勤務期間（時間が変わるたびに行を分けます）</p>
+    <p class="hint">月は 2024-04・202404・令和6年4月 のどれでも入力できます。時間は 80・79.5・79:59 のどれでも入力できます。休職・育休の月は 0 の行を入れてください。</p>
+    <div id="rows"></div>
+    <div class="btns">
+      <button type="button" class="btn" id="add-row">＋ 行を追加</button>
+      <button type="button" class="btn plain" id="sample">入力例を入れる</button>
+      <button type="button" class="btn plain" id="reset">全部消す</button>
+    </div>
+
+    <p class="step">3. 研修・経験（当てはまるものにチェック）</p>
+    <label class="check"><input type="checkbox" id="tr-cont">継続的研修を修了している（iiに必要）</label>
+    <label class="check"><input type="checkbox" id="tr-add">追加的研修を修了している（iiに必要）</label>
+    <label class="check"><input type="checkbox" id="mgr-exp">店舗管理者・区域管理者の経験がある（iiiに必要）</label>
+    <label class="check"><input type="checkbox" id="tr-5y">外部研修と同等の研修を通算5年以上受講した（経過措置に必要）</label>
+
+    <p class="step">4. 今後の月あたり時間（任意）</p>
+    <div class="field">
+      <label for="pace">今後、毎月働く時間の見込み</label>
+      <input id="pace" type="text" inputmode="decimal" autocomplete="off" placeholder="例：80" aria-describedby="pace-hint pace-err">
+      <p class="hint" id="pace-hint">入れると「最速で満たす月」と「今のペースなら研修中に戻らないか」を出します。空のままでも判定はできます。</p>
+      <p class="err" id="pace-err" role="alert" hidden></p>
+    </div>
+
+    <details class="more" id="more">
+      <summary>くわしい設定（通常は変えなくて大丈夫です）</summary>
+      <div class="field">
+        <label for="base-rule">判定日の数え方</label>
+        <select id="base-rule">
+          <option value="prevMonth">前月までの実績（既定）</option>
+          <option value="judgeMonth">判定月までを含める</option>
+        </select>
+        <p class="hint">「前月までの実績」は、判定日の前の月までの実績で数えます（既定）。「判定月までを含める」は、判定日の月の実績も含めて数えます。</p>
+      </div>
+      <div class="field">
+        <label for="iii-rule">iii（管理者経験）の月あたり時間</label>
+        <select id="iii-rule">
+          <option value="minashi">通知どおり（1年＋1,920時間）</option>
+          <option value="80h">80時間以上の月12か月</option>
+        </select>
+        <p class="hint">「通知どおり」は、月単位で通算1年以上、合計1,920時間以上で数えます。「80時間以上の月12か月」は、80時間以上の月が12か月でも可とする栃木県の整理です。</p>
+      </div>
+      <div class="field">
+        <label for="iii-win">iii の対象期間</label>
+        <select id="iii-win">
+          <option value="all">期間の限定なし</option>
+          <option value="5y">過去5年に限る</option>
+        </select>
+        <p class="hint">「期間の限定なし」は、通知の文言どおり期間を区切りません。「過去5年に限る」は、過去5年の中だけで数える保守的な見方です。</p>
+      </div>
+      <div class="field">
+        <label for="cross">別の業者を掛け持ちした月の時間</label>
+        <select id="cross">
+          <option value="no">合算しない（保守側）</option>
+          <option value="yes">合算する（要確認）</option>
+        </select>
+        <p class="hint">「合算しない」は、同じ月に複数の業者がある時、最も多い1業者の時間だけを数えます（保守側）。「合算する」は、全業者の時間を足します（要確認）。</p>
+      </div>
+      <div class="field">
+        <label for="min-min">「従事した月」と数える最低時間（分）</label>
+        <input id="min-min" type="text" inputmode="numeric" autocomplete="off" value="1" aria-describedby="minmin-err">
+        <p class="hint">既定は1分（0分の月は数えません）。公式な定義は確認できていません。</p>
+        <p class="err" id="minmin-err" role="alert" hidden></p>
+      </div>
+      <label class="check"><input type="checkbox" id="show-c1">第1類医薬品の店舗の管理者要件（3年）も見る</label>
+      <div id="c1-opts" hidden>
+        <div class="field-row">
+          <div class="field">
+            <label for="future-role">今後の月の区分（予測用）</label>
+            <select id="future-role">
+              <option value="登録販売者">登録販売者</option>
+              <option value="管理者">店舗管理者</option>
+              <option value="一般従事者">一般従事者</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="future-c1">今後の月は第1類対象店舗</label>
+            <select id="future-c1">
+              <option value="no">対象外（既定）</option>
+              <option value="yes">対象</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading">判定結果</h2>
+    <div id="result" aria-live="polite"><p class="placeholder">判定日と勤務期間（開始月・終了月・時間）を入れると、ここに結果が出ます。</p></div>
+    <div class="btns"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>判定日を確かめます（初めは今日の日付です）。今の区分（研修中かどうか）を選びます。</li>
+      <li>勤務期間を入れます。開始月・終了月・月あたりの従事時間・勤務先・区分を1行にします。例えば「2024年12月〜2026年11月、毎月80時間」なら1行です。月によって時間が違う場合は行を分けてください。育休などで働かなかった月は、0時間の行を入れます。</li>
+      <li>研修を修了しているか、管理者の経験があるかをチェックします。</li>
+      <li>結果に、管理者要件を満たすか、満たさないルートはあと何か月・何時間足りないか、最速で満たす月、研修中に戻る月が出ます。「入力例を入れる」を押すと、入力のしかたを確かめられます。</li>
+    </ol>
+    <p>たとえば、判定日が2026年12月14日で、2024年12月〜2026年11月の24か月をすべて月80時間働いた人は、ルートi（過去5年で月80時間以上を通算24か月）を満たし、研修中ではありません。同じ期間が月79時間なら、80時間以上の月が0か月なので原則では満たさず、みなしでも合計1,896時間で1,920時間に24時間足りないため、研修中の扱いです。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>第2類・第3類医薬品の店舗管理者・区域管理者になれる要件は、厚生労働省の通知（薬生発0331第16号など）と、自治体の説明資料をもとに、次のように整理しています。</p>
+    <table>
+      <tr><th>ルート</th><th>条件（原則）</th><th>時間を問わないみなし</th></tr>
+      <tr><td>i：2年</td><td>過去5年のうち、月80時間以上の月が通算24か月以上</td><td>従事した月が通算24か月以上で、過去5年の合計が1,920時間以上</td></tr>
+      <tr><td>ii：<span style="white-space:nowrap">1年＋研修</span></td><td>継続的研修・追加的研修を修了し、過去5年のうち月160時間以上の月が通算12か月以上</td><td>研修を修了し、従事した月が通算12か月以上で、過去5年の合計が1,920時間以上</td></tr>
+      <tr><td>iii：1年＋管理者経験</td><td>管理者の経験があり、月単位で通算1年以上</td><td>従事した月が通算12か月以上で、合計1,920時間以上（通知に月あたりの時間の記載はありません）</td></tr>
+      <tr><td>経過措置</td><td>平成21年6月以降で月80時間以上の月が通算60か月以上、かつ研修を通算5年以上受講</td><td>従事した月が60か月以上で、合計4,800時間以上</td></tr>
+    </table>
+    <p>どれか1つでも満たせば管理者要件を満たし、どれも満たさない人が「研修中の登録販売者」です。「過去5年」は、実績の最後の月を含む60か月です。判定月が1か月進むたびに、いちばん古い月が枠の外に出ます。i・iiは5年の枠で数えるため、古い月が落ちると、満たさなくなって研修中に戻ることがあります。</p>
+    <p>時間は分の単位で比べ、四捨五入しません。「以上」は含みます。80時間ちょうど（4,800分）は満たし、79時間59分は満たしません。</p>
+    <p>計算例：2021年12月〜2023年11月の24か月を月80時間働き、その後は働いていない人は、実績の最後の月が2026年11月なら、枠（2021年12月〜2026年11月）に24か月が全部入るため、iを満たします。実績の最後の月が2026年12月になると、2021年12月が枠から外れて23か月になり、2027年1月の判定月から研修中に戻ります。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この計算は目安です。実際に管理者として届け出られるかは、店舗の所在地の都道府県・保健所設置市などの窓口で確認してください。条文の原文（e-Gov）との照合は済んでいません（未確認）。</li>
+      <li>公式な資料で確認できなかった点は、設定にして画面の注記で示しています。判定日・境界月の数え方、月の途中の入退職、休職・産休・育休の扱い、分単位の端数、「従事した月」と数える最低時間、iiiの月あたり時間と5年の限定、iiの研修をどの年度分修了すればよいか、などです。</li>
+      <li>同じ月に複数の勤務先がある場合は、保守側（少なく数える側）を既定にしています。研修中の人は「同一業者の同一店舗」で月80時間以上の月だけを数え、別の業者の時間は合算しません（平成27年3月13日の事務連絡Q&Aによる。令和5年以降も有効かは要確認です）。</li>
+      <li>今の区分は、過去の月にも一律で当てはめています。実際は、その月の時点で研修中だったかどうかで変わることがあります。</li>
+      <li>第1類医薬品の店舗は、過去5年で通算3年（月80時間以上、またはみなしで合計2,880時間以上）の別の要件です。要指導医薬品の店舗は別の規定（経過措置）ですが、同じ数字で目安を出しています。</li>
+      <li>令和8年6月の通知改正は、確認できた範囲では管理者要件の計算部分を変えていません。制度は変わることがあるため、最新の通知を確かめてください。</li>
+      <li>入力した内容はこの端末のブラウザの中だけで計算し、外部には送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>登録販売者の研修中は、いつまでですか？</h3>
+    <p>過去5年のうち、月80時間以上を通算2年（i）、月160時間以上を通算1年と研修（ii）、管理者経験と1年（iii）のどれかを満たすまでです。このツールに月別の時間を入れると、満たす月（最速）と、あと何か月・何時間足りないかが分かります。</p>
+    <h3>月80時間に足りない月があると、どうなりますか？</h3>
+    <p>80時間未満の月は「80時間以上の月」には数えられません。ただし、従事した月が通算24か月以上で、過去5年の合計が1,920時間以上であれば、月ごとの時間を問わず満たすとみなされます（1,920時間のみなし）。結果には、原則とみなしのどちらが近いかも出ます。</p>
+    <h3>5年の枠から古い月が外れると、研修中に戻りますか？</h3>
+    <p>i・iiは過去5年の枠で数えるため、古い月が外れて条件を下回れば研修中に戻ります。結果の「研修中に戻る時期」に、今後の従事が0時間の場合と、今のペースを続けた場合の月を出します。iii（管理者経験）と経過措置は5年の限定が確認できないため、外れない前提で計算しています（要確認）。</p>
+    <h3>複数の店舗で働いた月は、時間を合計できますか？</h3>
+    <p>研修中でない登録販売者は、同一業者の複数店舗の合計で80時間以上なら数えられるとされています。研修中の人は同一業者の同一店舗に限られます。別の業者の掛け持ちを合算できる根拠は確認できていないため、既定では合算せず、設定で選べるようにしています。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   時間はすべて分（整数）で持つ。月は "YYYY-MM"（月番号 = 年×12 + 月-1 で足し引きする）。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var H = 60;                      // 1時間 = 60分
+  var MAX_MONTH_MIN = 744 * H;     // 1か月の上限（31日×24時間）
+  var MAX_SPAN = 600;              // 1行で入れられる期間の上限（か月）
+  var YM_MIN_YEAR = 2000, YM_MAX_YEAR = 2100;
+  var SYSTEM_START = "2009-06";    // 登録販売者制度の開始（改正薬事法の施行）
+
+  /* ---------- 文字の整え ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[‐-―−ー]/g, "-");
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function commas(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function ymOf(y, m) { return y + "-" + pad2(m); }
+  function ymIndex(ym) { return +ym.slice(0, 4) * 12 + (+ym.slice(5, 7) - 1); }
+  function ymFromIndex(k) { return Math.floor(k / 12) + "-" + pad2((k % 12) + 1); }
+  function addMonths(ym, n) { return ymFromIndex(ymIndex(ym) + n); }
+  function fmtYm(ym) { return ym.slice(0, 4) + "年" + (+ym.slice(5, 7)) + "月"; }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysIn(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function eraYear(era, n) {
+    var base = /^(令和|R)$/i.test(era) ? 2018 : 1988;
+    return base + (n === "元" ? 1 : +n);
+  }
+
+  /** 月の読み取り。「2024-04」「202404」「2024年4月」「令和6年4月」「R6.4」 */
+  function parseYm(s) {
+    var t = norm(s).replace(/\s+/g, "");
+    if (t === "") return { ok: false, empty: true };
+    var m, y, mo;
+    if ((m = /^(令和|平成|R|H)(元|\d{1,2})(?:年|[-\/.])(\d{1,2})月?$/i.exec(t))) { y = eraYear(m[1], m[2]); mo = +m[3]; }
+    else if ((m = /^(\d{4})(?:年|[-\/.])(\d{1,2})月?$/.exec(t))) { y = +m[1]; mo = +m[2]; }
+    else if ((m = /^(\d{4})(\d{2})$/.exec(t))) { y = +m[1]; mo = +m[2]; }
+    else return { ok: false, error: "月として読み取れません。", fix: "2024-04・202404・令和6年4月 のように入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: "月は1〜12の範囲で入力してください。", fix: "2024-04 のように入力してください。" };
+    if (y < YM_MIN_YEAR || y > YM_MAX_YEAR) return { ok: false, error: YM_MIN_YEAR + "〜" + YM_MAX_YEAR + "年の範囲外です。", fix: "年を" + YM_MIN_YEAR + "〜" + YM_MAX_YEAR + "年で入力してください。" };
+    return { ok: true, ym: ymOf(y, mo) };
+  }
+
+  /** 日付の読み取り（実在する日付だけ。うるう年も考慮）。2009年6月1日〜2100年12月31日 */
+  function parseDate(s) {
+    var t = norm(s).replace(/\s+/g, "");
+    if (t === "") return { ok: false, empty: true };
+    var m, y, mo, d;
+    if ((m = /^(令和|平成|R|H)(元|\d{1,2})(?:年|[-\/.])(\d{1,2})(?:月|[-\/.])(\d{1,2})日?$/i.exec(t))) { y = eraYear(m[1], m[2]); mo = +m[3]; d = +m[4]; }
+    else if ((m = /^(\d{4})(?:年|[-\/.])(\d{1,2})(?:月|[-\/.])(\d{1,2})日?$/.exec(t))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(t))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else return { ok: false, error: "日付として読み取れません。", fix: "2026-12-14 のように入力してください。" };
+    if (mo < 1 || mo > 12 || d < 1 || d > daysIn(y, mo)) {
+      return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しない日付です。", fix: "日付を確かめて入力し直してください。" };
+    }
+    var ym = ymOf(y, mo);
+    if (ym < SYSTEM_START || y > YM_MAX_YEAR) {
+      return { ok: false, error: "登録販売者制度の開始（2009年6月）以降、2100年までの日付で入力してください。", fix: "2009-06-01〜2100-12-31 の範囲で入力してください。" };
+    }
+    return { ok: true, date: ym + "-" + pad2(d), ym: ym };
+  }
+
+  /** 時間の読み取り → 分。「80」「79.5」「79:59」「79時間59分」。小数は分に四捨五入 */
+  function parseHours(s) {
+    var t = norm(s).replace(/[\s,]/g, "");
+    if (t === "") return { ok: false, empty: true };
+    if (t.charAt(0) === "-") return { ok: false, error: "マイナスの時間は入力できません。", fix: "0以上で入力してください。" };
+    var m, min;
+    if ((m = /^(\d+):(\d{1,2})$/.exec(t)) || (m = /^(\d+)時間(\d{1,2})分?$/.exec(t))) {
+      if (+m[2] >= 60) return { ok: false, error: "分は0〜59で入力してください。", fix: "79:59 のように、分は59までで入力してください。" };
+      min = +m[1] * H + +m[2];
+    } else if ((m = /^(\d+)分$/.exec(t))) {
+      min = +m[1];
+    } else if (/^(\d+\.?\d*|\.\d+)(時間|h)?$/i.test(t)) {
+      min = Math.round(parseFloat(t) * H);
+    } else {
+      return { ok: false, error: "時間として読み取れません。", fix: "80 や 79:59 のように、時間で入力してください（例：80）。" };
+    }
+    if (!isFinite(min) || min > MAX_MONTH_MIN) return { ok: false, error: "1か月は最大744時間（31日×24時間）です。", fix: "744時間以内で入力してください。" };
+    return { ok: true, minutes: min };
+  }
+
+  /** 表示用の時間（79時間59分／80時間／1,920時間／24分） */
+  function formatMinutes(min) {
+    min = Math.round(min);
+    var h = Math.floor(min / H), m = min % H;
+    if (h === 0 && m > 0) return m + "分";
+    return commas(h) + "時間" + (m ? m + "分" : "");
+  }
+
+  /* ---------- 判定（仕様メモ10章） ---------- */
+  function toMonthMap(months) {
+    var map = {};
+    for (var k = 0; k < months.length; k++) {
+      var e = months[k];
+      (map[e.ym] || (map[e.ym] = [])).push(e);
+    }
+    return map;
+  }
+  function sumBy(entries, keyFn) {
+    var acc = {}, keys = [];
+    for (var k = 0; k < entries.length; k++) {
+      var key = keyFn(entries[k]);
+      if (!(key in acc)) { acc[key] = 0; keys.push(key); }
+      acc[key] += entries[k].minutes;
+    }
+    return keys.map(function (x) { return acc[x]; });
+  }
+  function maxOf(a) { var m = 0; for (var k = 0; k < a.length; k++) if (a[k] > m) m = a[k]; return m; }
+
+  /** 同一月の80/160時間判定に使う時間（S4 Q&A）。研修中・管理者＝同一業者・同一店舗の最大、研修中でない登録販売者＝同一業者の最大 */
+  function monthQualMinutes(entries, traineeLike) {
+    if (!entries.length) return 0;
+    return maxOf(sumBy(entries, traineeLike
+      ? function (e) { return e.employerId + "/" + e.storeId; }
+      : function (e) { return e.employerId; }));
+  }
+  /** みなし合計・従事月に使う月の時間。既定は80/160判定と同じ数え方（保守側）。別業者の合算を選んだ時だけ全勤務先の合計 */
+  function monthCountedMinutes(entries, traineeLike, cross) {
+    if (!entries.length) return 0;
+    if (cross) { var s = 0; for (var k = 0; k < entries.length; k++) s += entries[k].minutes; return s; }
+    return monthQualMinutes(entries, traineeLike);
+  }
+  function windowMonths(base, n) {
+    var out = [], b = ymIndex(base);
+    for (var k = b - (n - 1); k <= b; k++) out.push(ymFromIndex(k));
+    return out;
+  }
+  function stats(monthMap, win, thresholdMin, opts, filter) {
+    var cThr = 0, cAny = 0, sum = 0;
+    for (var k = 0; k < win.length; k++) {
+      var all = monthMap[win[k]] || [];
+      var e = filter ? all.filter(filter) : all;
+      var q = monthQualMinutes(e, opts.traineeLike);
+      var t = monthCountedMinutes(e, opts.traineeLike, opts.cross);
+      if (q >= thresholdMin) cThr++;
+      if (t > 0 && t >= opts.minMin) cAny++;
+      sum += t;
+    }
+    return { window: win.length ? [win[0], win[win.length - 1]] : null, cThr: cThr, cAny: cAny, sum: sum };
+  }
+  /** 全ルート共通の不足量。principle=null は「月あたり時間の原則」を持たないルート（iii の既定） */
+  function shortfall(s, needMonths, needMinutes, missing, usePrinciple) {
+    var principle = usePrinciple === false ? null : { months: Math.max(0, needMonths - s.cThr) };
+    var minashi = { months: Math.max(0, needMonths - s.cAny), minutes: Math.max(0, needMinutes - s.sum) };
+    var nearer = principle && !(minashi.months < principle.months) ? "principle" : "minashi";
+    var tie = !!principle && minashi.months === principle.months;
+    return { principle: principle, minashi: minashi, nearer: nearer, tie: tie, missing: missing || [] };
+  }
+
+  function judge(input, base) {
+    var monthMap = toMonthMap(input.months || []);
+    var mm = Number(input.minMinutesForMonth);
+    var opts = {
+      traineeLike: input.currentStatus !== "registered",
+      cross: !!input.crossEmployerMinashi,
+      minMin: mm >= 1 ? mm : 1                        // 0分の月は決して数えない
+    };
+    var W5 = windowMonths(base, 60);
+    var Wall = Object.keys(monthMap).filter(function (ym) { return ym <= base; }).sort(); // base より後の月は集計しない
+    var Wtr = Wall.filter(function (ym) { return ym >= SYSTEM_START; });
+    var r = { detail: {} };
+    var s;
+    s = stats(monthMap, W5, 80 * H, opts);
+    r.detail.i = s;
+    r.i = s.cThr >= 24 || (s.cAny >= 24 && s.sum >= 1920 * H);
+    r.iShort = shortfall(s, 24, 1920 * H, []);
+
+    s = stats(monthMap, W5, 160 * H, opts);
+    r.detail.ii = s;
+    var trained = !!(input.trainingContinuous && input.trainingAdditional);
+    r.ii = trained && (s.cThr >= 12 || (s.cAny >= 12 && s.sum >= 1920 * H));
+    r.iiShort = shortfall(s, 12, 1920 * H, (input.trainingContinuous ? [] : ["継続的研修"]).concat(input.trainingAdditional ? [] : ["追加的研修"]));
+
+    var iii80 = input.iiiMonthlyRule === "80h";
+    s = stats(monthMap, input.iiiWindow === "5y" ? W5 : Wall, 80 * H, opts);
+    if (input.iiiWindow !== "5y") s.window = [Wall[0] || null, base];
+    r.detail.iii = s;
+    r.iii = !!input.hasManagerExp && ((s.cAny >= 12 && s.sum >= 1920 * H) || (iii80 && s.cThr >= 12));
+    r.iiiShort = shortfall(s, 12, 1920 * H, input.hasManagerExp ? [] : ["管理者経験"], iii80);
+
+    s = stats(monthMap, Wtr, 80 * H, opts);
+    s.window = [SYSTEM_START, base];
+    r.detail.transitional = s;
+    r.transitional = !!input.trainingYears5 && (s.cThr >= 60 || (s.cAny >= 60 && s.sum >= 4800 * H));
+    r.transitionalShort = shortfall(s, 60, 4800 * H, input.trainingYears5 ? [] : ["研修通算5年以上受講"]);
+
+    s = stats(monthMap, W5, 80 * H, opts, function (e) { return e.class1Eligible && e.role !== "一般従事者"; });
+    r.detail.class1 = s;
+    r.class1 = s.cThr >= 36 || (s.cAny >= 36 && s.sum >= 2880 * H);
+    r.class1Short = shortfall(s, 36, 2880 * H, []);
+
+    r.manager = r.i || r.ii || r.iii || r.transitional;
+    r.trainee = !r.manager;
+    return r;
+  }
+
+  /* ---------- 判定日 → 実績締め月 → 判定月 ---------- */
+  function baseFromJudgeDate(input) {
+    var jm = String(input.judgeDate).slice(0, 7);
+    return input.baseMonthRule === "judgeMonth" ? jm : addMonths(jm, -1);
+  }
+  function effectiveJudgeMonth(input, base) {
+    return input.baseMonthRule === "judgeMonth" ? base : addMonths(base, 1);
+  }
+
+  /* ---------- 予測 ---------- */
+  /** base より後の月を、同一事業者・同一店舗の単一エントリ（ペース）で b まで補う。既存入力のある月は既存を優先 */
+  function withFutureMonths(input, base, b, paceMinutes) {
+    var months = (input.months || []).slice();
+    var existing = {};
+    for (var k = 0; k < months.length; k++) existing[months[k].ym] = true;
+    for (var ym = addMonths(base, 1); ym <= b; ym = addMonths(ym, 1)) {
+      if (existing[ym]) continue;
+      months.push({ ym: ym, minutes: paceMinutes || 0, employerId: "__future__", storeId: "__future__",
+        role: input.futureRole || "登録販売者", class1Eligible: !!input.futureClass1Eligible });
+    }
+    var copy = {};
+    for (var key in input) if (Object.prototype.hasOwnProperty.call(input, key)) copy[key] = input[key];
+    copy.months = months;
+    return copy;
+  }
+  /** 今のペースでの最速到達（key = 'manager' | 'class1'）。120か月以内に到達しなければ null */
+  function forecastReach(input, base, key) {
+    key = key || "manager";
+    var pace = input.pacePerMonth || 0;
+    for (var k = 0; k <= 120; k++) {
+      var b = addMonths(base, k);
+      if (judge(withFutureMonths(input, base, b, pace), b)[key]) {
+        return { baseMonth: b, effectiveJudgeMonth: effectiveJudgeMonth(input, b) };
+      }
+    }
+    return null;
+  }
+  /** 研修中に戻る最初の月（assume = 'pace' | 'zero'）。現在未達なら null、60か月以内に外れなければ null */
+  function forecastExpiry(input, base, assume) {
+    if (!judge(input, base).manager) return null;
+    var pace = assume === "zero" ? 0 : (input.pacePerMonth || 0);
+    for (var k = 1; k <= 60; k++) {
+      var b = addMonths(base, k);
+      if (!judge(withFutureMonths(input, base, b, pace), b).manager) {
+        return { baseMonth: b, effectiveJudgeMonth: effectiveJudgeMonth(input, b) };
+      }
+    }
+    return null;
+  }
+
+  /* ---------- 画面の入力（文字列）→ 全部の結果 ---------- */
+  var WORKPLACE = { A1: ["A", "1"], A2: ["A", "2"], B1: ["B", "1"] };
+  var ROLES = ["一般従事者", "登録販売者", "管理者"];
+
+  function describeRoute(key, name, cond, r, thrH, needM, needH, windowText, showPrinciple) {
+    var s = r.detail[key], sf = r[key + "Short"];
+    return {
+      key: key, name: name, cond: cond, met: !!r[key], windowText: windowText,
+      thrH: thrH, needM: needM, needMinutes: needH * H,
+      cThr: s.cThr, cAny: s.cAny, sum: s.sum,
+      showPrinciple: showPrinciple, short: sf
+    };
+  }
+
+  function analyze(f) {
+    var errors = [], rowWarnings = [], months = [];
+    var jd = parseDate(f.judgeDate);
+    if (!jd.ok && !jd.empty) errors.push({ field: "judgeDate", error: jd.error, fix: jd.fix });
+
+    var rows = f.rows || [];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var ps = parseYm(row.start), pe = parseYm(row.end), ph = parseHours(row.hours);
+      if (ps.empty && pe.empty && ph.empty) continue;
+      var bad = false;
+      [["start", ps], ["end", pe], ["hours", ph]].forEach(function (x) {
+        if (!x[1].ok && !x[1].empty) { errors.push({ field: "row" + i + "." + x[0], error: x[1].error, fix: x[1].fix }); bad = true; }
+      });
+      var a = ps.ok ? ymIndex(ps.ym) : 0, b = pe.ok ? ymIndex(pe.ym) : 0;
+      if (ps.ok && pe.ok) {
+        if (b < a) { errors.push({ field: "row" + i + ".end", error: "終了月が開始月より前です。", fix: "終了月を開始月以降にしてください。" }); bad = true; }
+        else if (b - a + 1 > MAX_SPAN) { errors.push({ field: "row" + i + ".end", error: "期間が長すぎます（1行は600か月まで）。", fix: "期間を分けて入力してください。" }); bad = true; }
+      }
+      if (bad) continue;
+      if (ps.empty || pe.empty || ph.empty) {
+        rowWarnings.push({ row: i, text: "この行は開始月・終了月・時間のどれかが空のため、計算に入れていません。" });
+        continue;
+      }
+      var wp = WORKPLACE[row.workplace] || WORKPLACE.A1;
+      var role = ROLES.indexOf(row.role) >= 0 ? row.role : "登録販売者";
+      for (var k = a; k <= b; k++) {
+        months.push({ ym: ymFromIndex(k), minutes: ph.minutes, employerId: wp[0], storeId: wp[1], role: role, class1Eligible: !!row.class1 });
+      }
+    }
+
+    var pace = parseHours(f.pace);
+    if (!pace.ok && !pace.empty) errors.push({ field: "pace", error: pace.error, fix: pace.fix });
+    var minMin = 1, mt = norm(f.minMinutes).replace(/[\s,]/g, "");
+    if (mt !== "") {
+      if (/^-?\d+$/.test(mt)) minMin = Math.max(1, +mt);
+      else errors.push({ field: "minMinutes", error: "最低時間は数字で入力してください。", fix: "1 以上の整数（分）で入力してください（例：1）。" });
+    }
+    if (errors.length) return { ok: false, errors: errors };
+    if (jd.empty || !months.length) return { ok: false, empty: true, rowWarnings: rowWarnings };
+
+    var input = {
+      months: months, judgeDate: jd.date, baseMonthRule: f.baseMonthRule === "judgeMonth" ? "judgeMonth" : "prevMonth",
+      currentStatus: f.currentStatus === "registered" || f.currentStatus === "manager" ? f.currentStatus : "trainee",
+      crossEmployerMinashi: !!f.crossEmployerMinashi, minMinutesForMonth: minMin,
+      trainingContinuous: !!f.trainingContinuous, trainingAdditional: !!f.trainingAdditional,
+      hasManagerExp: !!f.hasManagerExp, trainingYears5: !!f.trainingYears5,
+      iiiMonthlyRule: f.iiiMonthlyRule === "80h" ? "80h" : "minashi", iiiWindow: f.iiiWindow === "5y" ? "5y" : "all",
+      futureRole: ROLES.indexOf(f.futureRole) >= 0 ? f.futureRole : "登録販売者", futureClass1Eligible: !!f.futureClass1Eligible,
+      pacePerMonth: pace.ok ? pace.minutes : 0
+    };
+    var base = baseFromJudgeDate(input);
+    var judgeMonth = effectiveJudgeMonth(input, base);
+    var r = judge(input, base);
+    var win5 = r.detail.i.window;
+    var win5Text = fmtYm(win5[0]) + "〜" + fmtYm(win5[1]);
+
+    var routes = [
+      describeRoute("i", "i：2年（月80時間）", "過去5年のうち、月80時間以上の月が通算24か月以上（みなし：従事24か月＋合計1,920時間）", r, 80, 24, 1920, win5Text + "（過去5年）", true),
+      describeRoute("ii", "ii：1年＋研修（月160時間）", "継続的研修・追加的研修を修了し、過去5年のうち月160時間以上の月が通算12か月以上（みなし：従事12か月＋合計1,920時間）", r, 160, 12, 1920, win5Text + "（過去5年）", true),
+      describeRoute("iii", "iii：1年＋管理者経験", "管理者の経験があり、従事12か月以上＋合計1,920時間以上" + (input.iiiMonthlyRule === "80h" ? "（80時間以上の月12か月でも可）" : ""), r, 80, 12, 1920,
+        input.iiiWindow === "5y" ? win5Text + "（過去5年に限る）" : "実績締め月（" + fmtYm(base) + "）までの全期間", input.iiiMonthlyRule === "80h"),
+      describeRoute("transitional", "経過措置：5年＋研修5年", "2009年6月以降で月80時間以上の月が通算60か月以上、かつ研修を通算5年以上受講（みなし：従事60か月＋合計4,800時間）", r, 80, 60, 4800,
+        "2009年6月〜" + fmtYm(base), true)
+    ];
+    var class1Route = describeRoute("class1", "第1類の店舗の管理者（3年）", "対象店舗で登録販売者・管理者として、過去5年のうち月80時間以上の月が通算36か月以上（みなし：従事36か月＋合計2,880時間）", r, 80, 36, 2880, win5Text + "（過去5年）", true);
+
+    var hasPace = pace.ok;
+    var reach = hasPace ? forecastReach(input, base, "manager") : undefined;
+    var reachClass1 = hasPace && f.showClass1 ? forecastReach(input, base, "class1") : undefined;
+    var expiryZero = r.manager ? forecastExpiry(input, base, "zero") : undefined;
+    var expiryPace = r.manager && hasPace ? forecastExpiry(input, base, "pace") : undefined;
+    var jIdx = ymIndex(judgeMonth);
+    [reach, reachClass1, expiryZero, expiryPace].forEach(function (x) {
+      if (x) x.monthsFromJudge = ymIndex(x.effectiveJudgeMonth) - jIdx;
+    });
+
+    /* 注記（未確認・要確認は推測で埋めず、ここに出す） */
+    var notes = [];
+    var N = function (id, text) { notes.push({ id: id, text: text }); };
+    var statusName = { trainee: "研修中の登録販売者", registered: "研修中でない登録販売者", manager: "店舗管理者・区域管理者" }[input.currentStatus];
+    N("base", "判定日の数え方：" + (input.baseMonthRule === "judgeMonth" ? "判定日の月までを含めて" : "判定日の前月までの実績で") + "数えています。判定日当日を含むか、境界の月の定義は公式資料で確認できていません（未確認）。");
+    N("status", "今の区分（" + statusName + "）の数え方を、過去の月にも一律で当てはめています。実際は月ごとに研修中かどうかが変わる場合があります（要確認）。");
+    if (input.currentStatus !== "registered") {
+      N("s4q1", "研修中の人は、同じ月に複数の勤務先がある場合「同一業者の同一店舗において月80時間以上実務を行った場合に限り」その月を数えます（平成27年3月13日事務連絡Q&A 問1）。このQ&Aは平成26年通知が前提で、令和5年以降も有効かは要確認です。");
+    }
+    if (input.currentStatus === "manager") {
+      N("manager-status", "店舗管理者はQ&A問2（研修中でない登録販売者の同一業者・複数店舗の合算）の対象外のため、研修中と同じ数え方にしています（未確認）。");
+    }
+    var multi = false, byYm = {};
+    months.forEach(function (e) { (byYm[e.ym] || (byYm[e.ym] = {}))[e.employerId + "/" + e.storeId] = true; });
+    Object.keys(byYm).forEach(function (ym) { if (Object.keys(byYm[ym]).length > 1) multi = true; });
+    if (input.crossEmployerMinashi) {
+      N("cross", "別業者の掛け持ち時間を、みなし合計に合算しています。出典に認める記載がなく、自治体により認められない可能性があります（要確認）。");
+    } else if (multi) {
+      N("cross-off", "同じ月に複数の勤務先がある月は、保守側（最も多い1グループだけ数える）で計算しています。足し合わせると結果が変わる場合は、くわしい設定で確かめてください（要確認）。");
+    }
+    if (input.hasManagerExp) {
+      if (input.iiiMonthlyRule === "80h") N("iii-80h", "iiiを「80時間以上の月12か月でも可」（栃木県資料の整理）で判定しています。通知本文には月あたりの時間の記載がなく、自治体で扱いが違います（要確認）。");
+      else N("iii-monthly", "iiiは通知本文に月あたりの時間の記載がないため、みなし（従事12か月以上＋合計1,920時間以上）だけで判定しています。栃木県は80時間と整理しており、自治体で異なります（要確認）。");
+      if (input.iiiWindow === "5y") N("iii-window", "iiiを過去5年に限って数えています（保守側）。通知の文言には「過去5年」の限定がなく、東京都も5年の限定はないと説明しています（要確認）。");
+      else N("iii-window", "iiiは通知の文言に「過去5年」の限定がないため、実績締め月までの全期間で数え、5年枠では失効しない前提です。自治体の判断が分かれる可能性があります（要確認）。");
+    }
+    if (input.trainingYears5) N("transitional", "経過措置は「研修を通算5年以上受講」の証明が必要です（自己申告のチェックで計算しています）。「当分の間」の措置で、終期は示されていません。");
+    if (!(input.trainingContinuous && input.trainingAdditional)) {
+      N("training", "継続的研修・追加的研修は、修了しているかどうかだけで判定しています。どの年度分が必要か、受講の時期の制約は出典に記載がなく未確認です。");
+    }
+    if (minMin > 1) N("min", "「従事した月」と数える最低時間を" + minMin + "分にしています。公式な定義は確認できていません（未確認）。");
+    if (f.showClass1) {
+      N("class1", "第1類：一般従事者（合格前）の実務を除く明文の規定は確認できていません（要確認）。このツールは、対象店舗での登録販売者・管理者の月だけを数えています。");
+      N("yoshido", "要指導医薬品の店舗は、規則附則第6条第2項の経過措置という別の規定で、第1類と同様の3年要件とされています。このツールは同じ数字で目安を出していますが、別規定のため窓口で確認してください。");
+    }
+
+    /* コピー用の要約 */
+    var L = [];
+    L.push("登録販売者 管理者要件の判定（目安）");
+    L.push("判定日：" + jd.date + "（実績締め月 " + fmtYm(base) + "／判定月 " + fmtYm(judgeMonth) + "）");
+    var okNames = routes.filter(function (x) { return x.met; }).map(function (x) { return x.key === "transitional" ? "経過措置" : x.key; });
+    L.push("結果：" + (r.manager ? "管理者要件を満たす（" + okNames.join("・") + "）" : "研修中の扱い（i・ii・iii・経過措置のどれも未達）"));
+    routes.forEach(function (x) {
+      L.push("・" + x.name + "：" + (x.met ? "充足" : "未達")
+        + "（従事" + x.cAny + "か月・合計" + formatMinutes(x.sum) + (x.showPrinciple ? "・" + x.thrH + "時間以上の月" + x.cThr + "か月" : "") + "）");
+    });
+    if (reach !== undefined && !r.manager) L.push("最速で満たす月：" + (reach ? "実績締め月 " + fmtYm(reach.baseMonth) + "（判定月 " + fmtYm(reach.effectiveJudgeMonth) + "）" : "10年以内には到達しません"));
+    if (expiryZero !== undefined) L.push("従事が0時間の場合に研修中へ戻る判定月：" + (expiryZero ? fmtYm(expiryZero.effectiveJudgeMonth) : "5年枠では外れません"));
+    L.push("※目安です。最終判断は都道府県・保健所設置市の窓口で確認してください。出典：薬生発0331第16号ほか。");
+
+    return {
+      ok: true, base: base, judgeMonth: judgeMonth, window: win5, windowText: win5Text,
+      result: r, routes: routes, class1Route: class1Route,
+      reach: reach, reachClass1: reachClass1, expiryZero: expiryZero, expiryPace: expiryPace,
+      pace: hasPace ? pace.minutes : null, notes: notes, rowWarnings: rowWarnings,
+      summaryText: L.join("\n")
+    };
+  }
+
+  return {
+    parseYm: parseYm, parseDate: parseDate, parseHours: parseHours, formatMinutes: formatMinutes,
+    addMonths: addMonths, fmtYm: fmtYm, ymIndex: ymIndex,
+    toMonthMap: toMonthMap, windowMonths: windowMonths, shortfall: shortfall, judge: judge,
+    baseFromJudgeDate: baseFromJudgeDate, effectiveJudgeMonth: effectiveJudgeMonth,
+    withFutureMonths: withFutureMonths, forecastReach: forecastReach, forecastExpiry: forecastExpiry,
+    analyze: analyze
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "registered-seller-manager-requirement-calculator:v1"; /* localStorage のキーはツール名で始める */
+  var $ = function (id) { return document.getElementById(id); };
+  var rowsEl = $("rows"), resultEl = $("result"), copyBtn = $("copy");
+  var rows = [];
+  var lastText = "";
+
+  function blankRow() { return { start: "", end: "", hours: "", workplace: "A1", role: "登録販売者", class1: false }; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- 勤務期間の行 ---------- */
+  function field(labelText, id, node) {
+    var wrap = el("div", "field");
+    var lab = el("label", null, labelText);
+    lab.setAttribute("for", id);
+    wrap.appendChild(lab);
+    wrap.appendChild(node);
+    return wrap;
+  }
+  function textInput(id, key, ph, inputmode) {
+    var inp = el("input");
+    inp.type = "text"; inp.id = id; inp.autocomplete = "off"; inp.placeholder = ph;
+    inp.setAttribute("inputmode", inputmode);
+    inp.setAttribute("data-key", key);
+    return inp;
+  }
+  function selectInput(id, key, opts) {
+    var sel = el("select"); sel.id = id; sel.setAttribute("data-key", key);
+    opts.forEach(function (o) { var op = el("option", null, o[1]); op.value = o[0]; sel.appendChild(op); });
+    return sel;
+  }
+  function renderRows() {
+    rowsEl.textContent = "";
+    var showC1 = $("show-c1").checked;
+    rows.forEach(function (row, i) {
+      var box = el("div", "row"); box.setAttribute("data-i", i);
+      box.appendChild(el("p", "row-title", "勤務期間 " + (i + 1)));
+      var grid = el("div", "row-grid");
+      var start = textInput("r" + i + "-start", "start", "例 202404", "numeric");
+      var end = textInput("r" + i + "-end", "end", "例 202611", "numeric");
+      var hours = textInput("r" + i + "-hours", "hours", "例 80", "decimal");
+      var place = selectInput("r" + i + "-place", "workplace", [["A1", "① 基本の勤務先"], ["A2", "② 同じ業者の別店舗"], ["B1", "③ 別の業者"]]);
+      var role = selectInput("r" + i + "-role", "role", [["登録販売者", "登録販売者"], ["一般従事者", "一般従事者"], ["管理者", "店舗管理者"]]);
+      start.value = row.start; end.value = row.end; hours.value = row.hours; place.value = row.workplace; role.value = row.role;
+      grid.appendChild(field("開始月", "r" + i + "-start", start));
+      grid.appendChild(field("終了月", "r" + i + "-end", end));
+      grid.appendChild(field("月あたりの時間", "r" + i + "-hours", hours));
+      grid.appendChild(field("区分", "r" + i + "-role", role));
+      var pf = field("勤務先", "r" + i + "-place", place); pf.className += " wide";
+      grid.appendChild(pf);
+      box.appendChild(grid);
+      var err = el("p", "err"); err.id = "r" + i + "-err"; err.setAttribute("role", "alert"); err.hidden = true;
+      box.appendChild(err);
+      var warn = el("p", "warn-note"); warn.id = "r" + i + "-warn"; warn.hidden = true;
+      box.appendChild(warn);
+      var foot = el("div", "row-foot");
+      if (showC1) {
+        var lab = el("label", "check");
+        var cb = el("input"); cb.type = "checkbox"; cb.id = "r" + i + "-c1"; cb.setAttribute("data-key", "class1"); cb.checked = !!row.class1;
+        lab.appendChild(cb); lab.appendChild(document.createTextNode("第1類医薬品を扱う店舗"));
+        foot.appendChild(lab);
+      }
+      if (rows.length > 1) {
+        var del = el("button", "btn plain", "この行を削除"); del.type = "button"; del.setAttribute("data-del", i);
+        foot.appendChild(del);
+      }
+      if (foot.childNodes.length) box.appendChild(foot);
+      rowsEl.appendChild(box);
+    });
+  }
+
+  rowsEl.addEventListener("input", function (e) {
+    var key = e.target.getAttribute("data-key");
+    var box = e.target.closest(".row");
+    if (!key || !box) return;
+    var row = rows[+box.getAttribute("data-i")];
+    row[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    update();
+  });
+  rowsEl.addEventListener("change", function (e) {
+    var key = e.target.getAttribute("data-key");
+    var box = e.target.closest(".row");
+    if (!key || !box) return;
+    var row = rows[+box.getAttribute("data-i")];
+    if (key === "start" || key === "end") { /* 読めた月は 2024-04 の形にそろえる */
+      var p = C.parseYm(e.target.value);
+      if (p.ok) { e.target.value = p.ym; row[key] = p.ym; }
+    }
+    row[key] = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    update();
+  });
+  rowsEl.addEventListener("click", function (e) {
+    var d = e.target.getAttribute && e.target.getAttribute("data-del");
+    if (d == null) return;
+    rows.splice(+d, 1);
+    renderRows();
+    update();
+  });
+  $("add-row").addEventListener("click", function () {
+    rows.push(blankRow());
+    renderRows();
+    var last = $("r" + (rows.length - 1) + "-start");
+    if (last) last.focus();
+    update();
+  });
+  $("reset").addEventListener("click", function () {
+    rows = [blankRow()];
+    ["tr-cont", "tr-add", "mgr-exp", "tr-5y"].forEach(function (id) { $(id).checked = false; });
+    $("pace").value = "";
+    renderRows();
+    update();
+  });
+  $("sample").addEventListener("click", function () {
+    var jd = C.parseDate($("judge").value);
+    var base = jd.ok ? C.addMonths(jd.ym, -1) : C.addMonths(todayStr().slice(0, 7), -1);
+    rows = [{ start: C.addMonths(base, -19), end: base, hours: "90", workplace: "A1", role: "登録販売者", class1: false }];
+    $("pace").value = "60";
+    renderRows();
+    update();
+  });
+
+  /* ---------- 入力の読み取り ---------- */
+  function readForm() {
+    return {
+      judgeDate: $("judge").value, baseMonthRule: $("base-rule").value, currentStatus: $("status").value,
+      rows: rows, trainingContinuous: $("tr-cont").checked, trainingAdditional: $("tr-add").checked,
+      hasManagerExp: $("mgr-exp").checked, trainingYears5: $("tr-5y").checked,
+      pace: $("pace").value, minMinutes: $("min-min").value,
+      iiiMonthlyRule: $("iii-rule").value, iiiWindow: $("iii-win").value, crossEmployerMinashi: $("cross").value === "yes",
+      futureRole: $("future-role").value, futureClass1Eligible: $("future-c1").value === "yes",
+      showClass1: $("show-c1").checked
+    };
+  }
+
+  /* ---------- エラー表示（入力欄のすぐ下に、理由と直し方を赤字で） ---------- */
+  var FIELD_LABEL = { start: "開始月", end: "終了月", hours: "月あたりの時間" };
+  function setInvalid(node, bad) {
+    if (!node) return;
+    if (bad) node.setAttribute("aria-invalid", "true"); else node.removeAttribute("aria-invalid");
+  }
+  function showErrors(res) {
+    var errs = res.errors || [];
+    function one(field, inputId, errId) {
+      var list = errs.filter(function (e) { return e.field === field; });
+      var p = $(errId);
+      p.textContent = list.map(function (e) { return e.error + e.fix; }).join(" ");
+      p.hidden = !list.length;
+      setInvalid($(inputId), !!list.length);
+    }
+    one("judgeDate", "judge", "judge-err");
+    one("pace", "pace", "pace-err");
+    one("minMinutes", "min-min", "minmin-err");
+    rows.forEach(function (row, i) {
+      var list = errs.filter(function (e) { return e.field.indexOf("row" + i + ".") === 0; });
+      var p = $("r" + i + "-err");
+      p.textContent = "";
+      list.forEach(function (e) {
+        var ln = el("span", null, FIELD_LABEL[e.field.split(".")[1]] + "：" + e.error + e.fix);
+        ln.style.display = "block";
+        p.appendChild(ln);
+      });
+      p.hidden = !list.length;
+      ["start", "end", "hours"].forEach(function (k) {
+        setInvalid($("r" + i + "-" + k), list.some(function (e) { return e.field === "row" + i + "." + k; }));
+      });
+      var w = (res.rowWarnings || []).filter(function (x) { return x.row === i; })[0];
+      $("r" + i + "-warn").textContent = w ? w.text : "";
+      $("r" + i + "-warn").hidden = !w;
+    });
+  }
+
+  /* ---------- 結果の表示 ---------- */
+  function line(dl, label, content, cls) {
+    var d = el("div");
+    d.appendChild(el("dt", null, label));
+    var dd = el("dd");
+    if (typeof content === "string") dd.textContent = content;
+    else content.forEach(function (c) { dd.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    if (cls) dd.className = cls;
+    d.appendChild(dd);
+    dl.appendChild(d);
+  }
+  function span(cls, text) { return el("span", cls, text); }
+
+  function routeNode(x, opt) {
+    var box = el("div", "route");
+    var head = el("div", "route-head");
+    head.appendChild(el("span", "route-name", x.name));
+    head.appendChild(el("span", "badge " + (x.met ? "ok" : "ng"), x.met ? "充足" : "未達"));
+    box.appendChild(head);
+    box.appendChild(el("p", "route-cond", x.cond));
+    var dl = el("dl", "dl");
+    var sf = x.short;
+    if (x.showPrinciple && sf.principle) {
+      var pm = sf.principle.months;
+      line(dl, "月" + x.thrH + "時間以上の月", [x.cThr + "／" + x.needM + "か月　", pm === 0 ? span("done", "達成") : span("short", "あと" + pm + "か月")]);
+    }
+    var mm = sf.minashi.months, mt = sf.minashi.minutes;
+    line(dl, "みなし（時間不問）", [
+      "従事した月 " + x.cAny + "／" + x.needM + "か月、合計 " + C.formatMinutes(x.sum) + "／" + C.formatMinutes(x.needMinutes) + "　",
+      mm === 0 && mt === 0 ? span("done", "達成") : span("short", "あと" + (mm ? mm + "か月" : "") + (mm && mt ? "・" : "") + (mt ? C.formatMinutes(mt) : ""))
+    ]);
+    if (sf.missing.length) line(dl, "追加条件", [span("short", "未達：" + sf.missing.join("・"))]);
+    line(dl, "数えた期間", x.windowText);
+    box.appendChild(dl);
+    if (!x.met && x.showPrinciple && sf.principle) {
+      box.appendChild(el("p", "near", sf.tie
+        ? "不足月数は、原則（月" + x.thrH + "時間以上の月）・みなし（合計時間）とも同じ（あと" + sf.principle.months + "か月）です。"
+        : "不足月数が少ないのは「" + (sf.nearer === "principle" ? "原則（月" + x.thrH + "時間以上の月）" : "みなし（合計時間）") + "」の側です。"));
+    }
+    if (!x.met && !(x.showPrinciple && sf.principle)) {
+      box.appendChild(el("p", "near", "通知には月あたりの時間の基準がないため、みなし（月数と合計時間）だけで判定しています。"));
+    }
+    return box;
+  }
+
+  function fc(alert, children) {
+    var d = el("div", "fc" + (alert ? " alert" : ""));
+    children.forEach(function (c) { d.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return d;
+  }
+  function strong(t) { return el("strong", null, t); }
+
+  function renderResult(res) {
+    resultEl.textContent = "";
+    lastText = "";
+    if (!res.ok) {
+      resultEl.appendChild(el("p", "placeholder", res.errors
+        ? "入力欄の赤字を直すと、結果が出ます。"
+        : "判定日と勤務期間（開始月・終了月・時間）を入れると、ここに結果が出ます。"));
+      copyBtn.disabled = true;
+      return;
+    }
+    var r = res.result;
+    var v = el("div", "verdict " + (r.manager ? "ok" : "ng"));
+    v.appendChild(el("div", "verdict-label", C.fmtYm(res.judgeMonth) + " の判定"));
+    v.appendChild(el("div", "verdict-main", r.manager ? "管理者要件を満たしています" : "研修中の扱いです（4つのルートはどれも未達）"));
+    if (r.manager) {
+      var names = res.routes.filter(function (x) { return x.met; }).map(function (x) { return x.key === "transitional" ? "経過措置" : x.key; });
+      v.appendChild(el("div", "verdict-meta", "満たすルート：" + names.join("・")));
+    }
+    v.appendChild(el("div", "verdict-meta", "実績締め月 " + C.fmtYm(res.base) + "／過去5年の枠 " + res.windowText));
+    resultEl.appendChild(v);
+
+    /* 予測 */
+    resultEl.appendChild(el("h3", "sub-h", r.manager ? "研修中に戻る時期（5年の枠から古い月が落ちる）" : "最速で満たす月"));
+    if (!r.manager) {
+      if (res.reach === undefined) resultEl.appendChild(fc(false, ["「今後、毎月働く時間の見込み」を入れると、最速で満たす月を出します。"]));
+      else if (res.reach === null) resultEl.appendChild(fc(false, ["月" + C.formatMinutes(res.pace) + "のペースでは、10年以内には満たしません。ペースを上げて試してください。"]));
+      else resultEl.appendChild(fc(false, ["今のペース（月" + C.formatMinutes(res.pace) + "）なら、実績締め月 ", strong(C.fmtYm(res.reach.baseMonth)), " まで働くと満たします。判定月は ", strong(C.fmtYm(res.reach.effectiveJudgeMonth)), "（あと" + res.reach.monthsFromJudge + "か月）です。"]));
+    } else {
+      var ez = res.expiryZero;
+      if (ez === null) resultEl.appendChild(fc(false, ["今後の従事が0時間でも、5年の枠で外れないルート（iii・経過措置）で満たすため、研修中には戻りません（要確認）。"]));
+      else resultEl.appendChild(fc(ez.monthsFromJudge <= 12, ["今後の従事が0時間の場合：実績締め月 ", strong(C.fmtYm(ez.baseMonth)), " に古い月が枠から落ち、判定月 ", strong(C.fmtYm(ez.effectiveJudgeMonth)), " から研修中に戻ります（判定月からあと" + ez.monthsFromJudge + "か月）。"]));
+      if (res.expiryPace !== undefined) {
+        var ep = res.expiryPace;
+        if (ep === null) resultEl.appendChild(fc(false, ["今のペース（月" + C.formatMinutes(res.pace) + "）を続ければ、研修中には戻りません。"]));
+        else resultEl.appendChild(fc(true, ["今のペース（月" + C.formatMinutes(res.pace) + "）でも、判定月 ", strong(C.fmtYm(ep.effectiveJudgeMonth)), " から研修中に戻ります。ペースを上げる必要があります。"]));
+      } else {
+        resultEl.appendChild(el("p", "hint", "「今後、毎月働く時間の見込み」を入れると、今のペースでの見通しも出ます。"));
+      }
+    }
+
+    /* ルート */
+    resultEl.appendChild(el("h3", "sub-h", "ルートごとの判定（第2類・第3類の店舗管理者）"));
+    res.routes.forEach(function (x) { resultEl.appendChild(routeNode(x)); });
+
+    /* 第1類 */
+    if ($("show-c1").checked) {
+      resultEl.appendChild(el("h3", "sub-h", "第1類医薬品の店舗の管理者要件（参考）"));
+      resultEl.appendChild(routeNode(res.class1Route));
+      if (res.reachClass1 !== undefined && !res.class1Route.met) {
+        if (res.reachClass1 === null) resultEl.appendChild(fc(false, ["今後の月が第1類対象店舗の登録販売者・管理者として働く設定でないと、数えられません（くわしい設定）。10年以内には満たしません。"]));
+        else resultEl.appendChild(fc(false, ["第1類は、実績締め月 ", strong(C.fmtYm(res.reachClass1.baseMonth)), " まで続けると満たします（判定月 " + C.fmtYm(res.reachClass1.effectiveJudgeMonth) + "）。"]));
+      }
+    }
+
+    /* 注記 */
+    var det = el("details", "notes"); det.open = true;
+    det.appendChild(el("summary", null, "前提と要確認（" + res.notes.length + "件）"));
+    var ul = el("ul");
+    res.notes.forEach(function (n) { ul.appendChild(el("li", null, n.text)); });
+    det.appendChild(ul);
+    resultEl.appendChild(det);
+
+    lastText = res.summaryText;
+    copyBtn.disabled = false;
+  }
+
+  /* ---------- 保存（judge の日付は保存しない：古い日付が残らないように） ---------- */
+  var SAVE_IDS = ["status", "tr-cont", "tr-add", "mgr-exp", "tr-5y", "pace", "base-rule", "iii-rule", "iii-win", "cross", "min-min", "show-c1", "future-role", "future-c1"];
+  function save() {
+    try {
+      var o = { rows: rows, f: {} };
+      SAVE_IDS.forEach(function (id) { var n = $(id); o.f[id] = n.type === "checkbox" ? n.checked : n.value; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!o) return;
+      if (Array.isArray(o.rows) && o.rows.length && o.rows.length <= 30) {
+        rows = o.rows.map(function (r) {
+          var b = blankRow();
+          ["start", "end", "hours", "workplace", "role"].forEach(function (k) { if (typeof r[k] === "string") b[k] = r[k]; });
+          b.class1 = !!r.class1;
+          return b;
+        });
+      }
+      SAVE_IDS.forEach(function (id) {
+        var n = $(id), v = o.f && o.f[id];
+        if (v === undefined || v === null) return;
+        if (n.type === "checkbox") n.checked = !!v;
+        else if (n.tagName === "SELECT") { for (var k = 0; k < n.options.length; k++) if (n.options[k].value === v) n.value = v; }
+        else if (typeof v === "string") n.value = v;
+      });
+    } catch (e) {}
+  }
+
+  function update() {
+    $("c1-opts").hidden = !$("show-c1").checked;
+    var res = C.analyze(readForm());
+    showErrors(res);
+    renderResult(res);
+    save();
+  }
+
+  /* ---------- コピー ---------- */
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  /* ---------- 起動 ---------- */
+  rows = [blankRow()];
+  load();
+  $("judge").value = todayStr();
+  renderRows();
+  ["judge", "status", "tr-cont", "tr-add", "mgr-exp", "tr-5y", "pace", "base-rule", "iii-rule", "iii-win", "cross", "min-min", "future-role", "future-c1"].forEach(function (id) {
+    $(id).addEventListener("input", update);
+    $(id).addEventListener("change", update);
+  });
+  $("show-c1").addEventListener("change", function () { renderRows(); update(); });
+  if ($("show-c1").checked) $("more").open = true;
+  update();
+})();
+</script>
+</body>
+</html>
