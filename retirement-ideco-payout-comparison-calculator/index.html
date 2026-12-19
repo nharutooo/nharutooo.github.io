@@ -1,0 +1,1371 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>退職金・iDeCo受取順の比較計算｜10年・19年ルール対応（無料）</title>
+<meta name="description" content="退職金とiDeCo（DC）の受け取り順・受取年・一時金／年金／併用を入れるだけで、10年・19年ルールの重複調整を自動判定し、総税額を比較。最安の受け取り方が分かる無料ツールです。">
+<link rel="canonical" href="https://nhonyx.com/retirement-ideco-payout-comparison-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="退職金・iDeCo受取パターン比較計算（10年・19年ルール）">
+<meta property="og:description" content="退職金とiDeCo（DC）の受け取り順・受取年・一時金／年金／併用を入れるだけで、10年・19年ルールの重複調整を自動判定し、総税額を比較。最安の受け取り方が分かる無料ツールです。">
+<meta property="og:url" content="https://nhonyx.com/retirement-ideco-payout-comparison-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6; --field: #f5f6f8;
+    --blue: #1d4ed8; --blue-bg: #eff6ff; --blue-line: #93c5fd; --blue-solid: #2563eb;
+    --green: #15803d; --green-bg: #f0fdf4; --green-line: #86efac; --green-solid: #16a34a;
+    --yellow: #854d0e; --yellow-bg: #fefce8; --yellow-line: #fde047;
+    --red: #b91c1c; --red-bg: #fef2f2; --red-line: #fca5a5; --red-solid: #dc2626;
+    --gray: #4b5563; --gray-bg: #f3f4f6; --gray-line: #d1d5db;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42; --field: #15181c;
+      --blue: #93b4ff; --blue-bg: #1b2740; --blue-line: #3b5aa6; --blue-solid: #3b6fe0;
+      --green: #6ee7a0; --green-bg: #12301f; --green-line: #1f6b3d; --green-solid: #22a55a;
+      --yellow: #fcd34d; --yellow-bg: #33290d; --yellow-line: #7a5f12;
+      --red: #fca5a5; --red-bg: #3b1f1e; --red-line: #8a3333; --red-solid: #ef4444;
+      --gray: #c4cad2; --gray-bg: #2a2f35; --gray-line: #444b53;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+  .step { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--blue-solid); color: #fff; font-size: 14px; flex: none; }
+  .field { margin-bottom: 14px; }
+  .field > label:not(.chk), .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type=text], select {
+    font: inherit; font-size: 16px; padding: 9px 12px; min-height: 46px; width: 100%;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--field); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 40px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 2px solid var(--blue-solid); outline-offset: 1px; }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--red-solid); background-color: var(--red-bg); }
+  .unit { position: relative; }
+  .unit input { text-align: right; padding-right: 58px; font-variant-numeric: tabular-nums; }
+  .unit .u { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--sub); pointer-events: none; font-size: 15px; }
+  .unit.u1 input { padding-right: 38px; }
+  .unit.u3 input { padding-right: 78px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
+  .row > * { flex: 1 1 110px; min-width: 0; }
+  .row > .fix { flex: 0 0 auto; }
+  .row .sep { flex: 0 0 auto; align-self: center; color: var(--sub); padding-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--red); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .err[hidden], [hidden] { display: none !important; }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--field); font-weight: 600; }
+  .chk input { width: 22px; height: 22px; flex: none; accent-color: var(--blue-solid); margin: 0; }
+  .chk small { font-weight: 400; color: var(--sub); }
+  .chk .ct { min-width: 0; }
+  .nw { white-space: nowrap; }
+  .cautionlist { margin: 6px 0 0; padding-left: 20px; font-size: 14px; }
+  .cautionlist li { margin: 4px 0; }
+  .cautionlist .who { font-weight: 700; }
+  .pill { display: inline-block; font-size: 14px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--gray-line); background: var(--gray-bg); color: var(--gray); margin: 2px 4px 2px 0; font-weight: 600; }
+  .pill.g { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+  .pill.y { background: var(--yellow-bg); border-color: var(--yellow-line); color: var(--yellow); }
+  .pill.r { background: var(--red-bg); border-color: var(--red-line); color: var(--red); }
+  .pill.b { background: var(--blue-bg); border-color: var(--blue-line); color: var(--blue); }
+  .box { padding: 10px 14px; border-radius: 10px; border: 1px solid var(--gray-line); background: var(--gray-bg); color: var(--gray); font-size: 14px; margin: 10px 0; }
+  .box.y { background: var(--yellow-bg); border-color: var(--yellow-line); color: var(--yellow); }
+  .box.r { background: var(--red-bg); border-color: var(--red-line); color: var(--red); }
+  .box.g { background: var(--green-bg); border-color: var(--green-line); color: var(--green); }
+  .btn { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--blue-solid); background: var(--card); color: var(--blue); font-weight: 600; }
+  .btn.gray { border-color: var(--gray-line); color: var(--gray); }
+  .btn.solid { background: var(--blue-solid); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.sm { min-height: 40px; padding: 4px 14px; font-size: 14px; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .rowbox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: var(--field); }
+  .rowbox .rowhead { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .rowbox .rowhead select { flex: 1 1 auto; }
+  .pcard { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .pcard.on { border-color: var(--blue-solid); background: var(--blue-bg); }
+  .pcard .pbody { margin-top: 10px; }
+  .pcard:not(.on) .pbody { display: none; }
+  .pcard.na { opacity: .6; }
+  .pcard .chk { background: transparent; border-color: transparent; padding-left: 0; }
+  .pcard .rule { font-size: 14px; color: var(--sub); margin: 0 0 8px; }
+  .linkbtn { font: inherit; font-size: 14px; background: none; border: 0; color: var(--blue); text-decoration: underline; cursor: pointer; padding: 10px 0; min-height: 44px; text-align: left; }
+  .linkbtn:disabled { color: var(--sub); text-decoration: none; cursor: not-allowed; }
+  details.acc > summary { cursor: pointer; font-weight: 600; color: var(--blue); min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+  details.acc > summary::-webkit-details-marker { display: none; }
+  details.acc > summary::before { content: "▸"; display: inline-block; }
+  details.acc[open] > summary::before { content: "▾"; }
+  /* 結果 */
+  .best { border-left: 4px solid var(--green-solid); background: var(--green-bg); border: 1px solid var(--green-line); border-left-width: 4px; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+  .best.none { background: var(--gray-bg); border-color: var(--gray-line); border-left-color: var(--gray-line); color: var(--gray); }
+  .best .name { font-weight: 700; font-size: 17px; }
+  .best .total { font-size: 32px; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .best .diff { color: var(--green); font-weight: 600; }
+  table { border-collapse: collapse; width: 100%; }
+  .cmp th, .cmp td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: right; vertical-align: top; font-variant-numeric: tabular-nums; }
+  .cmp th { font-size: 14px; color: var(--sub); font-weight: 600; background: var(--field); }
+  .cmp th:first-child, .cmp td:first-child { text-align: left; }
+  .cmp tr.best-row td { background: var(--green-bg); }
+  .cmp tr.na-row td { background: var(--gray-bg); color: var(--gray); }
+  .cmp .tot { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .cmp td:nth-child(5), .cmp td:nth-child(6) { white-space: nowrap; }
+  .cmp .sm, .sm { font-size: 13px; color: var(--sub); display: block; font-weight: 400; }
+  .cmp .win { color: var(--green); font-weight: 700; }
+  .cards { display: none; }
+  .pc2 { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--card); }
+  .pc2.best-card { border-color: var(--green-line); border-left: 4px solid var(--green-solid); background: var(--green-bg); }
+  .pc2.na-card { background: var(--gray-bg); }
+  .pc2 .tt { font-weight: 700; }
+  .pc2 .tot { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pc2 .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 8px 0; font-size: 14px; }
+  .pc2 .g2 div { background: var(--field); border-radius: 8px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  .sortbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 10px; font-size: 14px; color: var(--sub); }
+  .sortbar button[aria-pressed="true"] { background: var(--blue-solid); color: #fff; border-color: var(--blue-solid); }
+  .sortbar button[aria-pressed="true"]::before { content: "✓ "; }
+  .sortbar #copy { border-style: dashed; }
+  .det { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; padding: 4px 14px; background: var(--card); }
+  .det > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+  .det h4 { margin: 14px 0 6px; font-size: 16px; }
+  .kv { font-size: 14px; }
+  .kv td { padding: 5px 6px; border-bottom: 1px dashed var(--line); vertical-align: top; }
+  .kv td:first-child { color: var(--sub); width: 38%; }
+  .kv td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .scroll { overflow-x: auto; }
+  .ann { font-size: 13px; min-width: 760px; }
+  .ann th, .ann td { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ann th { background: var(--field); font-weight: 600; color: var(--sub); }
+  .ann td:first-child, .ann th:first-child { text-align: left; }
+  .stick { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: none; align-items: center; gap: 10px; min-height: 56px; padding: 6px 12px; background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -2px 8px rgba(0,0,0,.12); }
+  .stick .btn { white-space: nowrap; flex: 0 0 auto; }
+  .stick .tx { flex: 1 1 auto; font-size: 14px; line-height: 1.4; min-width: 0; overflow-wrap: anywhere; }
+  .stick.err .tx { color: var(--red); font-weight: 700; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul { padding-left: 22px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 767px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .cmp-wrap { display: none; }
+    .cards { display: block; }
+    .stick { display: flex; }
+    body { padding-bottom: 64px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>退職金・iDeCo受取パターン比較計算</h1>
+  <p class="lead">退職金とiDeCo（企業型DC含む）の受け取り順・受取年・一時金／年金／併用を入れると、10年・19年ルールの重複調整を自動で判定し、総税額を並べて比べます。入力は自動で計算されます。</p>
+
+  <div class="presets" role="group" aria-label="サンプル入力">
+    <button type="button" class="btn sm" data-sample="1">サンプル1：DCを先に受取（9年ルール比較）</button>
+    <button type="button" class="btn sm" data-sample="2">サンプル2：退職金を先に受取（19年ルール）</button>
+    <button type="button" class="btn sm" data-sample="3">サンプル3：年金併用・給与あり（令和9年分以後）</button>
+    <button type="button" class="btn sm gray" data-sample="0">入力をリセット</button>
+  </div>
+  <div class="box" id="exclbar">対象外：特定役員退職手当等（役員等の勤続5年以下）、DC障害給付金、社会保険料・各種控除は計算しません。</div>
+
+  <form id="f" autocomplete="off" onsubmit="return false">
+  <section class="card" aria-labelledby="h-1">
+    <h2 id="h-1"><span class="step">1</span>基本情報</h2>
+    <div class="field">
+      <span class="lab" id="lab-birth">生年月日</span>
+      <div class="row" role="group" aria-labelledby="lab-birth">
+        <select data-k="birth.y" data-n data-r="1940-2010" data-suf="年" aria-label="生まれた年"></select>
+        <select data-k="birth.m" data-n data-r="m" data-suf="月" aria-label="生まれた月"></select>
+        <select data-k="birth.d" data-n data-r="d" data-suf="日" aria-label="生まれた日"></select>
+      </div>
+      <p class="hint">DCの受給開始年齢と、公的年金等控除の65歳判定（その年の12月31日時点）に使います。</p>
+    </div>
+    <div class="field"><span class="lab">DCの受給開始可能年齢（自動）</span><div id="startage" aria-live="polite"></div></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-2">
+    <h2 id="h-2"><span class="step">2</span>退職金</h2>
+    <label class="chk"><input type="checkbox" data-k="hasRetire"><span class="ct"><span class="nw">退職金を受け取る</span> <small>（OFFならDCだけで比較）</small></span></label>
+    <div id="retbody" style="margin-top:12px">
+      <div class="field">
+        <span class="lab" id="lab-rp">勤続期間（入社〜退職の年月）</span>
+        <div class="row" role="group" aria-labelledby="lab-rp">
+          <select data-k="retire.sy" data-n data-r="1960-2070" data-suf="年" aria-label="入社の年"></select>
+          <select data-k="retire.sm" data-n data-r="m" data-suf="月" aria-label="入社の月"></select>
+          <span class="sep">〜</span>
+          <select data-k="retire.ey" data-n data-r="1960-2070" data-suf="年" aria-label="退職の年"></select>
+          <select data-k="retire.em" data-n data-r="m" data-suf="月" aria-label="退職の月"></select>
+        </div>
+        <p class="err" data-err="retire.period" role="alert" hidden></p>
+        <div id="retyears" aria-live="polite"></div>
+        <p class="hint">開始月1日〜終了月末日で暦計算します（実際の日付と最大1か月の差が出ることがあります）。</p>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="ret-amount">退職金の受取額（額面）</label>
+          <div class="unit"><input id="ret-amount" type="text" inputmode="decimal" data-k="retire.amount" placeholder="例：2000" aria-describedby="e-ret-amount"><span class="u">万円</span></div>
+          <p class="err" id="e-ret-amount" data-err="retire.amount" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="ret-year">退職金の受取年</label>
+          <select id="ret-year" data-k="retire.payYear" data-n data-r="2020-2070" data-suf="年"></select>
+          <p class="hint" id="ret-age"></p>
+          <p class="err" data-err="retire.payYear" role="alert" hidden></p>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="retire.disability"><span class="ct">障害者になったことが直接の原因の退職 <small>（控除に100万円加算）</small></span></label>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="retire.officer"> 特定役員退職手当等（役員等としての勤続5年以下）に該当する</label>
+      <div class="box" id="officerbox" hidden>特定役員退職手当等（役員勤続5年以下）は本ツールの対象外です。退職金を含むパターンは計算せず灰色で表示します。</div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-3">
+    <h2 id="h-3"><span class="step">3</span>DC（企業型DC・iDeCo）の加入者期間と金額</h2>
+    <span class="lab">掛金を拠出した「加入者期間」</span>
+    <div id="dcrows"></div>
+    <p class="err" data-err="dc.rows" role="alert" hidden></p>
+    <button type="button" class="btn sm" id="dcadd">＋ 別の加入者期間を追加（企業型とiDeCo両方ある場合など）</button>
+    <div id="dcyears" aria-live="polite" style="margin-top:8px"></div>
+    <div class="box y">※掛金を拠出した「加入者期間」だけを入力してください（運用指図者だけの期間は含めません）。移換で通算された期間は含めます。拠出を止めた月・年単位拠出で拠出のない月の扱いは、規約・記録関連運営管理機関でご確認ください。</div>
+    <div class="field" style="margin-top:10px">
+      <label class="chk"><input type="checkbox" data-k="dc.hasInv"><span class="ct">運用指図者だけの期間もある <small>（受給開始年齢の判定用）</small></span></label>
+      <div id="invbody" style="margin-top:8px">
+        <span class="lab" id="lab-tot">通算加入者等期間（運用指図者期間を含む合計）</span>
+        <div class="row" role="group" aria-labelledby="lab-tot">
+          <div class="unit u1"><input type="text" inputmode="numeric" data-k="dc.totalY" aria-label="通算加入者等期間の年数" placeholder="例：12"><span class="u">年</span></div>
+          <div class="unit u3"><input type="text" inputmode="numeric" data-k="dc.totalM" aria-label="通算加入者等期間の月数" placeholder="例：0"><span class="u">か月</span></div>
+        </div>
+        <p class="err" data-err="dc.total" role="alert" hidden></p>
+        <p class="hint">退職所得控除には使わず、受給開始年齢（60〜65歳）の判定だけに使います。</p>
+      </div>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" data-k="dc.firstAfter60"><span class="ct">60歳以後に初めてDCに加入した <small>（加入から5年経過後に受給開始）</small></span></label>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="dc-amount">DCの受取予定額（残高見込）</label>
+        <div class="unit"><input id="dc-amount" type="text" inputmode="decimal" data-k="dc.amount" placeholder="例：1000" aria-describedby="e-dc-amount"><span class="u">万円</span></div>
+        <p class="err" id="e-dc-amount" data-err="dc.amount" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="dc-year">DCの基本の受取年（一時金・年金開始の基準）</label>
+        <select id="dc-year" data-k="dc.baseYear" data-n data-r="2020-2070" data-suf="年"></select>
+        <p class="hint" id="dc-age"></p>
+        <p class="err" data-err="dc.baseYear" role="alert" hidden></p>
+        <p class="box y" id="dc-old" hidden style="margin:6px 0 0">経過措置：2025年以前に受け取るDC一時金は、その後の退職金との重複調整が前年以前4年内になります。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-4">
+    <h2 id="h-4"><span class="step">4</span>比べる受け取り方（パターン）</h2>
+    <p class="hint" style="margin-top:0">チェックを入れたパターンを比べます。年は変えられます。</p>
+    <p class="err" data-err="patterns" role="alert" hidden></p>
+
+    <div class="pcard" data-p="P1">
+      <label class="chk"><input type="checkbox" data-k="pat.p1.on"> <span data-pname="P1">① 同年受取（退職金＋DC一時金）</span></label>
+      <div class="pbody">
+        <p class="rule">期間を合わせて通算し、控除は1回だけ使います。</p>
+        <div class="field"><label>受取年</label><select data-k="pat.p1.year" data-n data-r="2020-2070" data-suf="年"></select></div>
+        <p class="err" data-perr="P1" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="pcard" data-p="P2">
+      <label class="chk"><input type="checkbox" data-k="pat.p2.on"> <span data-pname="P2">② DC一時金を先に受取（DC → 退職金）</span></label>
+      <div class="pbody">
+        <p class="rule">2026年1月以後に受け取ったDC一時金は、その後の退職金で「前年以前9年内」を重複調整の対象として試算します（受取年の差で判定。境界年は税務署・勤務先・運営管理機関で要確認）。</p>
+        <div class="grid2">
+          <div class="field"><label>DC一時金の受取年</label><select data-k="pat.p2.dcYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+          <div class="field" data-needret><label>退職金の受取年</label><select data-k="pat.p2.retireYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+        </div>
+        <button type="button" class="linkbtn" data-quick="p2gap">退職金を「10年空け」の年に設定（調整を避ける）</button>
+        <p class="err" data-perr="P2" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="pcard" data-p="P3">
+      <label class="chk"><input type="checkbox" data-k="pat.p3.on"> <span data-pname="P3">③ 退職金を先に受取し、DCを遅らせる（退職金 → DC）</span></label>
+      <div class="pbody">
+        <p class="rule">退職金のあとのDC一時金は「前年以前19年内」を重複調整の対象として試算します（受取年の差で判定。境界年は税務署・勤務先・運営管理機関で要確認）。DCは原則75歳到達年まで受け取れるものとして試算します（企業型DCは規約により異なる場合があります。運営管理機関・規約でご確認ください）。</p>
+        <div class="grid2">
+          <div class="field"><label>退職金の受取年</label><select data-k="pat.p3.retireYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+          <div class="field"><label>DC一時金の受取年</label><select data-k="pat.p3.dcYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+        </div>
+        <button type="button" class="linkbtn" data-quick="p3gap">DCを「20年空け」の年に設定（19年ルールを避ける）</button>
+        <p class="hint" id="p3gaphint"></p>
+        <p class="err" data-perr="P3" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="pcard" data-p="P4">
+      <label class="chk"><input type="checkbox" data-k="pat.p4.on"> <span data-pname="P4">④ 拠出を続けてからDC一時金（2026年12月改正・最長70歳まで）</span></label>
+      <div class="pbody">
+        <p class="rule">拠出を続けた期間をDCの加入者期間に加えます。老齢基礎年金・iDeCo老齢給付金を受給していないなどの要件があります（2029年11月末までは一部経過措置）。受取開始後は拠出できません。</p>
+        <div class="field">
+          <span class="lab">拠出の終了年月（70歳到達月の前月まで）</span>
+          <div class="row">
+            <select data-k="pat.p4.endY" data-n data-r="2020-2070" data-suf="年" aria-label="拠出終了の年"></select>
+            <select data-k="pat.p4.endM" data-n data-r="m" data-suf="月" aria-label="拠出終了の月"></select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>延長による追加残高（任意）</label><div class="unit"><input type="text" inputmode="decimal" data-k="pat.p4.extra" placeholder="0"><span class="u">万円</span></div></div>
+          <div class="field"><label>DC一時金の受取年</label><select data-k="pat.p4.dcYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+        </div>
+        <div class="field" data-needret><label>退職金の受取年</label><select data-k="pat.p4.retireYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+        <p class="err" data-perr="P4" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="pcard" data-p="P5">
+      <label class="chk"><input type="checkbox" data-k="pat.p5.on"> <span data-pname="P5">⑤ 退職金は一時金、DCは全額年金</span></label>
+      <div class="pbody">
+        <p class="rule">DC年金は公的年金等の雑所得です。重複調整の対象ではありません。年額＝DC残高÷年数（運用益・手数料は0円で計算）。</p>
+        <div class="grid2">
+          <div class="field" data-needret><label>退職金の受取年</label><select data-k="pat.p5.retireYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+          <div class="field"><label>DC年金の開始年</label><select data-k="pat.p5.startYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+        </div>
+        <div class="field"><label>DC年金の受取年数</label><select data-k="pat.p5.years" data-n data-r="5-20" data-suf="年"></select></div>
+        <p class="hint" data-annual="P5"></p>
+        <p class="err" data-perr="P5" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="pcard" data-p="P6">
+      <label class="chk"><input type="checkbox" data-k="pat.p6.on"> <span data-pname="P6">⑥ 退職金は一時金、DCは一時金と年金を併用</span></label>
+      <div class="pbody">
+        <p class="rule">一時金部分は退職所得（重複調整の対象）、年金部分は公的年金等です。</p>
+        <div class="grid2">
+          <div class="field" data-needret><label>退職金の受取年</label><select data-k="pat.p6.retireYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+          <div class="field"><label>DC一時金の額</label><div class="unit"><input type="text" inputmode="decimal" data-k="pat.p6.lump"><span class="u">万円</span></div></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>DC一時金の受取年</label><select data-k="pat.p6.lumpYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+          <div class="field"><label>DC年金の開始年</label><select data-k="pat.p6.startYear" data-n data-r="2020-2070" data-suf="年"></select></div>
+        </div>
+        <div class="field"><label>DC年金の受取年数</label><select data-k="pat.p6.years" data-n data-r="5-20" data-suf="年"></select></div>
+        <p class="hint" data-annual="P6"></p>
+        <div class="box y">併用ができるか・指定の単位・給付事務手数料は、運営管理機関や企業型DCの規約によって異なります。</div>
+        <p class="err" data-perr="P6" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-5" id="sec5">
+    <h2 id="h-5"><span class="step">5</span>年金受取のときの他の所得</h2>
+    <p class="hint" id="sec5off" style="margin-top:0" hidden>年金を含むパターン（⑤⑥）を選ぶと、ここの入力が税額に反映されます。</p>
+    <div class="grid2">
+      <div class="field">
+        <label for="o-pen">他の公的年金の年額（老齢基礎・厚生年金など）</label>
+        <div class="unit u3"><input id="o-pen" type="text" inputmode="decimal" data-k="other.pension" placeholder="例：200"><span class="u">万円/年</span></div>
+        <p class="err" data-err="other.pension" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="o-sal">DC年金の受取中の給与収入（額面・年額）</label>
+        <div class="unit u3"><input id="o-sal" type="text" inputmode="decimal" data-k="other.salary" placeholder="0"><span class="u">万円/年</span></div>
+        <p class="err" data-err="other.salary" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="o-inc">公的年金・給与・退職金以外の合計所得金額</label>
+        <div class="unit u3"><input id="o-inc" type="text" inputmode="decimal" data-k="other.income" placeholder="0"><span class="u">万円/年</span></div>
+        <p class="err" data-err="other.income" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="o-end">給与収入がある最終年</label>
+        <select id="o-end" data-k="other.salaryEndYear" data-n data-r="2026-2070" data-suf="年" data-first="DC年金の受取期間すべて"></select>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" data-k="other.under65zero"> 65歳未満の年は、他の公的年金を0円として計算する</label>
+    <div class="box">所得税・住民税は、基礎控除（令和8・9年分／令和10年分以後）と住民税の基礎控除43万円だけを前提にした概算です。社会保険料控除・配偶者控除などは入れていないため、実際より高めに出ることがあります。</div>
+  </section>
+
+  <section class="card" aria-labelledby="h-6">
+    <h2 id="h-6"><span class="step">6</span>過去の受取履歴（任意）</h2>
+    <details class="acc" id="histdet">
+      <summary>過去に受け取った退職金・DC一時金がある場合 <span class="pill b" id="histcount" hidden></span></summary>
+      <p class="hint">前年以前19年内に受け取った分を入れると、重複調整に反映します（今回が退職金なら退職金は4年内・DC一時金は2026年以後なら9年内、今回がDC一時金なら退職金・DC一時金とも19年内として試算。DC→DCの調整年数と暦年での判定は要確認です。確認先：税務署・運営管理機関）。</p>
+      <div id="histrows"></div>
+      <button type="button" class="btn sm" id="histadd">＋ 受取履歴を追加</button>
+    </details>
+  </section>
+  </form>
+
+  <section class="card" id="results" aria-labelledby="h-res" tabindex="-1">
+    <h2 id="h-res">比較結果</h2>
+    <div id="resempty" class="box">入力するとここに比較結果が出ます。</div>
+    <div id="resbody" hidden>
+      <div class="best" id="best" aria-live="polite"></div>
+      <div class="sortbar"><span>並び順：</span>
+        <button type="button" class="btn sm" data-sort="total" aria-pressed="true">総税額の安い順</button>
+        <button type="button" class="btn sm" data-sort="no" aria-pressed="false">パターン番号順</button>
+        <button type="button" class="btn sm" id="copy">結果をコピー</button>
+      </div>
+      <div class="cmp-wrap scroll"><table class="cmp" id="cmp"></table></div>
+      <div class="cards" id="cards"></div>
+      <div class="box y" id="approxnote" hidden>年金を含むパターンの住民税は概算です。令和8年度以後の基礎控除等の改正後額が未確認のため、現行の基礎控除43万円などを据え置いて仮計算しており、確定次第このツールも更新します。正確な額はお住まいの市区町村でご確認ください。国民健康保険料・介護保険料や医療費の自己負担への影響は含みません。</div>
+      <div class="box y" id="cautionnote" hidden></div>
+      <h3 style="font-size:17px;margin:18px 0 8px">パターン別の計算内訳</h3>
+      <div id="details"></div>
+    </div>
+  </section>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>手順は4つです。（1）生年月日を入れます。（2）退職金の勤続期間（入社〜退職の年月）・受取額・受取年を入れます。（3）iDeCoや企業型DCの「掛金を拠出した加入者期間」と受取予定額を入れます。（4）比べたいパターンにチェックを入れ、年を調整します。計算ボタンはありません。入力すると自動で総税額が出て、いちばん安いパターンが緑色で出ます。</p>
+    <p>入力例：1966年4月生まれ、退職金2,000万円（1998年4月〜2031年3月に勤務）、iDeCoの加入者期間2000年4月〜2026年3月で残高1,000万円。2026年にDC一時金、2031年に退職金を受け取る「DC先行」は総税額1,434,352円、同じ年に受け取る「同年受取」は1,525,612円、退職金を先に受けてDCを2036年に回す「退職金先行」は1,181,864円と出ます。サンプルのボタンで試せます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>退職金とDC一時金（老齢給付金を一時金で受け取る場合）は、どちらも退職所得です。退職所得控除額は勤続年数が20年以下なら40万円×年数（80万円に満たなければ80万円）、20年超なら800万円＋70万円×（年数−20）です。1年未満の端数は切り上げます。課税退職所得は（収入−控除）÷2で、1,000円未満を切り捨てます。所得税は速算表で計算し、復興特別所得税を含めて102.1%をかけて1円未満を切り捨てます。住民税は市町村民税6%・道府県民税4%を、それぞれ100円未満切り捨てで計算します。</p>
+    <p>退職金とDC一時金を別の年に受け取るとき、前の受取と勤続期間が重なる年数ぶんだけ、今回の控除が減ります。これが重複調整です。対象になる範囲は、今回が退職金なら前の退職金は前年以前4年内、前のDC一時金は2026年1月以後の受取なら前年以前9年内（2025年以前の受取は4年内）、今回がDC一時金なら前の退職金とDC一時金のどちらも前年以前19年内として試算しています（前のDC一時金と今回のDC一時金の間の調整年数・扱いは要確認で、安全側に19年内としています。確認先：税務署・運営管理機関）。「前年以前N年内」は、受取年の差（暦年）による試算で、境界の年は要確認です。重なる年数は1年未満を切り捨てます。前の受取額がその勤続年数の控除額より少ないときは、受取額から逆算した「みなし期間」だけが重なったものとして扱います。同じ年に両方を受け取るときは、期間を合わせて通算し、控除は1回だけ使います。</p>
+    <p>DC年金は公的年金等の雑所得として、公的年金等控除と基礎控除（令和8年度改正後）を使い、「DCあり−DCなし」の差額を年ごとに求めます。令和9年分以後は、給与所得控除と公的年金等控除の合計が280万円を超えると公的年金等控除を減らし、所得金額調整控除（最大10万円）は併せて使います。計算例：退職金2,000万円・勤続38年なら控除は800万円＋70万円×18＝2,060万円で、税額は0円です。退職金2,500万円・勤続30年なら控除1,500万円、課税退職所得500万円、所得税584,522円、住民税500,000円です。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは目安です。税額は実際の源泉徴収・確定申告・住民税の通知と一致しない場合があります。最終的な判断は、税務署・自治体・勤務先・運営管理機関・税理士などにご確認ください。</p>
+    <h3>確認が必要な事項・概算項目</h3>
+    <ul>
+      <li>重複調整の「前年以前N年内」は、受取年の差（暦年）による試算です。境界の年は判定が変わる可能性があるため、税務署・勤務先・運営管理機関でご確認ください。</li>
+      <li>DC一時金のあとにDC一時金を受け取る（DC→DC）場合の調整年数・扱いは未確認です。このツールでは安全側に前年以前19年内として試算しています。確認先：税務署・運営管理機関。</li>
+      <li>公的年金等以外の所得が1,000万円超（−10万円）・2,000万円超（−20万円）のときの公的年金等控除の減額表は、未確認の項目です。該当する年は内訳に要確認と表示します。確認先：国税庁タックスアンサーNo.1600・税務署。</li>
+      <li>DCの受給期限は、原則75歳到達までとして試算しています。企業型DCは規約により異なる場合があり、制度改正の細部も含めて、運営管理機関・規約でご確認ください。</li>
+      <li>60歳以降に加入者期間（掛金を拠出した期間）があるときの退職所得控除の年数や受給開始時期の扱いは未確認です。運営管理機関の通知・税務署でご確認ください。</li>
+      <li>2027年（令和9年）以後は、防衛特別所得税1%と復興特別所得税1.1%の合計で率は変わりません。確定申告書上の税目別の端数処理の細部は未確認のため、現行と同じ方法で試算しています。</li>
+      <li>DCの加入者期間のうち、拠出を止めた月や年単位拠出で拠出のない月を含めるか、運用指図者期間を途中に挟む場合の扱いは未確認です。正確な期間は記録関連運営管理機関の通知でご確認ください。</li>
+      <li>年月入力は開始月1日〜終了月末日で計算するため、実際の入社日・退職日と最大1か月の差が出ることがあります。</li>
+      <li>一時金と年金を併用するとき、一時金部分の勤続期間は加入者期間全体を按分せずに使っています（公式の明記は未確認）。</li>
+      <li>DC年金の住民税は、令和8年度以後の改正後の額が未確認のため、基礎控除43万円・調整控除の人的控除差5万円を現行額のまま据え置き、標準税率10%・均等割と森林環境税5,000円で試算した概算です。非課税の限度額や超過課税は自治体で異なります。改正後の額が確定次第、このツールも更新します。確認先：お住まいの市区町村。所得を得た年の翌年度に課税される点も、同じ年の分として合算しています。</li>
+      <li>DC年金を受け取ると合計所得が増え、国民健康保険料・介護保険料・医療費の自己負担割合に影響することがあります。総税額には含みません。</li>
+      <li>給与所得控除は、令和8・9年分の最低保障額を74万円として概算し、令和10年分以後も同じ式を使っています（改正後の正式な額は未確認）。退職所得を含む合計所得で基礎控除を判定しますが、控除が総合課税の所得より大きいときに退職所得から引く調整は入れていません。</li>
+      <li>同じ年に退職金とDC一時金の両方を受け取った「前の受取」は、広い方（DC一時金の窓）で重複調整の対象かを判定する簡易な扱いです。</li>
+    </ul>
+    <h3>運営管理機関・手続きに関する注意</h3>
+    <ul>
+      <li>一時金と年金の併用の可否、指定方法（金額・割合）、給付事務手数料は、運営管理機関や企業型DCの規約で異なります。</li>
+      <li>「退職所得の受給に関する申告書」を出さないと、支払金額の20.42%が源泉徴収され、確定申告で精算します。このツールは申告書を出す前提で、最終的な税額は同じです。</li>
+      <li>DC年金の試算では、受取中の運用益と手数料を0円としています。</li>
+    </ul>
+    <h3>本ツールの対象外・計算前提</h3>
+    <ul>
+      <li>特定役員退職手当等（役員等の勤続5年以下）と、短期退職手当等と特定役員退職手当等が重なるときの按分は対象外です。</li>
+      <li>DC障害給付金は非課税のため対象外です（障害者退職の100万円加算は退職金側のみ）。</li>
+      <li>勤続5年以下の非役員の退職金・DC一時金は、短期退職手当等（控除後300万円を超える部分は2分の1にしない）として自動で計算します。</li>
+      <li>社会保険料控除・配偶者控除・扶養控除・医療費控除・住宅ローン控除などは考慮していません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>iDeCoと退職金は、どちらを先に受け取るのが得ですか？</h3>
+    <p>勤続・加入期間や金額で変わります。2026年1月以後のDC一時金は、その後の退職金との間に前年以前9年内の重複調整がかかります。一方、退職金を先に受け取ると、あとのDC一時金には前年以前19年内の調整がかかります。両方を並べて比べるのがこのツールの目的です。</p>
+    <h3>iDeCoの10年ルールとは何ですか？</h3>
+    <p>2026年1月に変わった制度で、iDeCoなどのDC老齢一時金を受け取った後に退職金を受け取る場合、前年以前9年内の受取が調整の対象になります（改正前は4年内）。受取年を10年あけると、調整を避けられる場合があります。</p>
+    <h3>19年ルールとは何ですか？</h3>
+    <p>先に退職金を受け取り、そのあとでDC老齢一時金を受け取るとき、前年以前19年内の受取と勤続・加入期間が重なる年数ぶん、退職所得控除が減る仕組みです。DCは原則75歳到達までに受け取る必要があるとして試算しているため（企業型DCは規約により異なる場合があります。運営管理機関・規約でご確認ください）、実際に19年あけられる人は多くありません。</p>
+    <h3>一時金と年金はどちらが得ですか？</h3>
+    <p>一時金は退職所得控除を使えるため、控除の範囲に収まれば税額が小さくなります。年金は公的年金等控除などを使えますが、他の年金や給与があると税が増えます。併用パターンも含め、自分の入力で比べてください。</p>
+  </section>
+</main>
+
+<div class="stick" id="stick" role="status"><div class="tx" id="sticktx"></div><button type="button" class="btn sm solid" id="stickbtn">結果を見る ↓</button></div>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   期間は月番号 ym(年,月)＝年*12+月-1 の閉区間（開始月1日〜終了月末日。30日＝1月、12月＝1年）
+   金額は円の整数。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 入力の読み取り ---------- */
+  function normStr(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 万円の入力を円に。小数は4桁（1円）まで。浮動小数の誤差が出ないよう文字列で処理 */
+  function parseMan(s) {
+    var t = normStr(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：2000 または 151.1）。" };
+    if (t.charAt(0) === "-") return { ok: false, error: "マイナスの金額は使えません。", fix: "0以上で入力してください。" };
+    var parts = t.split(".");
+    var yen = Number(parts[0] || "0") * 10000 + Number(((parts[1] || "") + "0000").slice(0, 4));
+    if (yen > 1e9) return { ok: false, error: "大きすぎます。", fix: "10億円（100000万円）以下で入力してください。" };
+    return { ok: true, yen: yen };
+  }
+  function parseInt0(s) {
+    var t = normStr(s);
+    if (t === "") return { ok: true, v: 0, empty: true };
+    if (!/^\d+$/.test(t)) return { ok: false };
+    return { ok: true, v: Number(t) };
+  }
+
+  /* ---------- 月番号・期間 ---------- */
+  function ym(y, m) { return y * 12 + m - 1; }
+  function ymLabel(i) { return Math.floor(i / 12) + "年" + (i % 12 + 1) + "月"; }
+  function mUnion(list) {
+    var a = [];
+    (list || []).forEach(function (p) { if (p && p[1] >= p[0]) a.push([p[0], p[1]]); });
+    a.sort(function (x, y) { return x[0] - y[0]; });
+    var out = [];
+    a.forEach(function (p) {
+      var l = out[out.length - 1];
+      if (l && p[0] <= l[1] + 1) l[1] = Math.max(l[1], p[1]); else out.push(p);
+    });
+    return out;
+  }
+  function mLen(u) { return u.reduce(function (s, p) { return s + p[1] - p[0] + 1; }, 0); }
+  function mInter(a, b) {
+    var out = [];
+    a.forEach(function (x) { b.forEach(function (y) { var s = Math.max(x[0], y[0]), e = Math.min(x[1], y[1]); if (e >= s) out.push([s, e]); }); });
+    return mUnion(out);
+  }
+  function ceilY(m) { return Math.ceil(m / 12); }
+  function floorY(m) { return Math.floor(m / 12); }
+  function floorTo(v, u) { return Math.floor(v / u) * u; }
+  function ageEnd(year, b) { return year - b.y + (b.m === 1 && b.d === 1 ? 1 : 0); }
+
+  /* ---------- 退職所得 ---------- */
+  function tableDed(y) { return y <= 0 ? 0 : (y <= 20 ? 400000 * y : 8000000 + 700000 * (y - 20)); }
+
+  var BR = [[1950000, 5, 0], [3300000, 10, 97500], [6950000, 20, 427500], [9000000, 23, 636000], [18000000, 33, 1536000], [40000000, 40, 2796000], [Infinity, 45, 4796000]];
+  /** 課税所得（1,000円単位）から所得税＋復興特別所得税（102.1%、1円未満切捨て） */
+  function incomeTax(t) {
+    if (t <= 0) return 0;
+    for (var i = 0; i < BR.length; i++) {
+      if (t <= BR[i][0]) return Math.floor((t * BR[i][1] / 100 - BR[i][2]) * 1021 / 1000);
+    }
+    return 0;
+  }
+  function retireTax(amount, ded, short) {
+    var diff = amount - ded, tx = 0;
+    if (diff > 0) {
+      tx = (short && diff > 3000000) ? 1500000 + (diff - 3000000) : Math.floor(diff / 2);
+      tx = floorTo(tx, 1000);
+    }
+    var it = incomeTax(tx);
+    var city = Math.floor(tx * 6 / 10000) * 100, pref = Math.floor(tx * 4 / 10000) * 100;
+    return { taxable: tx, it: it, city: city, pref: pref, rt: city + pref, total: it + city + pref };
+  }
+  function withholdingNoDeclaration(amount) { return Math.floor(amount * 2042 / 10000); }
+
+  /** 前の受取の有効な期間（みなし期間込み） */
+  function effPrior(prev) {
+    var u = mUnion(prev.periods || []);
+    var months = mLen(u), y = ceilY(months), td = tableDed(y);
+    if (months > 0 && prev.amount < td) {
+      var n = prev.amount <= 8000000 ? Math.floor(prev.amount / 400000) : Math.floor((prev.amount - 8000000) / 700000) + 20;
+      return { periods: n > 0 ? [[u[0][0], u[0][0] + 12 * n - 1]] : [], imputed: true, n: n, tableDed: td, years: y };
+    }
+    return { periods: u, imputed: false, n: y, tableDed: td, years: y };
+  }
+  function isDc(x) { return !!(x.hasDc || x.kind === "dc"); }
+  function isRet(x) { return !!(x.hasRetire || x.kind === "retire"); }
+  function kindLabel(x) { return isDc(x) && isRet(x) ? "退職金・DC一時金" : (isDc(x) ? "DC一時金" : "退職金"); }
+  /** 重複調整の対象か（暦年差）。対象なら窓の名前を返す */
+  function isTarget(cur, prev) {
+    var gap = cur.year - prev.year;
+    if (gap < 1) return null;
+    var win, label;
+    if (isDc(cur)) { win = 19; label = "19年"; }
+    else if (isDc(prev)) {
+      if (prev.year >= 2026 && cur.year >= 2026) { win = 9; label = "9年"; } else { win = 4; label = "4年（経過措置）"; }
+    } else { win = 4; label = "4年"; }
+    return gap <= win ? label : null;
+  }
+  /** 退職所得控除額（重複調整・下限80万円・障害者加算） */
+  function deduction(cur, history) {
+    var u = mUnion(cur.periods || []), months = mLen(u), years = ceilY(months);
+    var base = tableDed(years), targets = [], effs = [];
+    (history || []).forEach(function (h) {
+      var lab = isTarget(cur, h);
+      if (!lab) return;
+      var e = effPrior(h);
+      targets.push({ year: h.year, kind: kindLabel(h), amount: h.amount, label: lab, imputed: e.imputed, n: e.n, tableDed: e.tableDed, periods: e.periods });
+      effs = effs.concat(e.periods);
+    });
+    var ov = mInter(u, mUnion(effs)), om = mLen(ov), oy = floorY(om);
+    var sub = oy > 0 ? tableDed(oy) : 0;
+    var adj = base - sub, fin = Math.max(adj, 800000);
+    var dis = cur.disability ? 1000000 : 0;
+    return { ded: fin + dis, base: base, sub: sub, overlapMonths: om, overlapYears: oy, years: years, months: months, targets: targets, floorApplied: adj < 800000, disability: !!cur.disability, short: years <= 5 };
+  }
+
+  /* ---------- DC受給開始年齢 ---------- */
+  function dcStartAge(m) {
+    if (m >= 120) return 60; if (m >= 96) return 61; if (m >= 72) return 62; if (m >= 48) return 63; if (m >= 24) return 64; if (m >= 1) return 65;
+    return null;
+  }
+
+  /* ---------- DC年金（公的年金等）の年次税額 ---------- */
+  function basicDeduction(year, total) {
+    if (total > 25000000) return 0;
+    if (total > 24500000) return 160000;
+    if (total > 24000000) return 320000;
+    if (total > 23500000) return 480000;
+    if (year >= 2028) return total <= 1320000 ? 990000 : 620000;
+    if (total <= 4890000) return 1040000;
+    if (total <= 6550000) return 670000;
+    return 620000;
+  }
+  function pensionDed(rev, over65, nonPension) {
+    if (rev <= 0) return 0;
+    var cut = nonPension > 20000000 ? 200000 : (nonPension > 10000000 ? 100000 : 0), d;
+    if (over65 ? rev < 3300000 : rev < 1300000) d = over65 ? 1100000 : 600000;
+    else if (rev < 4100000) d = Math.floor(rev / 4) + 275000;
+    else if (rev < 7700000) d = Math.floor(rev * 15 / 100) + 685000;
+    else if (rev < 10000000) d = Math.floor(rev * 5 / 100) + 1455000;
+    else d = 1955000;
+    return Math.min(d - cut, rev);
+  }
+  function salaryDed(rev) {
+    if (rev <= 0) return 0;
+    var d;
+    if (rev <= 3600000) d = Math.floor(rev * 3 / 10) + 80000;
+    else if (rev <= 6600000) d = Math.floor(rev / 5) + 440000;
+    else if (rev <= 8500000) d = Math.floor(rev / 10) + 1100000;
+    else d = 1950000;
+    return Math.min(Math.max(d, 740000), rev);
+  }
+  /** 1年分の税額。o: {year, ageEnd, otherPension, dcPension, salary, otherIncome, retirementIncome} */
+  function annualTax(o) {
+    var pRev = o.otherPension + o.dcPension;
+    var sD = salaryDed(o.salary), sInc0 = Math.max(0, o.salary - sD);
+    var nonP = sInc0 + o.otherIncome + o.retirementIncome;
+    var over65 = o.ageEnd >= 65;
+    var pD = pensionDed(pRev, over65, nonP), pInc0 = Math.max(0, pRev - pD);
+    var capCut = 0;
+    if (o.year >= 2027 && o.salary > 0 && pRev > 0 && sD + pD > 2800000) capCut = sD + pD - 2800000;
+    var pDa = pD - capCut, pInc = Math.max(0, pRev - pDa);
+    var adj = 0;
+    if (sInc0 > 0 && pInc0 > 0) adj = Math.max(0, Math.min(sInc0, 100000) + Math.min(pInc0, 100000) - 100000);
+    var salInc = sInc0 - adj;
+    var ord = salInc + pInc + o.otherIncome;
+    var total = ord + o.retirementIncome;
+    var basic = basicDeduction(o.year, total);
+    var taxable = floorTo(Math.max(0, ord - basic), 1000);
+    var it = floorTo(incomeTax(taxable), 100);
+    /* 住民税（概算）：基礎控除43万円（高所得は逓減）・調整控除（人的控除差5万円）・標準税率10%・均等割＋森林環境税5,000円 */
+    var resid = 0, kintou = 0, rTaxable = 0;
+    if (ord > 450000) {
+      var rb = ord <= 24000000 ? 430000 : (ord <= 24500000 ? 290000 : (ord <= 25000000 ? 150000 : 0));
+      rTaxable = floorTo(Math.max(0, ord - rb), 1000);
+      var adjTotal = 0;
+      if (ord <= 25000000 && rTaxable > 0) {
+        var amt = rTaxable <= 2000000 ? Math.min(50000, rTaxable) : Math.max(50000 - (rTaxable - 2000000), 50000);
+        adjTotal = Math.floor(amt * 5 / 100);
+      }
+      var cadj = Math.floor(adjTotal * 3 / 5), padj = adjTotal - cadj;
+      var city = floorTo(Math.max(0, rTaxable * 6 / 100 - cadj), 100), pref = floorTo(Math.max(0, rTaxable * 4 / 100 - padj), 100);
+      kintou = 5000;
+      resid = city + pref + kintou;
+    }
+    return { it: it, resid: resid, detail: { nonPension: nonP, pensionRev: pRev, pensionDed: pDa, pensionDedBase: pD, pensionIncome: pInc, salaryDed: sD, salaryIncome: salInc, adjDed: adj, capCut: capCut, totalIncome: total, ordIncome: ord, basicDed: basic, taxable: taxable, ageEnd: o.ageEnd, over65: over65, kintou: kintou, residTaxable: rTaxable } };
+  }
+
+  /* ---------- 状態と初期値 ---------- */
+  function defaultState() {
+    return {
+      birth: { y: 1966, m: 4, d: 1 },
+      hasRetire: true,
+      retire: { sy: 1998, sm: 4, ey: 2031, em: 3, amount: "2000", payYear: null, disability: false, officer: false },
+      dc: { rows: [{ type: "ideco", sy: 2000, sm: 4, ey: 2026, em: 3 }], amount: "1000", baseYear: 2026, hasInv: false, totalY: "", totalM: "", firstAfter60: false },
+      pat: {
+        p1: { on: true, year: null },
+        p2: { on: true, dcYear: null, retireYear: null },
+        p3: { on: true, retireYear: null, dcYear: null },
+        p4: { on: false, endY: null, endM: null, extra: "0", dcYear: null, retireYear: null },
+        p5: { on: true, retireYear: null, startYear: null, years: 10 },
+        p6: { on: true, retireYear: null, lump: null, lumpYear: null, startYear: null, years: 10 }
+      },
+      other: { pension: "200", under65zero: true, salary: "0", salaryEndYear: null, income: "0" },
+      hist: []
+    };
+  }
+  function sample(n) {
+    var s = defaultState();
+    if (n === 2) {
+      s.retire = { sy: 1988, sm: 4, ey: 2026, em: 3, amount: "2000", payYear: null, disability: false, officer: false };
+      s.dc.rows = [{ type: "ideco", sy: 2001, sm: 4, ey: 2026, em: 3 }];
+      s.dc.amount = "600"; s.dc.baseYear = 2031;
+      s.pat.p2.on = false;
+    } else if (n === 3) {
+      s.birth = { y: 1961, m: 4, d: 1 };
+      s.retire = { sy: 1983, sm: 4, ey: 2026, em: 3, amount: "1500", payYear: null, disability: false, officer: false };
+      s.dc.rows = [{ type: "ideco", sy: 2005, sm: 4, ey: 2026, em: 3 }];
+      s.dc.amount = "1000"; s.dc.baseYear = 2026;
+      s.pat.p5.startYear = 2027; s.pat.p6.startYear = 2027; s.pat.p6.lump = "500";
+      s.other = { pension: "200", under65zero: true, salary: "800", salaryEndYear: 2031, income: "0" };
+    }
+    return s;
+  }
+
+  /* ---------- パターン比較 ---------- */
+  var NAMES = {
+    P1: "① 同年受取（退職金＋DC一時金）", P2: "② DC一時金を先に受取（DC → 退職金）", P3: "③ 退職金を先に受取し、DCを遅らせる（退職金 → DC）",
+    P4: "④ 拠出を続けてからDC一時金", P5: "⑤ 退職金は一時金、DCは全額年金", P6: "⑥ 退職金は一時金、DCは一時金と年金を併用"
+  };
+  var NAMES_DC = { P2: "DC全額一時金", P4: "DC拠出を続けてから一時金", P5: "DC全額年金", P6: "DC一時金・年金併用" };
+  function ef(v, d) { return v == null || v === "" ? d : v; }
+  function man(yen) { return (yen / 10000).toLocaleString("ja-JP", { maximumFractionDigits: 4 }) + "万円"; }
+
+  function run(S) {
+    var errors = {}, eff = {};
+    var b = { y: S.birth.y, m: S.birth.m, d: S.birth.d };
+    var maxYear = b.y + 75;
+    var hasRet = !!S.hasRetire;
+    var R = S.retire, out = { errors: errors, patterns: [], best: null, eff: eff, maxYear: maxYear, hasRetire: hasRet };
+
+    /* 退職金 */
+    var retPer = null, retYen = 0, retPay = null, retEndYear = null;
+    if (hasRet) {
+      var sY = ym(R.sy, R.sm), eY = ym(R.ey, R.em);
+      if (eY < sY) errors["retire.period"] = "終了年月は開始年月以降を指定してください。入社年月より前の退職年月は使えません。";
+      else { retPer = [[sY, eY]]; out.retireMonths = eY - sY + 1; out.retireYears = ceilY(eY - sY + 1); out.retireBase = tableDed(out.retireYears); }
+      var pa = parseMan(R.amount);
+      if (pa.empty) errors["retire.amount"] = "退職金の受取額を入力してください。（0万円でも入力してください）";
+      else if (!pa.ok) errors["retire.amount"] = pa.error + pa.fix;
+      else retYen = pa.yen;
+      retEndYear = R.ey;
+      retPay = ef(R.payYear, R.ey);
+      eff["retire.payYear"] = retPay;
+      if (retPay < R.ey) errors["retire.payYear"] = "受取年は退職年（" + R.ey + "年）以降にしてください。";
+    }
+    /* DC */
+    var dcList = [];
+    (S.dc.rows || []).forEach(function (r, i) {
+      var s = ym(r.sy, r.sm), e = ym(r.ey, r.em);
+      if (e < s) errors["dc.rows." + i] = "終了年月は開始年月以降を指定してください。";
+      else dcList.push([s, e]);
+    });
+    var dcU = mUnion(dcList), dcMonths = mLen(dcU);
+    if (!dcMonths && !Object.keys(errors).some(function (k) { return k.indexOf("dc.rows.") === 0; })) errors["dc.rows"] = "DCの加入者期間を1つ以上入力してください。";
+    out.dcMonths = dcMonths; out.dcYears = ceilY(dcMonths);
+    var pdc = parseMan(S.dc.amount), dcYen = 0;
+    if (pdc.empty) errors["dc.amount"] = "DCの受取予定額を入力してください。";
+    else if (!pdc.ok) errors["dc.amount"] = pdc.error + pdc.fix;
+    else if (pdc.yen <= 0) errors["dc.amount"] = "DCの受取予定額は0より大きい金額で入力してください。";
+    else dcYen = pdc.yen;
+    var totalMonths = dcMonths;
+    if (S.dc.hasInv) {
+      var ty = parseInt0(S.dc.totalY), tm = parseInt0(S.dc.totalM);
+      if (!ty.ok || !tm.ok) errors["dc.total"] = "通算加入者等期間は、年と月を整数で入力してください。";
+      else {
+        var tt = ty.v * 12 + tm.v;
+        if (tt < dcMonths) errors["dc.total"] = "通算加入者等期間は、加入者期間（" + Math.floor(dcMonths / 12) + "年" + (dcMonths % 12) + "か月）以上にしてください。";
+        else totalMonths = tt;
+      }
+    }
+    var startAge = dcStartAge(totalMonths), startYear = null, after60 = false;
+    if (startAge != null) {
+      startYear = b.y + startAge;
+      if (S.dc.firstAfter60 && dcU.length) { startYear = Math.max(startYear, Math.floor(dcU[0][0] / 12) + 5); after60 = true; }
+    }
+    out.startAge = startAge; out.startYear = startYear; out.after60 = after60; out.totalMonths = totalMonths;
+    function dcYearError(y) {
+      if (startYear != null && y < startYear) {
+        return after60 ? "60歳以後に初めて加入した場合、受給開始は加入から5年経過後（" + startYear + "年）以降です。"
+          : "通算加入者等期間が" + Math.floor(totalMonths / 12) + "年" + (totalMonths % 12) + "か月のため、受給開始は" + startAge + "歳（" + startYear + "年）以降です。";
+      }
+      if (y > maxYear) return "老齢給付金の受給開始は、原則75歳到達（" + maxYear + "年）までとして試算しています。企業型DCは規約で異なる場合があるため、運営管理機関・規約でご確認ください。";
+      return null;
+    }
+    if (dcMonths && startAge != null) {
+      var be = dcYearError(S.dc.baseYear);
+      if (be) errors["dc.baseYear"] = be;
+    }
+    /* 履歴 */
+    var hist = [];
+    (S.hist || []).forEach(function (h, i) {
+      var pa2 = parseMan(h.amount), s = ym(h.sy, h.sm), e = ym(h.ey, h.em);
+      if (e < s) errors["hist." + i] = "終了年月は開始年月以降を指定してください。";
+      else if (pa2.empty) errors["hist." + i] = "受取額を入力してください。";
+      else if (!pa2.ok) errors["hist." + i] = pa2.error + pa2.fix;
+      else hist.push({ kind: h.kind, year: h.year, amount: pa2.yen, periods: [[s, e]] });
+    });
+    /* その他の所得 */
+    var oth = {};
+    [["pension", "other.pension"], ["salary", "other.salary"], ["income", "other.income"]].forEach(function (p) {
+      var r = parseMan(S.other[p[0]]);
+      if (r.empty) oth[p[0]] = 0;
+      else if (!r.ok) { errors[p[1]] = r.error + r.fix; oth[p[0]] = 0; }
+      else oth[p[0]] = r.yen;
+    });
+    var P = S.pat;
+    if (!["p1", "p2", "p3", "p4", "p5", "p6"].some(function (k) { return P[k].on; })) errors["patterns"] = "比較するパターンを1つ以上選択してください。";
+    if (Object.keys(errors).length) return out;
+
+    /* 各パターンの既定値 */
+    var rYear = hasRet ? retPay : S.dc.baseYear;
+    var lastEnd = dcU[dcU.length - 1][1], maxEnd = ym(b.y + 70, b.m) - 1;
+    var p4end = ef(P.p4.endY, null) == null ? Math.min(maxEnd, lastEnd + 60) : ym(P.p4.endY, ef(P.p4.endM, 12));
+    if (P.p4.endY != null && P.p4.endM == null) p4end = ym(P.p4.endY, 12);
+    var E = {
+      p1: { year: ef(P.p1.year, rYear) },
+      p2: { dcYear: ef(P.p2.dcYear, S.dc.baseYear), retireYear: ef(P.p2.retireYear, rYear) },
+      p3: { retireYear: ef(P.p3.retireYear, rYear) },
+      p4: { endYm: p4end, retireYear: ef(P.p4.retireYear, rYear) },
+      p5: { retireYear: ef(P.p5.retireYear, rYear), startYear: ef(P.p5.startYear, S.dc.baseYear), years: ef(P.p5.years, 10) },
+      p6: { retireYear: ef(P.p6.retireYear, rYear), lumpYear: ef(P.p6.lumpYear, S.dc.baseYear), startYear: ef(P.p6.startYear, S.dc.baseYear), years: ef(P.p6.years, 10) }
+    };
+    E.p3.dcYear = ef(P.p3.dcYear, Math.min(E.p3.retireYear + 5, maxYear));
+    E.p4.dcYear = ef(P.p4.dcYear, Math.floor(E.p4.endYm / 12));
+    E.p4.endY = Math.floor(E.p4.endYm / 12); E.p4.endM = E.p4.endYm % 12 + 1;
+    var lumpDef = Math.floor(dcYen / 20000) * 10000;
+    E.p6.lumpYen = null;
+    var lumpErr = null;
+    if (P.p6.lump == null || String(P.p6.lump).trim() === "") E.p6.lumpYen = lumpDef;
+    else { var pl = parseMan(P.p6.lump); if (pl.ok) E.p6.lumpYen = pl.yen; else { E.p6.lumpYen = lumpDef; lumpErr = pl.error ? pl.error + pl.fix : "DC一時金の額を入力してください。"; } }
+    var extraYen = 0, extraErr = null;
+    var pex = parseMan(P.p4.extra);
+    if (pex.ok) extraYen = pex.yen; else if (!pex.empty) extraErr = pex.error + pex.fix;
+    eff["pat.p1.year"] = E.p1.year; eff["pat.p2.dcYear"] = E.p2.dcYear; eff["pat.p2.retireYear"] = E.p2.retireYear;
+    eff["pat.p3.retireYear"] = E.p3.retireYear; eff["pat.p3.dcYear"] = E.p3.dcYear;
+    eff["pat.p4.endY"] = E.p4.endY; eff["pat.p4.endM"] = E.p4.endM; eff["pat.p4.dcYear"] = E.p4.dcYear; eff["pat.p4.retireYear"] = E.p4.retireYear;
+    eff["pat.p5.retireYear"] = E.p5.retireYear; eff["pat.p5.startYear"] = E.p5.startYear; eff["pat.p5.years"] = E.p5.years;
+    eff["pat.p6.retireYear"] = E.p6.retireYear; eff["pat.p6.lumpYear"] = E.p6.lumpYear; eff["pat.p6.startYear"] = E.p6.startYear; eff["pat.p6.years"] = E.p6.years;
+    eff["pat.p6.lump"] = String(E.p6.lumpYen / 10000);
+    out.eff = eff;
+    var salEnd = S.other.salaryEndYear;
+
+    function nm(id) { return hasRet ? NAMES[id] : (NAMES_DC[id] || NAMES[id]); }
+    function retEvent(y) { return { kind: "retire", year: y, amount: retYen, periods: retPer }; }
+    function dcEvent(y, amt, per) { return { kind: "dc", year: y, amount: amt, periods: per || dcU }; }
+
+    function build(id) {
+      var errs = [], events = [], ann = null, sched = "";
+      function chkDc(y, label) { var e = dcYearError(y); if (e) errs.push(label + "：" + e); }
+      function chkRet(y) { if (hasRet && y < retEndYear) errs.push("退職金の受取年は退職年（" + retEndYear + "年）以降にしてください。"); }
+      function chkAnn(sy, n) {
+        if (sy < 2026) errs.push("DC年金の開始年は2026年以降にしてください（税の計算は令和8年分以後に対応）。");
+        chkDc(sy, "DC年金の開始年");
+        if (!(n >= 5 && n <= 20)) errs.push("DC年金の受取年数は5年以上20年以下にしてください。");
+        if (sy + n - 1 > b.y + 100) errs.push("DC年金の受取が長すぎます。");
+      }
+      if (id === "P1") {
+        var y1 = E.p1.year; chkRet(y1); chkDc(y1, "DC一時金の受取年");
+        events.push(retEvent(y1), dcEvent(y1, dcYen)); sched = y1 + "年 退職金＋DC一時金";
+      } else if (id === "P2") {
+        var d2 = E.p2.dcYear, r2 = E.p2.retireYear;
+        chkDc(d2, "DC一時金の受取年");
+        if (hasRet) { chkRet(r2); if (r2 < d2) errs.push("②はDC一時金 → 退職金の順です。退職金の受取年はDC一時金の受取年以降にしてください。"); events.push(retEvent(r2)); }
+        events.push(dcEvent(d2, dcYen)); sched = d2 + "年 DC一時金" + (hasRet ? " → " + r2 + "年 退職金" : "");
+      } else if (id === "P3") {
+        var r3 = E.p3.retireYear, d3 = E.p3.dcYear; chkRet(r3); chkDc(d3, "DC一時金の受取年");
+        if (d3 < r3) errs.push("③は退職金 → DC一時金の順です。DC一時金の受取年は退職金の受取年以降にしてください。");
+        events.push(retEvent(r3), dcEvent(d3, dcYen)); sched = r3 + "年 退職金 → " + d3 + "年 DC一時金";
+      } else if (id === "P4") {
+        var e4 = E.p4.endYm, d4 = E.p4.dcYear, r4 = E.p4.retireYear;
+        if (e4 > maxEnd) errs.push("拠出は70歳になる前月（" + ymLabel(maxEnd) + "）までです。");
+        if (e4 <= lastEnd) errs.push("拠出の終了年月は、現在のDC加入者期間の終了（" + ymLabel(lastEnd) + "）より後にしてください。");
+        if (d4 < E.p4.endY) errs.push("受取開始後は拠出できません。DC一時金の受取年は拠出の終了年（" + E.p4.endY + "年）以降にしてください。");
+        if (extraErr) errs.push("延長による追加残高：" + extraErr);
+        chkDc(d4, "DC一時金の受取年"); chkRet(r4);
+        var per4 = e4 > lastEnd ? mUnion(dcU.concat([[lastEnd + 1, e4]])) : dcU;
+        if (hasRet) events.push(retEvent(r4));
+        events.push(dcEvent(d4, dcYen + extraYen, per4));
+        sched = "〜" + ymLabel(e4) + " 拠出 → " + d4 + "年 DC一時金" + (hasRet ? "／" + r4 + "年 退職金" : "");
+      } else if (id === "P5") {
+        var r5 = E.p5.retireYear, s5 = E.p5.startYear, n5 = E.p5.years; chkAnn(s5, n5); chkRet(r5);
+        if (hasRet) events.push(retEvent(r5));
+        ann = { annual: Math.floor(dcYen / n5), startYear: s5, years: n5 };
+        sched = (hasRet ? r5 + "年 退職金／" : "") + s5 + "〜" + (s5 + n5 - 1) + "年 DC年金";
+      } else if (id === "P6") {
+        var r6 = E.p6.retireYear, l6 = E.p6.lumpYear, s6 = E.p6.startYear, n6 = E.p6.years, ly = E.p6.lumpYen;
+        if (lumpErr) errs.push("DC一時金の額：" + lumpErr);
+        else if (!(ly > 0 && ly < dcYen)) errs.push("一時金額はDC残高未満の正の金額を入力してください（" + man(dcYen) + "未満）。");
+        chkDc(l6, "DC一時金の受取年"); chkAnn(s6, n6); chkRet(r6);
+        if (hasRet) events.push(retEvent(r6));
+        events.push(dcEvent(l6, ly));
+        ann = { annual: Math.floor((dcYen - ly) / n6), startYear: s6, years: n6 };
+        sched = (hasRet ? r6 + "年 退職金／" : "") + l6 + "年 DC一時金／" + s6 + "〜" + (s6 + n6 - 1) + "年 DC年金";
+      }
+      return { id: id, errs: errs, events: events, ann: ann, sched: sched };
+    }
+
+    var pats = ["P1", "P2", "P3", "P4", "P5", "P6"].map(function (id) {
+      var key = id.toLowerCase();
+      var base = { id: id, name: nm(id), status: "off", errors: [], total: 0, retireIT: 0, retireRT: 0, annIT: 0, annRT: 0, groups: [], annuity: null, rules: [], approx: false, schedule: "" };
+      if (!P[key].on) return base;
+      if (!hasRet && (id === "P1" || id === "P3")) { base.note = "退職金なしのときは使えません"; return base; }
+      var d = build(id);
+      base.schedule = d.sched;
+      if (d.errs.length) { base.status = "error"; base.errors = d.errs; return base; }
+      if (hasRet && R.officer) { base.status = "excluded"; return base; }
+      /* 年ごとのグループに通算して重複調整 */
+      var byYear = {};
+      d.events.forEach(function (ev) { (byYear[ev.year] = byYear[ev.year] || []).push(ev); });
+      var years = Object.keys(byYear).map(Number).sort(function (a, c) { return a - c; });
+      var prior = hist.slice(), rules = [], ruleSeen = {};
+      function addRule(c, t) { if (!ruleSeen[t]) { ruleSeen[t] = 1; rules.push({ c: c, t: t }); } }
+      years.forEach(function (y) {
+        var evs = byYear[y], amount = 0, per = [];
+        evs.forEach(function (ev) { amount += ev.amount; per = per.concat(ev.periods); });
+        var cur = { periods: per, year: y, hasDc: evs.some(function (e) { return e.kind === "dc"; }), hasRetire: evs.some(function (e) { return e.kind === "retire"; }) };
+        cur.disability = !!(hasRet && R.disability && cur.hasRetire);
+        var dd = deduction(cur, prior), tx = retireTax(amount, dd.ded, dd.short);
+        var g = { year: y, items: evs.map(function (e) { return { kind: e.kind, amount: e.amount }; }), amount: amount, kind: kindLabel(cur), ded: dd.ded, years: dd.years, months: dd.months, base: dd.base, sub: dd.sub, overlapYears: dd.overlapYears, overlapMonths: dd.overlapMonths, targets: dd.targets, floorApplied: dd.floorApplied, disability: dd.disability, short: dd.short, taxable: tx.taxable, it: tx.it, city: tx.city, pref: tx.pref, rt: tx.rt, withholding: withholdingNoDeclaration(amount), periodsLabel: mUnion(per).map(function (p) { return ymLabel(p[0]) + "〜" + ymLabel(p[1]); }).join("、"), rules: [] };
+        var gr = g.rules;
+        function gadd(c, t) { gr.push({ c: c, t: t }); addRule(c, t); }
+        if (evs.length > 1) gadd("n", "同年合算（期間の和集合）");
+        var applied = false;
+        dd.targets.forEach(function (tg) {
+          if (dd.overlapYears > 0) {
+            applied = true;
+            if (tg.label === "9年") gadd("y", "9年ルール適用（2026年以後DC → 退職金）");
+            else if (tg.label === "19年") gadd("y", "19年ルール適用（→ DC一時金）");
+            else if (tg.label === "4年（経過措置）") gadd("y", "4年ルール適用（経過措置）");
+            else gadd("y", "4年ルール適用");
+          }
+          if (tg.imputed) gadd("y", "みなし期間適用");
+        });
+        if (prior.length && !applied) gadd("g", "重複調整なし（ルール期間外・重なりなし）");
+        if (dd.short) gadd("y", "短期退職手当等（自動計算）");
+        if (dd.floorApplied) gadd("n", "控除の下限80万円を適用");
+        if (dd.disability) gadd("n", "障害者退職加算 +100万円");
+        if (amount > 0 && tx.taxable === 0) gadd("g", "退職所得控除内に収まり非課税");
+        d.events.length && 0;
+        prior.push({ kind: cur.hasDc ? "dc" : "retire", hasDc: cur.hasDc, hasRetire: cur.hasRetire, year: y, amount: amount, periods: mUnion(per) });
+        base.groups.push(g);
+        base.retireIT += tx.it; base.retireRT += tx.rt;
+      });
+      /* DC年金 */
+      if (d.ann) {
+        var an = { annual: d.ann.annual, startYear: d.ann.startYear, years: d.ann.years, rows: [], endYear: d.ann.startYear + d.ann.years - 1 };
+        for (var y = an.startYear; y <= an.endYear; y++) {
+          var retInc = 0;
+          base.groups.forEach(function (g) { if (g.year === y) retInc += g.taxable; });
+          var ag = ageEnd(y, b);
+          var common = { year: y, ageEnd: ag, otherPension: (S.other.under65zero && ag < 65) ? 0 : oth.pension, salary: (salEnd == null || y <= salEnd) ? oth.salary : 0, otherIncome: oth.income, retirementIncome: retInc };
+          var w = annualTax(Object.assign({ dcPension: an.annual }, common)), wo = annualTax(Object.assign({ dcPension: 0 }, common));
+          var row = { year: y, ageEnd: ag, pensionTotal: common.otherPension + an.annual, pensionDed: w.detail.pensionDed, capCut: w.detail.capCut, salaryIncome: w.detail.salaryIncome, adjDed: w.detail.adjDed, totalIncome: w.detail.totalIncome, basicDed: w.detail.basicDed, it: w.it - wo.it, rt: w.resid - wo.resid, kintou: w.detail.kintou > 0 && wo.detail.kintou === 0, retInc: retInc, nonP: w.detail.nonPension, sal: common.salary };
+          an.rows.push(row);
+          base.annIT += row.it; base.annRT += row.rt;
+          if (row.capCut > 0) { var t = "280万円上限＋所得金額調整控除 併存"; if (!ruleSeen[t]) { ruleSeen[t] = 1; rules.push({ c: "y", t: t }); } }
+          if (retInc > 0) { var t2 = "同年の退職所得を基礎控除の合計所得に算入"; if (!ruleSeen[t2]) { ruleSeen[t2] = 1; rules.push({ c: "y", t: t2 }); } }
+        }
+        base.annuity = an; base.approx = true;
+        rules.push({ c: "n", t: "DC年金は重複調整の対象外" });
+      }
+      base.rules = rules; base.status = "ok";
+      base.total = base.retireIT + base.retireRT + base.annIT + base.annRT;
+      return base;
+    });
+    out.patterns = pats;
+    var oks = pats.filter(function (p) { return p.status === "ok"; });
+    if (oks.length) {
+      var min = Math.min.apply(null, oks.map(function (p) { return p.total; }));
+      var ids = oks.filter(function (p) { return p.total === min; }).map(function (p) { return p.id; });
+      var ref = oks.filter(function (p) { return p.id === "P1"; })[0];
+      var refLabel = ref ? "① 同年受取" : "最も税額が高いパターン";
+      var refTotal = ref ? ref.total : Math.max.apply(null, oks.map(function (p) { return p.total; }));
+      out.best = { ids: ids, total: min, refLabel: refLabel, refTotal: refTotal, saving: refTotal - min };
+      oks.forEach(function (p) { p.diff = p.total - min; });
+    }
+    return out;
+  }
+
+  return { normStr: normStr, parseMan: parseMan, ym: ym, ymLabel: ymLabel, tableDed: tableDed, deduction: deduction, retireTax: retireTax, withholdingNoDeclaration: withholdingNoDeclaration, dcStartAge: dcStartAge, annualTax: annualTax, basicDeduction: basicDeduction, ageEnd: ageEnd, defaultState: defaultState, sample: sample, run: run, kindLabel: kindLabel };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "retirement-ideco-payout-comparison-calculator:v1";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var S, R = null, sortMode = "total";
+
+  function yen(n) { return Number(n).toLocaleString("ja-JP") + "円"; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function getP(o, k) { return k.split(".").reduce(function (a, p) { return a == null ? a : a[p]; }, o); }
+  function setP(o, k, v) { var ps = k.split("."), l = ps.pop(); var t = ps.reduce(function (a, p) { return a[p]; }, o); t[l] = v; }
+  function merge(d, s) {
+    if (Array.isArray(d)) return Array.isArray(s) ? s : d;
+    if (d && typeof d === "object") { var o = {}; Object.keys(d).forEach(function (k) { o[k] = s && s[k] !== undefined ? merge(d[k], s[k]) : d[k]; }); return o; }
+    return s === undefined ? d : s;
+  }
+  function load() {
+    try { var v = JSON.parse(localStorage.getItem(STORE) || "null"); if (v) return merge(C.defaultState(), v); } catch (e) {}
+    return C.defaultState();
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+
+  /* ---- セレクトの選択肢 ---- */
+  function fillSelects(root) {
+    $$("select[data-r]", root).forEach(function (sel) {
+      if (sel.options.length) return;
+      var r = sel.getAttribute("data-r"), suf = sel.getAttribute("data-suf") || "", html = "";
+      var first = sel.getAttribute("data-first");
+      if (first) html += '<option value="">' + first + "</option>";
+      var a, b;
+      if (r === "m") { a = 1; b = 12; } else if (r === "d") { a = 1; b = 31; } else { var p = r.split("-"); a = +p[0]; b = +p[1]; }
+      for (var i = a; i <= b; i++) html += '<option value="' + i + '">' + i + suf + "</option>";
+      sel.innerHTML = html;
+    });
+  }
+  function setVal(el) {
+    var k = el.getAttribute("data-k"), v = getP(S, k);
+    if (el.type === "checkbox") el.checked = !!v;
+    else if (v == null) { if (el.tagName !== "SELECT" || el.getAttribute("data-first")) el.value = ""; }
+    else el.value = v;
+  }
+  function setAll(root) { $$("[data-k]", root).forEach(setVal); }
+
+  /* ---- 動的な行（DC加入者期間・履歴） ---- */
+  function ymSel(k, y, m, r, lab) {
+    return '<select data-k="' + k + 'y" data-n data-r="' + r + '" data-suf="年" aria-label="' + lab + 'の年"></select><select data-k="' + k + 'm" data-n data-r="m" data-suf="月" aria-label="' + lab + 'の月"></select>';
+  }
+  var lbN = 0;
+  function linkLabels(root) {
+    $$(".field", root).forEach(function (f) {
+      var l = f.querySelector("label"), c = f.querySelector("select,input");
+      if (!l || !c || l.htmlFor) return;
+      if (!c.id) c.id = "ctl" + (++lbN);
+      l.htmlFor = c.id;
+    });
+  }
+  function renderRows() {
+    var h = "";
+    S.dc.rows.forEach(function (r, i) {
+      h += '<div class="rowbox"><div class="rowhead"><select data-k="dc.rows.' + i + '.type" aria-label="DCの種類"><option value="ideco">個人型（iDeCo）</option><option value="corporate">企業型DC</option></select>' +
+        (S.dc.rows.length > 1 ? '<button type="button" class="btn sm gray" data-del="dc:' + i + '" aria-label="この加入者期間を削除">削除</button>' : "") + "</div>" +
+        '<div class="row"><span class="fix">開始</span>' + ymSel("dc.rows." + i + ".s", 0, 0, "1990-2070", "加入開始") + '<span class="sep">〜</span><span class="fix">終了</span>' + ymSel("dc.rows." + i + ".e", 0, 0, "1990-2070", "加入終了") + "</div>" +
+        '<p class="err" data-err="dc.rows.' + i + '" role="alert" hidden></p></div>';
+    });
+    $("#dcrows").innerHTML = h;
+    $("#dcadd").disabled = S.dc.rows.length >= 5;
+    var hh = "";
+    S.hist.forEach(function (r, i) {
+      hh += '<div class="rowbox"><div class="rowhead"><select data-k="hist.' + i + '.kind" aria-label="受取の種類"><option value="retire">退職金（DC以外）</option><option value="dc">DC老齢一時金（企業型・iDeCo）</option></select>' +
+        '<button type="button" class="btn sm gray" data-del="hist:' + i + '" aria-label="この受取履歴を削除">削除</button></div>' +
+        '<div class="grid2"><div class="field"><label>受取年</label><select data-k="hist.' + i + '.year" data-n data-r="2005-2069" data-suf="年"></select></div>' +
+        '<div class="field"><label>受取額（額面）</label><div class="unit"><input type="text" inputmode="decimal" data-k="hist.' + i + '.amount" placeholder="例：1500"><span class="u">万円</span></div></div></div>' +
+        '<span class="lab">その受取に係る勤続／加入者期間</span><div class="row">' + ymSel("hist." + i + ".s", 0, 0, "1960-2070", "期間開始") + '<span class="sep">〜</span>' + ymSel("hist." + i + ".e", 0, 0, "1960-2070", "期間終了") + "</div>" +
+        '<p class="err" data-err="hist.' + i + '" role="alert" hidden></p></div>';
+    });
+    $("#histrows").innerHTML = hh;
+    $("#histadd").disabled = S.hist.length >= 5;
+    fillSelects($("#dcrows")); fillSelects($("#histrows"));
+    setAll($("#dcrows")); setAll($("#histrows"));
+    linkLabels(document);
+  }
+  /* 年月セレクトは「sy/sm」「ey/em」のキー名を使う（データ上のキー） */
+  function fixYmKeys() {
+    $$("[data-k]").forEach(function (el) {
+      var k = el.getAttribute("data-k");
+      var m = k.match(/^(.*\.)([se])([ym])$/);
+      if (m) el.setAttribute("data-k", m[1] + m[2] + m[3]);
+    });
+  }
+
+  /* ---- 入力イベント ---- */
+  var pending = false;
+  function schedule() { if (pending) return; pending = true; requestAnimationFrame(function () { pending = false; compute(); }); }
+  function onInput(e) {
+    var el = e.target.closest("[data-k]");
+    if (!el) return;
+    var k = el.getAttribute("data-k"), v;
+    if (el.type === "checkbox") v = el.checked;
+    else if (el.hasAttribute("data-n")) v = el.value === "" ? null : Number(el.value);
+    else v = el.value;
+    setP(S, k, v);
+    if (k === "retire.ey" || k === "retire.em") { /* 受取年は退職年と同期（手動で変えていなければ） */ }
+    schedule();
+  }
+  function onClick(e) {
+    var t = e.target.closest("button");
+    if (!t) return;
+    var del = t.getAttribute("data-del");
+    if (del) { var p = del.split(":"); (p[0] === "dc" ? S.dc.rows : S.hist).splice(+p[1], 1); renderRows(); fixYmKeys(); setAll(document); compute(); return; }
+    var sm = t.getAttribute("data-sample");
+    if (sm != null) { S = C.sample(+sm); renderRows(); setAll(document); compute(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    var q = t.getAttribute("data-quick");
+    if (q === "p2gap" && R) {
+      var dy = R.eff["pat.p2.dcYear"]; S.pat.p2.retireYear = dy >= 2026 ? dy + 10 : dy + 5; setAll(document); compute();
+    } else if (q === "p3gap" && R) {
+      var ry = R.eff["pat.p3.retireYear"]; S.pat.p3.dcYear = ry + 20; setAll(document); compute();
+    }
+    var so = t.getAttribute("data-sort");
+    if (so) { sortMode = so; $$("[data-sort]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-sort") === so ? "true" : "false"); }); renderResults(); }
+    var op = t.getAttribute("data-open");
+    if (op) { var d = document.getElementById("det-" + op); if (d) { d.open = true; d.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+  }
+
+  /* ---- 結果の表示 ---- */
+  function ruleHtml(rules) {
+    var cls = { g: "g", y: "y", n: "", r: "r" };
+    return rules.map(function (x) { return '<span class="pill ' + cls[x.c] + '">' + (x.c === "g" ? "✓ " : x.c === "y" ? "! " : "") + esc(x.t) + "</span>"; }).join("");
+  }
+  function badge(p, bestIds) {
+    if (p.status === "excluded") return '<span class="pill">対象外</span>';
+    if (p.status === "error") return '<span class="pill r">入力エラー</span>';
+    var h = "";
+    if (bestIds.indexOf(p.id) >= 0) h += '<span class="pill g">✓ 最安</span>';
+    if (p.approx) h += '<span class="pill y">! 概算含む</span>';
+    if (p.groups.some(function (g) { return g.overlapYears > 0; })) h += '<span class="pill y">! 重複調整あり</span>';
+    else if (p.groups.length && p.groups.every(function (g) { return g.overlapYears === 0; }) && !p.approx) h += '<span class="pill g">✓ 調整なし</span>';
+    return h;
+  }
+  function sortedPats() {
+    var l = R.patterns.filter(function (p) { return p.status !== "off"; });
+    if (sortMode === "total") l.sort(function (a, b) { var ra = a.status === "ok" ? 0 : 1, rb = b.status === "ok" ? 0 : 1; return ra - rb || (a.total - b.total) || a.id.localeCompare(b.id); });
+    return l;
+  }
+  function renderResults() {
+    if (!R) return;
+    var n = Object.keys(R.errors).length;
+    var has = !n && R.patterns.some(function (p) { return p.status !== "off"; });
+    $("#resempty").hidden = has; $("#resbody").hidden = !has;
+    $("#resempty").textContent = n ? "入力に誤りがあります。赤字の指示に従って直してください（" + n + "件）。" : "入力するとここに比較結果が出ます。";
+    if (!has) return;
+    var bestIds = R.best ? R.best.ids : [];
+    var list = sortedPats();
+    var bn = $("#best");
+    bn.classList.toggle("none", !R.best);
+    if (R.best) {
+      var bp = R.patterns.filter(function (p) { return p.id === bestIds[0]; })[0];
+      bn.hidden = false;
+      bn.innerHTML = '<span class="pill g">✓ 最安' + (bestIds.length > 1 ? "（同率" + bestIds.length + "件）" : "") + '</span> <span class="name">' + esc(bestIds.map(function (id) { return R.patterns.filter(function (p) { return p.id === id; })[0].name; }).join(" ／ ")) + '</span><div class="total">' + yen(R.best.total) + "</div>" +
+        '<div class="sm">' + esc(bp.schedule) + "</div>" +
+        (R.best.saving > 0 ? '<div class="diff">' + esc(R.best.refLabel) + "より " + yen(R.best.saving) + ' <span class="nw">少ない（▲）</span></div>' : '<div class="sm">比較できるパターンの税額は同じです。</div>') +
+        (bp.approx ? '<span class="pill y">! 住民税は概算・国保/介護保険料の影響は未反映</span>' : "");
+    } else { bn.hidden = false; bn.innerHTML = '<div class="name">比較できるパターンがありません。</div><div class="sm">対象外または入力エラーのパターンだけです。</div>'; }
+    var th = "<thead><tr><th>パターン</th><th>退職所得の税額</th><th>DC年金の税額増分</th><th>総税額</th><th>最安との差</th><th><span class=\"visually-hidden\">操作</span></th></tr></thead><tbody>";
+    var cards = "";
+    list.forEach(function (p) {
+      var ok = p.status === "ok", isB = ok && bestIds.indexOf(p.id) >= 0;
+      var diff = !ok ? "—" : (p.diff === 0 ? '<span class="win">最安</span>' : "+" + yen(p.diff));
+      th += '<tr class="' + (isB ? "best-row" : (ok ? "" : "na-row")) + '"><td><b>' + esc(p.name) + "</b>" + badge(p, bestIds) + '<span class="sm">' + esc(p.schedule) + "</span>" +
+        (p.status === "error" ? '<span class="sm" style="color:var(--red)">' + esc(p.errors[0]) + "</span>" : "") + "</td>" +
+        "<td>" + (ok ? yen(p.retireIT + p.retireRT) + '<span class="sm">所 ' + yen(p.retireIT) + " / 住 " + yen(p.retireRT) + "</span>" : "—") + "</td>" +
+        "<td>" + (ok ? (p.annuity ? yen(p.annIT + p.annRT) + '<span class="sm">所 ' + yen(p.annIT) + " / <span class=\"nw\">住(概算)</span> " + yen(p.annRT) + "</span>" : '<span class="sm">—</span>') : "—") + "</td>" +
+        '<td class="tot' + (isB ? " win" : "") + '">' + (ok ? yen(p.total) : "—") + "</td><td>" + diff + "</td>" +
+        "<td>" + (ok ? '<button type="button" class="linkbtn" data-open="' + p.id + '">内訳を見る</button>' : "") + "</td></tr>";
+      cards += '<div class="pc2 ' + (isB ? "best-card" : (ok ? "" : "na-card")) + '"><div class="tt">' + esc(p.name) + "</div><div>" + badge(p, bestIds) + "</div>" +
+        '<div class="tot">' + (ok ? yen(p.total) : "—") + "</div><div class=\"sm\">" + (ok ? (p.diff === 0 ? "最安" : "最安より +" + yen(p.diff)) : (p.status === "excluded" ? "対象外" : "")) + "</div>" +
+        '<div class="sm">' + esc(p.schedule) + "</div>" +
+        (ok ? '<div class="g2"><div>退職所得 所得税<br>' + yen(p.retireIT) + "</div><div>退職所得 住民税<br>" + yen(p.retireRT) + "</div><div>DC年金 所得税<br>" + yen(p.annIT) + "</div><div>DC年金 住民税<span class=\"nw\">(概算)</span><br>" + yen(p.annRT) + "</div></div>" +
+          '<button type="button" class="linkbtn" data-open="' + p.id + '">計算内訳を見る</button>' : (p.status === "error" ? '<p class="err">' + esc(p.errors[0]) + "</p>" : "")) + "</div>";
+    });
+    $("#cmp").innerHTML = th + "</tbody>";
+    $("#cards").innerHTML = cards;
+    var agg = {}, order = [];
+    list.forEach(function (p) { notesFor(p).forEach(function (t) { if (!agg[t]) { agg[t] = []; order.push(t); } agg[t].push(p.name.split(/[ 　]/)[0]); }); });
+    var cn = $("#cautionnote");
+    cn.hidden = !order.length;
+    cn.innerHTML = order.length ? '<b>要確認・仮計算の注記</b>（該当するパターンのみ。詳しくは各内訳）<ul class="cautionlist">' + order.map(function (t) { return '<li><span class="who">' + esc(agg[t].join("・")) + "：</span>" + esc(t) + "</li>"; }).join("") + "</ul>" : "";
+    $("#approxnote").hidden = !R.patterns.some(function (p) { return p.status === "ok" && p.approx; });
+    var open = {}; $$("#details details").forEach(function (d) { open[d.id] = d.open; });
+    $("#details").innerHTML = list.filter(function (p) { return p.status === "ok"; }).map(detailHtml).join("");
+    $$("#details details").forEach(function (d) { if (open[d.id]) d.open = true; });
+  }
+  /* 要確認・仮計算の注記（パターンごと）。核心の未確認点は断定せず、理由と確認先を添える */
+  function notesFor(p) {
+    var n = [];
+    if (p.status !== "ok") return n;
+    var adj = p.groups.some(function (g) { return g.overlapYears > 0; });
+    var hasTarget = p.groups.some(function (g) { return g.targets.length > 0; });
+    if (hasTarget) n.push("重複調整の「前年以前N年内」は受取年の差（暦年）による試算です。境界の年は判定が変わる場合があるため、税務署・勤務先・運営管理機関でご確認ください。");
+    if (p.groups.some(function (g) { return /DC/.test(g.kind) && g.targets.some(function (t) { return /DC/.test(t.kind); }); }))
+      n.push("DC一時金とDC一時金の間（DC→DC）の調整年数・扱いは要確認です。安全側に前年以前19年内として試算しています（確認先：税務署・運営管理機関）。");
+    var dcLump = p.groups.some(function (g) { return /DC/.test(g.kind); });
+    if (dcLump || p.annuity) n.push("加入者期間は、拠出を止めた月・運用指図者期間・60歳以降の加入者期間の扱いが未確認です。記録関連運営管理機関の通知でご確認ください。");
+    if (p.id === "P6") n.push("一時金と年金の併用の可否・指定方法は規約等で異なります（運営管理機関で要確認）。一時金部分の勤続期間は、加入者期間全体を按分せずに使う仮計算です。");
+    var y27 = p.groups.some(function (g) { return g.year >= 2027; }) || (p.annuity && p.annuity.rows.some(function (r) { return r.year >= 2027; }));
+    if (y27) n.push("2027年以後の防衛・復興特別所得税の確定申告上の端数処理は未確認のため、現行と同じ方法で試算しています（確認先：税務署）。");
+    if (p.annuity) {
+      if (p.annuity.rows.some(function (r) { return r.year >= 2028 && r.sal > 0; })) n.push("令和10年分以後の給与所得控除の最低保障額は74万円のまま仮計算しています（改正後の額は未確認。確認先：税務署）。");
+      if (p.annuity.rows.some(function (r) { return r.nonP > 10000000; })) n.push("公的年金等以外の所得が1,000万円超の年があります。控除減額（1,000万円超−10万円／2,000万円超−20万円）は要確認です（確認先：国税庁タックスアンサーNo.1600・税務署）。");
+    }
+    return n;
+  }
+  function kvRows(rows) { return '<table class="kv">' + rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") + "</table>"; }
+  function detailHtml(p) {
+    var h = '<details class="det" id="det-' + p.id + '"><summary>' + esc(p.name) + "：" + yen(p.total) + "</summary><div>" + ruleHtml(p.rules) + "</div>" + (function () { var nn = notesFor(p); return nn.length ? '<div class="box y"><b>要確認・仮計算の注記</b><ul class="cautionlist">' + nn.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></div>" : ""; })();
+    p.groups.forEach(function (g, i) {
+      var rows = [
+        ["受取金額（額面）", yen(g.amount) + (g.items.length > 1 ? "（" + g.items.map(function (x) { return (x.kind === "dc" ? "DC一時金 " : "退職金 ") + yen(x.amount); }).join(" ＋ ") + "）" : "")],
+        ["勤続／加入者期間", esc(g.periodsLabel) + "（" + Math.floor(g.months / 12) + "年" + (g.months % 12) + "か月 → " + g.years + "年）"],
+        ["基本の退職所得控除額", yen(g.base) + (g.base < 800000 ? "（80万円未満は下限80万円）" : "")]
+      ];
+      g.targets.forEach(function (tg) {
+        rows.push(["重複調整の対象：" + tg.year + "年の" + tg.kind, esc(tg.label) + "内" + (tg.imputed ? "<br>前受取額 " + yen(tg.amount) + " ＜ 表の控除額 " + yen(tg.tableDed) + " → みなし期間 " + tg.n + "年" : "")]);
+      });
+      if (g.targets.length) rows.push(["重なる期間（1年未満切捨て）", Math.floor(g.overlapMonths / 12) + "年" + (g.overlapMonths % 12) + "か月 → " + g.overlapYears + "年（差引 ▲" + yen(g.sub) + "）"]);
+      rows.push(["調整後の退職所得控除額", yen(g.ded) + (g.floorApplied ? "（下限80万円）" : "") + (g.disability ? "（障害者加算 +100万円を含む）" : "")]);
+      rows.push(["課税退職所得金額（1,000円未満切捨て）", yen(g.taxable) + '<span class="sm">' + (g.short ? "短期退職手当等：控除後300万円超は 150万円＋(収入−(300万円＋控除))" : "(収入 − 控除) × 1/2") + "</span>"]);
+      rows.push(["所得税（復興・防衛特別所得税込み）", yen(g.it)]);
+      rows.push(["住民税（所得割のみ）", yen(g.rt) + '<span class="sm">市町村民税6% ' + yen(g.city) + " ＋ 道府県民税4% " + yen(g.pref) + "</span>"]);
+      h += "<h4>Event " + (i + 1) + "：" + g.year + "年 " + g.kind + "</h4><div>" + ruleHtml(g.rules) + "</div>" + kvRows(rows) +
+        '<p class="hint">申告書を出さない場合は支払金額の20.42%（' + yen(g.withholding) + "）が源泉徴収され、確定申告で精算します。最終の税額は同じです。</p>";
+    });
+    if (p.annuity) {
+      var a = p.annuity;
+      h += "<h4>DC年金の税額（差額方式：DCあり − DCなし）</h4><p>年額 " + yen(a.annual) + " × " + a.years + "年（" + a.startYear + "〜" + a.endYear + "年）。所得税は各年の申告納付額（100円未満切捨て）の差、住民税は概算の差です。</p>" +
+        '<div class="scroll"><table class="ann"><thead><tr><th>年分</th><th>年末年齢</th><th>公的年金合計</th><th>公的年金等控除</th><th>給与所得</th><th>合計所得</th><th>基礎控除</th><th>所得税増分</th><th>住民税増分(概算)</th></tr></thead><tbody>' +
+        a.rows.map(function (r) {
+          var note = "";
+          if (r.capCut > 0) note += "<br>280万円上限 ▲" + r.capCut.toLocaleString("ja-JP") + "円・調整控除 ▲" + r.adjDed.toLocaleString("ja-JP") + "円";
+          else if (r.adjDed > 0) note += "<br>調整控除 ▲" + r.adjDed.toLocaleString("ja-JP") + "円";
+          if (r.retInc > 0) note += "<br>退職所得" + r.retInc.toLocaleString("ja-JP") + "円を合計所得に算入";
+          if (r.kintou) note += "<br>うち均等割+5,000円";
+          if (r.nonP > 10000000) note += "<br>他の所得1,000万円超のため公的年金等控除を減額（要確認：国税庁No.1600・税務署）";
+          return "<tr><td>" + r.year + "</td><td>" + r.ageEnd + "歳</td><td>" + r.pensionTotal.toLocaleString("ja-JP") + "</td><td>" + r.pensionDed.toLocaleString("ja-JP") + "</td><td>" + r.salaryIncome.toLocaleString("ja-JP") + "</td><td>" + r.totalIncome.toLocaleString("ja-JP") + "</td><td>" + r.basicDed.toLocaleString("ja-JP") + "</td><td>" + r.it.toLocaleString("ja-JP") + "</td><td>" + r.rt.toLocaleString("ja-JP") + (note ? '<span class="sm" style="white-space:normal">' + note.slice(4) + "</span>" : "") + "</td></tr>";
+        }).join("") + '<tr><th>合計</th><th></th><th></th><th></th><th></th><th></th><th></th><th>' + a.rows.reduce(function (s, r) { return s + r.it; }, 0).toLocaleString("ja-JP") + "</th><th>" + a.rows.reduce(function (s, r) { return s + r.rt; }, 0).toLocaleString("ja-JP") + "</th></tr></tbody></table></div>";
+    }
+    return h + "</details>";
+  }
+
+  function renderStatic() {
+    /* エラー */
+    $$("[data-err]").forEach(function (el) {
+      var m = R.errors[el.getAttribute("data-err")];
+      el.textContent = m || ""; el.hidden = !m;
+    });
+    $$("[data-k]").forEach(function (el) {
+      var k = el.getAttribute("data-k"), bad = false;
+      if (R.errors[k]) bad = true;
+      if (k === "retire.sy" || k === "retire.sm" || k === "retire.ey" || k === "retire.em") bad = !!R.errors["retire.period"];
+      var m = k.match(/^dc\.rows\.(\d+)\./); if (m && R.errors["dc.rows." + m[1]] && /\.[se][ym]$/.test(k)) bad = true;
+      m = k.match(/^hist\.(\d+)\./); if (m && R.errors["hist." + m[1]] && /\.[se][ym]$|\.amount$/.test(k)) bad = true;
+      if (bad) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+    });
+    /* 受取年・年齢 */
+    var b = S.birth;
+    $("#ret-age").textContent = S.hasRetire ? "受取年末の年齢：" + (R.eff["retire.payYear"] - b.y + (b.m === 1 && b.d === 1 ? 1 : 0)) + "歳" : "";
+    $("#dc-age").textContent = "受取年末の年齢：" + (S.dc.baseYear - b.y + (b.m === 1 && b.d === 1 ? 1 : 0)) + "歳";
+    $("#dc-old").hidden = S.dc.baseYear > 2025;
+    /* 勤続年数・受給開始年齢 */
+    $("#retyears").innerHTML = R.retireYears != null && S.hasRetire ? '<span class="pill">勤続 ' + Math.floor(R.retireMonths / 12) + "年" + (R.retireMonths % 12) + "か月 → 勤続" + R.retireYears + "年（控除 " + yen(R.retireBase) + "）</span>" + (R.retireYears <= 5 ? '<span class="pill y">! 勤続5年以下：短期退職手当等（控除後300万円超は1/2なし）を自動適用</span>' : "") : "";
+    $("#dcyears").innerHTML = R.dcMonths ? '<span class="pill">DCの加入者期間 ' + Math.floor(R.dcMonths / 12) + "年" + (R.dcMonths % 12) + "か月 → 退職所得控除に使う年数 " + R.dcYears + "年（重なる期間は1回分）</span>" + (R.dcYears <= 5 ? '<span class="pill y">! 5年以下：短期退職手当等として自動計算</span>' : "") : "";
+    $("#startage").innerHTML = R.startAge == null ? "" : (R.startAge === 60 && !R.after60 ? '<span class="pill g">✓ 60歳（' + R.startYear + "年）から受給できます</span>" : '<span class="pill y">! ' + (R.after60 ? "加入から5年経過後（" + R.startYear + "年）から" : "通算加入者等期間が10年未満のため " + R.startAge + "歳（" + R.startYear + "年）から") + "</span>") + '<span class="sm">受給は原則75歳到達（' + R.maxYear + "年）までとして試算しています（企業型DCは規約により異なる場合があります。運営管理機関・規約でご確認ください）。</span>";
+    /* 表示切替 */
+    $("#retbody").hidden = !S.hasRetire;
+    $("#officerbox").hidden = !(S.hasRetire && S.retire.officer);
+    $("#invbody").hidden = !S.dc.hasInv;
+    $$(".pcard").forEach(function (c) {
+      var id = c.getAttribute("data-p"), k = id.toLowerCase();
+      c.classList.toggle("on", !!S.pat[k].on);
+      var na = !S.hasRetire && (id === "P1" || id === "P3");
+      c.classList.toggle("na", na);
+      $$("[data-needret]", c).forEach(function (f) { f.hidden = !S.hasRetire; });
+      var inp = $("input[type=checkbox]", c); inp.disabled = na;
+      var nameEl = $("[data-pname]", c);
+      var pt = R.patterns.filter(function (p) { return p.id === id; })[0];
+      if (pt) nameEl.textContent = pt.name + (na ? "（退職金なしでは使えません）" : "");
+      var pe = $("[data-perr]", c);
+      var errs = pt && pt.status === "error" ? pt.errors : [];
+      pe.innerHTML = errs.map(esc).join("<br>"); pe.hidden = !errs.length;
+    });
+    var annual = function (id, key) {
+      var pt = R.patterns.filter(function (p) { return p.id === id; })[0], el = $('[data-annual="' + id + '"]');
+      if (!el) return;
+      el.textContent = pt && pt.annuity ? "年額（運用益0%・手数料除外）：" + yen(pt.annuity.annual) : "";
+    };
+    annual("P5"); annual("P6");
+    $("#sec5off").hidden = !!(S.pat.p5.on || S.pat.p6.on);
+    var h3 = $("#p3gaphint"), q3 = $('[data-quick="p3gap"]');
+    if (R.eff["pat.p3.retireYear"] != null) { var ok3 = R.eff["pat.p3.retireYear"] + 20 <= R.maxYear; q3.disabled = !ok3; h3.textContent = ok3 ? "" : "20年空けるとDCが原則の75歳到達年（" + R.maxYear + "年）を超えるため設定できません（企業型DCは規約により異なる場合があります。運営管理機関・規約でご確認ください）。"; }
+    var hc = $("#histcount"); hc.hidden = !S.hist.length; hc.textContent = S.hist.length + "件登録中";
+  }
+  function stickUpdate() {
+    var n = Object.keys(R.errors).length, tx = $("#sticktx"), st = $("#stick");
+    st.classList.toggle("err", n > 0);
+    if (n) tx.textContent = "入力エラー " + n + "件";
+    else if (R.best) tx.textContent = "最安：" + R.patterns.filter(function (p) { return p.id === R.best.ids[0]; })[0].name.replace(/（.*$/, "") + "（" + yen(R.best.total) + "）";
+    else tx.textContent = "比較できるパターンがありません";
+  }
+
+  function compute() {
+    R = C.run(S);
+    /* 既定値（null）のセレクトは、実際に使う値を表示 */
+    Object.keys(R.eff || {}).forEach(function (k) {
+      var el = $('[data-k="' + k + '"]');
+      if (!el || document.activeElement === el) return;
+      if (getP(S, k) == null || el.tagName === "SELECT") el.value = R.eff[k];
+    });
+    renderStatic();
+    renderResults();
+    stickUpdate();
+    save();
+  }
+
+  /* ---- 結果のコピー ---- */
+  function copyText() {
+    if (!R) return "";
+    var t = "退職金・iDeCo受取パターン比較（目安）\n";
+    sortedPats().forEach(function (p) {
+      t += p.name + "：" + (p.status === "ok" ? yen(p.total) + "（" + p.schedule + "）" : (p.status === "excluded" ? "対象外" : "入力エラー")) + "\n";
+    });
+    return t + "※概算。nhonyx.com/retirement-ideco-payout-comparison-calculator/";
+  }
+  $("#copy").addEventListener("click", function () {
+    var text = copyText(), btn = $("#copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+  $("#dcadd").addEventListener("click", function () {
+    var l = S.dc.rows[S.dc.rows.length - 1] || { sy: 2000, sm: 4, ey: 2026, em: 3 };
+    S.dc.rows.push({ type: "corporate", sy: l.sy, sm: l.sm, ey: l.ey, em: l.em });
+    renderRows(); fixYmKeys(); setAll($("#dcrows")); compute();
+  });
+  $("#histadd").addEventListener("click", function () {
+    S.hist.push({ kind: "retire", year: 2020, amount: "", sy: 2000, sm: 4, ey: 2020, em: 3 });
+    renderRows(); fixYmKeys(); setAll($("#histrows")); compute();
+  });
+  $("#stickbtn").addEventListener("click", function () { $("#results").scrollIntoView({ behavior: "smooth", block: "start" }); });
+
+  /* ---- 起動 ---- */
+  S = load();
+  fillSelects(document);
+  renderRows();
+  fixYmKeys();
+  setAll(document);
+  var form = $("#f");
+  form.addEventListener("input", onInput);
+  form.addEventListener("change", onInput);
+  document.addEventListener("click", onClick);
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (es) { $("#stick").style.visibility = es[0].isIntersecting ? "hidden" : "visible"; }, { threshold: 0.15 }).observe($("#resbody"));
+  }
+  compute();
+})();
+</script>
+</body>
+</html>
