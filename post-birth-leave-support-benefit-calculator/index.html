@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>出生後休業支援給付金 計算｜14日条件・対象期間・夫婦合計（無料）</title>
+<meta name="description" content="出生後休業支援給付金の対象期間と14日条件を、予定日・出生日から計算。あと何日・最遅開始日、配偶者要件（7区分）、夫婦合計の13%上乗せ額（14日・28日比較）まで1画面で確認できます。">
+<link rel="canonical" href="https://nhonyx.com/post-birth-leave-support-benefit-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="出生後休業支援給付金 14日到達・対象期間逆算計算">
+<meta property="og:description" content="出生後休業支援給付金の対象期間と14日条件を、予定日・出生日から計算。あと何日・最遅開始日、配偶者要件（7区分）、夫婦合計の13%上乗せ額（14日・28日比較）まで1画面で確認できます。">
+<meta property="og:url" content="https://nhonyx.com/post-birth-leave-support-benefit-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a5a00; --warn-bg: #fff4d6;
+    --bar-on: #0b57d0; --bar-off: #e3e7ec; --bar-pre: #c9ced6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --warn: #f2c35b; --warn-bg: #3a2f14;
+      --bar-on: #8ab4f8; --bar-off: #2d333a; --bar-pre: #454c55;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .card > h2 .step { display: inline-block; min-width: 26px; height: 26px; line-height: 26px; text-align: center; margin-right: 8px; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 14px; }
+  .field { margin-bottom: 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: end; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--sub); font-size: 14px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 52%, calc(100% - 16px) 52%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0 0 6px; cursor: pointer; }
+  .check input { width: 22px; height: 22px; flex: 0 0 22px; margin: 0; accent-color: var(--accent); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .leaf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 10px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; }
+  .leaf > * { min-width: 0; }
+  .leaf .type { grid-column: 1 / 3; display: flex; gap: 8px; align-items: flex-end; }
+  .leaf .type > div { flex: 1 1 auto; min-width: 0; }
+  .leaf .type .del { flex: 0 0 44px; }
+  .leaf select, .leaf input { min-width: 0; max-width: 100%; }
+  .leaf input[type="date"] { padding: 8px 10px; font-size: 16px; }
+  .leaf .sm { font-size: 13px; color: var(--sub); margin: 0 0 2px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .del { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--sub); font-size: 20px; line-height: 1; cursor: pointer; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  details { margin: 6px 0 0; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+  details > .inner { padding-top: 6px; }
+  .out { margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: var(--accent-weak); }
+  .out:empty { display: none; }
+  .out .ttl { font-weight: 700; margin: 0 0 4px; }
+  .kv { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 15px; }
+  .kv dt { color: var(--sub); }
+  .kv dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .badge { display: inline-block; padding: 0 10px; border-radius: 999px; font-size: 14px; font-weight: 700; line-height: 1.7; margin-right: 6px; }
+  .badge.ok { color: var(--ok); background: var(--ok-bg); }
+  .badge.ng { color: var(--err); background: var(--err-bg); }
+  .badge.wn { color: var(--warn); background: var(--warn-bg); }
+  .big { font-size: 20px; font-weight: 700; line-height: 1.5; margin: 6px 0; }
+  .note { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .note.prov { border-left: 3px solid var(--warn); padding-left: 10px; margin-top: 8px; }
+  .badge.nt { color: var(--sub); background: var(--bg); border: 1px solid var(--line); }
+  .pair { display: inline-block; margin-right: 6px; }
+  .opt { display: inline-block; }
+  .bar { display: flex; height: 16px; margin: 10px 0 2px; border-radius: 4px; overflow: hidden; gap: 1px; background: var(--card); }
+  .bar span { flex: 1 1 0; background: var(--bar-off); }
+  .bar span.pre { background: var(--bar-pre); }
+  .bar span.on { background: var(--bar-on); }
+  .bar span.today { box-shadow: inset 2px 0 0 var(--err); }
+  .barcap { display: flex; justify-content: space-between; font-size: 13px; color: var(--sub); }
+  .legend { font-size: 13px; color: var(--sub); margin: 4px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -1px; margin: 0 4px 0 8px; }
+  table.money { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 15px; margin-top: 8px; background: var(--card); border-radius: 10px; }
+  table.money th, table.money td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; overflow-wrap: anywhere; }
+  table.money th:first-child, table.money td:first-child { text-align: left; width: 38%; font-weight: 600; }
+  table.money thead th { font-size: 14px; color: var(--sub); }
+  table.money tr.sum td { font-weight: 700; font-size: 16px; background: var(--accent-weak); }
+  table.money tr.ref td { color: var(--sub); font-size: 14px; }
+  .headline { font-size: 14px; color: var(--sub); margin: 0; }
+  .total { font-size: 34px; font-weight: 700; line-height: 1.25; margin: 2px 0 4px; overflow-wrap: anywhere; }
+  .warns { margin: 12px 0 0; padding: 12px 14px 12px 32px; border-radius: 12px; background: var(--warn-bg); color: var(--text); font-size: 14.5px; line-height: 1.65; }
+  .warns:empty { display: none; }
+  .warns li { margin: 3px 0; }
+  .cat7 { margin: 6px 0 0; padding-left: 22px; font-size: 14.5px; color: var(--sub); }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul, .text ol { margin: 8px 0; padding-left: 22px; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .total { font-size: 28px; }
+    table.money { font-size: 14px; }
+    table.money th, table.money td { padding: 8px 3px; }
+    table.money td:first-child, table.money tr.ref td:first-child { font-size: 13.5px; }
+    .kv { grid-template-columns: 1fr; }
+    .kv dd { margin-bottom: 6px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>出生後休業支援給付金 14日到達・対象期間逆算計算</h1>
+  <p class="lead">予定日・出生日を入れるだけで、対象期間の終わり、14日まであと何日か、いつまでに始めればよいか、配偶者要件、夫婦合計の13%上乗せ額（14日と28日の比較）がわかります。</p>
+
+  <section class="card" aria-labelledby="h-child">
+    <h2 id="h-child"><span class="step">1</span>お子さんと、あなた（本人）</h2>
+    <div class="field">
+      <label for="role">あなたは</label>
+      <select id="role">
+        <option value="father">父（夫）</option>
+        <option value="mother">母（妻）</option>
+      </select>
+    </div>
+    <div class="field" id="matWrap" hidden>
+      <label for="maternity">産後休業（出産後8週間の休み）</label>
+      <select id="maternity">
+        <option value="yes">取る（取った）</option>
+        <option value="no">取らない</option>
+      </select>
+    </div>
+    <label class="check" for="adopted"><input type="checkbox" id="adopted">養子（特別養子縁組・養子縁組里親委託など）</label>
+    <div class="row2">
+      <div class="field">
+        <label for="due">出産予定日</label>
+        <input id="due" type="date" min="2020-01-01" max="2100-12-31" aria-describedby="date-hint date-err">
+      </div>
+      <div class="field">
+        <label for="birth">出生日 <span class="opt">（生まれたら）</span></label>
+        <input id="birth" type="date" min="2020-01-01" max="2100-12-31" aria-describedby="date-hint date-err">
+      </div>
+    </div>
+    <p class="hint" id="date-hint">出生日が未入力のときは、予定日で代用します。</p>
+    <p class="err" id="date-err" role="alert" hidden></p>
+    <div class="out" id="period-out" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-leave">
+    <h2 id="h-leave"><span class="step">2</span>あなたの休業（取得済み・予定）</h2>
+    <p class="hint" style="margin-top:0">終了日を含めて数えます。分けて取る場合は行を足してください（産後パパ育休・育休それぞれ2回まで）。</p>
+    <div id="leaves"></div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="addLeaf">休業を追加</button>
+      <button type="button" class="btn" id="sample">入力例を入れる</button>
+    </div>
+    <p class="err" id="leaves-err" role="alert" hidden></p>
+    <div class="out" id="self-out" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-spouse">
+    <h2 id="h-spouse"><span class="step">3</span>配偶者</h2>
+    <div class="field">
+      <label for="spStatus">配偶者の状況</label>
+      <select id="spStatus">
+        <option value="employee">会社員など（育休を取る）</option>
+        <option value="civil">公務員（育休を取る）</option>
+        <option value="none">区分1：配偶者がいない</option>
+        <option value="no_legal_parent">区分2：法律上の親子でない</option>
+        <option value="dv">区分3：暴力で別居している</option>
+        <option value="unemployed">区分4：無業者（専業主婦等）</option>
+        <option value="self_employed">区分5：自営業・フリーランス等</option>
+        <option value="on_maternity">区分6：産後休業中（出産した母）</option>
+        <option value="other">区分7：その他取れない事情</option>
+      </select>
+      <p class="hint" id="sp-hint"></p>
+    </div>
+    <div id="cat7box" hidden>
+      <p class="hint" style="margin-top:0">区分7に当たるのは、次のような場合です（厚労省Q&amp;A Q38）。配偶者が業務の都合で育休を取らない場合は含まれません。</p>
+      <ol class="cat7" id="cat7list"></ol>
+    </div>
+    <div id="spLeavesBox">
+      <span class="lbl">配偶者の休業（取得済み・予定）</span>
+      <div id="spLeaves"></div>
+      <div class="btnrow"><button type="button" class="btn" id="addSpLeaf">配偶者の休業を追加</button></div>
+      <p class="err" id="spLeaves-err" role="alert" hidden></p>
+    </div>
+    <div class="out" id="spouse-out" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-wage">
+    <h2 id="h-wage"><span class="step">4</span>賃金（金額を出すとき）</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="wage6m">休業前6か月の賃金 <span class="opt">（賞与除く）</span></label>
+        <input id="wage6m" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1,800,000" aria-describedby="wage-err">
+      </div>
+      <div class="field">
+        <label for="wageDaily">または賃金日額 <span class="opt">（円）</span></label>
+        <input id="wageDaily" type="text" inputmode="numeric" autocomplete="off" placeholder="例：10,000" aria-describedby="wage-err">
+      </div>
+    </div>
+    <p class="hint" style="margin:-6px 0 14px">上の2つはあなたの賃金です（円）。賃金日額＝6か月の賃金合計÷180。空のままでも、期間と日数の判定は出ます。</p>
+    <p class="err" id="wage-err" role="alert" hidden></p>
+    <div id="spWageBox">
+      <div class="row2">
+        <div class="field">
+          <label for="spWage6m">配偶者の6か月の賃金 <span class="opt">（賞与除く）</span></label>
+          <input id="spWage6m" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2,400,000" aria-describedby="spWage-err">
+        </div>
+        <div class="field">
+          <label for="spWageDaily">または配偶者の賃金日額 <span class="opt">（円）</span></label>
+          <input id="spWageDaily" type="text" inputmode="numeric" autocomplete="off" placeholder="例：13,333" aria-describedby="spWage-err">
+        </div>
+      </div>
+      <p class="err" id="spWage-err" role="alert" hidden></p>
+    </div>
+    <details id="more">
+      <summary>くわしく設定（基準日・経過措置・休業中の賃金・支給済み日数）</summary>
+      <div class="inner">
+        <div class="field">
+          <label for="today">今日（基準日） <span class="opt">「あと何日」の判定に使います</span></label>
+          <input id="today" type="date" min="2020-01-01" max="2100-12-31">
+        </div>
+        <label class="check" for="before2025"><input type="checkbox" id="before2025">2025年4月1日より前から引き続き休業している（経過措置）</label>
+        <div class="row2">
+          <div class="field">
+            <label for="paid">休業中に支払われる賃金 <span class="opt">（円）</span></label>
+            <input id="paid" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" aria-describedby="paid-err">
+          </div>
+          <div class="field">
+            <label for="paidDays">その賃金の対象日数 <span class="opt">（既定30日）</span></label>
+            <input id="paidDays" type="text" inputmode="numeric" autocomplete="off" placeholder="30" aria-describedby="paid-err">
+          </div>
+        </div>
+        <div class="field">
+          <label for="alreadyPaid">すでに本給付の支給が決まった日数 <span class="opt">（あれば・日）</span></label>
+          <input id="alreadyPaid" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" aria-describedby="paid-err">
+          <p class="hint">休業の欄には全部の休業を入れてください。上限28日から、この日数を差し引いて計算します。</p>
+        </div>
+        <p class="err" id="paid-err" role="alert" hidden></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading">結果：夫婦合計の13%上乗せ額（目安）</h2>
+    <div id="result" aria-live="polite"><p class="hint" style="margin:0">出産予定日か出生日を入れると、ここに結果が出ます。</p></div>
+    <div class="btnrow"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+    <ul class="warns" id="warns" aria-label="注意"></ul>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「1」で、あなたが父か母かを選び、出産予定日と（生まれていれば）出生日を入れます。対象期間がすぐ出ます。</li>
+      <li>「2」に、休業の開始日と終了日を入れます。産後パパ育休と育休は種類を分けて、分割して取る場合は行を足します。取得済みでも予定でも同じように入れてください。</li>
+      <li>「3」で配偶者の状況を選びます。会社員なら配偶者の休業日数も入れます。自営業・無業者などの例外に当たれば、配偶者の休業は要りません。</li>
+      <li>金額まで見たいときは「4」に賃金を入れます。休業前6か月の賃金合計（賞与を除く）だけで足ります。</li>
+    </ol>
+    <p>例：父、出産予定日2026年10月1日、出生日10月5日なら、対象期間は2026年10月1日〜11月30日です。休業を1日も取っていない場合、14日に届く最も遅い開始日は11月17日、28日なら11月3日です。賃金日額10,000円で28日取れば、13%分は36,400円（67%分と合わせて224,000円）です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>出生後休業支援給付金は、出生時育児休業給付金または育児休業給付金とあわせて、通算28日分を上限に、休業開始時賃金日額の13%が上乗せされる制度です（雇用保険法第61条の10）。出生時育児休業給付金・育児休業給付金の67%と合わせて80%になり、社会保険料の免除や非課税を加味して「手取り10割相当」と説明されています。</p>
+    <ul>
+      <li><strong>対象期間</strong>：始まりは「出生日と出産予定日の早い日」、終わりは「遅い日から8週間（産後休業をした母は16週間）を経過する日の翌日」です。遅い日を1日目に数えるため、終わりは遅い日の56日後（母は112日後）です。</li>
+      <li><strong>本人の要件</strong>：対象期間内に、出生時育児休業給付金または育児休業給付金が支給される休業を通算14日以上取ることです。産後パパ育休と育休は通算でき、期間の外の日は数えません。</li>
+      <li><strong>配偶者の要件</strong>：原則、配偶者も対象期間（8週間版）内に通算14日以上の育休が必要です。子の出生日の翌日時点で、配偶者がいない・親子関係がない・暴力で別居・無業者・自営業など・産後休業中・その他取れない事情のいずれかに当たれば不要です。実子の父は、出産した母が無業者・自営業等・産後休業中のいずれかに当たるため、実質不要です。公務員の配偶者は、各法に基づく育休14日以上で満たします。</li>
+      <li><strong>金額</strong>：休業開始時賃金日額（休業前6か月の賃金合計÷180）×対象期間内の休業日数（28日上限）×13%。円未満は切り捨てます。賃金日額には上限16,540円・下限3,203円（2026年8月1日〜2027年7月31日）があり、28日分は最大60,205円・最小11,658円です。</li>
+      <li><strong>休業中に賃金が出る場合</strong>：賃金が「賃金日額×休業期間の日数（原則30日）」の13%以下なら減額なし。13%超〜80%未満は67%側だけ「80%−賃金」に減り、13%分は減りません。80%以上は両方0円です。</li>
+      <li><strong>いつまでに始めるか</strong>：14日（または28日）まで残りが r 日のとき、「対象期間の終わりの日−r日＋1日」が、連続して取る場合の最も遅い開始日です。すでに休業を入れてある日は避けて数えます。</li>
+    </ul>
+    <table>
+      <thead><tr><th>例（厚労省パンフレット）</th><th>早い日〜遅い日</th><th>対象期間の終わり</th></tr></thead>
+      <tbody>
+        <tr><td>父・予定10/1・出生10/5</td><td>10/1〜10/5</td><td>11/30（10/5＋56日）</td></tr>
+        <tr><td>父・予定10/6・出生10/5</td><td>10/5〜10/6</td><td>12/1（10/6＋56日）</td></tr>
+        <tr><td>母・予定10/1・出生10/5</td><td>10/1〜10/5</td><td>1/25（10/5＋112日）</td></tr>
+        <tr><td>母・予定10/6・出生10/1</td><td>10/1〜10/6</td><td>1/26（10/6＋112日）</td></tr>
+      </tbody>
+    </table>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。実際の支給可否・金額は、管轄のハローワークの判断によります。最新の取り扱いは厚生労働省の資料とハローワークで確認してください。</li>
+      <li>雇用保険の受給資格（被保険者であること、休業開始前2年間に賃金支払基礎日数11日以上の月が12か月以上あること、有期雇用の追加要件など）は判定しません。満たしている前提の計算です。</li>
+      <li>「手取り10割」は、67%＋13%＝80%に、社会保険料の免除や給付の非課税を加味した通称です。個人の手取りは勤務先や自治体の事情で変わるため、「相当」の目安として見てください。</li>
+      <li>日数は暦日（土日祝を含む）で数える仮置きです（要確認）。休業中に働いた日を14日・28日から除くかどうか、賃金日額の端数の扱い、養子の起算日（出生日）の読み替え、多胎（双子など）の場合の28日の単位は、公表資料で明確でないため、本ツールでは仮置きです（賃金日額は円未満切り捨て。多胎の入力欄はなく、計算に反映していません）。該当する場合は、ハローワークで確認してください。</li>
+      <li>産後パパ育休の休業中に働く場合の上限は、28日で10日以内（80時間以内）です。休業日数が28日より短いと按分され、たとえば14日なら5日（40時間）以内が目安です。</li>
+      <li>賃金日額の上限・下限は毎年8月1日に改定されます。2027年8月1日以降の額は未確認のため、その日以降の休業は2026年度の額で仮計算し、警告を出します（最新の額は厚生労働省の公表資料・ハローワークで確認してください）。</li>
+      <li>配偶者の休業日数は、産後パパ育休と育休のどちらも入れられます。公務員の配偶者の金額（共済組合の給付）は計算しません。</li>
+      <li>申請期限は、初日を数えるかどうかで日付が前後しうる仮の目安です。正確な期限は、ハローワーク・勤務先で確認してください。原則として出生時育児休業給付金・育児休業給付金とあわせて申請します。後から要件を満たした場合は、満たした日から10日以内です。</li>
+      <li>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>出生後休業支援給付金は、14日に1日足りないとどうなりますか？</h3>
+    <p>本人の要件を満たさないため、13%の上乗せは支給されません（出生時育児休業給付金・育児休業給付金の67%は別に受けられます）。対象期間の外の日は数えないので、期間の終わりぎりぎりに始めるときは、対象期間内に何日入るかを確認してください。このツールは「あと何日」と「最も遅い開始日」を出します。</p>
+    <h3>配偶者が自営業・フリーランスでも使えますか？</h3>
+    <p>使えます。配偶者が自営業者やフリーランスなど、雇用される労働者でない場合は例外（区分5）に当たり、配偶者の育休は要りません。ご自身が対象期間内に14日以上取れば要件を満たします。</p>
+    <h3>手取り10割は本当ですか？</h3>
+    <p>厚生労働省は、67%と13%を合わせた80%に、社会保険料の免除と給付の非課税を加味すると「手取り10割相当」になると説明しています。個人の事情で差が出るため、目安として使ってください。</p>
+    <h3>産後パパ育休と育休は通算できますか？</h3>
+    <p>できます。出生時育児休業と育児休業は、どちらも対象期間内の日数として合算して14日以上かどうかを見ます。分割は、それぞれ2回までです。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   日付は「1970-01-01 からの通し日数」で扱う（時差・夏時間に左右されない）。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 日付 ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function toDay(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function fromDay(n) { var dt = new Date(n * 86400000); return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() }; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function f(n) { var c = fromDay(n); return c.y + "-" + pad(c.m) + "-" + pad(c.d); }
+  var WEEK = ["日", "月", "火", "水", "木", "金", "土"];
+  function jp(n) { var c = fromDay(n); return c.y + "年" + c.m + "月" + c.d + "日（" + WEEK[(((n + 4) % 7) + 7) % 7] + "）"; }
+  function jpYMD(n) { var c = fromDay(n); return c.y + "年" + c.m + "月" + c.d + "日"; }
+  function jpShort(n) { var c = fromDay(n); return c.m + "月" + c.d + "日"; }
+
+  function parseDate(s) {
+    if (s === null || s === undefined) return { ok: false, empty: true };
+    if (typeof s === "number") return { ok: true, value: s };
+    var t = String(s);
+    if (t.normalize) t = t.normalize("NFKC");
+    t = t.replace(/\s/g, "");
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[年月\/.]/g, "-").replace(/日$/, "").replace(/[‐-―−ー]/g, "-");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m && /^\d{8}$/.test(t)) m = [t, t.slice(0, 4), t.slice(4, 6), t.slice(6, 8)];
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "「2026-10-05」や「2026/10/5」の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 2020 || y > 2100) return { ok: false, error: "年が範囲外です（" + y + "年）。", fix: "2020年〜2100年の日付を入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) {
+      var why = (mo === 2 && d === 29) ? y + "年はうるう年ではありません。" : mo + "月は" + dim(y, mo) + "日までです。";
+      return { ok: false, error: y + "年" + mo + "月" + d + "日はありません。" + why, fix: "存在する日付に直してください。" };
+    }
+    return { ok: true, value: toDay(y, mo, d) };
+  }
+  function d(x) {
+    if (typeof x === "number") return x;
+    var r = parseDate(x);
+    return r.ok ? r.value : null;
+  }
+  function dayOrNull(x) { return (x === null || x === undefined || x === "") ? null : d(x); }
+
+  /* 「k か月を経過する日の属する月の末日」：k か月後の応当日（なければその月の末日）の前日が属する月の末日 */
+  function monthEndAfter(base, k) {
+    var c = fromDay(base);
+    var mm = c.m + k, y = c.y + Math.floor((mm - 1) / 12);
+    mm = ((mm - 1) % 12) + 1;
+    var corr = toDay(y, mm, Math.min(c.d, dim(y, mm)));
+    var p = fromDay(corr - 1);
+    return toDay(p.y, p.m, dim(p.y, p.m));
+  }
+  function lateDeadline(met) { return met + 10; }
+
+  /* ---------- 数 ---------- */
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function floorDiv(num, den) {
+    var q = Math.floor(num / den);
+    while (q * den > num) q--;
+    while ((q + 1) * den <= num) q++;
+    return q;
+  }
+  /* 整数の読み取り。min〜max の範囲。空は {empty:true} */
+  function parseInt0(s, min, max, name, unit) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (/^-?\d+\.\d*$/.test(t)) return { ok: false, error: name + "に小数は使えません。", fix: "整数（" + unit + "）で入力してください。" };
+    if (!/^\d+$/.test(t)) {
+      if (/^-\d/.test(t)) return { ok: false, error: name + "は0以上で入力してください。", fix: "負の数は使えません。" };
+      return { ok: false, error: name + "を数として読み取れません。", fix: "数字で入力してください（例：10000）。" };
+    }
+    var v = Number(t);
+    if (v < min) return { ok: false, error: name + "は" + min + unit + "以上で入力してください。", fix: min + unit + "以上の整数にしてください。" };
+    if (v > max) return { ok: false, error: name + "が大きすぎます。", fix: max.toLocaleString("ja-JP") + unit + "以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /* ---------- 上限・下限（休業開始日で引く） ---------- */
+  var LIMITS = [{ from: toDay(2026, 8, 1), to: toDay(2027, 7, 31), max: 16540, min: 3203 }];
+  function limitFor(ref) {
+    for (var i = 0; i < LIMITS.length; i++) if (ref !== null && ref >= LIMITS[i].from && ref <= LIMITS[i].to) return { row: LIMITS[i], out: false };
+    return { row: LIMITS[LIMITS.length - 1], out: ref !== null };
+  }
+
+  /* ---------- 金額 ---------- */
+  function money(o) {
+    o = o || {};
+    var wdRaw, frac = false, tD = normalizeNumber(o.wageDaily), t6 = normalizeNumber(o.wage6m);
+    if (tD !== "") {
+      var a = parseInt0(tD, 1, 1000000, "賃金日額", "円");
+      if (!a.ok) { a.field = "wage"; return a; }
+      wdRaw = a.value;
+    } else if (t6 !== "") {
+      var b = parseInt0(t6, 1, 1000000000, "6か月の賃金合計", "円");
+      if (!b.ok) { b.field = "wage"; return b; }
+      wdRaw = Math.floor(b.value / 180);
+      frac = b.value % 180 !== 0;
+    } else return { ok: false, empty: true };
+    var paid = 0, paidDays = 30, already = 0;
+    if (normalizeNumber(o.paid) !== "") {
+      var pp = parseInt0(o.paid, 0, 1000000000, "休業中の賃金", "円");
+      if (!pp.ok) { pp.field = "paid"; return pp; }
+      paid = pp.value;
+    }
+    if (normalizeNumber(o.paidDays) !== "") {
+      var pd = parseInt0(o.paidDays, 1, 31, "賃金の対象日数", "日");
+      if (!pd.ok) { pd.field = "paid"; return pd; }
+      paidDays = pd.value;
+    }
+    if (normalizeNumber(o.alreadyPaid) !== "") {
+      var al = parseInt0(o.alreadyPaid, 0, 28, "支給済みの日数", "日");
+      if (!al.ok) { al.field = "paid"; return al; }
+      already = al.value;
+    }
+    var ref = dayOrNull(o.ref);
+    var lim = limitFor(ref);
+    var wd = wdRaw, clamp = null;
+    if (wd > lim.row.max) { wd = lim.row.max; clamp = "upper"; }
+    else if (wd < lim.row.min) { wd = lim.row.min; clamp = "lower"; }
+    var days0 = Math.max(0, Math.floor(Number(o.days) || 0));
+    var dys = Math.max(0, Math.min(days0, 28) - already);
+    var W = wd * paidDays;
+    var zero = false, base67, ratio = paid / W;
+    if (paid * 100 >= 80 * W) { zero = true; base67 = 0; }
+    else if (paid * 100 <= 13 * W) base67 = floorDiv(wd * dys * 67, 100);
+    else base67 = Math.max(0, floorDiv(wd * dys * 8 * paidDays - 10 * paid * dys, 10 * paidDays));
+    var extra = zero ? 0 : floorDiv(wd * dys * 13, 100);
+    return { ok: true, wd: wd, raw: wdRaw, clamp: clamp, outOfRange: lim.out, days: dys, base67: base67, extra13: extra, ratio: ratio, zero: zero, paid: paid, frac: frac };
+  }
+
+  function workLimit(days) { return { days: Math.floor(days * 10 / 28), hours: Math.floor(days * 80 / 28) }; }
+
+  /* ---------- 対象期間 ---------- */
+  function period(o) {
+    o = o || {};
+    var birth = dayOrNull(o.birth), due = dayOrNull(o.due);
+    if (birth === null && due === null) return { ok: false, empty: true };
+    var ref = birth !== null ? birth : due, dd = due !== null ? due : birth;
+    var early = Math.min(ref, dd), late = Math.max(ref, dd);
+    var role = o.role === "mother" ? "mother" : "father";
+    var weeks = (role === "mother" && !o.adopted && o.maternity !== false) ? 16 : 8;
+    var end = late + weeks * 7, start = early, none = false;
+    if (o.before2025) {
+      var T = toDay(2025, 4, 1);
+      if (start < T) start = T;
+      if (end < T) none = true;
+    }
+    return { ok: true, start: start, end: end, early: early, late: late, weeks: weeks, none: none, birth: birth, due: due };
+  }
+  /* 休業を数え始められる日 */
+  function earliestOf(role, adopted, mat, birth, due, p) {
+    var e = p.start;
+    if (!adopted) {
+      var ref = birth !== null ? birth : due;
+      if (role === "mother" && mat !== false) e = ref + 57;
+      else if (birth !== null) e = birth;
+    }
+    return Math.max(e, p.start);
+  }
+
+  /* ---------- 休業の行 ---------- */
+  function fail(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+  function prepLeaves(rows, field, prefix) {
+    var out = [];
+    rows = Array.isArray(rows) ? rows : [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i] || {};
+      var s = parseDate(r.start), e = parseDate(r.end), label = prefix + (i + 1);
+      if (s.empty && e.empty) continue;
+      if (!s.ok && !s.empty) return fail(field, label + "の開始日：" + s.error, s.fix);
+      if (!e.ok && !e.empty) return fail(field, label + "の終了日：" + e.error, e.fix);
+      if (s.empty || e.empty) return fail(field, label + "：開始日と終了日の両方が必要です。", (s.empty ? "開始日" : "終了日") + "を入力してください。");
+      if (e.value < s.value) return fail(field, label + "：終了日が開始日より前です。", "終了日を開始日以降の日付にしてください。");
+      out.push({ start: s.value, end: e.value, type: r.type === "paternity" ? "paternity" : "childcare", label: label });
+    }
+    return { ok: true, rows: out };
+  }
+
+  function mergeRows(rows) {
+    var iv = rows.map(function (r) { return { s: r.start, e: r.end }; }).sort(function (a, b) { return a.s - b.s || a.e - b.e; });
+    var merged = [], overlap = false;
+    iv.forEach(function (x) {
+      var last = merged[merged.length - 1];
+      if (last && x.s <= last.e + 1) { if (x.s <= last.e) overlap = true; if (x.e > last.e) last.e = x.e; }
+      else merged.push({ s: x.s, e: x.e });
+    });
+    return { merged: merged, overlap: overlap };
+  }
+  function occupied(merged, x) { for (var i = 0; i < merged.length; i++) if (x >= merged[i].s && x <= merged[i].e) return true; return false; }
+
+  /* 目標日数までの到達判定（今日以降の空き日で数える） */
+  function reach(merged, lo, hi, target, taken, today) {
+    var remain = Math.max(0, target - taken);
+    if (remain === 0) return { achieved: true, remain: 0, reachable: true, free: null, rawLatest: null, latest: null };
+    var from = lo;
+    if (today !== null && today !== undefined && today > from) from = today;
+    var free = 0, x;
+    for (x = from; x <= hi; x++) if (!occupied(merged, x)) free++;
+    var rawLatest = hi - remain + 1, latest = null;
+    for (var s = rawLatest; s >= from && latest === null; s--) {
+      var okBlock = true;
+      for (x = s; x < s + remain; x++) if (occupied(merged, x)) { okBlock = false; break; }
+      if (okBlock) latest = s;
+    }
+    return { achieved: false, remain: remain, reachable: free >= remain, free: free, rawLatest: rawLatest, latest: latest };
+  }
+
+  /* 1人分の数え上げ */
+  function countPerson(rows, p, earliest0, today) {
+    var lo = Math.max(earliest0, p.start), hi = p.end;
+    var mg = mergeRows(rows), taken = 0, metDate = null, need = 14;
+    if (!p.none) {
+      mg.merged.forEach(function (m) {
+        var a = Math.max(m.s, lo), b = Math.min(m.e, hi);
+        if (b >= a) {
+          taken += b - a + 1;
+          if (metDate === null) { if (b - a + 1 >= need) metDate = a + need - 1; else need -= b - a + 1; }
+        }
+      });
+    }
+    var st = rows.map(function (r) {
+      var total = r.end - r.start + 1;
+      var inside = p.none ? 0 : Math.max(0, Math.min(r.end, hi) - Math.max(r.start, lo) + 1);
+      var before = r.start < lo ? Math.min(r.end, lo - 1) - r.start + 1 : 0;
+      return { start: r.start, end: r.end, type: r.type, label: r.label, total: total, inside: inside, outside: total - inside, before: before };
+    });
+    var res = { taken: taken, merged: mg.merged, overlap: mg.overlap, rows: st, lo: lo, hi: hi, metDate: metDate };
+    res.ok = taken >= 14;
+    res.remain14 = Math.max(0, 14 - taken);
+    res.remain28 = Math.max(0, 28 - taken);
+    if (p.none) {
+      res.reach14 = { achieved: false, remain: 14, reachable: false, free: 0, rawLatest: null, latest: null };
+      res.reach28 = { achieved: false, remain: 28, reachable: false, free: 0, rawLatest: null, latest: null };
+    } else {
+      res.reach14 = reach(mg.merged, lo, hi, 14, taken, today);
+      res.reach28 = reach(mg.merged, lo, hi, 28, taken, today);
+    }
+    return res;
+  }
+
+  /* ---------- 配偶者の7区分 ---------- */
+  var SPOUSE_CATEGORIES = [
+    { no: 1, key: "none", label: "配偶者がいない" },
+    { no: 2, key: "no_legal_parent", label: "配偶者が、被保険者の子と法律上の親子関係がない" },
+    { no: 3, key: "dv", label: "被保険者が配偶者から暴力を受けて別居している" },
+    { no: 4, key: "unemployed", label: "配偶者が無業者（専業主婦・主夫など）" },
+    { no: 5, key: "self_employed", label: "配偶者が自営業者・フリーランスなど、雇用される労働者でない" },
+    { no: 6, key: "on_maternity", label: "配偶者が産後休業中" },
+    { no: 7, key: "other", label: "1〜6以外の理由で、配偶者が育児休業をすることができない" }
+  ];
+  var OTHER_REASONS = [
+    "日々雇用される者であるため",
+    "出生時育児休業の申出をすることができない有期雇用労働者であるため",
+    "労使協定に基づき事業主から育児休業の申出又は出生時育児休業の申出を拒まれたため",
+    "公務員であって育児休業の請求に対して任命権者から育児休業が承認されなかったため",
+    "雇用保険被保険者ではないため、育児休業給付を受給することができない（共済組合の組合員である公務員の場合は除く）",
+    "短期雇用特例被保険者であるため、育児休業給付を受給することができない",
+    "雇用保険被保険者であった期間が1年未満のため、育児休業給付を受給することができない",
+    "雇用保険被保険者であった期間は1年以上あるが、賃金支払いの基礎となる日数や労働時間が不足するため、育児休業給付を受給することができない",
+    "配偶者の勤務先の出生時育児休業又は育児休業が有給の休業であるため、育児休業給付を受給することができない（有給でなければ給付金が支給される休業を、期間内に通算して14日以上取得している必要があります）"
+  ];
+
+  /* ---------- まとめて判定 ---------- */
+  function sumScenario(a, b, key) { return (a ? a[key].extra13 : 0) + (b && b.money ? b.money[key].extra13 : 0); }
+
+  var LIMIT_CHECK = "最新の改定額は、厚生労働省の公表資料またはハローワークで確認してください。";
+  var WORKDAY_NOTE = "休業中に働いた日を14日・28日の日数から除くかどうかは、公表資料で未確認です。ここでは働いた日も含めて暦日で仮計算しています。除く扱いの場合は日数が減りますので、ハローワークで確認してください。";
+  var FRAC_NOTE = "賃金日額（6か月の賃金合計÷180）に円未満の端数が出る入力です。端数処理の方法は公表資料で未確認のため、円未満切り捨てで仮計算しています。ハローワークで確認してください。";
+  var ADOPT_NOTE = "養子の場合、「出生日」を縁組日・監護開始日などにどう読み替えるかは公表資料で未確認です。入力した日を出生日として仮計算しています。ハローワークで確認してください。";
+  var DEADLINE_NOTE = "申請期限は、初日を数えるかどうかで日付が前後しうる仮の目安です。正確な期限は、ハローワーク・勤務先で確認してください。";
+  var MAT_END_NOTE = "産後休業の終了日の目安は出生日＋56日です。6週間に短縮した場合などで実際の終了日は変わります。勤務先・ハローワークで確認してください。";
+
+  function evaluate(inp) {
+    inp = inp || {};
+    var role = inp.role === "mother" ? "mother" : "father", adopted = !!inp.adopted, mat = inp.maternity !== false;
+    var W = [], N = [];
+    var pb = parseDate(inp.birth), pd = parseDate(inp.due), pt = parseDate(inp.today);
+    if (!pb.ok && !pb.empty) return fail("birth", "出生日：" + pb.error, pb.fix);
+    if (!pd.ok && !pd.empty) return fail("due", "出産予定日：" + pd.error, pd.fix);
+    if (!pt.ok && !pt.empty) return fail("today", "今日（基準日）：" + pt.error, pt.fix);
+    if (pb.empty && pd.empty) return { ok: false, empty: true };
+    var birth = pb.ok ? pb.value : null, due = pd.ok ? pd.value : null, today = pt.ok ? pt.value : null;
+    if (birth === null) W.push("出生日が未入力のため、出産予定日を出生日の代わりに使っています。生まれたら出生日を入れてください。");
+    if (due === null) W.push("出産予定日が未入力のため、出生日を予定日の代わりに使っています。");
+    if (birth !== null && due !== null && Math.abs(birth - due) > 75) W.push("出生日と出産予定日が" + Math.abs(birth - due) + "日離れています。入力を確認してください。");
+
+    var p = period({ role: role, adopted: adopted, maternity: mat, birth: birth, due: due, before2025: !!inp.before2025 });
+    var spP = period({ role: "father", adopted: adopted, birth: birth, due: due });
+    var earliest = earliestOf(role, adopted, mat, birth, due, p);
+    if (p.none) W.push("2025年4月1日より前から休業している場合の経過措置では、この出生日の対象期間は2025年4月1日より前に終わっているため、対象期間がありません（本給付の対象になりません）。");
+
+    var la = prepLeaves(inp.leaves, "leaves", "休業");
+    if (!la.ok) return la;
+    var self = countPerson(la.rows, p, earliest, today);
+
+    var spIn = inp.spouse || {};
+    var status = spIn.status || "employee";
+    var roleB = role === "father" ? "mother" : "father";
+    var ls = null, spouse = { status: status, days: null, metDate: null };
+    var needLeaves = status === "employee" || status === "civil";
+    var spCount = null;
+    if (needLeaves) {
+      ls = prepLeaves(spIn.leaves, "spouse-leaves", "配偶者の休業");
+      if (!ls.ok) return ls;
+      var spEarliest = earliestOf(roleB, adopted, true, birth, due, spP);
+      spCount = countPerson(ls.rows, spP, Math.max(spEarliest, 0), today);
+    }
+    var cat = null;
+    SPOUSE_CATEGORIES.forEach(function (c) { if (c.key === status) cat = c; });
+    if (role === "father" && !adopted) {
+      spouse.exempt = true; spouse.category = "4・5・6"; spouse.ok = true;
+      spouse.label = "出産した母は、子の出生日の翌日時点で区分4・5・6（無業者・自営業者等・産後休業中）のいずれかに当たるため、配偶者（母）の育休は要件になりません。";
+    } else if (cat) {
+      if (cat.key === "on_maternity" && adopted) {
+        spouse.exempt = false; spouse.ok = false; spouse.category = null;
+        spouse.label = "養子では、配偶者は出産していないため区分6には当たりません。";
+        W.push("養子の場合、配偶者が産後休業中（区分6）という例外は通常当てはまりません。ほかの区分に当たらなければ、配偶者も対象期間内に14日以上の育休が必要です。");
+      } else {
+        spouse.exempt = true; spouse.ok = true; spouse.category = cat.no;
+        spouse.label = "区分" + cat.no + "（" + cat.label + "）に当たるため、配偶者の育休は要件になりません。";
+      }
+    } else {
+      spouse.exempt = false;
+      spouse.days = spCount.taken; spouse.ok = spCount.ok; spouse.metDate = spCount.metDate;
+      spouse.label = (status === "civil" ? "公務員の配偶者は、各法に基づく育休を対象期間内に通算14日以上取ると要件を満たします。" : "配偶者も、対象期間（8週間版）内に通算14日以上の育休が必要です。");
+      spouse.note = "配偶者が業務の都合などで育休を取らない（取れない）場合は、例外（区分7）に含まれません。";
+    }
+    var reqOK = self.ok && spouse.ok;
+
+    /* 警告：休業の行 */
+    function rowWarn(prefixName, cnt, per, who) {
+      if (cnt.overlap) W.push(prefixName + "の日付が重なっています。重なった日は1日として数えました。");
+      var pat = 0, chi = 0;
+      cnt.rows.forEach(function (r) {
+        if (r.type === "paternity") pat++; else chi++;
+        if (per.none) return;
+        if (r.inside === 0) W.push(r.label + "（" + jpShort(r.start) + "〜" + jpShort(r.end) + "）は、対象期間の外（" + jpShort(per.start) + "〜" + jpShort(per.end) + "）なので数えていません。");
+        else if (r.end > per.end) W.push(r.label + "のうち " + jpShort(per.end + 1) + " 以降の" + (r.end - per.end) + "日は、対象期間の外なので数えていません。");
+      });
+      var anyBefore = !per.none && cnt.rows.some(function (r) { return r.before > 0; });
+      if (anyBefore) {
+        var cause;
+        if (who.cut2025 && who.earliest0 === per.start) cause = "2025年4月1日より前の日は、経過措置の対象期間に含まれないため数えていません。";
+        else if (who.motherMat) cause = "産後休業（出生日の翌日から8週間）にかかる日は育児休業給付の対象ではないため数えていません。育休は" + jpShort(who.earliest0) + "以降で数えます。";
+        else cause = "出生日より前の日は育児休業の対象ではないため数えていません。";
+        W.push(prefixName + "：" + cause);
+      }
+      if (pat > 2) W.push(prefixName + "：出生時育児休業（産後パパ育休）は2回までの分割です。3回目以後は給付の対象になりません。");
+      if (chi > 2) W.push(prefixName + "：育児休業は2回までの分割です。3回目以後は給付の対象になりません。");
+      if (pat + chi >= 5) W.push(prefixName + "：休業が5回以上に分かれています。同一の子について5回目以後の出生後休業は、原則として本給付の対象になりません。");
+    }
+    rowWarn("あなたの休業", self, p, { earliest0: earliest, motherMat: role === "mother" && !adopted && mat, cut2025: !!inp.before2025 && p.early < p.start });
+    if (self.taken > 28) W.push("対象期間内の休業が" + self.taken + "日あります。本給付は通算28日分までです。");
+
+    /* 金額 */
+    var firstStart = self.merged.length ? self.merged[0].s : (today !== null ? today : p.start);
+    var mA = null, moneyA = null;
+    var wageIn = { wage6m: inp.wage6m, wageDaily: inp.wageDaily, paid: inp.paid, paidDays: inp.paidDays, alreadyPaid: inp.alreadyPaid };
+    function mk(o, days, ref) { return money({ wage6m: o.wage6m, wageDaily: o.wageDaily, paid: o.paid, paidDays: o.paidDays, alreadyPaid: o.alreadyPaid, days: days, ref: ref }); }
+    var scnSpouseOK = spouse.exempt || needLeaves;
+    var probe = mk(wageIn, self.taken, firstStart);
+    if (!probe.ok && !probe.empty) return probe;
+    if (probe.ok) {
+      var n14 = mk(wageIn, 14, firstStart), n28 = mk(wageIn, 28, firstStart);
+      moneyA = {
+        wd: probe.wd, raw: probe.raw, clamp: probe.clamp, outOfRange: probe.outOfRange, paid: probe.paid, frac: probe.frac,
+        now: { days: probe.days, base67: probe.base67, extra13: reqOK ? probe.extra13 : 0, potential13: probe.extra13, ratio: probe.ratio, zero: probe.zero },
+        s14: { days: n14.days, base67: n14.base67, extra13: scnSpouseOK ? n14.extra13 : 0, potential13: n14.extra13 },
+        s28: { days: n28.days, base67: n28.base67, extra13: scnSpouseOK ? n28.extra13 : 0 }
+      };
+      if (probe.outOfRange) W.push("賃金日額の上限・下限の表は2026年8月1日〜2027年7月31日の分だけです。休業開始日（" + jpYMD(firstStart) + "ごろ）の額は未確認のため、その期間の額（上限16,540円・下限3,203円）を使った参考値です。" + LIMIT_CHECK);
+      if (probe.paid > 0) N.push({ where: "self", text: WORKDAY_NOTE });
+      if (probe.frac) N.push({ where: "result", text: FRAC_NOTE });
+      if (probe.zero && probe.paid > 0) W.push("休業中の賃金が賃金日額×日数の80%以上のため、育児休業給付も本給付も0円になります。");
+      if (probe.paid > 0 && self.rows.some(function (r) { return r.type === "paternity"; })) {
+        var wl = workLimit(Math.min(Math.max(self.taken, 1), 28));
+        W.push("産後パパ育休の休業中に働く場合の上限は、28日で10日（80時間）以内です。短い休業は按分され、" + Math.min(Math.max(self.taken, 1), 28) + "日なら約" + wl.days + "日（" + wl.hours + "時間）以内が目安です。");
+      }
+    }
+
+    /* 配偶者（パートナー）自身の給付 */
+    var partner = null;
+    if (status === "employee") {
+      var pB = period({ role: roleB, adopted: adopted, maternity: true, birth: birth, due: due });
+      var eB = earliestOf(roleB, adopted, true, birth, due, pB);
+      var cB = countPerson(ls.rows, pB, eB, today);
+      var exemptB = roleB === "father" && !adopted;
+      var spA8 = countPerson(la.rows, spP, earliestOf(role, adopted, mat, birth, due, spP), today);
+      var spOKB = exemptB || spA8.ok;
+      var spIn2 = { wage6m: spIn.wage6m, wageDaily: spIn.wageDaily, paid: spIn.paid, paidDays: spIn.paidDays };
+      var fsB = cB.merged.length ? cB.merged[0].s : (today !== null ? today : pB.start);
+      var probeB = mk(spIn2, cB.taken, fsB), mB = null;
+      if (!probeB.ok && !probeB.empty) { probeB.field = probeB.field === "wage" ? "spouse-wage" : "spouse-paid"; return probeB; }
+      if (probeB.ok) {
+        var b14 = mk(spIn2, 14, fsB), b28 = mk(spIn2, 28, fsB);
+        var okB = cB.ok && spOKB;
+        if (probeB.outOfRange) W.push("配偶者の休業開始日（" + jpYMD(fsB) + "ごろ）は、賃金日額の上限・下限の表（2026年8月1日〜2027年7月31日）の範囲外です。その期間の額（上限16,540円・下限3,203円）を使った参考値です。" + LIMIT_CHECK);
+        if (probeB.paid > 0 && !(probe.ok && probe.paid > 0)) N.push({ where: "self", text: WORKDAY_NOTE });
+        if (probeB.frac && !(probe.ok && probe.frac)) N.push({ where: "result", text: FRAC_NOTE });
+        mB = {
+          wd: probeB.wd, raw: probeB.raw, clamp: probeB.clamp, outOfRange: probeB.outOfRange, frac: probeB.frac, paid: probeB.paid,
+          now: { days: probeB.days, base67: probeB.base67, extra13: okB ? probeB.extra13 : 0, potential13: probeB.extra13, ratio: probeB.ratio, zero: probeB.zero },
+          s14: { days: b14.days, base67: b14.base67, extra13: b14.extra13 },
+          s28: { days: b28.days, base67: b28.base67, extra13: b28.extra13 }
+        };
+      }
+      partner = { role: roleB, period: pB, earliest: eB, self: cB, spouseOK: spOKB, requirementsOK: cB.ok && spOKB, money: mB };
+    }
+
+    if (spCount) {
+      if (spouse.exempt) { if (partner) rowWarn("配偶者の休業", partner.self, partner.period, { earliest0: partner.earliest, motherMat: roleB === "mother" && !adopted, cut2025: false }); }
+      else rowWarn("配偶者の休業", spCount, spP, { earliest0: spCount.lo, motherMat: false, cut2025: false });
+    }
+    if (adopted && !p.none) N.push({ where: "period", text: ADOPT_NOTE });
+
+    var total = null;
+    if (moneyA) {
+      total = {
+        now: moneyA.now.extra13 + (partner && partner.money ? partner.money.now.extra13 : 0),
+        s14: moneyA.s14.extra13 + (partner && partner.money ? partner.money.s14.extra13 : 0),
+        s28: moneyA.s28.extra13 + (partner && partner.money ? partner.money.s28.extra13 : 0)
+      };
+    }
+
+    /* 申請期限 */
+    var dl = { withPaternity: null, childcare: null, metDate: null, lateDeadline: null, note: DEADLINE_NOTE };
+    if (!p.none) {
+      if (p.weeks === 8) dl.withPaternity = monthEndAfter(p.late + 56, 2);
+      var cs = null;
+      self.rows.forEach(function (r) { if (r.type === "childcare" && (cs === null || r.start < cs)) cs = r.start; });
+      if (cs !== null) dl.childcare = monthEndAfter(cs, 4);
+      if (self.ok && spouse.ok && (spouse.exempt || spouse.metDate !== null)) {
+        dl.metDate = spouse.exempt ? self.metDate : Math.max(self.metDate, spouse.metDate);
+        dl.lateDeadline = lateDeadline(dl.metDate);
+      }
+    }
+
+    return {
+      ok: true, role: role, adopted: adopted, period: p, spousePeriod: spP, earliest: earliest, today: today,
+      self: self, spouse: spouse, requirementsOK: reqOK, money: moneyA, partner: partner, total: total,
+      deadlines: dl, warnings: W, notes: N
+    };
+  }
+
+  return {
+    d: d, f: f, jp: jp, jpYMD: jpYMD, jpShort: jpShort, parseDate: parseDate, toDay: toDay, fromDay: fromDay, dim: dim,
+    period: period, money: money, workLimit: workLimit, evaluate: evaluate, monthEndAfter: monthEndAfter, lateDeadline: lateDeadline,
+    MAT_END_NOTE: MAT_END_NOTE, LIMITS: LIMITS, SPOUSE_CATEGORIES: SPOUSE_CATEGORIES, OTHER_REASONS: OTHER_REASONS, normalizeNumber: normalizeNumber
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "post-birth-leave-support-benefit-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(n) { return Number(n).toLocaleString("ja-JP") + "円"; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+  var SAVE_IDS = ["role", "maternity", "due", "birth", "spStatus", "wage6m", "wageDaily", "spWage6m", "spWageDaily", "paid", "paidDays", "alreadyPaid"];
+  var SAVE_CHECKS = ["adopted", "before2025"];
+  var lastText = "";
+
+  /* ---------- 休業の行 ---------- */
+  function addRow(boxId, data) {
+    var box = $(boxId);
+    var row = document.createElement("div");
+    row.className = "leaf";
+    row.innerHTML =
+      '<div class="type"><div><label class="sm">種類</label><select class="l-type" aria-label="休業の種類">' +
+      '<option value="childcare">育休（育児休業）</option><option value="paternity">産後パパ育休</option></select></div>' +
+      '<button type="button" class="del" aria-label="この休業を削除">×</button></div>' +
+      '<div><label class="sm">開始日</label><input type="date" class="l-start" min="2020-01-01" max="2100-12-31" aria-label="開始日"></div>' +
+      '<div><label class="sm">終了日</label><input type="date" class="l-end" min="2020-01-01" max="2100-12-31" aria-label="終了日"></div>';
+    if (data) {
+      row.querySelector(".l-type").value = data.type === "paternity" ? "paternity" : "childcare";
+      row.querySelector(".l-start").value = data.start || "";
+      row.querySelector(".l-end").value = data.end || "";
+    }
+    box.appendChild(row);
+  }
+  function readRows(boxId) {
+    var out = [];
+    var rows = $(boxId).querySelectorAll(".leaf");
+    for (var i = 0; i < rows.length; i++) {
+      out.push({ type: rows[i].querySelector(".l-type").value, start: rows[i].querySelector(".l-start").value, end: rows[i].querySelector(".l-end").value });
+    }
+    return out;
+  }
+  function wireRows(boxId, addId) {
+    var box = $(boxId);
+    box.addEventListener("input", render);
+    box.addEventListener("change", render);
+    box.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".del") : null;
+      if (!b) return;
+      var rows = box.querySelectorAll(".leaf");
+      var row = b.closest(".leaf");
+      if (rows.length <= 1) { row.querySelector(".l-start").value = ""; row.querySelector(".l-end").value = ""; }
+      else row.parentNode.removeChild(row);
+      render();
+    });
+    $(addId).addEventListener("click", function () { addRow(boxId); render(); });
+  }
+
+  /* ---------- 保存 ---------- */
+  function save() {
+    try {
+      var o = { ids: {}, checks: {}, leaves: readRows("leaves"), spLeaves: readRows("spLeaves") };
+      SAVE_IDS.forEach(function (id) { o.ids[id] = $(id).value; });
+      SAVE_CHECKS.forEach(function (id) { o.checks[id] = $(id).checked; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!o) return false;
+      SAVE_IDS.forEach(function (id) { if (o.ids && typeof o.ids[id] === "string") $(id).value = o.ids[id]; });
+      SAVE_CHECKS.forEach(function (id) { if (o.checks) $(id).checked = !!o.checks[id]; });
+      (o.leaves || []).forEach(function (x) { addRow("leaves", x); });
+      (o.spLeaves || []).forEach(function (x) { addRow("spLeaves", x); });
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- 入力の読み取り ---------- */
+  function readInput() {
+    return {
+      role: $("role").value, adopted: $("adopted").checked, maternity: $("maternity").value !== "no",
+      due: $("due").value, birth: $("birth").value, today: $("today").value, before2025: $("before2025").checked,
+      leaves: readRows("leaves"), wage6m: $("wage6m").value, wageDaily: $("wageDaily").value,
+      paid: $("paid").value, paidDays: $("paidDays").value, alreadyPaid: $("alreadyPaid").value,
+      spouse: { status: $("spStatus").value, leaves: readRows("spLeaves"), wage6m: $("spWage6m").value, wageDaily: $("spWageDaily").value }
+    };
+  }
+
+  /* ---------- 表示の部品 ---------- */
+  var ERR_MAP = {
+    birth: { el: "date-err", inputs: ["birth"] }, due: { el: "date-err", inputs: ["due"] }, today: { el: "paid-err", inputs: ["today"], open: true },
+    leaves: { el: "leaves-err", box: "leaves" }, "spouse-leaves": { el: "spLeaves-err", box: "spLeaves" },
+    wage: { el: "wage-err", inputs: ["wage6m", "wageDaily"] }, "spouse-wage": { el: "spWage-err", inputs: ["spWage6m", "spWageDaily"] },
+    paid: { el: "paid-err", inputs: ["paid", "paidDays", "alreadyPaid"], open: true }, "spouse-paid": { el: "spWage-err", inputs: ["spWage6m", "spWageDaily"] }
+  };
+  function clearErrors() {
+    Object.keys(ERR_MAP).forEach(function (k) {
+      var m = ERR_MAP[k], el = $(m.el);
+      el.hidden = true; el.textContent = "";
+      (m.inputs || []).forEach(function (id) { $(id).removeAttribute("aria-invalid"); });
+      if (m.box) Array.prototype.forEach.call($(m.box).querySelectorAll("input"), function (i) { i.removeAttribute("aria-invalid"); });
+    });
+  }
+  function showError(r) {
+    var m = ERR_MAP[r.field] || ERR_MAP.leaves;
+    var el = $(m.el);
+    el.textContent = r.error + (r.fix ? r.fix : "");
+    el.hidden = false;
+    (m.inputs || []).forEach(function (id) { $(id).setAttribute("aria-invalid", "true"); });
+    if (m.box) Array.prototype.forEach.call($(m.box).querySelectorAll("input"), function (i) { i.setAttribute("aria-invalid", "true"); });
+    if (m.open) $("more").open = true;
+  }
+  function notesHTML(r, where) {
+    var h = "";
+    (r.notes || []).forEach(function (n) { if (n.where === where) h += '<p class="note prov"><strong>仮計算：</strong>' + esc(n.text) + "</p>"; });
+    return h;
+  }
+  function leaveBadge(cnt) { return cnt.taken === 0 && cnt.rows.length === 0 ? badge("nt", "休業が未入力") : (cnt.ok ? badge("ok", "14日以上") : badge("ng", "14日に不足")); }
+  function badge(kind, text) { return '<span class="badge ' + kind + '">' + esc(text) + "</span>"; }
+  function bar(p, cnt, today, lo) {
+    var n = p.end - p.start + 1;
+    if (n < 1 || n > 200) return "";
+    var h = '<div class="bar" aria-hidden="true">';
+    for (var x = p.start; x <= p.end; x++) {
+      var cls = "";
+      if (x < lo) cls = "pre";
+      else for (var i = 0; i < cnt.merged.length; i++) if (x >= cnt.merged[i].s && x <= cnt.merged[i].e) cls = "on";
+      if (today !== null && x === today) cls += " today";
+      h += '<span class="' + cls + '"></span>';
+    }
+    return h + '</div><div class="barcap"><span>' + esc(C.jpShort(p.start)) + '</span><span>' + esc(C.jpShort(p.end)) + '</span></div>' +
+      '<p class="legend"><i style="background:var(--bar-on)"></i>休業の日<i style="background:var(--bar-off)"></i>空き<i style="background:var(--bar-pre)"></i>数えない日' + (today !== null && today >= p.start && today <= p.end ? '<i style="background:var(--err)"></i>今日' : "") + "</p>";
+  }
+
+  /* ---------- 各ブロック ---------- */
+  function periodHTML(r) {
+    var p = r.period, h = "";
+    if (p.none) return '<p class="ttl">対象期間がありません</p><p class="note">経過措置の場合、対象期間は2025年4月1日以後に限られます。この出生日では本給付の対象になりません。</p>';
+    h += '<p class="ttl">対象期間（' + p.weeks + "週間版）</p>";
+    h += '<p class="big">' + esc(C.jp(p.start)) + "<br>〜 " + esc(C.jp(p.end)) + "</p>";
+    h += '<dl class="kv"><dt>期間の長さ</dt><dd>' + (p.end - p.start + 1) + "日間</dd>";
+    if (r.role === "mother" && !r.adopted && p.weeks === 16) h += "<dt>産後休業の終了日の目安</dt><dd>" + esc(C.jp((p.birth !== null ? p.birth : p.due) + 56)) + "（出生日＋56日）</dd><dt>育休を始められる日の目安</dt><dd>" + esc(C.jp(r.earliest)) + "</dd>";
+    if (r.spousePeriod && !r.spousePeriod.none) h += "<dt>配偶者の14日を数える期間</dt><dd>" + esc(C.jpShort(r.spousePeriod.start)) + "〜" + esc(C.jpShort(r.spousePeriod.end)) + "（8週間版）</dd>";
+    if (r.deadlines.withPaternity !== null) h += "<dt>申請期限の目安（出生時育休と一体）</dt><dd>" + esc(C.jp(r.deadlines.withPaternity)) + "</dd>";
+    h += "</dl>";
+    if (r.role === "mother" && !r.adopted && p.weeks === 16) h += '<p class="note">産後休業は出生日の翌日から8週間と見なした目安です。この間は育児休業給付の対象外です。' + esc(C.MAT_END_NOTE) + '</p>';
+    if (r.deadlines.withPaternity !== null) h += '<p class="note">' + esc(r.deadlines.note) + "</p>";
+    h += notesHTML(r, "period");
+    return h;
+  }
+  function reachLine(label, rc, target, p) {
+    if (rc.achieved) return "<dt>" + label + "</dt><dd>" + badge("ok", "達成") + (target === 28 ? "これ以上は増えません" : "要件を満たしています") + "</dd>";
+    var t = badge(rc.reachable ? "wn" : "ng", "あと" + rc.remain + "日");
+    if (!rc.reachable) return "<dt>" + label + "</dt><dd>" + t + "今日以降の空きは" + rc.free + "日だけで、期間内には届きません</dd>";
+    if (rc.latest !== null) return "<dt>" + label + "</dt><dd>" + t + "遅くとも <span style=\"white-space:nowrap\">" + esc(C.jp(rc.latest)) + "</span> までに始め、連続で取れば届きます</dd>";
+    return "<dt>" + label + "</dt><dd>" + t + "連続では取れませんが、休業を分ければ届きます（目安：" + esc(C.jpShort(rc.rawLatest)) + "開始で連続なら）</dd>";
+  }
+  function selfHTML(r) {
+    var s = r.self, p = r.period;
+    if (p.none) return "";
+    var h = '<p class="ttl">あなたの通算日数</p>';
+    h += '<p class="big">' + s.taken + "日 " + (s.ok ? badge("ok", "14日以上") : badge("ng", "14日に不足")) + "</p>";
+    h += '<dl class="kv">';
+    h += reachLine("14日まで", s.reach14, 14, p);
+    h += reachLine("28日まで", s.reach28, 28, p);
+    if (s.metDate !== null) h += "<dt>14日に達する日</dt><dd>" + esc(C.jp(s.metDate)) + "</dd>";
+    if (r.deadlines.childcare !== null) h += "<dt>申請期限の目安（育休給付と同時）</dt><dd>" + esc(C.jp(r.deadlines.childcare)) + "</dd>";
+    h += "</dl>";
+    h += bar(p, s, r.today, s.lo);
+    var out = 0;
+    s.rows.forEach(function (x) { out += x.outside; });
+    if (out > 0) h += '<p class="note">対象期間の外・対象外の日（' + out + "日分）は数えていません。</p>";
+    if (r.deadlines.childcare !== null) h += '<p class="note">' + esc(r.deadlines.note) + "</p>";
+    h += '<p class="note">日数は暦日（土日祝を含む）で数える仮置きです。就労日の扱いなどは、ハローワークで確認してください。</p>';
+    h += notesHTML(r, "self");
+    return h;
+  }
+  function spouseHTML(r) {
+    var sp = r.spouse, h = "";
+    if (sp.exempt) {
+      h = '<p class="ttl">' + badge("ok", "配偶者の育休は不要") + "</p><p style=\"margin:4px 0\">" + esc(sp.label) + "</p>";
+      if (r.partner) {
+        var pt = r.partner;
+        h += '<p class="ttl" style="margin-top:10px">配偶者（' + (pt.role === "mother" ? "母" : "父") + "）の通算日数</p><p class=\"big\">" + pt.self.taken + "日 " + leaveBadge(pt.self) + "</p>";
+      }
+      return h;
+    }
+    h = '<p class="ttl">配偶者要件 ' + (sp.ok ? badge("ok", "満たす") : badge("ng", "満たさない")) + "</p>";
+    h += '<p style="margin:4px 0">' + esc(sp.label) + "</p>";
+    if (sp.days !== null) h += '<p class="big">配偶者の通算 ' + sp.days + '日</p><p class="note" style="margin-top:0">8週間版の期間（' + esc(C.jpShort(r.spousePeriod.start)) + "〜" + esc(C.jpShort(r.spousePeriod.end)) + "）内で数えています。</p>";
+    if (sp.note) h += '<p class="note">' + esc(sp.note) + "</p>";
+    if (r.partner) {
+      var q = r.partner;
+      h += '<p class="ttl" style="margin-top:10px">配偶者（' + (q.role === "mother" ? "母" : "父") + "）自身の対象期間</p><p style=\"margin:4px 0\">" + esc(C.jpShort(q.period.start)) + "〜" + esc(C.jpShort(q.period.end)) + "（" + q.period.weeks + "週間版）／通算 " + q.self.taken + "日 " + leaveBadge(q.self) + "</p>";
+      h += '<p class="note">配偶者自身の要件：' + (q.spouseOK ? "あなたの休業側は満たしています。" : "あなたが8週間版の期間内に14日以上取る必要があります。") + "</p>";
+    }
+    return h;
+  }
+  function num(n) { return Number(n).toLocaleString("ja-JP"); }
+  function moneyRow(cls, label, a, b, c) { return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + label + "</td><td>" + a + "</td><td>" + b + "</td><td>" + c + "</td></tr>"; }
+  function resultHTML(r) {
+    var h = "";
+    if (r.period.none) return '<p class="hint" style="margin:0">対象期間がないため、金額は出せません。</p>';
+    h += "<p class=\"headline\"><span class=\"pair\">本人の要件：" + (r.self.ok ? badge("ok", "満たす") : badge("ng", "不足（あと" + r.self.remain14 + "日）")) + "</span> <span class=\"pair\">配偶者要件：" + (r.spouse.ok ? badge("ok", "満たす") : badge("ng", "満たさない")) + "</span></p>";
+    if (!r.money) {
+      return h + '<p class="note">賃金（上の「4」）を入れると、13%分と夫婦合計の金額が出ます。</p>' + notesHTML(r, "result");
+    }
+    var m = r.money, t = r.total, q = r.partner && r.partner.money ? r.partner.money : null;
+    h += '<p class="headline" style="margin-top:8px">夫婦合計（今の入力）</p><p class="total">' + yen(t.now) + "</p>";
+    if (!r.requirementsOK) {
+      if (!r.self.ok) {
+        h += '<p class="note" style="margin-top:0">本人の休業が対象期間内で14日に届いていないため、13%分は0円です。' + (m.s14.potential13 > 0 ? "14日以上にすると、本人分は14日列の" + yen(m.s14.potential13) + "になります（配偶者要件も必要です）。" : "") + "</p>";
+      } else if (m.now.potential13 > 0) {
+        h += '<p class="note" style="margin-top:0">配偶者要件が未達のため0円です。配偶者要件を満たすと本人分は' + yen(m.now.potential13) + "になります。</p>";
+      }
+    }
+    h += '<table class="money"><thead><tr><th>金額（円）</th><th>今の入力</th><th>14日</th><th>28日</th></tr></thead><tbody>';
+    h += moneyRow("", "あなたの13%分", num(m.now.extra13), num(m.s14.extra13), num(m.s28.extra13));
+    if (r.partner) h += moneyRow("", "配偶者の13%分", q ? num(q.now.extra13) : "—", q ? num(q.s14.extra13) : "—", q ? num(q.s28.extra13) : "—");
+    h += moneyRow("sum", "13%分合計", num(t.now), num(t.s14), num(t.s28));
+    h += moneyRow("ref", "67%分(参考)", num(m.now.base67), num(m.s14.base67), num(m.s28.base67));
+    h += moneyRow("ref", "80%合計(参考)", num(m.now.base67 + m.now.extra13), num(m.s14.base67 + m.s14.extra13), num(m.s28.base67 + m.s28.extra13));
+    h += "</tbody></table>";
+    h += '<p class="note">「67%分」「80%合計」はあなたの分です。賃金日額 ' + yen(m.wd) + (m.clamp === "upper" ? "（上限に補正）" : m.clamp === "lower" ? "（下限に補正）" : "") + (q && q.clamp ? "。配偶者の賃金日額 " + yen(q.wd) + (q.clamp === "upper" ? "（上限に補正）" : "（下限に補正）") : "") + "。14日・28日の列は、その日数を休業し、配偶者が例外に当たるか同じ日数の育休を取った場合の試算です。「手取り10割」は67%＋13%＝80%に社会保険料免除・非課税を加味した目安です。</p>";
+    h += notesHTML(r, "result");
+    return h;
+  }
+
+  /* ---------- コピー用の文章 ---------- */
+  function copyText(r) {
+    var L = ["【出生後休業支援給付金の目安】"];
+    L.push("対象期間：" + C.jp(r.period.start) + "〜" + C.jp(r.period.end));
+    L.push("あなたの通算：" + r.self.taken + "日（14日要件：" + (r.self.ok ? "満たす" : "あと" + r.self.remain14 + "日") + "）");
+    L.push("配偶者要件：" + (r.spouse.ok ? "満たす" : "満たさない"));
+    if (r.money) {
+      L.push("13%分（あなた）：今の入力 " + yen(r.money.now.extra13) + "／14日 " + yen(r.money.s14.extra13) + "／28日 " + yen(r.money.s28.extra13));
+      L.push("夫婦合計：今の入力 " + yen(r.total.now) + "／14日 " + yen(r.total.s14) + "／28日 " + yen(r.total.s28));
+    }
+    L.push("※目安です。最終的な判断はハローワークで確認してください。（nhonyx.com）");
+    return L.join("\n");
+  }
+
+  /* ---------- 描画 ---------- */
+  function syncVisibility() {
+    var role = $("role").value, adopted = $("adopted").checked, st = $("spStatus").value;
+    $("matWrap").hidden = !(role === "mother" && !adopted);
+    var need = st === "employee" || (st === "civil" && !(role === "father" && !adopted));
+    $("spLeavesBox").hidden = !need;
+    $("spWageBox").hidden = st !== "employee";
+    $("cat7box").hidden = st !== "other";
+    $("sp-hint").textContent = (role === "father" && !adopted)
+      ? "出産した母の区分は自動で判定されます（区分4・5・6のいずれか）。母も雇用保険の被保険者として育休を取る場合は「会社員など」を選ぶと、母の13%分も計算します。"
+      : "出生日の翌日時点の状況で選びます。「会社員など」は雇用保険の被保険者で、対象期間内に通算14日以上の育休が必要です。区分1〜7はいずれも配偶者の育休が要りません。";
+  }
+  function render() {
+    syncVisibility();
+    clearErrors();
+    var r = C.evaluate(readInput());
+    var res = $("result"), copyBtn = $("copy"), warns = $("warns");
+    if (!r.ok && !r.empty) {
+      showError(r);
+      ["period-out", "self-out", "spouse-out", "warns"].forEach(function (id) { $(id).innerHTML = ""; });
+      res.innerHTML = '<p class="hint" style="margin:0">入力の赤字を直すと、ここに結果が出ます。</p>';
+      copyBtn.disabled = true; lastText = "";
+      save();
+      return;
+    }
+    if (r.empty) {
+      ["period-out", "self-out", "spouse-out", "warns"].forEach(function (id) { $(id).innerHTML = ""; });
+      res.innerHTML = '<p class="hint" style="margin:0">出産予定日か出生日を入れると、ここに結果が出ます。</p>';
+      copyBtn.disabled = true; lastText = "";
+      save();
+      return;
+    }
+    $("period-out").innerHTML = periodHTML(r);
+    $("self-out").innerHTML = selfHTML(r);
+    $("spouse-out").innerHTML = spouseHTML(r);
+    res.innerHTML = resultHTML(r);
+    warns.innerHTML = r.warnings.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("");
+    lastText = r.period.none ? "" : copyText(r);
+    copyBtn.disabled = !lastText;
+    save();
+  }
+
+  /* ---------- 起動 ---------- */
+  var cat7 = "";
+  C.OTHER_REASONS.forEach(function (s) { cat7 += "<li>" + esc(s) + "</li>"; });
+  $("cat7list").innerHTML = cat7;
+
+  var now = new Date();
+  $("today").value = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+  if (!load()) { addRow("leaves"); addRow("spLeaves"); }
+  if (!$("leaves").children.length) addRow("leaves");
+  if (!$("spLeaves").children.length) addRow("spLeaves");
+  wireRows("leaves", "addLeaf");
+  wireRows("spLeaves", "addSpLeaf");
+
+  SAVE_IDS.concat(["today"]).forEach(function (id) {
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  SAVE_CHECKS.forEach(function (id) { $(id).addEventListener("change", render); });
+
+  $("sample").addEventListener("click", function () {
+    $("role").value = "father"; $("adopted").checked = false;
+    $("due").value = "2026-10-01"; $("birth").value = "2026-10-05"; $("today").value = "2026-10-20";
+    $("leaves").innerHTML = ""; $("spLeaves").innerHTML = "";
+    addRow("leaves", { type: "paternity", start: "2026-10-12", end: "2026-10-18" });
+    addRow("leaves", { type: "childcare", start: "2026-11-02", end: "2026-11-08" });
+    addRow("spLeaves");
+    $("spStatus").value = "employee";
+    $("wage6m").value = "1,800,000";
+    render();
+  });
+
+  $("copy").addEventListener("click", function () {
+    var text = lastText, btn = $("copy");
+    function done() {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
