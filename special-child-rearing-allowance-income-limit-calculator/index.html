@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>特別児童扶養手当 所得制限｜本人・配偶者・扶養義務者を判定</title>
+<meta name="description" content="特別児童扶養手当の所得制限を、本人・配偶者・扶養義務者を1人ずつ判定。扶養人数・諸控除込みで、給与収入があといくらまで支給かも逆算。対象年度と月額も一画面で分かります。">
+<link rel="canonical" href="https://nhonyx.com/special-child-rearing-allowance-income-limit-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="特別児童扶養手当 所得制限判定（本人・配偶者・扶養義務者／あといくら稼げるか逆算）">
+<meta property="og:description" content="特別児童扶養手当の所得制限を、本人・配偶者・扶養義務者を1人ずつ判定。扶養人数・諸控除込みで、給与収入があといくらまで支給かも逆算。対象年度と月額も一画面で分かります。">
+<meta property="og:url" content="https://nhonyx.com/special-child-rearing-allowance-income-limit-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a5300; --warn-bg: #fff4e0; --na: #3c4043; --na-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #16301f; --warn: #fdd663; --warn-bg: #3a2f12; --na: #d2d6db; --na-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; overflow-wrap: anywhere; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .sec { font-size: 18px; line-height: 1.4; margin: 0 0 8px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; line-height: 1.5; }
+  input[type="text"], select {
+    width: 100%; min-width: 0; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  .pc input[type="text"], .pc select, .more input[type="text"], .more select { background-color: var(--card); }
+  select { -webkit-appearance: none; appearance: none; padding-right: 44px; text-overflow: ellipsis; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px; }
+  @media (prefers-color-scheme: dark) {
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0 0 4px; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; flex: none; margin: 0; }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 8px; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.55; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; align-items: start; }
+  .grid3 { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .grid > * { min-width: 0; }
+  .grid .field > label { min-height: 3em; display: flex; align-items: flex-end; }
+  .grid .field > label.chk { min-height: 44px; align-items: center; }
+  .pc { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 4px; margin: 12px 0; background: var(--bg); }
+  .pc-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .pc-title { font-size: 17px; font-weight: 700; margin: 0; }
+  .pc-role { font-size: 13px; color: var(--sub); margin: 0 0 6px; }
+  .sub-h { font-size: 15px; font-weight: 700; margin: 18px 0 8px; }
+  details.more { border: 1px solid var(--line); border-radius: 12px; margin: 8px 0 10px; background: var(--card); }
+  details.more > summary::before { content: "▸"; font-size: 16px; margin-right: 8px; flex: none; }
+  details.more[open] > summary::before { content: "▾"; }
+  details.more > summary { cursor: pointer; font-weight: 700; padding: 10px 14px; min-height: 44px; display: flex; align-items: center; line-height: 1.5; }
+  details.more > .more-body { padding: 0 14px 6px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .link-btn { font: inherit; font-size: 14px; min-height: 44px; padding: 6px 10px; background: none; border: none; color: var(--accent); cursor: pointer; text-decoration: underline; }
+  .quick { margin: 4px 0 8px; padding: 10px 12px; border-radius: 10px; background: var(--accent-weak); font-size: 15px; line-height: 1.6; }
+  .result-card h2 { font-size: 20px; margin: 0 0 8px; }
+  .muted { color: var(--sub); }
+  .verdict { padding: 14px 16px; border-radius: 12px; margin: 8px 0 8px; }
+  .vd-title { font-size: 24px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .vd-sub { font-size: 17px; font-weight: 700; margin-top: 2px; }
+  .vd-pay { background: var(--ok-bg); color: var(--ok); }
+  .vd-stop { background: var(--na-bg); color: var(--na); }
+  .period { margin: 0 0 12px; padding: 10px 12px; border-radius: 10px; background: var(--accent-weak); font-size: 15px; line-height: 1.65; }
+  .tbl-wrap { overflow-x: auto; }
+  table.rt { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .rt th, .rt td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.6; }
+  .rt th { background: var(--accent-weak); font-weight: 700; }
+  .rt tr.row-stop td { background: var(--na-bg); }
+  .rt .num { font-weight: 700; white-space: nowrap; }
+  .rt td.who { white-space: nowrap; font-weight: 700; }
+  .st { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; margin: 0 4px 2px 0; white-space: nowrap; }
+  .st-pay { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .st-stop { background: var(--na-bg); color: var(--na); border: 1px solid var(--sub); }
+  .st-edge { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+  .small { font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .nt-wrap { margin-top: 14px; }
+  .nt { border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: 15px; line-height: 1.65; }
+  .nt b { display: block; }
+  .nt-warn { background: var(--warn-bg); color: var(--text); border: 1px solid var(--warn); }
+  .nt-info { background: var(--accent-weak); color: var(--text); }
+  .nt-gray { background: var(--na-bg); color: var(--text); }
+  .copy-row { margin-top: 16px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul, .text ol { margin: 8px 0; padding-left: 22px; }
+  .text li { margin: 4px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text td:nth-child(2), .text td:nth-child(3), .text th:nth-child(2) { white-space: nowrap; }
+  .nw { white-space: nowrap; }
+  .text th { background: var(--accent-weak); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    h1 { font-size: 22px; }
+    .text table { font-size: 13px; }
+    .text th, .text td { padding: 6px 5px; }
+    .card { padding: 16px; }
+    .grid, .grid3 { grid-template-columns: minmax(0, 1fr); }
+    .grid .field > label { min-height: 0; display: block; }
+    .grid .field > label.chk { display: flex; }
+    input[type="text"], select { font-size: 16px; padding: 8px 10px; }
+    select { padding-right: 44px; }
+    .vd-title { font-size: 21px; }
+    table.rt, .rt thead, .rt tbody, .rt tr, .rt td { display: block; width: 100%; }
+    .rt thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .rt tr { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; overflow: hidden; }
+    .rt td { border: none; border-bottom: 1px solid var(--line); padding: 8px 12px; }
+    .rt td:last-child { border-bottom: none; }
+    .rt td::before { content: attr(data-l); display: block; font-size: 13px; color: var(--sub); font-weight: 400; }
+    .rt td.who { font-size: 16px; font-weight: 700; background: var(--accent-weak); }
+    .rt td.who::before { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>特別児童扶養手当 所得制限判定</h1>
+  <p class="lead">本人・配偶者・同居の扶養義務者を1人ずつ判定します。扶養人数と諸控除を入れると、限度額まで給与収入があといくらかも分かります。対象年度と手当月額も一画面で確認できます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="sec">条件を入れる</h2>
+    <div class="grid grid3">
+      <div class="field"><label for="g-basis">指定のしかた</label>
+        <select id="g-basis"><option value="month">確認したい月分</option><option value="claim">認定請求をする月</option></select></div>
+      <div class="field"><label for="g-year">年</label>
+        <select id="g-year"></select></div>
+      <div class="field"><label for="g-month">月</label>
+        <select id="g-month"></select></div>
+    </div>
+    <p class="err" id="e-g-period" role="alert" hidden></p>
+    <p class="quick" id="period-quick"></p>
+    <div class="grid">
+      <div class="field"><label for="g-lv1">1級の児童の人数</label>
+        <input type="text" inputmode="numeric" autocomplete="off" id="g-lv1" value="1" aria-describedby="e-g-lv1">
+        <p class="err" id="e-g-lv1" role="alert" hidden></p></div>
+      <div class="field"><label for="g-lv2">2級の児童の人数</label>
+        <input type="text" inputmode="numeric" autocomplete="off" id="g-lv2" value="0" aria-describedby="e-g-lv2">
+        <p class="err" id="e-g-lv2" role="alert" hidden></p></div>
+    </div>
+    <p class="hint">月額は障害児1人ごとの額を人数分足します。等級はこの画面では判定せず、人数として受け取るだけです。</p>
+
+    <div id="cards"></div>
+    <div class="btn-row">
+      <button type="button" class="btn" id="add-sp">配偶者を追加</button>
+      <button type="button" class="btn" id="add-ob">同居の扶養義務者を追加</button>
+    </div>
+    <p class="hint">扶養義務者は、受給者と<b>生計を同じくする</b>父母・祖父母・兄弟姉妹など（民法877条の範囲）だけを追加します。</p>
+  </section>
+
+  <section class="card result-card" aria-labelledby="result-heading">
+    <h2 id="result-heading">結果</h2>
+    <div id="result" aria-live="polite"><p class="muted">本人の給与収入（なければ「その他の所得」）を入れると、ここに結果が出ます。</p></div>
+    <div class="copy-row"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「確認したい月分」か「認定請求をする月」を選び、年と月を入れます。判定に使う所得の年と、対象期間（8月〜翌年7月）がすぐ<span class="nw">出ます。</span></li>
+      <li>1級・2級の児童の人数を入れます。月額は障害児1人ごとの額を人数分足します。</li>
+      <li>本人の給与収入（源泉徴収票の支払金額）と、扶養親族等の人数を入れます。給与以外の所得や諸控除は、下の折りたたみを開いて<span class="nw">入れます。</span></li>
+      <li>配偶者や、生計を同じくする扶養義務者がいる場合は「追加」を押して、同じように入れます。結果は人ごとの表に出ます。</li>
+    </ol>
+    <p>例：本人の給与収入が642万円、扶養親族等が0人（令和7年分）なら、所得は4,516,000円で限度額4,596,000円を下回り、支給の対象です。給与収入があと99,999円増えて6,519,999円までなら支給、652万円ちょうどだと停止になります。厚生労働省の収入目安表では642万円が目安ですが、このツールは8万円の控除も含めて計算するため、目安より少し高い額まで支給になります。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>特別児童扶養手当は、前年の所得が限度額<strong>以上</strong>だと、その年の8月から翌年7月分まで全額支給されません（特別児童扶養手当等の支給に関する法律6条・7条）。一部だけ支給される仕組みはありません。受給者本人（法6条）と、配偶者・生計を同じくする扶養義務者（法7条）を、それぞれの所得とそれぞれの扶養親族等の数で別々に判定し、合算はしません。誰か1人でも限度額以上なら、全員分の手当が止まります。</p>
+    <p><strong>所得額</strong>＝（給与所得と公的年金等の雑所得の合計から10万円を引き、0未満は0）＋その他の所得−8万円−諸控除。給与所得は、給与収入から判定する年の給与所得控除を引いて求めます。8万円は一律の控除、10万円は給与・公的年金等の所得がある人だけの控除です。障害者控除は27万円、特別障害者控除は40万円、寡婦控除27万円、ひとり親控除35万円、勤労学生控除27万円です。医療費・雑損・小規模企業共済等掛金・配偶者特別・特定親族特別の各控除は、住民税で受けた控除額を使います。</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>扶養親族等の数</th><th>本人の限度額</th><th>配偶者・<br>扶養義務者の限度額</th></tr></thead>
+      <tbody>
+        <tr><td>0人</td><td>4,596,000円</td><td>6,287,000円</td></tr>
+        <tr><td>1人</td><td>4,976,000円</td><td>6,536,000円</td></tr>
+        <tr><td>2人</td><td>5,356,000円</td><td>6,749,000円</td></tr>
+        <tr><td>3人</td><td>5,736,000円</td><td>6,962,000円</td></tr>
+        <tr><td>1人増えるごと</td><td>+380,000円</td><td>+213,000円</td></tr>
+      </tbody>
+    </table></div>
+    <p>本人は、70歳以上の同一生計配偶者・老人扶養親族が1人あたり48万円、特定扶養親族等（16〜22歳）が63万円（通常は38万円）で数えます。配偶者・扶養義務者は、老人扶養親族が1人あたり6万円上乗せです（全員が老人扶養親族なら1人分は上乗せなし）。16歳未満の子も人数に入ります。</p>
+    <p><strong>判定の年：</strong>8月〜12月分は前年、1月〜7月分は前々年の所得で判定します。支給は認定請求をした月の翌月分からです。たとえば2026年12月に請求すると2027年1月分から、判定は2025年（令和7年）の所得です。特定親族特別控除は令和8年8月分以降だけ反映します。</p>
+    <p><strong>あといくら稼げるか：</strong>給与収入を1円ずつ変えて最終の所得を求め直し、「所得が限度額未満」を満たす最大の給与収入を二分探索で探します。給与所得控除の端数処理や所得金額調整控除も含めて、実際の判定と同じ計算で出します。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は目安です。認定・支給を決めるのは市区町村（都道府県・指定都市）です。最終的な可否は、お住まいの市区町村の担当窓口で確認してください。</li>
+      <li>等級（1級・2級）の認定や、20歳到達・施設入所・障害年金の受給・国内に住所がない場合などの所得以外の要件は判定しません。</li>
+      <li>配偶者・扶養義務者の側で70歳以上の同一生計配偶者を老人加算の対象にするかは、条文の確認が取れていないため、通常の扱い（加算なし）で厳しめに計算しています。</li>
+      <li>税の更正で前年の所得が変わった場合の支給開始月、同居でも生計が別と認められるか（二世帯住宅など）は、画面では判断できません。市区町村に確認してください。</li>
+      <li>令和6年分以前と令和8年分の220万円未満の給与所得控除、令和8年分所得（令和9年度住民税）の特定親族特別控除額は、確定した資料が不足するため概算・仮計算です。</li>
+      <li>手当月額は令和8年4月分以降が1級58,450円・2級38,930円です。令和9年4月分以降は改定の可能性があります。</li>
+      <li>災害にあった場合の所得制限の特例（法9条）は判定しません。支払期月は法律上4月・8月・12月で、12月期は請求により11月に前倒しできます（自治体で異なります）。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>特別児童扶養手当の所得制限はいくらから<span class="nw">ですか？</span></h3>
+    <p>本人の所得額（前年）が、扶養親族等0人で4,596,000円以上、1人増えるごとに38万円ずつ上がる限度額以上だと停止です。配偶者・扶養義務者は0人で6,287,000円以上です。給与収入だけの場合、扶養親族等0人の本人でおよそ652万円が停止の境目です（令和7年分）。</p>
+    <h3>夫（妻）の収入が高いと止まりますか？</h3>
+    <p>受給者本人の所得が低くても、配偶者の所得が限度額以上なら停止になります。受給者は父母のうち主として生計を維持する方になるため、配偶者の所得が本人より高いと、受給者の変更を求められることがあります。市区町村の窓口で相談してください。</p>
+    <h3>同居している祖父母の所得も見られますか？</h3>
+    <p>受給者と生計を同じくする扶養義務者（祖父母・兄弟姉妹など）の所得も判定されます。同居していても生計が別と認められる場合は対象外になることがあるため、この画面では判断せず、窓口で確認してください。</p>
+    <h3>所得が下がったらいつから支給されますか？</h3>
+    <p>新しい前年所得が限度額未満になれば、その年の8月分から支給されます。所得状況届の提出が前提です。税の更正で過去の所得が下がった場合の開始月は、市区町村へ確認してください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var MAX_YEN = 1000000000, MAX_CNT = 99, MAX_CHILD = 30;
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 整数を読む。空は {empty}。失敗は {error, fix} */
+  function parseInt0(s, max, unit) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (/^-/.test(t) && /^-\d+(\.\d+)?$/.test(t)) return { ok: false, error: "マイナスは使えません。", fix: "0以上の整数で入力してください。" };
+    if (/^\d+\.\d*$|^\.\d+$/.test(t)) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (!/^\d+$/.test(t)) return { ok: false, error: "数字として読み取れません。", fix: "半角か全角の数字だけで入力してください（円・人は付けません）。" };
+    var v = Number(t);
+    if (v > max) return { ok: false, error: "大きすぎます。", fix: Number(max).toLocaleString("ja-JP") + (unit || "") + "以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function yen(v) { return Number(v).toLocaleString("ja-JP") + "円"; }
+
+  /* ---------- 給与所得（給与所得控除後の金額）---------- */
+  function common(X) {
+    var A;
+    if (X < 3600000) { A = Math.floor(X / 4000) * 4000; return Math.floor(A * 7 / 10) - 80000; }
+    if (X < 6600000) { A = Math.floor(X / 4000) * 4000; return Math.floor(A * 8 / 10) - 440000; }
+    if (X <= 8500000) return Math.floor(X * 9 / 10) - 1100000;
+    return X - 1950000;
+  }
+  function kyuyoShotoku(X, year) {
+    if (X <= 0) return 0;
+    if (year <= 2024) { /* 令和6年分以前（概算扱い） */
+      if (X <= 1625000) return Math.max(X - 550000, 0);
+      if (X < 1800000) return Math.floor(X * 6 / 10) + 100000;
+      return common(X);
+    }
+    if (year >= 2026) { /* 令和8年分以降（220万円未満は概算扱い） */
+      if (X < 2200000) return Math.max(X - 740000, 0);
+      return common(X);
+    }
+    if (X < 651000) return 0; /* 令和7年分 */
+    if (X <= 1900000) return X - 650000;
+    return common(X);
+  }
+  function usesApproxTable(X, year) {
+    if (!(X > 0)) return false;
+    return year <= 2024 || year >= 2028 || (year >= 2026 && X < 2200000);
+  }
+  /** 所得金額調整控除（子ども・特別障害者等）：850万円超 */
+  function adjChild(X) {
+    if (!(X > 8500000)) return 0;
+    return Math.floor((Math.min(X, 10000000) - 8500000 + 9) / 10);
+  }
+  /** 所得金額調整控除（給与＋公的年金等）：給与所得控除後の金額と年金雑所得の両方があり合計10万円超 */
+  function adjPension(k0, nenkin) {
+    if (k0 > 0 && nenkin > 0 && k0 + nenkin > 100000) return Math.min(k0, 100000) + Math.min(nenkin, 100000) - 100000;
+    return 0;
+  }
+
+  /* ---------- 所得額 ---------- */
+  function detail(p, year, tokuteiOn) {
+    var kyuyo = p.kyuyo || 0, nenkin = p.nenkin || 0, other = p.other || 0;
+    var k0 = kyuyoShotoku(kyuyo, year);
+    var a1 = p.adjChild ? adjChild(kyuyo) : 0;
+    var a2 = adjPension(k0, nenkin);
+    var k = Math.max(k0 - a1 - a2, 0);
+    var base, hasIncome;
+    if (typeof p.direct === "number") {
+      base = p.direct100k ? Math.max(p.direct - 100000, 0) : p.direct;
+      hasIncome = p.direct > 0;
+    } else {
+      base = (kyuyo > 0 || nenkin > 0) ? Math.max(k + nenkin - 100000, 0) : 0;
+      hasIncome = kyuyo > 0 || nenkin > 0 || other > 0;
+    }
+    var deduct = 270000 * (p.shogai || 0) + 400000 * (p.tokubetsu || 0) + (p.kafu ? 270000 : 0) + (p.hitorioya ? 350000 : 0) +
+      (p.kinro ? 270000 : 0) + (p.jumin || 0) + (tokuteiOn ? (p.tokutei || 0) : 0) + (p.menjo || 0);
+    var raw = base + other - 80000 - deduct;
+    return { value: Math.max(raw, 0), zeroClamped: raw < 0 && hasIncome };
+  }
+  function shotokuOf(p, year, tokuteiOn) { return detail(p, year, tokuteiOn).value; }
+
+  /* ---------- 限度額 ---------- */
+  function limitHonnin(reg, elder, spec, seikei) {
+    var n = reg + elder + spec + seikei;
+    return n === 0 ? 4596000 : 4596000 + 380000 * (reg + seikei) + 480000 * elder + 630000 * spec;
+  }
+  function limitFuyogimu(non, eld) {
+    if (non + eld === 0) return 6287000;
+    return 6323000 + 213000 * non + 273000 * eld - (non === 0 ? 60000 : 0);
+  }
+
+  /* ---------- 給与ベース逆算（最終所得関数に対する二分探索）---------- */
+  function maxKyuyo(p, year, tokuteiOn, L) {
+    var q = {};
+    for (var key in p) q[key] = p[key];
+    function f(x) { q.kyuyo = x; return detail(q, year, tokuteiOn).value; }
+    if (f(0) >= L) return null;
+    var lo = 0, hi = 1000000, n = 0;
+    while (f(hi) < L) { lo = hi; hi *= 2; if (++n > 60) return null; }
+    while (hi - lo > 1) {
+      var mid = Math.floor((lo + hi) / 2);
+      if (f(mid) < L) lo = mid; else hi = mid;
+    }
+    return lo;
+  }
+
+  /* ---------- 対象の月・年 ---------- */
+  function periodOf(basis, y, m) {
+    var sy = y, sm = m;
+    if (basis === "claim") { if (m === 12) { sy = y + 1; sm = 1; } else sm = m + 1; }
+    var incomeYear = sm >= 8 ? sy - 1 : sy - 2;
+    var fyStartY = sm >= 8 ? sy : sy - 1;
+    var r = { ok: true, basis: basis, y: y, m: m, startY: sy, startM: sm, incomeYear: incomeYear, fyStartY: fyStartY, fyEndY: fyStartY + 1,
+      tokuteiOn: sy * 12 + sm >= 2026 * 12 + 8 };
+    if (incomeYear < 2024 || y > 2040) {
+      r.ok = false;
+      r.error = "令和6年分（2024年）より前の所得には対応していません。";
+      r.fix = "2025年8月分以降（請求月なら2025年7月以降）を指定してください。";
+    }
+    return r;
+  }
+  function allowanceFor(y, m) {
+    var idx = y * 12 + m;
+    if (idx <= 2026 * 12 + 3) return { lv1: 56800, lv2: 37830, future: false };
+    return { lv1: 58450, lv2: 38930, future: idx >= 2027 * 12 + 4 };
+  }
+
+  /* ---------- 入力の読み取りと判定 ---------- */
+  var AMOUNT_FIELDS = [["kyuyo", "給与収入"], ["nenkin", "公的年金等の雑所得"], ["other", "その他の所得"], ["direct", "総所得金額等"], ["jumin", "住民税の控除額"], ["tokutei", "特定親族特別控除"], ["menjo", "免除所得"]];
+  var COUNT_FIELDS = [["nReg", "通常の扶養親族等"], ["nElder", "老人扶養親族"], ["nElderSpouse", "70歳以上の同一生計配偶者"], ["nSpec", "特定扶養親族等"], ["nSeikei", "生計維持児童"], ["shogai", "障害者控除の人数"], ["tokubetsu", "特別障害者控除の人数"]];
+  var DEFAULT_NAME = { honnin: "本人", haigusha: "配偶者", fuyogimu: "扶養義務者" };
+
+  function judge(input) {
+    var errors = [];
+    function addErr(pi, field, label, r) { errors.push({ pi: pi, field: field, error: label + "：" + r.error, fix: r.fix }); }
+    var year = parseInt0(input.year, 2100), month = parseInt0(input.month, 12);
+    var basis = input.basis === "claim" ? "claim" : "month";
+    var period = null;
+    if (!year.ok || !month.ok || month.value < 1) {
+      errors.push({ pi: -1, field: "period", error: "年と月を選べていません。", fix: "年と月を選び直してください。" });
+    } else {
+      period = periodOf(basis, year.value, month.value);
+      if (!period.ok) errors.push({ pi: -1, field: "period", error: period.error, fix: period.fix });
+    }
+    var lv = {};
+    [["lv1", "1級の児童"], ["lv2", "2級の児童"]].forEach(function (f) {
+      var r = parseInt0(input[f[0]], MAX_CHILD, "人");
+      if (r.empty) lv[f[0]] = 0;
+      else if (!r.ok) { addErr(-1, f[0], f[1], r); lv[f[0]] = 0; } else lv[f[0]] = r.value;
+    });
+    var persons = input.persons || [];
+    var parsed = persons.map(function (src, pi) {
+      var p = { role: src.role === "haigusha" || src.role === "fuyogimu" ? src.role : "honnin", name: src.name || DEFAULT_NAME[src.role] || DEFAULT_NAME.honnin };
+      var given = {};
+      AMOUNT_FIELDS.forEach(function (f) {
+        var r = parseInt0(src[f[0]], MAX_YEN, "円");
+        if (r.empty) { p[f[0]] = f[0] === "direct" ? null : 0; given[f[0]] = false; }
+        else if (!r.ok) { addErr(pi, f[0], f[1], r); p[f[0]] = f[0] === "direct" ? null : 0; given[f[0]] = false; }
+        else { p[f[0]] = r.value; given[f[0]] = true; }
+      });
+      COUNT_FIELDS.forEach(function (f) {
+        var r = parseInt0(src[f[0]], MAX_CNT, "人");
+        if (r.empty) p[f[0]] = 0;
+        else if (!r.ok) { addErr(pi, f[0], f[1], r); p[f[0]] = 0; } else p[f[0]] = r.value;
+      });
+      p.adjChild = !!src.adjChild; p.kafu = !!src.kafu; p.hitorioya = !!src.hitorioya; p.kinro = !!src.kinro; p.direct100k = !!src.direct100k;
+      var nonEmpty = function (v) { return normalizeNumber(v) !== ""; };
+      if (nonEmpty(src.direct) && (nonEmpty(src.kyuyo) || nonEmpty(src.nenkin) || nonEmpty(src.other))) {
+        errors.push({ pi: pi, field: "direct", error: "総所得金額等：他の収入欄と同時には使えません。", fix: "直接入力するときは、給与収入・年金・その他の所得を空欄にしてください。" });
+      }
+      if (p.kafu && p.hitorioya) {
+        errors.push({ pi: pi, field: "hitorioya", error: "寡婦控除とひとり親控除は同時に使えません。", fix: "どちらか一方だけにしてください。" });
+      }
+      p._given = given;
+      return p;
+    });
+    if (errors.length) return { ok: false, error: errors[0].error, fix: errors[0].fix, errors: errors };
+    var h = parsed[0];
+    if (!h || (!h._given.kyuyo && !h._given.nenkin && !h._given.other && !h._given.direct)) return { ok: false, empty: true };
+
+    var tokuteiOn = period.tokuteiOn, iy = period.incomeYear;
+    var notes = ["core5", "core6"];
+    var out = parsed.map(function (p, i) {
+      var d = detail(p, iy, tokuteiOn);
+      var L;
+      if (p.role === "honnin") L = limitHonnin(p.nReg, p.nElder + p.nElderSpouse, p.nSpec, p.nSeikei);
+      else L = limitFuyogimu(p.nReg + p.nElderSpouse, p.nElder);
+      var pay = d.value < L;
+      var r = { role: p.role, name: p.name, shotoku: d.value, limit: L, pay: pay, zeroClamped: d.zeroClamped,
+        margin: pay ? L - 1 - d.value : null, excess: pay ? null : d.value - L, downNeeded: pay ? null : d.value - L + 1,
+        kyuyoMax: null, kyuyoMargin: null, approx: false, kyuyo: p.kyuyo };
+      if (p.kyuyo > 0 && p.nenkin === 0 && p.other === 0 && typeof p.direct !== "number") {
+        r.kyuyoMax = maxKyuyo(p, iy, tokuteiOn, L);
+        if (r.kyuyoMax !== null) r.kyuyoMargin = r.kyuyoMax - p.kyuyo;
+      }
+      r.approx = p.kyuyo > 0 && (usesApproxTable(p.kyuyo, iy) || (r.kyuyoMax !== null && usesApproxTable(r.kyuyoMax, iy)));
+      return r;
+    });
+    function add(c) { if (notes.indexOf(c) < 0) notes.push(c); }
+    parsed.forEach(function (p, i) {
+      if (p.role !== "honnin" && p.nElderSpouse > 0) add("core1");
+      if (p.tokutei > 0 && !tokuteiOn) add("tokuteiOff");
+    });
+    if (out.some(function (r) { return r.approx; })) add("core8");
+    if (iy >= 2026 && parsed.some(function (p) { return p.tokutei > 0; })) add("fut2");
+    if (out.some(function (r) { return r.zeroClamped; })) add("minor3");
+    for (var i = 1; i < out.length; i++) if (out[i].role === "haigusha" && out[i].shotoku > out[0].shotoku) add("swap");
+
+    var stoppers = out.filter(function (r) { return !r.pay; }).map(function (r) { return r.name; });
+    var allPay = stoppers.length === 0;
+    var al = allowanceFor(period.startY, period.startM);
+    var n1 = lv.lv1, n2 = lv.lv2;
+    var monthly = { amount: null, future: al.future, lv1: al.lv1, lv2: al.lv2, n1: n1, n2: n2 };
+    if (n1 + n2 > 0) monthly.amount = allPay ? n1 * al.lv1 + n2 * al.lv2 : 0;
+    return { ok: true, period: period, persons: out, pay: allPay, stoppers: stoppers, monthly: monthly, notes: notes };
+  }
+
+  return { normalizeNumber: normalizeNumber, parseInt0: parseInt0, yen: yen, kyuyoShotoku: kyuyoShotoku, usesApproxTable: usesApproxTable,
+    adjChild: adjChild, adjPension: adjPension, shotokuOf: shotokuOf, limitHonnin: limitHonnin, limitFuyogimu: limitFuyogimu,
+    maxKyuyo: maxKyuyo, periodOf: periodOf, allowanceFor: allowanceFor, judge: judge };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var cards = []; /* {uid, role} 本人が先頭 */
+  var uidSeq = 0;
+  var lastText = "";
+
+  var NOTE_TEXT = {
+    core1: ["70歳以上の同一生計配偶者の扱い（安全側で計算）", "配偶者・扶養義務者の側では、70歳以上の同一生計配偶者を老人加算の対象にしない（通常枠21.3万円）として計算しています。施行令の文言を完全には確認できていないため、限度額が低めに出る安全側の判定です。確認先：市区町村の担当窓口（障害福祉・児童福祉）、厚生労働省。"],
+    core5: ["税の更正で所得が変わったとき", "税の更正・修正申告などで前年の所得が下がった場合に、何月分から支給（再開）されるかは、この画面では判断しません。開始月は断定できません。確認先：市区町村の担当窓口。"],
+    core6: ["同居・生計別・二世帯住宅の扶養義務者", "同居していても生計が別と認められるか、二世帯住宅の扱いは、この画面では判断できません。受給者と生計を同じくする扶養義務者だけを追加してください。判断が分かれる場合は、市区町村の担当窓口で確認してください。"],
+    core8: ["給与所得控除の表が概算の範囲", "令和6年分以前、令和8年分の給与収入220万円未満などでは、給与所得控除の公式な表を完全には確認できていないため概算です。給与収入での余裕・上限額もこの範囲では概算です。確認先：国税庁 タックスアンサー No.1410（給与所得控除）。"],
+    fut2: ["令和8年分所得の特定親族特別控除は仮計算", "令和8年分所得（令和9年度住民税）の特定親族特別控除額はまだ確定していません。入力した金額で仮計算しています。確定後に入れ直してください。"],
+    tokuteiOff: ["特定親族特別控除はこの月分では使いません", "特定親族特別控除は令和8年8月分以降（請求月なら2026年7月以降）だけ反映します。この月分では入力した額を使っていません。"]
+  };
+  var INFO_TEXT = {
+    swap: ["受給者の交代に注意", "配偶者の判定所得が本人より大きくなっています。受給者は父母のうち主として生計を維持する方のため、窓口で受給者の変更を求められることがあります。変更すると、本人と配偶者の限度額が入れ替わります。"],
+    minor3: ["所得額が0円で止まっています", "所得額が0円で止まった人は、「所得の余裕」を限度額−1円として表示しています。支給の判定には影響しません。"]
+  };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function reiwa(y) { return "令和" + (y - 2018) + "年分（" + y + "年）"; }
+
+  /* ---------- 人ごとのカード ---------- */
+  function fieldHtml(uid, f, extra) {
+    var id = "f" + uid + "-" + f.k;
+    return '<div class="field"><label for="' + id + '">' + f.l + '</label>' +
+      '<input type="text" inputmode="numeric" autocomplete="off" id="' + id + '" placeholder="' + (f.ph || "なければ空欄") + '" aria-describedby="h-' + id + ' e-' + id + '">' +
+      (f.h ? '<p class="hint" id="h-' + id + '">' + f.h + '</p>' : '<p class="hint" id="h-' + id + '" hidden></p>') +
+      '<p class="err" id="e-' + id + '" role="alert" hidden></p></div>';
+  }
+  function chkHtml(uid, k, label, checked, hint) {
+    var id = "f" + uid + "-" + k;
+    return '<div class="field"><label class="chk" for="' + id + '"><input type="checkbox" id="' + id + '"' + (checked ? " checked" : "") + '> ' + label + '</label>' +
+      (hint ? '<p class="hint">' + hint + '</p>' : "") + '<p class="err" id="e-' + id + '" role="alert" hidden></p></div>';
+  }
+  function cardHtml(c, idx) {
+    var u = c.uid, honnin = c.role === "honnin";
+    var title = honnin ? "本人（受給者）" : (c.role === "haigusha" ? "配偶者" : "同居の扶養義務者");
+    var cnt = [];
+    cnt.push(fieldHtml(u, { k: "nReg", l: "通常の扶養親族等（人）", h: honnin ? "16歳未満の子・配偶者・親など。下の老人・特定扶養に当たる人は入れません。" : "16歳未満の子も含みます。老人扶養親族は別の欄に入れます。" }));
+    cnt.push(fieldHtml(u, { k: "nElder", l: "老人扶養親族（70歳以上・人）", h: "扶養している70歳以上の親など。" }));
+    cnt.push(fieldHtml(u, { k: "nElderSpouse", l: "70歳以上の同一生計配偶者（人）", h: honnin ? "老人扶養と同じ加算（48万円）で数えます。" : "通常の人数として計算します（安全側）。" }));
+    if (honnin) {
+      cnt.push(fieldHtml(u, { k: "nSpec", l: "特定扶養親族等（16〜22歳・人）", h: "16〜18歳の控除対象扶養親族と、19〜22歳の扶養親族。" }));
+      cnt.push(fieldHtml(u, { k: "nSeikei", l: "生計維持児童（扶養親族でない児童・人）", h: "扶養親族に入らない児童で、前年末に生計を維持していた人数。" }));
+    }
+    var more =
+      '<details class="more"' + '><summary>給与以外の所得・諸控除・所得の直接入力</summary><div class="more-body">' +
+      '<div class="grid">' +
+      fieldHtml(u, { k: "nenkin", l: "公的年金等の雑所得（控除後・円）", h: "公的年金等控除を引いた後の額。" }) +
+      fieldHtml(u, { k: "other", l: "その他の所得（事業・不動産・分離課税など・円）", h: "経費などを引いた後の所得金額。赤字は0。1円でも入ると給与での逆算は出ません。" }) +
+      '</div>' +
+      '<div class="grid">' +
+      fieldHtml(u, { k: "shogai", l: "障害者控除の人数（1人27万円）" }) +
+      fieldHtml(u, { k: "tokubetsu", l: "特別障害者控除の人数（1人40万円）" }) +
+      '</div>' +
+      '<div class="grid"><div class="field"><label for="f' + u + '-kafuhito">寡婦控除・ひとり親控除</label>' +
+      '<select id="f' + u + '-kafuhito"><option value="">なし</option><option value="kafu">寡婦控除（27万円）</option><option value="hitorioya">ひとり親控除（35万円）</option></select>' +
+      '<p class="err" id="e-f' + u + '-hitorioya" role="alert" hidden></p></div>' +
+      chkHtml(u, "kinro", "勤労学生控除（27万円）", false) + '</div>' +
+      fieldHtml(u, { k: "jumin", l: "住民税の控除額（円）", h: "医療費・雑損・小規模企業共済等掛金・配偶者特別の各控除の合計。課税証明書の額（所得税の額ではありません）。" }) +
+      fieldHtml(u, { k: "tokutei", l: "特定親族特別控除（住民税の額・円）", h: "19〜22歳の子で、合計所得が58万円超（令和7年分の基準。令和8年分以降は要件が変わります）の場合。令和8年8月分以降だけ反映します。" }) +
+      fieldHtml(u, { k: "menjo", l: "地方税法附則6条1項の免除に係る所得（円）", h: "ふつうは空欄です。" }) +
+      fieldHtml(u, { k: "direct", l: "総所得金額等を直接入力（円）", h: "課税証明書の「総所得金額等」。入れると上の収入欄は使えません（空欄にしてください）。給与での逆算も出ません。" }) +
+      chkHtml(u, "direct100k", "この金額に給与・公的年金等の所得が含まれる（10万円を引く）", false, "含まれるか分からないときは外したままにしてください（厳しめの判定）。") +
+      '</div></details>';
+    return '<div class="pc" data-uid="' + u + '"><div class="pc-head"><h3 class="pc-title">' + title + '</h3>' +
+      (honnin ? "" : '<button type="button" class="link-btn" data-del="' + u + '">この人を削除</button>') + '</div>' +
+      '<p class="pc-role">' + (honnin ? "法6条：本人の限度額で判定します。" : "法7条：配偶者・扶養義務者の限度額で判定します。") + '</p>' +
+      fieldHtml(u, { k: "kyuyo", l: "給与収入（年額・円）", ph: "例：4000000", h: "源泉徴収票の支払金額。給与がなければ空欄で、その他の所得に入れます。" }) +
+      '<p class="sub-h">扶養親族等の人数（前年12月31日時点）</p><div class="grid">' + cnt.join("") + '</div>' +
+      chkHtml(u, "adjChild", "所得金額調整控除の対象（23歳未満の扶養親族または特別障害者がいる）", honnin, "給与収入が850万円を超える人だけ<span class=\"nw\">影響します。</span>") +
+      more + '</div>';
+  }
+  function addCard(role) {
+    var c = { uid: ++uidSeq, role: role };
+    cards.push(c);
+    var wrap = document.createElement("div");
+    wrap.innerHTML = cardHtml(c);
+    $("cards").appendChild(wrap.firstChild);
+    syncButtons();
+    render();
+  }
+  function syncButtons() {
+    $("add-sp").disabled = cards.some(function (c) { return c.role === "haigusha"; });
+    $("add-ob").disabled = cards.filter(function (c) { return c.role === "fuyogimu"; }).length >= 3;
+  }
+  function removeCard(uid) {
+    cards = cards.filter(function (c) { return c.uid !== uid; });
+    var el = document.querySelector('.pc[data-uid="' + uid + '"]');
+    if (el) el.parentNode.removeChild(el);
+    syncButtons();
+    render();
+  }
+
+  /* ---------- 入力の収集 ---------- */
+  function val(id) { var e = $(id); return e ? e.value : ""; }
+  function chk(id) { var e = $(id); return !!(e && e.checked); }
+  function collect() {
+    var fuyoN = 0, total = cards.filter(function (c) { return c.role === "fuyogimu"; }).length;
+    var persons = cards.map(function (c) {
+      var u = c.uid, p = { role: c.role };
+      var name = c.role === "honnin" ? "本人" : (c.role === "haigusha" ? "配偶者" : (total > 1 ? "扶養義務者" + (++fuyoN) : "扶養義務者"));
+      p.name = name;
+      ["kyuyo", "nenkin", "other", "direct", "jumin", "tokutei", "menjo", "nReg", "nElder", "nElderSpouse", "nSpec", "nSeikei", "shogai", "tokubetsu"].forEach(function (k) {
+        var e = $("f" + u + "-" + k);
+        p[k] = e ? e.value : "";
+      });
+      var sel = val("f" + u + "-kafuhito");
+      p.kafu = sel === "kafu"; p.hitorioya = sel === "hitorioya";
+      p.kinro = chk("f" + u + "-kinro"); p.direct100k = chk("f" + u + "-direct100k"); p.adjChild = chk("f" + u + "-adjChild");
+      return p;
+    });
+    return { basis: val("g-basis"), year: val("g-year"), month: val("g-month"), lv1: val("g-lv1"), lv2: val("g-lv2"), persons: persons };
+  }
+
+  /* ---------- エラー表示 ---------- */
+  function setErr(inputId, errId, msg) {
+    var inp = $(inputId), er = $(errId);
+    if (er) { er.textContent = msg || ""; er.hidden = !msg; }
+    if (inp) { if (msg) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
+  }
+  function clearErrors() {
+    var all = document.querySelectorAll("[aria-invalid]");
+    for (var i = 0; i < all.length; i++) all[i].removeAttribute("aria-invalid");
+    var errs = document.querySelectorAll(".err");
+    for (var j = 0; j < errs.length; j++) { errs[j].textContent = ""; errs[j].hidden = true; }
+  }
+  function showErrors(errors) {
+    errors.forEach(function (e) {
+      var msg = e.error + e.fix;
+      if (e.pi < 0) {
+        if (e.field === "period") setErr("g-month", "e-g-period", msg);
+        else setErr("g-" + e.field, "e-g-" + e.field, msg);
+        return;
+      }
+      var c = cards[e.pi]; if (!c) return;
+      var base = "f" + c.uid + "-" + e.field;
+      if (e.field === "hitorioya") { setErr("f" + c.uid + "-kafuhito", "e-" + base, msg); }
+      else setErr(base, "e-" + base, msg);
+      var det = $(base) && $(base).closest("details");
+      if (det) det.open = true;
+    });
+  }
+
+  /* ---------- 結果の表示 ---------- */
+  function periodText(r) {
+    var p = r.period, t = "判定に使う所得：" + reiwa(p.incomeYear) + "　対象期間：" + p.fyStartY + "年8月〜" + p.fyEndY + "年7月分";
+    if (p.basis === "claim") t += "<br>" + p.y + "年" + p.m + "月に請求すると、支給は<b>" + p.startY + "年" + p.startM + "月分</b>から（請求月の翌月分から）です。";
+    return t;
+  }
+  function quickText() {
+    var y = parseInt(val("g-year"), 10), m = parseInt(val("g-month"), 10), b = val("g-basis");
+    var p = C.periodOf(b, y, m);
+    if (!p.ok) return "";
+    var t = "判定に使う所得は<b>" + reiwa(p.incomeYear) + "</b>、対象期間は<b>" + p.fyStartY + "年8月〜" + p.fyEndY + "年7月分</b>です。";
+    if (b === "claim") t += " 支給は" + p.startY + "年" + p.startM + "月分から。";
+    return t;
+  }
+  function cell(l, html, cls) { return '<td data-l="' + l + '"' + (cls ? ' class="' + cls + '"' : "") + ">" + html + "</td>"; }
+  function rowHtml(p) {
+    var st = p.pay ? '<span class="st st-pay">支給</span>' : '<span class="st st-stop">停止</span>';
+    var near = p.pay ? p.margin <= 30000 : p.excess <= 30000;
+    if (near) st += '<span class="st st-edge">境界付近</span>';
+    var inc = p.pay ? "あと <span class=\"num\">" + C.yen(p.margin) + "</span> <span class=\"nw\">増えるまで支給</span><br><span class=\"small\">（所得が" + C.yen(p.limit - 1) + "まで）</span>"
+      : "超過額 <span class=\"num\">" + C.yen(p.excess) + "</span><br><span class=\"small\">支給に戻るには所得を " + C.yen(p.downNeeded) + " 以上下げる</span>";
+    var ky;
+    if (p.kyuyoMax === null) ky = '<span class="small">' + (p.kyuyo > 0 ? "給与以外の所得があるため出しません" : "給与収入がないため出しません") + "</span>";
+    else if (p.pay) ky = "あと <span class=\"num\">" + C.yen(p.kyuyoMargin) + "</span><br><span class=\"small\">給与収入 " + C.yen(p.kyuyoMax) + " <span class=\"nw\">まで支給</span>" + (p.approx ? "<span class=\"nw\">（概算）</span>" : "") + "</span>";
+    else ky = "<span class=\"num\">" + C.yen(-p.kyuyoMargin) + "</span> 下げる<br><span class=\"small\">給与収入 " + C.yen(p.kyuyoMax) + " <span class=\"nw\">以下で支給</span>" + (p.approx ? "<span class=\"nw\">（概算）</span>" : "") + "</span>";
+    return '<tr class="' + (p.pay ? "row-pay" : "row-stop") + '">' + cell("人", esc(p.name), "who") + cell("所得額", '<span class="num">' + C.yen(p.shotoku) + "</span>") +
+      cell("限度額", '<span class="num">' + C.yen(p.limit) + "</span>") + cell("判定", st) + cell("所得で見た余裕", inc) + cell("給与収入で見ると", ky) + "</tr>";
+  }
+  function noteBox(cls, arr) { return '<div class="nt ' + cls + '"><b>' + arr[0] + "</b>" + arr[1] + "</div>"; }
+
+  function renderResult(r) {
+    var m = r.monthly, h = "";
+    var title = r.pay ? "支給の対象です" : "支給停止";
+    var who = r.pay ? "" : r.stoppers.map(esc).join("・") + "が限度額以上です。";
+    var sub;
+    if (m.amount === null) sub = "対象児童の人数を入れると月額が出ます";
+    else if (!r.pay) sub = "月額 0円（その年の8月〜翌年7月分は全額止まります）";
+    else sub = "月額 " + C.yen(m.amount) + "（" + (m.n1 ? "1級" + m.n1 + "人" : "") + (m.n1 && m.n2 ? "・" : "") + (m.n2 ? "2級" + m.n2 + "人" : "") + "）";
+    h += '<div class="verdict ' + (r.pay ? "vd-pay" : "vd-stop") + '"><div class="vd-title">' + title + '</div>' + (who ? '<div class="vd-sub">' + who + "</div>" : "") + '<div class="vd-sub">' + sub + "</div></div>";
+    h += '<p class="period">' + periodText(r) + "</p>";
+    h += '<div class="tbl-wrap"><table class="rt"><thead><tr><th>人</th><th>所得額</th><th>限度額</th><th>判定</th><th>所得で見た余裕</th><th>給与収入で見ると</th></tr></thead><tbody>' +
+      r.persons.map(rowHtml).join("") + "</tbody></table></div>";
+    h += '<p class="small">合算はしません。1人でも「停止」なら、全員分の手当が止まります（一部支給はありません）。</p>';
+    /* 注記（結果直下） */
+    var warn = "", info = "";
+    ["core1", "core5", "core6", "core8", "fut2", "tokuteiOff"].forEach(function (c) { if (r.notes.indexOf(c) >= 0) warn += noteBox("nt-warn", NOTE_TEXT[c]); });
+    ["swap", "minor3"].forEach(function (c) { if (r.notes.indexOf(c) >= 0) info += noteBox("nt-info", INFO_TEXT[c]); });
+    var gray = "";
+    if (!r.pay) gray += noteBox("nt-gray", ["停止が続く場合の届出", "所得状況届は、停止が続く見込みの場合に省略できるかが自治体で異なります。市区町村からの通知に<span class=\"nw\">従ってください。</span>"]);
+    gray += noteBox("nt-gray", ["この画面で判定しないこと", "等級（1級・2級）の認定、20歳到達・施設入所・障害年金の受給・国内に住所がない場合などの所得以外の要件、災害の特例（法9条）は判定しません。1級・2級は診断書をもとに都道府県（指定都市）が認定します。手帳の等級とは一致しないことがあります。"]);
+    var pay = "手当は法律上、4月・8月・12月（それぞれ前月分まで）に支払われます。12月期は請求により11月に前倒しできる自治体があります（例：東京都・福岡県は11月11日）。支払日は市区町村・都道府県に確認してください。";
+    if (m.future) pay += " 2027年4月分以降の月額は将来の改定で変わる可能性があります（現在の額で表示しています）。";
+    gray += noteBox("nt-gray", ["支払期月と月額", pay]);
+    h += '<div class="nt-wrap">' + warn + info + gray + "</div>";
+    $("result").innerHTML = h;
+    /* コピー用テキスト */
+    var lines = [title + (who ? "：" + r.stoppers.join("・") + "が限度額以上" : ""), sub, periodText(r).replace(/<br>/g, "\n").replace(/<[^>]+>/g, "")];
+    r.persons.forEach(function (p) {
+      lines.push(p.name + "：所得額 " + C.yen(p.shotoku) + " ／ 限度額 " + C.yen(p.limit) + " ／ " + (p.pay ? "支給（あと" + C.yen(p.margin) + "）" : "停止（超過額" + C.yen(p.excess) + "）") +
+        (p.kyuyoMax !== null ? " ／ 給与収入の上限 " + C.yen(p.kyuyoMax) : ""));
+    });
+    lines.push("※目安です。最終的な判定は市区町村の担当窓口で確認してください。（nhonyx.com）");
+    lastText = lines.join("\n");
+    $("copy").disabled = false;
+  }
+
+  function render() {
+    clearErrors();
+    var q = quickText();
+    $("period-quick").innerHTML = q;
+    $("period-quick").hidden = !q;
+    var r = C.judge(collect());
+    if (!r.ok && r.errors) {
+      showErrors(r.errors);
+      $("result").innerHTML = '<p class="muted">入力に直してほしい所があります。赤字の説明を確認してください。</p>';
+      $("copy").disabled = true; lastText = "";
+      return;
+    }
+    if (!r.ok) {
+      $("result").innerHTML = '<p class="muted">本人の給与収入（なければ「その他の所得」）を入れると、ここに結果が出ます。</p>';
+      $("copy").disabled = true; lastText = "";
+      return;
+    }
+    renderResult(r);
+  }
+
+  /* ---------- 初期化 ---------- */
+  (function init() {
+    var ys = "", ms = "";
+    for (var y = 2025; y <= 2029; y++) ys += '<option value="' + y + '"' + (y === 2026 ? " selected" : "") + ">" + y + "年</option>";
+    for (var m = 1; m <= 12; m++) ms += '<option value="' + m + '"' + (m === 12 ? " selected" : "") + ">" + m + "月</option>";
+    $("g-year").innerHTML = ys; $("g-month").innerHTML = ms;
+    addCard("honnin");
+    $("add-sp").addEventListener("click", function () { addCard("haigusha"); });
+    $("add-ob").addEventListener("click", function () { addCard("fuyogimu"); });
+    document.addEventListener("input", function (e) { if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) render(); });
+    document.addEventListener("change", function (e) { if (e.target && e.target.tagName === "SELECT") render(); });
+    document.addEventListener("click", function (e) {
+      var d = e.target && e.target.getAttribute && e.target.getAttribute("data-del");
+      if (d) removeCard(parseInt(d, 10));
+    });
+    $("copy").addEventListener("click", function () {
+      var btn = $("copy"), text = lastText;
+      function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (er) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+    render();
+  })();
+})();
+</script>
+</body>
+</html>
