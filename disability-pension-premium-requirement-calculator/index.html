@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>障害年金 納付要件判定｜3分の2・直近1年・あと何ヶ月（無料）</title>
+<meta name="description" content="障害年金の納付要件（3分の2・直近1年特例）を生年月日・初診日・月数から判定。必要月数とあと何か月、判定対象期間、20歳前・65歳・令和18年期限も一画面で確認できます。">
+<link rel="canonical" href="https://nhonyx.com/disability-pension-premium-requirement-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="障害年金 納付要件判定｜3分の2・直近1年・あと何ヶ月（無料）">
+<meta property="og:description" content="障害年金の納付要件（3分の2・直近1年特例）を生年月日・初診日・月数から判定。必要月数とあと何か月、判定対象期間、20歳前・65歳・令和18年期限も一画面で確認できます。">
+<meta property="og:url" content="https://nhonyx.com/disability-pension-premium-requirement-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #0d652d; --ok-bg: #e6f4ea; --warn: #7a4100; --warn-bg: #fff3dc; --warn-line: #e8b44f;
+    --na: #444a52; --na-bg: #eceef1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --warn: #fdd68a; --warn-bg: #3a2e14; --warn-line: #8a6a22;
+      --na: #c3c9d1; --na-bg: #2b3036;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (min-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h2 { font-size: 17px; margin: 0 0 12px; line-height: 1.4; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
+  @media (min-width: 640px) { .grid.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .field { margin-bottom: 14px; }
+  .field[hidden] { display: none; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; line-height: 1.5; }
+  input, select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; font-size: 15px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, .mchip:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .err[hidden] { display: none; }
+  .sub-title { font-size: 15px; font-weight: 700; margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .period { background: var(--accent-weak); border-radius: 10px; padding: 10px 14px; font-size: 15px; margin: 0 0 14px; }
+  .period[hidden] { display: none; }
+  .small-btn {
+    font: inherit; font-size: 14px; padding: 6px 12px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin-top: 6px;
+  }
+  .small-btn[hidden] { display: none; }
+  .chips > .hint { grid-column: 1 / -1; margin: 0; }
+  .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 6px 0 0; }
+  .mchip {
+    font: inherit; font-size: 13px; line-height: 1.35; min-height: 56px; padding: 6px 2px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); text-align: center;
+  }
+  .mchip b { display: block; font-size: 14px; }
+  .mchip.s-ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+  .mchip.s-unpaid { border-color: var(--na); background: var(--na-bg); color: var(--na); }
+  .mchip.s-none { border-style: dashed; color: var(--sub); }
+  .mchip.s-pending, .mchip.s-unreg, .mchip.s-lawex { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn); }
+  .legend { padding-left: 1.2em; margin: 10px 0 0; }
+  .legend li { margin: 2px 0; }
+  .legend[hidden] { display: none; }
+  .chips[aria-invalid="true"] { outline: 2px solid var(--err); outline-offset: 3px; border-radius: 10px; }
+  .res-wrap { position: static; }
+  @media (min-width: 900px) { .res-wrap { position: sticky; top: 12px; } }
+  .placeholder { color: var(--sub); margin: 0; }
+  .verdict { border-radius: 12px; padding: 14px 16px; }
+  .verdict .v-label { font-size: 14px; margin: 0; }
+  .verdict .v-head { font-size: 24px; font-weight: 700; line-height: 1.35; margin: 2px 0 0; overflow-wrap: anywhere; text-wrap: balance; }
+  .st-met { background: var(--ok-bg); color: var(--ok); }
+  .st-warn { background: var(--warn-bg); color: var(--warn); }
+  .st-no, .st-na { background: var(--na-bg); color: var(--na); }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-left: 6px; vertical-align: middle; background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .reason { margin: 10px 0 0; font-size: 15px; }
+  .review-box { margin-top: 12px; border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--text); border-radius: 12px; padding: 12px 14px; }
+  .review-box h3 { font-size: 15px; margin: 0 0 6px; color: var(--warn); }
+  .review-box .item { margin: 0 0 10px; font-size: 14.5px; line-height: 1.65; }
+  .review-box .item:last-child { margin-bottom: 0; }
+  .review-box .item b { display: block; }
+  .review-box .contact { color: var(--warn); font-weight: 600; }
+  .review-box a, .info-box a { color: var(--accent); }
+  .kv { width: 100%; border-collapse: collapse; margin: 14px 0 0; font-size: 15px; }
+  .kv th, .kv td { text-align: left; padding: 7px 4px; border-bottom: 1px solid var(--line); vertical-align: top; font-weight: 400; }
+  .kv th { color: var(--sub); width: 58%; }
+  .kv td { font-weight: 700; }
+  .kv td small { display: block; font-weight: 400; color: var(--sub); font-size: 13px; }
+  .info-box { margin-top: 12px; border: 1px solid var(--accent); background: var(--accent-weak); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.65; }
+  .info-box h3 { font-size: 13px; margin: 0 0 4px; color: var(--accent); }
+  .info-box ul { margin: 0; padding-left: 1.2em; }
+  .info-box li { margin: 2px 0; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; margin-top: 14px;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .text { margin: 28px 0 32px; max-width: 780px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text a { color: var(--accent); }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--accent-weak); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .verdict .v-head { font-size: 22px; }
+    .kv th { width: 50%; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>障害年金 納付要件判定（3分の2・直近1年・あと何ヶ月）</h1>
+  <p class="lead">生年月日・初診日・保険料の納付状況から、障害年金の「保険料納付要件」を判定します。必要な月数とあと何か月足りないか、直近1年特例が使えるかを、入力するとすぐ表示します。</p>
+
+  <div class="layout">
+  <section class="card" aria-labelledby="in-heading">
+    <h2 id="in-heading">入力する</h2>
+    <div class="grid two">
+      <div class="field">
+        <label for="birth">生年月日</label>
+        <input id="birth" type="text" autocomplete="off" placeholder="例：1990/5/10" aria-describedby="birth-err">
+      <p class="err" id="birth-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="visit">初診日</label>
+        <input id="visit" type="text" autocomplete="off" placeholder="例：2026/6/10" aria-describedby="visit-err">
+      <p class="err" id="visit-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="status">初診日に加入していた制度</label>
+      <select id="status" aria-describedby="status-err">
+        <option value="nat1">第1号（自営業・学生・無職）</option>
+        <option value="kosei">厚生年金・共済（会社員など）</option>
+        <option value="nat3">第3号（配偶者に扶養されている）</option>
+        <option value="none20">加入なし（20歳前）</option>
+        <option value="none60">加入なし（60〜64歳・国内居住）</option>
+        <option value="other">加入なし（その他）</option>
+      </select>
+      <p class="err" id="status-err" role="alert" hidden></p>
+    </div>
+    <div class="field" id="finalYm-wrap" hidden>
+      <label for="finalYm">最後に被保険者だった年月</label>
+      <input id="finalYm" type="text" autocomplete="off" placeholder="例：2024/9" aria-describedby="finalYm-hint finalYm-err">
+      <p class="err" id="finalYm-err" role="alert" hidden></p>
+      <p class="hint" id="finalYm-hint">60歳で第1号をやめた人は、通常、60歳の誕生日の前日の月の前月です（ねんきん定期便で確認できます）。</p>
+    </div>
+
+    <p class="period" id="period" hidden></p>
+
+    <div class="field">
+      <label for="n">被保険者期間の月数（N）</label>
+      <input id="n" type="text" inputmode="numeric" autocomplete="off" placeholder="例：120" aria-describedby="n-hint n-err">
+      <p class="err" id="n-err" role="alert" hidden></p>
+      <p class="hint" id="n-hint">20歳になった月（厚生年金は加入した月）から、初診日の前々月までの月数です。未納の月も含めます。</p>
+      <button type="button" class="small-btn" id="n-auto" hidden></button>
+    </div>
+    <div class="field">
+      <label for="u">未納の月数（U）</label>
+      <input id="u" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空欄か 0" aria-describedby="u-hint u-err">
+      <p class="err" id="u-err" role="alert" hidden></p>
+      <p class="hint" id="u-hint">納付済・免除・猶予・学生納付特例・第3号・厚生年金・共済以外の月です。半額納付で残りが未納の月も含めます。</p>
+    </div>
+
+    <p class="sub-title">数え方が分かれる月（あてはまる時だけ）</p>
+    <div class="grid two">
+      <div class="field">
+        <label for="pu">一部免除の月数</label>
+        <input id="pu" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="pu-hint pu-err">
+      <p class="err" id="pu-err" role="alert" hidden></p>
+        <p class="hint" id="pu-hint">数えない月の数です。一部免除は、申請日と残りの納付日の両方が初診日の前日以前の月だけ数えます。それ以外の月です。</p>
+      </div>
+      <div class="field">
+        <label for="h">法定免除の月数</label>
+        <input id="h" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="h-hint h-err">
+      <p class="err" id="h-err" role="alert" hidden></p>
+        <p class="hint" id="h-hint">該当日は初診日より前で、届出が初診日以後の月の数です（安全側で数えません）。</p>
+      </div>
+      <div class="field">
+        <label for="k">未加入の月数</label>
+        <input id="k" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="k-hint k-err">
+      <p class="err" id="k-err" role="alert" hidden></p>
+        <p class="hint" id="k-hint">ねんきん定期便で「未加入」と表示された月の数です（未納として数えます）。</p>
+      </div>
+      <div class="field" id="x-wrap" hidden>
+        <label for="x">20歳前の厚年月数</label>
+        <input id="x" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="x-hint x-err">
+      <p class="err" id="x-err" role="alert" hidden></p>
+        <p class="hint" id="x-hint">昭和61年3月以前の20歳前の厚生年金期間は数えません。その月の数です（Nと納付済からも除きます）。</p>
+      </div>
+    </div>
+
+    <p class="sub-title">直近1年の12か月（月をタップして切り替え）</p>
+    <p class="hint" id="chips-hint">最初は「数える」です。未納・加入なし・確認中・未加入・法定免除の月があれば、その月をタップして切り替えてください。</p>
+    <div class="chips" id="chips" role="group" aria-label="直近1年の12か月" aria-describedby="chips-err"></div>
+    <p class="err" id="chips-err" role="alert" hidden></p>
+    <ul class="hint legend" id="chips-legend" hidden>
+      <li><b>数える</b>：納付済・免除・猶予・学特・第3号・厚年・共済</li>
+      <li><b>未納</b>：納付も免除もされていない月</li>
+      <li><b>加入なし</b>：被保険者でない月（20歳前など）</li>
+      <li><b>確認中・未加入</b>：定期便の表示どおり</li>
+      <li><b>法定免除</b>：該当日は初診日より前で、届出が初診日以後の月</li>
+    </ul>
+  </section>
+
+  <section class="card res-wrap" aria-labelledby="res-heading">
+    <h2 id="res-heading">判定結果</h2>
+    <div id="res" aria-live="polite"><p class="placeholder">生年月日・初診日・被保険者期間の月数を入れると、ここに結果が出ます。</p></div>
+    <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+  </section>
+  </div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>入力欄は上から順に埋めます。結果は、入力の欄の隣（スマホでは下）の「判定結果」に自動で出ます。</p>
+    <ol>
+      <li>生年月日と初診日を入力します（例：1990/5/10、2026/6/10。「2026年6月10日」や8桁の数字も使えます）。</li>
+      <li>初診日に加入していた制度を選びます。入力すると「判定対象期間の終点（初診日の前々月）」と「直近1年の範囲」が表示されます。</li>
+      <li>被保険者期間の月数と、そのうち未納の月数を入力します。月数が分からない時は、ボタンで最大月数を入れてから未納を引く方法が簡単です。ねんきん定期便・ねんきんネットの月別の表示を見て数えてください。</li>
+      <li>直近1年の12か月の表で、未納などの月をタップして切り替えます。何も変えなければ、全部「数える」として判定します。</li>
+    </ol>
+    <p>入力例：1990/5/10生まれ、初診日2026/6/10、第1号、被保険者月数120、未納40。納付済・免除は80か月で、必要月数80にちょうど届くため「満たす（3分の2要件）」になります。未納を41にすると、直近1年に未納がなければ「満たす（直近1年特例）」、未納の月があれば「満たさない（あと1か月分）」です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>障害年金には「保険料納付要件」があります。初診日の前日の時点で、初診日の属する月の前々月までの被保険者期間のうち、保険料を納めた期間と免除された期間の合計が3分の2以上あることが必要です（国民年金法30条）。このツールは、整数だけで「納付済・免除の月数×3 ≧ 被保険者月数×2」を判定します。必要月数は「被保険者月数×2÷3」の小数点以下を切り上げた数です。</p>
+    <table>
+      <tr><th>被保険者月数</th><th>必要月数</th><th>計算</th></tr>
+      <tr><td>120か月</td><td>80か月</td><td>120×2÷3＝80（ちょうど）</td></tr>
+      <tr><td>119か月</td><td>80か月</td><td>119×2÷3＝79.33…→切り上げて80</td></tr>
+      <tr><td>100か月</td><td>67か月</td><td>100×2÷3＝66.67…→切り上げて67</td></tr>
+    </table>
+    <p>3分の2に足りなくても、次の3つをすべて満たすと納付要件を満たす「直近1年特例」があります（昭和60年法律第34号附則20条）。</p>
+    <ul>
+      <li>初診日が令和18年（2036年）3月31日まで（令和7年法律第74号で延長されました）</li>
+      <li>初診日に65歳未満（65歳の誕生日の前々日以前）</li>
+      <li>初診日の前々月までの1年間に、未納の月がない</li>
+    </ul>
+    <p>計算例：初診日2026/6/10、被保険者月数120、納付済・免除79か月の場合、必要月数80に1か月足りません。直近1年の範囲は2025年5月〜2026年4月で、未納がなければ特例で「満たす」、未納の月があれば「満たさない（あと1か月分）」です。</p>
+    <p>判定の終点は初診日の前々月です。年をまたぐ場合も正しく数え、1月の初診日は前年11月、2月の初診日は前年12月が終点になります。20歳・65歳の到達日は「誕生日の前日」で、1日生まれは前月末日、2月29日生まれは2月28日として扱います。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは保険料の納付要件だけを判定します。障害年金を受け取れるかは、初診日の証明や障害の状態（等級）などで決まります。目安としてお使いください。</li>
+      <li>初診日以後に納めた保険料や、初診日以後に申請した免除・猶予は数えられません。「あと何か月」は参考値で、初診日が過ぎた傷病では、後から納めても不足は解消しません。</li>
+      <li>免除・学生納付特例・猶予は「申請日」が初診日の前日以前の月だけ数えます。一部免除は、申請日に加えて残りの保険料の納付日も初診日の前日以前でなければなりません。</li>
+      <li>20歳前（20歳到達日より前）で年金に加入していない期間の初診日は、納付要件は問われません。初診日が平成3年4月30日以前の場合は旧要件のため判定できません。</li>
+      <li>数え方が公式に明示されていない次のケースは、断定せずに「要確認」と表示します：前々月までに被保険者期間がない場合、直近1年に被保険者の月がない場合、法定免除の届出が初診日をまたぐ場合、ねんきん定期便で「未加入」の月がある場合。理由と確認先（年金事務所）を結果の下に表示します。</li>
+      <li>入力した内容はブラウザの中だけで計算し、送信も保存もしません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>障害年金の納付要件とは何ですか？</h3>
+    <p>初診日の前日の時点で、保険料を納めていた（または免除されていた）期間が十分にあるかを見る条件です。原則は「被保険者期間の3分の2以上」で、特例として「直近1年に未納がない」でも満たせます。</p>
+    <h3>3分の2の数え方で、免除や厚生年金の期間はどうなりますか？</h3>
+    <p>納付済のほか、全額免除・学生納付特例・納付猶予、第3号被保険者、厚生年金・共済の加入期間、産前産後免除の期間は「数える月」です。未納の月と、一部免除で残りを納めていない月は数えません。</p>
+    <h3>直近1年特例は誰でも使えますか？</h3>
+    <p>初診日が令和18年3月31日まで、初診日に65歳未満、直近1年（初診日の前々月までの1年）に未納がない人が対象です。直近1年に被保険者の月が1つもない場合は、扱いが公式に明示されていないため「要確認」と表示します。</p>
+    <h3>あと何か月で満たせますか？</h3>
+    <p>表の「不足」の月数が、3分の2に足りない月数です。ただし判定は初診日の前日の状況で行うため、初診日の後に納めても数えられません。これから初診日を迎える前提で、納付済の月を増やす目安として見てください。</p>
+
+    <h2>出典</h2>
+    <p>国民年金法30条・5条・90条・90条の2・90条の3、昭和60年法律第34号附則20条、令和7年法律第74号、日本年金機構「障害基礎年金の受給要件」「障害年金ガイド」「ねんきん定期便の見方」。最新の制度は日本年金機構の案内で確認してください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var STATES = ["ok", "unpaid", "none", "pending", "unreg", "lawex"];
+  var CONTACT = "確認先：年金事務所または街角の年金相談センター。";
+  var FLAG_INFO = {
+    zero: { label: "前々月までに被保険者期間がない（分母0）", contact: CONTACT,
+      text: "条文の読み方では、前々月までに被保険者期間がなければ納付要件で不支給にはなりませんが、公式の明示例は確認できていません。" },
+    windowEmpty: { label: "直近1年の12か月に被保険者の月がない", contact: CONTACT,
+      text: "この場合に直近1年特例を使えるかは公式に明示されていないため、特例で満たすとも満たさないとも断定していません。" },
+    legalEx: { label: "法定免除の該当日と届出日が初診日をまたぐ月", contact: CONTACT,
+      text: "法定免除の届出が初診日以後でも、該当日が初診日より前なら数えられる可能性がありますが、公式の明示は確認できていません。この判定では数えない（安全側）として計算し、数えた場合の結果を併記しています。" },
+    unreg: { label: "ねんきん定期便で「未加入」の月", contact: CONTACT,
+      text: "記録が整うと未納として被保険者期間に入る可能性があります。この判定では未納として数える（安全側）として計算し、分母から外した場合の結果を併記しています。" },
+    other: { label: "初診日に年金に加入していない（その他）", contact: CONTACT,
+      text: "国民年金法30条の初診日要件（被保険者であること、または60歳以上65歳未満で国内居住）を満たさない可能性があるため、納付要件の判定はしていません。" },
+    pending: { label: "ねんきん定期便で「確認中」の月", contact: CONTACT,
+      text: "確認中の月が結果を左右するため、直近1年特例を満たすとは断定していません。確認中が解消してから判定し直してください。" }
+  };
+  var NOTE_TEXT = {
+    afterVisit: "初診日以後に納めた保険料や、初診日以後に申請した免除・猶予は数えられません。",
+    kosei2yr: "厚生年金の資格を2年を超えてさかのぼって記録された期間は、障害年金の判定では未納として扱われ、直近1年特例は使えません。該当する月は未納として入力してください。",
+    nat3switch: "第3号から第1号への切り替えが遅れた期間は、特定期間該当届の提出が初診日以後だと算入できません（初診日が一定期間内の場合の例外あり）。",
+    early60: "老齢基礎年金を繰上げ受給している人は、60〜65歳の未加入期間の初診日では障害基礎年金の対象外です。",
+    kosei65: "65歳以上で厚生年金に加入している間の初診日は、障害基礎年金の対象外になることがあります。年金事務所で確認してください。",
+    mismatch20: "初診日は20歳到達日以後です。「加入していない（20歳前）」は使えないため、通常の納付要件で判定しています。加入状況に合う区分を選び直してください。"
+  };
+
+  /* ---- 文字の整え ---- */
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function isBlank(s) { return normalizeNumber(s) === ""; }
+  function leap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, leap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function ymInt(y, m) { return y * 12 + m - 1; }
+  function ymStr(i) { return Math.floor(i / 12) + "-" + pad2((i % 12) + 1); }
+  function ymJa(s) { return s.slice(0, 4) + "年" + Number(s.slice(5, 7)) + "月"; }
+  function ymdJa(s) { return ymJa(s) + Number(s.slice(8, 10)) + "日"; }
+  function ymOfDate(str) { return ymInt(+str.slice(0, 4), +str.slice(5, 7)); }
+  function fail(e, field) { return { ok: false, error: e.error, fix: e.fix, field: field }; }
+
+  /** 日付を読む。成功 {ok,y,m,d,str} ／ 空 {empty} ／ 失敗 {error,fix} */
+  function parseDate(s, label) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[年月]/g, "-").replace(/日$/, "").replace(/[\/.]/g, "-");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: label + "を日付として読み取れません。", fix: "年月日で入力してください（例：1990/5/10）。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2100) return { ok: false, error: label + "の年が範囲外です（" + y + "年）。", fix: "1900年〜2100年で入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではありません。2月29日は使えません。", fix: "2月28日までで入力してください。" };
+      return { ok: false, error: mo + "月" + d + "日はありません。", fix: mo + "月は" + dim(y, mo) + "日までです。" };
+    }
+    return { ok: true, y: y, m: mo, d: d, str: y + "-" + pad2(mo) + "-" + pad2(d) };
+  }
+  /** 年月を読む（2024/9・2024年9月・202409） */
+  function parseYm(s, label) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/年/g, "-").replace(/月$/, "").replace(/[\/.]/g, "-");
+    var m = /^(\d{4})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: label + "を年月として読み取れません。", fix: "年月で入力してください（例：2024/9）。" };
+    var y = +m[1], mo = +m[2];
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (y < 1900 || y > 2100) return { ok: false, error: label + "の年が範囲外です。", fix: "1900年〜2100年で入力してください。" };
+    return { ok: true, y: y, m: mo, i: ymInt(y, mo) };
+  }
+  /** 月数（0以上の整数。空は0） */
+  function parseCount(s, label) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: true, v: 0, blank: true };
+    if (/^-\d/.test(t)) return { ok: false, error: label + "が負の数です。", fix: "0以上の整数で入力してください。" };
+    if (/^\d+\.\d*$/.test(t) || /^\.\d+$/.test(t)) return { ok: false, error: label + "に小数は使えません。", fix: "整数（か月）で入力してください。" };
+    if (!/^\d+$/.test(t)) return { ok: false, error: label + "を数として読み取れません。", fix: "半角か全角の数字で入力してください（例：120）。" };
+    return { ok: true, v: Number(t) };
+  }
+
+  /** 年齢到達日（誕生日の前日。1日生まれは前月末日、2月29日生まれは2月28日） */
+  function ageReachDay(birth, age) {
+    var y = +birth.slice(0, 4) + age, m = +birth.slice(5, 7), d = +birth.slice(8, 10);
+    if (d === 1) {
+      var pm = m === 1 ? 12 : m - 1, py = m === 1 ? y - 1 : y;
+      return py + "-" + pad2(pm) + "-" + pad2(dim(py, pm));
+    }
+    if (m === 2 && d === 29) return y + "-02-28";
+    return y + "-" + pad2(m) + "-" + pad2(d - 1);
+  }
+  function needMonths(n) { return Math.floor((2 * n + 2) / 3); }
+
+  /** 直近1年の12か月と既定の状態 */
+  function defaultChips(wEnd, nEff, blank, ym20, noLimit) {
+    var nOk = blank ? 12 : Math.min(12, nEff), out = [];
+    for (var i = 0; i < 12; i++) {
+      var ym = wEnd - 11 + i, def = (11 - i) < nOk ? "ok" : "none";
+      if (blank && !noLimit && ym < ym20) def = "none";
+      out.push({ ym: ymStr(ym), def: def });
+    }
+    return out;
+  }
+  function xActive(birth, status) { return status === "kosei" && !!birth && birth <= "1971-03-31"; }
+
+  /** 期間の情報（画面の案内と既定値用）。日付が読めなければ null */
+  function periodInfo(inp) {
+    var b = parseDate(inp.birth, "生年月日"), v = parseDate(inp.visit, "初診日");
+    if (!b.ok || !v.ok || v.str < b.str) return null;
+    var status = inp.status || "nat1";
+    var a20 = ageReachDay(b.str, 20), a65 = ageReachDay(b.str, 65);
+    var E = ymOfDate(v.str) - 2, ym20 = ymOfDate(a20), wEnd = E;
+    if (status === "none60") {
+      var f = parseYm(inp.finalYm, "最終被保険者年月");
+      if (f.ok) wEnd = Math.min(f.i, E);
+    }
+    var nr = parseCount(inp.n, "月数");
+    var nBlank = !nr.ok || nr.blank;
+    return {
+      E: ymStr(E), windowEnd: ymStr(wEnd),
+      window: { start: ymStr(wEnd - 11), end: ymStr(wEnd) },
+      age20Day: a20, age65Day: a65,
+      defaultN: Math.max(0, wEnd - ym20 + 1),
+      chips: defaultChips(wEnd, nBlank ? 0 : nr.v, nBlank, ym20, status === "kosei")
+    };
+  }
+
+  function judge(inp) {
+    inp = inp || {};
+    var status = inp.status || "nat1";
+    var b = parseDate(inp.birth, "生年月日"), v = parseDate(inp.visit, "初診日");
+    if (!b.ok && !b.empty) return fail(b, "birth");
+    if (!v.ok && !v.empty) return fail(v, "visit");
+    if (b.empty || v.empty) return { ok: false, empty: true };
+    if (v.str < b.str) return { ok: false, field: "visit", error: "初診日が生年月日より前です。", fix: "生年月日か初診日を確かめてください。" };
+
+    var a20 = ageReachDay(b.str, 20), a60 = ageReachDay(b.str, 60), a65 = ageReachDay(b.str, 65);
+    var notes = [];
+    if ((status === "nat1" || status === "nat3") && v.str < a20) {
+      return { ok: false, field: "status", error: "初診日は20歳到達日（" + ymdJa(a20) + "）より前のため、第1号・第3号の被保険者ではありません。", fix: "「厚生年金・共済」か「加入していない（20歳前）」を選んでください。" };
+    }
+    if (status === "none60" && (v.str < a60 || v.str >= a65)) {
+      return { ok: false, field: "status", error: "初診日は60歳以上65歳未満ではありません（" + ymdJa(a60) + "から65歳到達日の前日まで）。", fix: "初診日の年齢に合う区分を選んでください。" };
+    }
+    var base = { ok: true, notes: notes, flags: [], needsReview: false, alt: null, window: null, E: null };
+
+    if (v.str <= "1991-04-30") {
+      return Object.assign(base, { status: "oos", kind: "pre1991", headline: "対象外（平成3年4月30日以前の初診日）",
+        reason: "初診日が平成3年4月30日以前の場合は納付要件が異なります。このツールでは判定せず、年金事務所での確認をおすすめします。" });
+    }
+    var E = ymOfDate(v.str) - 2, ym20 = ymOfDate(a20);
+    base.E = ymStr(E);
+    if (status === "none20") {
+      if (v.str < a20) {
+        return Object.assign(base, { status: "notreq", kind: "under20", headline: "納付要件は不要（20歳前傷病）",
+          reason: "20歳到達日（" + ymdJa(a20) + "）より前で年金に加入していない期間の初診日なので、保険料の納付要件は問われません。ただし所得制限など別の条件があります。" });
+      }
+      notes.push("mismatch20");
+    }
+    if (status === "other") {
+      return Object.assign(base, { status: "review", kind: "other", headline: "対象外・要確認", flags: ["other"], needsReview: true,
+        reason: "初診日に年金に加入していない（その他）場合は、初診日要件を満たすか年金事務所で確認が必要です。納付要件の判定はしていません。" });
+    }
+
+    var wEnd = E;
+    if (status === "none60") {
+      var f = parseYm(inp.finalYm, "最終被保険者年月");
+      if (f.empty) return { ok: false, field: "finalYm", error: "最後に被保険者だった年月を入力してください。", fix: "例：2024/9（ねんきん定期便で確認できます）。" };
+      if (!f.ok) return fail(f, "finalYm");
+      if (f.i < ym20) return { ok: false, field: "finalYm", error: "最終被保険者年月が20歳の月（" + ymJa(ymStr(ym20)) + "）より前です。", fix: "20歳以後の年月を入力してください。" };
+      wEnd = Math.min(f.i, E);
+    }
+    if (isBlank(inp.n)) return { ok: false, empty: true };
+
+    var nr = parseCount(inp.n, "被保険者月数");
+    if (!nr.ok) return fail(nr, "n");
+    var maxN = status === "kosei" ? 600 : Math.min(600, Math.max(0, wEnd - ym20 + 1));
+    if (nr.v > 600) return { ok: false, field: "n", error: "被保険者月数が600か月を超えています。", fix: "600か月以下で入力してください。" };
+    if (nr.v > maxN) return { ok: false, field: "n", error: "被保険者月数が、20歳の月から" + (status === "none60" && wEnd < E ? "最終被保険者年月" : "前々月") + "までの最大月数（" + maxN + "か月）を超えています。", fix: maxN + "か月以下で入力してください。" };
+    var N = nr.v;
+    var ur = parseCount(inp.u, "未納月数"); if (!ur.ok) return fail(ur, "u");
+    if (ur.v > N) return { ok: false, field: "u", error: "未納月数が被保険者月数（" + N + "か月）を超えています。", fix: N + "か月以下で入力してください。" };
+    var pr = parseCount(inp.pu, "一部免除で数えない月数"); if (!pr.ok) return fail(pr, "pu");
+    var kr = parseCount(inp.k, "定期便「未加入」の月数"); if (!kr.ok) return fail(kr, "k");
+    var hr = parseCount(inp.h, "法定免除の月数"); if (!hr.ok) return fail(hr, "h");
+    var U = ur.v, PU = pr.v, K = kr.v, H = hr.v;
+    if (U + PU + K + H > N) {
+      return { ok: false, field: "u", error: "未納・一部免除・未加入・法定免除の合計（" + (U + PU + K + H) + "か月）が被保険者月数（" + N + "か月）を超えています。", fix: "それぞれの月数を見直してください。" };
+    }
+    var X = 0;
+    if (xActive(b.str, status)) {
+      var xr = parseCount(inp.x, "20歳前の厚生年金の月数"); if (!xr.ok) return fail(xr, "x");
+      X = xr.v;
+      if (X > N - U - PU - K - H) return { ok: false, field: "x", error: "20歳前の厚生年金の月数が、納付済・免除の月数（" + (N - U - PU - K - H) + "か月）を超えています。", fix: "月数を見直してください。" };
+    }
+    var Neff = N - X, M = N - U - PU - K - H - X;
+
+    /* 直近1年の12か月 */
+    var chips = defaultChips(wEnd, Neff, false, ym20, true), explicitArr = false, i;
+    var c = inp.chips;
+    if (Array.isArray(c)) {
+      if (c.length !== 12) return { ok: false, field: "chips", error: "直近1年の月の指定が12か月分ではありません。", fix: "12か月分を指定してください。" };
+      for (i = 0; i < 12; i++) {
+        if (STATES.indexOf(c[i]) < 0) return { ok: false, field: "chips", error: "直近1年の月の状態が正しくありません。", fix: "数える・未納・加入なし・確認中・未加入・法定免除から選んでください。" };
+        chips[i].def = c[i];
+      }
+      explicitArr = true;
+    } else if (c && typeof c === "object") {
+      for (var key in c) {
+        if (STATES.indexOf(c[key]) < 0) return { ok: false, field: "chips", error: "直近1年の月の状態が正しくありません。", fix: "数える・未納・加入なし・確認中・未加入・法定免除から選んでください。" };
+        for (i = 0; i < 12; i++) if (chips[i].ym === key) chips[i].def = c[key];
+      }
+    } else if (c != null) {
+      return { ok: false, field: "chips", error: "直近1年の月の指定が正しくありません。", fix: "12か月分を指定してください。" };
+    }
+    var cnt = { ok: 0, unpaid: 0, none: 0, pending: 0, unreg: 0, lawex: 0 };
+    for (i = 0; i < 12; i++) cnt[chips[i].def]++;
+    var inWin = cnt.ok + cnt.unpaid + cnt.pending + cnt.unreg + cnt.lawex;
+    if (inWin > Neff) return { ok: false, field: "chips", error: "直近1年で「加入していない」以外の月（" + inWin + "か月）が、被保険者月数（" + Neff + "か月）を超えています。", fix: "被保険者でない月は「加入なし」にしてください。" };
+    if (cnt.unpaid > U + PU) return { ok: false, field: "chips", error: "直近1年の未納の月（" + cnt.unpaid + "か月）が、未納月数（" + (U + PU) + "か月）を超えています。", fix: "未納月数を増やすか、表の月を見直してください。" };
+    if (cnt.unreg > K) return { ok: false, field: "chips", error: "直近1年の「未加入」の月（" + cnt.unreg + "か月）が、定期便「未加入」の月数（" + K + "か月）を超えています。", fix: "未加入の月数を入力してください。" };
+    if (cnt.lawex > H) return { ok: false, field: "chips", error: "直近1年の「法定免除」の月（" + cnt.lawex + "か月）が、法定免除の月数（" + H + "か月）を超えています。", fix: "法定免除の月数を入力してください。" };
+    if (explicitArr && cnt.ok > M) return { ok: false, field: "chips", error: "直近1年の「数える」月（" + cnt.ok + "か月）が、納付済・免除の月数（" + M + "か月）を超えています。", fix: "未納などの月を表で切り替えてください。" };
+
+    /* 判定 */
+    var need = needMonths(Neff), shortage = Math.max(0, need - M);
+    var dateOK = v.str <= "2036-03-31", under65 = v.str < a65;
+    var eligible = dateOK && under65;
+    var winIns = cnt.ok + cnt.unpaid + cnt.pending + cnt.unreg + cnt.lawex;
+    var nuState = cnt.unpaid > 0 ? "ng" : winIns === 0 ? "empty" : (cnt.pending + cnt.unreg + cnt.lawex > 0) ? "review" : "ok";
+    var special = { dateOK: dateOK, under65: under65, noUnpaid: cnt.unpaid === 0, noUnpaidState: nuState, eligible: eligible, age65Day: a65 };
+    var flags = [];
+    if (H > 0) flags.push("legalEx");
+    if (K > 0) flags.push("unreg");
+    var altN = Neff - K, altM = M + H;
+    var alt = null;
+    if (H > 0 || K > 0) {
+      var altOut = "unmet";
+      if (altN === 0) altOut = "review"; /* 被保険者月がすべて「未加入」：分母0と同じく断定しない */
+      else if (3 * altM >= 2 * altN) altOut = "main";
+      else if (eligible && cnt.unpaid === 0) {
+        /* 併記側（法定免除を数える・未加入を分母から外す）でも直近1年特例を評価する */
+        altOut = (cnt.ok + cnt.lawex + cnt.pending === 0 || cnt.pending > 0) ? "review" : "special";
+      }
+      alt = { N: altN, M: altM, need: needMonths(altN), outcome: altOut, H: H, K: K };
+    }
+
+    if (status === "kosei") notes.push("kosei2yr");
+    if (status === "nat3") notes.push("nat3switch");
+    if (status === "none60") notes.push("early60");
+    if (status === "kosei" && v.str >= a65) notes.push("kosei65");
+    notes.push("afterVisit");
+
+    var res = Object.assign(base, { N: Neff, need: need, M: M, shortage: shortage, E: ymStr(E),
+      window: { start: ymStr(wEnd - 11), end: ymStr(wEnd) }, special: special, alt: alt, notes: notes, counts: cnt });
+    function done(st, kind, headline, reason, extra) {
+      (extra || []).forEach(function (f) { if (flags.indexOf(f) < 0) flags.push(f); });
+      res.status = st; res.kind = kind; res.headline = headline; res.reason = reason;
+      res.flags = flags; res.needsReview = flags.length > 0;
+      return res;
+    }
+    var mainOK = 3 * M >= 2 * Neff;
+    if (Neff === 0) return done("review", "zero", "要確認（前々月までの被保険者期間なし）", "条文の読み方では納付要件で不支給にはなりませんが、公式の明示例が確認できていないため断定していません。", ["zero"]);
+    if (mainOK) return done("met", "main", "満たす（3分の2要件）", "納付済・免除が" + M + "か月で、必要な" + need + "か月以上あります（被保険者" + Neff + "か月の3分の2以上）。");
+    if (eligible && cnt.unpaid === 0) {
+      if (cnt.ok + cnt.pending + cnt.unreg + cnt.lawex === 0) {
+        return done("review", "windowEmpty", "要確認（直近1年に被保険者の月なし）",
+          "3分の2には" + shortage + "か月足りません。直近1年の12か月に被保険者の月がなく、特例の扱いが公式に明示されていないため、満たすとも満たさないとも断定していません。", ["windowEmpty"]);
+      }
+      if (cnt.unreg > 0 || cnt.lawex > 0) {
+        return done("review", "core", "要確認（数え方が分かれる月あり）",
+          "3分の2には" + shortage + "か月足りません。直近1年に数え方が分かれる月があり、特例を満たすかが確定しないため、断定していません。");
+      }
+      if (cnt.pending > 0) {
+        return done("review", "pending", "要確認（確認中の月あり）",
+          "3分の2には" + shortage + "か月足りません。直近1年に確認中の月があり、確認中が解消するまで特例を満たすかが確定しません。", ["pending"]);
+      }
+      return done("metSpecial", "special", "満たす（直近1年特例）",
+        "3分の2には" + shortage + "か月足りませんが、直近1年（" + ymJa(res.window.start) + "〜" + ymJa(res.window.end) + "）に未納の月がないため、特例で満たします。");
+    }
+    if (alt && (alt.outcome === "main" || alt.outcome === "special")) {
+      var how = H > 0 && K > 0 ? "法定免除を数えず、未加入を未納として数える" : H > 0 ? "法定免除の月を数えない" : "未加入の月を未納として数える";
+      return done("review", "core", "要確認（数え方が分かれる月あり）",
+        "安全側（" + how + "）では3分の2に" + shortage + "か月足りませんが、数え方が変わると満たす結果になります。断定していません。");
+    }
+    var why = !dateOK ? "初診日が令和18年4月1日以後のため、直近1年特例は使えません。"
+      : !under65 ? "初診日に65歳以上のため、直近1年特例は使えません。"
+      : "直近1年に未納の月があるため、特例は使えません。";
+    return done("unmet", "no", "満たさない（あと" + shortage + "か月分が不足）",
+      "納付済・免除が" + M + "か月で、必要な" + need + "か月に" + shortage + "か月足りません。" + why);
+  }
+
+  return { judge: judge, periodInfo: periodInfo, ageReachDay: ageReachDay, needMonths: needMonths, xActive: xActive,
+    FLAG_INFO: FLAG_INFO, NOTE_TEXT: NOTE_TEXT, normalizeNumber: normalizeNumber, parseDate: parseDate };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var IDS = ["birth", "visit", "status", "finalYm", "n", "u", "pu", "k", "h", "x"];
+  var LABEL = { ok: "数える", unpaid: "未納", none: "加入なし", pending: "確認中", unreg: "未加入", lawex: "法定免除" };
+  var ORDER = ["ok", "unpaid", "none", "pending", "unreg", "lawex"];
+  var touched = {}, lastText = "", lastWindow = "";
+
+  function ymJa(s) { return s.slice(0, 4) + "年" + Number(s.slice(5, 7)) + "月"; }
+  function ymdJa(s) { return ymJa(s) + Number(s.slice(8, 10)) + "日"; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function collect() {
+    var o = {};
+    IDS.forEach(function (id) { o[id === "finalYm" ? "finalYm" : id] = $(id).value; });
+    return o;
+  }
+
+  function clearErrors() {
+    IDS.concat(["chips"]).forEach(function (id) {
+      var e = $(id + "-err");
+      e.textContent = ""; e.hidden = true;
+      var t = $(id);
+      if (t) t.removeAttribute("aria-invalid");
+    });
+  }
+  function showErr(r) {
+    var id = r.field;
+    var e = $(id + "-err"), t = $(id);
+    if (!e || !t) return;
+    e.textContent = r.error + (r.fix || "");
+    e.hidden = false;
+    t.setAttribute("aria-invalid", "true");
+  }
+
+  function renderChips(pi) {
+    var box = $("chips");
+    $("chips-legend").hidden = !pi;
+    if (!pi) {
+      box.textContent = "";
+      box.appendChild(el("p", "hint", "生年月日と初診日を入れると、直近1年の12か月が表示されます。"));
+      lastWindow = "";
+      return;
+    }
+    var key = pi.window.start + pi.window.end;
+    if (key !== lastWindow || box.children.length !== 12) {
+      box.textContent = "";
+      pi.chips.forEach(function (c) {
+        var b = el("button", "mchip");
+        b.type = "button";
+        b.setAttribute("data-ym", c.ym);
+        b.appendChild(el("b", null, ""));
+        b.appendChild(el("span", null, ""));
+        b.addEventListener("click", function () {
+          var cur = b.getAttribute("data-state");
+          var nx = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+          touched[c.ym] = nx;
+          var d = b.getAttribute("data-def");
+          if (nx === d) delete touched[c.ym];
+          render();
+        });
+        box.appendChild(b);
+      });
+      lastWindow = key;
+    }
+    pi.chips.forEach(function (c, i) {
+      var b = box.children[i], st = touched[c.ym] || c.def;
+      b.className = "mchip s-" + st;
+      b.setAttribute("data-state", st);
+      b.setAttribute("data-def", c.def);
+      b.firstChild.textContent = c.ym.slice(0, 4) + "/" + Number(c.ym.slice(5));
+      b.lastChild.textContent = LABEL[st];
+      b.setAttribute("aria-label", ymJa(c.ym) + "：" + LABEL[st] + "（押すと切り替わります）");
+    });
+  }
+
+  function kv(tbody, label, value, small) {
+    var tr = el("tr");
+    tr.appendChild(el("th", null, label));
+    var td = el("td", null, value);
+    if (small) td.appendChild(el("small", null, small));
+    tr.appendChild(td);
+    tbody.appendChild(tr);
+  }
+  function altText(a) {
+    var parts = [];
+    if (a.H > 0) parts.push("法定免除の月を数え");
+    if (a.K > 0) parts.push("定期便「未加入」の月を分母から外した");
+    var head = parts.join("、").replace(/、$/, "");
+    if (a.H > 0 && a.K === 0) head = "法定免除の月を数えた";
+    if (a.H === 0 && a.K > 0) head = "定期便「未加入」の月を分母から外した";
+    var out = a.outcome === "main" ? "満たす" : a.outcome === "special" ? "満たす（直近1年特例）" : a.outcome === "review" ? "要確認" : "満たさない";
+    return head + "場合：被保険者" + a.N + "か月・納付済と免除" + a.M + "か月（必要" + a.need + "か月）→ " + out;
+  }
+
+  function showResult(r) {
+    var box = $("res");
+    box.textContent = "";
+    var copy = $("copy");
+    if (!r.ok) {
+      box.appendChild(el("p", "placeholder", r.empty ? "生年月日・初診日・被保険者期間の月数を入れると、ここに結果が出ます。" : "入力の赤字を直すと、結果が出ます。"));
+      copy.disabled = true; lastText = "";
+      return;
+    }
+    var cls = r.status === "met" || r.status === "metSpecial" ? "st-met"
+      : r.status === "review" ? "st-warn" : r.status === "unmet" ? "st-no" : "st-na";
+    var v = el("div", "verdict " + cls);
+    v.appendChild(el("p", "v-label", "納付要件の判定"));
+    var head = el("p", "v-head", r.headline);
+    if (r.needsReview && r.status !== "review") head.appendChild(el("span", "badge", "要確認"));
+    v.appendChild(head);
+    box.appendChild(v);
+    box.appendChild(el("p", "reason", r.reason));
+
+    if (r.flags.length) {
+      var rb = el("div", "review-box");
+      rb.appendChild(el("h3", null, "要確認：断定できない点（理由と確認先）"));
+      r.flags.forEach(function (f) {
+        var info = C.FLAG_INFO[f], it = el("p", "item");
+        it.appendChild(el("b", null, info.label));
+        it.appendChild(document.createTextNode(info.text + " "));
+        it.appendChild(el("span", "contact", info.contact));
+        rb.appendChild(it);
+      });
+      if (r.alt) rb.appendChild(el("p", "item", "参考（併記）　" + altText(r.alt)));
+      box.appendChild(rb);
+    }
+
+    var full = r.status === "met" || r.status === "metSpecial" || r.status === "unmet" || (r.status === "review" && r.kind !== "other");
+    var lines = [r.headline, r.reason];
+    if (full) {
+      var tb = el("tbody"), tbl = el("table", "kv");
+      kv(tb, "被保険者期間の月数（判定対象）", r.N + "か月", "終点：" + ymJa(r.E) + "（初診日の前々月）");
+      kv(tb, "必要月数（3分の2）", r.need + "か月");
+      kv(tb, "納付済・免除の月数", r.M + "か月");
+      kv(tb, "不足（あと何か月分）", r.shortage + "か月", r.shortage > 0 ? "参考値。初診日の後に納めても数えられません。" : "");
+      kv(tb, "直近1年の範囲", ymJa(r.window.start) + "〜" + ymJa(r.window.end));
+      kv(tb, "特例：初診日が令和18年3月31日まで", r.special.dateOK ? "○" : "×");
+      kv(tb, "特例：初診日に65歳未満", r.special.under65 ? "○" : "×", "65歳到達日：" + ymdJa(r.special.age65Day));
+      var nus = r.special.noUnpaidState;
+      kv(tb, "特例：直近1年に未納なし", nus === "ng" ? "×" : nus === "empty" ? "—（被保険者月なし・要確認）" : nus === "review" ? "要確認" : "○",
+        nus === "review" ? "確認中・未加入・法定免除の月があります。" : "");
+      tbl.appendChild(tb);
+      box.appendChild(tbl);
+      lines.push("被保険者" + r.N + "か月／必要" + r.need + "か月／納付済・免除" + r.M + "か月／不足" + r.shortage + "か月");
+      lines.push("判定の終点：" + ymJa(r.E) + "、直近1年：" + ymJa(r.window.start) + "〜" + ymJa(r.window.end));
+    }
+    r.flags.forEach(function (f) { lines.push("要確認：" + C.FLAG_INFO[f].label + "（" + C.FLAG_INFO[f].contact + "）"); });
+
+    var info = el("div", "info-box");
+    info.appendChild(el("h3", null, "補足"));
+    var ul = el("ul");
+    ul.appendChild(el("li", null, "この判定は保険料の納付要件だけを確認するものです。障害年金を受け取れるかは、初診日の証明、障害認定日の障害の状態（等級）などで決まり、納付要件を満たしても受給が決まるわけではありません。最終的な確認は年金事務所・街角の年金相談センターで行ってください。"));
+    r.notes.forEach(function (n) { ul.appendChild(el("li", null, C.NOTE_TEXT[n])); });
+    info.appendChild(ul);
+    box.appendChild(info);
+    lines.push("※納付要件のみの目安です。最終確認は年金事務所へ。");
+    lastText = lines.join("\n");
+    copy.disabled = false;
+  }
+
+  function render() {
+    var inp = collect();
+    var pi = C.periodInfo(inp);
+    $("finalYm-wrap").hidden = inp.status !== "none60";
+    var bd = C.parseDate(inp.birth, "");
+    $("x-wrap").hidden = !(bd.ok && C.xActive(bd.str, inp.status));
+
+    var period = $("period"), auto = $("n-auto");
+    if (pi) {
+      var u20 = inp.status === "none20" && C.parseDate(inp.visit, "").str < pi.age20Day;
+      period.hidden = u20;
+      period.textContent = "判定対象期間の終点：" + ymJa(pi.E) + "まで（初診日の前々月）。直近1年：" + ymJa(pi.window.start) + "〜" + ymJa(pi.window.end) + "。";
+      if (pi.defaultN > 0 && inp.status !== "kosei" && !u20) {
+        auto.hidden = false;
+        auto.textContent = "20歳の月から全期間なら " + pi.defaultN + " か月（入力する）";
+        auto.setAttribute("data-n", String(pi.defaultN));
+      } else auto.hidden = true;
+    } else { period.hidden = true; auto.hidden = true; }
+
+    var cm = {}, any = false;
+    if (pi) pi.chips.forEach(function (c) { if (touched[c.ym]) { cm[c.ym] = touched[c.ym]; any = true; } });
+    renderChips(pi);
+    inp.chips = any ? cm : undefined;
+
+    var r = C.judge(inp);
+    clearErrors();
+    if (!r.ok && !r.empty) showErr(r);
+    showResult(r);
+  }
+
+  $("n-auto").addEventListener("click", function () {
+    $("n").value = $("n-auto").getAttribute("data-n");
+    render();
+  });
+  $("copy").addEventListener("click", function () {
+    var text = lastText, copyBtn = $("copy");
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+  IDS.forEach(function (id) {
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  render();
+})();
+</script>
+</body>
+</html>
