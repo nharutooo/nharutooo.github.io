@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>税理士試験 受験資格判定｜62単位・職歴2年の不足を計算（無料）</title>
+<meta name="description" content="税理士試験の受験資格を科目別に判定。会計学科目は資格不要、税法科目は学識・資格・職歴・認定の全ルートを照合し、62単位の不足や職歴2年に必要な月数・到達日、提出書類まで表示します。">
+<link rel="canonical" href="https://nhonyx.com/tax-accountant-exam-eligibility-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="税理士試験 受験資格 科目別判定・62単位／職歴2年あと何か月計算">
+<meta property="og:description" content="税理士試験の受験資格を科目別に判定。会計学科目は資格不要、税法科目は学識・資格・職歴・認定の全ルートを照合し、62単位の不足や職歴2年に必要な月数・到達日、提出書類まで表示します。">
+<meta property="og:url" content="https://nhonyx.com/tax-accountant-exam-eligibility-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok-bg: #e3f4e8; --ok-fg: #0f6b2c; --warn-bg: #fff1d6; --warn-fg: #8a4b00; --warn-line: #e49b0f;
+    --ng-bg: #eceff1; --ng-fg: #46505b; --info-bg: #e8f0fe; --info-fg: #0b4aa8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok-bg: #1b3a27; --ok-fg: #8fd3a3; --warn-bg: #3d2f12; --warn-fg: #fdd663; --warn-line: #b8860b;
+      --ng-bg: #2a2f35; --ng-fg: #b6bec8; --info-bg: #1d2a40; --info-fg: #aecbfa;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 20px 20px; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input, select {
+    width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 21px, calc(100% - 18px) 21px; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input[type="date"] { padding-right: 14px; }
+  input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 6px; margin-right: 6px; cursor: pointer; }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; padding: 0; flex: none; accent-color: var(--accent); }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; }
+  .chk span { flex: 1 1 auto; min-width: 0; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .err[hidden] { display: none; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+  /* 入力の段階（開閉できる） */
+  details.step { border-top: 1px solid var(--line); padding: 4px 0 6px; }
+  details.step:first-of-type { border-top: 0; }
+  details.step > summary, details.fold > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 48px;
+    font-weight: 700; font-size: 17px;
+  }
+  details.step > summary::-webkit-details-marker, details.fold > summary::-webkit-details-marker { display: none; }
+  details.step > summary::before, details.fold > summary::before {
+    content: "▶"; font-size: 12px; color: var(--accent); width: 18px; flex: none;
+  }
+  details[open].step > summary::before, details[open].fold > summary::before { content: "▼"; }
+  summary .open-hint { margin-left: auto; font-size: 13px; font-weight: 400; color: var(--sub); }
+  .sub-fields { margin-top: 4px; }
+  .sub-fields[hidden] { display: none; }
+  .subj-group { margin: 0 0 8px; padding: 0; border: 0; min-width: 0; }
+  .subj-group legend { font-size: 14px; font-weight: 700; color: var(--sub); padding: 0; margin-bottom: 2px; }
+  .subj-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+  /* 職歴の行（枠で囲まず、線で区切る） */
+  .job-row { border-top: 1px dashed var(--line); padding: 12px 0 4px; }
+  .job-row:first-child { border-top: 0; padding-top: 4px; }
+  .job-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .job-head b { font-size: 15px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  /* 上部のまとめ */
+  .bar {
+    position: sticky; top: 0; z-index: 5; margin: 0 -16px 12px; padding: 6px 16px; background: var(--card);
+    border-bottom: 1px solid var(--line); min-height: 48px; display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700;
+  }
+  .bar a { margin-left: auto; font-weight: 400; font-size: 14px; color: var(--accent); white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+  /* 結果 */
+  #result { margin-top: 16px; scroll-margin-top: 64px; }
+  #result h2 { font-size: 20px; margin: 0 0 8px; }
+  #result h3 { font-size: 17px; margin: 22px 0 6px; }
+  .chip { display: inline-block; font-size: 14px; font-weight: 700; padding: 1px 10px; border-radius: 999px; white-space: nowrap; line-height: 1.7; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .chip.check { background: var(--warn-bg); color: var(--warn-fg); }
+  .chip.ng, .chip.none { background: var(--ng-bg); color: var(--ng-fg); }
+  .chip.info { background: var(--info-bg); color: var(--info-fg); }
+  .chip.free { background: var(--ok-bg); color: var(--ok-fg); }
+  .subj-res { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px 12px; padding: 0; margin: 0 0 8px; list-style: none; }
+  .subj-res li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; border-radius: 10px; background: var(--bg); min-height: 44px; }
+  .headline { padding: 12px 14px; border-radius: 12px; font-weight: 700; margin: 8px 0; }
+  .headline.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .headline.check { background: var(--warn-bg); color: var(--warn-fg); }
+  .headline.ng { background: var(--ng-bg); color: var(--ng-fg); }
+  .always { background: var(--warn-bg); color: var(--text); border-left: 4px solid var(--warn-line); border-radius: 8px; padding: 10px 14px; margin: 20px 0 12px; font-size: 14px; line-height: 1.7; }
+  .always b { color: var(--warn-fg); }
+  .always ul { margin: 4px 0 0; padding-left: 20px; }
+  .routes { list-style: none; margin: 0; padding: 0; }
+  .routes li { display: grid; grid-template-columns: 112px 1fr; gap: 2px 10px; padding: 8px 0; border-top: 1px solid var(--line); align-items: start; }
+  .routes li:first-child { border-top: 0; }
+  .routes .rname { font-weight: 700; font-size: 15px; white-space: nowrap; display: flex; gap: 6px; align-items: baseline; }
+  .routes .rdet { font-size: 14px; color: var(--sub); display: block; font-weight: 400; }
+  .box { background: var(--bg); border-radius: 10px; padding: 10px 14px; margin: 8px 0; font-size: 15px; }
+  .box.short { background: var(--ng-bg); }
+  .box b { font-size: 18px; }
+  .note { padding: 8px 12px; border-radius: 8px; margin: 6px 0; font-size: 14px; line-height: 1.7; }
+  .note.warn { background: var(--warn-bg); border-left: 4px solid var(--warn-line); }
+  .note.info { background: var(--info-bg); border-left: 4px solid var(--accent); }
+  .docs { list-style: none; padding: 0; margin: 4px 0; }
+  .docs li { display: flex; gap: 8px; padding: 4px 0; font-size: 15px; }
+  .docs li::before { content: "□"; color: var(--ok-fg); flex: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--card); }
+  .text th:first-child, .text td:first-child { white-space: nowrap; width: 3.6em; }
+  .src { font-size: 13px; color: var(--sub); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 4px 16px 16px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .subj-res { grid-template-columns: 1fr; }
+    .routes li { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>税理士試験 受験資格 科目別判定・62単位／職歴2年あと何か月計算</h1>
+  <p class="lead">簿記論・財務諸表論は資格不要、税法科目は学識・資格・職歴・認定のいずれかが必要です。科目を選んで学歴・資格・職歴を入れると、満たすルート・不足する単位や月数・必要書類が出ます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">受験資格を判定する</h2>
+
+    <div class="bar" id="bar" aria-live="polite"><span id="bar-text">科目を選んでください</span><a href="#result">結果へ</a></div>
+
+    <details class="step" open>
+      <summary>1. 受験回と判定基準日</summary>
+      <div class="field">
+        <label for="round">受験する回</label>
+        <select id="round">
+          <option value="77">第77回（令和9年度・予定日程）</option>
+          <option value="76">第76回（令和8年度）</option>
+          <option value="custom">日付を自分で入力する</option>
+        </select>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="applyStart">受験申込期間の初日</label>
+          <input id="applyStart" type="date" aria-describedby="applyStart-err">
+          <p class="err" id="applyStart-err" data-err="applyStart" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="refDate">判定基準日</label>
+          <input id="refDate" type="date" aria-describedby="refDate-err">
+          <p class="err" id="refDate-err" data-err="refDate" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="hint" id="round-hint">第77回の申込期間は官報公告の予定で、2027年4月2日〜4月20日です（変更があり得ます）。判定基準日の初期値は申込期間の末日で、「いつの時点で資格を満たす必要があるか」の公式な明文は確認できていません。日付は変更できます。</p>
+    </details>
+
+    <details class="step" open>
+      <summary>2. 受験する科目</summary>
+      <fieldset class="subj-group">
+        <legend>会計学に属する科目（資格不要）</legend>
+        <div class="subj-cols">
+          <label class="chk"><input type="checkbox" name="subj" value="簿記論" checked><span>簿記論</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="財務諸表論"><span>財務諸表論</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="subj-group">
+        <legend>税法に属する科目（資格が必要）</legend>
+        <div class="subj-cols">
+          <label class="chk"><input type="checkbox" name="subj" value="所得税法"><span>所得税法</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="法人税法" checked><span>法人税法</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="相続税法"><span>相続税法</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="消費税法"><span>消費税法</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="酒税法"><span>酒税法</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="国税徴収法"><span>国税徴収法</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="住民税"><span>住民税</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="事業税"><span>事業税</span></label>
+          <label class="chk"><input type="checkbox" name="subj" value="固定資産税"><span>固定資産税</span></label>
+        </div>
+      </fieldset>
+    </details>
+
+    <details class="step" open>
+      <summary>3. 学歴</summary>
+      <div class="field">
+        <label for="eduType">最終学歴・在学の状況</label>
+        <select id="eduType">
+          <option value="none">なし（高校卒など）</option>
+          <option value="univ">大学卒</option>
+          <option value="jc">短期大学卒</option>
+          <option value="kosen">高等専門学校卒</option>
+          <option value="univ-in">大学に在学中</option>
+          <option value="univ-out">大学を中退</option>
+          <option value="sen-done">専修学校 専門課程を修了</option>
+          <option value="sen-in">専修学校 専門課程に在学中</option>
+          <option value="foreign">外国の大学を卒業</option>
+        </select>
+        <p class="hint" id="edu-hint"></p>
+      </div>
+      <div class="sub-fields" id="blk-univ" hidden>
+        <div class="grid2">
+          <div class="field">
+            <label for="eduYear">現在（中退時）の年次</label>
+            <input id="eduYear" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3" aria-describedby="eduYear-err">
+            <p class="hint">3年次以上が条件です。</p>
+            <p class="err" id="eduYear-err" data-err="edu.year" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="eduUnits">取得済みの単位数</label>
+            <input id="eduUnits" type="text" inputmode="numeric" autocomplete="off" placeholder="例：58" aria-describedby="eduUnits-err">
+            <p class="hint">社会科学の科目を含めて62単位以上が条件です。</p>
+            <p class="err" id="eduUnits-err" data-err="edu.units" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+      <div class="sub-fields" id="blk-sen" hidden>
+        <div class="field">
+          <label for="senEntry">専修学校 専門課程への入学日</label>
+          <input id="senEntry" type="date" aria-describedby="senEntry-err">
+          <p class="hint">令和8年（2026年）3月31日以前に入学した人は、経過措置で従来の条件で判定します。4月1日以降は判定せず「要確認」です。</p>
+          <p class="err" id="senEntry-err" data-err="edu.entryDate" role="alert" hidden></p>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label for="senYears">修業年限（年）</label>
+            <input id="senYears" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2" aria-describedby="senYears-err">
+            <p class="err" id="senYears-err" data-err="edu.years" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="senHours">総授業時数（時間）</label>
+            <input id="senHours" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1700" aria-describedby="senHours-err">
+            <p class="err" id="senHours-err" data-err="edu.hours" role="alert" hidden></p>
+          </div>
+        </div>
+        <p class="hint">2年以上・1,700時間以上が条件です（ちょうども可）。</p>
+      </div>
+      <div class="sub-fields" id="blk-ss" hidden>
+        <div class="field">
+          <label for="ss">社会科学に属する科目を履修しましたか</label>
+          <select id="ss">
+            <option value="none">履修していない</option>
+            <option value="confirmed">履修済みで確認できる</option>
+            <option value="named">科目名で照合する</option>
+            <option value="unknown">わからない</option>
+          </select>
+          <p class="hint">教養科目・共通科目でも構いません。</p>
+        </div>
+        <div class="field" id="blk-ssnames" hidden>
+          <label for="ssNames">履修した科目名</label>
+          <input id="ssNames" type="text" autocomplete="off" placeholder="例：民法、心理学" aria-describedby="ssNames-hint">
+          <p class="hint" id="ssNames-hint">複数は「、」で区切ります。国税庁の例示と完全に一致するかを見ます（例示以外は「要確認」で、該当しないとは断定しません）。</p>
+        </div>
+        <div class="field" id="blk-else" hidden>
+          <label class="chk"><input type="checkbox" id="elsewhere"><span>卒業後に、他の大学で社会科学の科目を履修した</span></label>
+        </div>
+      </div>
+    </details>
+
+    <details class="step" open>
+      <summary>4. 試験・資格</summary>
+      <p class="hint" style="margin-top:0">当てはまるものにチェックを入れてください。</p>
+      <label class="chk"><input type="checkbox" id="shihou"><span>司法試験に合格した</span></label>
+      <label class="chk"><input type="checkbox" id="kyushihou"><span>旧司法試験の第二次試験に合格した</span></label>
+      <label class="chk"><input type="checkbox" id="cpaShort"><span>公認会計士試験の短答式試験に合格した</span></label>
+      <div class="sub-fields field" id="blk-cpa" hidden>
+        <label for="cpaYear">短答式の合格年度（西暦）</label>
+        <input id="cpaYear" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2010" aria-describedby="cpaYear-err">
+        <p class="hint">平成18年度（2006年度）以降の合格が対象です。</p>
+        <p class="err" id="cpaYear-err" data-err="exams.cpaYear" role="alert" hidden></p>
+      </div>
+      <label class="chk"><input type="checkbox" id="cpaFull"><span>公認会計士試験の短答式が全科目免除だった</span></label>
+      <label class="chk"><input type="checkbox" id="nissho1"><span>日商簿記検定1級に合格した</span></label>
+      <label class="chk"><input type="checkbox" id="zenkei"><span>全経簿記能力検定の上級に合格した</span></label>
+      <div class="sub-fields field" id="blk-zenkei" hidden>
+        <label for="zenkeiYear">全経上級の合格年度（西暦）</label>
+        <input id="zenkeiYear" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1990" aria-describedby="zenkeiYear-err">
+        <p class="hint">昭和58年度（1983年度）以降の合格が対象です。</p>
+        <p class="err" id="zenkeiYear-err" data-err="quals.zenkeiYear" role="alert" hidden></p>
+      </div>
+      <label class="chk"><input type="checkbox" id="kaikeishi"><span>会計士補である</span></label>
+      <label class="chk"><input type="checkbox" id="kaikeishiShikaku"><span>会計士補となる資格を持っている</span></label>
+      <label class="chk"><input type="checkbox" id="nissho2"><span>持っているのは日商簿記2級・3級など、上記以外の資格だけ</span></label>
+    </details>
+
+    <details class="step" open>
+      <summary>5. 職歴（通算2年以上）</summary>
+      <p class="hint" style="margin-top:0">仕事の種類は、実際の内容で選んでください。複数の仕事・勤務先を足せます。</p>
+      <div id="jobs"></div>
+      <div class="actions"><button type="button" class="btn" id="addJob">＋ 職歴を追加</button></div>
+    </details>
+
+    <details class="step" open>
+      <summary>6. その他</summary>
+      <label class="chk"><input type="checkbox" id="nameChanged"><span>証明書の氏名と現在の氏名が違う（改姓など）</span></label>
+      <label class="chk"><input type="checkbox" id="certHeld"><span>国税審議会の「受験資格認定通知書」を持っている</span></label>
+    </details>
+  </section>
+
+  <section id="result" aria-live="polite" tabindex="-1"></section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>受験する回を選びます。申込期間の初日と判定基準日（初期値は申込期間の末日）は、必要なら変えられます。</li>
+      <li>受験する科目にチェックを入れます。簿記論・財務諸表論だけなら、資格も書面も要りません。</li>
+      <li>学歴、試験・資格、職歴を入れます。入力すると、その場で結果が変わります（計算ボタンはありません）。</li>
+      <li>結果で、満たしているルート、不足している単位数・月数、到達する日、用意する書類を確かめます。「結果をコピー」でメモに残せます。</li>
+    </ol>
+    <p>例：大学3年に在学中で58単位（社会科学を含む）なら、62単位まで「あと4単位」と表示されます。法人の経理で2025年4月1日から働いていて基準日が2027年4月20日なら、通算は24か月20日、24か月に達した日は2027年3月31日です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>税理士法第5条第1項と国税庁の「受験資格の概要」「税理士試験に関するQ&amp;A」に沿って、次のように判定します。</p>
+    <table>
+      <tr><th>ルート</th><th>条件の要点</th></tr>
+      <tr><td>学識</td><td>大学・短大・高専を卒業して社会科学に属する科目を1科目以上履修／大学3年次以上で社会科学を含め62単位以上（中退も可）／専修学校は令和8年3月31日以前に入学し、修業年限2年以上・総授業時数1,700時間以上の専門課程を修了して社会科学を1科目以上履修／司法試験・旧司法試験第二次試験合格／公認会計士試験の短答式合格（平成18年度以降）または全科目免除</td></tr>
+      <tr><td>資格</td><td>日商簿記1級／全経簿記上級（昭和58年度以降の合格）／会計士補・会計士補となる資格。日商2級・3級は含まれません</td></tr>
+      <tr><td>職歴</td><td>税務官公署の事務、会計検査等の行政事務、銀行等の貸付事務、法人・個人事業の会計事務、税理士・弁護士等の補助事務、弁理士・司法書士・行政書士等の業務のいずれかに通算2年以上。異なる種類・勤務先は合算できます</td></tr>
+      <tr><td>認定</td><td>外国の大学卒、商工会・青色申告会での記帳指導、信用金庫等での貸付審査などは、国税審議会の個別認定の対象になり得ます（可否は判定しません）</td></tr>
+    </table>
+    <p>職歴の数え方は、公式に細かい定めが確認できないため、このツールの目安です。開始日を含めて民法第143条の考え方で「満月」を数えます（開始日の応当日の前日で1か月、応当日がない月は月末）。重なる期間は1回だけ数え、隙間なく続く期間は1つにつなげます。判定は満月の合計だけで行い、端数の日数は併記します。端数を足せば24か月に届く可能性がある場合は、届くとも届かないとも言わず「要確認」にします。</p>
+    <p>計算例：2026年6月15日から法人の経理に在職中で、基準日が2027年4月20日の場合、満10か月に端数6日です。2026年6月15日の24か月後の応当日（2028年6月15日）の前日、2028年6月14日が24か月に達する見込みの日で、基準日の翌日から数えて「あと13か月25日」です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は目安です。受験の可否は、受験案内と、申込時に提出した書面を実施機関（国税局）が確認して決まります。</li>
+      <li>社会科学に当たる科目かどうかは、最終的に個別の確認が必要です。国税庁の例示にない科目を「該当しない」とは断定しません。迷ったら学生便覧・学科系統分類表で確認し、国税局の税理士試験担当に照会してください。</li>
+      <li>令和8年4月1日以降に専修学校へ入学した人の扱いは、国税庁の案内が確認できていないため判定しません。国税局への照会、または次年度の受験案内で確認してください。</li>
+      <li>職歴の「会計に関する事務」は、仕訳・転記・決算・財務諸表の作成などに主として従事した期間です。電子計算機による単純な入出力事務や、証券会社・リース会社の貸付けは算入されません（その会社での会計事務は、会計事務として別に確認します）。種類は自己申告で、内容までは判定できません。</li>
+      <li>受験資格をいつの時点で満たす必要があるか（申込時か、申込期間の末日か）の明文は確認できていません。申込期間の途中で24か月に達する場合は「要確認」にしています。</li>
+      <li>日程（申込期間・認定の申請期限）は年度ごとに官報公告・受験案内で決まります。第77回の日程は予定で、変更があり得ます。</li>
+      <li>科目合格・科目免除（修士・博士など）、科目の選択ルールは対象外です。年齢・国籍の制限はありません。</li>
+    </ul>
+    <p class="src">出典：国税庁「税理士試験受験資格の概要」「税理士試験に関するQ&amp;A 受験資格について」、令和8年度第76回受験案内、税理士法第5条、税理士法施行規則第2条の2。</p>
+
+    <h2>よくある質問</h2>
+    <h3>簿記論・財務諸表論だけ受けるなら、受験資格は必要ですか。</h3>
+    <p>必要ありません。会計学に属する科目（簿記論・財務諸表論）は、令和5年度（第73回）から受験資格の制限がなくなり、この科目だけで申し込む場合は受験資格を証する書面も要りません。税法科目を1つでも選ぶと、学識・資格・職歴・認定のいずれかが必要です。</p>
+    <h3>税理士試験の62単位は、何を数えますか。</h3>
+    <p>大学3年次以上で、社会科学に属する科目を含めて62単位以上を取得していることが条件です。3年次以上で中途退学した人も対象です。単位が足りても2年次以下なら対象外で、社会科学を含まない62単位も対象外です。</p>
+    <h3>職歴2年は、どう数えますか。</h3>
+    <p>税理士法第5条第1項第1号のイ〜ヘに当たる事務・業務の期間を通算して2年以上です。異なる勤務先・種類も合算できます。端数の日数や重複期間、休職・短時間勤務の数え方は公式の定めが確認できないため、このツールは満月の合計で判定し、端数は併記して「要確認」とします。</p>
+    <h3>専修学校の卒業でも受験資格はありますか。</h3>
+    <p>令和8年3月31日以前に専門課程へ入学し、修業年限2年以上・総授業時数1,700時間以上の課程を修了して社会科学を1科目以上履修していれば、学識の要件に当たります。4月1日以降の入学者は国税庁の案内が確認できていないため、このツールでは判定せず確認先を表示します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var ACCT = ["簿記論", "財務諸表論"];
+  var TAX = ["所得税法", "法人税法", "相続税法", "消費税法", "酒税法", "国税徴収法", "住民税", "事業税", "固定資産税"];
+  var KINDS = { W1: 1, W2: 1, W3: 1, W4: 1, W5: 1, W6: 1, simple: 1, securities: 1, shinkin: 1, shokokai: 1, other: 1 };
+  var SS_WORDS = ["法学", "法律学", "法律概論", "日本国憲法", "民法", "刑法", "商法", "行政法", "労働法", "国際法",
+    "経済学", "マクロ経済学", "ミクロ経済学", "経営学", "経済原論", "経済政策", "経済学史", "財政学", "国際経済論", "金融論", "貿易論",
+    "会計学", "簿記学", "商品学", "農業経済", "工業経済",
+    "社会学", "政治学", "行政学", "政策学", "ビジネス学", "コミュニケーション学", "教育学", "福祉学", "心理学", "統計学"];
+
+  /* ---- 文字の整形 ---- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "");
+  }
+
+  /* ---- 暦（通し日数。Date の時差・夏時間に頼らない） ---- */
+  function isLeap(y) { return y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0); }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function dfc(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m > 2 ? m - 3 : m + 9) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function cfd(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400;
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153);
+    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp < 10 ? mp + 3 : mp - 9;
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d, day: z - 719468 };
+  }
+  function pad(n, w) { n = String(n); while (n.length < w) n = "0" + n; return n; }
+  function iso(day) { var c = cfd(day); return pad(c.y, 4) + "-" + pad(c.m, 2) + "-" + pad(c.d, 2); }
+  function jp(day) { var c = cfd(day); return c.y + "年" + c.m + "月" + c.d + "日"; }
+
+  /** 日付文字列を読む。成功 {ok,y,m,d,day}／空 {empty}／失敗 {error,fix} */
+  function parseDate(s) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[‐-―−]/g, "-").replace(/[\/.年月]/g, "-").replace(/日/g, "");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2027-04-20 のように、年-月-日の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2100) return { ok: false, error: y + "年は範囲外です。", fix: "年は1900〜2100の範囲で入力してください。" };
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) {
+      return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しない日付です。", fix: "月と日を確かめて、実在する日付で入力してください。" };
+    }
+    return { ok: true, y: y, m: mo, d: d, day: dfc(y, mo, d) };
+  }
+
+  /** 数値を読む。o = { min, max, int, half, label, hint } */
+  function parseNum(s, o) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    var bad = { ok: false, error: "「" + t + "」は" + o.label + "として使えません。", fix: o.hint };
+    if (!/^\d+(\.\d+)?$/.test(t)) return bad;
+    var v = Number(t);
+    if (o.int && v % 1 !== 0) return bad;
+    if (o.half && (v * 2) % 1 !== 0) return bad;
+    if (v < o.min || v > o.max) return bad;
+    return { ok: true, value: v };
+  }
+
+  /* ---- 月の数え方（民法第143条に準拠） ----
+     開始日 s（初日算入）から n か月の満了日＝n か月後の応当日の前日。応当日がない月はその月の末日。n=0 は開始日の前日。 */
+  function monthEnd(s, n) {
+    if (n === 0) return s.day - 1;
+    var tm = s.y * 12 + (s.m - 1) + n, ty = Math.floor(tm / 12), tmo = tm % 12 + 1, dm = dim(ty, tmo);
+    if (s.d <= dm) return dfc(ty, tmo, s.d) - 1;
+    return dfc(ty, tmo, dm);
+  }
+  /** 開始日 s から終了日 endDay までの満月数 m と端数日 d */
+  function span(s, endDay) {
+    var m = 0;
+    while (m < 1300 && monthEnd(s, m + 1) <= endDay) m++;
+    return { m: m, d: endDay - monthEnd(s, m) };
+  }
+  function mdText(m, d) { return m + "か月" + d + "日"; }
+
+  /* ---- 書類の文言 ---- */
+  var DOC = {
+    G1: "成績証明書（卒業年月の記載がなければ卒業証明書も）",
+    G1else: "卒業大学の卒業証明書＋現在の大学の成績証明書",
+    G2: "成績証明書（3年次以上であることが確認できるもの。年次の記載がなければ、年次の分かる在籍証明書等も）",
+    G2out: "中途退学の場合は、在籍の年次が分かる在籍証明書等も用意",
+    G3: "成績証明書（卒業年月の記載がなければ卒業証明書も）＋専修学校の専門課程証明書（都道府県知事等が発行したものを専修学校が原本証明したもの）",
+    G4: "所管官庁の合格証明書（合格証書は不可）",
+    G5: "書面の欄がQ&Aの表で空欄のため、受験案内の別記1で確認",
+    G6: "公認会計士試験の短答式試験合格通知書、短答式試験合格証明書、または論文式試験成績通知書",
+    G7: "短答式試験の免除通知書、免除証明書、または論文式試験成績通知書",
+    Q1: "日本商工会議所発行の合格証明書（合格証書は不可）",
+    Q2: "全国経理教育協会発行の合格証明書（合格証書は不可）",
+    Q3: "日本公認会計士協会発行の登録証明書",
+    Q4: "公認会計士・監査審査会発行の旧公認会計士試験第二次試験合格証明書、または免除科目が全科目に及ぶことを証する書面",
+    W1: "弁理士・司法書士・行政書士等の登録証明書＋当該業務に2年以上従事したことを証する書面（同業者2人以上の証明）",
+    Wc: "職歴証明書（A4・表題「証明書」。住所氏名・生年月日、従事期間、所属・役職、具体的な事務内容、代表者または人事責任者の署名等を記載）",
+    N: "国税審議会会長発行の受験資格認定通知書"
+  };
+
+  /* ================================================================ 判定 */
+  function calc(input) {
+    input = input || {};
+    var subs = [], i, k;
+    var given = input.subjects || [];
+    for (i = 0; i < given.length; i++) {
+      if ((ACCT.indexOf(given[i]) >= 0 || TAX.indexOf(given[i]) >= 0) && subs.indexOf(given[i]) < 0) subs.push(given[i]);
+    }
+    if (!subs.length) return { ok: false, empty: true };
+    var ref = parseDate(input.refDate);
+    if (ref.empty) return { ok: false, empty: true };
+    if (!ref.ok) return { ok: false, error: ref.error, fix: ref.fix, field: "refDate" };
+
+    var errors = [], notes = [];
+    function note(code, kind, text) { notes.push({ code: code, kind: kind, text: text }); }
+    function err(field, e) { errors.push({ field: field, error: e.error, fix: e.fix }); }
+
+    var ap = parseDate(input.applyStart);
+    if (!ap.ok) { if (!ap.empty) err("applyStart", ap); ap = null; }
+
+    var hasTax = false;
+    for (i = 0; i < subs.length; i++) if (TAX.indexOf(subs[i]) >= 0) hasTax = true;
+    var subjects = subs.map(function (n) { return { name: n, kind: ACCT.indexOf(n) >= 0 ? "acct" : "tax", status: ACCT.indexOf(n) >= 0 ? "free" : "ng" }; });
+    var base = { ok: true, refDate: iso(ref.day), applyStart: ap ? iso(ap.day) : null, subjects: subjects, taxStatus: null, routes: [], shortfall: {}, job: null, ss: null,
+      docs: { oneOf: false, groups: [], common: [] }, notes: notes, errors: errors };
+    if (!hasTax) return base;
+
+    var edu = input.edu || {}, exams = input.exams || {}, quals = input.quals || {};
+    var type = edu.type || "none";
+    var routes = {}, order = [];
+    function def(id, group, label) { routes[id] = { id: id, group: group, label: label, status: "none", detail: "入力なし", docs: [] }; order.push(id); }
+    function set(id, status, detail, docs) { var r = routes[id]; r.status = status; r.detail = detail; r.docs = docs || []; }
+    def("G1", "学識", "大学・短大・高専卒＋社会科学1科目");
+    def("G2", "学識", "大学3年次以上＋62単位以上");
+    def("G3", "学識", "専修学校 専門課程（経過措置）");
+    def("G4", "学識", "司法試験合格");
+    def("G5", "学識", "旧司法試験 第二次試験合格");
+    def("G6", "学識", "公認会計士 短答式合格（平成18年度以降）");
+    def("G7", "学識", "公認会計士 短答式 全科目免除");
+    def("Q1", "資格", "日商簿記1級");
+    def("Q2", "資格", "全経簿記上級（昭和58年度以降）");
+    def("Q3", "資格", "会計士補");
+    def("Q4", "資格", "会計士補となる資格");
+    def("W", "職歴", "イ〜ヘの事務に通算2年以上");
+    def("N", "認定", "国税審議会の個別認定");
+
+    /* ---- 社会科学の照合 ---- */
+    var eduRel = { univ: 1, jc: 1, kosen: 1, "univ-in": 1, "univ-out": 1, "sen-done": 1, "sen-in": 1 }[type] === 1;
+    var ss = null;
+    if (eduRel) {
+      var mode = edu.socialSci || "none";
+      ss = { status: "no", matched: [], unmatched: [], names: [] };
+      if (mode === "confirmed") ss.status = "ok";
+      else if (mode === "unknown") ss.status = "check";
+      else if (mode === "named") {
+        var raw = String(edu.socialSciNames == null ? "" : edu.socialSciNames);
+        if (raw.normalize) raw = raw.normalize("NFKC");
+        var parts = raw.split(/[,、，;；\n\/]+/);
+        for (i = 0; i < parts.length; i++) {
+          var nm = parts[i].replace(/\s+/g, "");
+          if (!nm) continue;
+          ss.names.push(nm);
+          if (SS_WORDS.indexOf(nm) >= 0) ss.matched.push(nm); else ss.unmatched.push(nm);
+        }
+        ss.status = ss.matched.length ? "ok" : "check";
+      }
+      if (ss.status === "check") note("ss-check", "warn", "社会科学に属する科目に当たるかの確認が必要です（例示に一致しない科目名・わからない場合は、該当しないとは断定しません）。学生便覧で授業内容を確認し、文部科学省の学科系統分類表を参照してください。判断できなければ、学生便覧や担当教授の専門分野が分かる資料を用意して、最寄りの国税局（沖縄は国税事務所）の税理士試験担当に照会します。");
+      if (ss.status === "ok") note("ss-final", "info", "社会科学に当たるかは、例示と一致していても最終的に個別に確認されます。");
+    }
+    var ssText = ss && ss.status === "check" ? "社会科学の科目に当たるかの確認が必要です。" : "";
+
+    /* ---- 学識：G1〜G3 ---- */
+    var shortfall = { units: null, hours: null, senYears: null, senNotCompleted: false };
+    if (type === "univ" || type === "jc" || type === "kosen") {
+      if (ss.status === "ok") {
+        var docsG1 = [edu.elsewhere ? DOC.G1else : DOC.G1];
+        set("G1", "ok", "卒業と社会科学1科目の履修を満たしています。", docsG1);
+      } else if (ss.status === "check") set("G1", "check", ssText + "受験可とも不可とも断定できません。");
+      else set("G1", "ng", edu.elsewhere ? "「卒業後に他の大学で履修した」にチェックがありますが、上の「社会科学に属する科目を履修しましたか」が「履修していない」のままです。「履修済み」か「科目名で照合」に直してください。" : "社会科学に属する科目の履修が必要です。卒業後に他大学で履修しても構いません。");
+    }
+    if (type === "univ-in" || type === "univ-out") {
+      var yr = parseNum(edu.year, { min: 1, max: 8, int: true, label: "年次", hint: "年次は1〜8の整数で入力してください。" });
+      var un = parseNum(edu.units, { min: 0, max: 400, int: true, label: "取得単位数", hint: "取得単位数は0〜400の整数で入力してください。" });
+      if (!yr.ok && !yr.empty) err("edu.year", yr);
+      if (!un.ok && !un.empty) err("edu.units", un);
+      if (un.ok) shortfall.units = Math.max(0, 62 - un.value);
+      if (yr.ok && un.ok) {
+        var why = [];
+        if (yr.value < 3) why.push("3年次以上であることが条件です（現在" + yr.value + "年次）");
+        if (un.value < 62) why.push("あと" + (62 - un.value) + "単位必要です（62単位以上）");
+        if (ss.status === "no") why.push("62単位には社会科学に属する科目を含むことが条件です");
+        if (!why.length) {
+          if (ss.status === "ok") set("G2", "ok", "3年次以上・" + un.value + "単位・社会科学の履修を満たしています。", [DOC.G2].concat(type === "univ-out" ? [DOC.G2out] : []));
+          else set("G2", "check", "年次と単位は満たしています。" + ssText + "受験可とは断定できません。");
+        } else set("G2", "ng", why.join("。") + "。");
+      } else set("G2", "none", "年次と取得単位数を入れると判定します。");
+    }
+    if (type === "sen-done" || type === "sen-in") {
+      var en = parseDate(edu.entryDate);
+      var sy = parseNum(edu.years, { min: 0.5, max: 10, half: true, label: "修業年限", hint: "修業年限は年数で入力してください（例：2）。" });
+      var sh = parseNum(edu.hours, { min: 0, max: 20000, int: true, label: "総授業時数", hint: "総授業時数は0〜20000の整数で入力してください（例：1700）。" });
+      if (!en.ok && !en.empty) err("edu.entryDate", en);
+      if (!sy.ok && !sy.empty) err("edu.years", sy);
+      if (!sh.ok && !sh.empty) err("edu.hours", sh);
+      var done = type === "sen-done";
+      if (sy.ok) shortfall.senYears = Math.max(0, 2 - sy.value);
+      if (sh.ok) shortfall.hours = Math.max(0, 1700 - sh.value);
+      if (!done) shortfall.senNotCompleted = true;
+      if (en.ok && en.day >= dfc(2026, 4, 1)) {
+        if (done) set("G3", "check", "令和8年4月1日以降に入学した場合の条件は、国税庁の案内が確認できていないため判定しません。");
+        else set("G3", "ng", "現時点では修了していないため、学識の条件を満たしていません（修了後の条件は要確認）。");
+        note("sen-after-r8", "warn", "令和8年（2026年）4月1日以降に専修学校へ入学した人の要件（特定専門課程・修業年限など）は、国税庁の案内が確認できていません。判定せず「要確認」としています。国税局の税理士試験担当、または次年度の受験案内で確認してください。");
+      } else if (en.ok && sy.ok && sh.ok) {
+        var w = [];
+        if (!done) w.push("まだ修了していません");
+        if (sy.value < 2) w.push("修業年限があと" + (2 - sy.value) + "年足りません（2年以上）");
+        if (sh.value < 1700) w.push("総授業時数があと" + (1700 - sh.value) + "時間足りません（1,700時間以上）");
+        if (ss.status === "no") w.push("社会科学に属する科目の履修が必要です");
+        if (w.length) set("G3", "ng", w.join("。") + "。");
+        else if (ss.status === "ok") set("G3", "ok", "令和8年3月31日以前の入学・2年以上・1,700時間以上・社会科学の履修を満たしています。", [DOC.G3]);
+        else set("G3", "check", "修業年限と時数は満たしています。" + ssText + "受験可とは断定できません。");
+        if (done && en.ok && sy.ok && monthEnd({ y: en.y, m: en.m, d: en.d, day: en.day }, Math.round(sy.value * 12)) > ref.day) {
+          note("sen-date-warn", "info", "入学日と修業年限から見ると、修了予定日が判定基準日より後になっています。日付をご確認ください。");
+        }
+      } else set("G3", "none", "入学日・修業年限・総授業時数を入れると判定します。");
+    }
+    if (ss && ss.status !== "no" && (type === "sen-done" || type === "sen-in" || type === "univ-in" || type === "univ-out" || type === "univ" || type === "jc" || type === "kosen")) { /* 注記は上で追加済み */ }
+
+    /* ---- 学識：試験 ---- */
+    if (exams.shihou) set("G4", "ok", "司法試験の合格者です。", [DOC.G4]);
+    if (exams.kyushihou) set("G5", "ok", "旧司法試験の第二次試験合格者です。", [DOC.G5]);
+    if (exams.cpaShort) {
+      var cy = parseNum(exams.cpaYear, { min: 1900, max: 2100, int: true, label: "合格年度", hint: "合格年度は西暦の年度で入力してください（例：2010）。" });
+      if (!cy.ok && !cy.empty) err("exams.cpaYear", cy);
+      if (cy.ok) {
+        if (cy.value >= 2006) set("G6", "ok", cy.value + "年度の合格は、平成18年度以降の条件を満たしています。", [DOC.G6]);
+        else {
+          set("G6", "ng", cy.value + "年度の合格は、平成18年度（2006年度）より前のため短答式のルートには当たりません。");
+          note("cpa-before-h18", "info", "平成17年度以前の短答式合格は、このルートの対象外です。旧制度の第二次試験に合格していた場合は「会計士補となる資格」（資格ルート）に当たる可能性があるので、そちらの入力もご確認ください。");
+        }
+      } else set("G6", "none", "合格年度を入れると判定します。");
+    }
+    if (exams.cpaFull) set("G7", "ok", "短答式試験の全科目免除者です。", [DOC.G7]);
+
+    /* ---- 資格 ---- */
+    if (quals.nissho1) set("Q1", "ok", "日商簿記検定1級の合格者です。", [DOC.Q1]);
+    if (quals.zenkei) {
+      var zy = parseNum(quals.zenkeiYear, { min: 1900, max: 2100, int: true, label: "合格年度", hint: "合格年度は西暦の年度で入力してください（例：1983）。" });
+      if (!zy.ok && !zy.empty) err("quals.zenkeiYear", zy);
+      if (zy.ok) {
+        if (zy.value >= 1983) set("Q2", "ok", zy.value + "年度の合格は、昭和58年度以降の条件を満たしています。", [DOC.Q2]);
+        else set("Q2", "ng", zy.value + "年度の合格は、昭和58年度（1983年度）より前のため対象外です。");
+      } else set("Q2", "none", "合格年度を入れると判定します。");
+    }
+    if (quals.kaikeishi) set("Q3", "ok", "会計士補です。", [DOC.Q3]);
+    if (quals.kaikeishiShikaku) set("Q4", "ok", "会計士補となる資格を持っています。", [DOC.Q4]);
+    if (quals.nissho2) note("nissho2", "info", "日商簿記2級・3級、その他の簿記検定は、資格ルートに含まれていません。他のルート（学歴・職歴・認定）を確認してください。");
+
+    /* ---- 職歴 ---- */
+    var jobs = input.jobs || [];
+    var items = [], rows = 0, flags = { simple: false, securities: false, shinkin: false, shokokai: false, other: false, W1: false, Wc: false, W4: false }, future = false;
+    for (i = 0; i < jobs.length; i++) {
+      var j = jobs[i] || {}, kind = String(j.kind || ""), sRaw = norm(j.start), eRaw = norm(j.end);
+      var ongoing = j.ongoing === undefined ? eRaw === "" : !!j.ongoing;
+      if (sRaw === "" && eRaw === "" && !ongoing) continue;
+      var bad = false, fp = "jobs." + i + ".";
+      if (!KINDS[kind]) { err(fp + "kind", { error: "職歴の種類が選ばれていません。", fix: "種類を選んでください。" }); bad = true; }
+      var sd = parseDate(j.start);
+      if (sd.empty) { err(fp + "start", { error: "開始日が入力されていません。", fix: "開始日を入力してください。" }); bad = true; }
+      else if (!sd.ok) { err(fp + "start", sd); bad = true; }
+      var ed = null;
+      if (!ongoing) {
+        ed = parseDate(j.end);
+        if (ed.empty) { err(fp + "end", { error: "終了日が入力されていません。", fix: "終了日を入力するか、「在職中」にチェックしてください。" }); bad = true; }
+        else if (!ed.ok) { err(fp + "end", ed); bad = true; }
+        else if (sd.ok && ed.day < sd.day) { err(fp + "end", { error: "終了日が開始日より前です。", fix: "終了日を、開始日と同じ日かそれより後の日付にしてください。" }); bad = true; }
+      }
+      if (bad) continue;
+      if (sd.day > ref.day) { future = true; continue; }
+      rows++;
+      var endDay = ongoing ? ref.day : Math.min(ed.day, ref.day);
+      if (/^W[1-6]$/.test(kind)) {
+        items.push({ s: sd.day, e: endDay, ongoing: ongoing, sd: sd, clamped: !ongoing && ed.day > ref.day });
+        if (kind === "W1") flags.W1 = true; else flags.Wc = true;
+        if (kind === "W4") flags.W4 = true;
+      } else flags[kind] = true;
+    }
+    if (future) note("job-future", "info", "判定基準日より後に始まる職歴は、通算に入れていません。");
+    items.sort(function (a, b) { return a.s - b.s || a.e - b.e; });
+    var merged = [], overlap = false, simpleSum = 0, clamped = false;
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      simpleSum += span(it.sd, it.e).m;
+      if (it.clamped) clamped = true;
+      var cur = merged[merged.length - 1];
+      if (cur && it.s <= cur.e + 1) {
+        if (it.s <= cur.e) overlap = true;
+        if (it.e > cur.e) cur.e = it.e;
+        if (it.ongoing) cur.ongoing = true;
+      } else merged.push({ s: it.s, e: it.e, ongoing: it.ongoing, sd: it.sd });
+    }
+    var M = 0, D = 0, mergedOut = [];
+    for (i = 0; i < merged.length; i++) {
+      var sp = span(merged[i].sd, merged[i].e);
+      merged[i].m = sp.m; merged[i].d = sp.d;
+      M += sp.m; D += sp.d;
+      mergedOut.push({ start: iso(merged[i].s), end: iso(merged[i].e), m: sp.m, d: sp.d, ongoing: merged[i].ongoing });
+    }
+    var reachDate = null, reachProjected = null, short = null, needMonths = null, inPeriod = false, fraction = false;
+    var cum = 0;
+    for (i = 0; i < merged.length; i++) {
+      if (cum + merged[i].m >= 24) { reachDate = monthEnd(merged[i].sd, 24 - cum); break; }
+      cum += merged[i].m;
+    }
+    if (M < 24) {
+      needMonths = 24 - M;
+      var last = merged[merged.length - 1];
+      if (last && last.ongoing) {
+        reachProjected = monthEnd(last.sd, 24 - (M - last.m));
+        var from = cfd(ref.day + 1);
+        var ssp = span(from, reachProjected);
+        short = { months: ssp.m, days: ssp.d };
+      }
+    }
+    var wText;
+    if (M >= 24) {
+      inPeriod = !!(ap && reachDate >= ap.day && reachDate <= ref.day);
+    } else if (M + Math.floor(D / 30) >= 24) fraction = true;
+    var detailBase = "通算 " + M + "か月（満月の合計）＋端数 " + D + "日。";
+    var wdocs = [];
+    if (flags.W1) wdocs.push(DOC.W1);
+    if (flags.Wc) wdocs.push(DOC.Wc);
+    if (!rows) set("W", "none", "職歴を入れると判定します。");
+    else if (M >= 24) {
+      if (inPeriod) {
+        set("W", "check", detailBase + "24か月に達した日は" + jp(reachDate) + "で、受験申込期間の中です。受験資格をいつの時点で満たす必要があるかの明文が確認できないため、受験可とは断定できません。");
+        note("in-period", "warn", "職歴が24か月に達した日（" + jp(reachDate) + "）が、受験申込期間（" + jp(ap.day) + "〜）の中にあります。申込時点か申込期間の末日かなど、受験資格を満たす時点の定めは確認できていません。受験案内または国税局で確認してください。");
+      } else set("W", "ok", detailBase + "24か月に達した日は" + jp(reachDate) + "です。", wdocs);
+    } else if (fraction) {
+      set("W", "check", detailBase + "端数の日数を足すと24か月に届く可能性があります。扱いは公式に確認できないため、届くとも届かないとも断定しません。");
+      note("fraction", "warn", "満月の合計は" + M + "か月で、端数日の合計が" + D + "日です。端数を30日で1か月と数えれば24か月に届く可能性がありますが、端数の合算の公式な定めは確認できていません。国税局に確認してください。");
+    } else {
+      set("W", "ng", detailBase + (rows && !items.length ? "算入できる職歴がありません。" : "24か月まで、あと" + needMonths + "か月（満月で数えた場合）。"));
+    }
+    if (overlap) {
+      note("overlap", "warn", "重なっている期間は1回だけ数えています。兼務・重複期間の扱いは公式に確認できていないため、安全側の数え方です。");
+      if (simpleSum >= 24 && M < 24) note("overlap-sum", "warn", "重なりを数えずに単純に足すと24か月以上（" + simpleSum + "か月）になりますが、重複を1回で数えると" + M + "か月です。重複期間の扱いは要確認ですが、このツールは不足として扱います。");
+    }
+    if (clamped) note("job-clamp", "info", "判定基準日より後の分は、通算に入れていません。");
+    if (flags.simple) note("not-counted-simple", "info", "単純な入出力事務（データ入力など、簿記・会計の知識がなくてもできる事務）の期間は、職歴に算入されません。");
+    if (flags.securities) note("not-counted-securities", "info", "証券会社・リース会社での貸付け等は、銀行等の貸付事務に含まれず、算入されません。その会社での会計事務（仕訳・決算など）に当たる場合は、種類を「法人・個人事業の会計事務」にして入力してください（内容は個別に確認されます）。");
+    if (flags.other) note("not-counted-other", "info", "「その他・内容がよく分からない」の職歴は、通算に入れていません。仕事の内容を職歴証明書の発行元に確認し、当てはまる種類を選び直してください。");
+    if (flags.W4) note("w4-excluded", "info", "税務官公署などの税務事務は、関税・とん税・特別とん税・森林環境税・特別法人事業税に関する事務が対象外の扱いになる場合があります。受験案内・国税局で確認してください。");
+
+    /* ---- 認定 ---- */
+    var nintei = type === "foreign" || flags.shinkin || flags.shokokai;
+    var rnd = input.round || "77";
+    var deadline = rnd === "76" ? "第76回（令和8年度）の認定申請期限は、令和8年4月17日（金）必着です。"
+      : rnd === "77" ? "第77回（令和9年度）の認定申請期限は未公表です（受験案内で確認してください）。"
+      : "申請期限は、その年度の受験案内で確認してください。";
+    if (input.certHeld) set("N", "ok", "受験資格認定通知書をお持ちです。", [DOC.N]);
+    else if (nintei) {
+      var what = type === "foreign" ? "外国の大学での履修・卒業" : (flags.shinkin && flags.shokokai ? "信用金庫等・商工会等での職歴" : flags.shinkin ? "信用金庫・労働金庫・協同組合等での貸付審査などの職歴" : "商工会・青色申告会での記帳・決算指導の職歴");
+      set("N", "info", what + "は、認定申請の対象になり得ます（認定の可否は判定しません）。");
+      note("nintei-possible", "info", "認定申請の対象になり得ます（認定の可否は国税審議会が判断します）。受験申込期間より前に国税審議会へ申請し、あらかじめ認定を受ける必要があります。令和8年4月からオンライン申請もできます。" + deadline + "申請書と、学歴・職歴を証する書面（職歴は職歴証明書、外国の大学は卒業証明書・成績証明書と和訳など）を添えます。");
+    } else set("N", "none", "該当する入力なし");
+    if (type === "foreign" && ss && false) { /* 使わない */ }
+
+    /* ---- 全体 ---- */
+    var oks = 0, checks = 0, groups = [];
+    for (i = 0; i < order.length; i++) {
+      var rr = routes[order[i]];
+      if (rr.status === "ok") { oks++; if (rr.docs.length) groups.push({ route: rr.id, label: rr.label, items: rr.docs }); }
+      if (rr.status === "check") checks++;
+    }
+    var taxStatus = oks ? "ok" : checks ? "check" : "ng";
+    for (i = 0; i < subjects.length; i++) if (subjects[i].kind === "tax") subjects[i].status = taxStatus;
+    if (subs.indexOf("所得税法") < 0 && subs.indexOf("法人税法") < 0) note("need-income-or-corp", "info", "受験の申込みでは、税法に属する科目のうち所得税法または法人税法のいずれか1科目の選択が必要です（科目の選択ルールで、受験資格とは別です）。");
+    note("past-exam", "info", "過去に税法科目を受験・合格した方は、令和4年度以前の受験票・結果通知書などで書面に代えられる場合があります。受験案内の別記1を確認してください。");
+
+    var common = [
+      "証明書面はA4用紙にコピーしたものを提出します。A4規格でない証明書は、A4用紙にコピーまたは貼付します。",
+      "卒業証書・合格証書・成績通知書は受け付けられません（必ず「証明書」）。ただし、公認会計士試験の論文式試験成績通知書のように、書面として明示されているものは例外です。",
+      "令和5年度（第73回）以降の受験票・税理士試験宛名カードは、受験資格を証する書面に使えません。"
+    ];
+    if (input.nameChanged) common.push("証明書の氏名と現在の氏名が違う場合は、改姓前後の氏名が分かる書類の写し（戸籍謄本・抄本など）を添付します。既に一部科目に合格している場合は、国税審議会会長宛の改姓届も必要です。");
+
+    var routeOut = order.map(function (id) { return routes[id]; });
+    return {
+      ok: true, refDate: iso(ref.day), applyStart: ap ? iso(ap.day) : null, subjects: subjects, taxStatus: taxStatus, routes: routeOut, shortfall: shortfall, ss: ss,
+      job: {
+        counted: items.length > 0, rows: rows, M: M, D: D, merged: mergedOut, overlap: overlap, simpleSum: simpleSum,
+        reachDate: reachDate === null ? null : iso(reachDate), reachProjected: reachProjected === null ? null : iso(reachProjected),
+        pastD: (merged.length && merged[merged.length - 1].ongoing) ? D - merged[merged.length - 1].d : D,
+        short: short, needMonths: needMonths, inPeriod: inPeriod, fraction: fraction
+      },
+      docs: { oneOf: oks >= 2, groups: groups, common: common }, notes: notes, errors: errors
+    };
+  }
+
+  return { calc: calc, parseDate: parseDate, monthEnd: monthEnd, span: span, iso: iso, jp: jp, mdText: mdText };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "tax-accountant-exam-eligibility-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var ROUNDS = {
+    "77": { start: "2027-04-02", ref: "2027-04-20", hint: "第77回の申込期間は官報公告の予定で、2027年4月2日〜4月20日です（変更があり得ます。受験案内の公表後に確認してください）。判定基準日の初期値は申込期間の末日で、「いつの時点で資格を満たす必要があるか」の公式な明文は確認できていません。日付は変更できます。" },
+    "76": { start: "2026-04-20", ref: "2026-05-08", hint: "第76回（令和8年度）の申込期間は2026年4月20日〜5月8日、認定申請は4月17日必着でした。判定基準日の初期値は申込期間の末日で、いつの時点で資格を満たす必要があるかの明文は確認できていません。日付は変更できます。" },
+    "custom": { hint: "申込期間の初日と判定基準日を、受験案内で確認した日付に合わせて入力してください。" }
+  };
+  var KIND_OPTS = [
+    ["", "種類を選んでください"],
+    ["W2", "法人・個人事業の会計事務"],
+    ["W3", "税理士・弁護士等の補助事務"],
+    ["W4", "税務官公署などの税務事務"],
+    ["W5", "行政機関の会計検査等事務"],
+    ["W6", "銀行等の貸付・審査事務"],
+    ["W1", "弁理士・司法書士等の業務"],
+    ["simple", "単純入力・データ入力"],
+    ["securities", "証券・リース会社の貸付等"],
+    ["shinkin", "信用金庫・労働金庫・協同組合等"],
+    ["shokokai", "商工会・青色申告会の記帳指導"],
+    ["other", "その他・内容がよく分からない"]
+  ];
+  var KIND_HINT = {
+    "": "仕事の内容で選びます。",
+    W2: "貸借対照表・損益の勘定を設けて経理する会計事務（仕訳・転記・決算・財務諸表の作成など）に主として従事した期間です。単純な入出力は含まれません。",
+    W3: "税理士・税理士法人、弁護士・弁護士法人、公認会計士等の業務の補助の事務です。",
+    W4: "税務官公署での事務、その他の官公署での国税・地方税に関する事務です。",
+    W5: "行政機関での会計検査・金融検査、会社その他の団体の経理に関する行政事務です。",
+    W6: "銀行・信託会社・保険会社など、貸付先の帳簿書類の審査を含む貸付け・投資の事務です。証券会社・リース会社は含まれません。",
+    W1: "弁理士・司法書士・行政書士・社会保険労務士・不動産鑑定士などの業務です（登録が必要）。",
+    simple: "算入されません。簿記・会計の知識がなくてもできる入出力の事務です。",
+    securities: "算入されません。ただし、その会社での会計事務（仕訳・決算など）なら「法人・個人事業の会計事務」を選びます。",
+    shinkin: "算入されず、認定申請の対象になり得る案内になります。",
+    shokokai: "算入されず、認定申請の対象になり得る案内になります。",
+    other: "算入されません。内容を確認して、当てはまる種類を選び直してください。"
+  };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ---- 職歴の行 ---- */
+  var jobsEl = $("jobs");
+  var jobSeq = 0;
+  function addJob(v) {
+    v = v || {};
+    var n = ++jobSeq;
+    var row = document.createElement("div");
+    row.className = "job-row";
+    row.setAttribute("data-job", n);
+    var opts = KIND_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (v.kind === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("");
+    row.innerHTML =
+      '<div class="job-head"><b class="job-no"></b><button type="button" class="btn plain job-del">この行を削除</button></div>' +
+      '<div class="field"><label for="jk' + n + '">仕事の種類</label><select id="jk' + n + '" class="j-kind">' + opts + '</select>' +
+      '<p class="hint j-hint"></p><p class="err" data-jerr="kind" role="alert" hidden></p></div>' +
+      '<div class="grid2"><div class="field"><label for="js' + n + '">開始日</label><input id="js' + n + '" type="date" class="j-start" value="' + esc(v.start || "") + '"><p class="err" data-jerr="start" role="alert" hidden></p></div>' +
+      '<div class="field"><label for="je' + n + '">終了日</label><input id="je' + n + '" type="date" class="j-end" value="' + esc(v.end || "") + '"><p class="err" data-jerr="end" role="alert" hidden></p></div></div>' +
+      '<label class="chk"><input type="checkbox" class="j-ongoing"' + (v.ongoing ? " checked" : "") + '><span>今も在職中（終了日は判定基準日まで）</span></label>';
+    jobsEl.appendChild(row);
+    syncJobs();
+  }
+  function syncJobs() {
+    var rows = jobsEl.querySelectorAll(".job-row");
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      r.querySelector(".job-no").textContent = "職歴 " + (i + 1);
+      r.querySelector(".job-del").hidden = rows.length === 1;
+      r.querySelector(".j-hint").textContent = KIND_HINT[r.querySelector(".j-kind").value] || "";
+      r.querySelector(".j-end").disabled = r.querySelector(".j-ongoing").checked;
+    }
+  }
+  jobsEl.addEventListener("click", function (e) {
+    if (e.target.classList.contains("job-del")) {
+      var row = e.target.closest(".job-row");
+      if (jobsEl.querySelectorAll(".job-row").length > 1) row.parentNode.removeChild(row);
+      syncJobs(); render();
+    }
+  });
+  $("addJob").addEventListener("click", function () { addJob(); render(); var rows = jobsEl.querySelectorAll(".j-kind"); rows[rows.length - 1].focus(); });
+
+  /* ---- 読み取り ---- */
+  function readState() {
+    var subjects = [].slice.call(document.querySelectorAll("input[name=subj]:checked")).map(function (x) { return x.value; });
+    var jobs = [].slice.call(jobsEl.querySelectorAll(".job-row")).map(function (r) {
+      return { kind: r.querySelector(".j-kind").value, start: r.querySelector(".j-start").value, end: r.querySelector(".j-end").value, ongoing: r.querySelector(".j-ongoing").checked };
+    });
+    return {
+      round: $("round").value, applyStart: $("applyStart").value, refDate: $("refDate").value, subjects: subjects,
+      edu: { type: $("eduType").value, year: $("eduYear").value, units: $("eduUnits").value, socialSci: $("ss").value, socialSciNames: $("ssNames").value,
+        elsewhere: $("elsewhere").checked, entryDate: $("senEntry").value, years: $("senYears").value, hours: $("senHours").value },
+      exams: { shihou: $("shihou").checked, kyushihou: $("kyushihou").checked, cpaShort: $("cpaShort").checked, cpaYear: $("cpaYear").value, cpaFull: $("cpaFull").checked },
+      quals: { nissho1: $("nissho1").checked, zenkei: $("zenkei").checked, zenkeiYear: $("zenkeiYear").value, kaikeishi: $("kaikeishi").checked, kaikeishiShikaku: $("kaikeishiShikaku").checked, nissho2: $("nissho2").checked },
+      jobs: jobs, nameChanged: $("nameChanged").checked, certHeld: $("certHeld").checked
+    };
+  }
+  var EDU_HINT = {
+    none: "大学・短大・高専を出ていない場合は、試験・資格・職歴・認定のルートで確認します。",
+    univ: "卒業して、社会科学に属する科目を1科目以上履修していれば学識の条件に当たります。",
+    jc: "卒業して、社会科学に属する科目を1科目以上履修していれば学識の条件に当たります。",
+    kosen: "卒業して、社会科学に属する科目を1科目以上履修していれば学識の条件に当たります。",
+    "univ-in": "3年次以上で、社会科学を含めて62単位以上が条件です。",
+    "univ-out": "3年次以上で中途退学した人も、社会科学を含めて62単位以上なら対象です。",
+    "sen-done": "従来の条件で判定するのは、令和8年3月31日以前の入学です。",
+    "sen-in": "修了していないため、現時点では学識の条件を満たしません。",
+    foreign: "外国の大学は、国税審議会の認定申請の対象になり得ます（判定はしません）。"
+  };
+  function showBlocks(s) {
+    var t = s.edu.type;
+    $("blk-univ").hidden = !(t === "univ-in" || t === "univ-out");
+    $("blk-sen").hidden = !(t === "sen-done" || t === "sen-in");
+    $("blk-ss").hidden = !(t === "univ" || t === "jc" || t === "kosen" || t === "univ-in" || t === "univ-out" || t === "sen-done" || t === "sen-in");
+    $("blk-ssnames").hidden = $("ss").value !== "named";
+    $("blk-else").hidden = !(t === "univ" || t === "jc" || t === "kosen");
+    $("blk-cpa").hidden = !s.exams.cpaShort;
+    $("blk-zenkei").hidden = !s.quals.zenkei;
+    $("edu-hint").textContent = EDU_HINT[t] || "";
+    $("round-hint").textContent = ROUNDS[s.round].hint;
+  }
+
+  /* ---- エラー表示 ---- */
+  function showErrors(errors, top) {
+    var all = document.querySelectorAll("[data-err]");
+    var k, el;
+    for (k = 0; k < all.length; k++) { all[k].hidden = true; all[k].textContent = ""; }
+    var inv = document.querySelectorAll("[aria-invalid]");
+    for (k = 0; k < inv.length; k++) inv[k].removeAttribute("aria-invalid");
+    var jerr = jobsEl.querySelectorAll("[data-jerr]");
+    for (k = 0; k < jerr.length; k++) { jerr[k].hidden = true; jerr[k].textContent = ""; }
+    var list = errors.slice();
+    if (top) list.push(top);
+    list.forEach(function (e) {
+      var m = /^jobs\.(\d+)\.(\w+)$/.exec(e.field), p, inp;
+      if (m) {
+        var row = jobsEl.querySelectorAll(".job-row")[+m[1]];
+        if (!row) return;
+        p = row.querySelector('[data-jerr="' + m[2] + '"]');
+        inp = row.querySelector(".j-" + m[2]);
+      } else {
+        p = document.querySelector('[data-err="' + e.field + '"]');
+        inp = p && p.previousElementSibling && p.previousElementSibling.tagName === "INPUT" ? p.previousElementSibling : (p ? p.parentNode.querySelector("input") : null);
+      }
+      if (p) { p.textContent = e.error + e.fix; p.hidden = false; }
+      if (inp) inp.setAttribute("aria-invalid", "true");
+    });
+  }
+
+  /* ---- 結果 ---- */
+  var CHIP = { ok: "充足", check: "要確認", ng: "不足", info: "案内", none: "入力なし", free: "資格不要" };
+  var SUBJ_CHIP = { free: "資格不要", ok: "受験可の見込み", check: "要確認", ng: "資格なし" };
+  var lastText = "";
+
+  function routeLi(r) {
+    return '<li><span class="rname"><span class="chip ' + r.status + '">' + CHIP[r.status] + "</span> " + esc(r.group) + "</span><span>" +
+      '<b style="font-size:15px">' + esc(r.label) + '</b><span class="rdet">' + esc(r.detail) + "</span>" + (r.status === "check" ? '<span class="rdet">確認先：国税局（沖縄は国税事務所）の税理士試験担当、または次年度の受験案内。</span>' : "") + "</span></li>";
+  }
+
+  function render() {
+    var s = readState();
+    showBlocks(s);
+    var r = C.calc(s);
+    var res = $("result"), bar = $("bar-text"), copy;
+    if (!r.ok) {
+      showErrors([], r.field ? r : null);
+      res.innerHTML = r.field ? "" : '<h2>判定結果</h2><p class="hint">受験する科目を1つ以上選ぶと、結果が出ます。</p>';
+      bar.textContent = r.field ? "基準日を直してください" : "科目を選んでください";
+      lastText = "";
+      save(s);
+      return;
+    }
+    showErrors(r.errors, null);
+    var h = [], t = [];
+    h.push("<h2>判定結果</h2>");
+    h.push('<p class="hint" style="margin:0 0 8px">判定基準日：' + esc(C.jp(C.parseDate(r.refDate).day)) + "（目安）</p>");
+    h.push('<ul class="subj-res">' + r.subjects.map(function (x) {
+      return "<li><span>" + esc(x.name) + '</span><span class="chip ' + x.status + '">' + SUBJ_CHIP[x.status] + "</span></li>";
+    }).join("") + "</ul>");
+    r.subjects.forEach(function (x) { t.push(x.name + "：" + SUBJ_CHIP[x.status]); });
+
+    var barText = "";
+    if (r.taxStatus) {
+      var okRoutes = r.routes.filter(function (x) { return x.status === "ok"; }).map(function (x) { return x.label; });
+      var hl = { ok: "税法科目：受験資格を満たす見込みです（" + okRoutes.join("／") + "）。", check: "税法科目：要確認です。受験可とも不可とも断定できません。理由は下の「要確認」の項目を見てください。", ng: "税法科目：入力された内容では、受験資格が確認できません。足りない点は下に表示します。" }[r.taxStatus];
+      h.push('<p class="headline ' + r.taxStatus + '">' + esc(hl) + "</p>");
+      t.push(hl);
+      barText = { ok: "税法：受験可の見込み", check: "税法：要確認", ng: "税法：資格が未確認" }[r.taxStatus];
+      if (r.subjects.some(function (x) { return x.kind === "acct"; })) barText += "／会計学：不要";
+    } else {
+      h.push('<p class="headline ok">選んだ科目は会計学に属する科目だけです。受験資格は不要で、受験資格を証する書面も要りません。</p>');
+      t.push("会計学科目のみ：受験資格・証明書面は不要です。");
+      barText = "会計学：資格不要";
+    }
+    bar.textContent = barText;
+
+    if (r.taxStatus) {
+
+
+      var shown = r.routes.filter(function (x) { return x.status !== "none"; });
+      var hidden = r.routes.filter(function (x) { return x.status === "none"; });
+      h.push("<h3>ルートごとの照合</h3>");
+      h.push('<ul class="routes">' + shown.map(routeLi).join("") + "</ul>");
+      if (hidden.length) h.push('<details class="fold"><summary>入力のなかったルート（' + hidden.length + "件）</summary><ul class=\"routes\">" + hidden.map(routeLi).join("") + "</ul></details>");
+      shown.forEach(function (x) { t.push("・" + x.group + "「" + x.label + "」：" + CHIP[x.status] + "／" + x.detail); });
+
+      /* 不足 */
+      var sf = r.shortfall, parts = [];
+      if (sf.units !== null && sf.units > 0) parts.push("<div class=\"box short\">大学の単位：あと <b>" + sf.units + "単位</b>（62単位以上が条件）</div>");
+      if (sf.units === 0 && r.routes[1].status === "ng") parts.push('<div class="box short">単位は62単位以上を満たしています。ほかの条件（年次・社会科学）が不足しています。</div>');
+      if (sf.hours) parts.push('<div class="box short">専修学校の総授業時数：あと <b>' + sf.hours + "時間</b>（1,700時間以上が条件）</div>");
+      if (sf.senYears) parts.push('<div class="box short">専修学校の修業年限：あと <b>' + sf.senYears + "年</b>（2年以上が条件）</div>");
+      if (parts.length) {
+        h.push("<h3>学識で足りないところ</h3>" + parts.join(""));
+        if (sf.units) t.push("不足：あと" + sf.units + "単位");
+      }
+
+      var j = r.job;
+      if (j.rows) {
+        h.push("<h3>職歴の通算（目安）</h3>");
+        h.push('<div class="box">通算 <b>' + j.M + "か月</b>＋端数 " + j.D + "日（満月の合計で判定。端数は併記）</div>");
+        t.push("職歴の通算：" + j.M + "か月＋端数" + j.D + "日");
+        if (j.reachDate) {
+          h.push('<div class="box">満24か月に達した日：<b>' + esc(C.jp(C.parseDate(j.reachDate).day)) + "</b></div>");
+          t.push("24か月に達した日：" + j.reachDate);
+        } else if (j.reachProjected) {
+          h.push('<div class="box short">24か月まで：あと <b>' + C.mdText(j.short.months, j.short.days) + "</b>（基準日の翌日から数えます）<br>今の仕事を続けた場合の到達見込み日：<b>" + esc(C.jp(C.parseDate(j.reachProjected).day)) + "</b>" +
+            (j.pastD ? "<br><span class=\"hint\">過去の端数日（" + j.pastD + "日）を算入できる場合は、もう少し早まる可能性があります。</span>" : "") + "</div>");
+          t.push("24か月まで：あと" + C.mdText(j.short.months, j.short.days) + "／到達見込み日：" + j.reachProjected);
+        } else if (j.needMonths) {
+          h.push('<div class="box short">24か月まで：あと <b>' + j.needMonths + "か月以上</b>（新たな従事が必要です。在職中の職歴がないため、到達日は出せません）</div>");
+          t.push("24か月まで：あと" + j.needMonths + "か月以上");
+        }
+        if (j.merged.length) {
+          h.push('<details class="fold"><summary>数えた期間（重なりを除く）</summary><ul class="docs" style="list-style:none">' + j.merged.map(function (m) {
+            return "<li>" + esc(m.start) + "〜" + esc(m.end) + "：" + m.m + "か月" + m.d + "日" + (m.ongoing ? "（在職中）" : "") + "</li>";
+          }).join("") + "</ul></details>");
+        }
+      }
+
+      h.push('<div class="always"><b>この結果の前提（常に確認してください）</b><ul>' +
+        "<li>社会科学に当たるかは、最終的に個別の確認が必要です。例示以外の科目を「該当しない」とは断定しません。</li>" +
+        "<li>職歴の通算は目安です。端数日の合算・重複期間・短時間勤務・休職の扱いは、公式な定めが確認できていません（満月の合計で判定し、端数は併記しています）。</li>" +
+        "<li>職歴の中身（会計事務か単純入力か）は自己申告で、内容までは判定できません。単純な入出力事務、証券会社・リース会社の貸付け等は算入されません。</li>" +
+        "<li>受験資格をいつの時点で満たす必要があるかは要確認です。判定基準日の初期値（申込期間の末日）は目安です。</li>" +
+        "<li>日程・認定の申請期限は年度ごとに決まります。必ず、その年度の受験案内で確認してください。</li></ul></div>");
+
+      /* 書類 */
+      if (r.docs.groups.length) {
+        h.push("<h3>用意する書類</h3>");
+        if (r.docs.oneOf) h.push('<p class="hint" style="margin-top:0">満たしているルートが複数あります。いずれか1つのルートの書類で足ります。</p>');
+        r.docs.groups.forEach(function (g) {
+          h.push('<p style="margin:8px 0 0"><b style="font-size:15px">' + esc(g.label) + '</b></p><ul class="docs">' + g.items.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>");
+          g.items.forEach(function (d) { t.push("書類（" + g.label + "）：" + d); });
+        });
+        h.push('<p style="margin:8px 0 0"><b style="font-size:15px">共通の注意</b></p><ul class="docs">' + r.docs.common.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>");
+      }
+    }
+    if (r.notes.length) {
+      var ns = r.notes.filter(function (n) { return n.code !== "ss-final" || true; });
+      h.push("<h3>確認・補足</h3>" + ns.map(function (n) { return '<div class="note ' + n.kind + '">' + esc(n.text) + "</div>"; }).join(""));
+      ns.forEach(function (n) { t.push("注：" + n.text); });
+    }
+    h.push('<div class="actions"><button type="button" class="btn" id="copy">結果をコピー</button><button type="button" class="btn plain" id="reset">入力をリセット</button></div>');
+    h.push('<p class="hint">この結果は目安です。受験案内と、実施機関（国税局）の確認が優先します。</p>');
+    res.innerHTML = h.join("");
+    lastText = "【税理士試験 受験資格の判定（目安）】基準日 " + r.refDate + "\n" + t.join("\n");
+    save(s);
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target && e.target.id === "copy") {
+      var btn = e.target, text = lastText;
+      var done = function () { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); };
+      var fallback = function () {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (x) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+    if (e.target && e.target.id === "reset") {
+      try { localStorage.removeItem(STORE); } catch (x) {}
+      location.reload();
+    }
+  });
+
+  /* ---- 保存・復元 ---- */
+  function save(s) { try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {} }
+  function load() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+    var r0 = ROUNDS["77"];
+    if (!s || typeof s !== "object") { $("applyStart").value = r0.start; $("refDate").value = r0.ref; addJob(); return; }
+    var set = function (id, v) { if (typeof v === "string") $(id).value = v; };
+    var chk = function (id, v) { $(id).checked = !!v; };
+    set("round", s.round); set("applyStart", s.applyStart); set("refDate", s.refDate);
+    if (!ROUNDS[$("round").value]) $("round").value = "77";
+    var boxes = document.querySelectorAll("input[name=subj]");
+    for (var i = 0; i < boxes.length; i++) boxes[i].checked = (s.subjects || []).indexOf(boxes[i].value) >= 0;
+    var e = s.edu || {};
+    set("eduType", e.type); set("eduYear", e.year); set("eduUnits", e.units); set("ss", e.socialSci); set("ssNames", e.socialSciNames);
+    chk("elsewhere", e.elsewhere); set("senEntry", e.entryDate); set("senYears", e.years); set("senHours", e.hours);
+    var x = s.exams || {}, q = s.quals || {};
+    chk("shihou", x.shihou); chk("kyushihou", x.kyushihou); chk("cpaShort", x.cpaShort); set("cpaYear", x.cpaYear); chk("cpaFull", x.cpaFull);
+    chk("nissho1", q.nissho1); chk("zenkei", q.zenkei); set("zenkeiYear", q.zenkeiYear); chk("kaikeishi", q.kaikeishi); chk("kaikeishiShikaku", q.kaikeishiShikaku); chk("nissho2", q.nissho2);
+    chk("nameChanged", s.nameChanged); chk("certHeld", s.certHeld);
+    var js = Array.isArray(s.jobs) && s.jobs.length ? s.jobs : [{}];
+    js.forEach(function (j) { addJob(j && typeof j === "object" ? j : {}); });
+  }
+
+  /* ---- イベント ---- */
+  $("round").addEventListener("change", function () {
+    var r = ROUNDS[this.value];
+    if (r.start) { $("applyStart").value = r.start; $("refDate").value = r.ref; }
+    render();
+  });
+  document.querySelector(".card").addEventListener("input", function (e) {
+    if (e.target.classList.contains("j-kind") || e.target.classList.contains("j-ongoing")) syncJobs();
+    render();
+  });
+  document.querySelector(".card").addEventListener("change", function () { syncJobs(); render(); });
+
+  load();
+  syncJobs();
+  render();
+})();
+</script>
+</body>
+</html>
