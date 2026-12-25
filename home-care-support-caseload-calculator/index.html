@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>居宅介護支援の担当件数・逓減制計算｜44・49件と45・50・60件</title>
+<meta name="description" content="居宅介護支援の担当件数を入れるだけで、人員基準（44件・49件）、逓減制（45・50・60件）の単位数、満額であと何件、特定事業所加算の平均要件を一画面で確認。要支援は1/3換算。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/home-care-support-caseload-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="居宅介護支援 担当件数・逓減制計算">
+<meta property="og:description" content="居宅介護支援の担当件数を入れるだけで、人員基準（44件・49件）、逓減制（45・50・60件）の単位数、満額であと何件、特定事業所加算の平均要件を一画面で確認。要支援は1/3換算。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/home-care-support-caseload-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a5300; --warn-bg: #fef3d8; --warn-line: #e8c26a;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --warn: #fdd663; --warn-bg: #3a2f10; --warn-line: #7a6320;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], select, textarea {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 2.75em;
+    background-image: var(--arrow); background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px;
+  }
+  textarea { font-size: 16px; line-height: 1.5; min-height: 120px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; min-height: 44px; padding: 8px 0; cursor: pointer; }
+  .check input { width: 22px; height: 22px; margin: 3px 0 0; flex: none; }
+  details.more { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; }
+  details.more > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  details.sub { margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; }
+  details.sub > summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; }
+  .pgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pgrid .field { margin-bottom: 4px; }
+  .pgrid label { font-size: 13px; font-weight: 600; }
+  .pgrid input { font-size: 16px; padding: 8px 10px; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px; line-height: 1.6; white-space: nowrap; vertical-align: middle; }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-ng { background: var(--err-bg); color: var(--err); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .b-info { background: var(--accent-weak); color: var(--accent); }
+  .big { font-size: 32px; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 16px; font-weight: 600; color: var(--sub); }
+  .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .box { border-radius: 10px; padding: 10px 14px; margin: 12px 0 0; font-size: 14.5px; line-height: 1.6; }
+  .box.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--text); }
+  .box.info { background: var(--accent-weak); }
+  .box.ng { background: var(--err-bg); }
+  table.t { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 15px; }
+  table.t th, table.t td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  table.t th { font-size: 13.5px; color: var(--sub); font-weight: 600; }
+  table.t td.n, table.t th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .cmp td:first-child, .cmp th:first-child { padding-left: 0; }
+  .sumbar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul { padding-left: 1.3em; }
+  .text table.t td, .text table.t th { font-size: 14.5px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #out[hidden] { display: none; }
+  .empty { color: var(--sub); text-align: center; padding: 20px 8px; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .big { font-size: 28px; }
+    .pgrid { grid-template-columns: 1fr 1fr; }
+    .grid .wide { grid-column: 1 / -1; }
+    table.t { font-size: 14px; }
+    table.t th, table.t td { padding: 7px 4px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>居宅介護支援 担当件数・逓減制計算</h1>
+  <p class="lead">要介護・要支援の人数と常勤換算数を入れるだけで、人員基準（44件・49件）、逓減制（45・50・60件）の単位数、満額であと何件か、特定事業所加算の平均要件までを一画面で確認できます。要支援は1/3件で換算します。</p>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h">事業所の人数を入力</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="k12">要介護1・2の人数</label>
+        <input id="k12" type="text" inputmode="numeric" autocomplete="off" placeholder="例：22" aria-describedby="k12-err">
+        <p class="err" id="k12-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="k35">要介護3〜5の人数</label>
+        <input id="k35" type="text" inputmode="numeric" autocomplete="off" placeholder="例：22" aria-describedby="k35-err">
+        <p class="err" id="k35-err" role="alert" hidden></p>
+      </div>
+      <div class="field wide">
+        <label for="p">要支援の人数</label>
+        <input id="p" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" aria-describedby="p-hint p-err">
+        <p class="hint" id="p-hint">指定・委託の介護予防支援。1人＝1/3件</p>
+        <p class="err" id="p-err" role="alert" hidden></p>
+      </div>
+      <div class="field wide">
+        <label for="cm">ケアマネジャーの常勤換算数</label>
+        <input id="cm" type="text" inputmode="decimal" autocomplete="off" placeholder="例：1.6" aria-describedby="cm-hint cm-err">
+        <p class="hint" id="cm-hint">1.00以上・小数第2位まで</p>
+        <p class="err" id="cm-err" role="alert" hidden></p>
+      </div>
+      <div class="field wide">
+        <label for="head">ケアマネジャーの実人数（任意）</label>
+        <input id="head" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2" aria-describedby="head-hint head-err">
+        <p class="hint" id="head-hint">非常勤を含む人数。入れると判定Bも出ます</p>
+        <p class="err" id="head-err" role="alert" hidden></p>
+      </div>
+      <div class="field wide">
+        <label for="taisei">体制（49件・50件の基準）</label>
+        <select id="taisei" aria-describedby="taisei-hint">
+          <option value="none">なし（44件・45件の基準）</option>
+          <option value="yes">あり（49件・50件の基準）</option>
+        </select>
+        <p class="hint" id="taisei-hint">ケアプランデータ連携システムの利用＋事務職員の配置＋届出</p>
+      </div>
+      <div class="field wide">
+        <label for="area">地域区分（金額を見る場合）</label>
+        <select id="area">
+          <option value="">選ばない（単位数だけ）</option>
+          <option value="1">1級地（11.40円）</option>
+          <option value="2">2級地（11.12円）</option>
+          <option value="3">3級地（11.05円）</option>
+          <option value="4">4級地（10.84円）</option>
+          <option value="5">5級地（10.70円）</option>
+          <option value="6">6級地（10.42円）</option>
+          <option value="7">7級地（10.21円）</option>
+          <option value="other">その他（10.00円）</option>
+        </select>
+      </div>
+    </div>
+
+    <details class="more" id="more">
+      <summary>詳細設定（中山間地域・並べ方・契約日順リスト など）</summary>
+
+      <div class="field" style="margin-top:8px">
+        <label class="check"><input type="checkbox" id="mountainOffice"><span>事業所が中山間地域等にある（逓減制を適用しない）</span></label>
+      </div>
+      <div class="field">
+        <label for="pX">うち、中山間地域等に住む要支援の人数</label>
+        <input id="pX" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="pX-hint pX-err">
+        <p class="hint" id="pX-hint">報酬の取扱件数から除きます（人員基準では除きません）</p>
+        <p class="err" id="pX-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="order">要支援の並べ方（保険者確認の点）</label>
+        <select id="order">
+          <option value="head">契約順の冒頭に置く（既定）</option>
+          <option value="tail">末尾に置く</option>
+        </select>
+        <p class="hint">要支援を冒頭に置く扱いは、平成21年のQ&amp;A（問60）の読みです。違いが出る時は両方を表示します。</p>
+      </div>
+      <div class="field">
+        <label for="unused">契約中だがサービス未利用の人数（人員基準のみ）</label>
+        <input id="unused" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="unused-hint unused-err">
+        <p class="hint" id="unused-hint">人員基準の利用者数に含めて数える場合だけ入力（報酬の件数には含めません）</p>
+        <p class="err" id="unused-err" role="alert" hidden></p>
+      </div>
+      <div class="grid">
+        <div class="field wide">
+          <label for="q">介護予防ケアマネジメントの人数</label>
+          <input id="q" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="q-err">
+          <p class="err" id="q-err" role="alert" hidden></p>
+        </div>
+        <div class="field wide">
+          <span class="lab">算入の仮計算</span>
+          <label class="check"><input type="checkbox" id="qOn"><span>1/3件で算入する（令和9年度改定案・未決定）</span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="shoguuOn"><span>処遇改善加算（所定単位数の1000分の21）を参考表示する</span></label>
+      </div>
+
+      <details class="sub" id="listBox">
+        <summary>契約日順リストを入れて単位数を確定する</summary>
+        <div class="field" style="margin-top:8px">
+          <label for="list">利用者を契約日の古い順に1行ずつ</label>
+          <textarea id="list" spellcheck="false" placeholder="例：&#10;2023-04-01 1&#10;2023-06-15 3&#10;支" aria-describedby="list-hint list-err"></textarea>
+          <p class="hint" id="list-hint">区分は 1・2（要介護1・2）／3・4・5（要介護3〜5）／支（要支援）。契約日（2024-04-01・2024/4/1・20240401）は要介護の行すべてに付けるか、すべて付けません（要支援の行は契約日を省略できます）。付けた場合は日付順に並べ替え、同じ日は要介護3〜5を先にします。リストを入れると、上の人数欄の代わりにリストから数えます。</p>
+          <p class="err" id="list-err" role="alert" hidden></p>
+        </div>
+      </details>
+
+      <details class="sub" id="paramBox">
+        <summary>制度の数値を変えて試す（令和9年度改定など）</summary>
+        <p class="hint">既定は令和8年6月1日時点の告示です。空欄なら既定値を使います。</p>
+        <div class="pgrid" id="params"></div>
+        <p class="err" id="params-err" role="alert" hidden></p>
+      </details>
+    </details>
+  </section>
+
+  <section id="out" aria-live="polite" hidden></section>
+  <p class="empty" id="empty">人数と常勤換算数を入れると、結果がここに出ます。</p>
+  <div class="sumbar"><button type="button" class="copy" id="copy" disabled>結果をコピー</button></div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 要介護1・2、要介護3〜5、要支援の人数（月末に給付管理を行う人数）を入れます。2. ケアマネジャーの常勤換算数（例：常勤1人＋非常勤0.6人なら1.6）を入れます。3. 体制（ケアプランデータ連携システムの利用＋事務職員の配置＋届出）が「あり」なら切り替えます。入力すると自動で結果が出ます。</p>
+    <p>たとえば要介護1・2が22人、要介護3〜5が22人、常勤換算1.0なら、換算件数は44.0で、常勤1人で人員基準に収まります。満額（逓減なし）のまま、要介護はあと0人、要支援はあと2人分（1/3件ずつ）です。</p>
+    <p>契約日順のリストを入れると、要介護1・2と3〜5が混在していても、単位数を確定値として出せます。人数だけの入力では、混在の按分に公式の式がないため、最小〜最大の幅で表示します。</p>
+
+    <h2>計算の仕組み</h2>
+    <p><b>人員基準：</b>利用者数（要介護＋要支援×1/3）が44、またはその端数を増すごとに、常勤のケアマネジャーが1人必要です。ケアプランデータ連携システムを使い事務職員を置く事業所は49です。44.0ちょうどは1人、少しでも超えると2人です（根拠：指定居宅介護支援等の事業の人員及び運営に関する基準 第2条）。</p>
+    <p><b>逓減制：</b>取扱件数（利用者＋要支援×1/3）を常勤換算数で割った数で、居宅介護支援費(Ⅰ)は45未満の部分が(i)、45以上60未満の部分が(ii)、60以上の部分が(iii)です。体制ありの(Ⅱ)は50未満が(i)です。割り当ては契約日の古い順で、境界は「45×常勤換算数」です（令和6年度報酬改定Q&amp;A問114）。</p>
+    <table class="t">
+      <thead><tr><th>区分</th><th class="n">要介護1・2</th><th class="n">要介護3〜5</th></tr></thead>
+      <tbody>
+        <tr><td>(Ⅰ)(i) / (Ⅱ)(i)</td><td class="n">1,086単位</td><td class="n">1,411単位</td></tr>
+        <tr><td>(Ⅰ)(ii)</td><td class="n">544単位</td><td class="n">704単位</td></tr>
+        <tr><td>(Ⅰ)(iii)</td><td class="n">326単位</td><td class="n">422単位</td></tr>
+        <tr><td>(Ⅱ)(ii)</td><td class="n">527単位</td><td class="n">683単位</td></tr>
+        <tr><td>(Ⅱ)(iii)</td><td class="n">316単位</td><td class="n">410単位</td></tr>
+      </tbody>
+    </table>
+    <p><b>計算例：</b>要介護1・2が40人、3〜5が40人、常勤換算1.6人（体制なし）の場合、45×1.6＝72なので、1〜71件目が(i)、72〜80件目が(ii)です（Q&amp;A問114の例）。取扱件数は80÷1.6＝50.0です。</p>
+    <p><b>満額であと何件：</b>新しい利用者は契約日が最も新しく末尾に並ぶため、位置が「45×常勤換算数」に届く手前まで(i)です。要支援は冒頭に置く扱いで、1人増えるごとに既存の要介護が1/3件ずつ後ろへ押されます。</p>
+    <p><b>特定事業所加算：</b>平均件数が介護支援専門員1人あたり45名未満（(Ⅱ)算定時は50名未満）であることが要件のひとつです。単位数は(Ⅰ)519・(Ⅱ)421・(Ⅲ)323・(A)114（参考）です。このツールが確認するのは平均件数のみで、他の要件は見ていません。</p>
+    <p><b>金額：</b>単位数×地域区分の単価で、1円未満は切り捨てます。このツールでは、利用者ごとに切り捨ててから合計します（合計後に切り捨てる方法とは数十円ずれることがあります）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は目安です。判断が分かれる点は、画面に「要確認」と確認先（指定権者＝市町村、または保険者）を出しています。実際の算定は、市町村や国民健康保険団体連合会への確認を優先してください。</li>
+      <li>非常勤の数え方：人員基準で非常勤を常勤換算で数えるか実人数で数えるかは、法令や通知に明文がありません。このツールは、常勤換算の整数部分で数える最も厳しい見方（A）を既定にし、比例（A'）と実人数（B）を並べて表示します。</li>
+      <li>要支援の並べ方：1/3換算の下で要支援を冒頭に置く扱いは、平成21年Q&amp;Aの読みを現行に当てはめたものです。差が出る時は末尾に置いた場合も表示します。</li>
+      <li>特定事業所加算の平均件数は、入力した月の値で計算しています。期間・分母・要支援の算入は明文がないため、要介護のみ（a）と要支援の1/3を含む（b）の両方を出し、割れた時は要確認としています。</li>
+      <li>月途中の区分変更は、月末に給付管理する区分で数えてください（保険者確認）。サービス未利用の契約者は、報酬の件数には含めず、人員基準で含める場合だけ詳細設定に入れます。</li>
+      <li>介護予防ケアマネジメント（総合事業）の受託分は、現行は算入しません。令和9年度改定の案（1/3件で算入）は未決定のため、詳細設定の仮計算でのみ扱います。</li>
+      <li>令和9年度改定後の基準や単位数は未発表です。変わったら詳細設定の数値を書き換えて試せます。処遇改善加算（令和8年6月1日施行・1000分の21）は参考表示で、端数処理は四捨五入としています（要確認）。地域区分の経過措置は反映していません。</li>
+      <li>制度は令和8年6月1日時点の告示にもとづきます。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>居宅介護支援の担当件数の上限は何件ですか？</h3>
+    <p>人員基準は、利用者数が44件（体制ありは49件）につき常勤のケアマネジャー1人です。45件以上（体制ありは50件以上）になると報酬が逓減しますが、報酬の件数は常勤換算数で割って判定するため、1人あたりの件数で見ます。</p>
+    <h3>要支援は何件で数えますか？</h3>
+    <p>令和6年度の改定で、1/2から1/3に変わりました。要支援3人で1件として、人員基準と取扱件数のどちらにも加えます。ただし中山間地域等に住む要支援は、報酬の取扱件数から除きます。</p>
+    <h3>45件目から単位数はどう変わりますか？</h3>
+    <p>45件目以降は(ii)で、要介護1・2は544単位、要介護3〜5は704単位です（体制なしの場合）。60件目以降は(iii)で326単位・422単位です。1件目から44件目までが(i)で1,086単位・1,411単位です。</p>
+    <h3>特定事業所加算の平均件数はどう確認しますか？</h3>
+    <p>介護支援専門員1人あたり45名未満（体制ありなら50名未満）が要件です。このツールの「特定事業所加算の平均」で、入力した月の平均を確認できます。他の要件は別途確認が必要です。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   すべて整数で計算する（浮動小数の誤差で境界が1件ずれないように）。
+   常勤換算は100倍の整数（cm100）、要支援の1/3は「3倍の値（Nt）」で持つ。
+   制度の時点：令和8年6月1日時点の告示。数値は DEFAULTS に集めてある。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var DEFAULTS = {
+    baseN: 44, baseT: 49, thN: 45, thT: 50, th2: 60,
+    uN12i: 1086, uN12ii: 544, uN12iii: 326, uN35i: 1411, uN35ii: 704, uN35iii: 422,
+    uT12i: 1086, uT12ii: 527, uT12iii: 316, uT35i: 1411, uT35ii: 683, uT35iii: 410
+  };
+  var RATES = { "1": 1140, "2": 1112, "3": 1105, "4": 1084, "5": 1070, "6": 1042, "7": 1021, other: 1000 }; /* 単価の100倍（円） */
+  var TOKU = { I: 519, II: 421, III: 323, A: 114, renkei: 125 };
+  var LABELS = {
+    k12: "要介護1・2の人数", k35: "要介護3〜5の人数", p: "要支援の人数", pX: "中山間地域等の要支援の人数",
+    unused: "未利用の契約者の人数", q: "介護予防ケアマネジメントの人数"
+  };
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fail(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+  function mod(a, b) { return ((a % b) + b) % b; }
+  function floorDiv(a, b) { return (a - mod(a, b)) / b; }
+  function ceilDiv(a, b) { return -floorDiv(-a, b); }
+  function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+  /** 人数（0以上の整数）。空は0。 */
+  function parseCount(s, field) {
+    var t = normalize(s);
+    if (t === "") return { ok: true, v: 0, empty: true };
+    if (/^-/.test(t)) return fail(field, LABELS[field] + "は0より小さい数にできません。", "0以上の整数で入力してください。");
+    if (/^\d*\.\d*$/.test(t) && /\d/.test(t)) return fail(field, LABELS[field] + "に小数は使えません。", "整数で入力してください（例：22）。");
+    if (!/^\d+$/.test(t)) return fail(field, LABELS[field] + "を数として読み取れません。", "半角か全角の数字で入力してください（例：22）。");
+    if (t.length > 6 || Number(t) > 9999) return fail(field, LABELS[field] + "が大きすぎます。", "9,999以下で入力してください。");
+    return { ok: true, v: Number(t) };
+  }
+
+  /** 常勤換算数 → 100倍の整数。空は empty。 */
+  function parseCm(s) {
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    if (/^-/.test(t)) return fail("cm", "常勤換算数は0より小さい数にできません。", "1.00以上で入力してください。");
+    var m = /^(\d+)(?:\.(\d*))?$/.exec(t);
+    if (!m) return fail("cm", "常勤換算数を数として読み取れません。", "数字で入力してください（例：1.6）。");
+    var frac = m[2] || "";
+    if (frac.length > 2) return fail("cm", "常勤換算数は小数第2位までです。", "1.25のように、小数第2位までで入力してください。");
+    if (m[1].length > 4) return fail("cm", "常勤換算数が大きすぎます。", "100以下で入力してください。");
+    var cm100 = Number(m[1]) * 100 + Number((frac + "00").slice(0, 2));
+    if (cm100 < 100) return fail("cm", "常勤のケアマネジャーが1人以上必要です。", "1.00以上で入力してください（常勤換算数が1未満では計算できません）。");
+    if (cm100 > 10000) return fail("cm", "常勤換算数が大きすぎます。", "100以下で入力してください。");
+    return { ok: true, v: cm100 };
+  }
+
+  function daysIn(y, m) {
+    return [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  }
+
+  /** 契約日順リスト。成功時 {seq:[12|35,…], p, k12, k35, dated}。 */
+  function parseList(text) {
+    var lines = String(text == null ? "" : text).split(/\r?\n/);
+    var items = [], dated = 0, undated = 0, n = 0;
+    for (var i = 0; i < lines.length; i++) {
+      var raw = lines[i];
+      var s = (raw.normalize ? raw.normalize("NFKC") : raw).trim();
+      if (s === "") continue;
+      n++;
+      if (n > 3000) return fail("list", "リストが長すぎます（3,000行まで）。", "3,000人以内にしてください。");
+      var m = /^(?:(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})|(\d{4})(\d{2})(\d{2}))?\s*([1-5]|支|要支援)$/.exec(s);
+      if (!m) return fail("list", (i + 1) + "行目を読み取れません。", "「2024-04-01 3」のように、契約日（省略可）と区分（1〜5・支）を書いてください。");
+      var y = m[1] || m[4], mo = m[2] || m[5], d = m[3] || m[6], key = 0;
+      if (y) {
+        y = Number(y); mo = Number(mo); d = Number(d);
+        if (mo < 1 || mo > 12 || d < 1 || d > daysIn(y, mo)) return fail("list", (i + 1) + "行目の契約日が存在しない日付です。", "正しい日付に直してください。");
+        key = y * 10000 + mo * 100 + d;
+        dated++;
+      }
+      var c = m[7], cls = c === "支" || c === "要支援" ? 0 : (c === "1" || c === "2") ? 12 : 35;
+      if (!y && cls !== 0) undated++; /* 要支援は冒頭に置くので、契約日は省略してよい */
+      items.push({ cls: cls, key: key, idx: items.length });
+    }
+    if (dated > 0 && undated > 0) return fail("list", "契約日がある行とない行が混ざっています。", "全行に契約日を付けるか、全行付けずに古い順に並べてください。");
+    var care = items.filter(function (x) { return x.cls !== 0; });
+    var p = items.length - care.length;
+    if (dated > 0) care.sort(function (a, b) { return a.key - b.key || (a.cls === 35 ? 0 : 1) - (b.cls === 35 ? 0 : 1) || a.idx - b.idx; });
+    var seq = care.map(function (x) { return x.cls; });
+    var k35 = seq.filter(function (x) { return x === 35; }).length;
+    return { ok: true, empty: items.length === 0, seq: seq, p: p, k12: seq.length - k35, k35: k35 };
+  }
+
+  function buildCfg(params) {
+    var cfg = {}, changed = false, key;
+    params = params || {};
+    for (key in DEFAULTS) {
+      var raw = params[key];
+      var t = normalize(raw);
+      if (t === "") { cfg[key] = DEFAULTS[key]; continue; }
+      if (!/^\d+$/.test(t) || t.length > 5 || Number(t) < 1) return fail(key, "制度の数値の欄に、1以上の整数以外が入っています。", "1以上の整数で入力するか、空欄にして既定値に戻してください。");
+      cfg[key] = Number(t);
+      if (cfg[key] !== DEFAULTS[key]) changed = true;
+    }
+    if (cfg.thN > cfg.th2 || cfg.thT > cfg.th2) return fail(cfg.thN > cfg.th2 ? "thN" : "thT", "区分の境目の大小が合いません。", "(ii)の始まり（45・50）は(iii)の始まり（60）以下にしてください。");
+    return { ok: true, cfg: cfg, changed: changed };
+  }
+
+  /** 要介護の位置 j（1〜k）が (i)(ii)(iii) のどこかを数える。pOff3 は先に並ぶ要支援の件数の3倍。 */
+  function tierSplit(k, pOff3, cm100, th1, th2, mountain) {
+    if (mountain) return { i: k, ii: 0, iii: 0 };
+    function upto(th) {
+      var N = 3 * th * cm100 - 100 * pOff3;
+      return clamp(N > 0 ? ceilDiv(N, 300) - 1 : 0, 0, k);
+    }
+    var ni = upto(th1), n2 = Math.max(ni, upto(th2));
+    return { i: ni, ii: n2 - ni, iii: k - n2 };
+  }
+
+  /** 区分の件数と、1人ずつの区分（clsAt(j)=12|35）から、単位数と金額（利用者ごとに1円未満切り捨て）を出す。 */
+  function priceOf(tiers, clsAt, k, table, rate100) {
+    var units = 0, yen = rate100 ? 0 : null;
+    for (var j = 1; j <= k; j++) {
+      var ti = j <= tiers.i ? 0 : j <= tiers.i + tiers.ii ? 1 : 2;
+      var u = table[clsAt(j) === 12 ? "c12" : "c35"][ti];
+      units += u;
+      if (rate100) yen += Math.floor(u * rate100 / 100);
+    }
+    return { units: units, yen: yen };
+  }
+
+  function evalOne(c, ari) {
+    var cfg = c.cfg;
+    var base = ari ? cfg.baseT : cfg.baseN, th1 = ari ? cfg.thT : cfg.thN, th2 = cfg.th2;
+    var pre = ari ? "T" : "N";
+    var table = {
+      c12: [cfg["u" + pre + "12i"], cfg["u" + pre + "12ii"], cfg["u" + pre + "12iii"]],
+      c35: [cfg["u" + pre + "35i"], cfg["u" + pre + "35ii"], cfg["u" + pre + "35iii"]]
+    };
+    var k = c.k12 + c.k35, qAdd = c.qOn ? c.q : 0;
+    var cm100 = c.cm100;
+
+    /* 人員基準 */
+    var Nt = 3 * (k + c.unused) + c.p + qAdd;
+    var req = Math.max(1, ceilDiv(Nt, 3 * base));
+    function cap(capCm100) {
+      var Y = 3 * base * capCm100 - 100 * Nt;
+      var ok = Y >= 0;
+      return { ok: ok, remK: ok ? floorDiv(Y, 300) : 0, remS: ok ? floorDiv(Y, 100) : 0, over: ok ? 0 : ceilDiv(-Y, 300) };
+    }
+    var fl = floorDiv(cm100, 100);
+    var A = cap(fl * 100); A.short = Math.max(0, req - fl);
+    var Ap = cap(cm100); Ap.short = Math.max(0, req - ceilDiv(cm100, 100));
+    var B = null;
+    if (c.head) { B = cap(c.head * 100); B.short = Math.max(0, req - c.head); }
+    var jin = { base: base, N3: Nt, req: req, A: A, Ap: Ap, B: B };
+
+    /* 報酬 */
+    var pT = (c.p - c.pX) + qAdd;
+    var Xt = 3 * k + pT;
+    var tori = floorDiv(Xt * 10000, 3 * cm100);
+    var toriExact = mod(Xt * 10000, 3 * cm100) === 0;
+    var rate100 = c.rate100;
+    function seqMax(j) { return j <= c.k35 ? 35 : 12; }
+    function seqMin(j) { return j <= c.k12 ? 12 : 35; }
+    function seqList(j) { return c.seq[j - 1]; }
+    function build(order) {
+      var tiers = tierSplit(k, order === "head" ? pT : 0, cm100, th1, th2, c.mountain);
+      var mx = priceOf(tiers, seqMax, k, table, rate100), mn = priceOf(tiers, seqMin, k, table, rate100);
+      var o = { order: order, tiers: tiers, units: { min: mn.units, max: mx.units }, yen: rate100 ? { min: mn.yen, max: mx.yen } : null, confirmed: null };
+      if (c.seq) {
+        var cf = priceOf(tiers, seqList, k, table, rate100);
+        o.confirmed = { units: cf.units, tiers: tiers, yen: rate100 ? cf.yen : null };
+        o.units = { min: cf.units, max: cf.units };
+        o.yen = rate100 ? { min: cf.yen, max: cf.yen } : null;
+      }
+      return o;
+    }
+    var hou = build(c.order);
+    var other = build(c.order === "head" ? "tail" : "head");
+    var same = other.tiers.i === hou.tiers.i && other.tiers.ii === hou.tiers.ii && other.tiers.iii === hou.tiers.iii;
+    hou.alt = c.mountain || same ? null : { order: other.order, tiers: other.tiers, units: other.units, yen: other.yen, confirmed: other.confirmed };
+    hou.badge = hou.confirmed ? (hou.alt ? "varies" : "confirmed") : (hou.units.min !== hou.units.max ? "range" : "none");
+    hou.Xt = Xt; hou.toriHund = tori; hou.toriExact = toriExact; hou.th1 = th1; hou.mountain = !!c.mountain;
+
+    /* 満額（(i)）であと何件 */
+    var full;
+    if (c.mountain) full = { remK: null, remS: null, remKind: "mountain" };
+    else {
+      var head = c.order === "head";
+      var Y = 3 * th1 * cm100 - (head ? 100 * Xt : 300 * k);
+      var remK = Y > 0 ? ceilDiv(Y, 300) - 1 : 0;
+      if (!head) full = { remK: remK, remS: null, remKind: "tail" };
+      else if (k === 0) full = { remK: remK, remS: null, remKind: "noKaigo" };
+      else full = { remK: remK, remS: Y > 0 ? ceilDiv(Y, 100) - 1 : 0, remKind: "normal" };
+    }
+
+    /* 特定事業所加算の平均 */
+    var pB = c.p + qAdd;
+    var okA = k * 100 < th1 * cm100;
+    var okB = (3 * k + pB) * 100 < 3 * th1 * cm100;
+    var toku = {
+      th: th1, aHund: floorDiv(k * 10000, cm100), bHund: floorDiv((3 * k + pB) * 10000, 3 * cm100),
+      okA: okA, okB: okB, status: okA && okB ? "ok" : (!okA && !okB ? "ng" : "check"),
+      units: TOKU, monthNote: "当月の値"
+    };
+    return { jin: jin, hou: hou, full: full, toku: toku };
+  }
+
+  /**
+   * 計算の入口。
+   * input: { k12,k35,p,cm,head,taisei,area,mountainOffice,pX,order,unused,q,qOn,list,params }（すべて文字列・真偽）
+   */
+  function calc(input) {
+    input = input || {};
+    var c = { mountain: !!input.mountainOffice, order: input.order === "tail" ? "tail" : "head", qOn: !!input.qOn };
+    var f, names = ["k12", "k35", "p"], vals = {};
+    for (var i = 0; i < names.length; i++) {
+      f = parseCount(input[names[i]], names[i]);
+      if (!f.ok) return f;
+      vals[names[i]] = f.v;
+    }
+    var cmr = parseCm(input.cm);
+    if (!cmr.ok) return cmr;
+    c.cm100 = cmr.v;
+    var extra = ["pX", "unused", "q"];
+    for (i = 0; i < extra.length; i++) {
+      f = parseCount(input[extra[i]], extra[i]);
+      if (!f.ok) return f;
+      vals[extra[i]] = f.v;
+    }
+    var list = null, listCount = null;
+    if (input.list != null && String(input.list).trim() !== "") {
+      list = parseList(input.list);
+      if (!list.ok) return list;
+      if (list.empty) list = null;
+    }
+    if (list) { c.k12 = list.k12; c.k35 = list.k35; c.p = list.p; c.seq = list.seq; listCount = { k12: list.k12, k35: list.k35, p: list.p }; }
+    else { c.k12 = vals.k12; c.k35 = vals.k35; c.p = vals.p; c.seq = null; }
+    c.pX = vals.pX; c.unused = vals.unused; c.q = vals.q;
+    if (c.pX > c.p) return fail("pX", "中山間地域等の要支援の人数が、要支援の人数より多くなっています。", "要支援の人数（" + c.p + "人）以下にしてください。");
+    var hs = normalize(input.head);
+    if (hs !== "") {
+      if (!/^\d+$/.test(hs) || hs.length > 4) return fail("head", "実人数を整数として読み取れません。", "1以上の整数で入力してください（例：2）。");
+      c.head = Number(hs);
+      if (c.head < 1) return fail("head", "実人数は1人以上です。", "1以上の整数で入力するか、空欄にしてください。");
+      if (c.head < ceilDiv(c.cm100, 100)) return fail("head", "実人数が常勤換算数より少ないことはありません。", "常勤換算" + (c.cm100 / 100).toFixed(2).replace(/0$/, "").replace(/\.$/, "") + "人なら、実人数は" + ceilDiv(c.cm100, 100) + "人以上です。");
+    } else c.head = 0;
+    var cf = buildCfg(input.params);
+    if (!cf.ok) return cf;
+    c.cfg = cf.cfg;
+    c.rate100 = RATES[input.area] || 0;
+    var sel = input.taisei === "yes" ? "ari" : "nashi";
+    var nashi = evalOne(c, false), ari = evalOne(c, true);
+    return {
+      ok: true, sel: sel, cur: sel === "ari" ? ari : nashi, nashi: nashi, ari: ari,
+      qOnApplied: c.qOn && c.q > 0, listCount: listCount, paramsChanged: cf.changed,
+      cm100: c.cm100, counts: { k12: c.k12, k35: c.k35, p: c.p, pX: c.pX, q: c.q, unused: c.unused }, area: input.area || ""
+    };
+  }
+
+  function yenLump(units, rate100) { return floorDiv(units * rate100, 100); }
+  function shoguu(units) { return floorDiv(units * 21 + 500, 1000); }
+  function formatRate(r100) { return (floorDiv(r100, 100)) + "." + ("0" + mod(r100, 100)).slice(-2); }
+
+  return { calc: calc, DEFAULTS: DEFAULTS, RATES: RATES, yenLump: yenLump, shoguu: shoguu, formatRate: formatRate, parseList: parseList, normalize: normalize };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "home-care-support-caseload-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXT_IDS = ["k12", "k35", "p", "cm", "head", "pX", "unused", "q", "list"];
+  var SEL_IDS = ["taisei", "area", "order"];
+  var CHK_IDS = ["mountainOffice", "qOn", "shoguuOn"];
+  var PARAM_LABELS = {
+    baseN: "人員基準（体制なし）", baseT: "人員基準（体制あり）", thN: "(ii)の始まり（体制なし）", thT: "(ii)の始まり（体制あり）", th2: "(iii)の始まり",
+    uN12i: "(Ⅰ)(i) 要介護1・2", uN12ii: "(Ⅰ)(ii) 要介護1・2", uN12iii: "(Ⅰ)(iii) 要介護1・2",
+    uN35i: "(Ⅰ)(i) 要介護3〜5", uN35ii: "(Ⅰ)(ii) 要介護3〜5", uN35iii: "(Ⅰ)(iii) 要介護3〜5",
+    uT12i: "(Ⅱ)(i) 要介護1・2", uT12ii: "(Ⅱ)(ii) 要介護1・2", uT12iii: "(Ⅱ)(iii) 要介護1・2",
+    uT35i: "(Ⅱ)(i) 要介護3〜5", uT35ii: "(Ⅱ)(ii) 要介護3〜5", uT35iii: "(Ⅱ)(iii) 要介護3〜5"
+  };
+  var paramIds = Object.keys(PARAM_LABELS);
+  var lastText = "";
+
+  /* 制度の数値の欄を作る */
+  var pbox = $("params");
+  paramIds.forEach(function (k) {
+    var d = document.createElement("div");
+    d.className = "field";
+    d.innerHTML = '<label for="param-' + k + '">' + PARAM_LABELS[k] + '</label><input type="text" inputmode="numeric" autocomplete="off" id="param-' + k + '" placeholder="' + C.DEFAULTS[k] + '">';
+    pbox.appendChild(d);
+  });
+
+  function fmt(n) { return Number(n).toLocaleString("ja-JP"); }
+  function hund(h) { return fmt(Math.floor(h / 100)) + "." + ("0" + (h % 100)).slice(-2); }
+  function third(N3) { /* 3倍の値 → 小数第2位切り捨て */
+    var h = Math.floor(N3 * 100 / 3);
+    return hund(h) + (N3 % 3 === 0 ? "" : "…");
+  }
+  function badge(kind, txt) { return '<span class="badge b-' + kind + '">' + txt + "</span>"; }
+
+  function readInput() {
+    var o = {}, params = {};
+    TEXT_IDS.forEach(function (id) { o[id] = $(id).value; });
+    SEL_IDS.forEach(function (id) { o[id] = $(id).value; });
+    CHK_IDS.forEach(function (id) { o[id] = $(id).checked; });
+    paramIds.forEach(function (k) { params[k] = $("param-" + k).value; });
+    o.params = params;
+    return o;
+  }
+
+  function clearErrors() {
+    TEXT_IDS.forEach(function (id) {
+      var e = $(id + "-err");
+      if (e) { e.hidden = true; e.textContent = ""; }
+      $(id).removeAttribute("aria-invalid");
+    });
+    $("params-err").hidden = true; $("params-err").textContent = "";
+    paramIds.forEach(function (k) { $("param-" + k).removeAttribute("aria-invalid"); });
+  }
+  function showError(r) {
+    var inEl = $(r.field), errEl = $(r.field + "-err");
+    if (!errEl) { errEl = $("params-err"); inEl = $("param-" + r.field); $("paramBox").open = true; $("more").open = true; }
+    errEl.textContent = r.error + r.fix;
+    errEl.hidden = false;
+    if (inEl) inEl.setAttribute("aria-invalid", "true");
+    if (["pX", "unused", "q", "list"].indexOf(r.field) >= 0) $("more").open = true;
+    if (r.field === "list") $("listBox").open = true;
+  }
+
+  /* ---- 各カードの組み立て ---- */
+  function cardJin(r, t) {
+    var j = t.jin, s = "";
+    function row(label, o, extra) {
+      if (!o) return "";
+      var detail = o.ok
+        ? "あと 要介護 <span class=\"num\">" + fmt(o.remK) + "</span>人／要支援 <span class=\"num\">" + fmt(o.remS) + "</span>人"
+        : (label.indexOf("A 安全") === 0 ? "<span class=\"num\">" + fmt(o.short) + "</span>人不足" : "<span class=\"num\">" + fmt(o.over) + "</span>件分 超過");
+      return "<tr><td>" + label + (extra || "") + "</td><td>" + (o.ok ? badge("ok", "適合") : badge("ng", "不足")) + "</td><td>" + detail + "</td></tr>";
+    }
+    s += '<h2>① 人員基準（' + j.base + '件ごとに常勤1人）</h2>';
+    s += '<div class="row"><span class="big">' + j.req + '<small> 人必要</small></span><span>換算件数 <span class="num">' + third(j.N3) + "</span>件</span></div>";
+    s += '<table class="t"><thead><tr><th>見方</th><th>判定</th><th>残り（件数の余裕）</th></tr></thead><tbody>';
+    s += row("A 安全側", j.A, " " + badge("info", "既定"));
+    s += row("A' 比例", j.Ap);
+    s += j.B ? row("B 実人数", j.B) : '<tr><td>B 実人数</td><td colspan="2" class="hint">実人数を入れると出ます</td></tr>';
+    s += "</tbody></table>";
+    s += '<div class="box warn">' + badge("warn", "要確認") + ' 非常勤ケアマネジャーを常勤換算で数えるか実人数で数えるかは、法令・通知に明文がありません。Aは常勤換算の整数部分だけを数える、いちばん厳しい見方です（例：常勤換算1.6人は1人分）。<b>確認先：指定権者（市町村）</b></div>';
+    if (t.jin.req > 1 && t.jin.A.ok === false && t.jin.Ap.ok) s += '<p class="hint">Aでは不足でも、A\'（比例）では収まる入力です。どの見方になるかを市町村に確認してください。</p>';
+    return s;
+  }
+
+  function unitsText(u) { return u.min === u.max ? fmt(u.min) + "単位" : fmt(u.min) + "〜" + fmt(u.max) + "単位"; }
+  function yenText(y) { return y ? (y.min === y.max ? fmt(y.min) : fmt(y.min) + "〜" + fmt(y.max)) + "円" : ""; }
+  function tierText(ti) { return "(i) " + fmt(ti.i) + "件・(ii) " + fmt(ti.ii) + "件・(iii) " + fmt(ti.iii) + "件"; }
+
+  function cardHou(r, t, opts) {
+    var h = t.hou, s = "";
+    s += "<h2>② 報酬の逓減制（" + (r.sel === "ari" ? "体制あり・(Ⅱ)" : "体制なし・(Ⅰ)") + "）</h2>";
+    s += '<div class="row"><span class="big">' + hund(h.toriHund) + (h.toriExact ? "" : "…") + '<small> 件（取扱件数）</small></span></div>';
+    if (h.mountain) {
+      s += '<p>中山間地域等の事業所のため、件数にかかわらず(i)を適用します。</p>';
+    }
+    s += '<p style="margin:6px 0 0">区分：<span class="num">' + tierText(h.tiers) + '</span></p>';
+    s += '<div class="row" style="margin-top:6px"><span class="big" style="font-size:26px">' + unitsText(h.units) + '</span>' + (h.badge === "confirmed" ? badge("ok", "確定値（契約日順リスト）") : h.badge === "varies" ? badge("warn", "要確認（並べ方で変動）") : h.badge === "range" ? badge("warn", "幅で表示") : "") + "</div>";
+    if (h.badge === "range") s += '<p class="hint">要介護1・2と3〜5が混在する場合、どちらが(ii)(iii)に入るかは契約日順で決まり、公式の按分式はありません。最小は要介護1・2を先に、最大は3〜5を先に並べた場合です。詳細設定で契約日順リストを入れると確定できます。</p>';
+    if (h.yen) {
+      s += '<p style="margin:6px 0 0">参考金額：<span class="num">' + yenText(h.yen) + '</span>（単価' + C.formatRate(C.RATES[r.area]) + '円・利用者ごとに1円未満切り捨てて合計。実際の請求額と異なる場合があります）</p>';
+    } else s += '<p class="hint">地域区分を選ぶと金額（参考）も出ます。</p>';
+    if (opts.shoguu) {
+      var a = C.shoguu(h.units.min), b = C.shoguu(h.units.max);
+      s += '<p style="margin:6px 0 0">処遇改善加算（参考）：<span class="num">' + (a === b ? fmt(a) : fmt(a) + "〜" + fmt(b)) + '</span>単位（所定単位数×21/1000・四捨五入。令和8年6月1日施行）' + badge("warn", "端数処理は要確認") + "</p>";
+    }
+    if (h.alt) {
+      var altName = h.alt.order === "tail" ? "要支援を末尾に置いた場合" : "要支援を冒頭に置いた場合";
+      s += '<div class="box warn">' + badge("warn", "要確認") + " 要支援の並べ方で結果が変わります。" + altName + "：<span class=\"num\">" + tierText(h.alt.tiers) + "・" + unitsText(h.alt.units) + (h.alt.yen ? "・" + yenText(h.alt.yen) : "") + "</span>。<b>確認先：保険者（市町村）</b></div>";
+    }
+    if (r.listCount) s += '<p class="hint">契約日順リストから集計：要介護1・2 ' + r.listCount.k12 + "人／要介護3〜5 " + r.listCount.k35 + "人／要支援 " + r.listCount.p + "人。</p>";
+
+    /* 体制あり・なしの比較 */
+    var n = r.nashi, a2 = r.ari;
+    s += '<table class="t cmp"><thead><tr><th></th><th class="n">体制なし</th><th class="n">体制あり</th></tr></thead><tbody>';
+    s += "<tr><td>必要人数（人員基準）</td><td class=\"n\">" + n.jin.req + "人</td><td class=\"n\">" + a2.jin.req + "人</td></tr>";
+    s += "<tr><td>(i)の件数</td><td class=\"n\">" + fmt(n.hou.tiers.i) + "</td><td class=\"n\">" + fmt(a2.hou.tiers.i) + "</td></tr>";
+    s += "<tr><td>(ii)の件数</td><td class=\"n\">" + fmt(n.hou.tiers.ii) + "</td><td class=\"n\">" + fmt(a2.hou.tiers.ii) + "</td></tr>";
+    s += "<tr><td>(iii)の件数</td><td class=\"n\">" + fmt(n.hou.tiers.iii) + "</td><td class=\"n\">" + fmt(a2.hou.tiers.iii) + "</td></tr>";
+    s += "<tr><td>単位数</td><td class=\"n\">" + unitsText(n.hou.units).replace("〜", "〜<br>") + "</td><td class=\"n\">" + unitsText(a2.hou.units).replace("〜", "〜<br>") + "</td></tr>";
+    s += "</tbody></table>";
+    s += '<p class="hint">体制ありは、ケアプランデータ連携システムの利用・事務職員の配置・市町村への届出が必要です。</p>';
+    s += '<p class="hint">月途中の区分変更は、月末に給付管理する区分で数えてください（<b>確認先：保険者</b>）。</p>';
+    return s;
+  }
+
+  function cardFull(r, t) {
+    var f = t.full, k = t.toku, s = "";
+    s += "<h2>③ 満額（(i)）であと何件・特定事業所加算</h2>";
+    if (f.remKind === "mountain") {
+      s += "<p>中山間地域等の事業所は逓減制がないため、件数による上限はありません。</p>";
+    } else {
+      s += '<div class="row"><span class="big">要介護 あと ' + fmt(f.remK) + '<small> 人</small></span>';
+      if (f.remKind === "normal") s += '<span class="big">要支援 あと ' + fmt(f.remS) + '<small> 人</small></span>';
+      s += "</div>";
+      if (f.remKind === "noKaigo") s += '<p class="hint">要介護が0人のため、要支援の「あと何件」は該当なしです（予防支援費に逓減制はありません）。</p>';
+      else if (f.remKind === "tail") s += '<p class="hint">要支援を末尾に置く並べ方では、要支援が増えても居宅介護支援費の区分は変わりません（影響なし）。</p>';
+      else s += '<p class="hint">いまの人数に加えて、新しい利用者（契約日が最新）が全員(i)に入る人数です。要支援は冒頭に入り、既存の要介護を1/3件ずつ後ろへ押します。</p>';
+      if (t.jin.A.ok) {
+        var capA = t.jin.A.remK;
+        s += '<p style="margin:6px 0 0">人員基準（A）の残りは要介護 <span class="num">' + fmt(capA) + '</span>人。<b>実際に受けられる目安は小さい方</b>の <span class="num">' + fmt(Math.min(f.remK, capA)) + "</span>人です（満額で、かつ人員基準に収まる範囲）。</p>";
+      } else {
+        s += '<p style="margin:6px 0 0">人員基準（A）を満たしていないため、増やす前に常勤換算数や体制を見直す必要があります（不足 <span class="num">' + fmt(t.jin.A.short) + "</span>人）。</p>";
+      }
+    }
+    s += '<h2 style="margin-top:22px">特定事業所加算の平均件数（' + k.th + '名未満が要件）</h2>';
+    var st = k.status === "ok" ? badge("ok", "平均要件は充足") : k.status === "ng" ? badge("ng", "平均要件は不充足") : badge("warn", "要確認");
+    s += '<div class="row">' + st + "</div>";
+    s += '<table class="t"><thead><tr><th>平均の取り方（当月の値）</th><th class="n">平均</th><th>判定</th></tr></thead><tbody>';
+    s += "<tr><td>a：要介護のみ</td><td class=\"n\">" + hund(k.aHund) + "</td><td>" + (k.okA ? badge("ok", "未満") : badge("ng", "以上")) + "</td></tr>";
+    s += "<tr><td>b：要支援の1/3を含む</td><td class=\"n\">" + hund(k.bHund) + "</td><td>" + (k.okB ? badge("ok", "未満") : badge("ng", "以上")) + "</td></tr>";
+    s += "</tbody></table>";
+    if (k.status === "check") s += '<div class="box warn">' + badge("warn", "要確認") + " aとbで判定が分かれました。要支援の算入、平均を取る期間、分母（常勤換算か実人数か）は明文がありません。<b>確認先：指定権者（市町村）</b></div>";
+    else s += '<p class="hint">平均の期間・分母・要支援の算入は明文がないため、入力した月の値で計算しています（確認先：指定権者）。加算の単位数は(Ⅰ)519・(Ⅱ)421・(Ⅲ)323・(A)114（参考）で、平均件数以外の要件はこのツールでは見ていません。</p>';
+    return s;
+  }
+
+  function summaryText(r) {
+    var t = r.cur, h = t.hou, j = t.jin;
+    var lines = ["居宅介護支援 担当件数・逓減制計算（" + (r.sel === "ari" ? "体制あり" : "体制なし") + "）"];
+    lines.push("人員基準：換算件数 " + third(j.N3) + "件 → 必要" + j.req + "人（A：" + (j.A.ok ? "適合" : "不足" + j.A.short + "人") + "／A'：" + (j.Ap.ok ? "適合" : "不足") + (j.B ? "／B：" + (j.B.ok ? "適合" : "不足") : "") + "）");
+    lines.push("取扱件数 " + hund(h.toriHund) + (h.toriExact ? "" : "…") + "件：" + tierText(h.tiers));
+    lines.push("単位数 " + unitsText(h.units) + (h.yen ? "（参考 " + yenText(h.yen) + "）" : ""));
+    if (t.full.remKind === "normal") lines.push("満額であと：要介護" + t.full.remK + "人・要支援" + t.full.remS + "人");
+    else if (t.full.remK != null) lines.push("満額であと：要介護" + t.full.remK + "人");
+    lines.push("特定事業所加算の平均：a " + hund(t.toku.aHund) + "／b " + hund(t.toku.bHund) + "（" + t.toku.th + "名未満が要件）");
+    lines.push("※目安です。要確認の点は指定権者（市町村）・保険者に確認してください。https://nhonyx.com/home-care-support-caseload-calculator/");
+    return lines.join("\n");
+  }
+
+  var outEl = $("out"), emptyEl = $("empty"), copyBtn = $("copy");
+
+  function render() {
+    clearErrors();
+    var r = C.calc(readInput());
+    if (!r.ok) {
+      outEl.hidden = true; outEl.innerHTML = "";
+      copyBtn.disabled = true; lastText = "";
+      if (r.empty) { emptyEl.hidden = false; emptyEl.textContent = "人数と常勤換算数を入れると、結果がここに出ます。"; }
+      else { emptyEl.hidden = false; emptyEl.textContent = "入力を直すと、結果がここに出ます。"; showError(r); }
+      save();
+      return;
+    }
+    emptyEl.hidden = true;
+    var opts = { shoguu: $("shoguuOn").checked };
+    var html = "";
+    if (r.paramsChanged) html += '<div class="box warn" style="margin:0 0 16px">' + badge("warn", "数値を変更中") + " 制度の数値を既定（令和8年6月1日時点）から変えて計算しています。</div>";
+    if (r.qOnApplied) html += '<div class="box warn" style="margin:0 0 16px">' + badge("warn", "改定案・未決定") + " 介護予防ケアマネジメント " + r.counts.q + "人を1/3件で算入した仮計算です（下のカード①②③すべてに反映）。令和9年度改定の案で、決まっていません。</div>";
+    html += '<div class="card">' + cardJin(r, r.cur) + "</div>";
+    html += '<div class="card">' + cardHou(r, r.cur, opts) + "</div>";
+    html += '<div class="card">' + cardFull(r, r.cur) + "</div>";
+    outEl.innerHTML = html;
+    outEl.hidden = false;
+    lastText = summaryText(r);
+    copyBtn.disabled = false;
+    save();
+  }
+
+  function save() {
+    try {
+      var o = readInput();
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      TEXT_IDS.concat(SEL_IDS).forEach(function (id) { if (typeof v[id] === "string") $(id).value = v[id]; });
+      CHK_IDS.forEach(function (id) { if (typeof v[id] === "boolean") $(id).checked = v[id]; });
+      if (v.params) paramIds.forEach(function (k) { if (typeof v.params[k] === "string") $("param-" + k).value = v.params[k]; });
+    } catch (e) {}
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  var inputs = TEXT_IDS.concat(SEL_IDS, CHK_IDS, paramIds.map(function (k) { return "param-" + k; }));
+  inputs.forEach(function (id) {
+    var el = $(id);
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
