@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>電気主任技術者 実務経験 計算｜認定免状・外部委託承認（無料）</title>
+<meta name="description" content="電気主任技術者の認定免状・外部委託承認に必要な実務経験が、あと何か月で足りるかを年月の入力で計算。交付前1/2・講習訓練短縮・限定設備・21件換算に対応し、要確認点は両方の値を表示します。">
+<link rel="canonical" href="https://nhonyx.com/chief-electrical-engineer-experience-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="電気主任技術者 認定免状・外部委託承認 実務経験到達計算">
+<meta property="og:description" content="電気主任技術者の認定免状・外部委託承認に必要な実務経験が、あと何か月で足りるかを年月の入力で計算。交付前1/2・講習訓練短縮・限定設備・21件換算に対応し、要確認点は両方の値を表示します。">
+<meta property="og:url" content="https://nhonyx.com/chief-electrical-engineer-experience-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #8a5300; --warn-bg: #fff4de; --ok: #0d6b3a; --ok-bg: #e3f5ea; --mute-bg: #eceff2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f3c26b; --warn-bg: #3a2e14; --ok: #7bd9a0; --ok-bg: #15301f; --mute-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 14px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    flex: 1 1 0; font: inherit; font-size: 16px; font-weight: 600; min-height: 48px; padding: 8px 10px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  .tab[aria-selected="true"] { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); }
+  .note-top { font-size: 14px; color: var(--sub); margin: 0 0 14px; }
+  .group-title { font-size: 17px; margin: 18px 0 8px; }
+  .row { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 0; margin-bottom: 12px; }
+  .row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-weight: 700; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; align-items: end; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.small { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .chk { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; min-height: 44px; }
+  .chk input { width: 24px; height: 24px; margin: 8px 0 0; flex: none; }
+  .result { margin-top: 18px; padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .result-label { font-size: 14px; color: var(--sub); }
+  .result-main { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .result-value { font-size: 32px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; line-height: 1.6; }
+  .badge.check { background: var(--warn-bg); color: var(--warn); }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.info { background: var(--accent-weak); color: var(--accent); }
+  .badge.excl { background: var(--mute-bg); color: var(--sub); }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .stat { background: var(--card); border-radius: 10px; padding: 8px 10px; }
+  .stat b { display: block; font-size: 22px; line-height: 1.3; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stat span { font-size: 13px; color: var(--sub); }
+  .basis { font-size: 14px; color: var(--sub); margin: 4px 0 8px; }
+  .cands { margin: 12px 0 0; padding: 0; list-style: none; }
+  .cands li { background: var(--card); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; font-size: 15px; line-height: 1.6; }
+  .cands .t { font-weight: 700; }
+  .cands .best { outline: 2px solid var(--accent); }
+  .box { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--text); font-size: 15px; line-height: 1.7; }
+  .box h3 { margin: 0 0 4px; font-size: 16px; color: var(--warn); }
+  .box ul { margin: 4px 0 0; padding-left: 20px; }
+  .box li { margin-bottom: 4px; }
+  .copy-row { margin-top: 12px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; display: block; overflow-x: auto; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; white-space: nowrap; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .result-value { font-size: 28px; }
+    .stat b { font-size: 17px; }
+    .tab { font-size: 14px; padding: 8px 4px; line-height: 1.35; }
+    select { font-size: 14.5px; padding-left: 10px; padding-right: 40px; background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>電気主任技術者 認定免状・外部委託承認 実務経験到達計算</h1>
+  <p class="lead">実務経験があと何か月で足りるかを、年月を入れるだけで計算します。交付前の1/2、講習・訓練による短縮、限定需要設備の1年減、21件・21日換算に対応しています。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">計算する</h2>
+    <div class="tabs" role="tablist" aria-label="制度の選択">
+      <button type="button" class="tab" role="tab" id="tab-a" aria-selected="true" aria-controls="panel-a">認定で免状を取る</button>
+      <button type="button" class="tab" role="tab" id="tab-b" aria-selected="false" aria-controls="panel-b"><span style="display:inline-block">外部委託の</span><span style="display:inline-block">承認を受ける</span></button>
+    </div>
+    <p class="note-top">試験合格による免状交付は実務経験が不要です。このツールは、それとは別の制度（認定・外部委託承認）の計算です。</p>
+
+    <div class="field">
+      <label for="base">基準月（実績として数える最後の月）</label>
+      <input type="text" id="base" inputmode="numeric" autocomplete="off" placeholder="例：2026-11">
+      <p class="hint">既定は今日の前月です（証明期間の最終月は証明日の前月まで）。年月は 2026-04・2026/4・202604・2026年4月 のどれでも入力できます。</p>
+    </div>
+
+    <div id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+      <div class="field">
+        <label for="a-target">取りたい免状</label>
+        <select id="a-target">
+          <option value="3">第三種（500V以上）</option>
+          <option value="2">第二種（1万V以上）</option>
+          <option value="1">第一種（5万V以上）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="a-route">ルート</label>
+        <select id="a-route"></select>
+        <p class="hint" id="a-route-hint"></p>
+      </div>
+      <div class="field" id="f-grad">
+        <label for="a-grad" id="a-grad-label">卒業（大学院は修了）年月</label>
+        <input type="text" id="a-grad" inputmode="numeric" autocomplete="off" placeholder="例：2025-03">
+      </div>
+      <div class="field" id="f-lower" hidden>
+        <label for="a-lower" id="a-lower-label">下位免状の交付年月</label>
+        <input type="text" id="a-lower" inputmode="numeric" autocomplete="off" placeholder="例：2021-06">
+        <p class="hint">交付を受けた月は数えず、翌月から数えます。認定校の卒業者は、このルートの対象外です。</p>
+      </div>
+      <div class="field" id="f-supp">
+        <label for="a-supp">単位不足の補完（あれば）</label>
+        <select id="a-supp">
+          <option value="none">補完なし</option>
+          <option value="credit">科目等履修で単位を取得</option>
+          <option value="exam">一次試験の科目合格で補完</option>
+        </select>
+      </div>
+      <div class="field" id="f-suppym" hidden>
+        <label for="a-suppym">単位取得（科目合格）の年月</label>
+        <input type="text" id="a-suppym" inputmode="numeric" autocomplete="off" placeholder="例：2025-12">
+        <p class="hint">取得した月まで（その月を含む）の経験は1/2として数えます。</p>
+      </div>
+    </div>
+
+    <div id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+      <p class="group-title">持っている免状と交付年月（持っていないものは空欄）</p>
+      <div class="field"><label for="b-lic1">第一種の交付年月</label><input type="text" id="b-lic1" inputmode="numeric" autocomplete="off" placeholder="例：2024-06"></div>
+      <div class="field"><label for="b-lic2">第二種の交付年月</label><input type="text" id="b-lic2" inputmode="numeric" autocomplete="off" placeholder="例：2023-04"></div>
+      <div class="field"><label for="b-lic3">第三種の交付年月</label><input type="text" id="b-lic3" inputmode="numeric" autocomplete="off" placeholder="例：2019-03"></div>
+      <div class="field">
+        <label for="b-kosyu">保安管理業務講習の修了年月（あれば）</label>
+        <input type="text" id="b-kosyu" inputmode="numeric" autocomplete="off" placeholder="例：2025-10">
+        <p class="hint">第二種・第三種で使えます。</p>
+      </div>
+      <div class="field">
+        <label for="b-kunren">保安管理業務訓練の修了年月（あれば）</label>
+        <input type="text" id="b-kunren" inputmode="numeric" autocomplete="off" placeholder="例：2025-03">
+        <p class="hint">第一種は訓練のみ、第二種・第三種は講習と訓練の両方が必要です。</p>
+      </div>
+      <div class="field">
+        <label class="chk" for="b-limited"><input type="checkbox" id="b-limited"><span>限定需要設備のみを受託する（300kVA以下・キュービクル式・PF・S形の全条件。1年減）</span></label>
+        <p class="hint">300kVAちょうどは「以下」で含みます。</p>
+      </div>
+    </div>
+
+    <p class="group-title">実務期間（対象電圧以上の電気工作物に従事した期間）</p>
+    <div id="rows"></div>
+    <button type="button" class="btn" id="add-row">期間を追加</button>
+    <p class="hint" id="rows-hint"></p>
+
+    <p class="err" id="err" role="alert" hidden></p>
+
+    <div class="result" id="result-box" aria-live="polite" hidden>
+      <div class="result-label" id="r-label">到達予定月</div>
+      <div class="result-main">
+        <output class="result-value" id="r-value">—</output>
+        <span class="badge check" id="r-badge">目安・要確認</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="r-have">—</b><span>算入月数</span></div>
+        <div class="stat"><b id="r-need">—</b><span>必要月数</span></div>
+        <div class="stat"><b id="r-short">—</b><span>不足月数</span></div>
+      </div>
+      <p class="basis" id="r-basis"></p>
+      <ul class="cands" id="r-cands"></ul>
+      <div class="box" id="r-alts" hidden></div>
+      <div class="box" id="r-checks"></div>
+      <div class="copy-row"><button type="button" class="btn" id="copy">結果をコピー</button></div>
+    </div>
+    <p class="hint" id="empty-hint">必要な年月を入れると、ここに結果が出ます。</p>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>上のタブで、免状を認定で取るか（認定免状）、保安管理業務の外部委託承認を受けるか（外部委託承認）を選びます。</li>
+      <li>免状の種類、卒業年月や免状の交付年月などを入れます。年月は「2026-04」のように入力します。</li>
+      <li>実務期間を入れます。開始と終了の年月、扱った電気工作物の電圧を選びます。終了を空にすると基準月まで続いているものとして数えます。</li>
+      <li>結果に、到達予定月（目安）、算入月数、必要月数、不足月数が出ます。要確認の点は結果の下に理由と確認先を表示します。</li>
+    </ol>
+    <p>例：三種を高校卒（2024年3月）で認定申請する場合、卒業前の7か月を1/2の3.5か月相当、卒業後を2024年4月から継続すると、到達予定は2026年12月です。外部委託承認で三種の免状を2019年3月に交付され、2017年4月から従事している場合は、交付前の24か月が12か月相当となり、2023年3月に5年分に達します。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>認定免状は、主任技術者資格等に関する省令の表にある年数で計算します。第三種は大学1年・短大高専2年・高校3年（500V以上）、第二種は大学3年・短大高専5年（1万V以上）、第一種は大学5年（5万V以上）です。卒業前の経験は1/2、卒業後は全期間を数えます。第二種は第三種の免状交付後5年、第一種は第二種の免状交付後5年のルート（認定校の卒業者以外が対象）もあり、こちらは交付の翌月から数えます。</p>
+    <p>外部委託承認は、経済産業省告示（平成15年第249号）の年数で計算します。第一種3年・第二種4年・第三種5年です。第二種・第三種で保安管理業務講習を修了すると3年、講習と訓練を免状交付後に修了すると2年（第一種は訓練のみで2年）に短縮されます。免状の交付前の期間は1/2で数えます。限定需要設備（300kVA以下・キュービクル式・PF・S形の全条件）のみを受託する場合は、さらに1年減ります。補助者などは点検21件で1か月、電気工事業者は21日で1か月に換算し、1か月で21を超えた分は他の月に回しません。</p>
+    <p>内部では半月単位の整数で数えるので、1/2の端数で誤差は出ません。月は開始月と終了月の両方を数え、同じ月に重なる期間は1回だけ数えます。基準月より後は、毎月フルに従事を続ける前提で到達月を求めます。</p>
+
+    <h2>注意点・確認先</h2>
+    <ul>
+      <li>結果はあくまで目安です。申請の可否は、申請先の産業保安監督部（認定免状・外部委託承認の窓口）や経済産業省電力安全課で必ず確認してください。</li>
+      <li>解釈が分かれる点は、断定せず両方の値を出します。たとえば、講習のみで3年にする場合の「交付後に修了」の要件、2024年11月改正の経過措置、複数の免状を持つときの「交付前」の基準、21件・21日に満たない月の合算、一次試験の科目合格で補完するときの1/2、(B)の電圧の下限、限定需要設備の承認範囲です。</li>
+      <li>認められる業務かどうか（設計のみのデスクワークは不算入など）は判定しません。電圧区分は、受電電圧か設備の電圧かの基準が明文で確認できないため、あなたが選んだ区分をそのまま使います。1万V・5万V・500Vちょうどは「以上」の側です。</li>
+      <li>ダム水路主任技術者の免状は対象外です。入力した内容はブラウザの中だけで計算し、外部には送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>認定免状と外部委託承認は何が違いますか？</h3>
+    <p>認定免状は、学歴と実務経験で電気主任技術者免状の交付を受ける制度です。外部委託承認は、免状を持つ人が電気管理技術者などとして保安管理業務を受託するための承認で、必要な実務期間の定めが別にあります。根拠も年数も別なので、タブを分けています。</p>
+    <h3>免状の交付前の経験は、どう数えますか？</h3>
+    <p>外部委託承認では、免状の交付を受けた日より前の期間を1/2として数えます。このツールは交付月も1/2の側に入れます（安全側）。認定免状の学歴ルートも、卒業前は1/2で、卒業月は1/2の側です。下位免状ルートは交付前を数えません。</p>
+    <h3>点検21件・21日はどう数えますか？</h3>
+    <p>補助者や保安業務従事者は点検等21件で1か月、電気工事業者は21日で1か月です。月ごとに件数（日数）をカンマで区切って入れてください。21を超えた分は他の月に回せません。21に満たない月どうしを合算できる点は解釈が分かれるため、合算なしを基本の値にして、合算ありの値も併記します。</p>
+    <h3>月の数え方は？</h3>
+    <p>開始月と終了月の両方を数えます（例：2020年4月〜2025年4月＝5年1か月）。月の途中での就退職の扱いは明文が見つからないため、要確認として注記しています。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   月は「年×12＋(月−1)」の通し番号（mi）。内部は半月単位の整数（1/2月＝1、1月＝2）。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var VOLT = { lt500: 0, v500: 1, v10k: 2, v50k: 3 };
+  var SEKO_MI = 2024 * 12 + 10; /* 2024-11（講習＋訓練の第5号の施行月） */
+  var NEED_A = { "1": { univ: 60, lower: 60 }, "2": { univ: 36, college: 60, lower: 60 }, "3": { univ: 12, college: 24, high: 36 } };
+  var MINRANK_A = { "1": 3, "2": 2, "3": 1 };
+  var BASE_B = { 1: 36, 2: 48, 3: 60 };
+  var LIC_NAME = { 1: "第一種", 2: "第二種", 3: "第三種" };
+
+  function fail(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function ymStr(mi) { return Math.floor(mi / 12) + "-" + pad2((mi % 12) + 1); }
+  function fmtYm(mi) { return Math.floor(mi / 12) + "年" + ((mi % 12) + 1) + "月"; }
+
+  /** 年月を読み取る。空は {empty:true}、不正は {error,fix}、正しければ {mi} */
+  function parseYm(s, label, field) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/\s/g, "");
+    if (s === "") return { empty: true };
+    var m = /^(\d{4})[-\/.年]?(\d{1,2})月?$/.exec(s);
+    var bad = fail(field, label + "を年月として読み取れません。", "2026-04 の形（年4桁・月）で入力してください。");
+    if (!m) return bad;
+    var y = Number(m[1]), mo = Number(m[2]);
+    if (mo < 1 || mo > 12) return fail(field, label + "の月が範囲外です。", "月は1〜12で入力してください。");
+    if (y < 1950 || y > 2100) return fail(field, label + "の年が範囲外です。", "1950〜2100年の範囲で入力してください。");
+    return { mi: y * 12 + mo - 1 };
+  }
+
+  /** 件数・日数の列を読み取る（全角・読点・空白区切りも可） */
+  function parseCounts(s, kind, field) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    var parts = s.split(/[,、，\s]+/).filter(function (x) { return x !== ""; });
+    if (!parts.length) return fail(field, "月ごとの" + (kind === "works" ? "日数" : "件数") + "が空です。", "開始月から順に、月ごとの数をカンマで区切って入力してください（例：25,21,10）。");
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (!/^\d+$/.test(parts[i])) return fail(field, "月ごとの" + (kind === "works" ? "日数" : "件数") + "は0以上の整数で入力してください。", "小数や文字は使えません（例：25,21,10）。");
+      var n = Number(parts[i]);
+      if (kind === "works" && n > 31) return fail(field, "1か月の日数は31日までです。", "日数を直してください。");
+      if (n > 99999) return fail(field, "件数が大きすぎます。", "99999以下で入力してください。");
+      out.push(n);
+    }
+    return { counts: out };
+  }
+
+  /** 期間の行を読み取る */
+  function parseRows(rows, baseMi, isB) {
+    var out = [], clamped = false, hasPartial = false, hasLow = false, anyRow = false;
+    for (var i = 0; i < (rows || []).length; i++) {
+      var r = rows[i] || {};
+      var f = "row" + i + ".";
+      var blank = String(r.start || "").trim() === "" && String(r.end || "").trim() === "" && String(r.counts || "").trim() === "";
+      if (blank) continue;
+      anyRow = true;
+      var nm = "期間" + (i + 1) + "の";
+      var st = parseYm(r.start, nm + "開始", f + "start");
+      if (st.error) return st;
+      if (st.empty) return fail(f + "start", nm + "開始年月が空です。", "開始年月を入力してください。");
+      var en = parseYm(r.end, nm + "終了", f + "end");
+      if (en.error) return en;
+      if (!en.empty && en.mi < st.mi) return fail(f + "end", nm + "終了が開始より前です。", "終了を開始以降の年月にしてください。");
+      if (st.mi > baseMi) return fail(f + "start", nm + "開始が基準月より後です。", "基準月を後の年月にするか、開始を直してください。");
+      var origEnd = en.empty ? baseMi : en.mi;
+      var endMi = Math.min(origEnd, baseMi);
+      if (origEnd > baseMi) clamped = true;
+      var kind = isB && (r.kind === "assist" || r.kind === "works") ? r.kind : "resident";
+      var volt = VOLT[r.volt] === undefined ? "v10k" : r.volt;
+      var counts = null;
+      if (kind !== "resident") {
+        var c = parseCounts(r.counts, kind, f + "counts");
+        if (c.error) return c;
+        var spanOrig = origEnd - st.mi + 1, spanCl = endMi - st.mi + 1;
+        if (c.counts.length !== spanOrig && c.counts.length !== spanCl) {
+          return fail(f + "counts", nm + "月数と件数の数が合いません。", "開始月から終了月まで" + spanOrig + "か月分の数を入力してください（いま" + c.counts.length + "個）。");
+        }
+        counts = c.counts;
+        hasPartial = true;
+      }
+      if (VOLT[volt] < 1) hasLow = true;
+      out.push({ startMi: st.mi, endMi: endMi, kind: kind, volt: volt, counts: counts });
+    }
+    return { rows: out, anyRow: anyRow, clamped: clamped, hasPartial: hasPartial, hasLow: hasLow };
+  }
+
+  /**
+   * 算入の中心計算。sp = { rows, baseMi, minRank, needHalf, weight(mi)→0/1/2, pool }
+   * 21件・21日以上の月は1月、未満の月は（pool のとき）区分ごと・前後ごとに合算して21ごとに1月。
+   */
+  function evalCore(sp) {
+    var full = {}, acc = { assist: {}, works: {} }, mi, k;
+    sp.rows.forEach(function (r) {
+      if (VOLT[r.volt] < sp.minRank) return;
+      for (var m = r.startMi; m <= r.endMi; m++) {
+        if (r.kind === "resident") full[m] = true;
+        else acc[r.kind][m] = (acc[r.kind][m] || 0) + (r.counts[m - r.startMi] || 0);
+      }
+    });
+    ["assist", "works"].forEach(function (kd) {
+      for (k in acc[kd]) if (acc[kd][k] >= 21) full[k] = true;
+    });
+    var pools = { assist: { pre: 0, post: 0 }, works: { pre: 0, post: 0 } };
+    ["assist", "works"].forEach(function (kd) {
+      for (k in acc[kd]) {
+        if (full[k]) continue;
+        var w = sp.weight(Number(k));
+        if (w === 0) continue;
+        pools[kd][w === 1 ? "pre" : "post"] += acc[kd][k];
+      }
+    });
+    var extraHalf = 0, extraMonths = 0;
+    ["assist", "works"].forEach(function (kd) {
+      var a = Math.floor(pools[kd].pre / 21), b = Math.floor(pools[kd].post / 21);
+      extraHalf += a + 2 * b;
+      extraMonths += a + b;
+    });
+    var list = [];
+    for (k in full) { mi = Number(k); var wt = sp.weight(mi); if (wt > 0 && mi <= sp.baseMi) list.push([mi, wt]); }
+    list.sort(function (x, y) { return x[0] - y[0]; });
+    var sum = 0, preHalf = 0, reachMi = null, i;
+    for (i = 0; i < list.length; i++) {
+      sum += list[i][1];
+      if (list[i][1] === 1) preHalf += 1;
+      if (reachMi === null && sum >= sp.needHalf) reachMi = list[i][0];
+    }
+    var total = sum + (sp.pool ? extraHalf : 0);
+    if (reachMi === null && total >= sp.needHalf) reachMi = sp.baseMi;
+    if (reachMi === null) {
+      var cum = total, m2 = sp.baseMi;
+      for (i = 0; i < 1200; i++) {
+        m2++;
+        cum += sp.weight(m2);
+        if (cum >= sp.needHalf) { reachMi = m2; break; }
+      }
+    }
+    return { haveHalf: total, preHalf: preHalf, reachMi: reachMi, fullCount: list.length, extraMonths: extraMonths };
+  }
+
+  /** 到達月・不足月を整える（minReachMi＝講習・訓練の修了月以降にする） */
+  function finish(core, baseMi, minReachMi) {
+    var reachMi = core.reachMi;
+    if (reachMi !== null && minReachMi != null && minReachMi > reachMi) reachMi = minReachMi;
+    return {
+      reachMi: reachMi,
+      reachYm: reachMi === null ? null : ymStr(reachMi),
+      reached: reachMi !== null && reachMi <= baseMi,
+      shortMonths: reachMi === null ? null : Math.max(0, reachMi - baseMi),
+      haveMonths: core.haveHalf / 2
+    };
+  }
+
+  function alt(key, label, f) { return { key: key, label: label, reachYm: f.reachYm, reached: f.reached }; }
+
+  /* ---------------- (A) 認定免状 ---------------- */
+  function calcA(inp) {
+    var base = parseYm(inp.base, "基準月", "base");
+    if (base.error) return base;
+    var target = String(inp.target), route = String(inp.route);
+    var tbl = NEED_A[target];
+    if (!tbl) return { ok: false, empty: true };
+    if (tbl[route] === undefined) {
+      return fail("route", "この組み合わせはありません。", target === "1" ? "第一種に短大・高専ルートはありません。大学か、第二種免状の交付後ルートを選んでください。" : "選べるルートの中から選び直してください。");
+    }
+    var school = route !== "lower", grad = null, low = null, supp = null;
+    if (school) { grad = parseYm(inp.grad, "卒業（修了）年月", "grad"); if (grad.error) return grad; }
+    else { low = parseYm(inp.lowerIssue, "下位免状の交付年月", "lower"); if (low.error) return low; }
+    var sType = school && (inp.suppType === "credit" || inp.suppType === "exam") ? inp.suppType : "none";
+    if (sType !== "none") { supp = parseYm(inp.suppYm, "単位取得（科目合格）の年月", "suppYm"); if (supp.error) return supp; }
+    if (base.empty) return { ok: false, empty: true };
+    var pr = parseRows(inp.rows, base.mi, false);
+    if (pr.error) return pr;
+    if (!pr.anyRow || (school && grad.empty) || (!school && low.empty) || (supp && supp.empty)) return { ok: false, empty: true };
+
+    var needMonths = tbl[route], needHalf = needMonths * 2;
+    var boundary = school ? (supp ? Math.max(grad.mi, supp.mi) : grad.mi) : low.mi;
+    var weight = school ? function (m) { return m <= boundary ? 1 : 2; } : function (m) { return m <= boundary ? 0 : 2; };
+    var sp = { rows: pr.rows, baseMi: base.mi, minRank: MINRANK_A[target], needHalf: needHalf, weight: weight, pool: false };
+    var core = evalCore(sp), fin = finish(core, base.mi, null);
+    var alts = [], flags = ["monthCount", "voltageBasis", "overlap"], notes = [];
+    if (route === "lower") flags.push("lowerRoute");
+    if (sType === "credit") {
+      flags.push("suppCredit");
+      if (supp.mi > grad.mi + 36) notes.push("科目等履修は卒業後3年以内に取得した単位に限られます。取得月が卒業から3年を超えています。");
+    }
+    if (sType === "exam") {
+      flags.push("suppExam");
+      var gb = grad.mi;
+      var sp2 = Object.assign({}, sp, { weight: function (m) { return m <= gb ? 1 : 2; } });
+      var f2 = finish(evalCore(sp2), base.mi, null);
+      if (f2.reachMi !== fin.reachMi) alts.push(alt("examNoHalf", "科目合格の前の経験を1/2にしない読み方", f2));
+    }
+    if (pr.clamped) notes.push("基準月より後の期間は数えていません（基準月までで止めています）。");
+    return {
+      ok: true, mode: "A", needMonths: needMonths, haveMonths: fin.haveMonths, shortMonths: fin.shortMonths,
+      reachYm: fin.reachYm, reached: fin.reached, baseYm: ymStr(base.mi), beforeEquivMonths: core.preHalf / 2, halfAfterGrad: !!(supp && !supp.empty && supp.mi > grad.mi),
+      alts: alts, flags: flags, notes: notes, target: target, route: route
+    };
+  }
+
+  /* ---------------- (B) 外部委託承認 ---------------- */
+  var CAND_NAME = {
+    base: function (t) { return LIC_NAME[t] + "（" + BASE_B[t] / 12 + "年）"; },
+    kosyu: function (t) { return LIC_NAME[t] + "＋保安管理業務講習（3年）"; },
+    kunren: function (t) { return t === 1 ? "第一種＋訓練（2年）" : LIC_NAME[t] + "＋講習＋訓練（2年）"; }
+  };
+
+  function calcB(inp) {
+    var base = parseYm(inp.base, "基準月", "base");
+    if (base.error) return base;
+    var lic = {}, any = false, first = null, t, p;
+    for (t = 1; t <= 3; t++) {
+      p = parseYm(inp["lic" + t], LIC_NAME[t] + "の交付年月", "lic" + t);
+      if (p.error) return p;
+      if (!p.empty) { lic[t] = p.mi; any = true; if (first === null || p.mi < first) first = p.mi; }
+    }
+    var kosyu = parseYm(inp.kosyu, "講習の修了年月", "kosyu"); if (kosyu.error) return kosyu;
+    var kunren = parseYm(inp.kunren, "訓練の修了年月", "kunren"); if (kunren.error) return kunren;
+    if (base.empty) return { ok: false, empty: true };
+    var pr = parseRows(inp.rows, base.mi, true);
+    if (pr.error) return pr;
+    if (!any || !pr.anyRow) return { ok: false, empty: true };
+    var limited = !!inp.limited;
+    var cut = limited ? 12 : 0;
+    var kosyuMi = kosyu.empty ? null : kosyu.mi, kunrenMi = kunren.empty ? null : kunren.mi;
+
+    var cands = [], excluded = [];
+    for (t = 1; t <= 3; t++) {
+      if (lic[t] === undefined) continue;
+      var iss = lic[t];
+      cands.push({ id: "base" + t, label: CAND_NAME.base(t), need: BASE_B[t], status: "ok", iss: iss, minReach: null, reasons: [] });
+      if (t >= 2 && kosyuMi !== null) {
+        var okK = kosyuMi > iss;
+        cands.push({ id: "kosyu" + t, label: CAND_NAME.kosyu(t), need: 36, status: okK ? "ok" : "check", iss: iss, minReach: kosyuMi,
+          reasons: okK ? [] : ["講習の修了が免状の交付より前（または同じ月）です。講習のみで3年にする場合に「交付後の修了」が必要かは確認できていないため、参考値として並べます。"] });
+      }
+      var needBoth = t >= 2 ? (kosyuMi !== null && kunrenMi !== null) : kunrenMi !== null;
+      if (needBoth) {
+        var after = kunrenMi > iss && (t === 1 || kosyuMi > iss);
+        var id5 = "kunren" + t;
+        if (!after) {
+          excluded.push({ id: id5, label: CAND_NAME.kunren(t), reason: "講習・訓練の修了が免状の交付より後（交付の翌月以降）ではないため、この区分には該当しません（同じ月は交付後と確認できないので除外）。" });
+        } else {
+          var pre = kunrenMi < SEKO_MI;
+          cands.push({ id: id5, label: CAND_NAME.kunren(t), need: 24, status: pre ? "check" : "ok", iss: iss,
+            minReach: t === 1 ? kunrenMi : Math.max(kosyuMi, kunrenMi),
+            reasons: pre ? ["訓練の修了が2024年11月（改正の施行）より前です。経過措置や施行前に修了した訓練の扱いが確認できていないため、参考値として並べます。"] : [] });
+        }
+      }
+    }
+
+    function run(c, o) {
+      o = o || {};
+      var bMi = o.boundary !== undefined ? o.boundary : c.iss;
+      var need = Math.max(12, c.need - (o.nonLimited ? 0 : cut));
+      var sp = { rows: pr.rows, baseMi: base.mi, minRank: o.minRank !== undefined ? o.minRank : 1, needHalf: need * 2,
+        weight: function (m) { return m <= bMi ? 1 : 2; }, pool: !!o.pool };
+      var core = evalCore(sp);
+      var f = finish(core, base.mi, c.minReach);
+      f.need = need; f.core = core;
+      return f;
+    }
+
+    var best = null;
+    cands.forEach(function (c) {
+      var f = run(c);
+      c.needMonths = f.need; c.haveMonths = f.haveMonths; c.reachMi = f.reachMi; c.reachYm = f.reachYm; c.reached = f.reached; c.shortMonths = f.shortMonths;
+      c.creditedMonths = f.core.fullCount; c.creditedMonthsPool = f.core.fullCount + f.core.extraMonths;
+      c.alts = [];
+      function add(key, label, o) {
+        var g = run(c, o);
+        if (g.reachMi !== f.reachMi) c.alts.push(alt(key, label, g));
+      }
+      if (pr.hasPartial) add("pool", "21件・21日に満たない月を合算する読み方", { pool: true });
+      if (pr.hasLow) add("allVoltage", "500V未満の期間も算入する読み方", { minRank: 0 });
+      if (first !== null && first < c.iss) add("firstLicense", "最初に交付を受けた免状の交付月を境に1/2とする読み方", { boundary: first });
+      if (limited) add("nonLimited", "限定需要設備に限らない場合（1年減なし）", { nonLimited: true });
+      if (c.status === "ok" && c.reachMi !== null && (best === null || c.reachMi < best.reachMi)) best = c;
+    });
+    if (best === null) best = cands[0];
+
+    var flags = ["monthCount", "voltageBasis", "overlap", "bVoltage"];
+    if (limited) flags.push("limited", "limitedCond");
+    if (cands.some(function (c) { return c.id.indexOf("kosyu") === 0; })) flags.push("kosyuAfter");
+    if (kunrenMi !== null) flags.push("transition");
+    if (Object.keys(lic).length >= 2) flags.push("baseLicense");
+    if (pr.hasPartial) flags.push("poolMethod");
+    var notes = [];
+    if (pr.clamped) notes.push("基準月より後の期間は数えていません（基準月までで止めています）。");
+    var out = cands.map(function (c) {
+      return { id: c.id, label: c.label, status: c.status, needMonths: c.needMonths, haveMonths: c.haveMonths, shortMonths: c.shortMonths,
+        reachYm: c.reachYm, reached: c.reached, alts: c.alts, reasons: c.reasons };
+    });
+    return {
+      ok: true, mode: "B", needMonths: best.needMonths, haveMonths: best.haveMonths, shortMonths: best.shortMonths,
+      reachYm: best.reachYm, reached: best.reached, baseYm: ymStr(base.mi), bestLabel: best.label,
+      creditedMonths: best.creditedMonths, creditedMonthsPool: best.creditedMonthsPool,
+      best: { id: best.id, label: best.label }, candidates: out, excluded: excluded, alts: best.alts, flags: flags, notes: notes, limited: limited
+    };
+  }
+
+  function calc(inp) { inp = inp || {}; return inp.mode === "B" ? calcB(inp) : calcA(inp); }
+
+  /* ---------------- 結果の文言（画面とコピーで共通。DOMに触れない） ---------------- */
+  var FLAG_TEXT = {
+    monthCount: ["月の数え方", "始期月・終期月の両方を数える方式です（手引の記載例に合わせています）。月の途中の就職・退職の扱いは明文が見つからず、要確認です。", "申請先の産業保安監督部"],
+    voltageBasis: ["電圧区分の判定", "受電電圧で見るか設備の電圧で見るかの基準が確認できないため、選んだ区分をそのまま使っています。", "申請先の産業保安監督部"],
+    overlap: ["重複・中断期間", "同じ暦月の重複は1回だけ、中断した月は0として数えています（安全側）。", "申請先の産業保安監督部"],
+    suppCredit: ["科目等履修の単位取得月", "取得した月は1/2の側に入れています（安全側）。科目数の表記にも差があります。", "申請先の産業保安監督部"],
+    suppExam: ["一次試験の科目合格で補完するとき", "合格前の経験を1/2にするかは確認できていません。1/2にした値を基本に、しない場合の値を併記します。", "申請先の産業保安監督部"],
+    lowerRoute: ["下位免状ルートの対象", "認定校の卒業者はこのルートの対象外です（学歴ルートと早い方を選ぶ計算はしません）。運用が異なる可能性があります。", "申請先の産業保安監督部"],
+    kosyuAfter: ["講習のみで3年にする場合", "講習の修了が免状の交付後であることが必要か、確認できていません。交付前または同月の修了は要確認の値として並べます。", "経済産業省電力安全課・告示第249号の原文"],
+    transition: ["2024年11月の改正（講習＋訓練で2年）", "経過措置と、施行前に修了した訓練の扱いは確認できていません。施行前の修了は要確認の値として並べます。号の番号も原本での確認が必要です。", "経済産業省電力安全課"],
+    baseLicense: ["「交付を受けた日前」の基準となる免状", "複数の免状を持つとき、どの免状の交付月を境に1/2にするかは確認できていません。両方の値を併記します。", "申請先の産業保安監督部"],
+    limited: ["限定需要設備の1年減", "1年減で得られる承認の範囲（限定需要設備に限る）は要確認です。ダム水路免状には減算しません。", "申請先の産業保安監督部"],
+    limitedCond: ["限定需要設備の3条件", "300kVA以下・キュービクル式・PF・S形の全条件は、告示の原文を確認できていません。", "告示原文・経済産業省"],
+    poolMethod: ["21件・21日に満たない月", "合算の方法は解釈です。合算なしを基本の値にして、合算ありの値を併記します。", "申請先の産業保安監督部（運用規程）"],
+    bVoltage: ["外部委託承認の電圧下限", "500V以上のみに絞る根拠は確認できていません。500V以上のみを基本に、絞らない値を併記します（500V未満の期間があるとき）。", "経済産業省電力安全課（告示原文）"]
+  };
+  function tMonths(n) { return (Number.isInteger(n) ? n : n.toFixed(1)) + "か月"; }
+  function tYm(ym) { var p = ym.split("-"); return p[0] + "年" + Number(p[1]) + "月"; }
+  function tReach(r) { return r.reachYm === null ? "50年以内に到達しません" : (r.reached ? "到達済み（" + tYm(r.reachYm) + "）" : tYm(r.reachYm)); }
+  function tAlt(a) { return a.label + "：" + (a.reachYm ? tYm(a.reachYm) : "—") + (a.reached ? "（到達済み）" : ""); }
+  /** 基準月の下の注記。「今後も毎月フル」は未達のときだけ */
+  function basisNote(r) {
+    return "基準月 " + tYm(r.baseYm) + " までの実績で計算。" + (r.reached ? "" : "基準月より後は、今後も毎月フルに従事する前提の見込みです。") +
+      (r.mode === "B" ? "（最短の区分：" + r.bestLabel + (r.limited ? "・限定需要設備に限る" : "") + "）" : "") + beforeNote(r);
+  }
+  /** 1/2換算の内訳。単位取得・科目合格が卒業後なら「卒業前」と言い切らない */
+  function beforeNote(r) {
+    if (r.mode !== "A" || !(r.beforeEquivMonths > 0)) return "";
+    return (r.halfAfterGrad ? "1/2換算の期間（卒業前と、卒業後から単位取得・科目合格の月まで）の経験は" : "卒業前の経験は") + tMonths(r.beforeEquivMonths) + "相当（1/2換算）。";
+  }
+  /** 外部委託承認の候補のバッジ。緑（満たす）は使わない。基本は黄（目安・要確認）、最短は青（情報） */
+  function candBadge(c, isBest) {
+    var b = [{ cls: "check", text: c.status === "ok" ? "目安（要確認）" : "要確認" }];
+    if (isBest) b.push({ cls: "info", text: "最短の目安" });
+    return b;
+  }
+  /** コピー用の文章。画面の併記・要確認・確認先を含める（基本値だけの断定にしない） */
+  function copyText(r) {
+    var L = [];
+    L.push((r.mode === "A" ? "認定免状" : "外部委託承認") + "の実務経験 到達予定（目安・要確認）：" + tReach(r) + "／算入 " + tMonths(r.haveMonths) + "／必要 " + tMonths(r.needMonths) + (r.reachYm === null ? "" : "／不足 " + tMonths(r.shortMonths)) + "／基準月 " + tYm(r.baseYm));
+    if (r.mode === "B") L.push("最短の区分：" + r.bestLabel + (r.limited ? "（限定需要設備に限る受託の場合のみ。承認の範囲は要確認）" : ""));
+    var bn = beforeNote(r); if (bn) L.push(bn);
+    if (r.mode === "B") {
+      L.push("【区分ごとの目安】");
+      r.candidates.forEach(function (c) {
+        var line = "・" + c.label + "（" + (c.status === "ok" ? "目安・要確認" : "要確認") + "）：必要 " + tMonths(c.needMonths) + "・算入 " + tMonths(c.haveMonths) + "・到達月 " + (c.reachYm === null ? "—" : (c.reached ? tYm(c.reachYm) + "（到達済み）" : tYm(c.reachYm) + "（目安）"));
+        c.reasons.forEach(function (x) { line += "／" + x; });
+        L.push(line);
+        c.alts.forEach(function (a) { L.push("　併記：" + tAlt(a)); });
+      });
+      r.excluded.forEach(function (e) { L.push("・" + e.label + "（除外）：" + e.reason); });
+    }
+    if (r.alts.length) {
+      L.push("【前提の違いで値が変わる点（両方表示）】");
+      r.alts.forEach(function (a) { L.push("・" + tAlt(a)); });
+    }
+    L.push("【要確認の点と確認先】");
+    r.flags.forEach(function (f) { var x = FLAG_TEXT[f]; L.push("・" + x[0] + "：" + x[1] + "（確認先：" + x[2] + "）"); });
+    r.notes.forEach(function (n) { L.push("・" + n); });
+    L.push("・到達予定月は目安です。確認先：申請先の産業保安監督部等。（nhonyx.com）");
+    return L.join("\n");
+  }
+
+  return { parseYm: parseYm, ymStr: ymStr, fmtYm: fmtYm, calc: calc, calcA: calcA, calcB: calcB,
+    FLAG_TEXT: FLAG_TEXT, basisNote: basisNote, beforeNote: beforeNote, candBadge: candBadge, copyText: copyText };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "chief-electrical-engineer-experience-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var mode = "A";
+  var rowsEl = $("rows"), errEl = $("err");
+  var lastText = "";
+
+  var VOLT_OPTS = [["lt500", "500V未満"], ["v500", "500V以上（1万V未満）"], ["v10k", "1万V以上（5万V未満）"], ["v50k", "5万V以上"]];
+  var KIND_OPTS = [["resident", "選任・常駐（暦月で数える）"], ["assist", "補助者等（点検21件で1か月）"], ["works", "電気工事業者（21日で1か月）"]];
+  var ROUTES = {
+    "1": [["univ", "認定大学等卒（大学院修了を含む）"], ["lower", "第二種免状の交付後（認定校卒以外）"]],
+    "2": [["univ", "認定大学等卒（大学院修了を含む）"], ["college", "認定短大・高専等卒"], ["lower", "第三種免状の交付後（認定校卒以外）"]],
+    "3": [["univ", "認定大学等卒"], ["college", "認定短大・高専等卒"], ["high", "認定高校等卒"]]
+  };
+  var DEFAULT_VOLT = { "1": "v50k", "2": "v10k", "3": "v500" };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function opts(list, sel) {
+    return list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === sel ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("");
+  }
+  function prevMonth() {
+    var d = new Date(), y = d.getFullYear(), m = d.getMonth(); /* m は今月-1 ＝ 前月の月番号（0始まり→1始まりで今月-1） */
+    if (m === 0) { y -= 1; m = 12; }
+    return y + "-" + (m < 10 ? "0" : "") + m;
+  }
+
+  /* ---- 期間の行 ---- */
+  function addRow(d) {
+    d = d || {};
+    var i = rowsEl.children.length;
+    var div = document.createElement("div");
+    div.className = "row";
+    var defV = d.volt || (mode === "A" ? DEFAULT_VOLT[$("a-target").value] : "v500");
+    div.innerHTML =
+      '<div class="row-head"><span class="row-title">期間' + (i + 1) + '</span><button type="button" class="btn small rm">削除</button></div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label for="r' + i + '-start">開始</label><input type="text" id="r' + i + '-start" inputmode="numeric" autocomplete="off" placeholder="例：2023-04" value="' + esc(d.start || "") + '"></div>' +
+      '<div class="field"><label for="r' + i + '-end">終了（空＝継続）</label><input type="text" id="r' + i + '-end" inputmode="numeric" autocomplete="off" placeholder="例：2025-03" value="' + esc(d.end || "") + '"></div>' +
+      "</div>" +
+      '<div class="field kind-f"><label for="r' + i + '-kind">区分</label><select id="r' + i + '-kind">' + opts(KIND_OPTS, d.kind || "resident") + "</select></div>" +
+      '<div class="field"><label for="r' + i + '-volt">扱った電圧</label><select id="r' + i + '-volt">' + opts(VOLT_OPTS, defV) + "</select></div>" +
+      '<div class="field counts-f" hidden><label for="r' + i + '-counts">月ごとの件数（日数）</label><input type="text" id="r' + i + '-counts" inputmode="numeric" autocomplete="off" placeholder="例：25,21,10,15,18" value="' + esc(d.counts || "") + '"><p class="hint">開始月から順に、カンマ区切りで。21以上の月が1か月になります（20は0、21は1）。</p></div>';
+    rowsEl.appendChild(div);
+    div.querySelector(".rm").addEventListener("click", function () {
+      if (rowsEl.children.length > 1) { rowsEl.removeChild(div); renumber(); }
+      else { ["start", "end", "counts"].forEach(function (k) { div.querySelector('[id$="-' + k + '"]').value = ""; }); }
+      render();
+    });
+    syncRowKinds();
+  }
+  function renumber() {
+    var data = readRows();
+    rowsEl.innerHTML = "";
+    data.forEach(addRow);
+  }
+  function syncRowKinds() {
+    Array.prototype.forEach.call(rowsEl.children, function (div) {
+      var kf = div.querySelector(".kind-f"), cf = div.querySelector(".counts-f"), ks = div.querySelector("select");
+      kf.hidden = mode !== "B";
+      cf.hidden = !(mode === "B" && ks.value !== "resident");
+    });
+  }
+  function readRows() {
+    var out = [];
+    Array.prototype.forEach.call(rowsEl.children, function (div) {
+      var g = function (k) { return div.querySelector('[id$="-' + k + '"]').value; };
+      out.push({ start: g("start"), end: g("end"), kind: g("kind"), volt: g("volt"), counts: g("counts") });
+    });
+    return out;
+  }
+
+  /* ---- 入力の読み取り・保存 ---- */
+  function readInput() {
+    return {
+      mode: mode, base: $("base").value, rows: readRows(),
+      target: $("a-target").value, route: $("a-route").value, grad: $("a-grad").value, lowerIssue: $("a-lower").value,
+      suppType: $("a-supp").value, suppYm: $("a-suppym").value,
+      lic1: $("b-lic1").value, lic2: $("b-lic2").value, lic3: $("b-lic3").value,
+      kosyu: $("b-kosyu").value, kunren: $("b-kunren").value, limited: $("b-limited").checked
+    };
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(readInput())); } catch (e) {} }
+  function load() {
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+    if (!v || typeof v !== "object") return false;
+    function sv(id, x) { if (typeof x === "string") $(id).value = x; }
+    mode = v.mode === "B" ? "B" : "A";
+    sv("base", v.base); sv("a-target", v.target); fillRoutes(v.route); sv("a-grad", v.grad); sv("a-lower", v.lowerIssue);
+    sv("a-supp", v.suppType); sv("a-suppym", v.suppYm); sv("b-lic1", v.lic1); sv("b-lic2", v.lic2); sv("b-lic3", v.lic3);
+    sv("b-kosyu", v.kosyu); sv("b-kunren", v.kunren); $("b-limited").checked = !!v.limited;
+    rowsEl.innerHTML = "";
+    (Array.isArray(v.rows) && v.rows.length ? v.rows : [{}]).forEach(addRow);
+    return true;
+  }
+
+  function fillRoutes(sel) {
+    var list = ROUTES[$("a-target").value];
+    $("a-route").innerHTML = opts(list, sel);
+    if (!list.some(function (o) { return o[0] === $("a-route").value; })) $("a-route").value = list[0][0];
+  }
+
+  function syncVisibility() {
+    var A = mode === "A";
+    $("panel-a").hidden = !A; $("panel-b").hidden = A;
+    $("tab-a").setAttribute("aria-selected", A ? "true" : "false");
+    $("tab-b").setAttribute("aria-selected", A ? "false" : "true");
+    var route = $("a-route").value;
+    $("f-grad").hidden = route === "lower"; $("f-lower").hidden = route !== "lower"; $("f-supp").hidden = route === "lower";
+    $("f-suppym").hidden = route === "lower" || $("a-supp").value === "none";
+    $("a-lower-label").textContent = ($("a-target").value === "1" ? "第二種" : "第三種") + "免状の交付年月";
+    $("a-grad-label").textContent = (route === "univ" ? "卒業（大学院は修了）年月" : "卒業年月");
+    $("a-route-hint").textContent = $("a-target").value === "3" ? "卒業前の経験は1/2、卒業後は全期間を数えます。" : (route === "lower" ? "交付後のみ数えます（交付前は0）。" : "卒業前の経験は1/2、卒業後は全期間を数えます。");
+    $("rows-hint").textContent = (A ? "第" + ({ "1": "一", "2": "二", "3": "三" }[$("a-target").value]) + "種は" + ({ "1": "5万V以上", "2": "1万V以上", "3": "500V以上" }[$("a-target").value]) + "の電気工作物の期間だけが対象です。" : "外部委託承認の対象の電圧下限は確認できないため、500V以上のみを基本に数え、500V未満を含めた値も併記します。") + "ちょうど500V・1万V・5万Vは「以上」の側です。終了を空にすると、基準月まで続いているものとして数えます。";
+    syncRowKinds();
+  }
+
+  /* ---- 表示 ---- */
+
+  function months(n) { return (Number.isInteger(n) ? n : n.toFixed(1)) + "か月"; }
+  function ymText(ym) { var p = ym.split("-"); return p[0] + "年" + Number(p[1]) + "月"; }
+  function reachText(r) { return r.reachYm === null ? "50年以内に到達しません" : (r.reached ? "到達済み（" + ymText(r.reachYm) + "）" : ymText(r.reachYm)); }
+  function badgesHtml(c, isBest) { return C.candBadge(c, isBest).map(function (b) { return '<span class="badge ' + b.cls + '">' + esc(b.text) + "</span>"; }).join(" "); }
+
+  function showResult(r) {
+    $("result-box").hidden = false; $("empty-hint").hidden = true;
+    $("r-label").textContent = r.reached ? "到達月（基準月までに到達済み・目安）" : "到達予定月（目安）";
+    $("r-value").textContent = r.reachYm === null ? "50年以内に到達しません" : ymText(r.reachYm);
+    $("r-have").textContent = months(r.haveMonths);
+    $("r-need").textContent = months(r.needMonths);
+    $("r-short").textContent = r.reachYm === null ? "—" : months(r.shortMonths);
+    $("r-basis").textContent = C.basisNote(r);
+    var ul = $("r-cands"), h = "";
+    if (r.mode === "B") {
+      r.candidates.forEach(function (c) {
+        h += '<li' + (c.id === r.best.id ? ' class="best"' : "") + '><span class="t">' + esc(c.label) + "</span> " + badgesHtml(c, c.id === r.best.id) +
+          "<br>必要 " + months(c.needMonths) + "・算入 " + months(c.haveMonths) + "・到達月 " + (c.reachYm === null ? "—" : (c.reached ? ymText(c.reachYm) + "（到達済み）" : ymText(c.reachYm) + "（目安）"));
+        c.reasons.forEach(function (x) { h += "<br>" + esc(x); });
+        c.alts.forEach(function (a) { h += "<br>・" + esc(a.label) + "：" + (a.reachYm ? ymText(a.reachYm) : "—") + (a.reached ? "（到達済み）" : ""); });
+        h += "</li>";
+      });
+      r.excluded.forEach(function (e) { h += '<li><span class="t">' + esc(e.label) + '</span> <span class="badge excl">除外</span><br>' + esc(e.reason) + "</li>"; });
+    }
+    ul.innerHTML = h;
+    var ab = $("r-alts"), ah = "";
+    if (r.mode === "A" && r.alts.length) {
+      ah = "<h3>前提の違いで値が変わる点</h3><ul>" + r.alts.map(function (a) { return "<li>" + esc(a.label) + "：" + (a.reachYm ? ymText(a.reachYm) : "—") + (a.reached ? "（到達済み）" : "") + "</li>"; }).join("") + "</ul>";
+    } else if (r.mode === "B" && r.alts.length) {
+      ah = "<h3>最短の区分で、前提の違いで値が変わる点</h3><ul>" + r.alts.map(function (a) { return "<li>" + esc(a.label) + "：" + (a.reachYm ? ymText(a.reachYm) : "—") + (a.reached ? "（到達済み）" : "") + "</li>"; }).join("") + "</ul>";
+    }
+    ab.hidden = !ah; ab.innerHTML = ah;
+    var ch = "<h3>要確認の点と確認先</h3><ul>";
+    r.flags.forEach(function (f) { var x = C.FLAG_TEXT[f]; ch += "<li><b>" + esc(x[0]) + "：</b>" + esc(x[1]) + "（確認先：" + esc(x[2]) + "）</li>"; });
+    r.notes.forEach(function (n) { ch += "<li>" + esc(n) + "</li>"; });
+    ch += "<li>到達予定月は目安です。証明書に書ける期間の最終月は証明日の前月までのため、申請は到達月の翌月以降になります。</li></ul>";
+    $("r-checks").innerHTML = ch;
+    lastText = C.copyText(r);
+  }
+
+  function fieldEl(f) {
+    var m = /^row(\d+)\.(\w+)$/.exec(f);
+    if (m) return rowsEl.children[Number(m[1])].querySelector('[id$="-' + m[2] + '"]');
+    return $({ base: "base", grad: "a-grad", lower: "a-lower", suppYm: "a-suppym", route: "a-route", lic1: "b-lic1", lic2: "b-lic2", lic3: "b-lic3", kosyu: "b-kosyu", kunren: "b-kunren" }[f] || "base");
+  }
+  function clearInvalid() {
+    Array.prototype.forEach.call(document.querySelectorAll("[aria-invalid]"), function (e) { e.removeAttribute("aria-invalid"); });
+  }
+
+  function render() {
+    syncVisibility();
+    clearInvalid();
+    var r = C.calc(readInput());
+    if (r.ok) {
+      errEl.hidden = true;
+      showResult(r);
+    } else {
+      $("result-box").hidden = true;
+      $("empty-hint").hidden = !r.empty;
+      if (r.empty) { errEl.hidden = true; }
+      else {
+        var el = fieldEl(r.field);
+        errEl.textContent = r.error + r.fix;
+        errEl.hidden = false;
+        el.setAttribute("aria-invalid", "true");
+        var grid = el.closest(".grid2");
+        if (grid) grid.parentNode.insertBefore(errEl, grid.nextSibling);
+        else (el.closest(".field") || el.parentNode).appendChild(errEl);
+      }
+    }
+    save();
+  }
+
+  /* ---- イベント ---- */
+  function setMode(m) { mode = m; Array.prototype.forEach.call(rowsEl.querySelectorAll("select[id$='-volt']"), function () {}); render(); }
+  $("tab-a").addEventListener("click", function () { setMode("A"); });
+  $("tab-b").addEventListener("click", function () { setMode("B"); });
+  $("a-target").addEventListener("change", function () { fillRoutes(); render(); });
+  document.addEventListener("input", function (e) { if (e.target && e.target.closest && e.target.closest(".card")) render(); });
+  document.addEventListener("change", function (e) { if (e.target && e.target.closest && e.target.closest(".card")) render(); });
+  $("add-row").addEventListener("click", function () { addRow(); render(); });
+  $("copy").addEventListener("click", function () {
+    var text = lastText, btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  fillRoutes();
+  if (!load()) { $("base").value = prevMonth(); addRow(); }
+  else if (!$("base").value) $("base").value = prevMonth();
+  render();
+})();
+</script>
+</body>
+</html>
