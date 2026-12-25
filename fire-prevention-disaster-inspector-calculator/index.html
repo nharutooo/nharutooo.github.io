@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>防火対象物点検資格者 受講資格・再講習期限の判定（無料）</title>
+<meta name="description" content="保有資格と実務開始日から、防火対象物点検資格者14区分・防災管理点検資格者6区分の受講資格とあと何ヶ月か、科目免除と受講料、再講習の期限、点検報告義務を一画面で判定します。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/fire-prevention-disaster-inspector-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="防火対象物・防災管理点検資格者 受講資格判定・再講習期限計算">
+<meta property="og:description" content="保有資格と実務開始日から、防火対象物点検資格者14区分・防災管理点検資格者6区分の受講資格とあと何ヶ月か、科目免除と受講料、再講習の期限、点検報告義務を一画面で判定します。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/fire-prevention-disaster-inspector-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #7a4e00; --warn-bg: #fff4d6; --warn-line: #e8c46a;
+    --na: #4a5260; --na-bg: #eef0f3;
+    --arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1.5l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #16301f; --warn: #fdd663; --warn-bg: #3a2f0f; --warn-line: #7d6420;
+      --na: #c3c9d2; --na-bg: #2a2f36;
+      --arrow: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1.5l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    }
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 25px; line-height: 1.35; margin: 8px 0 4px; }
+  .nb { display: inline-block; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 19px; margin: 0 0 12px; line-height: 1.4; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; background-image: var(--arrow); background-repeat: no-repeat;
+    background-position: right 18px center; background-size: 14px 9px; padding-right: 48px; text-overflow: ellipsis;
+  }
+  input:focus, select:focus, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; }
+  fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 16px; padding: 12px 14px 8px; min-width: 0; }
+  legend { font-weight: 700; padding: 0 6px; font-size: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .row { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 4px; margin: 0 0 12px; background: var(--card); }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .rowbtn { display: flex; justify-content: flex-end; margin: 0 0 8px; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; font-size: 15px; margin-bottom: 8px; }
+  .check input { width: 24px; height: 24px; flex: none; }
+  .notice { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--text); border-radius: 10px; padding: 10px 14px; font-size: 14px; line-height: 1.65; margin: 0 0 14px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; margin: 0 0 12px; }
+  .lg { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 14px; height: 14px; border-radius: 4px; border: 2px solid; display: inline-block; }
+  .dot.d-ok { background: var(--ok-bg); border-color: var(--ok); }
+  .dot.d-check { background: var(--warn-bg); border-color: var(--warn-line); }
+  .dot.d-ng { background: var(--err-bg); border-color: var(--err); }
+  .dot.d-na { background: var(--na-bg); border-color: var(--na); }
+  .res h2 { font-size: 20px; }
+  .res h3 { font-size: 17px; margin: 22px 0 6px; line-height: 1.4; padding-top: 12px; border-top: 2px solid var(--line); }
+  .qcard { border-radius: 12px; padding: 12px 14px; border: 2px solid var(--line); margin: 8px 0; min-width: 0; }
+  .qcard .qt { font-weight: 700; font-size: 15px; line-height: 1.5; }
+  .qcard .qb { font-size: 21px; font-weight: 800; line-height: 1.35; margin: 2px 0; overflow-wrap: anywhere; }
+  .qcard .qs { font-size: 14px; line-height: 1.65; margin: 2px 0; overflow-wrap: anywhere; }
+  .st-ok { background: var(--ok-bg); border-color: var(--ok); }
+  .st-check { background: var(--warn-bg); border-color: var(--warn-line); }
+  .st-ng { background: var(--err-bg); border-color: var(--err); }
+  .st-na, .st-none { background: var(--na-bg); border-color: var(--line); }
+  .st-ok .qb { color: var(--ok); }
+  .st-check .qb { color: var(--warn); }
+  .st-ng .qb { color: var(--err); }
+  .st-na .qb, .st-none .qb { color: var(--na); }
+  .alt { margin: 6px 0 2px; padding: 8px 10px; border-radius: 8px; border: 1px dashed var(--warn-line); font-size: 14px; line-height: 1.65; background: var(--card); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: 999px; background: var(--warn-line); color: #3b2800; margin-right: 6px; line-height: 1.7; }
+  @media (prefers-color-scheme: dark) { .tag { background: var(--warn); color: #1b1f24; } }
+  .small { font-size: 14px; color: var(--sub); line-height: 1.65; }
+  .chk { border-left: 5px solid var(--warn-line); background: var(--warn-bg); border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: 14px; line-height: 1.65; }
+  .chk b { display: block; }
+  .chk .who { color: var(--sub); }
+  .copyrow { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  details.bld { margin: 0 0 10px; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 17px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text .scroll { overflow-x: auto; }
+  .text td:first-child, .text td:last-child { white-space: nowrap; }
+  .text td small { font-size: 12px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 21px; }
+    .card { padding: 16px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .qcard .qb { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>防火対象物・防災管理点検資格者 <span class="nb">受講資格判定・</span><span class="nb">再講習期限計算</span></h1>
+  <p class="lead">持っている資格と実務の開始日を入れると、防火対象物点検資格者（14区分）・防災管理点検資格者（6区分）の受講資格を判定し、足りない分は「あと○ヶ月」と到達日で表示します。科目免除・受講料、再講習の期限、建物の点検報告義務もここで確認できます。</p>
+
+  <p style="margin:0 0 12px"><a href="#res-heading" style="display:inline-flex;align-items:center;min-height:44px;color:var(--accent)">↓ 判定結果へ移動</a></p>
+
+  <section class="card" aria-labelledby="in-heading">
+    <h2 id="in-heading">1. 保有資格と実務（受講資格の判定）</h2>
+    <div class="field">
+      <label for="today">基準日（今日の日付）</label>
+      <input id="today" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026-12-24" aria-describedby="today-err">
+      <p class="err" id="today-err" role="alert" hidden></p>
+    </div>
+    <p class="hint" style="margin-bottom:10px">資格・立場ごとに1行ずつ入れます（同じ区分を複数行入れると期間を合算します）。実務の内容は区分ごとに条文で決まっています。選ぶと下に表示します。</p>
+    <div id="rows"></div>
+    <button type="button" class="btn" id="add-row">＋ 資格・実務を追加</button>
+  </section>
+
+  <section class="card" aria-labelledby="lic-heading">
+    <h2 id="lic-heading">2. 免状と再講習の期限（免状をお持ちの方）</h2>
+    <div class="field">
+      <label for="lic-sys">免状の種類</label>
+      <select id="lic-sys">
+        <option value="boka">防火対象物点検資格者</option>
+        <option value="bosai">防災管理点検資格者</option>
+      </select>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="issue">免状の交付日</label>
+        <input id="issue" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026-03-31" aria-describedby="issue-err">
+        <p class="err" id="issue-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="expiry">免状記載の有効期限（あれば）</label>
+        <input id="expiry" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2031-03-31" aria-describedby="expiry-hint expiry-err">
+        <p class="hint" id="expiry-hint">入れると、計算値より優先します。</p>
+        <p class="err" id="expiry-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="extended"> 病気・海外滞在などで1年の延長を申し出て認められた</label>
+  </section>
+
+  <section class="card" aria-labelledby="bld-heading">
+    <h2 id="bld-heading">3. 建物の点検報告義務（管理している建物がある方）</h2>
+    <details class="bld" id="bld">
+      <summary>建物の条件を入れる（開く）</summary>
+      <div class="field">
+        <label for="use">防火対象物の用途（消防法施行令 別表第一）</label>
+        <select id="use"><option value="">選んでください</option></select>
+      </div>
+      <label class="check" id="has6ro-wrap" hidden><input type="checkbox" id="has6ro"> (6)項ロの用途部分を含む（老人短期入所施設等）</label>
+      <div class="grid2">
+        <div class="field">
+          <label for="n">収容人員（人）</label>
+          <input id="n" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300" aria-describedby="n-hint n-err">
+          <p class="hint" id="n-hint">収容人員は所轄消防署で確認してください。ここでは計算せず、入れた人数で判定します。</p>
+          <p class="err" id="n-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="n2">同一敷地の他の建物の収容人員（あれば）</label>
+          <input id="n2" type="text" inputmode="numeric" autocomplete="off" placeholder="例：150" aria-describedby="n2-err">
+          <p class="err" id="n2-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="part">特定用途部分（(1)〜(4)(5)イ(6)(9)イ）の階</label>
+          <select id="part">
+            <option value="">入れない</option>
+            <option value="low">1階・2階のみ</option>
+            <option value="basement">地階がある</option>
+            <option value="upper">3階以上がある</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="stairs">その階から避難階・地上への直通階段の数</label>
+          <input id="stairs" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1" aria-describedby="stairs-err">
+          <p class="err" id="stairs-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="outdoor"> その階段は屋外階段、または避難上有効な構造</label>
+      <div class="grid2">
+        <div class="field">
+          <label for="stories">地階を除く階数（防災管理点検用）</label>
+          <input id="stories" type="text" inputmode="numeric" autocomplete="off" placeholder="例：11" aria-describedby="stories-err">
+          <p class="err" id="stories-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="area">延べ面積（㎡）</label>
+          <input id="area" type="text" inputmode="numeric" autocomplete="off" placeholder="例：10000" aria-describedby="area-err">
+          <p class="err" id="area-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tokurei">点検報告の特例認定を受けた日（受けていれば）</label>
+        <input id="tokurei" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2025-06-01" aria-describedby="tokurei-err">
+        <p class="err" id="tokurei-err" role="alert" hidden></p>
+      </div>
+      <label class="check"><input type="checkbox" id="changed"> 認定後に管理権原者が変わった</label>
+      <label class="check"><input type="checkbox" id="renewing"> 3年がたつ前に更新を申請している</label>
+    </details>
+    <p class="hint">建物を入れなくても、1・2の結果は出ます。</p>
+  </section>
+
+  <section class="card res" aria-labelledby="res-heading">
+    <h2 id="res-heading">判定結果</h2>
+    <div class="legend" aria-label="色の意味">
+      <span class="lg"><span class="dot d-ok"></span>緑：該当・確実</span>
+      <span class="lg"><span class="dot d-check"></span>黄：要確認（境目・未確認点あり）</span>
+      <span class="lg"><span class="dot d-ng"></span>赤：非該当・期限超過</span>
+      <span class="lg"><span class="dot d-na"></span>灰：対象外・義務なし</span>
+    </div>
+    <div id="out" aria-live="polite"><p class="small">上の入力を始めると、ここに結果が出ます。</p></div>
+    <div class="copyrow"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 「資格・実務を追加」から、持っている資格や立場（消防設備士・防火管理者・消防職員など）を選び、実務の開始日（または通算月数）を入れます。「〇年以上」の区分は、必要年数に達していれば「該当」、足りなければ「あと○ヶ月」と到達日の目安を出します。</p>
+    <p>2. 免状をお持ちの方は、免状の交付日（または免状に書かれた有効期限）を入れると、再講習の期限と残り日数が出ます。</p>
+    <p>3. 管理している建物があれば、用途・収容人員・階と階段の数を入れると、年1回の点検報告義務があるかを判定します。入力例：消防設備士・実務35ヶ月なら「1号：あと1ヶ月」。(4)項の百貨店・収容人員300人なら「点検報告義務あり（収容人員ちょうどは要確認）」。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>受講資格は消防法施行規則 第4条の2の4第4項（防火対象物点検資格者）と第51条の12第3項（防災管理点検資格者）の区分と必要年数を使います。「以上」なので、必要年数ちょうどは該当側です。月数は暦で数え、うるう日も暦のとおりに扱います。</p>
+    <div class="scroll"><table>
+      <thead><tr><th>防火 号</th><th>資格・立場</th><th>年数</th></tr></thead>
+      <tbody id="tbl-boka"></tbody>
+    </table></div>
+    <div class="scroll"><table>
+      <thead><tr><th>防災 号</th><th>資格・立場</th><th>年数</th></tr></thead>
+      <tbody id="tbl-bosai"></tbody>
+    </table></div>
+    <p>排他の規定（「前号に掲げる者を除く」）も反映しています。防火の4号は3号の者を、12号は11号の者を、防災の2号は1号の者を、4号は3号の者を除きます。防災6号（防火対象物点検資格者）は、免状を持っているだけでは足りず、防火対象物の点検の実務が3年必要です。</p>
+    <p>到達日は、開始日のN年後の同じ日を「目安の日」、その翌日を「確実に満たす日」として並べて出します。民法の初日不算入で数えると1日ずれる可能性があるためです。申請は余裕を持ってください。</p>
+    <p>再講習の期限は、免状の交付を受けた日以後の最初の4月1日から5年以内（消防庁告示 平14第9号）です。例：交付が2026-03-31なら2031-03-31、2026-04-01なら2031-03-31、2026-04-02なら2032-03-31です。免状に有効期限が書かれていれば、それを優先します。</p>
+    <p>点検報告義務は、消防法施行令 第4条の2の2に基づきます。防火管理者の選任が必要な建物（収容人員が(6)項ロは10人以上、(1)〜(4)(5)イ(6)イハニ(9)イ(16)イ(16の2)は30人以上、その他は50人以上）が前提です。そのうえで、対象用途で収容人員300人以上、または特定用途部分が地階・3階以上にあり直通階段が2未満（屋外階段・避難上有効な構造なら1未満）の場合に義務があります。2階は除きます。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは目安です。申請の可否は日本消防設備安全センター（講習実施機関）が判定します。次の点は公式に明確な定めが見つかっていないため、安全側の計算と要確認の表示にしています。</p>
+    <p>・資格を取る前の実務を算入できるか／防火管理者などの選任期間を複数の建物・中断をまたいで通算できるか／再講習の期限日が土日祝日のときの扱い／同一敷地の建物を合算して300人を判定するか。いずれも安全センターまたは所轄消防署に確認してください。</p>
+    <p>・消防庁長官が同等以上と認める区分（防火15号・防災7号）は判定しません。収容人員の算定もしません（入力値で判定します）。(16)項の防災管理点検は用途部分ごとの判定になるため要確認です。</p>
+    <p>・科目免除は、日本消防設備安全センターの現行の免除コード表を使っています。消防庁の告示ページの科目名と一致しない部分があるため、申請時に必ず確認してください。免除の申請は受講申請と同時に行い、受理後は変更できません。修了考査の免除はありません。</p>
+    <p>・資格を失った後に再取得する場合、実務経験を改めて満たす必要があるかは未確認です。期限は延長の申出も含め、期間が終わる日までです。</p>
+
+    <h2>よくある質問</h2>
+    <h3>実務経験は、資格を取る前の期間も数えられますか？</h3>
+    <p>条文と公式案内に定めが見つからないため、このツールでは資格の取得日以後だけで計算し、取得前を含めた場合も並べて表示します。申請前に安全センターに確認してください。</p>
+    <h3>防火対象物点検資格者の再講習を忘れたらどうなりますか？</h3>
+    <p>期間内に再講習を修了して免状の交付を受けないと、資格を失います。その場合は新規の講習を受け直します（免除コード C111 の対象）。事情があれば、期間が終わる日までに申し出ることで1年延長できる場合があります。</p>
+    <h3>防災管理点検資格者になるには何が必要ですか？</h3>
+    <p>防災管理者として3年、防災管理講習の修了者として5年、消防職員として1年（防災管理の業務）または5年、消防団員として8年、または防火対象物点検資格者で点検の実務3年のいずれかです。</p>
+    <h3>点検報告が必要なのはどんな建物ですか？</h3>
+    <p>防火管理者の選任が必要な、百貨店・飲食店・ホテル・病院などの特定の用途で、収容人員300人以上、または地階・3階以上の部分で避難階段が足りない建物です。年1回の報告が必要です。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 日付 ---------- */
+  function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function iso(y, m, d) { return pad(y, 4) + "-" + pad(m, 2) + "-" + pad(d, 2); }
+  function toDays(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function fromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp + (mp < 10 ? 3 : -9);
+    return iso(y + (m <= 2 ? 1 : 0), m, d);
+  }
+  function parts(s) { return { y: Number(s.slice(0, 4)), m: Number(s.slice(5, 7)), d: Number(s.slice(8, 10)) }; }
+  function dayNum(s) { var p = parts(s); return toDays(p.y, p.m, p.d); }
+  function diffDays(a, b) { return dayNum(b) - dayNum(a); }
+  function addDays(s, k) { return fromDays(dayNum(s) + k); }
+  function weekday(s) { return (((dayNum(s) + 4) % 7) + 7) % 7; }
+  /** k か月後。存在しない日（2/29→平年など）は翌月1日 */
+  function addMonths(s, k) {
+    var p = parts(s), tot = p.y * 12 + (p.m - 1) + k;
+    var y = Math.floor(tot / 12), m = tot - y * 12 + 1;
+    if (p.d > dim(y, m)) { m += 1; if (m > 12) { m = 1; y += 1; } return iso(y, m, 1); }
+    return iso(y, m, p.d);
+  }
+  /** addMonths(a,k) ≦ b となる最大の k（満月数） */
+  function wholeMonths(a, b) {
+    if (b < a) return 0;
+    var pa = parts(a), pb = parts(b), k = (pb.y - pa.y) * 12 + (pb.m - pa.m);
+    while (k > 0 && addMonths(a, k) > b) k--;
+    while (addMonths(a, k + 1) <= b) k++;
+    return k;
+  }
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  var DATE_FIX = "日付は 2023-12-19 や 2023年12月19日 の形で入力してください。";
+  function parseDate(s) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(t) || /^(\d{4})年(\d{1,2})月(\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: DATE_FIX };
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (y < 1900 || y > 2100) return { ok: false, error: y + "年は範囲外です。", fix: "1900〜2100年の日付を入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月は存在しません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しない日です。", fix: mo === 2 && d === 29 ? y + "年はうるう年ではありません。日付を確認してください。" : "日付を確認してください（例：2023-12-19）。" };
+    return { ok: true, iso: iso(y, mo, d), n: toDays(y, mo, d) };
+  }
+  function parseInt0(s, min, max, label) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?\d+$/.test(t)) return { ok: false, error: label + "が整数として読み取れません。", fix: min + "〜" + max + "の整数で入力してください。" };
+    var v = Number(t);
+    if (v < min || v > max) return { ok: false, error: label + "「" + t + "」は範囲外です。", fix: min + "〜" + max + "の整数で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function fmtN(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  /* ---------- 区分表 ---------- */
+  function Q(sys, no, years, name, work, fesc, extra) {
+    var o = { system: sys, no: no, years: years, name: name, work: work, fesc: fesc };
+    for (var k in extra) o[k] = extra[k];
+    return o;
+  }
+  var QUALS = {
+    boka1: Q("boka", 1, 3, "消防設備士", "消防用設備等又は特殊消防用設備等の工事、整備又は点検", "1", { hasQual: "免状の取得日" }),
+    boka2: Q("boka", 2, 3, "消防設備点検資格者", "消防用設備等又は特殊消防用設備等の点検", "2", { hasQual: "資格の取得日" }),
+    boka3: Q("boka", 3, 3, "防火管理者（選任された者）", "防火管理者としての実務（選任された期間）", "3", { kind: true }),
+    boka4: Q("boka", 4, 5, "甲種又は乙種防火管理講習の修了者（3号の者を除く）", "防火管理上必要な業務", "4", { hasQual: "講習の修了日", kind: true }),
+    boka5: Q("boka", 5, 2, "一級建築基準適合判定資格者検定の合格者", "建築主事又は確認検査員", "5", { hasQual: "合格日" }),
+    boka6: Q("boka", 6, 5, "特定建築物調査員", "特定建築物の調査", "6", { hasQual: "資格の取得日" }),
+    boka7: Q("boka", 7, 5, "建築設備検査員", "建築設備（昇降機を除く）及び防火設備の検査", "7", { hasQual: "資格の取得日" }),
+    boka8: Q("boka", 8, 5, "防火設備検査員", "防火設備の検査", "7-2", { hasQual: "資格の取得日" }),
+    boka9: Q("boka", 9, 5, "一級建築士・二級建築士", "建築物の設計若しくは工事監理又は建築工事の指導監督", "8", { hasQual: "免許の取得日" }),
+    boka10: Q("boka", 10, 5, "建築設備士", "建築設備士としての実務", "9", { hasQual: "資格の取得日" }),
+    boka11: Q("boka", 11, 1, "市町村の消防職員（火災予防に関する業務）", "火災予防に関する業務", "10", {}),
+    boka12: Q("boka", 12, 5, "市町村の消防職員（11号の者を除く）", "消防職員としての実務", "11", {}),
+    boka13: Q("boka", 13, 8, "市町村の消防団員", "消防団員としての実務", "12", {}),
+    boka14: Q("boka", 14, 5, "特定行政庁の職員", "建築行政に関する業務（防火に関するものに限る）", "13", {}),
+    boka15: Q("boka", 15, null, "消防庁長官が前各号と同等以上と認める者", "—", "—", { unknown: true }),
+    bosai1: Q("bosai", 1, 3, "防災管理者（選任された者）", "防災管理者としての実務（選任された期間）", "1", {}),
+    bosai2: Q("bosai", 2, 5, "防災管理講習の修了者（1号の者を除く）", "防災管理上必要な業務", "2", { hasQual: "講習の修了日" }),
+    bosai3: Q("bosai", 3, 1, "市町村の消防職員（防災管理に関する業務）", "防災管理に関する業務", "3", {}),
+    bosai4: Q("bosai", 4, 5, "市町村の消防職員（3号の者を除く）", "消防職員としての実務", "4", {}),
+    bosai5: Q("bosai", 5, 8, "市町村の消防団員", "消防団員としての実務", "5", {}),
+    bosai6: Q("bosai", 6, 3, "防火対象物点検資格者（免状の保有だけでは不可）", "防火対象物の点検の実務", "6", { hasQual: "免状の交付日" }),
+    bosai7: Q("bosai", 7, null, "消防庁長官が前各号と同等以上と認める者", "—", "—", { unknown: true })
+  };
+  var EXCL = { boka4: "boka3", boka12: "boka11", bosai2: "bosai1", bosai4: "bosai3" };
+  var EXCL_FLAG = { boka4: "EXCL3", boka12: "EXCL11", bosai2: "EXCL1", bosai4: "EXCL3b" };
+
+  /* ---------- 受講資格 ---------- */
+  /** 1つの区分の月数・到達日などを求める（useAlt：取得前も含めて数える） */
+  function evalGroup(rows, need, today, useAlt) {
+    var total = 0, datedOnly = true, ongoing = null, mOngoing = 0, i, r, s, endEff, m;
+    for (i = 0; i < rows.length; i++) {
+      r = rows[i];
+      if (r.mode === "months") { m = r.months; datedOnly = false; }
+      else {
+        s = useAlt ? r.start : r.eff;
+        endEff = r.end && r.end < today ? r.end : today;
+        m = s > endEff ? 0 : wholeMonths(s, endEff);
+        if (!r.end || r.end >= today) { if (!ongoing || s > ongoing.s) { ongoing = { s: s, end: r.end }; mOngoing = m; } }
+      }
+      total += m;
+    }
+    var out = { totalMonths: total, eligible: total >= need, shortMonths: Math.max(0, need - total), reach: null, certain: null };
+    if (datedOnly) {
+      if (rows.length === 1) {
+        s = useAlt ? rows[0].start : rows[0].eff;
+        out.reach = addMonths(s, need);
+        if (rows[0].end && out.reach > rows[0].end) out.reach = null;
+      } else if (ongoing) {
+        var rem = need - (total - mOngoing);
+        if (rem > 0) { out.reach = addMonths(ongoing.s, rem); if (ongoing.end && out.reach > ongoing.end) out.reach = null; }
+      }
+    }
+    if (out.reach) out.certain = addDays(out.reach, 1);
+    var label = "";
+    if (!out.eligible) {
+      if (out.reach) {
+        var rm = wholeMonths(today, out.reach), dd = diffDays(addMonths(today, rm), out.reach);
+        out.remain = { months: rm, days: dd };
+        label = rm > 0 ? "あと" + rm + "ヶ月" + (dd > 0 ? dd + "日" : "") : "あと" + dd + "日";
+      } else {
+        out.remain = { months: out.shortMonths, days: 0 };
+        label = "あと" + out.shortMonths + "ヶ月";
+      }
+    } else out.remain = null;
+    out.remainLabel = label;
+    out.est = out.eligible ? null : (out.reach || addMonths(today, out.shortMonths));
+    return out;
+  }
+
+  function eligibility(inp) {
+    var td = parseDate(inp && inp.today);
+    if (!td.ok) return { ok: false, error: td.error || "基準日が空です。", fix: td.fix || DATE_FIX, empty: td.empty };
+    var today = td.iso, rows = (inp.rows || []), errors = [], order = [], groups = {};
+    rows.forEach(function (row, idx) {
+      var key = row && row.key, q = QUALS[key];
+      if (!q) return;
+      if (!groups[key]) { groups[key] = { key: key, q: q, rows: [], any: false }; order.push(key); }
+      var g = groups[key];
+      g.any = true;
+      if (row.kind && !g.kind) g.kind = row.kind;
+      if (q.unknown) return;
+      var mode = row.mode === "months" ? "months" : "start";
+      var bad = function (r, field) { errors.push({ index: idx, key: key, field: field, error: r.error, fix: r.fix }); return true; };
+      if (mode === "months") {
+        var mv = parseInt0(row.months, 0, 1200, "通算月数");
+        if (mv.empty) return;
+        if (!mv.ok) { bad(mv, "months"); return; }
+        g.rows.push({ mode: "months", months: mv.value });
+        return;
+      }
+      var st = parseDate(row.start);
+      if (st.empty) return;
+      if (!st.ok) { bad(st, "start"); return; }
+      if (st.iso > today) { bad({ error: "開始日 " + st.iso + " が基準日より後になっています。", fix: "基準日以前の日付を入力してください。" }, "start"); return; }
+      var en = parseDate(row.end), qd = parseDate(row.qualDate);
+      if (!en.ok && !en.empty) { bad(en, "end"); return; }
+      if (en.ok && en.iso < st.iso) { bad({ error: "終了日が開始日より前になっています。", fix: "終了日を開始日以後にしてください（継続中なら空にします）。" }, "end"); return; }
+      if (!qd.ok && !qd.empty) { bad(qd, "qualDate"); return; }
+      if (qd.ok && qd.iso > today) { bad({ error: "資格の取得日 " + qd.iso + " が基準日より後になっています。", fix: "基準日以前の日付を入力してください。" }, "qualDate"); return; }
+      var eff = st.iso;
+      var altNeeded = !!(q.hasQual && qd.ok && qd.iso > st.iso);
+      if (altNeeded) eff = qd.iso;
+      g.rows.push({ mode: "start", start: st.iso, eff: eff, end: en.ok ? en.iso : "", alt: altNeeded });
+    });
+
+    var results = [], byKey = {};
+    order.forEach(function (key) {
+      var g = groups[key], q = g.q;
+      var res = { ok: true, key: key, system: q.system, no: q.no, name: q.name, years: q.years, excluded: false, flags: [], count: g.rows.length, kind: g.kind || "" };
+      if (q.unknown) {
+        res.eligible = null; res.status = "check"; res.flags.push("U11"); res.label = "判定しません（要確認）";
+      } else if (!g.rows.length) {
+        res.eligible = null; res.status = "input";
+      } else {
+        var need = q.years * 12, ev = evalGroup(g.rows, need, today, false), k;
+        for (k in ev) res[k] = ev[k];
+        res.needMonths = need;
+        var altAny = g.rows.some(function (r) { return r.alt; });
+        res.alt = null;
+        if (altAny) {
+          var a = evalGroup(g.rows, need, today, true);
+          res.alt = { eligible: a.eligible, totalMonths: a.totalMonths, shortMonths: a.shortMonths, reach: a.reach, certain: a.certain, remainLabel: a.remainLabel };
+          res.flags.push("U1");
+        }
+        if (g.rows.length > 1) res.flags.push("U2");
+        var monthsMode = g.rows.some(function (r) { return r.mode === "months"; });
+        var boundary = (res.reach && today < res.certain) || (monthsMode && res.totalMonths === need);
+        if (boundary) res.flags.push("U10");
+        if (res.eligible) res.status = (boundary || res.alt || g.rows.length > 1) ? "check" : "ok";
+        else res.status = (res.alt && res.alt.eligible) ? "check" : "ng";
+      }
+      results.push(res);
+      byKey[key] = res;
+    });
+    Object.keys(EXCL).forEach(function (k2) {
+      var second = byKey[k2], first = byKey[EXCL[k2]];
+      if (!second || !first || first.eligible === null && first.status === "input") return;
+      if (first.eligible === true) second.excluded = true;
+      else if (first.eligible === false) { second.flags.push(EXCL_FLAG[k2]); if (second.status === "ok") second.status = "check"; }
+    });
+    var fastest = { boka: null, bosai: null };
+    ["boka", "bosai"].forEach(function (sys) {
+      var c = results.filter(function (r) { return r.system === sys && !r.excluded && (r.eligible === true || r.eligible === false); });
+      if (!c.length) return;
+      var done = c.filter(function (r) { return r.eligible; });
+      if (done.length) { fastest[sys] = { already: true, keys: done.map(function (r) { return r.key; }), key: done[0].key, sure: done.some(function (r) { return r.status === "ok"; }) }; return; }
+      c.sort(function (x, y) { return x.est < y.est ? -1 : x.est > y.est ? 1 : x.shortMonths - y.shortMonths; });
+      var b = c[0];
+      fastest[sys] = { already: false, key: b.key, shortMonths: b.shortMonths, remainLabel: b.remainLabel, reach: b.reach, certain: b.certain, est: b.est, estimated: !b.reach };
+    });
+    return { ok: true, today: today, results: results, errors: errors, fastest: fastest };
+  }
+
+  /* ---------- 科目免除（実施機関の現行コード表） ---------- */
+  var SUBJ = {
+    boka: { 1: ["防火管理の意義及び制度", 2], 2: ["火気管理", 2], 3: ["施設及び設備の維持管理", 2], 4: ["防火管理に係る訓練及び教育", 2], 5: ["防火管理に係る消防計画", 2], 6: ["消防用設備等技術基準", 3] },
+    bosai: { 1: ["防災管理の意義及び制度", 1.5], 2: ["防災管理に係る訓練及び教育", 1.5], 3: ["防災管理に係る消防計画", 1.5] }
+  };
+  var FEES = { boka: { A: 40410, B: 38210, C: 32710 }, bosai: { A: 20210, B: 19010 } };
+  /* 候補コード：[コード, 区分(cls), 科目の番号] */
+  var CAND = {
+    boka1: ["B071", "B7", [1, 2, 6]], boka2: ["B072", "B7", [1, 2, 6]],
+    boka5: ["A021", "A2", [3]], boka6: ["A022", "A2", [3]], boka7: ["A023", "A2", [3]], boka8: ["A024", "A2", [3]],
+    boka9: ["A025", "A2", [3]], boka10: ["A026", "A2", [3]], boka14: ["A027", "A2", [3]],
+    boka13: ["A028", "A28", [1]], boka12: ["B043", "B43", [1, 2]], boka11: ["C131", "C131", [1, 2, 3, 4, 5, 6]],
+    bosai1: ["B041", "B", [1, 2, 3]], bosai2: ["B042", "B", [1, 2, 3]], bosai3: ["B043", "B", [1, 2, 3]],
+    bosai4: ["A031", "A31", [2, 3]], bosai5: ["A011", "A11", [3]]
+  };
+  var KIND_CAND = {
+    boka3: { otsu: ["B041", "B4", [1, 4]], kou: ["C101", "C10", [1, 2, 3, 4, 5]] },
+    boka4: { otsu: ["B042", "B4", [1, 4]], kou: ["C102", "C10", [1, 2, 3, 4, 5]] }
+  };
+  var LOST = { boka: ["C111", "C111", [1, 2, 4, 5, 6]], bosai: ["B044", "B", [1, 2, 3]] };
+  var PAIRS = { "A28+A2": "B044", "A2+B4": "B061", "B4+B43": "B062", "A2+B43": "B063", "B4+B7": "C091", "A2+B7": "C092", "B7+C10": "C132", "A2+C111": "C133" };
+
+  function exemption(inp) {
+    var sys = inp.system === "bosai" ? "bosai" : "boka", cands = [], ambiguous = false, codes = [], soft = !!inp.lost;
+    (inp.results || []).forEach(function (r) {
+      if (r.system !== sys || r.eligible !== true || r.excluded) return;
+      if (r.status !== "ok") soft = true;
+      if (sys === "boka" && KIND_CAND[r.key]) {
+        var kd = KIND_CAND[r.key][r.kind];
+        if (kd) cands.push(kd);
+        else { ambiguous = true; codes.push(KIND_CAND[r.key].otsu[0], KIND_CAND[r.key].kou[0]); }
+        return;
+      }
+      if (CAND[r.key]) cands.push(CAND[r.key]);
+    });
+    if (inp.lost) cands.push(LOST[sys]);
+    cands.forEach(function (c) { if (codes.indexOf(c[0]) < 0) codes.push(c[0]); });
+    var set = {}, i;
+    cands.forEach(function (c) { c[2].forEach(function (n) { set[n] = true; }); });
+    var nums = Object.keys(set).map(Number).sort(function (a, b) { return a - b; });
+    var hours = 0;
+    nums.forEach(function (n) { hours += SUBJ[sys][n][1]; });
+    var out = { code: null, codes: codes, hours: hours, subjects: nums.map(function (n) { return SUBJ[sys][n][0]; }), feeClass: null, fee: null, check: false, uncertain: soft, flags: [], lost: !!inp.lost };
+    if (cands.length || ambiguous) out.flags.push("U5");
+    if (ambiguous) { out.check = true; return out; }
+    if (!cands.length) return out;
+    var key = nums.join(",");
+    for (i = 0; i < cands.length; i++) {
+      if (cands[i][2].join(",") === key) { out.code = cands[i][0]; break; }
+    }
+    if (!out.code) {
+      var cls = [];
+      cands.forEach(function (c) { if (cls.indexOf(c[1]) < 0) cls.push(c[1]); });
+      if (cls.length === 2) {
+        var pk = Object.keys(PAIRS).filter(function (p) { var sp = p.split("+"); return cls.indexOf(sp[0]) >= 0 && cls.indexOf(sp[1]) >= 0; });
+        if (pk.length) out.code = PAIRS[pk[0]];
+      }
+    }
+    if (out.code) { out.feeClass = out.code.charAt(0); out.fee = FEES[sys][out.feeClass]; }
+    else out.check = true;
+    return out;
+  }
+
+  /* ---------- 再講習 ---------- */
+  function renewal(inp) {
+    var td = parseDate(inp && inp.today);
+    if (!td.ok) return { ok: false, error: td.error || "基準日が空です。", fix: td.fix || DATE_FIX };
+    var today = td.iso, is = parseDate(inp.issue), ex = parseDate(inp.expiry);
+    if (!is.ok && !is.empty) return { ok: false, field: "issue", error: is.error, fix: is.fix };
+    if (!ex.ok && !ex.empty) return { ok: false, field: "expiry", error: ex.error, fix: ex.fix };
+    if (is.empty && ex.empty) return { ok: false, empty: true };
+    if (is.ok && ex.ok && ex.iso < is.iso) return { ok: false, field: "expiry", error: "有効期限が交付日より前になっています。", fix: "交付日と有効期限を見直してください。" };
+    var res = { ok: true, system: inp.system === "bosai" ? "bosai" : "boka", flags: ["U3"], A: null, calcDeadline: null };
+    if (is.ok) {
+      var p = parts(is.iso), A;
+      if (p.m === 4 && p.d === 1) A = is.iso;
+      else A = is.iso < iso(p.y, 4, 1) ? iso(p.y, 4, 1) : iso(p.y + 1, 4, 1);
+      res.A = A;
+      res.calcDeadline = iso(parts(A).y + 5, 3, 31);
+    }
+    res.usedExpiry = ex.ok;
+    res.baseDeadline = ex.ok ? ex.iso : res.calcDeadline;
+    res.mismatch = !!(ex.ok && res.calcDeadline && ex.iso !== res.calcDeadline);
+    res.extended = !!inp.extended;
+    res.deadline = res.extended ? addMonths(res.baseDeadline, 12) : res.baseDeadline;
+    res.remainDays = diffDays(today, res.deadline);
+    res.lost = res.remainDays < 0;
+    res.canExtend = !res.extended && today <= res.baseDeadline;
+    res.extendUntil = res.baseDeadline;
+    res.weekday = weekday(res.deadline);
+    res.isWeekend = res.weekday === 0 || res.weekday === 6;
+    if (!res.usedExpiry) res.flags.push("U4");
+    if (res.system === "bosai") res.flags.push("U6");
+    if (res.lost) { res.flags.push("U7"); res.exemptCode = res.system === "bosai" ? "B044" : "C111"; } else res.exemptCode = null;
+    res.status = res.lost ? "ng" : (!res.usedExpiry || res.mismatch || res.remainDays === 0) ? "check" : "ok";
+    return res;
+  }
+
+  /* ---------- 点検報告義務 ---------- */
+  function U(k, label, thr, target, bosai) { return { k: k, label: label, thr: thr, target: target, bosai: bosai }; }
+  var USES = [
+    U("1イ", "(1)項イ 劇場・映画館・演芸場・観覧場", 30, true, "g1"), U("1ロ", "(1)項ロ 公会堂・集会場", 30, true, "g1"),
+    U("2イ", "(2)項イ キャバレー・ナイトクラブ等", 30, true, "g1"), U("2ロ", "(2)項ロ 遊技場・ダンスホール", 30, true, "g1"),
+    U("2ハ", "(2)項ハ 性風俗関連特殊営業店舗等", 30, true, "g1"), U("2ニ", "(2)項ニ カラオケボックス・漫画喫茶等", 30, true, "g1"),
+    U("3イ", "(3)項イ 待合・料理店等", 30, true, "g1"), U("3ロ", "(3)項ロ 飲食店", 30, true, "g1"),
+    U("4", "(4)項 百貨店・マーケット・物品販売店舗", 30, true, "g1"),
+    U("5イ", "(5)項イ 旅館・ホテル・宿泊所等", 30, true, "g1"), U("5ロ", "(5)項ロ 寄宿舎・下宿・共同住宅", 50, false, "out"),
+    U("6イ", "(6)項イ 病院・診療所・助産所（入院・入所あり）", 30, true, "g1"), U("6ロ", "(6)項ロ 特別養護老人ホーム等の老人福祉施設", 10, true, "g1"),
+    U("6ハ", "(6)項ハ 老人デイサービス・保育所等", 30, true, "g1"), U("6ニ", "(6)項ニ 幼稚園・特別支援学校", 30, true, "g1"),
+    U("7", "(7)項 小・中・高等学校・大学等", 50, false, "g1"), U("8", "(8)項 図書館・博物館・美術館等", 50, false, "g1"),
+    U("9イ", "(9)項イ 蒸気浴場・熱気浴場（サウナ等）", 30, true, "g1"), U("9ロ", "(9)項ロ 公衆浴場（イ以外）", 50, false, "g1"),
+    U("10", "(10)項 車両の停車場・船舶等の発着場", 50, false, "g1"), U("11", "(11)項 神社・寺院・教会等", 50, false, "g1"),
+    U("12イ", "(12)項イ 工場・作業場", 50, false, "g1"), U("12ロ", "(12)項ロ 映画スタジオ・テレビスタジオ", 50, false, "g1"),
+    U("13イ", "(13)項イ 自動車車庫・駐車場", 50, false, "g1"), U("13ロ", "(13)項ロ 飛行機等の格納庫", 50, false, "out"),
+    U("14", "(14)項 倉庫", 50, false, "out"), U("15", "(15)項 事務所・その他", 50, false, "g1"),
+    U("16イ", "(16)項イ 複合用途（特定用途を含む）", 30, true, "g16"), U("16ロ", "(16)項ロ 複合用途（特定用途を含まない）", 50, false, "g16"),
+    U("16の2", "(16の2)項 地下街", 30, true, "g16-2"), U("16の3", "(16の3)項 準地下街", 50, false, "out"),
+    U("17", "(17)項 重要文化財等の建造物", 50, false, "g1")
+  ];
+  function useOf(k) { for (var i = 0; i < USES.length; i++) if (USES[i].k === k) return USES[i]; return null; }
+
+  function inspection(inp) {
+    var td = parseDate(inp && inp.today);
+    if (!td.ok) return { ok: false, error: td.error || "基準日が空です。", fix: td.fix || DATE_FIX };
+    var today = td.iso, use = useOf(inp.use);
+    if (!inp.use) return { ok: false, empty: true };
+    if (!use) return { ok: false, error: "用途が選ばれていません。", fix: "用途を選んでください。" };
+    var f = function (v, min, max, label, field) {
+      var r = parseInt0(v, min, max, label);
+      if (r.empty) return null;
+      if (!r.ok) { r.field = field; return r; }
+      return r;
+    };
+    var n = f(inp.n, 0, 100000, "収容人員", "n"), n2 = f(inp.n2, 0, 100000, "同一敷地の他の建物の収容人員", "n2"),
+      stairs = f(inp.stairs, 0, 99, "階段の数", "stairs"), stories = f(inp.stories, 1, 200, "階数", "stories"), area = f(inp.area, 0, 10000000, "延べ面積", "area");
+    var list = [n, n2, stairs, stories, area];
+    for (var i = 0; i < list.length; i++) if (list[i] && !list[i].ok) return { ok: false, field: list[i].field, error: list[i].error, fix: list[i].fix };
+    var tk = parseDate(inp.tokurei);
+    if (!tk.ok && !tk.empty) return { ok: false, field: "tokurei", error: tk.error, fix: tk.fix };
+    if (tk.ok && tk.iso > today) return { ok: false, field: "tokurei", error: "認定日が基準日より後になっています。", fix: "基準日以前の日付を入力してください。" };
+    var N = n ? n.value : null, N2 = n2 ? n2.value : 0, part = inp.part || "", st = stairs ? stairs.value : null;
+    var thr = use.thr;
+    if (inp.has6ro && (use.k === "16イ" || use.k === "16の2")) thr = 10;
+    var CONTACT = "所轄消防署";
+
+    function one(Nv) {
+      if (!use.target) return { duty: "no", nUsed: Nv, reason: "対象用途外です（点検報告の対象は(1)〜(4)(5)イ(6)(9)イ(16)イ(16の2)項）。" };
+      if (Nv === null) return { duty: "none", nUsed: null, reason: "収容人員を入れてください。" };
+      if (Nv < thr) return { duty: "no", nUsed: Nv, reason: "収容人員が" + thr + "人未満のため、防火管理者の選任対象外で、点検報告の対象になりません。" };
+      if (Nv >= 300) return { duty: "yes", nUsed: Nv, reason: "収容人員が300人以上です（施行令 第4条の2の2 第1号）。" };
+      if (part === "basement" || part === "upper") {
+        if (st === null) return { duty: "check", nUsed: Nv, reason: "直通階段の数を入れてください（地階・3階以上の特定用途部分は階段の数で決まります）。" };
+        var need = inp.outdoor ? 1 : 2;
+        if (st < need) return { duty: "yes", nUsed: Nv, reason: "特定用途部分が地階・3階以上にあり、直通階段が" + need + "未満です（" + (inp.outdoor ? "屋外階段・避難上有効な構造のため1以上が必要" : "2以上が必要") + "）（第2号）。" };
+        return { duty: "no", nUsed: Nv, reason: "収容人員300人未満で、直通階段が足りています（第2号に当たりません）。" };
+      }
+      if (part === "") return { duty: "no", nUsed: Nv, partMissing: true, reason: "収容人員300人未満です。地階・3階以上の特定用途部分があるかを入れると、第2号も判定します。" };
+      return { duty: "no", nUsed: Nv, reason: "収容人員300人未満で、特定用途部分は1・2階のみのため第2号に当たりません。" };
+    }
+    var boka = one(N), thrOf = thr;
+    boka.threshold = thr; boka.contact = CONTACT; boka.flags = ["U9"];
+    boka.both = null;
+    if (N !== null && N2 > 0) {
+      boka.both = { without: one(N), with: one(N + N2) };
+      boka.flags.push("U8");
+      if (boka.both.without.duty !== boka.both.with.duty) { boka.duty = "check"; boka.reason = "同一敷地の建物を合算するかで結果が分かれます（合算なし：" + dutyJa(boka.both.without.duty) + "／合算あり：" + dutyJa(boka.both.with.duty) + "）。所轄消防署で確認してください。"; boka.differ = true; }
+    }
+    var boundary = boka.duty === "yes" && (boka.nUsed === thr || boka.nUsed === 300);
+    if (boka.duty === "yes") boka.status = boundary ? "check" : "ok";
+    else if (boka.duty === "no") boka.status = boka.partMissing ? "check" : "na";
+    else if (boka.duty === "check") boka.status = "check";
+    else boka.status = "none";
+    boka.managed = N === null ? null : N >= thr;
+
+    if (tk.ok && use.target) {
+      var exp = addMonths(tk.iso, 36);
+      boka.baseDuty = boka.duty;
+      var active = false;
+      if (!inp.changed) {
+        if (today < exp) active = true;
+        else if (today > exp && inp.renewing) { active = true; boka.exemptRenewing = true; }
+        else if (today === exp) { boka.status = "check"; boka.tokureiBoundary = true; if (boka.duty === "no") boka.duty = "no"; }
+      }
+      if (active) {
+        boka.duty = "exempt"; boka.exemptUntil = exp; boka.status = boka.exemptRenewing ? "check" : "na";
+        boka.reason = boka.exemptRenewing ? "特例認定の3年が過ぎていますが、更新を申請中のため、結果の通知があるまで効力が続きます。" : "特例認定中のため、点検報告の義務は " + exp + " まで免除されます（管理権原者が変わると失効）。";
+      } else if (inp.changed) boka.reason = "管理権原者の変更があったため、特例認定は失効しています。" + boka.reason;
+    }
+
+    var bosai = { scale: null, duty: "none", threshold: thr, contact: CONTACT, flags: [] };
+    var g = use.bosai;
+    function bsStatus() {
+      bosai.status = bosai.duty === "yes" ? ((N !== null && N === thr) ? "check" : "ok") : bosai.duty === "no" ? "na" : bosai.duty === "none" ? "none" : "check";
+    }
+    if (g === "out") { bosai.scale = false; bosai.duty = "no"; bosai.reason = "この用途は防災管理点検の対象用途ではありません（施行令 第4条の2の4）。"; }
+    else if (g === "g16") { bosai.duty = "check"; bosai.reason = "(16)項は用途部分の階と床面積の合計で判定します。このツールでは判定せず、所轄消防署で確認してください。"; }
+    else if (stories === null || area === null) { bosai.reason = "地階を除く階数と延べ面積を入れると、防災管理点検の対象かを判定します。"; }
+    else {
+      var sc;
+      if (g === "g16-2") sc = area.value >= 1000;
+      else sc = (stories.value >= 11 && area.value >= 10000) || (stories.value >= 5 && stories.value <= 10 && area.value >= 20000) || (stories.value <= 4 && area.value >= 50000);
+      bosai.scale = sc;
+      if (!sc) { bosai.duty = "no"; bosai.reason = "階数・延べ面積が防災管理点検の対象の規模（11階以上で1万㎡以上／5〜10階で2万㎡以上／4階以下で5万㎡以上、(16の2)項は1,000㎡以上）に達していません。"; }
+      else if (N === null) { bosai.duty = "conditional"; bosai.reason = "規模は対象です。防火管理者の選任が必要な建物（収容人員" + thr + "人以上）の場合に、防災管理点検の対象になります。収容人員を入れると確定します。"; }
+      else if (N < thr) { bosai.duty = "no"; bosai.reason = "規模は対象ですが、収容人員が" + thr + "人未満で防火管理者の選任対象外のため、対象になりません。"; }
+      else { bosai.duty = "yes"; bosai.reason = "規模が対象で、収容人員が" + thr + "人以上のため、防災管理点検の対象です（年1回）。"; }
+    }
+    bsStatus();
+    if (g !== "out" && g !== "g16") bosai.flags.push("U9");
+    return { ok: true, today: today, use: use, boka: boka, bosai: bosai, threshold: thrOf };
+  }
+  function dutyJa(d) { return d === "yes" ? "義務あり" : d === "no" ? "義務なし" : d === "exempt" ? "免除" : d === "conditional" ? "条件付き" : d === "check" ? "要確認" : "未入力"; }
+
+  return {
+    parseDate: parseDate, addMonths: addMonths, wholeMonths: wholeMonths, diffDays: diffDays, addDays: addDays, weekday: weekday,
+    eligibility: eligibility, exemption: exemption, renewal: renewal, inspection: inspection, dutyJa: dutyJa, fmtN: fmtN,
+    QUALS: QUALS, USES: USES, SUBJ: SUBJ, FEES: FEES
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var WD = "日月火水木金土";
+  function fd(s) { return s + "（" + WD.charAt(C.weekday(s)) + "）"; }
+  var FL = {
+    U1: ["資格取得前の実務の算入（公式に定めが見つかりません）", "このツールは資格の取得日以後だけで数え（安全側）、取得前から数えた場合も併記しています。", "日本消防設備安全センター"],
+    U2: ["期間の通算（公式に定めが見つかりません）", "複数の期間は合算しています（期間ごとの1ヶ月未満の端数は通算しません）。複数の建物・中断をまたぐ通算が認められるかは未確認です。", "日本消防設備安全センター"],
+    U3: ["期限日が土日祝日の場合（告示に定めなし）", "期限日を繰り延べずに表示しています。祝日は判定していません。講習日程は早めに確認してください。", "日本消防設備安全センター"],
+    U4: ["「4月1日から5年以内」の末日（目安）", "計算値は5年後の3月31日です。免状に有効期限が書かれていれば、免状を優先してください。", "日本消防設備安全センター"],
+    U5: ["科目免除表（実施機関の現行表を採用）", "消防庁の告示ページと実施機関の表で科目名が一致しません。実施機関の表を使っています。免除は受講申請と同時に申請し、受理後は変更できません。修了考査の免除はありません。", "申請時に日本消防設備安全センター"],
+    U6: ["防災管理点検資格者の期間告示（注記）", "防災の再講習期間の告示本文は未確認です。実施機関の案内（最初の4月1日から5年以内ごと）に合わせています。", "日本消防設備安全センター"],
+    U7: ["資格喪失後の再取得（要確認）", "資格を失った後に、受講資格（実務）を改めて満たす必要があるかは未確認です。", "日本消防設備安全センター"],
+    U8: ["同一敷地・同一管理権原者の合算", "同一敷地の複数建物は1つの防火対象物とみなされますが、点検の300人判定にも合算するかは未確認のため、両方を表示しています。", "所轄消防署"],
+    U9: ["収容人員の算定", "このツールは収容人員を計算せず、入力値で判定します。算定は用途ごとの方法で決まるため、人数が境目に近いときは特に、確認が必要です。", "所轄消防署"],
+    U10: ["必要年数の到達日（目安）", "到達日は開始日のN年後の同じ日（目安）、確実に満たす日はその翌日です。端数の数え方に公式の定めが見つからないため、申請は余裕を持ってください。", "日本消防設備安全センター"],
+    U11: ["消防庁長官認定の区分", "個別の認定が必要で、このツールでは判定しません。", "日本消防設備安全センター・消防庁"],
+    EXCL: ["「前号の者を除く」区分", "この区分は前号に当たる方（防火管理者として選任された方など）を除きます。前号の資格をお持ちの場合は、この区分が使えない可能性があります。", "日本消防設備安全センター"]
+  };
+  var rowsEl = $("rows"), outEl = $("out"), copyBtn = $("copy"), rowSeq = 0, lastText = "";
+
+  /* ---------- 行 ---------- */
+  var KEY_OPTS = '<option value="">資格・立場を選んでください</option><optgroup label="防火対象物点検資格者の受講資格">' +
+    Object.keys(C.QUALS).filter(function (k) { return C.QUALS[k].system === "boka"; }).map(function (k) { var q = C.QUALS[k]; return '<option value="' + k + '">防火' + q.no + "号 " + esc(q.name) + (q.unknown ? "" : "（" + q.years + "年）") + "</option>"; }).join("") +
+    '</optgroup><optgroup label="防災管理点検資格者の受講資格">' +
+    Object.keys(C.QUALS).filter(function (k) { return C.QUALS[k].system === "bosai"; }).map(function (k) { var q = C.QUALS[k]; return '<option value="' + k + '">防災' + q.no + "号 " + esc(q.name) + (q.unknown ? "" : "（" + q.years + "年）") + "</option>"; }).join("") + "</optgroup>";
+
+  function addRow() {
+    var n = rowSeq++, div = document.createElement("div");
+    div.className = "row"; div.setAttribute("data-n", n);
+    div.innerHTML =
+      '<div class="rowbtn"><button type="button" class="btn plain" data-del="' + n + '" aria-label="この行を削除">この行を削除</button></div>' +
+      '<div class="field"><label for="r' + n + '-key">資格・立場</label><select id="r' + n + '-key">' + KEY_OPTS + '</select>' +
+      '<p class="hint" id="r' + n + '-work" hidden></p></div>' +
+      '<div class="body" id="r' + n + '-body" hidden>' +
+      '<div class="field"><label for="r' + n + '-mode">実務の入れ方</label><select id="r' + n + '-mode"><option value="start">開始日を入れる</option><option value="months">通算月数を入れる</option></select></div>' +
+      '<div class="grid2" id="r' + n + '-dates">' +
+      '<div class="field"><label for="r' + n + '-start">実務の開始日</label><input id="r' + n + '-start" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2023-12-19" aria-describedby="r' + n + '-start-err"><p class="err" id="r' + n + '-start-err" role="alert" hidden></p></div>' +
+      '<div class="field"><label for="r' + n + '-end">終了日（継続中なら空）</label><input id="r' + n + '-end" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2025-03-31" aria-describedby="r' + n + '-end-err"><p class="err" id="r' + n + '-end-err" role="alert" hidden></p></div></div>' +
+      '<div class="field" id="r' + n + '-mwrap" hidden><label for="r' + n + '-months">通算の実務月数</label><input id="r' + n + '-months" type="text" inputmode="numeric" autocomplete="off" placeholder="例：35" aria-describedby="r' + n + '-months-err"><p class="err" id="r' + n + '-months-err" role="alert" hidden></p></div>' +
+      '<div class="field" id="r' + n + '-qwrap" hidden><label for="r' + n + '-qual" id="r' + n + '-qlab">資格の取得日</label><input id="r' + n + '-qual" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2024-04-01" aria-describedby="r' + n + '-qhint r' + n + '-qual-err"><p class="hint" id="r' + n + '-qhint">入れると、取得日以後の実務だけで数え（安全側）、取得前を含めた場合も並べます。</p><p class="err" id="r' + n + '-qual-err" role="alert" hidden></p></div>' +
+      '<div class="field" id="r' + n + '-kwrap" hidden><label for="r' + n + '-kind">防火管理講習の種類</label><select id="r' + n + '-kind"><option value="">選んでください（免除コードが変わります）</option><option value="kou">甲種防火管理講習</option><option value="otsu">乙種防火管理講習</option></select></div></div>';
+    rowsEl.appendChild(div);
+    return n;
+  }
+  function syncRow(n) {
+    var key = $("r" + n + "-key").value, q = C.QUALS[key];
+    $("r" + n + "-body").hidden = !q || !!q.unknown;
+    var w = $("r" + n + "-work");
+    w.hidden = !q;
+    if (q) w.textContent = q.unknown ? "個別の認定が必要です。このツールでは判定しません（安全センター・消防庁に確認）。" : "実務の内容（条文）：" + q.work + "。安全センターの番号：" + q.fesc + "。";
+    var months = $("r" + n + "-mode").value === "months";
+    $("r" + n + "-dates").hidden = months; $("r" + n + "-mwrap").hidden = !months;
+    $("r" + n + "-qwrap").hidden = months || !q || !q.hasQual;
+    if (q && q.hasQual) $("r" + n + "-qlab").textContent = q.hasQual;
+    $("r" + n + "-kwrap").hidden = !q || !q.kind;
+    var delBtns = rowsEl.querySelectorAll("[data-del]");
+    for (var i = 0; i < delBtns.length; i++) delBtns[i].hidden = delBtns.length < 2;
+  }
+  function readRows() {
+    var rows = [], els = rowsEl.querySelectorAll(".row");
+    for (var i = 0; i < els.length; i++) {
+      var n = els[i].getAttribute("data-n");
+      rows.push({ n: n, key: $("r" + n + "-key").value, mode: $("r" + n + "-mode").value, start: $("r" + n + "-start").value, end: $("r" + n + "-end").value,
+        months: $("r" + n + "-months").value, qualDate: $("r" + n + "-qual").value, kind: $("r" + n + "-kind").value });
+    }
+    return rows;
+  }
+
+  function setErr(id, r) {
+    var inp = $(id), er = $(id + "-err");
+    var bad = r && r.ok === false && !r.empty;
+    er.textContent = bad ? r.error + (r.fix || "") : "";
+    er.hidden = !bad;
+    if (bad) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+  }
+
+  /* ---------- 表示 ---------- */
+  function flagBox(code) {
+    var base = /^EXCL/.test(code) ? "EXCL" : code, f = FL[base];
+    if (!f) return "";
+    return '<div class="chk"><b>' + esc(f[0]) + "</b>" + esc(f[1]) + '<span class="who"> 確認先：' + esc(f[2]) + "</span></div>";
+  }
+  function qCard(r, rowsByKey) {
+    var q = C.QUALS[r.key], title = (r.system === "boka" ? "防火" : "防災") + r.no + "号" + (q.fesc === "—" ? " " : "（安全センター表記 " + q.fesc + "）") + q.name;
+    var st = r.status, big = "", subs = [];
+    if (r.excluded) { st = "na"; big = "対象外（前号の者を除く）"; subs.push("前の号に該当するため、この区分は使えません。"); }
+    else if (st === "input") { st = "none"; big = "実務の開始日か通算月数を入れてください"; }
+    else if (r.eligible === null) big = "判定しません（要確認）";
+    else if (r.eligible) {
+      big = st === "ok" ? "該当" : "該当（要確認）";
+      if (r.reach) subs.push("到達日：目安 " + fd(r.reach) + "／確実に満たす日 " + fd(r.certain));
+      if (r.flags.indexOf("U10") >= 0) subs.push(r.reach ? "今日が目安の日です。数え方で1日ずれる可能性があるため、確実に満たす日は翌日です。" : "通算月数が必要月数ちょうどです。端数の数え方で1日ずれる場合があります。");
+    } else {
+      big = r.remainLabel;
+      if (r.reach) subs.push("到達日：目安 " + fd(r.reach) + "／確実に満たす日 " + fd(r.certain));
+      else if (r.count === 1 && rowsByKey && rowsByKey[r.key] && rowsByKey[r.key].mode !== "months") subs.push("入れた期間だけでは足りません（終了済み）。期間を追加するか、通算月数で入れてください。");
+      else subs.push("月数で入力したため、到達日は今日からの目安です。");
+      subs.push("通算 " + r.totalMonths + "ヶ月／必要 " + r.needMonths + "ヶ月（" + r.years + "年）");
+    }
+    var html = '<div class="qcard st-' + st + '"><div class="qt">' + esc(title) + '</div><div class="qb">' + esc(big) + "</div>";
+    subs.forEach(function (s) { html += '<div class="qs">' + esc(s) + "</div>"; });
+    if (r.alt) {
+      html += '<div class="alt"><span class="tag">取得前を含めると</span>' + (r.alt.eligible ? "該当" : r.alt.remainLabel) + (r.alt.reach ? "（到達日：目安 " + esc(fd(r.alt.reach)) + "）" : "") + "<br>上は資格の取得日以後だけで数えた結果です。どちらで認められるかは要確認です。</div>";
+    }
+    if (r.system === "boka" && r.key === "boka3") html += '<div class="qs">申請には、防火管理者選任（解任）届出書の写しなどの実務の証明と、防火管理講習の修了証の写しが必要です（安全センター）。</div>';
+    if (r.system === "bosai" && r.key === "bosai6") html += '<div class="qs">免状の保有だけでは足りません。防火対象物の点検の実務3年と、その証明が必要です。</div>';
+    var shown = {};
+    r.flags.forEach(function (f) { var b = /^EXCL/.test(f) ? "EXCL" : f; if (!shown[b] && b !== "U10") { shown[b] = 1; } });
+    html += "</div>";
+    return html;
+  }
+  function exBlock(ex, sys) {
+    if (!ex.codes.length && !ex.lost) return "";
+    var h = '<h3>科目免除と受講料（' + (sys === "boka" ? "防火対象物点検資格者講習" : "防災管理点検資格者講習") + "）</h3>";
+    var st = ex.check || ex.uncertain ? "check" : "ok";
+    if (ex.code) {
+      h += '<div class="qcard st-' + st + '"><div class="qt">免除コード</div><div class="qb">' + esc(ex.code) + "（免除 " + ex.hours + "時間・受講料 " + esc(ex.feeClass) + "区分 " + C.fmtN(ex.fee) + "円）</div>";
+    } else {
+      h += '<div class="qcard st-check"><div class="qt">免除コード</div><div class="qb">' + (ex.codes.length ? "候補：" + esc(ex.codes.join("・")) : "コードを決められません") + "（要確認）</div>";
+      if (ex.hours) h += '<div class="qs">科目の免除は合計 ' + ex.hours + " 時間分です。コードと受講料区分は公式表で確認してください。</div>";
+      if (ex.codes.length && ex.subjects.length === 0) h += '<div class="qs">甲種・乙種で免除が変わります（甲種：C101/C102 は10時間・C区分、乙種：B041/B042 は4時間・B区分）。</div>';
+    }
+    if (ex.subjects.length) h += '<div class="qs">免除される科目：' + esc(ex.subjects.join("・")) + "</div>";
+    if (ex.uncertain && ex.code) h += '<div class="qs">もとの受講資格が要確認（黄色）のため、免除コードも要確認です。</div>';
+    h += '<div class="qs">免除申請は受講申請と同時のみ。修了考査は免除されません。</div></div>';
+    h += flagBox("U5");
+    return h;
+  }
+  function renBlock(rn, sys) {
+    var h = '<h3>再講習の期限（' + (sys === "boka" ? "防火対象物点検資格者" : "防災管理点検資格者") + "）</h3>";
+    if (rn.empty) return h + '<p class="small">免状の交付日（または有効期限）を入れると、再講習の期限が出ます。</p>';
+    if (!rn.ok) return h + '<p class="small">日付を直してください。</p>';
+    var st = rn.status, big;
+    if (rn.lost) big = "資格喪失（期限 " + fd(rn.deadline) + " を超過）";
+    else if (rn.remainDays === 0) big = "今日が期限日です（" + fd(rn.deadline) + "）";
+    else big = fd(rn.deadline) + " まで（残り " + C.fmtN(rn.remainDays) + "日）";
+    h += '<div class="qcard st-' + st + '"><div class="qt">再講習の期限' + (rn.extended ? "（延長1年を含む）" : "") + (rn.usedExpiry ? "：免状記載の有効期限を使用" : "：計算値（目安）") + '</div><div class="qb">' + esc(big) + "</div>";
+    if (rn.A) h += '<div class="qs">計算：交付日以後の最初の4月1日＝' + esc(fd(rn.A)) + " から5年以内＝" + esc(fd(rn.calcDeadline)) + "</div>";
+    if (rn.mismatch) h += '<div class="qs">免状記載（' + esc(rn.baseDeadline) + "）と計算値（" + esc(rn.calcDeadline) + "）が違います。免状の記載を優先しています。</div>";
+    if (rn.isWeekend) h += '<div class="qs">期限日は' + WD.charAt(rn.weekday) + "曜日です。繰り延べず、そのまま表示しています。</div>";
+    if (rn.lost) h += '<div class="qs">資格を失った場合、再取得は新規の講習です（免除コード ' + esc(rn.exemptCode) + "）。期限後は延長の申出はできません。</div>";
+    else if (rn.canExtend) h += '<div class="qs">事情（病気・海外滞在・災害など）があれば、' + esc(fd(rn.extendUntil)) + "（期間が終わる日）までに証明書類を添えて申し出ると、1年延長できる場合があります。</div>";
+    h += "</div>" + flagBox("U3");
+    if (rn.flags.indexOf("U4") >= 0) h += flagBox("U4");
+    if (rn.flags.indexOf("U6") >= 0) h += flagBox("U6");
+    if (rn.flags.indexOf("U7") >= 0) h += flagBox("U7");
+    return h;
+  }
+  function bldBlock(b, b2) {
+    var h = "<h3>点検報告義務（建物）</h3>";
+    if (b.empty) return h + '<p class="small">建物の用途と収容人員を入れると、年1回の点検報告義務を判定します。</p>';
+    if (!b.ok) return h + '<p class="small">建物の入力を直してください。</p>';
+    var bk = b.boka, labelMap = { yes: "点検報告義務あり（年1回）", no: "義務なし", exempt: "特例認定により免除中", check: "要確認", none: "収容人員を入れてください" };
+    var big = labelMap[bk.duty];
+    h += '<div class="qcard st-' + bk.status + '"><div class="qt">防火対象物の点検報告（' + esc(b.use.label) + "）</div><div class=\"qb\">" + esc(big) + '</div><div class="qs">' + esc(bk.reason || "") + "</div>";
+    if (bk.duty === "yes" && bk.status === "check") h += '<div class="qs">収容人員が境目（ちょうど）のため要確認です。算定の方法で変わる場合があります。</div>';
+    if (bk.tokureiBoundary) h += '<div class="qs">認定から3年の応当日です。失効の扱いは要確認です（義務あり側で表示）。</div>';
+    if (bk.both) h += '<div class="alt"><span class="tag">同一敷地の合算</span>合算なし（' + C.fmtN(bk.both.without.nUsed) + "人）：" + esc(C.dutyJa(bk.both.without.duty)) + "／合算あり（" + C.fmtN(bk.both.with.nUsed) + "人）：" + esc(C.dutyJa(bk.both.with.duty)) + "<br>確認先：所轄消防署</div>";
+    if (bk.managed === false && b.use.target) h += '<div class="qs">防火管理者の選任が必要な収容人員（' + bk.threshold + "人以上）に達していません。</div>";
+    h += "</div>";
+    var bs = b.bosai, bl = { yes: "防災管理点検の対象（年1回）", no: "対象外", conditional: "条件付きで対象（収容人員が" + bs.threshold + "人以上の場合）", check: "要確認", none: "階数と延べ面積を入れてください" };
+    h += '<div class="qcard st-' + bs.status + '"><div class="qt">防災管理点検</div><div class="qb">' + esc(bl[bs.duty]) + '</div><div class="qs">' + esc(bs.reason || "") + "</div></div>";
+    if (bk.flags.indexOf("U8") >= 0) h += flagBox("U8");
+    h += flagBox("U9");
+    h += '<div class="chk"><b>階・階段・区画について</b>避難階は建築基準法施行令第13条第1号の定義で決まり、1階とは限りません（斜面地などは要確認）。壁で区画された部分がある場合は、その部分ごとに見ます。年1回の点検・報告は、点検資格者などに行わせる必要があります。防災管理点検の特例認定は別の制度があるため、ここでは判定しません。<span class="who"> 確認先：所轄消防署</span></div>';
+    return h;
+  }
+
+  function render() {
+    var today = $("today").value, td = C.parseDate(today);
+    setErr("today", td);
+    var rows = readRows(), rowsByKey = {};
+    rows.forEach(function (r) { rowsByKey[r.key] = rowsByKey[r.key] || r; });
+    rows.forEach(function (r) { syncRow(r.n); });
+    var tdOk = td.ok;
+    var text = [], html = "", used = false;
+    // 受講資格
+    var anyKey = rows.some(function (r) { return !!r.key; });
+    var elg = tdOk ? C.eligibility({ today: td.iso, rows: rows }) : null;
+    rows.forEach(function (r) { ["start", "end", "months", "qual"].forEach(function (f) { var er = $("r" + r.n + "-" + f + "-err"); er.hidden = true; er.textContent = ""; $("r" + r.n + "-" + f).removeAttribute("aria-invalid"); }); });
+    if (elg && elg.errors) {
+      elg.errors.forEach(function (e) {
+        var row = rows[e.index], fld = e.field === "qualDate" ? "qual" : e.field, er = $("r" + row.n + "-" + fld + "-err");
+        er.textContent = e.error + e.fix; er.hidden = false;
+        $("r" + row.n + "-" + fld).setAttribute("aria-invalid", "true");
+      });
+    }
+    if (elg && elg.ok && elg.results.length) {
+      used = true;
+      html += "<h3>受講資格の判定</h3>";
+      ["boka", "bosai"].forEach(function (sys) {
+        var res = elg.results.filter(function (r) { return r.system === sys; });
+        if (!res.length) return;
+        html += '<p class="lab" style="margin-top:12px">' + (sys === "boka" ? "防火対象物点検資格者（規則第4条の2の4第4項）" : "防災管理点検資格者（規則第51条の12第3項）") + "</p>";
+        res.forEach(function (r) {
+          html += qCard(r, rowsByKey);
+          text.push((sys === "boka" ? "防火" : "防災") + r.no + "号 " + C.QUALS[r.key].name + "：" + (r.excluded ? "対象外（前号の者を除く）" : r.eligible === null ? (r.status === "input" ? "入力待ち" : "判定せず要確認") : r.eligible ? "該当" + (r.status === "check" ? "（要確認）" : "") : r.remainLabel + (r.reach ? "（到達日の目安 " + r.reach + "／確実に満たす日 " + r.certain + "）" : "")));
+        });
+        var f = elg.fastest[sys];
+        if (f) {
+          var q = C.QUALS[f.key];
+          html += '<div class="qcard st-' + (f.already && f.sure ? "ok" : "check") + '"><div class="qt">最速の区分</div><div class="qb">' + (f.already ? "すでに受講資格あり" + (f.sure ? "" : "（要確認）") + "：" + esc(f.keys.map(function (k) { return C.QUALS[k].no + "号"; }).join("・")) : (sys === "boka" ? "防火" : "防災") + q.no + "号 " + esc(f.remainLabel)) + "</div>" +
+            (f.already ? "" : '<div class="qs">' + (f.estimated ? "到達の目安：" + esc(fd(f.est)) + "（月数入力のため今日からの目安）" : "到達日：目安 " + esc(fd(f.reach)) + "／確実に満たす日 " + esc(fd(f.certain))) + "</div>") + "</div>";
+          text.push("最速（" + (sys === "boka" ? "防火" : "防災") + "）：" + (f.already ? "すでに該当" : q.no + "号 " + f.remainLabel));
+        }
+        var ex = C.exemption({ system: sys, results: res.map(function (r) { return Object.assign({}, r); }), lost: false });
+        // 資格喪失は2章の結果から
+        html += exBlock(ex, sys);
+        if (ex.code) text.push("免除コード（" + (sys === "boka" ? "防火" : "防災") + "）：" + ex.code + "／受講料" + ex.feeClass + "区分 " + C.fmtN(ex.fee) + "円");
+      });
+      var flagSet = {};
+      elg.results.forEach(function (r) { r.flags.forEach(function (f) { flagSet[/^EXCL/.test(f) ? "EXCL" : f] = 1; }); });
+      ["U1", "U2", "U10", "U11", "EXCL"].forEach(function (k) { if (flagSet[k]) html += flagBox(k); });
+    } else if (anyKey && elg && elg.ok) { used = true; }
+    // 再講習
+    var lic = tdOk ? C.renewal({ today: td.iso, issue: $("issue").value, expiry: $("expiry").value, extended: $("extended").checked, system: $("lic-sys").value }) : { ok: false, empty: true };
+    setErr("issue", lic.ok === false && lic.field !== "expiry" ? lic : null);
+    setErr("expiry", lic.ok === false && lic.field === "expiry" ? lic : null);
+    if (lic.ok) {
+      used = true;
+      html += renBlock(lic, $("lic-sys").value);
+      if (lic.lost) {
+        var sys2 = $("lic-sys").value, exl = C.exemption({ system: sys2, results: [], lost: true });
+        html += '<div class="qcard st-check"><div class="qt">資格を失った方の新規講習の免除</div><div class="qb">' + esc(exl.code) + "（免除 " + exl.hours + "時間・受講料 " + esc(exl.feeClass) + "区分 " + C.fmtN(exl.fee) + "円）</div></div>";
+      }
+      text.push("再講習の期限：" + (lic.lost ? "資格喪失（期限 " + lic.deadline + " 超過）" : lic.deadline + " まで（残り " + lic.remainDays + "日）") + (lic.usedExpiry ? "（免状記載）" : "（計算値・目安）"));
+    }
+    // 建物
+    var useV = $("use").value;
+    $("has6ro-wrap").hidden = !(useV === "16イ" || useV === "16の2");
+    var b = tdOk ? C.inspection({ today: td.iso, use: useV, n: $("n").value, n2: $("n2").value, has6ro: $("has6ro").checked && !$("has6ro-wrap").hidden, part: $("part").value, stairs: $("stairs").value, outdoor: $("outdoor").checked, tokurei: $("tokurei").value, changed: $("changed").checked, renewing: $("renewing").checked, stories: $("stories").value, area: $("area").value }) : { ok: false, empty: true };
+    ["n", "n2", "stairs", "stories", "area", "tokurei"].forEach(function (id) { setErr(id, b.ok === false && b.field === id ? b : null); });
+    if (b.ok) {
+      used = true;
+      html += bldBlock(b);
+      text.push("点検報告義務（" + b.use.label + "）：" + C.dutyJa(b.boka.duty) + "／防災管理点検：" + C.dutyJa(b.bosai.duty));
+    } else if (b.ok === false && !b.empty && !b.field) html += bldBlock(b);
+    if (!used) {
+      html = '<p class="small">上の入力を始めると、ここに結果が出ます。</p>';
+      copyBtn.disabled = true; lastText = "";
+    } else {
+      html += '<p class="small" style="margin-top:14px">結果は目安です。申請の可否は日本消防設備安全センターが判定します。収容人員は所轄消防署で確認してください。</p>';
+      lastText = "防火対象物・防災管理点検資格者 受講資格判定（基準日 " + (tdOk ? td.iso : "") + "）\n" + text.join("\n") + "\n※目安です。申請可否は日本消防設備安全センター、収容人員は所轄消防署で確認してください。";
+      copyBtn.disabled = false;
+    }
+    outEl.innerHTML = html;
+  }
+
+  /* ---------- 初期化 ---------- */
+  USES_INIT();
+  function USES_INIT() {
+    var sel = $("use"), i;
+    for (i = 0; i < C.USES.length; i++) { var o = document.createElement("option"); o.value = C.USES[i].k; o.textContent = C.USES[i].label; sel.appendChild(o); }
+    var t = new Date();
+    $("today").value = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+    var tb = "", ts = "";
+    Object.keys(C.QUALS).forEach(function (k) {
+      var q = C.QUALS[k], row = "<tr><td>" + q.no + "号" + (q.fesc !== String(q.no) && q.fesc !== "—" ? "<br><small>センター表記 " + q.fesc + "</small>" : "") + "</td><td>" + esc(q.name) + (q.unknown ? "" : "／実務：" + esc(q.work)) + "</td><td>" + (q.unknown ? "個別認定" : q.years + "年以上") + "</td></tr>";
+      if (q.system === "boka") tb += row; else ts += row;
+    });
+    $("tbl-boka").innerHTML = tb; $("tbl-bosai").innerHTML = ts;
+  }
+  addRow();
+  rowsEl.addEventListener("click", function (e) {
+    var d = e.target.getAttribute && e.target.getAttribute("data-del");
+    if (d !== null && d !== undefined) {
+      var el = rowsEl.querySelector('.row[data-n="' + d + '"]');
+      if (el && rowsEl.querySelectorAll(".row").length > 1) el.parentNode.removeChild(el);
+      render();
+    }
+  });
+  $("add-row").addEventListener("click", function () { var n = addRow(); render(); var k = $("r" + n + "-key"); if (k) k.focus(); });
+  document.addEventListener("input", function (e) { if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) render(); });
+  document.addEventListener("change", function (e) { if (e.target && /^(INPUT|SELECT)$/.test(e.target.tagName)) render(); });
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
