@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>保安技術管理者・保安係員・冷凍保安責任者の選任判定｜高圧ガス（無料）</title>
+<meta name="description" content="高圧ガスの処理能力や冷凍能力を入力すると、第一種・第二種の判定と、保安統括者・保安技術管理者・保安係員・冷凍保安責任者の要否・人数・免状を表示。解釈が分かれる点は「要確認」と確認先つきで出します。">
+<link rel="canonical" href="https://nhonyx.com/high-pressure-gas-safety-organization-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="高圧ガス保安組織 選任判定計算">
+<meta property="og:description" content="高圧ガスの処理能力や冷凍能力を入力すると、第一種・第二種の判定と、保安統括者・保安技術管理者・保安係員・冷凍保安責任者の要否・人数・免状を表示。解釈が分かれる点は「要確認」と確認先つきで出します。">
+<meta property="og:url" content="https://nhonyx.com/high-pressure-gas-safety-organization-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn-bg: #fff4cc; --warn-line: #e0b400; --warn-text: #5c4400; --none-bg: #eceff3; --none-text: #3c4650;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn-bg: #3a3010; --warn-line: #a88400; --warn-text: #f2d98a; --none-bg: #2a3038; --none-text: #c9d0d8;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+  .tab {
+    flex: 1 1 0; min-height: 48px; padding: 8px 12px; font: inherit; font-weight: 700; cursor: pointer; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--sub);
+  }
+  .tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .tab[aria-selected="true"] { color: #10161f; } }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--sub); font-size: 14px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  @media (max-width: 480px) { select { font-size: 16px; } }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 0 12px; }
+  .grid4 .field:first-child { grid-column: 1 / -1; }
+  fieldset { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 14px; padding: 12px 14px 6px; min-width: 0; }
+  legend { font-weight: 700; padding: 0 6px; font-size: 15px; }
+  .chk { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; line-height: 1.5; cursor: pointer; font-weight: 400; margin: 0; }
+  .chk input { flex: 0 0 22px; width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--accent); }
+  .chk span { flex: 1 1 auto; font-size: 15px; }
+  details { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; font-size: 15px; }
+  details[open] > summary { margin-bottom: 8px; }
+  .row-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 4px; margin-bottom: 12px; background: var(--bg); }
+  .row-card .field { margin-bottom: 10px; }
+  .row-card .row-title { font-weight: 700; font-size: 15px; margin: 0 0 8px; }
+  .mini {
+    font: inherit; font-size: 15px; min-height: 44px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--sub);
+  }
+  .mini.add { color: var(--accent); border-color: var(--accent); }
+  .row-actions { margin: 0 0 10px; }
+  .sub-box { margin: 4px 0 10px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px dashed var(--line); }
+  .verdict { padding: 14px 16px; border-radius: 12px; background: var(--accent-weak); margin-bottom: 14px; }
+  .verdict .v-label { font-size: 14px; color: var(--sub); }
+  .verdict .v-main { font-size: 26px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .verdict p { margin: 4px 0 0; font-size: 15px; line-height: 1.6; }
+  .res-title { font-size: 18px; margin: 20px 0 8px; }
+  .rrow { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--card); }
+  .rrow header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .rrow h3 { font-size: 17px; margin: 0; }
+  .rrow.s-na { background: transparent; border-style: dashed; padding: 8px 14px; }
+  .rrow.s-na h3 { font-size: 15px; color: var(--sub); font-weight: 600; }
+  .pill { display: inline-block; font-weight: 700; font-size: 15px; padding: 4px 12px; border-radius: 999px; line-height: 1.5; }
+  .pill.need { background: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .pill.need { color: #10161f; } }
+  .pill.none { background: var(--none-bg); color: var(--none-text); }
+  .pill.na { background: transparent; color: var(--sub); border: 1px solid var(--line); font-weight: 600; }
+  .pill.info { background: var(--accent-weak); color: var(--text); }
+  .rlines { margin: 8px 0 0; padding-left: 1.2em; font-size: 15px; line-height: 1.65; }
+  .rlines li { margin: 2px 0; }
+  .confirm + .rrow, .verdict + .rrow, .caps + .scen { margin-top: 10px; }
+  .qual { margin: 8px 0 0; font-size: 15px; line-height: 1.6; background: var(--bg); border-radius: 10px; padding: 8px 12px; }
+  .qual dt { font-weight: 700; font-size: 14px; color: var(--sub); margin-top: 4px; }
+  .qual dd { margin: 0 0 2px; }
+  .basis { margin: 8px 0 0; font-size: 13px; color: var(--sub); text-align: right; }
+  .confirm { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); font-size: 14px; line-height: 1.65; }
+  .confirm .tag { flex: 0 0 auto; font-weight: 700; background: var(--warn-line); color: #fff; border-radius: 6px; padding: 0 8px; font-size: 13px; line-height: 1.7; }
+  @media (prefers-color-scheme: dark) { .confirm .tag { color: #1b1500; } }
+  .confirm .to { display: block; font-weight: 700; }
+  .scen { border-left: 4px solid var(--line); padding-left: 12px; margin: 0 0 18px; }
+  .scen.safe { border-left-color: var(--accent); }
+  .scen-head { font-weight: 700; margin: 0 0 6px; font-size: 15px; }
+  .badge-safe { display: inline-block; font-size: 13px; font-weight: 700; background: var(--accent); color: #fff; padding: 0 8px; border-radius: 6px; margin-right: 6px; }
+  @media (prefers-color-scheme: dark) { .badge-safe { color: #10161f; } }
+  .caps { list-style: none; margin: 0 0 12px; padding: 0; font-size: 15px; }
+  .caps li { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 14px; }
+  .copy { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--card); color: var(--accent); }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .empty-msg { color: var(--sub); font-size: 15px; margin: 4px 0 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--accent-weak); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .grid4 { grid-template-columns: 1fr 1fr; }
+    .grid4 .field:nth-child(4) { grid-column: 1 / -1; }
+    .verdict .v-main { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>高圧ガス保安組織 選任判定計算</h1>
+  <p class="lead">処理能力（m3/日）や冷凍能力を入れるだけで、第一種・第二種の判定と、保安統括者・保安技術管理者・保安係員・冷凍保安責任者などの要否・人数・必要な免状を表示します。</p>
+
+  <div class="tabs" role="tablist" aria-label="対象の選択">
+    <button type="button" class="tab" role="tab" id="tab-general" aria-selected="true" aria-controls="panel-general">一般・液石・コンビ</button>
+    <button type="button" class="tab" role="tab" id="tab-refrig" aria-selected="false" aria-controls="panel-refrig">冷凍</button>
+  </div>
+
+  <!-- ================= 一般・液石・コンビ ================= -->
+  <section class="card" id="panel-general" role="tabpanel" aria-labelledby="tab-general">
+    <h2 class="visually-hidden">一般・液石・コンビの選任判定</h2>
+    <div class="field">
+      <label for="g-rule">適用される規則</label>
+      <select id="g-rule" data-field="rule">
+        <option value="general">一般則（一般高圧ガス）</option>
+        <option value="lpg">液石則（液化石油ガス）</option>
+        <option value="combi">コンビ則（コンビナート等）</option>
+      </select>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="g-capOther">処理能力：第一種ガス以外 <span class="opt">m3/日</span></label>
+        <input id="g-capOther" data-field="capOther" type="text" inputmode="decimal" autocomplete="off" placeholder="例：100">
+        <p class="hint">可燃性・毒性・酸素など。0℃・0Paに換算した1日の処理能力。</p>
+        <p class="err" hidden></p>
+      </div>
+      <div class="field" data-rules="general combi">
+        <label for="g-capType1">処理能力：第一種ガス <span class="opt">m3/日</span></label>
+        <input id="g-capType1" data-field="capType1" type="text" inputmode="decimal" autocomplete="off" placeholder="例：150">
+        <p class="hint">窒素・二酸化炭素・不活性ガス・空気など。</p>
+        <p class="err" hidden></p>
+      </div>
+    </div>
+
+    <details>
+      <summary>処理能力の内訳・予備機（任意）</summary>
+      <div class="grid2">
+        <div class="field" data-rules="general combi">
+          <label for="g-capSafetyInert">うち保安用不活性ガス <span class="opt">m3/日</span></label>
+          <input id="g-capSafetyInert" data-field="capSafetyInert" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <p class="hint">第一種ガスの内数。100万m3の換算に入れません。</p>
+          <p class="err" hidden></p>
+        </div>
+        <div class="field" data-rules="general combi">
+          <label for="g-capOtherInert">第一種ガス以外のうち不活性ガス <span class="opt">m3/日</span></label>
+          <input id="g-capOtherInert" data-field="capOtherInert" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <p class="hint">難燃性でないフルオロカーボン等。1/4換算します。</p>
+          <p class="err" hidden></p>
+        </div>
+        <div class="field">
+          <label for="g-spareOther">うち予備機・切替運転の分（第一種ガス以外） <span class="opt">m3/日</span></label>
+          <input id="g-spareOther" data-field="spareOther" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <p class="hint">含める場合と除く場合を並べて表示します。</p>
+          <p class="err" hidden></p>
+        </div>
+        <div class="field" data-rules="general combi">
+          <label for="g-spareType1">うち予備機・切替運転の分（第一種ガス） <span class="opt">m3/日</span></label>
+          <input id="g-spareType1" data-field="spareType1" type="text" inputmode="decimal" autocomplete="off" placeholder="0">
+          <p class="err" hidden></p>
+        </div>
+      </div>
+    </details>
+
+    <fieldset>
+      <legend>事業所の態様（該当するもの）</legend>
+      <label class="chk"><input type="checkbox" id="g-tankFillOnly"><span>貯槽で専ら容器などに充塡する事業所（主任者などの境界が200万m3になります）</span></label>
+      <label class="chk" data-rules="general combi"><input type="checkbox" id="g-vaporizerOnly"><span>専ら気化器・減圧弁で可燃性ガス・毒性ガスを製造する</span></label>
+      <label class="chk"><input type="checkbox" id="g-consumeOnly"><span>専ら消費目的で製造する（燃焼以外の反応で消費する場合を除く）</span></label>
+      <label class="chk" data-rules="general combi"><input type="checkbox" id="g-nonFlamToxOnly"><span>専ら可燃性ガス・毒性ガス以外を製造する</span></label>
+      <label class="chk" data-rules="lpg combi"><input type="checkbox" id="g-fillOnly"><span>専ら液化石油ガスの充塡（コンビ則は特定液化石油ガスの充塡）</span></label>
+      <label class="chk" data-rules="combi"><input type="checkbox" id="g-tokuteiLpgOnly"><span>処理設備が特定液化石油ガス（と保安用不活性ガス）だけ</span></label>
+      <label class="chk" data-rules="general lpg"><input type="checkbox" id="g-mobile"><span>移動式製造設備で製造する</span></label>
+      <label class="chk"><input type="checkbox" id="g-lpgPump"><span>可燃性ガスの液化ガスを加圧するポンプがある（第二種で、ポンプの処理能力が30m3以上100m3未満のとき影響）</span></label>
+      <label class="chk" data-rules="general combi"><input type="checkbox" id="g-certified"><span>認定指定設備を設置している（第二種のとき影響）</span></label>
+      <label class="chk"><input type="checkbox" id="g-tokatsuLicense"><span>保安統括者に、技術管理者の免状・経験を満たす者を選任している</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>保安監督者設備（該当時のみ）</legend>
+      <div class="field">
+        <label for="g-supervisorType">設備の区分</label>
+        <select id="g-supervisorType" data-field="supervisorType"></select>
+      </div>
+      <label class="chk" id="g-supQualBox"><input type="checkbox" id="g-supervisorQualified"><span>その設備に必要な資格・経験を満たす監督者を置く（置いている）</span></label>
+    </fieldset>
+
+    <div class="lbl">施設区分と系列・直（保安係員の人数に使います）</div>
+    <div id="g-secs"></div>
+    <div class="row-actions"><button type="button" class="mini add" id="g-addSec">＋ 施設区分を追加</button></div>
+
+    <div id="g-out" aria-live="polite"></div>
+  </section>
+
+  <!-- ================= 冷凍 ================= -->
+  <section class="card" id="panel-refrig" role="tabpanel" aria-labelledby="tab-refrig" hidden>
+    <h2 class="visually-hidden">冷凍の選任判定</h2>
+    <div class="field">
+      <label for="r-refrigerant">冷媒</label>
+      <select id="r-refrigerant" data-field="refrigerant"></select>
+    </div>
+    <div class="field" id="r-customKindBox" hidden>
+      <label for="r-customKind">表にない冷媒の種類</label>
+      <select id="r-customKind" data-field="customKind">
+        <option value="other">その他（プロパン等の可燃性ガス）</option>
+        <option value="fc">フルオロカーボン</option>
+        <option value="nh3">アンモニア</option>
+        <option value="inert">第一種ガス（不活性ガス・空気）</option>
+      </select>
+    </div>
+
+    <div id="r-fcBox" class="sub-box" hidden>
+      <div class="grid2">
+        <div class="field">
+          <label for="r-flame">難燃性（令2条5項4号・一般則101条）</label>
+          <select id="r-flame" data-field="flame">
+            <option value="unknown">不明（安全側で両方表示）</option>
+            <option value="yes">該当する（難燃性）</option>
+            <option value="no">該当しない</option>
+          </select>
+        </div>
+        <div class="field" id="r-flammableBox">
+          <label for="r-flammable">可燃性ガスに当たるか（冷凍則2条）</label>
+          <select id="r-flammable" data-field="flammable">
+            <option value="unknown">不明</option>
+            <option value="no">当たらない</option>
+            <option value="yes">当たる</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="r-lowerLimit">爆発限界の下限 <span class="opt">% 任意</span></label>
+          <input id="r-lowerLimit" data-field="lowerLimit" type="text" inputmode="decimal" autocomplete="off" placeholder="例：14.4">
+          <p class="err" hidden></p>
+        </div>
+        <div class="field">
+          <label for="r-upperLimit">爆発限界の上限 <span class="opt">% 任意</span></label>
+          <input id="r-upperLimit" data-field="upperLimit" type="text" inputmode="decimal" autocomplete="off" placeholder="例：29.3">
+          <p class="err" hidden></p>
+        </div>
+      </div>
+      <p class="hint">下限・上限を入れると、一般則101条1号（下限10%以下、または上限と下限の差20%以上は難燃性でない）で自動判定し、上の選択より優先します。</p>
+    </div>
+
+    <div id="r-propsBox" class="sub-box" hidden>
+      <div class="lbl">この冷媒は C 表にないため、物性値が必要です（「その他」の算定式）</div>
+      <div class="grid3">
+        <div class="field">
+          <label for="r-VA">比体積 VA <span class="opt">m3/kg</span></label>
+          <input id="r-VA" data-field="propsVA" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0.1">
+          <p class="err" hidden></p>
+        </div>
+        <div class="field">
+          <label for="r-hA">比エンタルピー hA <span class="opt">kJ/kg</span></label>
+          <input id="r-hA" data-field="propsHA" type="text" inputmode="decimal" autocomplete="off" placeholder="例：400">
+          <p class="err" hidden></p>
+        </div>
+        <div class="field">
+          <label for="r-hB">比エンタルピー hB <span class="opt">kJ/kg</span></label>
+          <input id="r-hB" data-field="propsHB" type="text" inputmode="decimal" autocomplete="off" placeholder="例：200">
+          <p class="err" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="r-source">物性値の出典（必須）</label>
+        <input id="r-source" data-field="propsSource" type="text" autocomplete="off" placeholder="例：メーカーの物性表">
+        <p class="hint">VA：−15℃の乾き飽和蒸気の比体積。hA：その比エンタルピー。hB：凝縮30℃・過冷却5℃の液の比エンタルピー。</p>
+        <p class="err" hidden></p>
+      </div>
+    </div>
+
+    <div class="lbl">製造施設（冷凍設備）</div>
+    <div id="r-facs"></div>
+    <div class="row-actions"><button type="button" class="mini add" id="r-addFac">＋ 施設を追加</button></div>
+
+    <div class="field" id="r-integratedBox" hidden>
+      <label for="r-integrated">複数の施設を、一体管理（同一計器室で制御）として扱う</label>
+      <select id="r-integrated" data-field="integrated">
+        <option value="no">扱わない（施設ごとに数える）</option>
+        <option value="yes">扱う（最大の施設で1名）</option>
+      </select>
+    </div>
+    <div class="field" id="r-permitBox" hidden>
+      <label for="r-permitDate">許可を受けた時期（ユニット型の経過措置の判定に使います）</label>
+      <select id="r-permitDate" data-field="permitDate">
+        <option value="after">平成16年12月18日以後・これから</option>
+        <option value="h16day">平成16年12月17日</option>
+        <option value="h16">平成11年4月1日〜16年12月16日</option>
+        <option value="h11">平成11年3月31日以前</option>
+      </select>
+    </div>
+
+    <div id="r-out" aria-live="polite"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>上のタブで「一般・液石・コンビ」か「冷凍」を選びます。</li>
+      <li>一般・液石・コンビは、1日の処理能力（m3/日）を第一種ガス以外と第一種ガスに分けて入れます。施設区分ごとの系列数・直数を入れると保安係員の人数が出ます。</li>
+      <li>冷凍は、冷媒と、冷凍能力（トン。遠心式の定格出力kWや吸収式の入熱量から計算もできます）を入れます。複数の施設は行を足します。</li>
+      <li>入力すると自動で結果が出ます。黄色の「要確認」は、条文だけでは断定できない点です。理由と確認先がすぐ下に出ます。</li>
+    </ol>
+    <p>例：窒素など第一種ガス150m3/日と、その他のガス50m3/日を入れると、3×50＋150＝300なので、ちょうど第一種製造者の境界になります。遠心式で定格出力240kWなら、240÷1.2＝200トンで、冷凍保安責任者は区分二（100トン以上300トン未満）です。</p>
+
+    <h2>計算の仕組み</h2>
+    <h3>第一種・第二種の判定</h3>
+    <p>処理能力は0℃・0Paに換算した1日の容積です。第一種ガス以外だけなら100m3/日以上、第一種ガス（ヘリウム・窒素・二酸化炭素・難燃性のフルオロカーボン・空気など）だけなら300m3/日以上で第一種製造者（許可）です。両方あるときは、一般高圧ガス保安規則102条により、合計が100＋2/3×（第一種ガス）以上なら第一種になります。同じことを「3×第一種ガス以外＋第一種ガス ≧ 300」と書けます。</p>
+    <h3>保安統括者・保安技術管理者・保安係員など</h3>
+    <ul>
+      <li>保安統括者：第一種製造者は事業所ごとに1名。保安監督者設備に当たる場合は不要です。第二種製造者は、可燃性ガスの液化ガスを加圧するポンプで処理能力30m3以上100m3未満の場合に必要になり、このとき保安技術管理者と保安係員も必要です。</li>
+      <li>保安技術管理者：事業所ごとに1名。換算した処理能力が100万m3以上（貯槽で専ら充塡は200万m3以上）なら甲種化学・甲種機械、未満なら乙種も可です。換算は、保安用不活性ガスを除き、不活性ガス・空気を1/4にします。</li>
+      <li>保安係員：施設区分ごとに、系列と交替制の直に応じて選任します。このツールは安全側で「区分×系列×直」と数え、要確認を付けます。</li>
+      <li>保安主任者・保安企画推進員：第一種製造者で、換算した処理能力が100万m3以上（貯槽で専ら充塡は200万m3以上）のとき必要です。</li>
+    </ul>
+    <h3>冷凍</h3>
+    <p>冷凍能力は冷凍保安規則5条で、遠心式は定格出力1.2kW＝1トン、吸収式は入熱量27,800kJ/h＝1トン、自然環流式は冷媒ごとの係数×表面積、その他は1時間のピストン押しのけ量÷冷媒ごとの係数で求めます。許可（第一種）・届出（第二種）・適用除外の境界は冷媒によって違い、第一種ガスは5・20・50トン、アンモニアと難燃性でないフルオロカーボンは3・5・50トン、プロパンなどは3・3・20トンです。冷凍保安責任者の区分は、認定指定設備を除いた能力で、300トン以上が区分一、100トン以上300トン未満が区分二、100トン未満が区分三です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は目安です。2026年12月時点でe-Govに載っている条文をもとにしています。許可・届出・選任届は、必ず都道府県の高圧ガス保安担当課で確認してください。</li>
+      <li>「要確認」は、一体管理の扱い、系列と直の数え方、難燃性の判定、複数設備の合算、予備機の扱い、ユニット型の要件などで、条文だけでは決められない点です。このツールは安全側（選任が多くなる側）で表示し、緑の「確定」表示にはしません。</li>
+      <li>個人の資格が要件を満たすかどうかは判定しません。経験の「同等以上」の判断は、都道府県や経済産業大臣です。</li>
+      <li>販売主任者・取扱主任者・検査主任者・受入保安責任者、認定高度保安実施者の特例、試験研究機関の特則（一般則99条）は対象外です。複数の冷媒を使う事業所は冷媒ごとに分けて確認してください。</li>
+      <li>難燃性の救済基準（一般則101条2号の告示）の数値は確認できていないため、難燃性が不明または1号に当たらない冷媒は、非難燃として低い閾値で判定します。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>保安技術管理者は何万m3から必要ですか？</h3>
+    <p>第一種製造者は原則として必要で、免状の区分が100万m3（貯槽で専ら充塡は200万m3）で変わります。専ら気化器・消費目的・可燃性毒性以外などで処理能力25万m3未満（液石則は専ら消費目的・充塡で50万m3未満）、移動式、統括者が免状と経験を満たす場合は不要です。</p>
+    <h3>保安係員は何人必要ですか？</h3>
+    <p>施設区分ごとに、系列と交替制の直に応じて選任します。たとえば3区分・各2系列・3直なら、このツールは安全側で18名と表示します。同一計器室で制御される系列の扱いなどは、都道府県の確認が前提です。</p>
+    <h3>冷凍保安責任者はいつ選任が必要ですか？</h3>
+    <p>第一種製造者は製造施設ごとに必要です（ユニット型の要件を満たす場合を除く）。第二種製造者は、アンモニアと可燃性フルオロカーボンで20トン以上50トン未満のときなどに必要になります。</p>
+    <h3>結果が「要確認」になるのはなぜですか？</h3>
+    <p>条文の読み方が分かれる、または実施機関（都道府県）の判断になる点があるためです。理由と確認先を結果のすぐ下に出していますので、その内容をもとに問い合わせてください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+var Calc = (function () {
+  "use strict";
+
+  var TO_PREF = "都道府県の高圧ガス保安担当課";
+  var MAX_CAP = 10000000000; /* 処理能力の上限（m3/日） */
+
+  /* ---------- 要確認（核心）の文言。検証節 V-5 の改訂表に従う ---------- */
+  var CONFIRMS = {
+    "C-1": { label: "一体管理・同一計器室の扱い", reason: "一体管理として設計され同一計器室で制御されるか（同一区分・同一施設とみなせるか）は実施機関の判断です。「該当」を選んだものだけ合算し、選んでいないものは別区分・別施設として数えています。", to: TO_PREF },
+    "C-2": { label: "系列と直（交替制）の数え方", reason: "保安係員の「系列ごと」と「交替制ごと」を掛け算するかは、条文（一般則66条2項・液石則64条2項）だけでは決めきれません。一般則・コンビ則は安全側で系列数×直数、液石則は系列の規定が見当たらないため直数のみで数えています。", to: TO_PREF },
+    "C-3": { label: "難燃性でない非可燃フルオロカーボン（第二種）の責任者", reason: "令4条は「難燃性か」、冷凍則36条3項1号は「可燃性か」で区切るため、難燃性ではないが可燃性でもないフルオロカーボンの第二種は、冷凍保安責任者が要るかの読み方が2通りに分かれます。安全側は「選任要」です。", to: TO_PREF },
+    "C-4": { label: "液石則・コンビ則の条文（一般則を基にした表示）", reason: "液化石油ガス保安規則・コンビナート等保安規則を選んだ場合でも、この行の根拠や説明には一般則の条文番号が含まれます（区分や第二種製造者の基準などは一般則を基にした仮計算です）。各規則の対応条文は確認できていないため、番号を推測して置き換えてはいません。選んだ規則の条文を確認してください。", to: TO_PREF },
+    "U-01": { label: "難燃性の判定", reason: "難燃性（令2条5項4号・一般則101条）が不明、または1号の基準に当たらない冷媒は、非難燃（低い閾値）として判定しています。1号に当たらなくても、同等程度の難燃性として大臣が定める告示（2号）に適合すれば難燃性になる可能性があります（告示の数値は未確認）。", to: "冷媒メーカーのSDS・高圧ガス保安協会（KHK）・" + TO_PREF },
+    "U-05": { label: "代理者の人数", reason: "代理者の人数は法33条・一般則78条に数の明示がありません。安全側で本職と同数として表示しています。", to: TO_PREF },
+    "U-07": { label: "試験研究機関の特則", reason: "試験研究のために製造設備を使う試験研究機関は、一般則99条により大臣が認めた場合に別の基準になることがあります。このツールは通常の基準で計算しています。", to: "経済産業省の産業保安監督部・" + TO_PREF },
+    "U-09": { label: "保安監督者の届出", reason: "保安監督者の選任届出は、法令上の規定が確認できません。都道府県の指導で届出を求められることがあります。", to: TO_PREF },
+    "U-13": { label: "物性値による仮計算", reason: "表にない冷媒の冷凍能力は、入力した物性値（比体積・比エンタルピー）による仮計算です。どの物性表を使うかで結果が変わります。", to: "冷媒メーカー・" + TO_PREF },
+    "U-14": { label: "複数の冷凍設備の合算", reason: "同じ事業所の複数の冷凍設備を許可・届出の判定でどう合算するかは条文だけでは確定できません。合算した場合と設備ごとに見た場合を並べ、安全側（合算）を上に出しています。", to: TO_PREF },
+    "U-15": { label: "ユニット型の経過措置", reason: "平成11年4月1日前に許可を受けた施設、または平成16年12月17日以前に許可を受けた300トン以上（可燃性・毒性以外の冷媒）の施設は、改正前の規定（従前の例）が残ります。旧規定の内容を確認できていないため、安全側で選任要としています。", to: TO_PREF },
+    "U-16": { label: "予備機・切替運転の扱い", reason: "予備機・切替運転の分を処理能力に含めるかは実施機関の判断です。含めた場合と除いた場合を並べ、安全側（含める）で判定しています。", to: TO_PREF },
+    "U-18": { label: "認定指定設備の能力の扱い", reason: "許可（第一種）の判定は認定指定設備を除いた能力、届出・適用除外の判定は認定指定設備を含めた能力で行っています。冷凍保安責任者の区分や20トン・50トンの境をどちらの能力で見るかは、実施機関の判断が分かれることがあります。", to: TO_PREF },
+    "U-17": { label: "ユニット型の要件充足", reason: "選任不要になるのは、冷凍則36条2項1号イ〜チの要件をすべて満たすユニット型に限られます。満たすかどうかは機器メーカーの証明と都道府県の確認が前提です。1つでも未確認なら選任要として計算します。", to: "機器メーカー・" + TO_PREF }
+  };
+
+  /* ---------- 数の読み取り ---------- */
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fmt(v, d) {
+    return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: d == null ? 3 : d });
+  }
+  function rnd(x) { return Math.round(x * 1e9) / 1e9; }
+  function round(x, d) { var k = Math.pow(10, d); return Math.round(x * k) / k; }
+  function err(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+  function isBad(r) { return !r.ok && !r.empty; }
+
+  /* 数を1つ読む。opt: field, label, max, milli(小数3桁までを整数化), integer, min */
+  function pnum(s, opt) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    var label = opt.label;
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return err(opt.field, label + "が数として読み取れません。", "半角の数字で入力してください（例：120）。");
+    var v = Number(t);
+    if (v < 0) return err(opt.field, label + "に負の数は使えません。", "0以上の数で入力してください。");
+    var min = opt.min == null ? 0 : opt.min;
+    if (v < min) return err(opt.field, label + "は " + fmt(min) + " 以上にしてください。", fmt(min) + " 以上の数で入力してください。");
+    if (opt.max != null && v > opt.max) return err(opt.field, label + "が大きすぎます。", fmt(opt.max) + " 以下で入力してください。");
+    if (opt.integer && Math.floor(v) !== v) return err(opt.field, label + "は整数で入力してください。", "小数点を使わない整数にしてください。");
+    if (opt.milli) {
+      var m = Math.round(v * 1000);
+      if (Math.abs(v * 1000 - m) > 1e-6) return err(opt.field, label + "は小数点以下3桁までです。", "小数点以下を3桁までにしてください。");
+      return { ok: true, value: v, milli: m };
+    }
+    return { ok: true, value: v };
+  }
+
+  /* ================================================================
+     一般・液石・コンビ
+     ================================================================ */
+  var RULES = { general: "一般高圧ガス保安規則", lpg: "液化石油ガス保安規則", combi: "コンビナート等保安規則" };
+  var LIC_ALL = ["甲種化学", "乙種化学", "甲種機械", "乙種機械"];
+  var LIC_BIG = ["甲種化学", "甲種機械"];
+  var LIC_PEI = "丙種化学（特別試験科目に係る丙種化学責任者免状を除く）";
+
+  /* 保安監督者設備（一般則64条2項・液石則62条2項・コンビ則23条2項）。limit は処理能力の上限（m3/日・未満） */
+  var SUP = {
+    general: {
+      g1: { label: "移動式製造設備、または気化器・減圧弁・炭酸ガスの気化器等による製造（一般則64条2項1号）", limit: null, basis: "一般則64条2項1号", qual: ["次のいずれか：列記ガスの製造または販売の経験6か月以上／大学・高専で理学・工学課程を卒業／高校工業課程卒業または協会の特定高圧ガス取扱い講習修了のうえ特定高圧ガスの製造または消費6か月以上"] },
+      g2: { label: "容積10m3以下の空気または窒素を使うダイキャスト機・水圧蓄圧機・アキュムレータ（同2号）", limit: null, basis: "一般則64条2項2号", qual: [], noQual: true },
+      g3: { label: "処理能力1,000m3未満のスクーバ用等の呼吸用空気の定置式充塡設備（同3号）", limit: 1000, basis: "一般則64条2項3号", qual: ["次のいずれか：大学等の理工系卒業＋呼吸用空気の製造6か月以上／甲種化学・乙種化学・丙種化学・甲種機械・乙種機械の免状＋6か月以上／呼吸用空気の製造1年以上"] },
+      g4: { label: "処理能力25万m3未満の事業所で、専ら天然ガス自動車に充塡（同4号）", limit: 250000, basis: "一般則64条2項4号", qual: ["甲種化学・乙種化学・丙種化学・甲種機械・乙種機械のいずれかの免状＋可燃性ガスの製造経験6か月以上"] },
+      g5: { label: "処理能力25万m3未満の事業所または移動式圧縮水素スタンドで、専ら常用圧力93MPa以下の圧縮水素を車両に充塡（同5号）", limit: 250000, basis: "一般則64条2項5号", qual: ["同免状＋圧縮水素・液化水素の製造経験6か月以上（など。号の細目は条文を確認）"] }
+    },
+    lpg: {
+      l1: { label: "処理能力25万m3未満の事業所で、専ら液化石油ガスを自動車に充塡（液石則62条2項1号）", limit: 250000, basis: "液石則62条2項1号", qual: ["甲種化学・乙種化学・丙種化学・甲種機械・乙種機械のいずれかの免状＋液化石油ガスの製造経験6か月以上"] },
+      l2: { label: "移動式製造設備（液石則9条3項）による製造（同2号）", limit: null, basis: "液石則62条2項2号", qual: ["液化石油ガス法37条の5第4項の講習を修了した者に監督させる"] }
+    },
+    combi: {
+      c1: { label: "気化器等による製造（コンビ則23条2項）", limit: null, basis: "コンビ則23条2項", qual: ["一般則64条2項1号に近い資格・経験（条文を確認）"] },
+      c2: { label: "容積10m3以下のダイキャスト機等（同項）", limit: null, basis: "コンビ則23条2項", qual: [], noQual: true },
+      c3: { label: "処理能力25万m3未満の天然ガス・LPG・圧縮水素（93MPa以下）スタンド（同項）", limit: 250000, basis: "コンビ則23条2項", qual: ["甲種化学・乙種化学・丙種化学・甲種機械・乙種機械のいずれかの免状＋該当ガスの製造経験6か月以上（条文を確認）"] }
+    }
+  };
+
+  function classifyMilli(O, S) {
+    if (O === 0 && S === 0) return "none";
+    return 3 * O + S >= 300000 ? "first" : "second";
+  }
+  function classifyCap(o, s) { return classifyMilli(Math.round(o * 1000), Math.round(s * 1000)); }
+
+  function row(id, title, status, o) {
+    o = o || {};
+    return { id: id, title: title, status: status, count: o.count || 0, deputy: o.deputy || 0, lines: o.lines || [], confirms: o.confirms || [], qual: o.qual || null, basis: o.basis || "" };
+  }
+  function valueOf(r) {
+    if (r.status === "need") {
+      var s = r.count > 0 ? r.count + "名" : "要";
+      if (r.deputy > 0) s += "（代理者" + r.deputy + "名）";
+      return s;
+    }
+    if (r.status === "none") return r.confirms.length ? "不要の可能性" : "不要";
+    if (r.status === "na") return "対象外";
+    return "";
+  }
+  function addConfirm(r, id) { if (r.confirms.indexOf(id) < 0) r.confirms.push(id); }
+
+  function judgeGeneral(inp) {
+    inp = inp || {};
+    var rule = inp.rule || "general";
+    if (!RULES[rule]) return err("rule", "適用規則が正しくありません。", "一般則・液石則・コンビ則のどれかを選んでください。");
+    function P(field, label, v) { return pnum(v, { field: field, label: label, max: MAX_CAP, milli: true }); }
+    var pO = P("capOther", "処理能力（第一種ガス以外）", inp.capOther); if (isBad(pO)) return pO;
+    var pS = P("capType1", "処理能力（第一種ガス）", inp.capType1); if (isBad(pS)) return pS;
+    var pSafe = P("capSafetyInert", "保安用不活性ガスの量", inp.capSafetyInert); if (isBad(pSafe)) return pSafe;
+    var pOi = P("capOtherInert", "第一種ガス以外のうち不活性ガスの量", inp.capOtherInert); if (isBad(pOi)) return pOi;
+    var pSpO = P("spareOther", "予備機の処理能力（第一種ガス以外）", inp.spareOther); if (isBad(pSpO)) return pSpO;
+    var pSpS = P("spareType1", "予備機の処理能力（第一種ガス）", inp.spareType1); if (isBad(pSpS)) return pSpS;
+    if (pO.empty && pS.empty) return { ok: false, empty: true };
+    var O = pO.ok ? pO.milli : 0, S = pS.ok ? pS.milli : 0;
+    var Safe = pSafe.ok ? pSafe.milli : 0, Oi = pOi.ok ? pOi.milli : 0;
+    var spO = pSpO.ok ? pSpO.milli : 0, spS = pSpS.ok ? pSpS.milli : 0;
+    if (rule === "lpg" && S > 0) return err("capType1", "液化石油ガス保安規則の対象は液化石油ガスです。第一種ガスの処理能力は使えません。", "第一種ガスの欄は0にするか空にしてください。");
+    if (Safe > S) return err("capSafetyInert", "保安用不活性ガスの量が、第一種ガスの処理能力を超えています。", "第一種ガスの内数として、それ以下の数で入力してください。");
+    if (Oi > O) return err("capOtherInert", "不活性ガスの量が、第一種ガス以外の処理能力を超えています。", "第一種ガス以外の内数として、それ以下の数で入力してください。");
+    if (spO > O) return err("spareOther", "予備機の分が、第一種ガス以外の処理能力を超えています。", "全体の内数として、それ以下の数で入力してください。");
+    if (spS > S) return err("spareType1", "予備機の分が、第一種ガスの処理能力を超えています。", "全体の内数として、それ以下の数で入力してください。");
+    if (rule === "lpg") Oi = 0;
+
+    /* 施設区分 */
+    var noSections = !(inp.sections && inp.sections.length);
+    var secIn = noSections ? [{ series: "1", shifts: "1", integrated: "no" }] : inp.sections;
+    if (secIn.length > 30) return err("sections", "施設区分の行が多すぎます。", "30行以内にしてください。");
+    var secs = [];
+    for (var i = 0; i < secIn.length; i++) {
+      var se = secIn[i] || {};
+      var ps = pnum(se.series == null || se.series === "" ? "1" : se.series, { field: "sec" + i + "series", label: "系列数", min: 1, max: 99, integer: true });
+      if (isBad(ps)) return ps;
+      var ph = pnum(se.shifts == null || se.shifts === "" ? "1" : se.shifts, { field: "sec" + i + "shifts", label: "直数（交替制の単位）", min: 1, max: 9, integer: true });
+      if (isBad(ph)) return ph;
+      secs.push({ name: se.name || "", series: ps.value, shifts: ph.value, integrated: se.integrated === "yes" || se.integrated === "unknown" ? se.integrated : "no" });
+    }
+
+    var f = {};
+    ["tankFillOnly", "vaporizerOnly", "consumeOnly", "nonFlamToxOnly", "fillOnly", "tokuteiLpgOnly", "mobile", "lpgPump", "certified", "tokatsuLicense", "supervisorQualified"].forEach(function (k) { f[k] = !!inp[k]; });
+    var supType = inp.supervisorType && inp.supervisorType !== "none" ? inp.supervisorType : "none";
+
+    var total = O + S; /* 処理能力（換算なし）×1000 */
+    var clsA = classifyMilli(O, S);
+    var clsB = spO || spS ? classifyMilli(O - spO, S - spS) : clsA;
+    /* 予備機を含める／除くで、区分だけでなく各境界（100万/200万・25万/50万・保安監督者設備の上限・30m3ポンプ）を跨ぐかを調べる */
+    var supTbl = SUP[rule] || {};
+    var supLim = supType !== "none" && supTbl[supType] && supTbl[supType].limit != null ? supTbl[supType].limit * 1000 : null;
+    function bounds(Oe, Se, Oie, Safee) {
+      var c = classifyMilli(Oe, Se), tot = Oe + Se;
+      var conv = 4 * (Oe - Oie) + (Oie + Se - Safee);
+      var b = { cls: c, conv: conv / 4 / 1000, diffs: {} };
+      if (c === "first") {
+        b.diffs.big = conv >= (f.tankFillOnly ? 2000000 : 1000000) * 4000;
+        if (supLim != null) b.diffs.sup = tot >= supLim;
+        if (rule !== "lpg" && (f.vaporizerOnly || f.consumeOnly || f.nonFlamToxOnly || (rule === "combi" && f.fillOnly))) b.diffs.ge25 = tot >= 250000000;
+        if (rule === "lpg" && (f.consumeOnly || f.fillOnly)) b.diffs.ge50 = tot >= 500000000;
+      } else if (c === "second" && f.lpgPump) {
+        var c3 = rule === "lpg" ? 3 * Oe : 3 * Oe + Se;
+        b.diffs.pump = c3 >= 90000 && c3 < 300000;
+      }
+      return b;
+    }
+    var bndA = bounds(O, S, Oi, Safe);
+    var bndB = spO || spS ? bounds(O - spO, S - spS, Math.min(Oi, O - spO), Math.min(Safe, S - spS)) : bndA;
+    var DIFF_LABEL = { big: "保安主任者・保安企画推進員の要否と技術管理者の免状（100万/200万m3の境）", sup: "保安監督者設備の特例が使えるか（処理能力の上限）", ge25: "保安技術管理者の要否（25万m3の境）", ge50: "保安技術管理者の要否（50万m3の境）", pump: "第二種製造者の保安統括者・技術管理者・係員の要否（30m3以上のポンプの条件）" };
+    var diffList = [];
+    if (clsA !== clsB) diffList.push("製造者の区分（第一種・第二種）");
+    else Object.keys(DIFF_LABEL).forEach(function (k) { if (bndA.diffs[k] !== bndB.diffs[k]) diffList.push(DIFF_LABEL[k]); });
+    var u16 = diffList.length > 0;
+    var cls = clsA;
+    var res = { ok: true, kind: "general", rule: rule, ruleName: RULES[rule], cls: cls, notes: [], rows: [], row: {} };
+    res.clsVariants = u16 ? [{ label: "予備機を含める場合", cls: clsA, conv4: bndA.conv, safe: true }, { label: "予備機を除く場合", cls: clsB, conv4: bndB.conv, safe: false }] : [{ label: "", cls: clsA, safe: true }];
+    res.u16Diffs = u16 ? diffList : [];
+    res.marginOther = null; res.marginType1 = null;
+    if (cls === "second") {
+      var rest = 300000 - 3 * O - S;
+      res.marginOther = round(rest / 3 / 1000, 3);
+      res.marginType1 = round(rest / 1000, 3);
+    }
+
+    /* 換算（技術管理者・主任者・企画推進員）：保安用不活性ガス以外。不活性ガス・空気は1/4 */
+    var nonInert = O - Oi;
+    var inertPart = Oi + S - Safe;
+    var conv4x4 = 4 * nonInert + inertPart;
+    res.conv4 = conv4x4 / 4 / 1000;
+    var bigLimit = (f.tankFillOnly ? 2000000 : 1000000) * 1000 * 4;
+    var big = conv4x4 >= bigLimit;
+    res.big = big;
+    res.bigLimit = f.tankFillOnly ? 2000000 : 1000000;
+
+    var ruleBasis = { general: "一般則", lpg: "液石則", combi: "コンビ則" }[rule];
+
+    /* ---- 製造者の区分の行 ---- */
+    var clsLabel = cls === "first" ? "第一種製造者（許可）" : cls === "second" ? "第二種製造者（届出）" : "対象外（処理能力なし）";
+    res.clsLabel = clsLabel;
+    var lines = [];
+    var expr;
+    if (rule === "lpg" || S === 0) expr = "第一種ガス以外のみ：" + fmt(O / 1000) + " m3/日（100以上で第一種。法5条1項1号）";
+    else if (O === 0) expr = "第一種ガスのみ：" + fmt(S / 1000) + " m3/日（300以上で第一種。令3条）";
+    else expr = "3×" + fmt(O / 1000) + "＋" + fmt(S / 1000) + "＝" + fmt((3 * O + S) / 1000) + "（300以上で第一種。一般則102条と同値）";
+    lines.push(expr);
+    if (cls === "second") lines.push("第一種になるまで：第一種ガス以外をあと " + fmt(res.marginOther) + " m3/日" + (rule === "lpg" ? "" : "（第一種ガスだけで増やす場合は あと " + fmt(res.marginType1) + " m3/日）"));
+    if (cls === "second") lines.push("第二種製造者は、事業開始の20日前までに都道府県知事へ届出（法5条2項）");
+    if (cls === "first") lines.push("第一種製造者は、製造開始前に都道府県知事の許可（法5条1項）");
+    if (u16) {
+      var cn = { first: "第一種", second: "第二種", none: "対象外" };
+      lines.push("予備機を含める場合は「" + cn[clsA] + "」（換算後 " + fmt(bndA.conv) + " m3/日）、除く場合は「" + cn[clsB] + "」（換算後 " + fmt(bndB.conv) + " m3/日）で、結果が分かれます。分かれる点：" + diffList.join("、") + "。安全側（含める）で以下を計算しています。確認先：" + TO_PREF + "。");
+    }
+    var rClass = row("class", "製造者の区分", "info", { lines: lines, basis: "法5条・令3条・一般則102条", confirms: u16 ? ["U-16"] : [] });
+    rClass.valueText = clsLabel;
+    res.row["class"] = rClass;
+
+    /* ---- 組織の要否 ---- */
+    var needOrg = false, exemptSup = false, supInfo = null, supReason = "";
+    var tokatsuLines = [];
+    if (cls === "first") {
+      needOrg = true;
+      var tbl = SUP[rule] || {};
+      if (supType !== "none") {
+        if (!tbl[supType]) supReason = "選んだ設備区分はこの規則には当てはまりません。通常の選任として計算しています。";
+        else {
+          supInfo = tbl[supType];
+          if (supInfo.limit != null && total >= supInfo.limit * 1000) { supReason = "処理能力が " + fmt(supInfo.limit) + " m3 未満という条件に当たらないため、保安監督者設備の特例は使えません。"; supInfo = null; }
+          else if (!supInfo.noQual && !f.supervisorQualified) { supReason = "資格・経験を満たす監督者がいない場合は、保安監督者設備の特例は使えません（通常の選任として計算しています）。"; supInfo = null; }
+          else exemptSup = true;
+        }
+      }
+    } else if (cls === "second") {
+      var conv3 = rule === "lpg" ? 3 * O : 3 * O + S; /* 換算後処理能力の3倍（一般則は第一種ガスを1/3） */
+      var pumpHit = f.lpgPump && conv3 >= 90000 && conv3 < 300000;
+      var cert = f.certified && rule !== "lpg";
+      needOrg = pumpHit && !cert;
+      if (!needOrg) {
+        if (cert && f.lpgPump) tokatsuLines.push("認定指定設備を設置する第二種製造者のため、保安統括者の選任は不要です（一般則64条3項）。");
+        else tokatsuLines.push("換算後の処理能力 " + fmt(conv3 / 3000) + " m3/日は100m3/日未満で、可燃性ガスの液化ガスを加圧するポンプ（30m3以上100m3未満）の設置にも当たらないため、第二種製造者の保安統括者は不要です（一般則64条3項" + (rule === "lpg" ? "・液石則62条3項" : "") + "）。");
+      } else {
+        tokatsuLines.push("可燃性ガスの液化ガスを加圧するポンプを設置し、処理能力が30m3以上100m3未満の第二種製造者のため、保安統括者・保安技術管理者・保安係員の選任が必要です。");
+      }
+      if (rule === "combi") res.notes.push("コンビナート等保安規則の第二種製造者の条文は、一般則64条3項と同じ基準で仮計算しています。");
+    }
+
+    var org = needOrg && !exemptSup;
+
+    /* 保安監督者 */
+    var rSup;
+    if (exemptSup) {
+      rSup = row("supervisor", "保安監督者", "need", { lines: ["設備区分：" + supInfo.label, "保安について監督する者を置きます。" + (supInfo.noQual ? "監督者の資格の定めはありません。" : "資格・経験：")].concat(supInfo.qual), basis: supInfo.basis, confirms: ["U-09"] });
+      rSup.valueText = "監督者を置く";
+    } else {
+      rSup = row("supervisor", "保安監督者", "na", { lines: supReason ? [supReason] : [] });
+    }
+    res.row.supervisor = rSup;
+
+    /* 保安統括者 */
+    var rTok;
+    if (exemptSup) rTok = row("tokatsu", "保安統括者", "none", { lines: ["保安監督者設備に当たるため選任不要です（" + supInfo.basis + "）。"], basis: supInfo.basis });
+    else if (org) rTok = row("tokatsu", "保安統括者", "need", { count: 1, deputy: 1, confirms: ["U-05"], lines: tokatsuLines.concat(["事業所ごとに1名。事業の実施を統括管理する者で、免状・経験の要件はありません。", "代理者は統括者を直接補佐する者（免状不要）。選任・解任は遅滞なく届出。"]), basis: "法27条の2第1項・一般則64条・78条" });
+    else rTok = row("tokatsu", "保安統括者", cls === "none" ? "na" : "none", { lines: tokatsuLines, basis: "法27条の2第1項・一般則64条3項" });
+    res.row.tokatsu = rTok;
+
+    /* 保安技術管理者 */
+    var rGij;
+    var techNone = "";
+    if (org) {
+      if (f.tokatsuLicense) techNone = "保安統括者に、技術管理者の免状・経験を満たす者を選任しているため不要です（一般則65条2項1号）。";
+      else if (rule !== "lpg" && total < 250000000 && (f.vaporizerOnly || f.consumeOnly || f.nonFlamToxOnly || (rule === "combi" && f.fillOnly))) techNone = "処理能力25万m3未満で、専ら気化器・消費目的・可燃性毒性以外などの態様のため不要です（" + ruleBasis + (rule === "combi" ? "24条2項2号" : "65条2項2号") + "）。";
+      else if (rule === "lpg" && total < 500000000 && (f.consumeOnly || f.fillOnly)) techNone = "処理能力50万m3未満で、専ら消費目的または専ら充塡のため不要です（液石則63条2項2号）。";
+      else if ((rule === "general" || rule === "lpg") && f.mobile) techNone = "移動式製造設備のため不要です（" + ruleBasis + (rule === "lpg" ? "63条2項3号" : "65条2項3号") + "）。";
+    }
+    var lic = (big ? LIC_BIG : LIC_ALL).slice();
+    if (!big && (rule === "lpg" || (rule === "combi" && f.tokuteiLpgOnly))) lic.push(LIC_PEI);
+    var EXP_NORMAL = "次のいずれか1年以上：①1種類以上の高圧ガスの種類ごとの製造 ②圧縮機・液化ガス加圧ポンプを使う製造 ③①②と同等以上";
+    var techQual = {
+      licenses: lic,
+      experience: rule === "lpg"
+        ? ["液化石油ガスの製造1年以上、またはこれと同等以上の経験（液石則63条1項）"]
+        : big
+          ? ["次のいずれか1年以上：①高圧ガスの種類ごとの製造（圧縮ガス1種類以上＋液化ガス2種類以上）、またはアンモニア・メタノール等の合成設備での製造 ②1時間処理量3,000m3超の圧縮機・液化ガス加圧ポンプ設備、または35℃で20MPa超の設備での製造 ③設計・施工・管理・検査等の従事で①②と同等以上"]
+          : [EXP_NORMAL],
+      note: "「同等以上」の判断は都道府県・経済産業大臣。個人が満たすかはこのツールでは判定しません。"
+    };
+    if (org && !techNone) {
+      rGij = row("gijutsu", "保安技術管理者", "need", { count: 1, deputy: 1, qual: techQual, confirms: ["U-05"], basis: ruleBasis + (rule === "lpg" ? "63条" : rule === "combi" ? "24条" : "65条") + (rule === "general" ? "・78条" : "・一般則78条"),
+        lines: ["事業所ごとに1名。代理者は本職と同じ免状・経験が必要です。", "換算した処理能力：" + fmt(res.conv4) + " m3/日（保安用不活性ガス以外。不活性ガス・空気は1/4。" + fmt(res.bigLimit) + "m3以上で甲種のみ）", "毎年、前年8月1日〜当年7月31日分を期間終了後に届出（一般則67条2項）"] });
+    } else if (exemptSup) {
+      rGij = row("gijutsu", "保安技術管理者", "none", { lines: ["保安監督者設備に当たるため不要です。"] });
+    } else if (org) {
+      rGij = row("gijutsu", "保安技術管理者", "none", { lines: [techNone] });
+    } else {
+      rGij = row("gijutsu", "保安技術管理者", cls === "none" ? "na" : "none", { lines: cls === "second" ? ["第二種製造者で保安統括者が不要な場合は、保安技術管理者も不要です。"] : [] });
+    }
+    res.row.gijutsu = rGij;
+
+    /* 保安係員 */
+    var groups = [], merged = null, hasUnknown = false;
+    secs.forEach(function (s) {
+      if (s.integrated === "yes") {
+        if (!merged) merged = { name: "一体管理の区分", series: s.series, shifts: s.shifts, rows: 1 };
+        else { merged.series = Math.max(merged.series, s.series); merged.shifts = Math.max(merged.shifts, s.shifts); merged.rows++; }
+      } else {
+        if (s.integrated === "unknown") hasUnknown = true;
+        groups.push({ name: s.name, series: s.series, shifts: s.shifts });
+      }
+    });
+    var mergedEffective = !!(merged && merged.rows >= 2);
+    if (merged) groups.push(merged);
+    var kakariCount = 0, c2 = false;
+    groups.forEach(function (g) {
+      kakariCount += rule === "lpg" ? g.shifts : g.series * g.shifts;
+      if (g.series >= 2) c2 = true;
+    });
+    var rKak;
+    if (org) {
+      var kl = ["区分ごと・" + (rule === "lpg" ? "交替制の単位（直）ごと" : "系列ごと・交替制の単位（直）ごと") + "に選任します。", "計算：" + groups.map(function (g) { return rule === "lpg" ? g.shifts : g.series + "×" + g.shifts; }).join("＋") + "＝" + kakariCount + "名（区分数" + groups.length + "）"];
+      if (noSections) kl.push("施設区分の入力がないため、1区分・1系列・1直として計算しています。");
+      if (mergedEffective) kl.push("一体管理「該当」の区分は1つにまとめ、系列数・直数は大きい方で数えています。");
+      var kc = ["U-05"];
+      if (c2) kc.push("C-2");
+      if (mergedEffective || hasUnknown) kc.push("C-1");
+      rKak = row("kakari", "保安係員", "need", { count: kakariCount, deputy: kakariCount, confirms: kc, basis: ruleBasis + (rule === "lpg" ? "64条" : rule === "combi" ? "25条" : "66条") + (rule === "general" ? "・68条・78条" : "・一般則68条・一般則78条"),
+        lines: kl,
+        qual: { licenses: ["甲種化学", "乙種化学", "丙種化学", "甲種機械", "乙種機械"],
+          experience: rule === "lpg" ? ["液化石油ガスまたは可燃性ガスの製造1年以上、またはこれと同等以上の経験（液石則64条3項）"] : [EXP_NORMAL],
+          lecture: "保安係員講習：免状交付年度の翌年度開始日から3年以内に第1回、以後は前回受講年度の翌年度開始日から5年以内ごと。選任日に期間経過済みまたは残り6か月未満なら選任日から6か月以内（一般則68条）",
+          note: "乙種・丙種化学は、経験したガスの区分の施設（または「その他のガス」の施設）に限り選任できます。「同等以上」の判断は都道府県。" } });
+    } else if (exemptSup) rKak = row("kakari", "保安係員", "none", { lines: ["保安監督者設備に当たるため不要です。"] });
+    else rKak = row("kakari", "保安係員", cls === "none" ? "na" : "none", { lines: cls === "second" ? ["第二種製造者で保安統括者が不要な場合は、保安係員も不要です。"] : [] });
+    res.row.kakari = rKak;
+
+    /* 保安主任者・保安企画推進員（第一種のみ・100万/200万以上） */
+    var rShu, rKik;
+    var lbl100 = fmt(res.bigLimit) + "m3";
+    if (org && cls === "first" && big) {
+      var shLic = LIC_ALL.slice();
+      if (rule === "lpg") shLic.push("丙種化学（特別試験科目に係るものを除く）");
+      rShu = row("shunin", "保安主任者", "need", { count: groups.length, deputy: groups.length, confirms: ["U-05"].concat(mergedEffective || hasUnknown ? ["C-1"] : []), basis: ruleBasis + (rule === "lpg" ? "67条" : rule === "combi" ? "28条" : "69条") + (rule === "general" ? "・78条" : "・一般則78条"),
+        lines: ["処理能力（換算後）が" + lbl100 + "以上のため必要です。製造施設区分ごと（系列・直は数えません）に選任します（区分数 " + groups.length + "）。", "毎年、前年8月1日〜当年7月31日分を届出（一般則71条）"],
+        qual: { licenses: shLic, experience: [EXP_NORMAL], lecture: "保安主任者講習（保安係員と同じ年度の規定。一般則68条）", note: "乙種化学は、経験したガスの区分の施設に限ります。" } });
+      rKik = row("kikaku", "保安企画推進員", "need", { count: 1, deputy: 1, confirms: ["U-05"], basis: "法27条の3第2項・一般則70条",
+        lines: ["事業所ごとに1名（法27条の3第2項）。選任日から6か月以内に講習（一般則68条）。"],
+        qual: { licenses: [], experience: ["次のいずれか：①保安技術管理者3年以上 ②保安主任者・保安技術管理者5年以上 ③保安係員・保安主任者・保安技術管理者7年以上 ④製造保安の企画・指導業務3年以上 ⑤大学等で化学・物理学・工学課程卒＋製造保安業務7年以上 ⑥高校工業課程卒＋10年以上"], note: "大臣が同等以上と認めた者を含みます（液石則では同等認定の規定なし）。" } });
+    } else if (cls === "first" && !exemptSup) {
+      rShu = row("shunin", "保安主任者", "none", { lines: ["換算後の処理能力 " + fmt(res.conv4) + " m3/日は" + lbl100 + "未満のため不要です（一般則69条1項）。"] });
+      rKik = row("kikaku", "保安企画推進員", "none", { lines: ["同じく" + lbl100 + "未満のため不要です。"] });
+    } else if (exemptSup) {
+      rShu = row("shunin", "保安主任者", "none", { lines: ["保安監督者設備に当たるため不要です。"] });
+      rKik = row("kikaku", "保安企画推進員", "none", { lines: ["保安監督者設備に当たるため不要です。"] });
+    } else {
+      rShu = row("shunin", "保安主任者", "na", { lines: cls === "second" ? ["第一種製造者だけの職です（法27条の3第1項）。"] : [] });
+      rKik = row("kikaku", "保安企画推進員", "na", { lines: cls === "second" ? ["第一種製造者だけの職です（法27条の3第2項）。"] : [] });
+    }
+    res.row.shunin = rShu; res.row.kikaku = rKik;
+
+    if (rule !== "general") {
+      ["class", "supervisor", "tokatsu", "gijutsu", "kakari", "shunin", "kikaku"].forEach(function (k) {
+        var r = res.row[k];
+        if (r.status === "na" && !r.lines.length) return;
+        if (/一般則/.test(r.basis + r.lines.join("") + (r.qual ? JSON.stringify(r.qual) : ""))) addConfirm(r, "C-4");
+      });
+    }
+    if (u16) ["tokatsu", "gijutsu", "kakari", "shunin", "kikaku"].forEach(function (k) { if (res.row[k].status !== "na") addConfirm(res.row[k], "U-16"); });
+
+    ["class", "supervisor", "tokatsu", "gijutsu", "kakari", "shunin", "kikaku"].forEach(function (k) {
+      var r = res.row[k]; r.value = r.valueText || valueOf(r); res.rows.push(r);
+    });
+    res.notes.push("U-07");
+    res.confirms = [];
+    res.rows.forEach(function (r) { r.confirms.forEach(function (c) { if (res.confirms.indexOf(c) < 0) res.confirms.push(c); }); });
+    return res;
+  }
+
+  /* ================================================================
+     冷凍
+     ================================================================ */
+  var REFS = {
+    co2: { name: "二酸化炭素（CO2）", kind: "inert", Q: 1.02, C: [1.8, 1.7] },
+    inert: { name: "ヘリウム・窒素・アルゴン・空気など（第一種ガス）", short: "ヘリウム・窒素・空気など", kind: "inert", Q: null, C: null },
+    nh3: { name: "アンモニア", kind: "nh3", Q: 0.64, C: [8.4, 7.9] },
+    fc32: { name: "FC32（R32）", kind: "fc", Q: 0.63, C: null },
+    fc410a: { name: "FC410A（R410A）", kind: "fc", Q: 0.57, C: null },
+    fc125: { name: "FC125（R125）", kind: "fc", Q: 0.5, C: null },
+    fc404a: { name: "FC404A（R404A）", kind: "fc", Q: 0.5, C: null },
+    fc407c: { name: "FC407C（R407C）", kind: "fc", Q: 0.49, C: null },
+    fc22: { name: "FC22（R22）", kind: "fc", Q: 0.47, C: [8.5, 7.9] },
+    fc134a: { name: "FC134a（R134a）", kind: "fc", Q: 0.36, C: [14.4, 13.5] },
+    fc12: { name: "FC12（R12）", kind: "fc", Q: 0.34, C: [13.9, 13.1] },
+    fc124: { name: "FC124（R124）", kind: "fc", Q: 0.24, C: null },
+    fc11: { name: "FC11（R11）", kind: "fc", Q: 0.1, C: null },
+    fc21: { name: "FC21（R21）", kind: "fc", Q: null, C: [49.7, 46.6] },
+    fc500: { name: "FC500（R500）", kind: "fc", Q: null, C: [12.0, 11.3] },
+    fc502: { name: "FC502（R502）", kind: "fc", Q: null, C: [8.4, 7.9] },
+    fc13b1: { name: "FC13B1（R13B1）", kind: "fc", Q: null, C: [6.2, 5.8] },
+    fc13: { name: "FC13（R13）", kind: "fc", Q: null, C: [4.4, 4.2] },
+    propylene: { name: "プロピレン", kind: "other", Q: 0.58, C: null },
+    propane: { name: "プロパン", kind: "other", Q: null, C: [9.6, 9.0] },
+    nbutane: { name: "ノルマルブタン", kind: "other", Q: null, C: [37.2, 34.9] },
+    isobutane: { name: "イソブタン", kind: "other", Q: null, C: [27.1, 25.4] },
+    chloromethyl: { name: "クロルメチル", kind: "other", Q: null, C: [14.5, 13.6] },
+    ethane: { name: "エタン", kind: "other", Q: null, C: [3.1, 2.9] },
+    custom: { name: "表にない冷媒（物性値を入力）", kind: null, Q: null, C: null }
+  };
+  var THRESH = { type1: [5, 20, 50], b: [3, 5, 50], other: [3, 3, 20] }; /* 除外未満・届出以上・許可以上（トン） */
+  var CLS_RANK = { first: 3, second: 2, free: 1, exempt: 0, none: 0 };
+  var CLS_LABEL = { first: "第一種製造者（許可）", second: "第二種製造者（届出）", free: "許可・届出不要（適用除外ではありません）", exempt: "高圧ガス保安法の適用除外" };
+
+  function refrigClassify(kc, R, Reff) {
+    var th = THRESH[kc];
+    if (Reff >= th[2]) return "first";
+    if (R < th[0]) return "exempt";
+    if (R < th[1]) return "free";
+    return "second";
+  }
+  function tierOf(Reff) { return Reff >= 300 ? "one" : Reff >= 100 ? "two" : "three"; }
+  var TIER = {
+    one: { name: "区分一", licenses: ["第一種冷凍機械"], experience: "冷凍能力100トン以上の製造施設で、冷凍のための高圧ガスの製造の経験1年以上" },
+    two: { name: "区分二", licenses: ["第一種冷凍機械", "第二種冷凍機械"], experience: "冷凍能力20トン以上の製造施設で、冷凍のための高圧ガスの製造の経験1年以上" },
+    three: { name: "区分三", licenses: ["第一種冷凍機械", "第二種冷凍機械", "第三種冷凍機械"], experience: "冷凍能力3トン以上の製造施設で、冷凍のための高圧ガスの製造の経験1年以上" }
+  };
+  function flameRetardant(lower, upper) {
+    var l = Number(lower), u = Number(upper);
+    return (l <= 10 || u - l >= 20) ? "no" : "yes";
+  }
+
+  function refrigCapacity(fac, refId, props) {
+    fac = fac || {};
+    var m = fac.method || "direct";
+    var ref = REFS[refId];
+    var p;
+    if (m === "direct") {
+      p = pnum(fac.tons, { field: "tons", label: "冷凍能力", max: 1e7 }); if (!p.ok) return p;
+      return { ok: true, value: rnd(p.value) };
+    }
+    if (m === "centrifugal") {
+      p = pnum(fac.kw, { field: "kw", label: "圧縮機原動機の定格出力", max: 1e8 }); if (!p.ok) return p;
+      return { ok: true, value: rnd(p.value / 1.2) };
+    }
+    if (m === "absorption") {
+      p = pnum(fac.kjh, { field: "kjh", label: "発生器の入熱量", max: 1e11 }); if (!p.ok) return p;
+      return { ok: true, value: rnd(p.value / 27800) };
+    }
+    if (m === "natural") {
+      p = pnum(fac.area, { field: "area", label: "蒸発部の表面積", max: 1e7 }); if (!p.ok) return p;
+      if (!ref || ref.Q == null) return err("area", "この冷媒は、自然環流式の算定に使うQ値が表にありません。", "算定方式を「その他」にするか、「冷凍能力を直接入力」にしてください。");
+      return { ok: true, value: rnd(ref.Q * p.value) };
+    }
+    if (m !== "other") return err("method", "算定方式が正しくありません。", "選択肢から選んでください。");
+    /* その他：R = V / C */
+    var V, vm = fac.vMode || "direct";
+    if (vm === "direct") {
+      p = pnum(fac.v, { field: "v", label: "ピストン押しのけ量", max: 1e9 }); if (!p.ok) return p;
+      V = p.value;
+    } else if (vm === "multi") {
+      var vh = pnum(fac.vh, { field: "vh", label: "高段の押しのけ量 VH", max: 1e9 }); if (!vh.ok) return vh;
+      var vl = pnum(fac.vl, { field: "vl", label: "低段の押しのけ量 VL", max: 1e9 }); if (isBad(vl)) return vl;
+      V = vh.value + 0.08 * (vl.ok ? vl.value : 0);
+    } else if (vm === "rotary") {
+      var keys = [["t", "ピストンの厚さ t（m）"], ["n", "標準回転速度 n（回転/分）"], ["D", "シリンダー内径 D（m）"], ["d", "ピストン外径 d（m）"]];
+      var vals = {}, blank = 0;
+      for (var i = 0; i < keys.length; i++) {
+        var q = pnum(fac[keys[i][0]], { field: keys[i][0], label: keys[i][1], max: 1e9 });
+        if (isBad(q)) return q;
+        if (q.empty) blank++; else vals[keys[i][0]] = q.value;
+      }
+      if (blank === 4) return { ok: false, empty: true };
+      if (blank > 0) return err("t", "回転ピストン型は t・n・D・d の4つをすべて入力してください。", "空の欄を入力してください。");
+      if (vals.D <= vals.d) return err("D", "シリンダー内径 D はピストン外径 d より大きくしてください。", "D > d となる値を入力してください。");
+      V = 60 * 0.785 * vals.t * vals.n * (vals.D * vals.D - vals.d * vals.d);
+    } else return err("vMode", "押しのけ量の入力方法が正しくありません。", "選択肢から選んでください。");
+    var cyl = fac.cyl === "gt5000" ? 1 : 0;
+    var Cv, used = false;
+    if (ref && ref.C) Cv = ref.C[cyl];
+    else {
+      props = props || {};
+      var VA = pnum(props.VA, { field: "propsVA", label: "比体積 VA", max: 1e6 });
+      if (!VA.ok) return VA.empty ? err("propsVA", "この冷媒は C 表にないため、比体積 VA が必要です。", "−15℃の乾き飽和蒸気の比体積（m3/kg）を入力してください。") : VA;
+      var hA = pnum(props.hA, { field: "propsHA", label: "比エンタルピー hA", max: 1e7 });
+      if (!hA.ok) return hA.empty ? err("propsHA", "この冷媒は C 表にないため、比エンタルピー hA が必要です。", "−15℃の乾き飽和蒸気の比エンタルピー（kJ/kg）を入力してください。") : hA;
+      var hB = pnum(props.hB, { field: "propsHB", label: "比エンタルピー hB", max: 1e7 });
+      if (!hB.ok) return hB.empty ? err("propsHB", "この冷媒は C 表にないため、比エンタルピー hB が必要です。", "凝縮30℃・過冷却5℃の液の比エンタルピー（kJ/kg）を入力してください。") : hB;
+      if (VA.value <= 0) return err("propsVA", "比体積 VA は0より大きくしてください。", "正の数を入力してください。");
+      if (hA.value <= hB.value) return err("propsHA", "hA は hB より大きくしてください。", "hA − hB が正になる値を入力してください。");
+      if (!String(props.source == null ? "" : props.source).replace(/[\s　]/g, "")) return err("propsSource", "物性値の出典が空です。", "どの物性表・資料の値かを入力してください（例：メーカーの物性表）。");
+      Cv = 13900 * VA.value / ((cyl ? 0.8 : 0.75) * (hA.value - hB.value));
+      used = true;
+    }
+    return { ok: true, value: rnd(V / Cv), usedProps: used };
+  }
+
+  /* フルオロカーボンの難燃性・可燃性の状態を決める */
+  function fcState(inp, kind) {
+    var st = { flame: "yes", flammable: "no", auto: false, second: false, conflict: false };
+    if (kind !== "fc") return { ok: true, st: st };
+    st.flame = inp.flame === "yes" || inp.flame === "no" ? inp.flame : "unknown";
+    st.flammable = inp.flammable === "yes" || inp.flammable === "no" ? inp.flammable : "unknown";
+    var lo = pnum(inp.lowerLimit, { field: "lowerLimit", label: "爆発限界の下限", max: 100 });
+    if (isBad(lo)) return lo;
+    var up = pnum(inp.upperLimit, { field: "upperLimit", label: "爆発限界の上限", max: 100 });
+    if (isBad(up)) return up;
+    if (lo.ok !== up.ok) return err(lo.ok ? "upperLimit" : "lowerLimit", "爆発限界は下限と上限の両方を入力してください。", "片方だけではなく、両方を入力するか、両方空にしてください。");
+    if (lo.ok) {
+      if (lo.value > up.value) return err("lowerLimit", "爆発限界の下限が上限より大きくなっています。", "下限 ≦ 上限になるように入力してください。");
+      var fr = flameRetardant(lo.value, up.value);
+      st.auto = true;
+      if (st.flame !== "unknown" && st.flame !== fr) st.conflict = true;
+      st.flame = fr;
+      if (fr === "yes") st.flammable = "no";
+      else { st.flammable = "yes"; st.second = true; }
+    }
+    return { ok: true, st: st };
+  }
+
+  function judgeRefrig(inp) {
+    inp = inp || {};
+    var refId = inp.refrigerant || "fc134a";
+    var ref = REFS[refId];
+    if (!ref) return err("refrigerant", "冷媒が正しくありません。", "選択肢から選んでください。");
+    var kind = ref.kind;
+    if (refId === "custom") {
+      kind = inp.customKind;
+      if (["inert", "nh3", "fc", "other"].indexOf(kind) < 0) return err("customKind", "表にない冷媒の種類を選んでください。", "第一種ガス・アンモニア・フルオロカーボン・その他のどれかを選んでください。");
+    }
+    var fs = fcState(inp, kind);
+    if (!fs.ok) return fs;
+    var fl = fs.st;
+    var permit = ["h11", "h16", "h16day", "after"].indexOf(inp.permitDate) >= 0 ? inp.permitDate : "after";
+    var integrated = inp.integrated === "yes" ? "yes" : "no";
+    var facIn = inp.facilities || [];
+    if (facIn.length > 20) return err("facilities", "施設の行が多すぎます。", "20行以内にしてください。");
+
+    var facs = [], usedProps = false;
+    for (var i = 0; i < facIn.length; i++) {
+      var fi = facIn[i] || {};
+      var cap = refrigCapacity(fi, refId, inp.props);
+      if (cap.empty) continue;
+      if (!cap.ok) { cap.field = /^props/.test(cap.field || "") ? cap.field : "fac" + i + "." + cap.field; return cap; }
+      var pc = pnum(fi.count == null || fi.count === "" ? "1" : fi.count, { field: "fac" + i + ".count", label: "台数", min: 1, max: 999, integer: true });
+      if (isBad(pc)) return pc;
+      var R = rnd(cap.value * pc.value);
+      var pcert = pnum(fi.certifiedAmt, { field: "fac" + i + ".certifiedAmt", label: "認定指定設備の能力", max: 1e7 });
+      if (isBad(pcert)) return pcert;
+      var cert = pcert.ok ? pcert.value : 0;
+      if (cert > R + 1e-9) return err("fac" + i + ".certifiedAmt", "認定指定設備の能力（" + fmt(cert, 2) + "トン）が、この施設の冷凍能力（" + fmt(R, 2) + "トン）を超えています。", "施設の冷凍能力以下の数にしてください。");
+      if (cap.usedProps) usedProps = true;
+      facs.push({ index: i, name: fi.name || "施設" + (facs.length + 1), R: R, Reff: rnd(R - cert), cert: cert, unit: !!fi.unit, unitItems: fi.unitItems || [], count: pc.value });
+    }
+    if (!facs.length) return { ok: false, empty: true };
+
+    var sum = 0, sumEff = 0, max = 0, maxEff = 0;
+    facs.forEach(function (f) { sum += f.R; sumEff += f.Reff; if (f.R > max) max = f.R; if (f.Reff > maxEff) maxEff = f.Reff; });
+    sum = rnd(sum); sumEff = rnd(sumEff);
+    var totals = { sum: sum, sumEff: sumEff, max: max, maxEff: maxEff };
+
+    function kindClass(flame) { return kind === "inert" ? "type1" : kind === "nh3" ? "b" : kind === "other" ? "other" : flame === "yes" ? "type1" : "b"; }
+
+    function unitEligible(flame) {
+      if (kind === "inert" || kind === "nh3") return true;
+      if (kind === "fc") return flame === "yes" || fl.flammable === "no";
+      return false;
+    }
+    function unitState(f, flame) {
+      if (!f.unit) return { exempt: false, reason: "" };
+      if (!unitEligible(flame)) return { exempt: false, reason: "この冷媒は可燃性・毒性（アンモニアを除く）以外という条件に当たらないため、ユニット型の選任不要の対象になりません。" };
+      var need = kind === "nh3" ? ["i", "ro", "ha", "ni", "he", "to", "chi"] : ["i", "ha", "he", "to", "chi"];
+      var missing = need.filter(function (k) { return f.unitItems.indexOf(k) < 0; });
+      if (missing.length) return { exempt: false, reason: "ユニット型の要件（イ〜チ）に未確認の項目があるため、選任要として計算しています。" };
+      if (kind === "nh3" && f.Reff >= 60) return { exempt: false, reason: "アンモニアのユニット型は60トン未満の施設に限ります（冷凍則36条2項1号ホ）。" };
+      if (permit === "h11" || ((permit === "h16" || permit === "h16day") && f.Reff >= 300 && kind !== "nh3")) return { exempt: false, transitional: true, reason: "経過措置（従前の例）があり、旧規定を確認できていないため、安全側で選任要にしています。" };
+      return { exempt: true };
+    }
+
+    function qualOf(tier) {
+      var T = TIER[tier];
+      return { licenses: T.licenses, experience: [T.experience], note: "代理者も同じ免状・経験が必要です（冷凍則39条）。「同等以上」の判断は都道府県。個人が満たすかはこのツールでは判定しません。" };
+    }
+
+    function respFor(env) {
+      var resp = { status: "na", count: 0, groups: [], confirms: [], lines: [], readings: null, name: "冷凍保安責任者" };
+      var cls = env.cls;
+      if (cls === "exempt" || cls === "free") {
+        resp.lines.push("許可（第一種）・届出（第二種）のどちらにも当たらないため、冷凍保安責任者の選任の判定対象外です。");
+        return resp;
+      }
+      if (cls === "first") {
+        var fcs = facs.filter(function (f) { return f.Reff > 0; });
+        var groups = [];
+        if (integrated === "yes" && fcs.length >= 2) {
+          groups.push({ names: fcs.map(function (f) { return f.name; }), Reff: Math.max.apply(null, fcs.map(function (f) { return f.Reff; })), facs: fcs, merged: true });
+          resp.confirms.push("C-1");
+        } else fcs.forEach(function (f) { groups.push({ names: [f.name], Reff: f.Reff, facs: [f], merged: false }); });
+        var anyExempt = false, anyTrans = false;
+        groups.forEach(function (g) {
+          g.tier = tierOf(g.Reff);
+          var states = g.facs.map(function (f) { return unitState(f, env.flame); });
+          g.exempt = states.every(function (s) { return s.exempt; });
+          if (states.some(function (s) { return s.transitional; })) anyTrans = true;
+          g.reason = (states.filter(function (s) { return s.reason; })[0] || {}).reason || "";
+          g.qual = qualOf(g.tier);
+          if (g.exempt) anyExempt = true;
+        });
+        resp.groups = groups;
+        resp.count = groups.filter(function (g) { return !g.exempt; }).length;
+        resp.status = resp.count > 0 ? "need" : "none";
+        if (anyExempt) resp.confirms.push("U-17");
+        if (anyTrans) resp.confirms.push("U-15");
+        resp.lines.push("第一種製造者は製造施設ごとに冷凍保安責任者を選任します。区分は認定指定設備を除いた冷凍能力で決まります（冷凍則36条1項）。");
+        return resp;
+      }
+      /* second */
+      var R = env.R;
+      var tier = tierOf(R);
+      var nh3Like = kind === "nh3" || (kind === "fc" && env.flame !== "yes" && fl.flammable === "yes");
+      var kc = kindClass(env.flame);
+      if (kc === "type1" || kc === "other") {
+        resp.status = "none";
+        resp.lines.push("第二種製造者で、この冷媒は冷凍保安責任者の選任が不要です（冷凍則36条3項1号）。");
+        return resp;
+      }
+      if (nh3Like) {
+        if (R < 20) { resp.status = "none"; resp.lines.push("アンモニア・可燃性フルオロカーボンの第二種は、5トン以上20トン未満で選任不要です（冷凍則36条3項1号）。"); return resp; }
+        var allUnit = kind === "nh3" && facs.every(function (f) { return unitState(f, env.flame).exempt; });
+        if (allUnit) {
+          resp.status = "none"; resp.confirms.push("U-17");
+          resp.lines.push(env.Re != null && R >= 50 ? "ユニット型のアンモニアは選任不要の可能性があります（冷凍則36条3項2号）。ただし認定指定設備を含めた能力 " + fmt(R, 2) + " トン（除くと " + fmt(env.Re, 2) + " トン）で50トン以上に見える点は、実施機関の判断です。" : "ユニット型のアンモニアで20トン以上50トン未満は選任不要です（冷凍則36条3項2号）。");
+          return resp;
+        }
+        resp.status = "need"; resp.count = 1;
+        resp.groups = [{ names: facs.map(function (f) { return f.name; }), Reff: R, tier: tier, exempt: false, qual: qualOf(tier) }];
+        if (env.Re != null && R >= 50) resp.lines.push("認定指定設備を除いた能力 " + fmt(env.Re, 2) + " トンは50トン未満のため第二種ですが、認定指定設備を含めた能力は " + fmt(R, 2) + " トンです。「20トン以上50トン未満」の区分に当たるか（含めた能力で見るか）は実施機関の判断のため、安全側で選任要としています（冷凍則36条3項）。");
+        else resp.lines.push("アンモニア・可燃性フルオロカーボンの第二種で20トン以上50トン未満は、冷凍保安責任者の選任が必要です（冷凍則36条3項）。");
+        var stU = facs.map(function (f) { return unitState(f, env.flame); });
+        if (stU.some(function (x) { return x.transitional; })) { resp.confirms.push("U-15"); resp.lines.push("ユニット型の要件は満たしていますが、許可時期の経過措置（従前の例）があり、旧規定を確認できていないため、安全側で選任要としています。"); }
+        return resp;
+      }
+      /* C-3：非可燃・非難燃（または不明）のFC 第二種 */
+      resp.status = "need"; resp.count = 1;
+      resp.groups = [{ names: facs.map(function (f) { return f.name; }), Reff: R, tier: tier, exempt: false, qual: qualOf(tier) }];
+      resp.readings = [
+        { label: "読み方①：「可燃性ガスを除くフルオロカーボン」の区分として読む（20トン以上で不要）", status: R >= 20 ? "none" : "need" },
+        { label: "読み方②：「アンモニア・可燃性フルオロカーボン」と同じ区分として読む（5〜20トン未満で不要・20トン以上で要）", status: R >= 20 ? "need" : "none" }
+      ];
+      resp.confirms.push("C-3");
+      resp.lines.push("2つの読み方で結果が分かれるため、安全側（選任要）で表示しています。");
+      return resp;
+    }
+
+    /* 場面（難燃性の読み × 合算の仕方）を並べて、結果が分かれるか調べる */
+    var flameCases = kind === "fc" && fl.flame === "unknown" ? ["no", "yes"] : [fl.flame];
+    var aggs = facs.length > 1 ? ["sum", "max"] : ["sum"];
+    var table = {};
+    flameCases.forEach(function (fc) {
+      table[fc] = {};
+      aggs.forEach(function (ag) {
+        var kc = kindClass(fc);
+        var Rj = ag === "sum" ? sum : max, Re = ag === "sum" ? sumEff : maxEff;
+        var cls = refrigClassify(kc, Rj, Re);
+        var resp = respFor({ cls: cls, flame: fc, R: Rj, Re: Re });
+        table[fc][ag] = { cls: cls, resp: resp, flame: fc, agg: ag, kc: kc, R: Rj, Reff: Re };
+      });
+    });
+    function key(s) { return s.cls + "|" + s.resp.status + "|" + s.resp.count + "|" + s.resp.groups.map(function (g) { return g.tier + (g.exempt ? "e" : ""); }).join(","); }
+    var flameDiffers = false, aggDiffers = false;
+    aggs.forEach(function (ag) { if (flameCases.length > 1 && key(table[flameCases[0]][ag]) !== key(table[flameCases[1]][ag])) flameDiffers = true; });
+    flameCases.forEach(function (fc) { if (aggs.length > 1 && key(table[fc].sum) !== key(table[fc].max)) aggDiffers = true; });
+
+    var list = [];
+    flameCases.forEach(function (fc) { aggs.forEach(function (ag) { list.push(table[fc][ag]); }); });
+    function rank(s) { return CLS_RANK[s.cls] * 10 + (s.resp.status === "need" ? 1 : 0); }
+    list.sort(function (a, b) { return rank(b) - rank(a); });
+    var scenarios = [];
+    list.forEach(function (s) {
+      var k = key(s), found = null;
+      scenarios.forEach(function (x) { if (x.key === k) found = x; });
+      if (found) { found.members.push(s); return; }
+      scenarios.push({ key: k, members: [s], cls: s.cls, clsLabel: CLS_LABEL[s.cls], resp: s.resp, R: s.R, Reff: s.Reff, safe: false });
+    });
+    scenarios.forEach(function (sc) {
+      /* 同じ結果になった場面は1つにまとめ、見分けに必要な条件だけをラベルにする */
+      var flames = [], ags = [];
+      sc.members.forEach(function (m) { if (flames.indexOf(m.flame) < 0) flames.push(m.flame); if (ags.indexOf(m.agg) < 0) ags.push(m.agg); });
+      var lab = [];
+      if (flameCases.length > 1 && flames.length < flameCases.length) lab.push(flames[0] === "yes" ? "難燃性に該当する場合（第一種ガス扱い）" : "難燃性に該当しない場合（アンモニアと同じ区分）");
+      if (aggs.length > 1 && ags.length < aggs.length) lab.push(ags[0] === "sum" ? "施設を合算した場合" : "施設ごと（最大の施設）で見た場合");
+      sc.label = lab.join("・");
+      sc.flame = sc.members[0].flame; sc.agg = sc.members[0].agg;
+      delete sc.members;
+    });
+    scenarios[0].safe = true;
+
+    var globalConfirms = [];
+    if (usedProps) globalConfirms.push("U-13");
+    if (flameDiffers || fl.second) globalConfirms.push("U-01");
+    if (aggDiffers) globalConfirms.push("U-14");
+    if (facs.some(function (f) { return f.cert > 0; })) globalConfirms.push("U-18");
+    scenarios.forEach(function (s) {
+      s.confirms = globalConfirms.slice();
+      var rc = s.resp.confirms.slice();
+      globalConfirms.forEach(function (g) { if (rc.indexOf(g) < 0) rc.push(g); });
+      s.resp.confirms = rc;
+      s.notes = [];
+      if (s.cls === "first") s.notes.push("許可：製造開始前に都道府県知事の許可が必要です（法5条1項）。");
+      if (s.cls === "second") s.notes.push("届出：製造開始の日の20日前までに都道府県知事へ届出（法5条2項）。");
+      if (s.cls === "free") s.notes.push("適用除外ではないため、技術上の基準などは残ることがあります（令2条5項・令4条）。");
+    });
+    var safe = scenarios[0];
+    var res = { ok: true, kind: "refrig", refrigerant: ref.name, refKind: kind, flameState: fl, facilities: facs, totals: totals, scenarios: scenarios, cls: safe.cls, clsLabel: safe.clsLabel, resp: safe.resp, notes: [], confirms: [], usedProps: usedProps };
+    scenarios.forEach(function (s) { s.confirms.concat(s.resp.confirms).forEach(function (c) { if (res.confirms.indexOf(c) < 0) res.confirms.push(c); }); });
+    if (fl.conflict) res.notes.push("入力した爆発限界の下限・上限から難燃性を判定し、選択した「難燃性」よりそちらを優先しています。");
+    if (fl.second) res.notes.push("爆発限界が一般則101条1号の基準（下限10%以下、または上限と下限の差20%以上）に当たるため非難燃として判定しています。同等程度の難燃性として告示（2号）に適合する場合は難燃性になる可能性があります。");
+    return res;
+  }
+
+  /* ---------- コピー用の文章 ---------- */
+  function respWord(resp) {
+    return resp.status === "need" ? resp.count + "名" : resp.status === "none" ? "不要" + (resp.confirms.length ? "の可能性" : "") : "対象外";
+  }
+  function toText(r) {
+    if (!r || !r.ok) return "";
+    var out = [];
+    if (r.kind === "general") {
+      out.push("高圧ガス保安組織 選任判定（" + r.ruleName + "）");
+      out.push("区分：" + r.clsLabel);
+      r.rows.forEach(function (x) {
+        if (x.id === "class" || x.status === "na") return;
+        out.push(x.title + "：" + x.value + (x.confirms.length ? "［要確認：" + x.confirms.join("・") + "］" : ""));
+      });
+    } else {
+      out.push("冷凍 選任判定（" + r.refrigerant + "）");
+      r.scenarios.forEach(function (s) {
+        out.push((s.safe && r.scenarios.length > 1 ? "【安全側】" : "") + (s.label ? s.label + "：" : "") + s.clsLabel + "／冷凍保安責任者：" + respWord(s.resp));
+      });
+    }
+    out.push("※目安です。最終判断は都道府県の高圧ガス保安担当課へ。");
+    return out.join("\n");
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, fmt: fmt, CONFIRMS: CONFIRMS, REFS: REFS, SUP: SUP, TIER: TIER, RULES: RULES,
+    classifyCap: classifyCap, judgeGeneral: judgeGeneral, judgeRefrig: judgeRefrig, refrigCapacity: refrigCapacity,
+    refrigClassify: refrigClassify, tierOf: tierOf, flameRetardant: flameRetardant, respWord: respWord, toText: toText
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var qsa = function (root, sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); };
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function opts(list, sel) {
+    return list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (o[0] === sel ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("");
+  }
+
+  /* ---------- タブ ---------- */
+  var tabs = { general: $("tab-general"), refrig: $("tab-refrig") };
+  var panels = { general: $("panel-general"), refrig: $("panel-refrig") };
+  function showTab(name) {
+    Object.keys(tabs).forEach(function (k) {
+      tabs[k].setAttribute("aria-selected", k === name ? "true" : "false");
+      panels[k].hidden = k !== name;
+    });
+    try { history.replaceState(null, "", "#" + name); } catch (e) {}
+  }
+  tabs.general.addEventListener("click", function () { showTab("general"); });
+  tabs.refrig.addEventListener("click", function () { showTab("refrig"); });
+
+  /* ---------- 結果の部品 ---------- */
+  function confirmHtml(id, seen) {
+    var c = C.CONFIRMS[id];
+    if (!c) return "";
+    var again = seen[id];
+    seen[id] = true;
+    return '<div class="confirm"><span class="tag">要確認</span><div><strong>' + esc(c.label) + "</strong>" +
+      (again ? "（上と同じ）" : "：" + esc(c.reason)) + '<span class="to">確認先：' + esc(c.to) + "</span></div></div>";
+  }
+  function qualHtml(q) {
+    if (!q) return "";
+    var h = '<dl class="qual">';
+    if (q.licenses && q.licenses.length) h += "<dt>必要な免状（いずれか）</dt><dd>" + q.licenses.map(esc).join("・") + "</dd>";
+    if (q.experience && q.experience.length) h += "<dt>経験</dt><dd>" + q.experience.map(esc).join("<br>") + "</dd>";
+    if (q.lecture) h += "<dt>講習</dt><dd>" + esc(q.lecture) + "</dd>";
+    if (q.note) h += "<dt>補足</dt><dd>" + esc(q.note) + "</dd>";
+    return h + "</dl>";
+  }
+  function linesHtml(lines) {
+    if (!lines || !lines.length) return "";
+    return '<ul class="rlines">' + lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul>";
+  }
+  function rowHtml(r, seen) {
+    var pc = r.status === "need" ? "need" : r.status === "none" ? "none" : "na";
+    var h = '<article class="rrow s-' + pc + '"><header><h3>' + esc(r.title) + '</h3><span class="pill ' + pc + '">' + esc(r.value) + "</span></header>";
+    h += linesHtml(r.lines);
+    if (r.status !== "na") {
+      h += qualHtml(r.qual);
+      r.confirms.forEach(function (id) { h += confirmHtml(id, seen); });
+      if (r.basis) h += '<p class="basis">根拠：' + esc(r.basis) + "</p>";
+    }
+    return h + "</article>";
+  }
+  function copyBtn(panel) {
+    return '<div class="actions"><button type="button" class="copy" data-copy="' + panel + '">結果をコピー</button></div>';
+  }
+
+  /* ---------- 入力エラー ---------- */
+  function showErr(root, r) {
+    qsa(root, ".err").forEach(function (el) { el.hidden = true; el.textContent = ""; });
+    qsa(root, "[aria-invalid]").forEach(function (el) { el.removeAttribute("aria-invalid"); });
+    if (!r || r.ok || r.empty) return true;
+    var el = root.querySelector('[data-field="' + r.field + '"]');
+    var box = el && el.closest(".field");
+    var e = box && box.querySelector(".err");
+    if (!e) return false;
+    el.setAttribute("aria-invalid", "true");
+    e.textContent = r.error + r.fix;
+    e.hidden = false;
+    return true;
+  }
+
+  /* ================================================================
+     一般・液石・コンビ
+     ================================================================ */
+  var G_FLAGS = ["tankFillOnly", "vaporizerOnly", "consumeOnly", "nonFlamToxOnly", "fillOnly", "tokuteiLpgOnly", "mobile", "lpgPump", "certified", "tokatsuLicense"];
+  var SECTION_NAMES = {
+    general: ["ナフサ等のパラフィン製造", "ナフサ分解のエチレン・プロピレン", "ベンゼン・トルエン・キシレン", "ポリエチレン・ポリプロピレン", "塩化ビニルモノマー", "塩化ビニルポリマー", "酸化エチレン", "アンモニア・メタノール", "尿素", "カーバイト法アセチレン", "電解の液化塩素", "炭酸ガス（貯槽で専ら充塡を除く）", "フルオロカーボン", "水素（他の製造用）", "空気液化分離（専ら充塡を除く）", "その他"],
+    lpg: ["液化石油ガスの製造施設"]
+  };
+  SECTION_NAMES.combi = SECTION_NAMES.general.slice(0, 15).concat(["特定液化石油ガス"], ["その他"]);
+  var SUP_SHORT = {
+    g1: "移動式・気化器等", g2: "10m3以下ダイキャスト機", g3: "呼吸用空気 1,000m3未満", g4: "天然ガス自動車 25万m3未満", g5: "圧縮水素 25万m3未満",
+    l1: "LPG自動車 25万m3未満", l2: "移動式製造設備",
+    c1: "気化器等による製造", c2: "10m3以下ダイキャスト機", c3: "ガススタンド 25万m3未満"
+  };
+  var gRule = $("g-rule"), gOut = $("g-out"), gSecs = $("g-secs"), gSupType = $("g-supervisorType"), gSupQual = $("g-supQualBox");
+  var gLastRule = "";
+  var gLastText = "";
+  var gSupHint = document.createElement("p");
+  gSupHint.className = "hint";
+  gSupType.parentNode.appendChild(gSupHint);
+
+  function secHtml(i, rule, vals) {
+    vals = vals || {};
+    var names = SECTION_NAMES[rule].map(function (n, k) { return [String(k), n]; });
+    return '<div class="row-card sec"><p class="row-title">施設区分 <span class="sec-no"></span></p><div class="grid4">' +
+      '<div class="field"><label>区分</label><select class="sec-name">' + opts(names, vals.name || "0") + "</select></div>" +
+      '<div class="field"><label>系列数</label><input type="text" inputmode="numeric" autocomplete="off" class="sec-series" value="' + esc(vals.series || "1") + '"><p class="err" hidden></p></div>' +
+      '<div class="field"><label>直数</label><input type="text" inputmode="numeric" autocomplete="off" class="sec-shifts" value="' + esc(vals.shifts || "1") + '"><p class="err" hidden></p></div>' +
+      '<div class="field"><label>一体管理</label><select class="sec-int">' + opts([["no", "該当しない"], ["yes", "該当する"], ["unknown", "わからない"]], vals.integrated || "no") + "</select></div>" +
+      '</div><div class="row-actions"><button type="button" class="mini sec-del">この区分を削除</button></div></div>';
+  }
+  function renumberSecs() {
+    var rows = qsa(gSecs, ".sec");
+    rows.forEach(function (el, i) {
+      el.querySelector(".sec-no").textContent = String(i + 1);
+      el.querySelector(".sec-series").setAttribute("data-field", "sec" + i + "series");
+      el.querySelector(".sec-shifts").setAttribute("data-field", "sec" + i + "shifts");
+      el.querySelector(".sec-del").hidden = rows.length <= 1;
+    });
+  }
+  /* label と入力欄を対応づける（動的に作る行の入力欄に aria-label を付ける） */
+  function autoLabel(root) {
+    qsa(root, ".field").forEach(function (f) {
+      var lb = f.querySelector("label");
+      var inp = f.querySelector("input, select");
+      if (lb && inp && !inp.id && !inp.getAttribute("aria-label")) inp.setAttribute("aria-label", lb.textContent.replace(/\s+/g, " ").trim());
+    });
+  }
+  function addSec(vals) {
+    var div = document.createElement("div");
+    div.innerHTML = secHtml(0, gRule.value, vals);
+    autoLabel(div);
+    gSecs.appendChild(div.firstChild);
+    renumberSecs();
+  }
+
+  function syncGeneral() {
+    var rule = gRule.value;
+    qsa(panels.general, "[data-rules]").forEach(function (el) { el.hidden = el.getAttribute("data-rules").split(" ").indexOf(rule) < 0; });
+    if (rule !== gLastRule) {
+      var list = [["none", "該当なし"]];
+      Object.keys(C.SUP[rule]).forEach(function (k) { list.push([k, SUP_SHORT[k]]); });
+      gSupType.innerHTML = opts(list, "none");
+      qsa(gSecs, ".sec-name").forEach(function (sel) {
+        var v = sel.value;
+        sel.innerHTML = opts(SECTION_NAMES[rule].map(function (n, k) { return [String(k), n]; }), Number(v) < SECTION_NAMES[rule].length ? v : "0");
+      });
+      gLastRule = rule;
+    }
+    var st = gSupType.value;
+    var info = st !== "none" ? C.SUP[rule][st] : null;
+    gSupHint.textContent = info ? info.label : "";
+    gSupQual.hidden = !info || !!info.noQual;
+  }
+
+  function readGeneral() {
+    var rule = gRule.value;
+    var o = { rule: rule, capOther: $("g-capOther").value, capType1: rule === "lpg" ? "" : $("g-capType1").value,
+      capSafetyInert: rule === "lpg" ? "" : $("g-capSafetyInert").value, capOtherInert: rule === "lpg" ? "" : $("g-capOtherInert").value,
+      spareOther: $("g-spareOther").value, spareType1: rule === "lpg" ? "" : $("g-spareType1").value,
+      supervisorType: gSupType.value, supervisorQualified: $("g-supervisorQualified").checked };
+    G_FLAGS.forEach(function (k) { o[k] = $("g-" + k).checked; });
+    o.sections = qsa(gSecs, ".sec").map(function (el) {
+      return { name: el.querySelector(".sec-name").value, series: el.querySelector(".sec-series").value, shifts: el.querySelector(".sec-shifts").value, integrated: el.querySelector(".sec-int").value };
+    });
+    return o;
+  }
+
+  function generalHtml(r) {
+    var seen = {};
+    var c = r.row["class"];
+    var h = '<h2 class="res-title">判定結果</h2><div class="verdict"><div class="v-label">' + esc(r.ruleName) + 'での製造者の区分</div><div class="v-main">' + esc(r.clsLabel) + "</div>";
+    c.lines.forEach(function (l) { h += "<p>" + esc(l) + "</p>"; });
+    h += "</div>";
+    c.confirms.forEach(function (id) { h += confirmHtml(id, seen); });
+    if (r.cls === "none") return h + '<p class="empty-msg">処理能力が0なので、選任の判定の対象外です。</p>';
+    ["supervisor", "tokatsu", "gijutsu", "kakari", "shunin", "kikaku"].forEach(function (k) {
+      var row = r.row[k];
+      if (k === "supervisor" && row.status === "na" && !row.lines.length) return;
+      h += rowHtml(row, seen);
+    });
+    r.notes.forEach(function (n) {
+      if (C.CONFIRMS[n]) h += confirmHtml(n, seen);
+      else h += '<p class="hint">' + esc(n) + "</p>";
+    });
+    h += '<p class="hint">認定高度保安実施者の特例、販売主任者・取扱主任者・検査主任者・受入保安責任者は対象外です。代理者は事故などの際に職務を代行する者で、届出が必要です。</p>';
+    return h + copyBtn("general");
+  }
+
+  function renderGeneral() {
+    syncGeneral();
+    var r = C.judgeGeneral(readGeneral());
+    var fine = showErr(panels.general, r);
+    gLastText = "";
+    if (r.ok) { gOut.innerHTML = generalHtml(r); gLastText = C.toText(r); }
+    else if (r.empty) gOut.innerHTML = '<p class="empty-msg">処理能力を入力すると、結果がここに出ます。</p>';
+    else gOut.innerHTML = '<p class="err">' + (fine ? "入力の赤字を直すと、結果が出ます。" : esc(r.error + r.fix)) + "</p>";
+  }
+
+  panels.general.addEventListener("input", renderGeneral);
+  panels.general.addEventListener("change", renderGeneral);
+  panels.general.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.classList.contains("sec-del")) { t.closest(".sec").remove(); renumberSecs(); renderGeneral(); }
+  });
+  $("g-addSec").addEventListener("click", function () { addSec(); renderGeneral(); });
+
+  /* ================================================================
+     冷凍
+     ================================================================ */
+  var rRef = $("r-refrigerant"), rOut = $("r-out"), rFacs = $("r-facs");
+  var rLastText = "";
+  var GROUPS = [
+    ["第一種ガス（不活性ガス・空気）", ["co2", "inert"]],
+    ["アンモニア", ["nh3"]],
+    ["フルオロカーボン", ["fc32", "fc410a", "fc125", "fc404a", "fc407c", "fc22", "fc134a", "fc12", "fc124", "fc11", "fc21", "fc500", "fc502", "fc13b1", "fc13"]],
+    ["その他（可燃性ガスなど）", ["propylene", "propane", "nbutane", "isobutane", "chloromethyl", "ethane"]],
+    ["上の表にない冷媒", ["custom"]]
+  ];
+  rRef.innerHTML = GROUPS.map(function (g) {
+    return '<optgroup label="' + esc(g[0]) + '">' + g[1].map(function (k) { return '<option value="' + k + '"' + (k === "nh3" ? " selected" : "") + ">" + esc(C.REFS[k].short || C.REFS[k].name) + "</option>"; }).join("") + "</optgroup>";
+  }).join("");
+
+  var UNIT_ITEMS = [
+    ["i", "イ", "機器製造業者の事業所で、一の架台上に一体組立て・配管取付・気密試験・冷媒封入・試運転まで済んでいる", false],
+    ["ro", "ロ", "アンモニアは、ブラインまたは二酸化炭素の自然循環式の冷媒で冷凍する", true],
+    ["ha", "ハ", "高圧遮断装置と自動制御装置（(1)〜(7)）を備えている", false],
+    ["ni", "ニ", "アンモニアは、追加の装置（(1)〜(8)）を備えている", true],
+    ["he", "ヘ", "止め弁の操作が不要な構造である", false],
+    ["to", "ト", "分割して搬入する場合、溶接・切断なしで再組立てできる", false],
+    ["chi", "チ", "変更工事は、台数・位置・寸法・能力が製造時と同一で部品が同等", false]
+  ];
+
+  function facHtml() {
+    return '<div class="row-card fac"><p class="row-title">冷凍設備の施設 <span class="fac-no"></span></p>' +
+      '<div class="grid2"><div class="field"><label>施設名 <span class="opt">任意</span></label><input type="text" class="f-name" autocomplete="off" placeholder="例：第1冷凍機"></div>' +
+      '<div class="field"><label>冷凍能力の求め方</label><select class="f-method">' + opts([["direct", "冷凍能力（トン）を直接入力"], ["centrifugal", "遠心式（定格出力kW）"], ["absorption", "吸収式（入熱量kJ/h）"], ["natural", "自然環流式（表面積m2）"], ["other", "その他（ピストン押しのけ量）"]], "direct") + "</select></div></div>" +
+      '<div class="m m-direct"><div class="field"><label>冷凍能力 <span class="opt">トン</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-tons" placeholder="例：50"><p class="err" hidden></p></div></div>' +
+      '<div class="m m-centrifugal" hidden><div class="field"><label>圧縮機原動機の定格出力 <span class="opt">kW（1.2kW＝1トン）</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-kw" placeholder="例：240"><p class="err" hidden></p></div></div>' +
+      '<div class="m m-absorption" hidden><div class="field"><label>発生器を加熱する入熱量 <span class="opt">kJ/h（27,800kJ/h＝1トン）</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-kjh" placeholder="例：278000"><p class="err" hidden></p></div></div>' +
+      '<div class="m m-natural" hidden><div class="field"><label>蒸発部の、冷媒ガスに接する側の表面積 <span class="opt">m2</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-area" placeholder="例：100"><p class="err" hidden></p><p class="hint">冷媒ごとの係数Qを掛けます（Q表にある冷媒のみ）。</p></div></div>' +
+      '<div class="m m-other" hidden><div class="grid2"><div class="field"><label>押しのけ量の入れ方</label><select class="f-vmode">' + opts([["direct", "Vを直接入力"], ["multi", "多段・多元（VH・VL）"], ["rotary", "回転ピストン型"]], "direct") + "</select></div>" +
+      '<div class="field"><label>気筒1個の体積</label><select class="f-cyl">' + opts([["le5000", "5,000cm3以下"], ["gt5000", "5,000cm3を超える"]], "le5000") + "</select></div></div>" +
+      '<div class="vm vm-direct"><div class="field"><label>標準回転速度での1時間のピストン押しのけ量 V <span class="opt">m3/h</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-v" placeholder="例：420"><p class="err" hidden></p></div></div>' +
+      '<div class="vm vm-multi" hidden><div class="grid2"><div class="field"><label>VH（高段）<span class="opt"> m3/h</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-vh" placeholder="例：300"><p class="err" hidden></p></div>' +
+      '<div class="field"><label>VL（低段）<span class="opt"> m3/h</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-vl" placeholder="例：500"><p class="err" hidden></p></div></div><p class="hint">V＝VH＋0.08×VL で計算します。</p></div>' +
+      '<div class="vm vm-rotary" hidden><div class="grid2"><div class="field"><label>ピストンの厚さ t <span class="opt">m</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-t"><p class="err" hidden></p></div>' +
+      '<div class="field"><label>標準回転速度 n <span class="opt">回転/分</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-n"><p class="err" hidden></p></div>' +
+      '<div class="field"><label>シリンダー内径 D <span class="opt">m</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-D"><p class="err" hidden></p></div>' +
+      '<div class="field"><label>ピストン外径 d <span class="opt">m</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-d"><p class="err" hidden></p></div></div><p class="hint">V＝60×0.785×t×n×(D²−d²) で計算します。</p></div></div>' +
+      '<div class="grid2"><div class="field"><label>台数 <span class="opt">同じ設備の数</span></label><input type="text" inputmode="numeric" autocomplete="off" class="f-count" value="1"><p class="err" hidden></p></div>' +
+      '<div class="field"><label>うち認定指定設備の能力 <span class="opt">トン 任意</span></label><input type="text" inputmode="decimal" autocomplete="off" class="f-cert" placeholder="0"><p class="err" hidden></p></div></div>' +
+      '<label class="chk f-unitBox"><input type="checkbox" class="f-unit"><span>ユニット型として製造された設備（冷凍保安責任者の選任不要の可能性を調べる）</span></label>' +
+      '<div class="sub-box f-unitList" hidden><div class="lbl">要件（冷凍則36条2項1号）：すべて確認できたものだけチェック</div>' +
+      UNIT_ITEMS.map(function (u) { return '<label class="chk' + (u[3] ? " nh3only" : "") + '"><input type="checkbox" class="f-ui" data-k="' + u[0] + '"><span><b>' + u[1] + "</b> " + esc(u[2]) + "</span></label>"; }).join("") +
+      '<p class="hint nh3only">ホ アンモニアは、この施設の能力（認定指定設備を除く）が60トン未満であること（自動で判定します）。</p></div>' +
+      '<div class="row-actions"><button type="button" class="mini fac-del">この施設を削除</button></div></div>';
+  }
+  var FAC_FIELDS = { ".f-tons": "tons", ".f-kw": "kw", ".f-kjh": "kjh", ".f-area": "area", ".f-v": "v", ".f-vh": "vh", ".f-vl": "vl", ".f-t": "t", ".f-n": "n", ".f-D": "D", ".f-d": "d", ".f-count": "count", ".f-cert": "certifiedAmt" };
+  function renumberFacs() {
+    var rows = qsa(rFacs, ".fac");
+    rows.forEach(function (el, i) {
+      el.querySelector(".fac-no").textContent = String(i + 1);
+      Object.keys(FAC_FIELDS).forEach(function (sel) { el.querySelector(sel).setAttribute("data-field", "fac" + i + "." + FAC_FIELDS[sel]); });
+      el.querySelector(".fac-del").hidden = rows.length <= 1;
+    });
+  }
+  function addFac() {
+    var div = document.createElement("div");
+    div.innerHTML = facHtml();
+    autoLabel(div);
+    rFacs.appendChild(div.firstChild);
+    renumberFacs();
+  }
+
+  function refKind() {
+    var id = rRef.value;
+    return id === "custom" ? $("r-customKind").value : C.REFS[id].kind;
+  }
+  function syncRefrig() {
+    var id = rRef.value, kind = refKind();
+    $("r-customKindBox").hidden = id !== "custom";
+    $("r-fcBox").hidden = kind !== "fc";
+    $("r-flammableBox").hidden = $("r-flame").value === "yes";
+    var facs = qsa(rFacs, ".fac");
+    var anyOther = false, anyUnit = false;
+    facs.forEach(function (el) {
+      var m = el.querySelector(".f-method").value;
+      qsa(el, ".m").forEach(function (b) { b.hidden = !b.classList.contains("m-" + m); });
+      var vm = el.querySelector(".f-vmode").value;
+      qsa(el, ".vm").forEach(function (b) { b.hidden = !b.classList.contains("vm-" + vm); });
+      if (m === "other") anyOther = true;
+      var unitOk = kind !== "other";
+      el.querySelector(".f-unitBox").hidden = !unitOk;
+      var checked = unitOk && el.querySelector(".f-unit").checked;
+      el.querySelector(".f-unitList").hidden = !checked;
+      if (checked) anyUnit = true;
+      qsa(el, ".nh3only").forEach(function (b) { b.hidden = kind !== "nh3"; });
+    });
+    $("r-propsBox").hidden = !(anyOther && !C.REFS[id].C);
+    $("r-integratedBox").hidden = facs.length < 2;
+    $("r-permitBox").hidden = !anyUnit;
+  }
+  function readRefrig() {
+    var o = { refrigerant: rRef.value, customKind: $("r-customKind").value, flame: $("r-flame").value, flammable: $("r-flammable").value,
+      lowerLimit: $("r-lowerLimit").value, upperLimit: $("r-upperLimit").value, permitDate: $("r-permitDate").value, integrated: $("r-integrated").value,
+      props: { VA: $("r-VA").value, hA: $("r-hA").value, hB: $("r-hB").value, source: $("r-source").value } };
+    if (refKind() !== "fc") { o.lowerLimit = ""; o.upperLimit = ""; }
+    o.facilities = qsa(rFacs, ".fac").map(function (el) {
+      var f = { name: el.querySelector(".f-name").value, method: el.querySelector(".f-method").value, vMode: el.querySelector(".f-vmode").value, cyl: el.querySelector(".f-cyl").value,
+        unit: refKind() !== "other" && el.querySelector(".f-unit").checked, unitItems: qsa(el, ".f-ui").filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute("data-k"); }) };
+      Object.keys(FAC_FIELDS).forEach(function (sel) { f[FAC_FIELDS[sel]] = el.querySelector(sel).value; });
+      return f;
+    });
+    return o;
+  }
+
+  function respHtml(resp, scenConfirms, seen) {
+    var pc = resp.status === "need" ? "need" : resp.status === "none" ? "none" : "na";
+    var val = resp.status === "need" ? resp.count + "名（代理者も同じ免状・経験が必要）" : resp.status === "none" ? (resp.confirms.length ? "不要の可能性" : "不要") : "対象外";
+    var h = '<article class="rrow s-' + pc + '"><header><h3>冷凍保安責任者</h3><span class="pill ' + pc + '">' + esc(val) + "</span></header>";
+    h += linesHtml(resp.lines);
+    if (resp.groups.length) {
+      h += '<ul class="rlines">';
+      resp.groups.forEach(function (g) {
+        var nm = g.names.join("・");
+        if (g.exempt) h += "<li><b>" + esc(nm) + "</b>（" + esc(C.fmt(g.Reff, 2)) + "トン）：ユニット型の要件を満たす場合は選任不要の可能性</li>";
+        else {
+          h += "<li><b>" + esc(nm) + "</b>（" + esc(C.fmt(g.Reff, 2)) + "トン）→ <b>" + esc(C.TIER[g.tier].name) + "</b>：免状 " + g.qual.licenses.map(esc).join("・") + "／経験 " + esc(g.qual.experience[0]);
+          if (g.reason) h += "<br><span class=\"hint\">" + esc(g.reason) + "</span>";
+          h += "</li>";
+        }
+      });
+      h += "</ul>";
+    }
+    if (resp.readings) {
+      h += '<ul class="rlines">' + resp.readings.map(function (x) { return "<li>" + esc(x.label) + "：<b>" + (x.status === "need" ? "選任要" : "選任不要") + "</b></li>"; }).join("") + "</ul>";
+    }
+    resp.confirms.forEach(function (id) { if (scenConfirms.indexOf(id) < 0) h += confirmHtml(id, seen); });
+    return h + '<p class="basis">根拠：冷凍則36条・39条</p></article>';
+  }
+
+  function refrigHtml(r) {
+    var seen = {};
+    var safe = r.scenarios[0];
+    var many = r.scenarios.length > 1;
+    var h = '<h2 class="res-title">判定結果</h2><div class="verdict"><div class="v-label">' + esc(r.refrigerant) + (many ? "（条件によって判定が分かれます）" : "") + '</div><div class="v-main">' + esc(safe.clsLabel) + "</div>";
+    h += "<p>冷凍能力の合計 " + esc(C.fmt(r.totals.sum, 2)) + " トン" + (r.totals.sumEff !== r.totals.sum ? "（認定指定設備を除くと " + esc(C.fmt(r.totals.sumEff, 2)) + " トン）" : "") + "</p>";
+    if (many) h += "<p>安全側（規制が重くなる側）を上に表示しています。下の各判定を見比べてください。</p>";
+    h += "</div>";
+    h += '<ul class="caps">' + r.facilities.map(function (f) {
+      return "<li><b>" + esc(f.name) + "</b>：" + esc(C.fmt(f.R, 2)) + " トン" + (f.cert > 0 ? "（認定指定設備 " + esc(C.fmt(f.cert, 2)) + " トンを除くと " + esc(C.fmt(f.Reff, 2)) + " トン）" : "") + "</li>";
+    }).join("") + "</ul>";
+    r.scenarios.forEach(function (s) {
+      h += '<div class="scen' + (s.safe && many ? " safe" : "") + '">';
+      if (many) h += '<p class="scen-head">' + (s.safe ? '<span class="badge-safe">安全側</span>' : "") + esc(s.label || "他の読み方") + "</p>";
+      h += '<article class="rrow s-info"><header><h3>許可・届出の区分</h3><span class="pill info">' + esc(s.clsLabel) + "</span></header>";
+      h += linesHtml(s.notes);
+      s.confirms.forEach(function (id) { h += confirmHtml(id, seen); });
+      h += '<p class="basis">根拠：法5条・令2条5項・令4条</p></article>';
+      h += respHtml(s.resp, s.confirms, seen);
+      h += "</div>";
+    });
+    r.notes.forEach(function (n) { h += '<p class="hint">' + esc(n) + "</p>"; });
+    h += '<p class="hint">複数の冷媒を使う事業所は、冷媒ごとに分けて確認してください。冷凍能力は冷凍則5条の算定式によります。</p>';
+    return h + copyBtn("refrig");
+  }
+
+  function renderRefrig() {
+    syncRefrig();
+    var r = C.judgeRefrig(readRefrig());
+    var fine = showErr(panels.refrig, r);
+    rLastText = "";
+    if (r.ok) { rOut.innerHTML = refrigHtml(r); rLastText = C.toText(r); }
+    else if (r.empty) rOut.innerHTML = '<p class="empty-msg">冷凍能力を入力すると、結果がここに出ます。</p>';
+    else rOut.innerHTML = '<p class="err">' + (fine ? "入力の赤字を直すと、結果が出ます。" : esc(r.error + r.fix)) + "</p>";
+  }
+  panels.refrig.addEventListener("input", renderRefrig);
+  panels.refrig.addEventListener("change", renderRefrig);
+  panels.refrig.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.classList.contains("fac-del")) { t.closest(".fac").remove(); renumberFacs(); renderRefrig(); }
+  });
+  $("r-addFac").addEventListener("click", function () { addFac(); renderRefrig(); });
+
+  /* ---------- コピー ---------- */
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest(".copy") : null;
+    if (!btn) return;
+    var text = btn.getAttribute("data-copy") === "refrig" ? rLastText : gLastText;
+    function done() {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (er) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  /* ---------- 開始 ---------- */
+  addSec();
+  addFac();
+  syncGeneral();
+  renderGeneral();
+  renderRefrig();
+  function fromHash() {
+    if (location.hash === "#refrig") showTab("refrig");
+    else if (location.hash === "#general") showTab("general");
+  }
+  window.addEventListener("hashchange", fromHash);
+  fromHash();
+})();
+</script>
+</body>
+</html>
