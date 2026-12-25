@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>自転車 青切符 反則金・納付期限計算｜違反別の金額と期限</title>
+<meta name="description" content="自転車の青切符の反則金を、違反行為を検索して年齢・複数違反まで判定。仮納付・本納付の期限、赤切符になる条件、自転車運転者講習の対象かを一画面で確認できます。">
+<link rel="canonical" href="https://nhonyx.com/bicycle-blue-ticket-fine-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="自転車青切符 反則金・納付期限計算">
+<meta property="og:description" content="自転車の青切符の反則金を、違反行為を検索して年齢・複数違反まで判定。仮納付・本納付の期限、赤切符になる条件、自転車運転者講習の対象かを一画面で確認できます。">
+<meta property="og:url" content="https://nhonyx.com/bicycle-blue-ticket-fine-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #0d652d; --ok-bg: #e6f4ea; --ok-line: #a8d5b5;
+    --warn: #7a4b00; --warn-bg: #fef6dc; --warn-line: #e8c76a;
+    --ng: #a50e0e; --ng-bg: #fce8e6; --ng-line: #eaa4a0;
+    --neutral-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #16301f; --ok-line: #2e5a3b;
+      --warn: #f3d06b; --warn-bg: #3a2f10; --warn-line: #6b5518;
+      --ng: #f4a29b; --ng-bg: #3b1f1e; --ng-line: #6e3330;
+      --neutral-bg: #2a2f36;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 19px; margin: 0 0 12px; line-height: 1.4; }
+  .step { margin: 0 0 22px; padding-bottom: 6px; }
+  .step h3 { font-size: 16px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; line-height: 1.4; }
+  .step h3 .n { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .field { margin-bottom: 12px; }
+  label, .lab { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 25px) 50%, calc(100% - 19px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input[type="date"] { padding-right: 14px; }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .chip, .btn {
+    font: inherit; font-size: 15px; min-height: 44px; padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.sub { border-color: var(--line); color: var(--text); border-radius: 10px; }
+  .cands { list-style: none; margin: 8px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; max-height: 280px; overflow-y: auto; }
+  .cands li { border-bottom: 1px solid var(--line); }
+  .cands li:last-child { border-bottom: 0; }
+  .cands button { display: block; width: 100%; text-align: left; font: inherit; font-size: 16px; padding: 10px 14px; min-height: 48px; background: transparent; color: var(--text); border: 0; cursor: pointer; line-height: 1.5; }
+  .cands button small { display: block; color: var(--sub); font-size: 13px; }
+  .cands button:hover { background: var(--accent-weak); }
+  .nores { font-size: 14px; color: var(--sub); margin: 8px 0 0; }
+  details { margin: 10px 0 0; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 15px; color: var(--accent); }
+  .sel { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+  .sel li { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg); }
+  .sel .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .sel .nm { font-weight: 700; line-height: 1.5; }
+  .sel .nm small { display: block; font-weight: 400; color: var(--sub); font-size: 13px; }
+  .sel .rm { flex: none; font: inherit; font-size: 14px; min-height: 44px; min-width: 64px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--text); cursor: pointer; }
+  .sel .cond { margin-top: 8px; }
+  .checks { display: grid; gap: 4px; }
+  .checks label { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; margin: 0; min-height: 44px; padding: 8px 0; line-height: 1.5; cursor: pointer; }
+  .checks input[type="checkbox"], .inline-check input { width: 22px; height: 22px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+  .inline-check { display: flex; align-items: center; gap: 10px; font-weight: 400; min-height: 44px; margin: 0; cursor: pointer; }
+  .past-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 10px; background: var(--bg); }
+  .past-row .grid2 { margin-bottom: 8px; }
+  .agebox { margin: 4px 0 0; font-size: 15px; color: var(--sub); }
+  .agebox b { color: var(--text); }
+
+  /* 結果 */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--sub); margin: 0 0 12px; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 1px solid var(--line); }
+  .legend .l-ok::before { background: var(--ok-bg); border-color: var(--ok-line); }
+  .legend .l-confirm::before { background: var(--warn-bg); border-color: var(--warn-line); }
+  .legend .l-ng::before { background: var(--ng-bg); border-color: var(--ng-line); }
+  .rc { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 14px 16px; margin: 0 0 12px; background: var(--neutral-bg); }
+  .rc h3 { font-size: 16px; margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; line-height: 1.5; }
+  .rc .tag { font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px; border: 1px solid currentColor; line-height: 1.6; }
+  .rc p { margin: 4px 0; }
+  .rc .sm { font-size: 14px; color: var(--sub); line-height: 1.65; }
+  .rc ul { margin: 6px 0; padding-left: 20px; }
+  .lv-ok { background: var(--ok-bg); border-color: var(--ok-line); border-left-color: var(--ok); }
+  .lv-ok .tag, .lv-ok h3 { color: var(--ok); }
+  .lv-confirm { background: var(--warn-bg); border-color: var(--warn-line); border-left-color: var(--warn); }
+  .lv-confirm .tag, .lv-confirm h3 { color: var(--warn); }
+  .lv-ng { background: var(--ng-bg); border-color: var(--ng-line); border-left-color: var(--ng); }
+  .lv-ng .tag, .lv-ng h3 { color: var(--ng); }
+  .rc .big { font-size: 30px; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
+  .rc .big small { font-size: 15px; font-weight: 600; }
+  .amounts { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 6px 0; }
+  .amounts > div { min-width: 120px; }
+  .amounts .k { font-size: 13px; color: var(--sub); display: block; }
+  .dl { border-top: 1px dashed var(--line); margin-top: 10px; padding-top: 10px; }
+  .dl:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .dl .when { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  .items { width: 100%; border-collapse: collapse; font-size: 15px; margin: 6px 0; }
+  .items td { padding: 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .items td:last-child { text-align: right; white-space: nowrap; padding-left: 10px; font-weight: 700; }
+  .rc .cf, .cf { margin: 0; padding: 0 !important; list-style: none; display: grid; gap: 10px; }
+  .cf li { font-size: 14px; line-height: 1.65; }
+  .cf li b { display: block; font-size: 15px; }
+  .cf li .wh { color: var(--sub); }
+  .resbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .resbar h2 { margin: 0; }
+  .copy { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--card); color: var(--accent); }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .empty { color: var(--sub); margin: 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  .text th { background: var(--accent-weak); }
+  .text a, .rc a { color: var(--accent); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .rc .big { font-size: 26px; }
+    .text table { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>自転車 青切符 <span style="white-space:nowrap">反則金・納付期限計算</span></h1>
+  <p class="lead">違反行為を検索して選ぶだけで、反則金・赤切符になるか・仮納付／本納付の期限・自転車運転者講習の対象かを一画面で確認できます。入力した内容は外部に送信しません。</p>
+
+  <section class="card" aria-labelledby="in-heading">
+    <h2 id="in-heading">入力</h2>
+
+    <div class="step">
+      <h3><span class="n">1</span>違反日と生年月日</h3>
+      <div class="grid2">
+        <div class="field">
+          <label for="violDate">違反日</label>
+          <input id="violDate" type="date" min="2026-04-01" max="2099-12-31" aria-describedby="violDate-err">
+          <p class="err" id="violDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="birth">生年月日</label>
+          <input id="birth" type="date" min="1900-01-01" max="2099-12-31" aria-describedby="birth-err">
+          <p class="err" id="birth-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="agebox" id="agebox" aria-live="polite">両方を入れると、違反日時点の年齢（16歳以上が青切符の対象）を表示します。</p>
+    </div>
+
+    <div class="step">
+      <h3><span class="n">2</span>違反行為（複数選べます）</h3>
+      <label for="q" class="visually-hidden">違反行為を検索</label>
+      <input id="q" type="text" autocomplete="off" placeholder="例：スマホ、赤信号、傘" aria-controls="cands">
+      <p class="hint">日常の言葉で検索できます。警察庁の反則行為表の行為名・根拠条文に対応しています。</p>
+      <ul class="cands" id="cands" hidden></ul>
+      <p class="nores" id="nores" hidden>見つかりません。別の言葉（例：「信号」「止まれ」「歩道」）でお試しください。</p>
+      <div class="chips" id="chips" aria-label="よく選ばれる違反行為"></div>
+      <details>
+        <summary>一覧から選ぶ（反則行為表の全行）</summary>
+        <ul class="cands" id="allList"></ul>
+      </details>
+      <ul class="sel" id="sel" aria-live="polite"></ul>
+      <div class="field" id="sameWrap" hidden style="margin-top:12px">
+        <label for="same">複数の違反は、同じ場面で同時にしたものですか</label>
+        <select id="same">
+          <option value="same">同じ場面で同時にした</option>
+          <option value="separate">別々の機会にした</option>
+          <option value="unknown">わからない</option>
+        </select>
+        <p class="hint">同時の複数違反の反則金（最高額のみか合計か）は公式に確認できていないため、両方を表示します。</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3><span class="n">3</span>当てはまるものがあればチェック（赤切符の条件など）</h3>
+      <div class="checks" id="flags">
+        <label><input type="checkbox" data-flag="drunk"><span>酒に酔った状態・酒気帯びで運転した</span></label>
+        <label><input type="checkbox" data-flag="obstruction"><span>妨害運転（あおり運転など）をした</span></label>
+        <label><input type="checkbox" data-flag="phoneDanger"><span>携帯電話使用等で、交通の危険を生じさせた</span></label>
+        <label><input type="checkbox" data-flag="accident"><span>反則行為をして、交通事故を起こした</span></label>
+        <label><input type="checkbox" data-flag="identityUnknown"><span>住所・氏名が明らかでない、または逃げるおそれがあるとされた</span></label>
+        <label><input type="checkbox" data-flag="refusedDoc"><span>告知書の受け取りを拒んだ</span></label>
+        <label><input type="checkbox" data-flag="unpaidOrDispute"><span>反則金を納めない、または違反を争う</span></label>
+        <label><input type="checkbox" data-flag="holderGaze"><span>スマホをホルダー等に固定して画面を見ていた（手には持っていない）</span></label>
+      </div>
+      <p class="hint">速度超過が30km/h以上の場合は、行為を選ぶ画面で速度を入れると赤切符として判定します。</p>
+    </div>
+
+    <div class="step">
+      <h3><span class="n">4</span>納付期限（告知日・通告日）</h3>
+      <div class="grid2">
+        <div class="field">
+          <label for="noticeDate">告知日（青切符を受け取った日）</label>
+          <input id="noticeDate" type="date" min="2026-04-01" max="2099-12-31" aria-describedby="noticeDate-err">
+          <p class="err" id="noticeDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="tsuukokuDate">通告日（通告書に書かれた日）</label>
+          <input id="tsuukokuDate" type="date" min="2026-04-01" max="2099-12-31" aria-describedby="tsuukokuDate-err">
+          <p class="err" id="tsuukokuDate-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="hint">どちらか片方だけでも計算できます。告知日からは仮納付、通告日からは本納付の末日を出します。</p>
+      <label class="inline-check" for="mailed"><input id="mailed" type="checkbox"><span>通告書が郵送で届いた</span></label>
+      <div id="mailWrap" hidden>
+        <div class="grid2">
+          <div class="field">
+            <label for="receiptDate">通告書を受け取った日</label>
+            <input id="receiptDate" type="date" min="2026-04-01" max="2099-12-31" aria-describedby="receiptDate-err">
+            <p class="err" id="receiptDate-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="postage">送付費用（円）</label>
+            <input id="postage" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄なら940円" aria-describedby="postage-err">
+            <p class="err" id="postage-err" role="alert" hidden></p>
+          </div>
+        </div>
+        <p class="hint">郵送の場合は反則金に送付費用が加わります（現在の設定値は940円。郵便料金の改定で変わる場合は上書きしてください）。</p>
+      </div>
+      <div class="field" style="margin-top:12px">
+        <label for="today">基準日（残り日数の計算に使う日）</label>
+        <input id="today" type="date" aria-describedby="today-err">
+        <p class="err" id="today-err" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="step">
+      <h3><span class="n">5</span>過去の危険行為（講習の判定。任意）</h3>
+      <p class="hint" style="margin-top:0">過去3年に、危険行為（16類型）で検挙された日・交通事故を起こした日があれば追加します。</p>
+      <div id="pastList"></div>
+      <button type="button" class="btn sub" id="addPast" style="margin-top:10px">過去の行を追加</button>
+      <label class="inline-check" for="countCurrent" style="margin-top:6px"><input id="countCurrent" type="checkbox" checked><span>今回の違反も数える（検挙された場合）</span></label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="res-heading">
+    <div class="resbar">
+      <h2 id="res-heading">結果</h2>
+      <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+    </div>
+    <div class="legend" aria-label="色の意味"><span class="l-ok">緑：該当・確認できた</span><span class="l-confirm">黄：要確認（断定できない）</span><span class="l-ng">赤：非該当・赤切符・期限超過</span></div>
+    <div id="results" aria-live="polite"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>違反日と生年月日を入れます。違反日時点で16歳以上かが自動で判定されます（青切符の対象は16歳以上です）。</li>
+      <li>「スマホ」「赤信号」「傘」「二人乗り」などで違反行為を検索して選びます。複数選べます。速度超過・信号無視・駐車違反は、速度や信号の種類、場所の区分も選びます。</li>
+      <li>告知日（青切符を受け取った日）や通告日（通告書の日付）を入れると、仮納付・本納付の末日が出ます。過去に危険行為で検挙された日があれば、講習の判定にも使えます。</li>
+    </ol>
+    <p>例：2026年12月21日（月）に告知を受けた場合、仮納付の末日は翌日から数えて7日目の2026年12月28日（月）です。通告日が2027年1月4日（月）なら、本納付の末日は翌日から数えて10日目の2027年1月14日（木）です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>自転車の青切符（交通反則通告制度）は、2026年（令和8年）4月1日に始まりました。対象は16歳以上で、運転免許の有無は関係なく、免許の点数も付きません。反則金の額は道路交通法施行令の別表第六と、警察庁が公表している反則行為表にもとづきます。このツールは、その表の行為名65・根拠条文ごとの86行を選択肢の元にしています。</p>
+    <p>速度超過は、超過した速度が15km/h未満で6,000円、15以上20未満で7,000円、20以上25未満で10,000円、25以上30未満で12,000円です。30km/h以上は反則行為ではなく、赤切符（刑事手続）になります。信号無視は、赤色・黄色の点灯が6,000円、点滅が5,000円です。</p>
+    <table>
+      <tr><th>違反の例</th><th>反則金</th></tr>
+      <tr><td>携帯電話使用等（保持）</td><td>12,000円</td></tr>
+      <tr><td>信号無視（赤・黄の点灯）／遮断踏切立入り</td><td>6,000円／7,000円</td></tr>
+      <tr><td>指定場所一時不停止、傘差し・イヤホン（公安委員会遵守事項）</td><td>5,000円</td></tr>
+      <tr><td>歩道通行（通行区分違反）</td><td>6,000円</td></tr>
+      <tr><td>歩道徐行等義務違反、二人乗り（乗車積載制限違反）</td><td>3,000円</td></tr>
+    </table>
+    <p>納付期限は、仮納付が告知を受けた日の翌日から7日以内（道路交通法129条）、本納付が通告を受けた日の翌日から10日以内（同128条）です。当日は数えません。末日が土曜日・日曜日・祝日・休日・12月31日〜1月3日に当たるときは、翌日が末日になります（同129条の2、施行令54条の2）。休みが続く場合は、このツールは休みでない日まで繰り延べた日付を表示し、本来の末日も併記します。</p>
+    <p>通告書が郵送で届いた場合は、通告書に記載された通告日と受け取った日のうち遅い方の翌日から数え（施行令48条）、反則金に送付費用が加わります。</p>
+    <p>自転車運転者講習は、14歳以上が信号無視・一時不停止・酒気帯び運転・携帯電話使用等などの危険行為（16類型）で、3年以内に2回以上検挙されるか交通事故を起こした場合に、公安委員会から受講を命じられることがあります（道路交通法108条の3の5）。講習は3時間で、手数料は6,150円（標準額。都道府県の条例で定められます）です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。実際に検挙（青切符）になるか、指導警告にとどまるかは、現場の警察官の判断で決まります。ツールでは判定しません。</li>
+      <li>同時に複数の違反をした場合に、反則金が最高額のみか合計かは、公式に確認できていません。両方を表示するので、告知書の記載か、都道府県警察の交通反則通告センターで確認してください。</li>
+      <li>傘差し・イヤホン・二人乗り・幼児の同乗などは、都道府県公安委員会の規則や現場の判断によります。表示した額は目安です。</li>
+      <li>歩道は、標識等で通行が認められている場合、13歳未満・70歳以上・身体の不自由な方が通行する場合、やむを得ない場合に通行できます。やむを得ない場合に当たるかは現場の警察官が判断します。</li>
+      <li>講習の「3年以内」は、ちょうど3年後の日の扱いが公式に示されていません。その日は「対象となり得る（境界・要確認）」と表示します。2024年11月1日より前の酒気帯び運転・携帯電話使用等は、危険行為の回数に数えない前提で計算します。</li>
+      <li>祝日の表は2027年分までです。2028年以降の祝日は、公表されてから更新します。それ以降の日付は祝日が反映されていない可能性があります。</li>
+      <li>納付は、納付書を持って銀行・郵便局等の窓口（平日）で行うのが基本です。ほかの納付方法の可否は都道府県警察に確認してください。警察官が現場で現金を受け取ることはありません。</li>
+      <li>16歳未満は反則者に当たらず、青切符（反則金）の対象外です。原則は指導警告で、悪質な場合は少年事件として扱われることがあります（要確認）。</li>
+      <li>ヘルメットの着用は努力義務で、反則金の対象ではありません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>自転車の青切符はいくらですか</h3>
+    <p>違反によって3,000円から12,000円です。最も高いのは、携帯電話を手に持って通話・画面を注視した場合の12,000円です。速度超過は超過した速度で6,000円〜12,000円に分かれます。</p>
+    <h3>16歳未満でも青切符を切られますか</h3>
+    <p>青切符の対象は16歳以上です。16歳未満は対象外で、原則は指導警告です。16歳の誕生日当日から対象になります。</p>
+    <h3>納付期限の末日が土曜日や日曜日の場合はどうなりますか</h3>
+    <p>末日が土曜日・日曜日・祝日・休日・12月31日〜1月3日の場合は、翌日が末日になります。ただし、連続する休みの扱いは条文に明確な説明がないため、本来の末日までの納付が安全です。このツールは本来の末日と、その前の平日を併記します。</p>
+    <h3>青切符を受けると自転車運転者講習を受けることになりますか</h3>
+    <p>青切符を1回受けただけで講習になるわけではありません。危険行為で3年以内に2回以上検挙などがあった場合に、受講を命じられることがあります。命令を受けて受講しないと、5万円以下の罰金の対象になります。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。法令・制度は2026年12月時点の確認にもとづく目安です。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 設定値（将来変わるもの） ---------- */
+  var START_DATE = "2026-04-01";           /* 青切符の施行日 */
+  var POSTAGE_DEFAULT = 940;               /* 郵送通告の送付費用（設定値。郵便料金の改定で変わる） */
+  var HOLIDAY_LAST_YEAR = 2027;            /* 祝日表が入っている最後の年（内閣府の公表分） */
+  var HOLIDAYS = {
+    "2026-01-01": "元日", "2026-01-12": "成人の日", "2026-02-11": "建国記念の日", "2026-02-23": "天皇誕生日",
+    "2026-03-20": "春分の日", "2026-04-29": "昭和の日", "2026-05-03": "憲法記念日", "2026-05-04": "みどりの日",
+    "2026-05-05": "こどもの日", "2026-05-06": "振替休日", "2026-07-20": "海の日", "2026-08-11": "山の日",
+    "2026-09-21": "敬老の日", "2026-09-22": "国民の休日", "2026-09-23": "秋分の日", "2026-10-12": "スポーツの日",
+    "2026-11-03": "文化の日", "2026-11-23": "勤労感謝の日",
+    "2027-01-01": "元日", "2027-01-11": "成人の日", "2027-02-11": "建国記念の日", "2027-02-23": "天皇誕生日",
+    "2027-03-21": "春分の日", "2027-03-22": "振替休日", "2027-04-29": "昭和の日", "2027-05-03": "憲法記念日",
+    "2027-05-04": "みどりの日", "2027-05-05": "こどもの日", "2027-07-19": "海の日", "2027-08-11": "山の日",
+    "2027-09-20": "敬老の日", "2027-09-23": "秋分の日", "2027-10-11": "スポーツの日", "2027-11-03": "文化の日",
+    "2027-11-23": "勤労感謝の日"
+  };
+  var HAZARD_START = "2024-11-01";         /* 酒気帯び・携帯電話使用等が危険行為に加わった日 */
+
+  /* ---------- 日付（通し日数で計算。Date の時差に頼らない） ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysFromCivil(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400);
+    var yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function civilFromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097);
+    var doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400;
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153);
+    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp + (mp < 10 ? 3 : -9);
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+  function ymdIso(y, m, d) { return pad(y, 4) + "-" + pad(m, 2) + "-" + pad(d, 2); }
+  function isoParts(iso) { return { y: +iso.slice(0, 4), m: +iso.slice(5, 7), d: +iso.slice(8, 10) }; }
+  function isoToDays(iso) { var p = isoParts(iso); return daysFromCivil(p.y, p.m, p.d); }
+  function daysToIso(n) { var c = civilFromDays(n); return ymdIso(c.y, c.m, c.d); }
+  function addDays(iso, n) { return daysToIso(isoToDays(iso) + n); }
+  function addYears(iso, n) {
+    var p = isoParts(iso);
+    var y = p.y + n, m = p.m, d = p.d;
+    if (m === 2 && d === 29 && !isLeap(y)) d = 28;   /* 応当日がない年は2/28（民法143条2項ただし書の考え方） */
+    return ymdIso(y, m, d);
+  }
+  function weekdayIdx(iso) { return (((isoToDays(iso) % 7) + 7 + 4) % 7); } /* 0=日 */
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  function weekdayName(iso) { return WD[weekdayIdx(iso)]; }
+  function jpDate(iso) {
+    var p = isoParts(iso);
+    return p.y + "年" + p.m + "月" + p.d + "日（" + weekdayName(iso) + "）";
+  }
+  function jpDay(iso) {
+    var p = isoParts(iso);
+    return p.y + "年" + p.m + "月" + p.d + "日";
+  }
+  function jpDateShort(iso) {
+    var p = isoParts(iso);
+    return p.m + "月" + p.d + "日（" + weekdayName(iso) + "）";
+  }
+
+  /** 入力の文字を整える：全角→半角、空白除去、いろいろなハイフン */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 日付の読み取り。opt: { min, max }（ISO）。空は {ok:false, empty:true} */
+  function parseDate(s, opt) {
+    opt = opt || {};
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(t) || /^(\d{4})年(\d{1,2})月(\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "例：2026-12-21 のように入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2099) return { ok: false, error: "年が範囲外です。", fix: "1900〜2099年の日付で入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    var back = civilFromDays(daysFromCivil(y, mo, d));
+    if (back.y !== y || back.m !== mo || back.d !== d) return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しません。", fix: "月末の日にちを確かめて入力してください。" };
+    var iso = ymdIso(y, mo, d);
+    if (opt.min && iso < opt.min) return { ok: false, error: "範囲外の日付です。", fix: jpDay(opt.min) + "以後の日付にしてください。", below: true };
+    if (opt.max && iso > opt.max) return { ok: false, error: "範囲外の日付です。", fix: "2099年12月31日以前にしてください。" };
+    return { ok: true, iso: iso };
+  }
+
+  /** 満年齢。誕生日当日に加齢。2/29生まれは平年は3/1に加齢（年齢計算ニ関スル法律・民法143条） */
+  function ageOn(birth, on) {
+    if (!birth || !on) return null;
+    var b = isoParts(birth), o = isoParts(on);
+    var bm = b.m, bd = b.d;
+    if (bm === 2 && bd === 29 && !isLeap(o.y)) { bm = 3; bd = 1; }
+    var age = o.y - b.y;
+    if (o.m < bm || (o.m === bm && o.d < bd)) age -= 1;
+    return age;
+  }
+
+  /* ---------- 反則行為の表（警察庁の反則行為表の根拠条文86行） ---------- */
+  /* [No, 行為名, 根拠条文（法）, 反則金（0=条件で決まる）, 検索語, 特記] 特記: c=条件の種類 u=公安委員会 w=歩道 h=危険行為類型 g=グループ名 */
+  var RAW = [
+    [1, "携帯電話使用等（保持）", "71条5号の5", 12000, "ながらスマホ、スマホ見ながら、通話しながら、携帯、スマホ、電話", { h: "h15" }],
+    [2, "放置駐車違反", "44条1項", 0, "放置自転車、路上駐輪、駐輪、駐禁、駐車", { c: "pover", g: "放置駐車違反（根拠条文6行）" }],
+    [3, "放置駐車違反", "45条1項・2項", 0, "放置自転車、駐輪、駐禁", { c: "pover" }],
+    [4, "放置駐車違反", "47条2項・3項", 0, "放置自転車、駐輪、駐禁", { c: "pover" }],
+    [5, "放置駐車違反", "48条", 0, "放置自転車、駐輪、駐禁", { c: "pover" }],
+    [6, "放置駐車違反", "49条の3第3項", 0, "放置自転車、駐輪、駐禁", { c: "pover" }],
+    [7, "放置駐車違反", "49条の4", 0, "放置自転車、駐輪、駐禁", { c: "pover" }],
+    [8, "遮断踏切立入り", "33条2項", 7000, "踏切、遮断機、警報中に渡る", { h: "h6" }],
+    [9, "速度超過", "22条1項", 0, "スピード違反、速度オーバー、スピード、速度", { c: "speed" }],
+    [10, "駐停車違反", "44条1項", 0, "駐輪、停車、止めっぱなし、駐車、路上駐輪", { c: "pstop", g: "駐停車違反（根拠条文9行）" }],
+    [11, "駐停車違反", "45条1項・2項", 0, "駐輪、停車、駐車", { c: "pstop" }],
+    [12, "駐停車違反", "47条1〜3項", 0, "駐輪、停車、駐車", { c: "pstop" }],
+    [13, "駐停車違反", "48条", 0, "駐輪、停車、駐車", { c: "pstop" }],
+    [14, "駐停車違反", "49条の3第2項・3項", 0, "駐輪、停車、駐車", { c: "pstop" }],
+    [15, "駐停車違反", "49条の3第2項", 0, "駐輪、停車、駐車", { c: "pstop" }],
+    [16, "駐停車違反", "49条の3第4項", 0, "駐輪、停車、駐車", { c: "pstop" }],
+    [17, "駐停車違反", "49条の4", 0, "駐輪、停車、駐車", { c: "pstop" }],
+    [18, "駐停車違反", "49条の5後段", 0, "駐輪、停車、駐車", { c: "pstop" }],
+    [19, "信号無視", "7条", 0, "赤信号、信号無視、点滅信号、黄信号、黄色信号", { c: "signal", h: "h1" }],
+    [20, "通行区分違反（歩道通行など）", "17条1項・2項", 6000, "歩道走行、歩道通行、歩道を走る", { w: 1, h: "h4" }],
+    [21, "通行区分違反（右側通行など）", "17条4項・6項", 6000, "逆走、右側通行", { h: "h4" }],
+    [22, "追越し違反", "28条1〜4項", 6000, "追い越し、左から追い越し", {}],
+    [23, "追越し違反", "29条", 6000, "追越し禁止の場合", {}],
+    [24, "追越し違反", "30条", 6000, "追越し禁止場所", {}],
+    [25, "踏切不停止等", "33条1項", 6000, "踏切で止まらない", {}],
+    [26, "交差点安全進行義務違反", "36条4項", 6000, "交差点、安全確認", { h: "h7" }],
+    [27, "環状交差点安全進行義務違反", "37条の2第3項", 6000, "ラウンドアバウト", { h: "h9" }],
+    [28, "横断歩行者等妨害等", "38条1〜3項", 6000, "横断歩道、歩行者妨害", {}],
+    [29, "横断歩行者等妨害等", "38条の2", 6000, "横断歩道のない交差点、歩行者優先", {}],
+    [30, "安全運転義務違反", "70条", 6000, "片手運転、手放し、前方不注意、ふらふら", { h: "h14" }],
+    [31, "通行禁止違反", "8条1項", 5000, "自転車通行止め、進入禁止", { h: "h2" }],
+    [32, "歩行者用道路徐行違反", "9条", 5000, "歩行者天国、歩行者用道路", { h: "h3" }],
+    [33, "歩行者等側方通過義務違反", "18条2項", 5000, "歩行者の横、間隔、側方安全通過", {}],
+    [34, "急ブレーキ禁止違反", "24条", 5000, "急ブレーキ", {}],
+    [35, "法定横断等禁止違反", "25条の2第1項", 5000, "横断、Uターン", {}],
+    [36, "路面電車後方不停止", "31条", 5000, "路面電車", {}],
+    [37, "優先道路通行車妨害等", "36条2項・3項", 5000, "優先道路", { h: "h7" }],
+    [38, "環状交差点通行車妨害等", "37条の2第1項・2項", 5000, "ラウンドアバウト", { h: "h9" }],
+    [39, "徐行場所違反", "42条", 5000, "徐行標識、見通しの悪い交差点", {}],
+    [40, "指定場所一時不停止等", "43条", 5000, "止まれ無視、一時停止無視、止まれ、一時停止", { h: "h10" }],
+    [41, "幼児等通行妨害", "71条2号・2号の3", 5000, "子ども、高齢者、白杖", {}],
+    [42, "安全地帯徐行違反", "71条3号", 5000, "安全地帯", {}],
+    [43, "被側方通過車義務違反", "18条4項", 5000, "追い抜かれるとき", {}],
+    [44, "通行帯違反", "20条1〜3項", 5000, "車両通行帯", {}],
+    [45, "道路外出右左折合図車妨害", "25条3項", 5000, "道路外へ出る車", {}],
+    [46, "指定横断等禁止違反", "25条の2第2項", 5000, "横断禁止", {}],
+    [47, "車間距離不保持", "26条", 5000, "車間距離", {}],
+    [48, "進路変更禁止違反", "26条の2第2項", 5000, "急な進路変更、割り込み進路変更", {}],
+    [49, "進路変更禁止違反", "26条の2第3項", 5000, "進路変更禁止", {}],
+    [50, "追い付かれた車両の義務違反", "27条1項・2項", 5000, "追い付かれた", {}],
+    [51, "乗合自動車発進妨害", "31条の2", 5000, "バス発進", {}],
+    [52, "割込み等", "32条", 5000, "割り込み、列の横断", {}],
+    [53, "交差点右左折等合図車妨害", "34条6項", 5000, "右左折車妨害", {}],
+    [54, "交差点優先車妨害", "36条1項", 5000, "左方優先、交差点優先", { h: "h7" }],
+    [55, "交差点優先車妨害", "37条", 5000, "右折時の直進車妨害", { h: "h8" }],
+    [56, "緊急車妨害等", "40条1項・2項", 5000, "救急車、消防車", {}],
+    [57, "緊急車妨害等", "41条の2第1項・2項", 5000, "消防用車両", {}],
+    [58, "交差点等進入禁止違反", "50条1項・2項", 5000, "交差点内で停止", {}],
+    [59, "無灯火", "52条1項", 5000, "ライトなし、無灯火、夜間ライト、ライト", {}],
+    [60, "減光等義務違反", "52条2項", 5000, "対向時の減光", {}],
+    [61, "合図不履行", "53条1項・2項", 5000, "手信号、合図なし", {}],
+    [62, "合図制限違反", "53条4項", 5000, "合図の継続", {}],
+    [63, "警音器吹鳴義務違反", "54条1項", 5000, "ベルを鳴らさない（指定場所）", {}],
+    [64, "乗車積載方法違反", "55条1項・2項", 5000, "荷台以外への乗車、視野を妨げる積載", {}],
+    [65, "軽車両整備不良", "62条", 5000, "整備不良", {}],
+    [66, "自転車制動装置不良", "63条の9第1項", 5000, "ブレーキなし、ノーブレーキ、ピスト、ブレーキ", { h: "h12" }],
+    [67, "泥はね運転", "71条1号", 5000, "水はね、泥はね", {}],
+    [68, "転落等防止措置義務違反", "71条4号", 5000, "荷物の転落", {}],
+    [69, "転落積載物等危険防止措置義務違反", "71条4号の2", 5000, "落下物", {}],
+    [70, "安全不確認ドア開放等", "71条4号の3", 5000, "ドア", {}],
+    [71, "停止措置義務違反", "71条5号", 5000, "離れるときの措置", {}],
+    [72, "公安委員会遵守事項違反（傘差し・イヤホンなど）", "71条6号", 5000, "傘差し、傘、イヤホン、ヘッドホン、片手傘、都道府県の規則による", { u: 1 }],
+    [73, "通行許可条件違反", "8条5項", 3000, "通行許可", {}],
+    [74, "歩道徐行等義務違反", "63条の4第2項", 3000, "歩道で徐行しない、歩道を飛ばす、歩行者妨害（歩道）、歩道", { w: 1, h: "h11" }],
+    [75, "路側帯進行方法違反", "17条の3第2項", 3000, "路側帯、白線の内側", { h: "h5" }],
+    [76, "並進禁止違反", "19条", 3000, "並進、横並び、並んで走る", {}],
+    [77, "軌道敷内違反", "21条1〜3項", 3000, "線路、軌道敷", {}],
+    [78, "道路外出右左折方法違反", "25条1項", 3000, "道路外へ曲がる方法", {}],
+    [79, "交差点右左折方法違反", "34条1項", 3000, "左折方法", {}],
+    [80, "交差点右左折方法違反", "34条3項", 3000, "二段階右折しない、右折方法", {}],
+    [81, "環状交差点左折等方法違反", "35条の2第1項・2項", 3000, "ラウンドアバウトの通り方", {}],
+    [82, "軽車両乗車積載制限違反（二人乗りなど）", "57条2項", 3000, "二人乗り、二人のり、ふたりのり、2人乗り、積載超過、幼児同乗、公安委員会の定め", { u: 1 }],
+    [83, "制限外許可条件違反", "58条3項", 3000, "制限外許可", {}],
+    [84, "原付等牽引違反", "60条", 3000, "リヤカー、牽引", {}],
+    [85, "自転車道通行義務違反", "63条の3", 3000, "自転車道を通らない", {}],
+    [86, "警音器使用制限違反", "54条2項", 3000, "ベルの鳴らしすぎ、ベルで歩行者をどかす、ベル", {}]
+  ];
+  var ACTS = RAW.map(function (r) {
+    var o = r[5] || {};
+    return {
+      no: r[0], name: r[1], law: r[2], fine: r[3] || null, keywords: r[4].split("、"),
+      cond: o.c || null, u6: !!o.u, walk: !!o.w, hazard: o.h || null, group: o.g || null,
+      dup: (r[0] >= 3 && r[0] <= 7) || (r[0] >= 11 && r[0] <= 18)
+    };
+  });
+  var HELMET = { no: "helmet", name: "ヘルメットをかぶっていない（努力義務）", law: "63条の11第1項", fine: 0, keywords: ["ヘルメット", "帽子", "ヘルメット未着用", "ノーヘル"], cond: null, u6: false, walk: false, hazard: null, group: null, dup: false, helmet: true };
+  var HAZARDS = [
+    { key: "h1", label: "信号無視（7条）" }, { key: "h2", label: "通行禁止違反（8条1項）" }, { key: "h3", label: "歩行者用道路の徐行違反（9条）" },
+    { key: "h4", label: "通行区分違反（17条1・4・6項）" }, { key: "h5", label: "路側帯通行時の違反（17条の3第2項）" }, { key: "h6", label: "遮断踏切立入り（33条2項）" },
+    { key: "h7", label: "交差点での違反（36条）" }, { key: "h8", label: "交差点での違反（37条）" }, { key: "h9", label: "環状交差点での違反（37条の2）" },
+    { key: "h10", label: "指定場所一時不停止等（43条）" }, { key: "h11", label: "歩道通行時の違反（63条の4第2項）" }, { key: "h12", label: "制動装置（ブレーキ）不良（63条の9第1項）" },
+    { key: "h13", label: "酒気帯び運転等（65条1項）" }, { key: "h14", label: "安全運転義務違反（70条）" }, { key: "h15", label: "携帯電話使用等（71条5号の5）" }, { key: "h16", label: "妨害運転" }
+  ];
+  function findAct(no) {
+    if (no === "helmet") return HELMET;
+    for (var i = 0; i < ACTS.length; i++) if (ACTS[i].no === Number(no)) return ACTS[i];
+    return null;
+  }
+
+  /** 超過速度の読み取り */
+  function parseSpeed(s) {
+    var t = norm(s).replace(/(km\/?h|キロ|㎞\/?h)$/i, "");
+    if (t === "") return { ok: false, incomplete: true, error: "超過した速度を入れてください。", fix: "例：18（km/h。単位は書かなくて構いません）。" };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { ok: false, error: "超過した速度が数として読み取れません。", fix: "例：18 のように数字で入力してください。" };
+    var v = Number(t);
+    if (v <= 0) return { ok: false, error: "超過した速度は0より大きい数にしてください。", fix: "制限速度を超えた分（km/h）を入力してください。" };
+    if (v > 200) return { ok: false, error: "超過した速度が大きすぎます。", fix: "200km/h以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /** 1つの行為の反則金。cond: { speed, signal, place, special } */
+  function fineOf(no, cond) {
+    cond = cond || {};
+    var a = findAct(no);
+    if (!a) return { ok: false, error: "その行為は一覧にありません。", fix: "検索して選び直してください。" };
+    if (a.helmet) return { ok: true, fine: 0, helmet: true };
+    if (a.cond === "speed") {
+      var sp = parseSpeed(cond.speed);
+      if (!sp.ok) return sp;
+      if (sp.value >= 30) return { ok: true, fine: null, red: true, reason: "speed30" };
+      return { ok: true, fine: sp.value < 15 ? 6000 : sp.value < 20 ? 7000 : sp.value < 25 ? 10000 : 12000 };
+    }
+    if (a.cond === "signal") {
+      if (cond.signal === "red") return { ok: true, fine: 6000 };
+      if (cond.signal === "flash") return { ok: true, fine: 5000 };
+      return { ok: false, incomplete: true, error: "信号の種類を選んでください。", fix: "「赤・黄の点灯」か「点滅」を選びます。" };
+    }
+    if (a.cond === "pover" || a.cond === "pstop") {
+      var okP = (cond.place === "ban-stop" || cond.place === "ban-park") && (cond.special === "yes" || cond.special === "no");
+      if (!okP) return { ok: false, incomplete: true, error: "駐車の場所の区分を選んでください。", fix: "場所の種類と、専用区間かどうかを選びます。" };
+      var k = (cond.place === "ban-stop" ? 0 : 1) + (cond.special === "yes" ? 0 : 2);
+      var t = a.cond === "pover" ? [12000, 11000, 10000, 9000] : [9000, 8000, 7000, 6000];
+      return { ok: true, fine: t[k] };
+    }
+    return { ok: true, fine: a.fine };
+  }
+
+  /* ---------- 検索 ---------- */
+  function kana(s) {
+    s = String(s || "");
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+  }
+  function searchActs(q) {
+    var toks = kana(q).split(/\s+/).filter(function (x) { return x; });
+    if (!toks.length) return [];
+    var list = ACTS.filter(function (a) { return !a.dup; }).concat([HELMET]);
+    var out = [];
+    list.forEach(function (a) {
+      var nm = kana(a.name), kw = kana(a.keywords.join("|")), lw = kana(a.law);
+      var score = 0, all = true;
+      toks.forEach(function (t) {
+        var s = 0;
+        if (nm.indexOf(t) >= 0) s += 3;
+        if (kw.indexOf(t) >= 0) s += 2;
+        if (lw.indexOf(t) >= 0) s += 1;
+        if (!s) all = false;
+        score += s;
+      });
+      if (all) out.push({ a: a, score: score });
+    });
+    out.sort(function (x, y) { return y.score - x.score || (typeof x.a.no === "number" ? x.a.no : 999) - (typeof y.a.no === "number" ? y.a.no : 999); });
+    return out.map(function (x) { return x.a; });
+  }
+
+  /* ---------- 期限 ---------- */
+  function nonWorking(iso, holidays) {
+    var h = holidays[iso];
+    if (h) return "祝日（" + h + "）";
+    var md = iso.slice(5);
+    if (md === "12-31" || md === "01-01" || md === "01-02" || md === "01-03") return "年末年始（12/31〜1/3）";
+    var w = weekdayIdx(iso);
+    if (w === 6) return "土曜日";
+    if (w === 0) return "日曜日";
+    return null;
+  }
+  /** 翌日起算でn日目。末日が休みなら、休みでない日まで繰り延べる（法129条の2、令54条の2。連続時は採用案） */
+  function deadline(base, n, opt) {
+    var hol = (opt && opt.holidays) || HOLIDAYS;
+    var raw = addDays(base, n);
+    var d = raw, skipped = [], why;
+    while ((why = nonWorking(d, hol))) { skipped.push({ date: d, why: why }); d = addDays(d, 1); }
+    var safe = raw;
+    while (nonWorking(safe, hol)) safe = addDays(safe, -1);
+    return { base: base, raw: raw, final: d, skipped: skipped, chain: skipped.length >= 2, safeBy: safe };
+  }
+
+  /* ---------- 講習 ---------- */
+  var COURSE_INFO = "自転車運転者講習は3時間、手数料は6,150円（標準額。都道府県の条例で定められます）です。命令書に書かれた期間（最長3か月）内に受講します。命令を受けて受講しないと、5万円以下の罰金の対象になります。";
+
+  function courseJudge(input) {
+    input = input || {};
+    var birth = input.birth || null;
+    var ev = (input.events || []).map(function (e, i) { return { date: e.date, type: e.type, kind: e.kind || "arrest", i: i }; });
+    ev.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i; });
+    var anyAgeExcl = false, anyDateExcl = false;
+    ev.forEach(function (e) {
+      e.counted = true; e.reason = "";
+      if (birth && ageOn(birth, e.date) < 14) { e.counted = false; e.reason = "under14"; anyAgeExcl = true; }
+      else if ((e.type === "h13" || e.type === "h15") && e.date < HAZARD_START) { e.counted = false; e.reason = "before-2024-11"; anyDateExcl = true; }
+    });
+    var c = ev.filter(function (e) { return e.counted; });
+    var res = { status: "none", events: ev, counted: c.length, nextWindowEnd: null, confirms: [], ageUnchecked: !birth && ev.length > 0, level: "neutral", message: "" };
+    var notes = [];
+    if (anyAgeExcl) notes.push("14歳未満のときの行為は回数に数えていません。");
+    if (anyDateExcl) notes.push("2024年11月1日より前の酒気帯び運転・携帯電話使用等は、危険行為に入っていなかったため数えていません。");
+    if (c.length) res.nextWindowEnd = addYears(c[c.length - 1].date, 3);
+    var pair = null;
+    if (c.length >= 2) {
+      var y = null, b = null;
+      for (var i = 0; i + 1 < c.length; i++) {
+        var lim = addYears(c[i].date, 3);
+        if (c[i + 1].date < lim) { y = [c[i], c[i + 1]]; break; }
+        if (c[i + 1].date === lim && !b) b = [c[i], c[i + 1]];
+      }
+      if (y) { res.status = "yes"; pair = y; }
+      else if (b) { res.status = "boundary"; pair = b; }
+      else res.status = "no";
+    } else if (c.length === 1) res.status = "single";
+    var u8 = anyAgeExcl || res.status === "yes" || res.status === "boundary";
+    if (u8 && ev.length) res.confirms.push("u8");
+    if (res.status === "boundary") res.confirms.unshift("u7");
+    if (anyDateExcl) res.confirms.push("u9");
+    var s = res.status;
+    if (s === "yes") {
+      res.level = (u8 || anyDateExcl) ? "confirm" : "ok";
+      res.message = "危険行為で3年以内に2回以上（" + jpDay(pair[0].date) + "と" + jpDay(pair[1].date) + "）にあたり、自転車運転者講習の受講命令の対象となり得ます。";
+    } else if (s === "boundary") {
+      res.level = "confirm";
+      res.message = "対象となり得る（境界・要確認）。2回目が1回目のちょうど3年後の日です。「3年以内」にその日を含むかは公式に示されていません。";
+    } else if (s === "no") {
+      res.level = (anyAgeExcl || anyDateExcl) ? "confirm" : "ok";
+      res.message = "危険行為は複数ありますが、3年以内に2回以上にはあたりません。";
+    } else if (s === "single") {
+      res.level = (anyAgeExcl || anyDateExcl) ? "confirm" : "neutral";
+      res.message = "回数に数える危険行為は1回です。" + jpDay(res.nextWindowEnd) + "までにもう1回あると、受講命令の対象となり得ます（ちょうどその日は要確認）。";
+    } else {
+      res.level = (anyAgeExcl || anyDateExcl) ? "confirm" : "neutral";
+      res.message = ev.length ? "回数に数える危険行為はありません。" : "危険行為の検挙・事故の入力がありません。";
+    }
+    if (notes.length) res.message += notes.join("");
+    if (res.ageUnchecked) res.message += "生年月日が未入力のため、14歳以上の条件は確認していません。";
+    return res;
+  }
+
+  /* ---------- 要確認の文言 ---------- */
+  var CONFIRM = {
+    u1: { title: "同時の複数違反の反則金（最高額のみか、合計か）", text: "法令や警察庁の資料に、同時に複数の反則行為をした場合の金額の調整規定が見当たらず、公式に確認できていません。そのため最高額と合計の両方を表示しています。", where: "告知書の記載／都道府県警察の交通反則通告センター" },
+    u3: { title: "期限の末日が土・日・祝日・休日・12/31〜1/3に連続して当たる場合", text: "条文は「これらの日の翌日」とあるだけで、連続する場合の扱いに明文の解説がありません。休みでない日まで繰り延べた日付を表示し、本来の末日も併記しています。安全側として、本来の末日（休みなら、その前の平日）までの納付をおすすめします。", where: "告知書・通告書に書かれた期限／交通反則通告センター" },
+    u4: { title: "納付方法（窓口以外・分割など）", text: "納付は、納付書を持って銀行・郵便局等の窓口（平日）で行うのが基本です。ATM・ネットバンキング・スマホ決済・分割納付の可否は、公式に確認できていません。警察官が現場で現金を受け取ることはありません。", where: "都道府県警察（告知書記載の交通反則通告センター）" },
+    u5: { title: "16歳未満が検挙される基準", text: "16歳未満は反則者に当たらず青切符の対象外で、原則は指導警告です。悪質な場合は少年事件として扱われることがあります（要確認）。", where: "都道府県警察" },
+    u6: { title: "公安委員会遵守事項（傘差し・イヤホン・二人乗り・幼児同乗）／ホルダー固定のスマホ", text: "傘差し・イヤホン・二人乗り・幼児の同乗の細目は、都道府県公安委員会の規則や現場の判断によります。表示した額は目安です。スマホをホルダー等に固定して画面を見ていた場合は、手に持っていなければ反則金の対象外ですが、画面を注視する行為は禁止で、交通の危険を生じさせた場合は赤切符（刑事手続）になります。", where: "都道府県警察" },
+    u7: { title: "講習の「3年以内」の数え方", text: "2回目がちょうど3年後の日のとき、「3年以内」に含むかは公式に示されていません。その日は「対象となり得る（境界・要確認）」と表示しています。", where: "都道府県警察（運転免許課・講習担当）" },
+    u8: { title: "講習の14歳以上の条件（行為時か命令時か）", text: "14歳以上の条件を、行為をした時点の年齢で判定しています。命令時の年齢で判断されるかは公式に確認できていません。", where: "都道府県警察" },
+    u9: { title: "2024年11月1日より前の携帯電話・酒気帯び", text: "危険行為に加わったのは2024年11月1日です。それより前の行為は回数に含めない前提で計算しています。実際の扱いは確認できていません。", where: "都道府県警察" },
+    u10: { title: "検挙か指導警告かの現場判断／歩道通行の「やむを得ない場合」", text: "青切符になる（検挙）か、指導警告にとどまるかは、現場の警察官の判断で決まります。ツールでは判定しません。歩道は、標識等で認められた場合、13歳未満・70歳以上・身体の不自由な方、やむを得ない場合に通行できます。やむを得ない場合は違反になりません。当てはまるかの判断は現場の警察官が行います（要確認）。", where: "都道府県警察" },
+    u11: { title: "郵送通告の送付費用", text: "郵送の場合は反則金に送付費用が加わります。設定値は940円（郵便料金の改定で変わる場合があります）。通告書の記載額が優先です。", where: "通告書の記載／交通反則通告センター" },
+    u12: { title: "2028年以降の祝日", text: "祝日の表は2027年分までです。2028年以降の日付は、祝日が反映されていない可能性があります。", where: "内閣府の「国民の祝日」" }
+  };
+  /* 歩道通行を選んでいないときのU10（検挙か指導警告かの現場判断だけ） */
+  var U10_BASE = { title: "検挙か指導警告かの現場判断", text: "青切符になる（検挙）か、指導警告にとどまるかは、現場の警察官の判断で決まります。ツールでは判定しません。", where: CONFIRM.u10.where };
+  function confirmItem(k, ctx) {
+    if (k === "u10" && !(ctx && ctx.walkSel)) return U10_BASE;
+    return CONFIRM[k];
+  }
+  var CONFIRM_ORDER = ["u1", "u3", "u6", "u10", "u5", "u7", "u8", "u9", "u4", "u11", "u12"];
+  var RED_TEXT = {
+    drunk: "酒に酔った状態・酒気帯びでの運転（反則者に当たりません。法125条2項2号）",
+    obstruction: "妨害運転（反則行為ではありません）",
+    phoneDanger: "携帯電話使用等で交通の危険を生じさせた（反則行為ではありません）",
+    accident: "反則行為をして交通事故を起こした（反則者に当たりません。法125条2項3号）",
+    identityUnknown: "住所・氏名が明らかでない、または逃亡のおそれ（告知されません。法126条）",
+    refusedDoc: "告知書等の受け取りを拒んだ（法130条）",
+    unpaidOrDispute: "反則金を納めない、または違反を争う（刑事手続に移ります）",
+    speed30: "速度超過が30km/h以上（反則行為ではありません。法別表第二）"
+  };
+
+  var PAST_MIN = "2000-01-01";
+  var MAX_DATE = "2099-12-31";
+
+  /* ---------- 全体の判定 ---------- */
+  function judge(input) {
+    input = input || {};
+    var errors = {};
+    var flags = input.flags || {};
+    function dateField(key, val, min, max, rel) {
+      var p = parseDate(val, { min: min, max: max });
+      if (p.empty) return null;
+      if (!p.ok) {
+        errors[key] = (p.below && key === "violDate") ? "違反日が制度の施行日（2026年4月1日）より前です。青切符は2026年4月1日以後の違反が対象です。" : p.error + p.fix;
+        return null;
+      }
+      if (rel && rel(p.iso)) { errors[key] = rel(p.iso); return null; }
+      return p.iso;
+    }
+    var viol = dateField("violDate", input.violDate, START_DATE, MAX_DATE);
+    var birth = dateField("birth", input.birth, "1900-01-01", MAX_DATE, function (iso) {
+      return viol && iso > viol ? "生年月日が違反日より後です。生年月日と違反日を確かめてください。" : "";
+    });
+    var notice = dateField("noticeDate", input.noticeDate, START_DATE, MAX_DATE, function (iso) {
+      return viol && iso < viol ? "告知日が違反日より前です。告知日は違反日以後の日にしてください。" : "";
+    });
+    var tsuukoku = dateField("tsuukokuDate", input.tsuukokuDate, START_DATE, MAX_DATE, function (iso) {
+      return notice && iso < notice ? "通告日が告知日より前です。通告日は告知日以後の日にしてください。" : (viol && iso < viol ? "通告日が違反日より前です。通告日は違反日以後の日にしてください。" : "");
+    });
+    var mailed = !!input.mailed;
+    var receipt = mailed ? dateField("receiptDate", input.receiptDate, START_DATE, MAX_DATE) : null;
+    var today = dateField("today", input.today, PAST_MIN, MAX_DATE);
+    var postage = null, postageErr = false;
+    if (mailed) {
+      var pt = norm(input.postage);
+      if (pt === "") postage = POSTAGE_DEFAULT;
+      else if (!/^\d+$/.test(pt) || Number(pt) > 10000) { errors.postage = "送付費用は0〜10,000の整数で入力してください。空欄なら" + POSTAGE_DEFAULT + "円で計算します。"; postage = POSTAGE_DEFAULT; postageErr = true; }
+      else postage = Number(pt);
+    }
+
+    /* 年齢 */
+    var ageVal = (birth && viol) ? ageOn(birth, viol) : null;
+    var age = ageVal === null ? null : { value: ageVal, reached16: birth ? (function () { var y = isoParts(birth).y + 16; var md = isoParts(birth); return (md.m === 2 && md.d === 29 && !isLeap(y)) ? ymdIso(y, 3, 1) : ymdIso(y, md.m, md.d); })() : null };
+
+    /* 行為 */
+    var seen = {}, items = [];
+    (input.acts || []).forEach(function (sel) {
+      if (!sel || sel.no == null || seen[sel.no]) return;
+      var row = findAct(sel.no);
+      if (!row) return;
+      seen[sel.no] = 1;
+      var r = fineOf(sel.no, sel);
+      items.push({ no: row.no, name: row.name, group: row.group, fine: r.ok ? r.fine : null, ok: !!r.ok, incomplete: !!r.incomplete, error: r.error || "", fix: r.fix || "", red: !!r.red, helmet: !!row.helmet, u6: row.u6, walk: row.walk, hazard: row.hazard });
+    });
+    var countable = items.filter(function (x) { return !x.helmet; });
+
+    /* 赤切符 */
+    var reasons = [];
+    ["drunk", "obstruction", "phoneDanger", "accident", "identityUnknown", "refusedDoc", "unpaidOrDispute"].forEach(function (k) { if (flags[k]) reasons.push(k); });
+    if (items.some(function (x) { return x.red; })) reasons.push("speed30");
+    var red = { hit: reasons.length > 0, reasons: reasons, message: "" };
+    if (red.hit) {
+      red.message = "反則金（青切符）の対象になりません。" + (age && age.value < 16 ? "16歳未満の場合は、少年法に基づく手続になり得ます。" : (age === null ? "20歳未満の場合は、少年法に基づく手続になります。" : (age.value < 20 ? "20歳未満のため、少年法に基づく手続になります。" : "")));
+    }
+
+    /* 青切符の対象可否 */
+    var blue;
+    if (age === null) blue = { status: "pending", why: "", level: "neutral", message: "違反日と生年月日を入れると、青切符の対象（16歳以上）かを判定します。" };
+    else if (age.value < 16) blue = { status: "no", why: "under16", level: "confirm", message: "16歳未満のため、青切符（反則金）の対象外です。原則は指導警告です。悪質な場合は少年事件として扱われることがあります（要確認）。" };
+    else if (red.hit) blue = { status: "no", why: "red", level: "ng", message: "赤切符（刑事手続）の条件に当たるため、青切符（反則金）の対象外です。" };
+    else blue = { status: "yes", why: "", level: "ok", message: "年齢は青切符の対象（16歳以上）です。実際に検挙（青切符）になるか指導警告にとどまるかは、現場の警察官の判断です。" };
+
+    /* 反則金 */
+    var fine = { status: "none", items: countable, max: null, sum: null, multi: false, mode: null, level: "neutral", postage: null, maxWithPostage: null, sumWithPostage: null, holderText: "", assumed: false, postageApplies: false, helmetOnly: false };
+    var holder = !!flags.holderGaze && !flags.phoneDanger;
+    if (flags.holderGaze) fine.holderText = "ホルダー等に固定していて保持でなければ（手に持っていなければ）、反則金の対象外です。ただし画面を注視する行為は禁止で、交通の危険を生じさせた場合は赤切符（刑事手続）になります。" + (holder ? "" : "（今回は「交通の危険」がチェックされているため赤切符の条件に当たります。）");
+    if (items.length && !countable.length) fine.helmetOnly = true;
+    if (red.hit) fine.status = "red";
+    else if (blue.status === "no") fine.status = countable.length ? "noblue" : "none";
+    else if (!countable.length) fine.status = (fine.helmetOnly || flags.holderGaze) ? "no-violation" : "none";
+    else if (countable.some(function (x) { return !x.ok; })) fine.status = "pending";
+    else {
+      fine.status = "ok";
+      var amts = countable.map(function (x) { return x.fine; });
+      fine.max = Math.max.apply(null, amts);
+      fine.sum = amts.reduce(function (a, b) { return a + b; }, 0);
+      fine.multi = countable.length >= 2;
+      fine.mode = fine.multi ? (input.sameOccasion === "separate" || input.sameOccasion === "unknown" ? input.sameOccasion : "same") : null;
+      fine.assumed = blue.status === "pending";
+      var conf = countable.some(function (x) { return x.u6 || x.walk; }) || (fine.multi && fine.mode !== "separate") || !!flags.holderGaze;
+      fine.postageApplies = !!(mailed && tsuukoku);
+      fine.level = (conf || fine.assumed || fine.postageApplies) ? "confirm" : "ok";
+      if (mailed && tsuukoku) {
+        fine.postage = postage;
+        fine.maxWithPostage = fine.max + postage;
+        if (fine.multi) fine.sumWithPostage = fine.sum + postage;
+      }
+    }
+
+    /* 期限 */
+    function mk(kind, base, n, extra) {
+      var d = deadline(base, n);
+      d.kind = kind; d.shifted = d.skipped.length > 0;
+      d.daysLeft = null; d.state = "open"; d.level = "ok";
+      if (today) {
+        var left = isoToDays(d.final) - isoToDays(today);
+        d.daysLeft = left;
+        if (left < 0) d.state = "expired";
+        else if (left === 0) d.state = "last-day";
+        else if (d.shifted && today >= d.raw) d.state = "carryover";
+      }
+      d.notes = [];
+      d.holidayUnpublished = isoParts(d.final).y > HOLIDAY_LAST_YEAR || isoParts(d.raw).y > HOLIDAY_LAST_YEAR;
+      if (d.holidayUnpublished) d.notes.push("2028年以降は祝日が公表されていないため反映できていません。祝日がある場合は、末日が変わることがあります（要確認）。");
+      if (extra && extra.receiptMissing) d.notes.push("受け取った日が未入力のため、通告書に記載された通告日で仮計算しています。受け取った日を入れると正確になります。");
+      d.level = d.state === "expired" ? "ng" : (d.chain || d.state === "carryover" || d.holidayUnpublished || (extra && extra.receiptMissing)) ? "confirm" : "ok";
+      var m = "末日は" + jpDate(d.final) + "です。";
+      if (d.shifted) {
+        var ws = [];
+        d.skipped.forEach(function (s) { if (ws.indexOf(s.why) < 0) ws.push(s.why); });
+        if (d.skipped.length === 1) m += "本来の末日は" + jpDate(d.raw) + "ですが、" + ws[0] + "のため、" + jpDate(d.final) + "まで繰り延べられます（法129条の2）。";
+        else m += "本来の末日は" + jpDate(d.raw) + "ですが、そこから" + jpDay(d.skipped[d.skipped.length - 1].date) + "まで休みが続きます。内訳は" + ws.join("、") + "。そのため" + jpDate(d.final) + "まで繰り延べられる扱いとして表示しています（連続して休みの場合の扱いは法129条の2に明文がなく、要確認）。";
+      }
+      d.safeMessage = d.shifted ? "安全側の目安：" + jpDate(d.safeBy) + "までに納付（本来の末日" + (d.raw === d.safeBy ? "" : "が休みのため、その前の平日") + "）。" : "";
+      if (d.state === "expired") {
+        m = kind === "provisional"
+          ? "仮納付の期限（" + jpDay(d.final) + "）を過ぎています。通告書が届いたら、そこに書かれた期限（通告日の翌日から10日以内）で納付します。"
+          : "本納付の期限（" + jpDay(d.final) + "）を過ぎています。交通反則通告センター（都道府県警察）に相談してください。";
+      } else if (d.state === "carryover") m += "今日は本来の末日以後で、繰り延べ後の末日までの間です（要確認）。";
+      d.message = m;
+      if (extra) for (var k in extra) d[k] = extra[k];
+      return d;
+    }
+    var deadlines = { provisional: null, final: null };
+    if (notice) deadlines.provisional = mk("provisional", notice, 7);
+    if (tsuukoku) {
+      var eff = tsuukoku;
+      if (mailed && receipt && receipt > tsuukoku) eff = receipt;
+      deadlines.final = mk("final", eff, 10, { mailed: mailed, receiptUsed: eff !== tsuukoku, writtenDate: tsuukoku, receiptMissing: mailed && !receipt });
+    }
+
+    /* 講習 */
+    var hazardNow = [];
+    countable.forEach(function (x) { if (x.hazard && hazardNow.indexOf(x.hazard) < 0 && !x.red) hazardNow.push(x.hazard); });
+    if (flags.drunk && hazardNow.indexOf("h13") < 0) hazardNow.push("h13");
+    if (flags.phoneDanger && hazardNow.indexOf("h15") < 0) hazardNow.push("h15");
+    if (flags.obstruction && hazardNow.indexOf("h16") < 0) hazardNow.push("h16");
+    var events = [];
+    var pastErr = [];
+    (input.past || []).forEach(function (p, i) {
+      if (!p) return;
+      var d = parseDate(p.date, { min: PAST_MIN, max: MAX_DATE });
+      if (d.empty) return;
+      if (!d.ok) { pastErr[i] = d.error + d.fix; return; }
+      events.push({ date: d.iso, type: p.type || "h1", kind: p.kind === "accident" ? "accident" : "arrest" });
+    });
+    if (pastErr.length) errors.past = pastErr;
+    if (viol && hazardNow.length && input.countCurrent !== false) events.push({ date: viol, type: hazardNow[0], kind: "arrest" });
+    var course = courseJudge({ birth: birth, events: events });
+    course.hazardNow = hazardNow;
+
+    /* 要確認 */
+    var cs = {};
+    if (fine.status === "ok" && fine.multi && fine.mode !== "separate") cs.u1 = 1;
+    [deadlines.provisional, deadlines.final].forEach(function (d) {
+      if (!d) return;
+      cs.u4 = 1;
+      if (d.chain) cs.u3 = 1;
+      if (isoParts(d.final).y > HOLIDAY_LAST_YEAR || isoParts(d.raw).y > HOLIDAY_LAST_YEAR) cs.u12 = 1;
+    });
+    if (countable.some(function (x) { return x.u6; }) || flags.holderGaze) cs.u6 = 1;
+    if ((blue.status !== "no" && countable.length) || countable.some(function (x) { return x.walk; })) cs.u10 = 1;
+    if (blue.why === "under16") cs.u5 = 1;
+    if (mailed && tsuukoku) cs.u11 = 1;
+    course.confirms.forEach(function (k) { cs[k] = 1; });
+    var confirms = CONFIRM_ORDER.filter(function (k) { return cs[k]; });
+
+    var walkSel = countable.some(function (x) { return x.walk; });
+    return { errors: errors, walkSel: walkSel, age: age, red: red, blue: blue, fine: fine, deadlines: deadlines, course: course, confirms: confirms, postageError: postageErr };
+  }
+
+  /* ---------- コピー用の文章（画面と同じ留保を含める） ---------- */
+  function yenText(n) { return Number(n).toLocaleString("ja-JP") + "円"; }
+  function dlText(label, d) {
+    var t = label + "の末日：" + jpDate(d.final) + (d.shifted ? "（本来の末日 " + jpDate(d.raw) + "）" : "");
+    if (d.state === "expired") t += "【期限超過】" + (d.kind === "provisional" ? "仮納付の期限を過ぎています。通告書に書かれた期限で納付します。" : "本納付の期限を過ぎています。交通反則通告センター（都道府県警察）に相談してください。");
+    if (d.chain) t += "【要確認】連続して休みの日に当たるため、繰り延べ後の日付は採用案です（法129条の2に連続時の明文なし）。";
+    if (d.shifted && d.state !== "expired") t += d.safeMessage;
+    if (d.state === "carryover") t += "【要確認】今日は本来の末日以後で、繰り延べ後の末日までの間です。";
+    (d.notes || []).forEach(function (n) { t += "【要確認】" + n; });
+    return t;
+  }
+  function buildText(r) {
+    var txt = [], f = r.fine;
+    if (r.age) txt.push("違反日時点の年齢：" + r.age.value + "歳");
+    if (r.red.hit) txt.push("【赤切符】" + r.red.reasons.map(function (k) { return RED_TEXT[k]; }).join(" / "));
+    txt.push("青切符の対象可否：" + r.blue.message);
+    if (f.status === "ok") {
+      var t = "反則金：" + (f.multi ? "最高額" + yenText(f.max) + "／合計" + yenText(f.sum) : yenText(f.max));
+      if (f.postage !== null) t += "（郵送の送付費用" + yenText(f.postage) + "を加算：" + (f.multi ? "最高額で" + yenText(f.maxWithPostage) + "／合計で" + yenText(f.sumWithPostage) : yenText(f.maxWithPostage)) + "。設定値・要確認）";
+      if (f.multi && f.mode !== "separate") t += "【要確認】同時の複数違反は最高額のみか合計かが公式に確認できていないため、両方を表示しています。";
+      if (f.multi && f.mode === "separate") t += "（別々の機会の違反は、それぞれ別の告知になります。合計は参考）";
+      if (f.assumed) t += "【要確認】生年月日が未入力のため、16歳以上の場合の金額です。";
+      if (f.items.some(function (x) { return x.u6; })) t += "【要確認】傘差し・イヤホン・二人乗りなどは、都道府県の規則・現場の判断によります。";
+      if (f.items.some(function (x) { return x.walk; })) t += "【要確認】歩道は、標識等で認められた場合・13歳未満・70歳以上・身体の不自由な方・やむを得ない場合は通行できます。判断は現場の警察官が行います。";
+      if (f.holderText) t += "【要確認】" + f.holderText;
+      txt.push(t);
+    } else if (f.status === "red") txt.push("反則金：表示なし（赤切符）");
+    else if (f.status === "noblue") txt.push("反則金：表示なし（青切符の対象外）");
+    else if (f.status === "no-violation") txt.push("反則金：対象となる行為なし" + (f.holderText ? "【要確認】" + f.holderText : ""));
+    if (r.deadlines.provisional) txt.push(dlText("仮納付", r.deadlines.provisional));
+    if (r.deadlines.final) txt.push(dlText("本納付", r.deadlines.final));
+    txt.push("講習：" + r.course.message);
+    if (r.confirms.length) {
+      txt.push("要確認：");
+      r.confirms.forEach(function (k) { var x = confirmItem(k, r); txt.push("・" + x.title + "（確認先：" + x.where + "）"); });
+    }
+    txt.push("※目安です。実際の扱いは告知書・通告書の記載と、上の確認先の案内を確認してください。");
+    return txt.join("\n");
+  }
+
+  return {
+    ACTS: ACTS, HELMET: HELMET, HAZARDS: HAZARDS, HOLIDAYS: HOLIDAYS, HOLIDAY_LAST_YEAR: HOLIDAY_LAST_YEAR, POSTAGE_DEFAULT: POSTAGE_DEFAULT,
+    CONFIRM: CONFIRM, confirmItem: confirmItem, buildText: buildText, RED_TEXT: RED_TEXT, COURSE_INFO: COURSE_INFO, START_DATE: START_DATE,
+    parseDate: parseDate, ageOn: ageOn, addDays: addDays, addYears: addYears, weekdayName: weekdayName, jpDate: jpDate, jpDay: jpDay, jpDateShort: jpDateShort,
+    findAct: findAct, fineOf: fineOf, searchActs: searchActs, deadline: deadline, courseJudge: courseJudge, judge: judge
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var sel = [];            /* 選んだ違反：{ no, speed, signal, place, special } */
+  var lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(n) { return Number(n).toLocaleString("ja-JP") + "円"; }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  /* ---- 検索・選択 ---- */
+  function actButton(a) {
+    var law = a.group ? a.group.replace(/^.*（/, "（") : "法" + a.law;
+    var nm = a.group ? a.group.replace(/（.*$/, "") : a.name;
+    return '<li><button type="button" data-add="' + a.no + '">' + esc(nm) + "<small>" + esc(a.group ? "根拠条文は複数行あります" : law) + "</small></button></li>";
+  }
+  function showCands() {
+    var q = $("q").value;
+    var list = C.searchActs(q).slice(0, 12);
+    var ul = $("cands");
+    ul.innerHTML = list.map(actButton).join("");
+    ul.hidden = !list.length;
+    $("nores").hidden = !(q.trim() && !list.length);
+  }
+  function initLists() {
+    var chips = [[1, "スマホ（保持）"], [19, "信号無視"], [40, "一時不停止"], [20, "歩道通行"], [72, "傘差し・イヤホン"], [82, "二人乗り"], [59, "無灯火"], [9, "速度超過"], [76, "並進"], ["helmet", "ヘルメット"]];
+    $("chips").innerHTML = chips.map(function (c) { return '<button type="button" class="chip" data-add="' + c[0] + '">' + esc(c[1]) + "</button>"; }).join("");
+    var all = C.ACTS.filter(function (a) { return !a.dup; }).concat([C.HELMET]);
+    all.sort(function (x, y) { return (typeof x.no === "number" ? x.no : 999) - (typeof y.no === "number" ? y.no : 999); });
+    $("allList").innerHTML = all.map(actButton).join("");
+  }
+  function condHtml(s, idx) {
+    var a = C.findAct(s.no), h = "";
+    var id = "c" + idx;
+    if (a.cond === "speed") {
+      h = '<label for="' + id + 's">超過した速度（km/h）</label><input id="' + id + 's" type="text" inputmode="decimal" autocomplete="off" placeholder="例：18" data-k="speed" data-i="' + idx + '" value="' + esc(s.speed || "") + '"><p class="hint">制限速度を何km/h超えたかを入れます。30以上は赤切符です。</p>';
+    } else if (a.cond === "signal") {
+      h = '<label for="' + id + 'g">信号の種類</label><select id="' + id + 'g" data-k="signal" data-i="' + idx + '"><option value="">選んでください</option><option value="red"' + (s.signal === "red" ? " selected" : "") + '>赤色または黄色の点灯</option><option value="flash"' + (s.signal === "flash" ? " selected" : "") + '>赤・黄の点滅</option></select>';
+    } else if (a.cond === "pover" || a.cond === "pstop") {
+      h = '<label for="' + id + 'p">場所の種類</label><select id="' + id + 'p" data-k="place" data-i="' + idx + '"><option value="">選んでください</option><option value="ban-stop"' + (s.place === "ban-stop" ? " selected" : "") + '>駐停車禁止場所など</option><option value="ban-park"' + (s.place === "ban-park" ? " selected" : "") + '>駐車禁止場所など</option></select>' +
+        '<div class="cond"><label for="' + id + 'q">専用の区間かどうか</label><select id="' + id + 'q" data-k="special" data-i="' + idx + '"><option value="">選んでください</option><option value="yes"' + (s.special === "yes" ? " selected" : "") + '>高齢運転者・障害者等専用の区間など</option><option value="no"' + (s.special === "no" ? " selected" : "") + '>それ以外</option></select></div>';
+    }
+    return h ? '<div class="cond">' + h + "</div>" : "";
+  }
+  function renderSel() {
+    $("sel").innerHTML = sel.map(function (s, i) {
+      var a = C.findAct(s.no);
+      var nm = a.group ? a.group.replace(/（.*$/, "") : a.name;
+      return '<li><div class="head"><div class="nm">' + esc(nm) + "<small>" + (a.helmet ? "努力義務のため反則金の対象ではありません" : (a.group ? "" : "法" + esc(a.law))) + '</small></div><button type="button" class="rm" data-rm="' + i + '" aria-label="' + esc(nm) + 'を外す">外す</button></div>' + condHtml(s, i) + "</li>";
+    }).join("");
+    $("sameWrap").hidden = sel.filter(function (s) { return s.no !== "helmet"; }).length < 2;
+  }
+  function addAct(no) {
+    var n = no === "helmet" ? "helmet" : Number(no);
+    var a = C.findAct(n);
+    if (!a) return;
+    var key = a.group ? (a.no <= 7 ? 2 : 10) : n;
+    if (sel.some(function (s) { return s.no === key; })) return;
+    sel.push({ no: key });
+    renderSel();
+    $("q").value = "";
+    showCands();
+    run();
+  }
+
+  /* ---- 過去の行 ---- */
+  function addPastRow() {
+    var div = document.createElement("div");
+    div.className = "past-row";
+    var idx = $("pastList").children.length;
+    div.innerHTML = '<div class="grid2"><div><label for="pd' + idx + '">検挙・事故の日</label><input id="pd' + idx + '" type="date" min="2000-01-01" max="2099-12-31" data-past="date"><p class="err" role="alert" hidden></p></div>' +
+      '<div><label for="pk' + idx + '">種類</label><select id="pk' + idx + '" data-past="kind"><option value="arrest">検挙された（告知を受けた）</option><option value="accident">交通事故を起こした</option></select></div></div>' +
+      '<label for="pt' + idx + '">危険行為の類型</label><select id="pt' + idx + '" data-past="type">' + C.HAZARDS.map(function (h) { return '<option value="' + h.key + '">' + esc(h.label) + "</option>"; }).join("") + '</select>' +
+      '<button type="button" class="btn sub" data-rmpast style="margin-top:8px">この行を削除</button>';
+    $("pastList").appendChild(div);
+  }
+
+  /* ---- 入力の収集 ---- */
+  function collect() {
+    var flags = {};
+    Array.prototype.forEach.call(document.querySelectorAll("#flags input[data-flag]"), function (el) { flags[el.getAttribute("data-flag")] = el.checked; });
+    var past = Array.prototype.map.call(document.querySelectorAll("#pastList .past-row"), function (row) {
+      return { date: row.querySelector('[data-past="date"]').value, kind: row.querySelector('[data-past="kind"]').value, type: row.querySelector('[data-past="type"]').value };
+    });
+    return {
+      violDate: $("violDate").value, birth: $("birth").value, acts: sel, sameOccasion: $("same").value, flags: flags,
+      noticeDate: $("noticeDate").value, tsuukokuDate: $("tsuukokuDate").value, mailed: $("mailed").checked,
+      receiptDate: $("receiptDate").value, postage: $("postage").value, today: $("today").value, past: past, countCurrent: $("countCurrent").checked
+    };
+  }
+
+  /* ---- 結果の描画 ---- */
+  var TAG = { ok: "該当", confirm: "要確認", ng: "非該当", neutral: "" };
+  function card(level, title, body, tag) {
+    var t = tag === undefined ? TAG[level] : tag;
+    return '<div class="rc lv-' + level + '"><h3>' + esc(title) + (t ? '<span class="tag">' + esc(t) + "</span>" : "") + "</h3>" + body + "</div>";
+  }
+  function showErr(id, msg) {
+    var el = $(id + "-err"), inp = $(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+    if (msg) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+  }
+  function dlBlock(title, d) {
+    var tag = d.state === "expired" ? "期限超過" : (d.level === "confirm" ? "要確認" : "");
+    var h = '<div class="dl"><div class="sm">' + esc(title) + "：" + esc(C.jpDay(d.base)) + "の翌日から" + (d.kind === "provisional" ? 7 : 10) + "日以内</div>";
+    h += '<div class="when">' + esc(C.jpDate(d.final)) + "</div>";
+    h += "<p>" + esc(d.message) + "</p>";
+    if (d.daysLeft !== null && d.state !== "expired") h += "<p>" + (d.daysLeft === 0 ? "基準日が末日です。" : "基準日から数えて、あと" + d.daysLeft + "日です。") + "</p>";
+    if (d.shifted && d.state !== "expired") h += '<p class="sm">' + esc(d.safeMessage) + "</p>";
+    (d.notes || []).forEach(function (n) { h += '<p class="sm">' + esc(n) + "</p>"; });
+    if (d.kind === "final" && d.mailed) h += '<p class="sm">郵送の場合は、通告書の記載日と受け取った日の遅い方の翌日から数えます' + (d.receiptUsed ? "（受け取った日を使用）" : "") + "。</p>";
+    return { html: h + "</div>", tag: tag };
+  }
+
+  function render(r) {
+    var out = [];
+    var anyInput = r.age || r.fine.items.length || r.red.hit || r.deadlines.provisional || r.deadlines.final || r.course.events.length || r.fine.holderText;
+    if (!anyInput) {
+      $("results").innerHTML = '<p class="empty">違反日・生年月日・違反行為を入れると、結果がここに表示されます。</p>';
+      $("copy").disabled = true; lastText = "";
+      return;
+    }
+    /* 年齢 */
+    
+    /* 1 赤切符 */
+    if (r.red.hit) {
+      var lis = r.red.reasons.map(function (k) { return "<li>" + esc(C.RED_TEXT[k]) + "</li>"; }).join("");
+      out.push(card("ng", "赤切符（刑事手続）になる条件に当たります", "<ul>" + lis + "</ul><p>" + esc(r.red.message) + "</p>", "赤切符"));
+    } else if (r.fine.items.length || r.age) {
+      out.push(card("ok", "赤切符の条件", '<p>入力した内容には、赤切符になる条件（酒気帯び・妨害運転・事故・30km/h以上の速度超過など）は含まれていません。</p>', "該当なし"));
+    }
+    /* 2 対象可否 */
+    var bb = "<p>" + esc(r.blue.message) + "</p>";
+    if (r.age) bb = "<p>違反日時点の年齢は<b>" + r.age.value + "歳</b>です" + (r.age.value < 16 ? "。16歳の誕生日は" + esc(C.jpDay(r.age.reached16)) + "です" : "") + "。</p>" + bb;
+    out.push(card(r.blue.level, "青切符の対象可否", bb, r.blue.status === "yes" ? "対象（16歳以上）" : (r.blue.status === "no" ? "対象外" : "")));
+    /* 3 反則金 */
+    var f = r.fine;
+    if (f.status === "ok") {
+      var body = "";
+      if (f.multi) {
+        body += '<div class="amounts"><div><span class="k">最高額</span><span class="big">' + yen(f.max) + '</span></div><div><span class="k">合計</span><span class="big">' + yen(f.sum) + "</span></div></div>";
+        if (f.mode === "separate") body += '<p class="sm">別々の機会の違反は、それぞれ別の告知（それぞれ別の反則金・期限）になります。合計は参考です。</p>';
+        else body += "<p>同時の複数違反では、最高額のみか合計かが公式に確認できていないため、両方を表示しています（要確認）。</p>";
+      } else body += '<div class="big">' + yen(f.max) + "</div>";
+      body += '<table class="items">' + f.items.map(function (x) { return "<tr><td>" + esc(x.group ? x.group.replace(/（.*$/, "") : x.name) + "</td><td>" + yen(x.fine) + "</td></tr>"; }).join("") + "</table>";
+      if (f.postage !== null) body += "<p>郵送の通告書：送付費用" + yen(f.postage) + "が加わり、" + (f.multi ? "最高額で" + yen(f.maxWithPostage) + "／合計で" + yen(f.sumWithPostage) : "<b>" + yen(f.maxWithPostage) + "</b>") + "になります（設定値。要確認）。</p>";
+      if (f.assumed) body += '<p class="sm">生年月日が未入力のため、16歳以上の場合の金額です。</p>';
+      if (f.items.some(function (x) { return x.u6; })) body += '<p class="sm">傘差し・イヤホン・二人乗りなどは、都道府県の規則・現場の判断によります（要確認）。</p>';
+      if (f.items.some(function (x) { return x.walk; })) body += '<p class="sm">歩道は、標識等で認められた場合・13歳未満・70歳以上・身体の不自由な方・やむを得ない場合は通行できます。判断は現場の警察官が行います（要確認）。</p>';
+      if (f.holderText) body += "<p>" + esc(f.holderText) + "</p>";
+      out.push(card(f.level, "反則金", body, f.level === "ok" ? "確認できた" : "要確認"));
+    } else if (f.status === "pending") {
+      var miss = f.items.filter(function (x) { return !x.ok; }).map(function (x) { return "<li>" + esc((x.group ? x.group.replace(/（.*$/, "") : x.name) + "：" + x.error + x.fix) + "</li>"; }).join("");
+      out.push(card("neutral", "反則金", "<p>条件を選ぶと金額を表示します。</p><ul>" + miss + "</ul>", ""));
+    } else if (f.status === "red") {
+      out.push(card("ng", "反則金", "<p>赤切符の条件に当たるため、反則金は表示しません。</p>", "表示なし"));
+    } else if (f.status === "noblue") {
+      out.push(card("confirm", "反則金", "<p>青切符の対象外のため、反則金は表示しません。</p>", "表示なし"));
+    } else if (f.status === "no-violation") {
+      out.push(card(f.holderText ? "confirm" : "ok", "反則金", "<p>反則金の対象となる行為はありません。" + (f.helmetOnly ? "ヘルメットの着用は努力義務です。" : "") + "</p>" + (f.holderText ? "<p>" + esc(f.holderText) + "</p>" : ""), f.holderText ? "要確認" : ""));
+    } else {
+      out.push(card("neutral", "反則金", '<p class="empty">違反行為を選ぶと表示します。</p>', ""));
+    }
+    /* 4 期限 */
+    var dls = [];
+    var worst = "ok", tags = "";
+    if (r.deadlines.provisional) { var p = dlBlock("仮納付（告知日）", r.deadlines.provisional); dls.push(p.html); if (r.deadlines.provisional.level === "ng") worst = "ng"; else if (r.deadlines.provisional.level === "confirm" && worst !== "ng") worst = "confirm"; }
+    if (r.deadlines.final) { var q = dlBlock("本納付（" + (r.deadlines.final.receiptUsed ? "受け取った日" : "通告日") + "）", r.deadlines.final); dls.push(q.html); if (r.deadlines.final.level === "ng") worst = "ng"; else if (r.deadlines.final.level === "confirm" && worst !== "ng") worst = "confirm"; }
+    if (dls.length) {
+      out.push(card(worst, "納付期限", dls.join("") + '<p class="sm">警察官が取締りの現場で反則金を受け取ることはありません。現金を求められたら110番してください。仮納付は、通告書が届く前に任意で納めるものです。</p>', worst === "ng" ? "期限超過" : (worst === "confirm" ? "要確認" : "確認できた")));
+    } else {
+      out.push(card("neutral", "納付期限", '<p class="empty">告知日または通告日を入れると、末日を表示します。</p>', ""));
+    }
+    /* 5 講習 */
+    var c = r.course;
+    var ctag = c.status === "yes" ? "対象となり得る" : c.status === "boundary" ? "境界・要確認" : c.status === "no" ? (c.level === "confirm" ? "対象外（要確認）" : "対象外") : (c.level === "confirm" ? "要確認" : "");
+    out.push(card(c.level, "自転車運転者講習", "<p>" + esc(c.message) + '</p><p class="sm">' + esc(C.COURSE_INFO) + "</p>", ctag));
+    /* 6 要確認 */
+    if (r.confirms.length) {
+      var li = r.confirms.map(function (k) { var x = C.confirmItem(k, r); return "<li><b>" + esc(x.title) + "</b>" + esc(x.text) + '<span class="wh"><br>確認先：' + esc(x.where) + "</span></li>"; }).join("");
+      out.push(card("confirm", "要確認の一覧", '<ul class="cf">' + li + "</ul>", "要確認"));
+    }
+    $("results").innerHTML = out.join("");
+    lastText = C.buildText(r);
+    $("copy").disabled = false;
+  }
+
+  function run() {
+    var inp = collect();
+    var r = C.judge(inp);
+    ["violDate", "birth", "noticeDate", "tsuukokuDate", "today"].forEach(function (k) { showErr(k, r.errors[k]); });
+    showErr("receiptDate", r.errors.receiptDate);
+    showErr("postage", r.errors.postage);
+    Array.prototype.forEach.call(document.querySelectorAll("#pastList .past-row"), function (row, i) {
+      var e = row.querySelector(".err"), msg = r.errors.past && r.errors.past[i];
+      e.textContent = msg || ""; e.hidden = !msg;
+    });
+    var ab = $("agebox");
+    if (r.age) ab.innerHTML = "違反日時点の年齢：<b>" + r.age.value + "歳</b>" + (r.age.value >= 16 ? "（青切符の対象年齢）" : "（16歳未満。16歳の誕生日は" + esc(C.jpDay(r.age.reached16)) + "）");
+    else ab.textContent = "両方を入れると、違反日時点の年齢（16歳以上が青切符の対象）を表示します。";
+    $("mailWrap").hidden = !$("mailed").checked;
+    render(r);
+  }
+
+  /* ---- イベント ---- */
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var add = t.closest ? t.closest("[data-add]") : null;
+    if (add) { addAct(add.getAttribute("data-add")); return; }
+    var rm = t.closest ? t.closest("[data-rm]") : null;
+    if (rm) { sel.splice(Number(rm.getAttribute("data-rm")), 1); renderSel(); run(); return; }
+    var rp = t.closest ? t.closest("[data-rmpast]") : null;
+    if (rp) { rp.parentNode.parentNode.removeChild(rp.parentNode); run(); }
+  });
+  $("q").addEventListener("input", showCands);
+  $("q").addEventListener("keydown", function (e) { if (e.key === "Enter") { var b = $("cands").querySelector("button"); if (b) { e.preventDefault(); addAct(b.getAttribute("data-add")); } } });
+  $("sel").addEventListener("input", function (e) {
+    var k = e.target.getAttribute("data-k"), i = e.target.getAttribute("data-i");
+    if (k !== null && i !== null) { sel[Number(i)][k] = e.target.value; run(); }
+  });
+  $("sel").addEventListener("change", function (e) {
+    var k = e.target.getAttribute("data-k"), i = e.target.getAttribute("data-i");
+    if (k !== null && i !== null) { sel[Number(i)][k] = e.target.value; run(); }
+  });
+  ["violDate", "birth", "noticeDate", "tsuukokuDate", "receiptDate", "postage", "today", "same", "mailed", "countCurrent"].forEach(function (id) {
+    $(id).addEventListener("input", run);
+    $(id).addEventListener("change", run);
+  });
+  $("flags").addEventListener("change", run);
+  $("pastList").addEventListener("input", run);
+  $("pastList").addEventListener("change", run);
+  $("addPast").addEventListener("click", function () { addPastRow(); run(); });
+  $("copy").addEventListener("click", function () {
+    var text = lastText, btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (er) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  initLists();
+  $("today").value = todayIso();
+  run();
+})();
+</script>
+</body>
+</html>
