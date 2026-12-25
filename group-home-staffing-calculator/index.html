@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>共同生活援助 人員配置計算｜世話人・サビ管・加算・欠如（無料）</title>
+<meta name="description" content="共同生活援助（グループホーム）の世話人・生活支援員・サビ管の必要数、人員配置体制加算の不足時間、夜間支援の対象人数、人員欠如減算の開始月を3類型で一画面計算します。">
+<link rel="canonical" href="https://nhonyx.com/group-home-staffing-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="共同生活援助 人員配置基準計算">
+<meta property="og:description" content="共同生活援助（グループホーム）の世話人・生活支援員・サビ管の必要数、人員配置体制加算の不足時間、夜間支援の対象人数、人員欠如減算の開始月を3類型で一画面計算します。">
+<meta property="og:url" content="https://nhonyx.com/group-home-staffing-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok-bg: #e6f4ea; --ok-fg: #0d5c2a; --ok-bd: #34a853;
+    --chk-bg: #fff1cc; --chk-fg: #6b3f00; --chk-bd: #e39a00;
+    --lack-bg: #fdecea; --lack-fg: #8c1d18; --lack-bd: #c5221f;
+    --info-bg: #e8f0fe; --info-fg: #0b47a8; --info-bd: #6f9bea;
+    --arrow: #5b6470;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok-bg: #16301f; --ok-fg: #9be0ab; --ok-bd: #3aa859;
+      --chk-bg: #3b3010; --chk-fg: #ffd36b; --chk-bd: #e39a00;
+      --lack-bg: #3b1f1e; --lack-fg: #f9b4ae; --lack-bd: #e5534b;
+      --info-bg: #1d2a40; --info-fg: #aecbfa; --info-bd: #4a6ea8;
+      --arrow: #a4acb6;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 18px; line-height: 1.4; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  .wide { grid-column: 1 / -1; }
+  [hidden] { display: none !important; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; line-height: 1.5; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--arrow) 50%), linear-gradient(135deg, var(--arrow) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.5; }
+  .chk { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 8px 0; margin: 0 0 6px; font-weight: 400; cursor: pointer; }
+  .chk input { flex: none; width: 24px; height: 24px; min-height: 24px; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
+  .chk span { flex: 1 1 auto; min-width: 0; line-height: 1.55; }
+  .ucard { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 4px; margin-bottom: 12px; }
+  .uhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .uhead h3 { font-size: 16px; margin: 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.sub { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  details { margin: 0 0 14px; }
+  summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; list-style-position: inside; padding: 10px 0; line-height: 1.5; }
+  .res { margin-top: 6px; }
+  .res-empty { color: var(--sub); margin: 0; }
+  .rblock { margin: 0 0 14px; }
+  .rblock > h3 { font-size: 17px; margin: 18px 0 8px; }
+  .rrow { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; background: var(--card); }
+  .rrow.st-ok { border-left-color: var(--ok-bd); }
+  .rrow.st-chk { border-left-color: var(--chk-bd); }
+  .rrow.st-lack { border-left-color: var(--lack-bd); }
+  .rrow.st-info { border-left-color: var(--info-bd); }
+  .rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-bottom: 6px; }
+  .rhead h4 { font-size: 16px; margin: 0; line-height: 1.45; }
+  .chip { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 12px; border-radius: 999px; border: 1px solid; line-height: 1.6; }
+  .chip.st-ok { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-bd); }
+  .chip.st-chk { background: var(--chk-bg); color: var(--chk-fg); border-color: var(--chk-bd); }
+  .chip.st-lack { background: var(--lack-bg); color: var(--lack-fg); border-color: var(--lack-bd); }
+  .chip.st-info { background: var(--info-bg); color: var(--info-fg); border-color: var(--info-bd); }
+  .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 12px; margin: 0; }
+  .kv div { min-width: 0; }
+  .kv dt { font-size: 13px; color: var(--sub); line-height: 1.4; }
+  .kv dd { margin: 0; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; line-height: 1.45; }
+  .kv dd.v-lack { color: var(--lack-fg); }
+  .kv dd small { font-size: 13px; font-weight: 400; color: var(--sub); }
+  .rnote { font-size: 14px; color: var(--sub); margin: 8px 0 0; line-height: 1.6; overflow-wrap: anywhere; }
+  .cf { margin: 8px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--chk-bg); color: var(--chk-fg); border: 1px solid var(--chk-bd); font-size: 14px; line-height: 1.6; }
+  .cf b.bdg { display: inline-block; margin-right: 6px; padding: 0 10px; border-radius: 999px; background: var(--chk-bd); color: #1b1200; font-size: 13px; line-height: 1.7; }
+  .cf .who { display: block; margin-top: 2px; font-weight: 600; }
+  .sumline { margin: 0 0 8px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; line-height: 1.7; }
+  .t-ok { color: var(--ok-fg); font-weight: 700; }
+  .t-lack { color: var(--lack-fg); font-weight: 700; }
+  table.mt { width: 100%; border-collapse: collapse; font-size: 15px; margin: 6px 0 0; }
+  table.mt th, table.mt td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; line-height: 1.5; }
+  table.mt th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .tw { overflow-x: auto; }
+  table.mt.nw th, table.mt.nw td:not(:first-child) { white-space: nowrap; }
+  .copy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; }
+  .upd { font-size: 13px; color: var(--sub); margin: 8px 0 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; margin: 8px 0; }
+  .text .ex { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid, .grid3 { grid-template-columns: 1fr; }
+    .kv { grid-template-columns: 1fr 1fr; }
+    input[type="text"], select { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>共同生活援助 人員配置基準計算</h1>
+  <p class="lead">グループホーム（共同生活援助）の世話人・生活支援員・サビ管の必要数と不足時間、人員配置体制加算まであと何時間か、夜間支援の対象人数、人員欠如減算の開始月を、包括型・日中型・外部型の切替で一画面に。はっきりしない点は「要確認」と確認先を示します。</p>
+
+  <section class="card" aria-labelledby="h-users">
+    <h2 id="h-users">① 類型と利用者数（前年度平均）</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="type">類型</label>
+        <select id="type">
+          <option value="comprehensive">介護サービス包括型</option>
+          <option value="daytime">日中サービス支援型</option>
+          <option value="external">外部サービス利用型</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mode">数え方</label>
+        <select id="mode">
+          <option value="nobe">前年度の延べ数から計算する</option>
+          <option value="avg">平均人数を直接入力する</option>
+        </select>
+      </div>
+      <div class="field wide" id="f-days">
+        <label for="days">前年度の開所日数（日）</label>
+        <input id="days" type="text" inputmode="numeric" autocomplete="off" placeholder="例：365" aria-describedby="e-days">
+        <p class="err" id="e-days" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="hint" id="cat-hint" style="margin:0 0 8px">障害支援区分ごとの「延べ数（利用者×利用日数）」を入れます。入居日は数え、退居日は数えません。</p>
+    <div class="grid">
+      <div class="field"><label for="c6" id="l-c6">区分6の延べ数</label><input id="c6" type="text" inputmode="numeric" autocomplete="off" placeholder="例：730" aria-describedby="e-c6"><p class="err" id="e-c6" role="alert" hidden></p></div>
+      <div class="field"><label for="c5" id="l-c5">区分5の延べ数</label><input id="c5" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1460" aria-describedby="e-c5"><p class="err" id="e-c5" role="alert" hidden></p></div>
+      <div class="field"><label for="c4" id="l-c4">区分4の延べ数</label><input id="c4" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2190" aria-describedby="e-c4"><p class="err" id="e-c4" role="alert" hidden></p></div>
+      <div class="field"><label for="c3" id="l-c3">区分3の延べ数</label><input id="c3" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" aria-describedby="e-c3"><p class="err" id="e-c3" role="alert" hidden></p></div>
+      <div class="field wide"><label for="c0" id="l-c0">区分2以下・非該当の延べ数</label><input id="c0" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" aria-describedby="e-c0"><p class="err" id="e-c0" role="alert" hidden></p>
+        <p class="hint">生活支援員の式に入るのは区分3〜6だけです。区分2以下・非該当は世話人の人数計算に含まれます。</p></div>
+    </div>
+    <div class="grid">
+      <div class="field wide">
+        <label for="situation">事業所の状況</label>
+        <select id="situation">
+          <option value="normal">通常（前年度の実績がある）</option>
+          <option value="new">新設（開所して1年未満）</option>
+          <option value="expand">増床した（6月未満）</option>
+          <option value="reduce">減床した</option>
+        </select>
+      </div>
+      <div class="field" id="f-cap" hidden><label for="cap" id="l-cap">利用定員（人）</label><input id="cap" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-cap"><p class="err" id="e-cap" role="alert" hidden></p></div>
+      <div class="field" id="f-months" hidden><label for="months" id="l-months">経過月数</label><input id="months" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3" aria-describedby="e-months"><p class="err" id="e-months" role="alert" hidden></p></div>
+      <div class="field" id="f-oldcap" hidden><label for="oldCap">増床前の定員（人）</label><input id="oldCap" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-oldCap"><p class="err" id="e-oldCap" role="alert" hidden></p></div>
+      <div class="field" id="f-rmonths" hidden><label for="redMonths">減床後の経過月数</label><input id="redMonths" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3" aria-describedby="e-redMonths"><p class="err" id="e-redMonths" role="alert" hidden></p></div>
+      <div class="field" id="f-rnobe" hidden><label for="redNobe">減床後の延べ数</label><input id="redNobe" type="text" inputmode="numeric" autocomplete="off" placeholder="例：736" aria-describedby="e-redNobe"><p class="err" id="e-redNobe" role="alert" hidden></p></div>
+      <div class="field" id="f-rdays" hidden><label for="redDays">減床後の開所日数</label><input id="redDays" type="text" inputmode="numeric" autocomplete="off" placeholder="例：92" aria-describedby="e-redDays"><p class="err" id="e-redDays" role="alert" hidden></p></div>
+    </div>
+    <p class="hint" id="sit-hint" hidden></p>
+    <details id="stay">
+      <summary>入居日・退居日から日数を数える（1人分）</summary>
+      <div class="grid">
+        <div class="field"><label for="st-in">入居日（例：2026-03-31）</label><input id="st-in" type="text" inputmode="numeric" autocomplete="off" placeholder="2026-04-01"></div>
+        <div class="field"><label for="st-out">退居日（いなければ空）</label><input id="st-out" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄でOK"></div>
+        <div class="field wide"><label for="st-fy">対象の年度</label><select id="st-fy"></select></div>
+      </div>
+      <p class="rnote" id="st-res" aria-live="polite">入居日と退居日を入れると、その年度に数える日数が出ます。</p>
+    </details>
+    <div class="res" id="res-users" aria-live="polite"><p class="res-empty">延べ数と開所日数を入れると、平均利用者数と必要な人数が出ます。</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-staff">
+    <h2 id="h-staff">② 職員の勤務時間（週）</h2>
+    <p class="hint" style="margin:0 0 10px">職員ごとに、1週間の勤務時間を職種別に入れます（兼務は職種ごとに分けて記録した時間）。正式な常勤換算は月単位の勤務表で行うので、結果は週の時間による目安です。</p>
+    <div class="grid">
+      <div class="field"><label for="joukin">事業所の常勤の週の時間</label><input id="joukin" type="text" inputmode="decimal" autocomplete="off" placeholder="40" aria-describedby="e-joukin"><p class="err" id="e-joukin" role="alert" hidden></p>
+        <p class="hint">32時間未満の場合は32時間として扱います。</p></div>
+      <div class="field"><label for="sabi">サビ管の人数（専従）</label><input id="sabi" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1" aria-describedby="e-sabi"><p class="err" id="e-sabi" role="alert" hidden></p></div>
+    </div>
+    <div id="staff-rows"></div>
+    <div class="copy-row" style="margin:0 0 6px"><button type="button" class="btn sub" id="add-staff">＋ 職員を追加</button></div>
+    <div class="res" id="res-staff" aria-live="polite"><p class="res-empty">職員の時間を入れると、基準を満たすか・不足時間が出ます。</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-kasan">
+    <h2 id="h-kasan">③ 人員配置体制加算（特定従業者数換算）</h2>
+    <p class="hint" style="margin:0 0 8px">②の職員の時間（有給・病休を除く）を、40時間で除した換算で判定します。夜間支援従事者として働いた時間は入れないでください。</p>
+    <details id="settings">
+      <summary>設定値（比率・単位数を手入力で上書き）</summary>
+      <div class="grid" id="settings-grid"></div>
+      <p class="hint">比率と単位数は制度改正で変わります。空欄なら標準値（比率）・未設定（単位数）です。単位数は令和6年度の告示で確かめて入れてください。</p>
+    </details>
+    <div class="res" id="res-kasan" aria-live="polite"><p class="res-empty">②の職員の時間を入れると、加算の到達区分が出ます。</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-yakan">
+    <h2 id="h-yakan">④ 夜間支援等体制加算の対象利用者数</h2>
+    <div class="grid">
+      <div class="field"><label for="ynobe" id="l-ynobe">夜間支援の対象の延べ数（前年度）</label><input id="ynobe" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1570" aria-describedby="e-ynobe"><p class="err" id="e-ynobe" role="alert" hidden></p></div>
+      <div class="field"><label for="ydays">開所日数（空欄なら①と同じ）</label><input id="ydays" type="text" inputmode="numeric" autocomplete="off" placeholder="例：365" aria-describedby="e-ydays"><p class="err" id="e-ydays" role="alert" hidden></p></div>
+      <div class="field wide"><label for="yworkers">同じ住居を支援する夜間支援従事者の人数</label><input id="yworkers" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2" aria-describedby="e-yworkers"><p class="err" id="e-yworkers" role="alert" hidden></p></div>
+    </div>
+    <div class="res" id="res-yakan" aria-live="polite"><p class="res-empty">延べ数を入れると、対象利用者数が出ます。</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-def">
+    <h2 id="h-def">⑤ 人員欠如減算（開始月・1割・70/100→50/100）</h2>
+    <p class="hint" style="margin:0 0 8px">基準を下回った月と、②の職員の時間から、減算の開始月と月ごとの割合を出します。</p>
+    <div class="grid">
+      <div class="field"><label for="occ-y">欠如が発生した年</label><select id="occ-y" aria-describedby="e-occ"></select></div>
+      <div class="field"><label for="occ-m">欠如が発生した月</label><select id="occ-m"></select></div>
+      <div class="field wide"><p class="err" id="e-occ" role="alert" hidden></p></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="resolved"><span>1割の範囲内の欠如で、翌月の末日までに基準を満たす見込み</span></label>
+    <label class="chk"><input type="checkbox" id="spmet"><span>令和8年6月からの猶予特例の要件を満たす（突発的で想定が困難な事情・求人の活用など）</span></label>
+    <label class="chk"><input type="checkbox" id="spused"><span>この特例を、この1年のうちにもう使った</span></label>
+    <div class="res" id="res-def" aria-live="polite"><p class="res-empty">欠如が発生した年月を選ぶと、開始月と減算割合が出ます。</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-large">
+    <h2 id="h-large">⑥ 大規模住居等減算と人員欠如減算（参考）</h2>
+    <div class="grid">
+      <div class="field"><label for="lcap">住居の入居定員（人）</label><input id="lcap" type="text" inputmode="numeric" autocomplete="off" placeholder="例：21" aria-describedby="e-lcap"><p class="err" id="e-lcap" role="alert" hidden></p></div>
+      <div class="field"><label for="ltotal">一体的に運営する住居の合計定員（任意）</label><input id="ltotal" type="text" inputmode="numeric" autocomplete="off" placeholder="例：25" aria-describedby="e-ltotal"><p class="err" id="e-ltotal" role="alert" hidden></p></div>
+      <div class="field"><label for="ldef">人員欠如減算の割合</label>
+        <select id="ldef"><option value="100">なし（100/100）</option><option value="70">70/100（初めの段階）</option><option value="50">50/100（続く段階）</option></select><p class="hint">70/100は世話人等1〜2月目・サビ管1〜4月目、50/100は世話人等3月目以降・サビ管5月目以降です。</p></div>
+      <div class="field"><label for="lbase">基本部分の1日あたり単位数（任意）</label><input id="lbase" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1000" aria-describedby="e-lbase"><p class="err" id="e-lbase" role="alert" hidden></p></div>
+      <div class="field wide" id="f-lpct" hidden><label for="lpct">外部型で一体的に運営する場合の減算割合（/100・手入力）</label><input id="lpct" type="text" inputmode="numeric" autocomplete="off" placeholder="例：90" aria-describedby="e-lpct"><p class="err" id="e-lpct" role="alert" hidden></p></div>
+    </div>
+    <div class="res" id="res-large" aria-live="polite"><p class="res-empty">住居の入居定員を入れると、大規模住居等減算の割合が出ます。</p></div>
+  </section>
+
+  <section class="card" aria-label="結果のコピー">
+    <div class="copy-row"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+    <p class="upd">基準の数字は令和6年度報酬改定後（令和8年度改定事項を含む）の公表資料にもとづきます。令和9年度以降の改定で単位数・要件が変わった場合は、設定値を手入力で上書きしてください。</p>
+  </section>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>①で類型（包括型・日中型・外部型）を選び、前年度の開所日数と、障害支援区分ごとの延べ数を入れます。平均人数が分かっていれば「平均人数を直接入力する」に切り替えられます。</li>
+      <li>②に職員の週の勤務時間を職種別に入れると、世話人・生活支援員・サビ管が基準を満たすか、足りない場合は週あたり何時間足りないかが出ます。</li>
+      <li>③〜⑥は、加算の到達区分、夜間支援の対象人数、欠如減算の開始月、大規模住居等減算との重複を見たい時だけ入れます。結果は入力と同時に更新されます。</li>
+    </ol>
+    <p>入力例：包括型で利用者12人（区分6が2人・区分5が4人・区分4が6人）なら、世話人は2.0人、生活支援員は2.8人、サビ管は1人が必要と出ます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>人員基準は、障害者総合支援法の指定基準（平成18年厚生労働省令第171号）に従います。世話人は常勤換算で利用者数÷6（日中サービス支援型は夜間・深夜以外の時間帯で÷5）、生活支援員は区分3÷9＋区分4÷6＋区分5÷4＋区分6÷2.5、サビ管は利用者数30以下で1人、31以上は30を超えて30又はその端数ごとに1人を加えた数です。外部サービス利用型には生活支援員の規定がありません。</p>
+    <p>利用者数は前年度の延べ数÷開所日数で、小数第2位以下を切り上げます。入居日は数え、退居日は数えません。新設・増床・減床には特例があります。</p>
+    <p>人員配置体制加算は、基準で置くべき世話人等の勤務時間と加配分を、常勤の時間ではなく40時間で除して人数に換算し、計算の途中の端数は小数第2位以下を切り捨てます。有給・病休の時間は特定換算に入れません。たとえば利用者15人（区分6が5人・区分5が4人・区分4が6人）で加算（Ⅰ）12:1は、基準分6.5人＋加配1.2人＝7.7人、40時間をかけて週308時間が必要です。307時間では1時間足りません。</p>
+    <p>人員欠如減算は、基準から1割を超えて減った場合は翌月から、1割の範囲内なら翌々月から（翌月末に解消すれば減算なし）、世話人・生活支援員は減算の3月目から50/100です。サビ管は翌々月から、5月目から50/100です。たとえば世話人の基準が2.0人で1.8人しかいない場合は、ちょうど1割の範囲内なので、4月の欠如は6月から70/100です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は目安です。実際の算定・届出は、指定権者（都道府県・指定都市・中核市）の障害福祉サービス事業所の指定担当に確認してください。</li>
+      <li>基準上の常勤換算の端数処理（小数第2位以下切り捨て）は、国の通知で確認できていません。生値と切り捨て後を並べ、判定は切り捨て後で行います。</li>
+      <li>区分別の平均の出し方、増床時の90%の対象、減床後3月未満の扱い、サビ管が30人を少し超える場合、外部型で複数の住居を一体的に運営する場合の減算割合、大規模住居等減算と欠如減算を掛ける順・端数は、自治体の運用差があり得るため「要確認」と表示します。</li>
+      <li>日中サービス支援型の人員配置体制加算（Ⅴ）〜（Ⅷ）は、比率と類型の対応・単位数を断定せず、参考として表示します。単位数は設定値です。</li>
+      <li>体験利用者の算入、夜間支援従事者の時間、サビ管・管理者の時間の算入、加算の届出と開始・終了の時期は、実施機関の判断によります。サテライト型住居は本体住居と一体の事業所として扱われます。</li>
+      <li>勤務時間は週の時間から出した目安です。月の勤務表で確かめてください。育児・介護の短縮措置を受ける職員を30時間以上で1人として扱う特例は、このツールでは計算に入れていません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>共同生活援助の世話人は何人必要ですか？</h3>
+    <p>包括型・外部型は利用者数÷6人（常勤換算）、日中サービス支援型は夜間・深夜以外の時間帯で利用者数÷5人です。利用者数は前年度の平均で、新設などは推定値を使います。</p>
+    <h3>サビ管は何人必要ですか？</h3>
+    <p>利用者数30人以下で1人、31人以上は30を超えて30人又はその端数ごとに1人を加えます。30人を少し超える場合（30.1〜30.9人）の扱いは条文だけでは決めきれないため、このツールは安全側の2人にして「要確認」と表示します。</p>
+    <h3>人員欠如減算はいつから始まりますか？</h3>
+    <p>世話人・生活支援員で基準から1割を超えて減ったときは翌月から、1割の範囲内なら翌々月からです。ちょうど1割は範囲内として扱います。サビ管は翌々月からです。令和8年6月からは、やむを得ない事情で1割以内の欠如が出たとき、年1回に限り翌々月まで減算しない猶予特例があります。</p>
+    <h3>人員配置体制加算まであと何時間足りませんか？</h3>
+    <p>③に、各区分の必要な週の時間と、足りない時間が出ます。必要な時間は、基準分と加配分の人数（小数第2位以下切り捨て）に40時間をかけた値です。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   割合の比較は誤差 1e-9 の余裕を入れて浮動小数の誤差を避ける。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var EPS = 1e-9;
+  var WHO = "確認先：指定権者（都道府県・指定都市・中核市）の障害福祉サービス事業所指定担当";
+  var SEWA_DIV = { comprehensive: 6, daytime: 5, external: 6 };
+  var KDIV = { c3: 9, c4: 6, c5: 4, c6: 2.5 };
+  var TIERS = {
+    comprehensive: [{ key: "Ⅰ", ratio: 12 }, { key: "Ⅱ", ratio: 30 }],
+    daytime: [{ key: "Ⅴ", ratio: 7.5 }, { key: "Ⅵ", ratio: 20 }, { key: "Ⅶ", ratio: 7.5, note: "日中支援住居以外" }, { key: "Ⅷ", ratio: 20, note: "日中支援住居以外" }],
+    external: [{ key: "ⅩⅢ", ratio: 12 }, { key: "ⅩⅣ", ratio: 30 }]
+  };
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 数を読み取る。opt: { min, max, int } */
+  function parseNum(s, opt) {
+    opt = opt || {};
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { ok: false, error: "数として読み取れません。", fix: "半角か全角の数字で入力してください（例：365）。" };
+    var v = Number(t);
+    if (opt.int && Math.floor(v) !== v) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (opt.min != null && v < opt.min) return { ok: false, error: v < 0 ? "マイナスの数は使えません。" : "小さすぎます。", fix: opt.min + "以上の数字で入力してください。" };
+    if (opt.max != null && v > opt.max) return { ok: false, error: "大きすぎます。", fix: opt.max + "以下の数字で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  function floorTenth(x) { return Math.floor(x * 10 + EPS); }          // 小数第1位の整数（10倍）で切り捨て
+  function floor1(x) { return floorTenth(x) / 10; }
+  function ceilTenth(x) { return Math.ceil(Math.round(x * 1e9) / 1e9 * 10 - EPS); }
+  function ceil1(x) { return ceilTenth(x) / 10; }
+  function roundDiv(a, b) { return Math.floor((2 * a + b) / (2 * b)); } // 四捨五入（正の整数）
+
+  /** 平均利用者数：延べ÷開所日数、小数第2位以下切り上げ */
+  function avgUsers(nobe, days) {
+    if (!(days > 0) || !(nobe >= 0)) return null;
+    return (Math.ceil((nobe * 10) / days - EPS) / 10) || 0;
+  }
+
+  function sabikanNeed(N) {
+    if (!(N > 0)) return { need: 1, flag: "zero" };
+    if (N <= 30 + EPS) return { need: 1, flag: null };
+    var need = 1 + Math.ceil((N - 30) / 30 - EPS);
+    return { need: need, flag: N < 31 - EPS ? "between" : null };
+  }
+
+  /** 利用者数（通常・新設・増床・減床）。直接入力の平均は prevAvg で渡す */
+  function usersN(p) {
+    var s = p.situation || "normal";
+    var prev = null;
+    function getPrev() {
+      if (p.prevAvg != null) return p.prevAvg;
+      return avgUsers(p.nobe, p.days);
+    }
+    function main(N, basis, label, extra) {
+      var r = { ok: true, N: N, basis: basis, alts: [{ key: "main", label: label, N: N }], check: false };
+      if (extra) for (var k in extra) r[k] = extra[k];
+      return r;
+    }
+    var bad = { ok: false, error: "利用者数を計算できません。", fix: "開所日数は1以上、延べ数は0以上で入力してください。", field: "days" };
+    if (s === "new") {
+      if (p.months < 6) return main((p.cap * 9) / 10, "new-90", "利用定員×90%");
+      prev = getPrev();
+      if (prev == null) return bad;
+      return main(prev, p.months >= 12 ? "new-12" : "new-6", p.months >= 12 ? "直近1年の実績" : "直近6月の実績");
+    }
+    if (s === "expand" && p.months < 6) {
+      prev = getPrev();
+      if (prev == null) return bad;
+      var A = (p.cap * 9) / 10;
+      var B = (Math.round(prev * 10) + (p.cap - p.oldCap) * 9) / 10;
+      return {
+        ok: true, N: Math.max(A, B), basis: "expand", check: true,
+        alts: [{ key: "A", label: "[A] 増床後の定員×90%", N: A }, { key: "B", label: "[B] 従前の平均＋増床分×90%", N: B }]
+      };
+    }
+    if (s === "reduce") {
+      var red = avgUsers(p.redNobe, p.redDays);
+      if (p.redMonths >= 3) {
+        if (red == null) return { ok: false, error: "減床後の平均を計算できません。", fix: "減床後の開所日数は1以上、延べ数は0以上で入力してください。", field: "redDays" };
+        return main(red, "reduce-3", "減床後の実績（3月以上）");
+      }
+      prev = getPrev();
+      if (prev == null) return bad;
+      if (red == null) return { ok: false, error: "減床後の平均を計算できません。", fix: "減床後の開所日数は1以上、延べ数は0以上で入力してください。", field: "redDays" };
+      return {
+        ok: true, N: Math.max(prev, red), basis: "reduce-short", check: true,
+        alts: [{ key: "①", label: "① 前年度平均（原則）", N: prev }, { key: "②", label: "② 減床後の実績（延べ÷開所日数）", N: red }]
+      };
+    }
+    prev = getPrev();
+    if (prev == null) return bad;
+    return main(prev, "prev", "前年度の平均");
+  }
+
+  /** 生活支援員の必要数（区分別平均の2方式）。nobe は延べ数 */
+  function seikatsuNeed(p) {
+    var n = p.nobe, days = p.days, keys = ["c3", "c4", "c5", "c6"];
+    var avg = {}, m1 = 0, total = (n.c0 || 0), i;
+    for (i = 0; i < keys.length; i++) { avg[keys[i]] = avgUsers(n[keys[i]] || 0, days); m1 += avg[keys[i]] / KDIV[keys[i]]; total += n[keys[i]] || 0; }
+    var totalAvg = avgUsers(total, days), m2 = 0;
+    if (total > 0) for (i = 0; i < keys.length; i++) m2 += (totalAvg * (n[keys[i]] || 0)) / total / KDIV[keys[i]];
+    return { m1: m1, m2: m2, avg: avg, totalAvg: totalAvg };
+  }
+  function seikatsuNeedAvg(c) { return (c.c3 || 0) / 9 + (c.c4 || 0) / 6 + (c.c5 || 0) / 4 + (c.c6 || 0) / 2.5; }
+
+  function requirements(p) {
+    var a = p.avg || {};
+    var sabi = sabikanNeed(p.N);
+    var r = {
+      sewa: p.N / SEWA_DIV[p.type],
+      seikatsu: p.type === "external" ? null : seikatsuNeedAvg(a),
+      sabikan: sabi.need, sabikanFlag: sabi.flag, reward: null
+    };
+    if (p.type === "external" && p.rewardRatio) r.reward = { ratio: p.rewardRatio, ratioHeads: p.N / p.rewardRatio, check: true };
+    return r;
+  }
+
+  /** 常勤換算：1人は常勤時間が上限。兼務で超える分は職種別に按分する */
+  function staffFte(p) {
+    var H = Math.max(p.joukin || 0, 32), hS = 0, hK = 0, net = 0, i;
+    var st = p.staff || [];
+    for (i = 0; i < st.length; i++) {
+      var s = st[i].sewa || 0, k = st[i].seikatsu || 0, tot = s + k, f = tot > H ? H / tot : 1;
+      hS += s * f; hK += k * f;
+      net += Math.max(0, tot * f - (st[i].leave || 0));
+    }
+    return {
+      joukinH: H, hSewa: hS, hSeikatsu: hK, netHours: net,
+      sewa: hS / H, seikatsu: hK / H, sewaFloor: Math.floor((hS * 10) / H + EPS) / 10, seikatsuFloor: Math.floor((hK * 10) / H + EPS) / 10
+    };
+  }
+
+  /** 人員配置体制加算：特定従業者数換算（40時間で除し、端数は小数第2位以下切り捨て） */
+  function tokutei(p) {
+    var a = p.avg || {}, type = p.type, ov = p.ratios || {};
+    var base10 = floorTenth(p.N / SEWA_DIV[type]);
+    if (type !== "external") base10 += floorTenth((a.c3 || 0) / 9) + floorTenth((a.c4 || 0) / 6) + floorTenth((a.c5 || 0) / 4) + floorTenth((a.c6 || 0) / 2.5);
+    var have10 = Math.floor(p.haveH / 4 + EPS), tiers = [], i;
+    for (i = 0; i < TIERS[type].length; i++) {
+      var d = TIERS[type][i], ratio = ov[d.key] > 0 ? ov[d.key] : d.ratio;
+      var need10 = base10 + floorTenth(p.N / ratio), needH = need10 * 4, reached = have10 >= need10;
+      tiers.push({
+        key: d.key, ratio: ratio, note: d.note || "", addCnt: floorTenth(p.N / ratio) / 10, needCnt: need10 / 10, needH: needH, reached: reached,
+        shortH: reached ? 0 : Math.max(0, needH - p.haveH), check: type === "daytime", overridden: ov[d.key] > 0 && ov[d.key] !== d.ratio
+      });
+    }
+    var reachedKey = null, best = -1, next = null, nb = Infinity;
+    for (i = 0; i < tiers.length; i++) {
+      if (tiers[i].reached && tiers[i].needH > best) { best = tiers[i].needH; reachedKey = tiers[i].key; }
+      if (!tiers[i].reached && tiers[i].needH < nb) { nb = tiers[i].needH; next = tiers[i]; }
+    }
+    return { baseCnt: base10 / 10, baseH: base10 * 4, haveCnt: have10 / 10, tiers: tiers, reachedKey: reachedKey, next: next };
+  }
+
+  function yakanTarget(p) {
+    var raw = p.avg != null ? p.avg : p.nobe / p.days;
+    return { raw: raw, n: Math.floor(raw + 0.5 + EPS) };
+  }
+  function apportion(n, k) {
+    if (!(k >= 1)) return null;
+    return { each: n / k, whole: n % k === 0 };
+  }
+
+  function classify(need, have) {
+    var short = need - have;
+    if (!(need > EPS) || short <= EPS) return "none";
+    return short * 10 <= need + EPS ? "within" : "over";
+  }
+  function reductionRate(kind, nth) {
+    if (kind === "sabikan") return nth <= 4 ? 70 : 50;
+    return nth <= 2 ? 70 : 50;
+  }
+  function schedule(p) {
+    var rows = [];
+    for (var o = p.firstOffset; o <= p.upto; o++) {
+      var nth = o - p.countFrom + 1;
+      rows.push({ offset: o, nth: nth, rate: reductionRate(p.kind, nth) });
+    }
+    return { rows: rows };
+  }
+  function deficiency(p) {
+    var haveRaw = p.haveRaw != null ? p.haveRaw : p.have;
+    var cls = classify(p.need, p.have), clsRaw = classify(p.need, haveRaw);
+    var sab = p.kind === "sabikan";
+    function startOf(c) {
+      if (c === "none") return null;
+      if (sab) return 2;
+      if (c === "over") return 1;
+      return p.resolvedNextMonth ? null : 2;
+    }
+    var start = startOf(cls), startRaw = startOf(clsRaw);
+    var grace = { active: false, check: false };
+    var sp = p.special;
+    if (sab) {
+      grace.check = !!(sp && sp.met);
+      if (sp && sp.met) grace.reason = "sabikan";
+    } else if (sp && sp.met && !sp.used && cls === "within") {
+      grace = {
+        active: true, until: 2, check: true,
+        candidates: [{ firstOffset: 3, countFrom: 3 }, { firstOffset: 3, countFrom: 2 }]
+      };
+    } else if (sp && sp.met && cls === "over") grace.reason = "over";
+    else if (sp && sp.met && sp.used) grace.reason = "used";
+    return {
+      cls: cls, clsRaw: clsRaw, rate: p.need > EPS ? (p.need - p.have) / p.need : 0, rateRaw: p.need > EPS ? (p.need - haveRaw) / p.need : 0,
+      start: start, startRaw: startRaw, split: cls !== clsRaw || start !== startRaw, grace: grace, check: sab,
+      need: p.need, have: p.have, haveRaw: haveRaw,
+      /* 画面に出す開始月（猶予特例が有効なら、猶予後の開始月＝発生月の3月後） */
+      startShown: grace.active ? grace.candidates[0].firstOffset : start
+    };
+  }
+  /** 猶予特例を使えない理由（1割超の欠如があれば over。使える欠如だけなら null） */
+  function graceReason(d) {
+    var ks = ["sewa", "seikatsu", "total"], i, r = null;
+    for (i = 0; i < ks.length; i++) if (d[ks[i]] && d[ks[i]].grace.reason === "over") return "over";
+    for (i = 0; i < ks.length; i++) if (d[ks[i]] && d[ks[i]].grace.active) return null;
+    for (i = 0; i < ks.length; i++) if (d[ks[i]] && d[ks[i]].grace.reason === "used") r = "used";
+    return r;
+  }
+  /** 大規模住居等減算の表示の色（要確認＝黄、そうでなければ情報＝青） */
+  function largeStatus(ls) { return ls.check ? { cls: "st-chk", chip: "要確認" } : { cls: "st-info", chip: "" }; }
+  /** 人員配置体制加算（③）の要確認文（夜間支援の区分は④側に置く） */
+  function kasanConfirmText() {
+    return "加算の届出と算定の開始・終了の時期は実施機関の判断によります。夜間支援従事者の時間は含めないでください。個人単位特例の区分（（Ⅲ）（Ⅳ）（Ⅸ）〜（Ⅻ））の要件は、別に確かめてください。";
+  }
+  /** 区分別2方式が分かれるとき、判定に使う（大きい方の）生活支援員の必要数の表示 */
+  function seikatsuView(m1, m2) {
+    var r4 = function (x) { return String(Math.round(x * 10000) / 10000); };
+    if (Math.abs(m1 - m2) <= 1e-9) return { pick: 0, text: r4(Math.max(m1, m2)) };
+    return m2 > m1 ? { pick: 2, text: r4(m2) } : { pick: 1, text: r4(m1) };
+  }
+
+  /** 大規模住居等減算（基本部分に掛かる割合 /100） */
+  function largeScale(p) {
+    var cap = p.cap, type = p.type, integrated = p.integratedTotal >= 21;
+    var pct = 100, check = false, rule = "通常";
+    if (type === "comprehensive") {
+      if (cap >= 21) pct = 93; else if (cap >= 8) pct = 95;
+      else if (integrated) { pct = 95; rule = "一体的運営（合計21人以上）"; }
+    } else if (type === "daytime") {
+      if (cap >= 21) pct = 93;
+      else if (integrated) { pct = 95; rule = "一体的運営（合計21人以上）"; }
+    } else {
+      if (cap >= 21) pct = 87; else if (cap >= 8) pct = 90;
+      else if (integrated) {
+        rule = "一体的運営（合計21人以上）"; check = true;
+        pct = p.externalIntegratedPct > 0 ? p.externalIntegratedPct : null;
+      }
+    }
+    return { pct: pct, check: check, rule: rule };
+  }
+  function combine(p) {
+    var once = roundDiv(p.base * p.large * p.def, 10000);
+    var s1 = roundDiv(p.base * p.large, 100), step = roundDiv(s1 * p.def, 100);
+    return { ratio: (p.large * p.def) / 10000, unitsOnce: once, unitsStep: step, diff: once !== step, check: p.large < 100 && p.def < 100 };
+  }
+
+  function monthOf(s) {
+    var m = /^(\d{4})-(\d{1,2})$/.exec(String(s == null ? "" : s).trim());
+    if (!m) return null;
+    var mo = Number(m[2]);
+    return mo >= 1 && mo <= 12 ? Number(m[1]) * 12 + mo - 1 : null;
+  }
+  function monthLabel(idx) { return Math.floor(idx / 12) + "年" + ((idx % 12) + 1) + "月"; }
+
+  function dayNum(s) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(normalize(s));
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    var t = Date.UTC(y, mo - 1, d), dt = new Date(t);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return Math.round(t / 86400000);
+  }
+  /** 入居日は数え、退居日は数えない。年度は fyStart〜fyEnd（両端を含む） */
+  function stayDays(entry, exit, fyStart, fyEnd) {
+    var e = dayNum(entry), a = dayNum(fyStart), b = dayNum(fyEnd);
+    if (e == null || a == null || b == null) return null;
+    var x = normalize(exit) === "" ? null : dayNum(exit);
+    if (normalize(exit) !== "" && x == null) return null;
+    var lo = Math.max(e, a), hi = x == null ? b + 1 : Math.min(x, b + 1);
+    return Math.max(0, hi - lo);
+  }
+
+  /** 画面の入力をまとめて計算する */
+  function calculate(inp) {
+    var type = SEWA_DIV[inp.type] ? inp.type : "comprehensive";
+    var mode = inp.mode === "avg" ? "avg" : "nobe";
+    var sit = inp.situation || "normal";
+    var errors = {};
+    function fail(p, label, field) { return { ok: false, error: (label ? label + "：" : "") + p.error, fix: p.fix, field: field }; }
+    var keys = ["c0", "c3", "c4", "c5", "c6"], labels = { c0: "区分2以下・非該当", c3: "区分3", c4: "区分4", c5: "区分5", c6: "区分6" };
+    var vals = {}, any = false, i, p;
+    for (i = 0; i < keys.length; i++) {
+      p = parseNum(inp[keys[i]], mode === "avg" ? { min: 0, max: 1000 } : { min: 0, max: 1000000, int: true });
+      if (p.empty) vals[keys[i]] = 0;
+      else if (!p.ok) return fail(p, labels[keys[i]], keys[i]);
+      else { vals[keys[i]] = p.value; any = true; }
+    }
+    function intField(name, label, lo, hi, required) {
+      var q = parseNum(inp[name], { min: lo, max: hi, int: true });
+      if (q.empty) return required ? { err: { error: label + "が入っていません。", fix: label + "を入力してください。", field: name } } : { value: null };
+      if (!q.ok) return { err: fail(q, label, name) };
+      return { value: q.value };
+    }
+    var cap = null, months = null, oldCap = null, redMonths = null, redNobe = null, redDays = null, r;
+    if (sit !== "normal") {
+      if (sit === "new" || sit === "expand") {
+        r = intField("cap", sit === "new" ? "利用定員" : "増床後の定員", 1, 1000, true); if (r.err) return Object.assign({ ok: false }, r.err); cap = r.value;
+        r = intField("months", sit === "new" ? "開所からの経過月数" : "増床からの経過月数", 0, 600, true); if (r.err) return Object.assign({ ok: false }, r.err); months = r.value;
+      }
+      if (sit === "expand") { r = intField("oldCap", "増床前の定員", 0, 1000, true); if (r.err) return Object.assign({ ok: false }, r.err); oldCap = r.value; }
+      if (sit === "reduce") {
+        r = intField("redMonths", "減床後の経過月数", 0, 600, true); if (r.err) return Object.assign({ ok: false }, r.err); redMonths = r.value;
+        r = intField("redNobe", "減床後の延べ数", 0, 1000000, true); if (r.err) return Object.assign({ ok: false }, r.err); redNobe = r.value;
+        r = intField("redDays", "減床後の開所日数", 1, 366, true); if (r.err) return Object.assign({ ok: false }, r.err); redDays = r.value;
+      }
+    }
+    if (!any && !(sit === "new" && cap != null && months < 6)) return { ok: false, empty: true };
+    var days = null;
+    var needDays = mode === "nobe" && !(sit === "new" && months < 6);
+    if (needDays) {
+      r = intField("days", "開所日数", 1, 366, true);
+      if (r.err) return Object.assign({ ok: false }, r.err);
+      days = r.value;
+    }
+    var totalVal = vals.c0 + vals.c3 + vals.c4 + vals.c5 + vals.c6;
+    var ucl = usersN({
+      situation: sit, nobe: mode === "nobe" ? totalVal : 0, days: days, prevAvg: mode === "avg" ? Math.round(totalVal * 1e6) / 1e6 : null,
+      cap: cap, oldCap: oldCap, months: months, redNobe: redNobe, redDays: redDays, redMonths: redMonths
+    });
+    if (!ucl.ok) return ucl;
+    var avg, m1, m2;
+    if (mode === "nobe" && days) {
+      var sn = seikatsuNeed({ days: days, nobe: vals });
+      avg = sn.avg; m1 = sn.m1; m2 = sn.m2;
+    } else {
+      avg = { c3: vals.c3, c4: vals.c4, c5: vals.c5, c6: vals.c6 };
+      m1 = m2 = seikatsuNeedAvg(avg);
+    }
+    var ratios = {};
+    ["Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ"].forEach(function (k, ix) {
+      var q = parseNum(inp["ratio" + ix], { min: 0.1, max: 100 });
+      if (q.ok) ratios[k] = q.value; else if (!q.empty) errors["ratio" + ix] = fail(q, "比率", "ratio" + ix);
+    });
+    var rewardRatio = inp.rewardRatio === "10" ? 10 : null;
+    var req = requirements({ type: type, N: ucl.N, avg: avg, rewardRatio: rewardRatio });
+    var seikatsuUse = req.seikatsu == null ? null : Math.max(m1, m2, req.seikatsu);
+    var reqAlts = ucl.alts.map(function (a) {
+      var q = requirements({ type: type, N: a.N, avg: avg });
+      return { label: a.label, N: a.N, sewa: q.sewa, sabikan: q.sabikan, sabikanFlag: q.sabikanFlag };
+    });
+    var out = {
+      ok: true, type: type, mode: mode, errors: errors,
+      users: { N: ucl.N, basis: ucl.basis, alts: ucl.alts, check: !!ucl.check, avg: avg, m1: m1, m2: m2, split2: Math.abs(m1 - m2) > 1e-9, days: days },
+      req: { sewa: req.sewa, seikatsu: req.seikatsu, seikatsuUse: seikatsuUse, sabikan: req.sabikan, sabikanFlag: req.sabikanFlag, reward: req.reward, alts: reqAlts }
+    };
+
+    /* 職員 */
+    var jp = parseNum(inp.joukin, { min: 1, max: 80 }), joukin = 40;
+    if (jp.ok) joukin = jp.value; else if (!jp.empty) errors.joukin = fail(jp, "常勤の週の時間", "joukin");
+    var staff = [], staffEntered = false, rows = inp.staff || [];
+    for (i = 0; i < rows.length; i++) {
+      var fs = ["sewa", "seikatsu", "leave"], row = {}, rowAny = false;
+      for (var j = 0; j < fs.length; j++) {
+        var q = parseNum(rows[i][fs[j]], { min: 0, max: 168 });
+        if (q.empty) row[fs[j]] = 0;
+        else if (!q.ok) { errors["st" + i + "-" + fs[j]] = fail(q, "職員" + (i + 1), "st" + i + "-" + fs[j]); row[fs[j]] = 0; }
+        else { row[fs[j]] = q.value; if (q.value > 0) rowAny = true; }
+      }
+      if (rowAny) { staff.push(row); staffEntered = true; }
+    }
+    var fte = staffFte({ staff: staff, joukin: joukin });
+    out.fte = fte; out.staffEntered = staffEntered;
+    function judgeOne(need, haveRaw, hours, floorVal) {
+      var need10 = ceilTenth(need), have10 = Math.floor((hours * 10) / fte.joukinH + EPS), ok = have10 >= need10;
+      return {
+        need: need, haveRaw: haveRaw, haveFloor: floorVal, ok: ok,
+        shortH: ok ? 0 : Math.ceil(Math.round(((need10 * fte.joukinH) / 10 - hours) * 1e6) / 1e6 * 10 - 1e-6) / 10
+      };
+    }
+    out.judge = { sewa: null, seikatsu: null, sabikan: null };
+    if (staffEntered) {
+      out.judge.sewa = judgeOne(req.sewa, fte.sewa, fte.hSewa, fte.sewaFloor);
+      if (req.seikatsu != null) out.judge.seikatsu = judgeOne(seikatsuUse, fte.seikatsu, fte.hSeikatsu, fte.seikatsuFloor);
+    }
+    var sp = parseNum(inp.sabi, { min: 0, max: 50, int: true }), sabiCount = null;
+    if (sp.ok) sabiCount = sp.value; else if (!sp.empty) errors.sabi = fail(sp, "サビ管の人数", "sabi");
+    if (sabiCount != null) out.judge.sabikan = { need: req.sabikan, have: sabiCount, ok: sabiCount >= req.sabikan, short: Math.max(0, req.sabikan - sabiCount), flag: req.sabikanFlag };
+    out.sabiCount = sabiCount;
+
+    /* 人員配置体制加算 */
+    if (staffEntered) out.tokutei = tokutei({ type: type, N: ucl.N, avg: avg, haveH: fte.netHours, ratios: ratios });
+
+    /* 夜間 */
+    var yn = parseNum(inp.ynobe, mode === "avg" ? { min: 0, max: 1000 } : { min: 0, max: 1000000, int: true });
+    if (yn.ok) {
+      var yd = parseNum(inp.ydays, { min: 1, max: 366, int: true }), ydays = days;
+      if (yd.ok) ydays = yd.value; else if (!yd.empty) errors.ydays = fail(yd, "開所日数", "ydays");
+      if (mode === "avg" || ydays) {
+        var yt = mode === "avg" ? yakanTarget({ avg: yn.value }) : yakanTarget({ nobe: yn.value, days: ydays });
+        var yw = parseNum(inp.yworkers, { min: 1, max: 100, int: true }), ap = null;
+        if (yw.ok) ap = apportion(yt.n, yw.value); else if (!yw.empty) errors.yworkers = fail(yw, "夜間支援従事者の人数", "yworkers");
+        out.yakan = { n: yt.n, raw: yt.raw, workers: yw.ok ? yw.value : null, ap: ap };
+      } else errors.ydays = { ok: false, error: "開所日数が入っていません。", fix: "開所日数を入力してください（①で入れていれば空欄でも使われます）。", field: "ydays" };
+    } else if (!yn.empty) errors.ynobe = fail(yn, "夜間支援の対象の延べ数", "ynobe");
+
+    /* 欠如 */
+    var occ = monthOf(inp.occ);
+    var special = { met: !!inp.spmet, used: !!inp.spused };
+    if (occ != null) {
+      if (!staffEntered) out.def = { occ: occ, needStaff: true };
+      else {
+        var res = !!inp.resolved, d = {};
+        var sewaHaveF = fte.sewaFloor, sewaHaveR = fte.sewa;
+        d.sewa = deficiency({ kind: "sewa", need: req.sewa, have: sewaHaveF, haveRaw: sewaHaveR, resolvedNextMonth: res, special: special });
+        if (seikatsuUse != null) d.seikatsu = deficiency({ kind: "sewa", need: seikatsuUse, have: fte.seikatsuFloor, haveRaw: fte.seikatsu, resolvedNextMonth: res, special: special });
+        var needTot = req.sewa + (seikatsuUse || 0);
+        d.total = deficiency({ kind: "sewa", need: needTot, have: floor1(fte.sewa + (seikatsuUse != null ? fte.seikatsu : 0)), haveRaw: fte.sewa + (seikatsuUse != null ? fte.seikatsu : 0), resolvedNextMonth: res, special: special });
+        if (sabiCount != null) d.sabikan = deficiency({ kind: "sabikan", need: req.sabikan, have: sabiCount, haveRaw: sabiCount, resolvedNextMonth: res, special: special });
+        out.def = { occ: occ, d: d, needTot: needTot };
+      }
+    } else if (inp.occ) errors.occ = { ok: false, error: "年月の形が違います。", fix: "年と月を選び直してください。", field: "occ" };
+
+    /* 大規模 */
+    var lc = parseNum(inp.lcap, { min: 1, max: 1000, int: true });
+    if (lc.ok) {
+      var lt = parseNum(inp.ltotal, { min: 1, max: 5000, int: true }), lp = parseNum(inp.lpct, { min: 50, max: 100, int: true }), lb = parseNum(inp.lbase, { min: 0, max: 10000000, int: true });
+      if (!lt.ok && !lt.empty) errors.ltotal = fail(lt, "合計定員", "ltotal");
+      if (!lp.ok && !lp.empty) errors.lpct = fail(lp, "減算割合", "lpct");
+      if (!lb.ok && !lb.empty) errors.lbase = fail(lb, "単位数", "lbase");
+      var ls = largeScale({ type: type, cap: lc.value, integratedTotal: lt.ok ? lt.value : 0, externalIntegratedPct: lp.ok ? lp.value : null });
+      var defPct = Number(inp.ldef) === 70 ? 70 : Number(inp.ldef) === 50 ? 50 : 100;
+      out.large = { cap: lc.value, ls: ls, defPct: defPct, base: lb.ok ? lb.value : null, comb: ls.pct != null ? combine({ large: ls.pct, def: defPct, base: lb.ok ? lb.value : 0 }) : null };
+    } else if (!lc.empty) errors.lcap = fail(lc, "住居の入居定員", "lcap");
+    return out;
+  }
+
+  var api = {
+    parseNum: parseNum, avgUsers: avgUsers, sabikanNeed: sabikanNeed, usersN: usersN, seikatsuNeed: seikatsuNeed, seikatsuNeedAvg: seikatsuNeedAvg,
+    requirements: requirements, staffFte: staffFte, tokutei: tokutei, yakanTarget: yakanTarget, apportion: apportion, deficiency: deficiency,
+    schedule: schedule, reductionRate: reductionRate, largeScale: largeScale, combine: combine, monthOf: monthOf, monthLabel: monthLabel,
+    stayDays: stayDays, calculate: calculate, graceReason: graceReason, largeStatus: largeStatus, kasanConfirmText: kasanConfirmText, seikatsuView: seikatsuView, floor1: floor1, ceil1: ceil1, WHO: WHO, TIERS: TIERS
+  };
+  return api;
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面（ここから下は document を使う）
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc, WHO = C.WHO;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fmt(x) {
+    var v = Math.round(x * 1000) / 1000, s = String(v);
+    return s.indexOf(".") < 0 ? s + ".0" : s;
+  }
+  function fmt4(x) { return String(Math.round(x * 10000) / 10000); }
+  function chip(cls, t) { return '<span class="chip ' + cls + '">' + esc(t) + "</span>"; }
+  function cf(text) { return '<p class="cf"><b class="bdg">要確認</b>' + text + '<span class="who">' + WHO + "</span></p>"; }
+  function kv(items) {
+    return '<dl class="kv">' + items.map(function (it) { return "<div><dt>" + it[0] + "</dt><dd" + (it[2] ? ' class="' + it[2] + '"' : "") + ">" + it[1] + "</dd></div>"; }).join("") + "</dl>";
+  }
+  function row(cls, title, chipT, body) {
+    return '<div class="rrow ' + cls + '"><div class="rhead"><h4>' + title + "</h4>" + (chipT ? chip(cls, chipT) : "") + "</div>" + body + "</div>";
+  }
+
+  /* ---- 職員の行 ---- */
+  var staffState = [{ sewa: "", seikatsu: "", leave: "" }, { sewa: "", seikatsu: "", leave: "" }];
+  function renderStaff() {
+    $("staff-rows").innerHTML = staffState.map(function (s, i) {
+      return '<div class="ucard" data-i="' + i + '"><div class="uhead"><h3>職員' + (i + 1) + '</h3>' +
+        (staffState.length > 1 ? '<button type="button" class="btn sub" data-del="' + i + '" aria-label="職員' + (i + 1) + 'を削除">削除</button>' : "") + "</div>" +
+        '<div class="grid3">' +
+        '<div class="field"><label for="st' + i + '-sewa">世話人（時間/週）</label><input id="st' + i + '-sewa" data-f="sewa" type="text" inputmode="decimal" autocomplete="off" placeholder="例：40" value="' + esc(s.sewa) + '" aria-describedby="e-st' + i + '-sewa"><p class="err" id="e-st' + i + '-sewa" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="st' + i + '-seikatsu">生活支援員（時間/週）</label><input id="st' + i + '-seikatsu" data-f="seikatsu" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0" value="' + esc(s.seikatsu) + '" aria-describedby="e-st' + i + '-seikatsu"><p class="err" id="e-st' + i + '-seikatsu" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="st' + i + '-leave">うち有給・病休</label><input id="st' + i + '-leave" data-f="leave" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0" value="' + esc(s.leave) + '" aria-describedby="e-st' + i + '-leave"><p class="err" id="e-st' + i + '-leave" role="alert" hidden></p></div>' +
+        "</div></div>";
+    }).join("");
+  }
+  function readStaff() {
+    var cards = $("staff-rows").querySelectorAll(".ucard");
+    staffState = Array.prototype.map.call(cards, function (c) {
+      var o = {};
+      Array.prototype.forEach.call(c.querySelectorAll("input[data-f]"), function (inp) { o[inp.getAttribute("data-f")] = inp.value; });
+      return o;
+    });
+  }
+
+  /* ---- 設定値 ---- */
+  function renderSettings() {
+    var type = $("type").value, html = "";
+    var list = C.TIERS[type];
+    var cur = {};
+    Array.prototype.forEach.call($("settings-grid").querySelectorAll("input,select"), function (el) { cur[el.id] = el.value; });
+    if (type === "daytime") {
+      ["Ⅴ", "Ⅵ", "Ⅶ", "Ⅷ"].forEach(function (k, ix) {
+        html += '<div class="field"><label for="ratio' + ix + '">加算（' + k + '）の比率（◯:1）</label><input id="ratio' + ix + '" type="text" inputmode="decimal" autocomplete="off" placeholder="標準 ' + list[ix].ratio + '" aria-describedby="e-ratio' + ix + '"><p class="err" id="e-ratio' + ix + '" role="alert" hidden></p></div>';
+      });
+    }
+    list.forEach(function (d, ix) {
+      html += '<div class="field"><label for="unit' + ix + '">加算（' + d.key + '）の単位数（任意）</label><input id="unit' + ix + '" type="text" inputmode="numeric" autocomplete="off" placeholder="未設定"></div>';
+    });
+    if (type === "external") {
+      html += '<div class="field wide"><label for="reward">外部型の基本報酬の世話人配置区分</label><select id="reward"><option value="">選ばない</option><option value="6">（Ⅰ）6:1</option><option value="10">（Ⅱ）10:1</option></select></div>';
+    }
+    $("settings-grid").innerHTML = html;
+    Object.keys(cur).forEach(function (k) { if ($(k)) $(k).value = cur[k]; });
+  }
+
+  /* ---- 結果の描画 ---- */
+  var lastLines = [];
+  function renderUsers(r, lines) {
+    var u = r.users, q = r.req, h = "", bas = {
+      prev: "前年度の延べ数÷開所日数（小数第2位以下切り上げ）", "new-90": "新設6月未満：利用定員×90%", "new-6": "新設6月以上1年未満：直近6月の延べ数÷開所日数",
+      "new-12": "新設1年以上：直近1年の延べ数÷開所日数", expand: "増床6月未満：増床時の90%（2通り）", "reduce-3": "減床後3月以上：減床後の延べ数÷開所日数", "reduce-short": "減床後3月未満：2通り"
+    };
+    h += row("st-info", "平均利用者数", "", kv([["利用者数（判定に使う値）", fmt(u.N) + "人"], ["求め方", esc(bas[u.basis] || "")]]) +
+      (u.alts.length > 1 ? '<div class="tw"><table class="mt nw"><tr><th>案</th><th>利用者数</th><th>世話人</th><th>サビ管</th></tr>' + q.alts.map(function (a) {
+        return "<tr><td>" + esc(a.label) + "</td><td>" + fmt(a.N) + "人</td><td>" + fmt(a.sewa) + "人</td><td>" + a.sabikan + "人</td></tr>";
+      }).join("") + "</table></div>" + '<p class="rnote">どちらの案か分からないため、必要数は大きい方（安全側）で判定します。</p>' : ""));
+    if (u.basis === "expand") h += cf("増床時の90%の対象（増床後の全定員か、増床分だけか）は国の通知で確認できていません。[A][B]を両方出しています。");
+    if (u.basis === "reduce-short") h += cf("減床後3月未満の扱いは、指定権者が認める方法によります。①前年度平均（原則）と②減床後の実績を両方出しています。");
+    lines.push("平均利用者数 " + fmt(u.N) + "人（" + (bas[u.basis] || "") + "）");
+    var ty = { comprehensive: "包括型", daytime: "日中型", external: "外部型" }[r.type];
+    var sv = q.seikatsu != null ? C.seikatsuView(u.m1, u.m2) : null;
+    var body = kv([["世話人（常勤換算）", fmt(q.sewa) + "人"]].concat(
+      q.seikatsu == null ? [["生活支援員", "規定なし"]] : [["生活支援員（常勤換算）", (u.split2 ? sv.text + "人（" + (sv.pick === 2 ? "②" : "①") + "の大きい方で判定）" : fmt(q.seikatsuUse) + "人")]],
+      [["サビ管", q.sabikan + "人"]]));
+    lines.push(ty + " 必要数：世話人" + fmt(q.sewa) + "人／" + (q.seikatsu == null ? "生活支援員 規定なし" : "生活支援員" + fmt(q.seikatsuUse) + "人") + "／サビ管" + q.sabikan + "人");
+    if (q.seikatsu != null && u.split2) {
+      body += '<table class="mt"><tr><th>区分別平均の出し方</th><th>生活支援員の必要数</th></tr><tr><td>① 区分ごとに切り上げ</td><td>' + fmt4(u.m1) + '人</td></tr><tr><td>② 合計の平均を延べの比で按分</td><td>' + fmt4(u.m2) + "人</td></tr></table>" +
+        '<p class="rnote">大きい方で判定します。</p>' + cf("区分別の平均の算定方法は国の通知で確認できていません。2方式の値が分かれています。");
+    }
+    h += row("st-info", "必要な人数（" + ty + "）", "", body);
+    if (r.req.sabikanFlag === "between") h += cf("サビ管：利用者数が30人を超え31人未満のときの人数は条文だけでは決まりません。安全側の2人にしています。");
+    if (r.req.sabikanFlag === "zero") h += cf("利用者数が0人のときのサビ管の人数は決められません。1人と表示しています。");
+    if (r.req.reward) h += row("st-info", "外部型の報酬区分（基準とは別）", "", kv([["基準（省令）", "世話人 " + fmt(q.sewa) + "人（6:1）"], ["報酬区分 10:1の場合", fmt(q.reward.ratioHeads) + "人（参考）"]]) + cf("報酬区分の10:1と、人員基準の6:1の関係（10:1の区分で基準をどう満たすか）は国の通知で確認できていません。分けて表示しています。"));
+    if (r.type === "daytime") h += '<p class="rnote">日中型の世話人・生活支援員は、夜間及び深夜以外の時間帯の配置です。夜間は住居ごとに夜間支援従事者1人以上（宿直を除く）が別に必要です。</p>';
+    return h;
+  }
+  function renderStaffRes(r, lines) {
+    if (!r.staffEntered && r.judge.sabikan == null) return '<p class="res-empty">職員の時間を入れると、基準を満たすか・不足時間が出ます。</p>';
+    var h = "", j = r.judge, f = r.fte;
+    function jrow(name, x, rawLabel) {
+      if (!x) return "";
+      var body = kv([["必要数", fmt(x.need) + "人"], ["常勤換算（生値）", fmt(x.haveRaw) + "人"], ["小数第1位切り捨て", fmt(x.haveFloor) + "人"], ["不足（週）", x.ok ? "なし" : fmt(x.shortH) + "時間", x.ok ? "" : "v-lack"]]);
+      lines.push(name + "：" + (x.ok ? "基準を満たす" : "不足 週" + fmt(x.shortH) + "時間") + "（必要" + fmt(x.need) + "／生値" + fmt(x.haveRaw) + "／切り捨て" + fmt(x.haveFloor) + "）");
+      return row(x.ok ? "st-ok" : "st-lack", name, x.ok ? "基準を満たす" : "不足", body);
+    }
+    h += jrow("世話人", j.sewa) + jrow("生活支援員", j.seikatsu);
+    if (j.sabikan) {
+      var s = j.sabikan;
+      h += row(s.ok ? "st-ok" : "st-lack", "サビ管", s.ok ? "基準を満たす" : "不足", kv([["必要数", s.need + "人"], ["配置", s.have + "人"], ["不足", s.ok ? "なし" : s.short + "人", s.ok ? "" : "v-lack"]]));
+      lines.push("サビ管：" + (s.ok ? "基準を満たす" : "あと" + s.short + "人") + "（必要" + s.need + "人／配置" + s.have + "人）");
+    }
+    if (r.staffEntered) {
+      h += '<p class="rnote">常勤の時間は ' + fmt(f.joukinH) + ' 時間／週で換算しています。判定は小数第1位切り捨て後の人数（安全側）で行い、不足時間は必要数を小数第1位に切り上げた時間で出しています。</p>';
+      h += cf("基準上の常勤換算の端数処理（小数第2位以下切り捨て）は国の通知で確認できていません。生値と切り捨て後を並べ、判定は切り捨て後で行っています。");
+    }
+    return h;
+  }
+  function renderKasan(r, lines) {
+    if (!r.tokutei) return '<p class="res-empty">②の職員の時間を入れると、加算の到達区分が出ます。</p>';
+    var t = r.tokutei, h = "";
+    h += row("st-info", "基準部分の人数（特定換算）", "", kv([["基準分（世話人＋生活支援員）", fmt(t.baseCnt) + "人（週" + fmt(t.baseH) + "時間）"], ["職員の特定換算（有給・病休を除く）", fmt(t.haveCnt) + "人"]]));
+    t.tiers.forEach(function (x) {
+      var body = kv([["加配分", fmt(x.addCnt) + "人（" + x.ratio + ":1）"], ["必要な人数", fmt(x.needCnt) + "人"], ["必要な時間（週）", fmt(x.needH) + "時間"], ["不足", x.reached ? "なし" : fmt(x.shortH) + "時間", x.reached ? "" : "v-lack"]]);
+      var unit = $("unit" + C.TIERS[r.type].indexOf(C.TIERS[r.type].filter(function (d) { return d.key === x.key; })[0]));
+      if (unit && unit.value) body += '<p class="rnote">単位数：' + esc(unit.value) + "単位（設定値・手入力。令和6年度の告示で確かめてください）</p>";
+      if (x.overridden) body += '<p class="rnote">比率は手入力の値です。</p>';
+      var chipT = x.check ? (x.reached ? "到達（参考）" : "未到達（参考）") : x.reached ? "到達" : "未到達";
+      var cls = x.check ? "st-chk" : x.reached ? "st-ok" : "st-lack";
+      h += row(cls, "加算（" + x.key + "）" + esc(x.note), chipT, body);
+      lines.push("加算（" + x.key + "）" + (x.reached ? "到達" : "未到達・不足週" + fmt(x.shortH) + "時間") + (x.check ? "（参考）" : ""));
+    });
+    if (t.next && t.reachedKey) h += '<p class="sumline">いま届いているのは加算（' + t.reachedKey + '）。次の加算（' + t.next.key + '）まであと <b>' + fmt(t.next.shortH) + "時間／週</b>です。</p>";
+    else if (t.next) h += '<p class="sumline">いちばん近い加算（' + t.next.key + '）まであと <b>' + fmt(t.next.shortH) + "時間／週</b>です。</p>";
+    if (r.type === "daytime") h += cf("日中型の加算（Ⅴ）（Ⅵ）（Ⅷ）の比率7.5:1・20:1は自治体資料で確認できましたが、類型との対応と単位数は確認できていません。到達の結果は断定せず、参考として表示しています。");
+    h += cf(C.kasanConfirmText());
+    if (r.type === "comprehensive") h += '<p class="rnote">参考：令和6年度の加算（Ⅰ）は区分4以上83単位・区分3以下77単位、（Ⅱ）は33単位・31単位とする解説があります（非公式の出典。設定値として告示で確認してください）。</p>';
+    return h;
+  }
+  function renderYakan(r, lines) {
+    if (!r.yakan) return '<p class="res-empty">延べ数を入れると、対象利用者数が出ます。</p>';
+    var y = r.yakan, h = kv([["前年度の平均（生値）", fmt(y.raw) + "人"], ["対象利用者数（小数第1位四捨五入）", y.n + "人"]].concat(
+      y.ap ? [["従事者1人あたり", fmt(y.ap.each) + "人" + (y.ap.whole ? "" : "（割り切れません）")]] : []));
+    lines.push("夜間支援の対象利用者数 " + y.n + "人" + (y.ap ? "（従事者" + y.workers + "人で " + fmt(y.ap.each) + "人ずつ）" : ""));
+    if (y.ap && !y.ap.whole) h += cf("夜間支援従事者へ按分したときの端数の扱いは、国の通知で確認できていません。");
+    h += cf("夜間支援等体制加算の（Ⅱ）（Ⅳ）〜（Ⅵ）の要件と、対象人数の上限（30人）の正確な要件は確認できていません。単位数は告示で確かめてください。");
+    return row("st-info", "夜間支援等体制加算の対象", "", h);
+  }
+  function renderDef(r, lines) {
+    var d = r.def;
+    if (!d) return '<p class="res-empty">欠如が発生した年月を選ぶと、開始月と減算割合が出ます。</p>';
+    if (d.needStaff) return '<p class="res-empty">②に職員の時間を入れると、欠如の割合と開始月が出ます。</p>';
+    var h = "", i, occ = d.occ;
+    function startTxt(x, own) { return x == null ? "減算なし" : C.monthLabel(occ + x) + "から"; }
+    function rate(x) { return (Math.round(x * 1000) / 10) + "%"; }
+    function lbl(c) { return c === "none" ? "欠如なし" : c === "within" ? "1割の範囲内" : "1割超"; }
+    function pctTxt(c, v) { return c === "none" ? "欠如なし" : rate(v) + "<br><small>" + lbl(c) + "</small>"; }
+    function graceTxt(x) {
+      var ms = [];
+      x.grace.candidates.forEach(function (c) { var m = C.monthLabel(occ + c.firstOffset) + "から"; if (ms.indexOf(m) < 0) ms.push(m); });
+      return ms.join("・") + "（候補A・B）";
+    }
+    function item(name, x, extra) {
+      if (!x) return "";
+      var cls = x.cls === "none" ? "st-ok" : "st-lack", sab = x.check && x.need != null && name === "サビ管", body, startLine;
+      if (x.grace.active) startLine = ["減算の開始（猶予特例を使う場合）", graceTxt(x)];
+      else startLine = ["減算の開始（安全側）", startTxt(x.start)];
+      if (sab) {
+        body = kv([["必要な人数", x.need + "人"], ["いまの人数", x.have + "人"], ["不足", x.have >= x.need ? "なし" : (x.need - x.have) + "人", x.have >= x.need ? "" : "v-lack"], startLine]);
+      } else {
+        body = kv((extra || []).concat([["欠如割合（切り捨て後）", pctTxt(x.cls, x.rate)], ["欠如割合（生値）", pctTxt(x.clsRaw, x.rateRaw)], startLine]));
+      }
+      if (x.grace.active) body += cf("猶予特例を使う場合は、発生月の翌々月（" + C.monthLabel(occ + x.grace.until) + "）まで減算しません。その後の開始月と数え方（候補A・B）は確認できていません。通常の場合は" + startTxt(x.start) + "です。");
+      if (!sab && x.split) body += cf("切り捨て後と生値で、1割以内／超の判定が分かれています。生値の場合の開始は「" + startTxt(x.startRaw) + "」です。開始月は断定できません。");
+      if (!sab && x.cls === "within" && !x.start && x.cls !== "none") body += '<p class="rnote">翌月の末日までに基準を満たす場合は減算されません。</p>';
+      lines.push(name + "：" + (x.cls === "none" ? "欠如なし" : (sab ? "不足" + (x.need - x.have) + "人" : rate(x.rate)) + "・開始 " + (x.grace.active ? graceTxt(x) : startTxt(x.start))));
+      return row(cls, name, x.cls === "none" ? "欠如なし" : "欠如あり", body);
+    }
+    var x = d.d;
+    h += item("世話人", x.sewa) + item("生活支援員", x.seikatsu);
+    h += item("世話人＋生活支援員の合計で見た場合", x.total, [["必要数の合計", fmt(d.needTot) + "人"]]);
+    h += cf("欠如割合を職種ごとに見るか、世話人と生活支援員の合計で見るかは国の通知で確認できていません。両方を出しています。");
+    h += item("サビ管", x.sabikan);
+    if (x.sabikan && x.sabikan.cls !== "none") h += cf("サビ管の欠如：翌々月から、5月目から50/100として表示しています。「翌月末に解消なら除く」の但し書きが掛かるか、令和8年6月からの猶予特例が使えるかは確認できていません（特例は世話人・生活支援員の規定と読めます）。");
+    /* 月別 */
+    var main = x.sewa, tableOf = null;
+    var cands = [x.sewa, x.seikatsu, x.total].filter(function (v) { return v && v.start != null; });
+    if (cands.length) {
+      cands.sort(function (a, b) { return a.start - b.start; });
+      var first = cands[0], gr = first.grace && first.grace.active;
+      var rows = [];
+      if (gr) {
+        var A = C.schedule({ kind: "sewa", countFrom: 3, firstOffset: 3, upto: 7 }).rows, B = C.schedule({ kind: "sewa", countFrom: 2, firstOffset: 3, upto: 7 }).rows;
+        h += '<h3 style="font-size:16px;margin:14px 0 6px">猶予特例を使う場合の月別の割合（世話人等）</h3><p class="rnote">発生月の翌々月（' + C.monthLabel(occ + 2) + '）まで減算しません。その後の数え方が2通りあり、確認できていません。</p>';
+        rows = A.map(function (a, k) { return "<tr><td>" + C.monthLabel(occ + a.offset) + "</td><td>" + a.rate + "/100</td><td>" + B[k].rate + "/100</td></tr>"; });
+        h += '<div class="tw"><table class="mt"><tr><th>月</th><th>候補A：猶予後の翌月を1月目</th><th>候補B：発生の翌々月を1月目</th></tr>' + rows.join("") + "</table></div>";
+        h += cf("猶予後も欠如が続く場合の減算の開始月と数え方、猶予特例の年1回の数え方（翌々月の初日から1年）は確認できていません。");
+      } else {
+        var kind = "sewa", s = C.schedule({ kind: kind, countFrom: first.start, firstOffset: first.start, upto: first.start + 5 }).rows;
+        h += '<h3 style="font-size:16px;margin:14px 0 6px">世話人・生活支援員の月別の割合（早い方の開始月から）</h3>';
+        h += '<div class="tw"><table class="mt"><tr><th>月</th><th>何月目</th><th>基本部分に掛かる割合</th></tr>' + s.map(function (a) { return "<tr><td>" + C.monthLabel(occ + a.offset) + "</td><td>" + a.nth + "月目</td><td>" + a.rate + "/100</td></tr>"; }).join("") + "</table></div>";
+        lines.push("減算の月別（世話人等）：" + s.map(function (a) { return C.monthLabel(occ + a.offset) + " " + a.rate + "/100"; }).join("、"));
+      }
+    }
+    if (x.sabikan && x.sabikan.start != null) {
+      var ss = C.schedule({ kind: "sabikan", countFrom: 2, firstOffset: 2, upto: 7 }).rows;
+      h += '<h3 style="font-size:16px;margin:14px 0 6px">サビ管の月別の割合</h3><div class="tw"><table class="mt"><tr><th>月</th><th>何月目</th><th>割合</th></tr>' + ss.map(function (a) { return "<tr><td>" + C.monthLabel(occ + a.offset) + "</td><td>" + a.nth + "月目</td><td>" + a.rate + "/100</td></tr>"; }).join("") + "</table></div>";
+    }
+    var gr0 = C.graceReason(x);
+    if (gr0 === "over") h += '<p class="rnote">猶予特例は1割の範囲内の欠如だけが対象です。1割を超える欠如（世話人・生活支援員・合計のどれか）には使えません。</p>';
+    if (gr0 === "used") h += '<p class="rnote">猶予特例は1年に1回までのため、使えません。</p>';
+    h += '<p class="rnote">欠如割合は週の時間から出した目安です。月ごとの常勤換算（勤務表）で確かめてください。</p>';
+    return h;
+  }
+  function renderLarge(r, lines) {
+    var L = r.large;
+    if (!L) return '<p class="res-empty">住居の入居定員を入れると、大規模住居等減算の割合が出ます。</p>';
+    var h = "", ls = L.ls;
+    var lst = C.largeStatus(ls);
+    h += row(lst.cls, "大規模住居等減算", lst.chip, kv([["基本部分に掛かる割合", ls.pct == null ? "未設定" : ls.pct + "/100"], ["適用の考え方", esc(ls.rule)]]));
+    lines.push("大規模住居等減算 " + (ls.pct == null ? "未設定" : ls.pct + "/100"));
+    if (ls.check) h += cf("外部型で複数の住居を一体的に運営する場合の減算割合は確認できていません。割合は手入力（上の欄）で設定してください。");
+    if (r.type === "daytime" && L.cap >= 8 && L.cap < 21) h += '<p class="rnote">日中型には8〜20人の区分がなく、21人以上が93/100です。</p>';
+    h += '<p class="rnote">減算は加算を含まない基本部分の所定単位数に掛かります。サテライト型住居は本体住居と一体の事業所として扱われ、人員計算の専用の比率は見つかっていません。</p>';
+    if (L.comb && L.defPct < 100) {
+      var c = L.comb;
+      h += row("st-chk", "大規模住居等減算 × 人員欠如減算（参考）", "参考", kv([["割合の積", ls.pct + "/100 × " + L.defPct + "/100 ＝ " + (Math.round(c.ratio * 10000) / 100) + "/100"]].concat(L.base != null ? [["基本部分 " + L.base + "単位の場合", c.unitsOnce + "単位（一括で四捨五入）"], ["段階ごとに四捨五入した場合", c.unitsStep + "単位"]] : [])));
+      h += cf("大規模住居等減算と人員欠如減算を掛ける順と、単位数の端数処理は確認できていません。乗算の結果は参考です。" + (c.diff ? "順や端数処理で単位数が1単位違う例です。" : ""));
+      lines.push("大規模×欠如の参考：" + ls.pct + "/100×" + L.defPct + "/100（参考）");
+    } else if (L.comb && L.base != null) {
+      h += '<p class="rnote">基本部分 ' + L.base + " 単位 → " + L.comb.unitsOnce + " 単位（欠如減算なし）</p>";
+    }
+    return h;
+  }
+
+  var lastText = "";
+  function showErrors(map, keep) {
+    Array.prototype.forEach.call(document.querySelectorAll(".err"), function (e) { e.hidden = true; e.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("[aria-invalid]"), function (e) { e.removeAttribute("aria-invalid"); });
+    Object.keys(map).forEach(function (k) {
+      var e = $("e-" + k), f = $(k);
+      if (e) { e.textContent = map[k].error + map[k].fix; e.hidden = false; }
+      if (f) f.setAttribute("aria-invalid", "true");
+      if (k === "occ") $("occ-y").setAttribute("aria-invalid", "true");
+      if (/^ratio|^unit/.test(k)) $("settings").open = true;
+    });
+  }
+  var ids = ["type", "mode", "days", "c0", "c3", "c4", "c5", "c6", "situation", "cap", "months", "oldCap", "redMonths", "redNobe", "redDays", "joukin", "sabi", "ynobe", "ydays", "yworkers", "ldef", "lcap", "ltotal", "lbase", "lpct", "ratio0", "ratio1", "ratio2", "ratio3", "reward"];
+  function readInputs() {
+    var inp = {};
+    ids.forEach(function (k) { if ($(k)) inp[k] = $(k).value; });
+    inp.rewardRatio = $("reward") ? $("reward").value : "";
+    inp.staff = staffState;
+    var y = $("occ-y").value, m = $("occ-m").value;
+    inp.occ = y && m ? y + "-" + m : "";
+    inp.resolved = $("resolved").checked; inp.spmet = $("spmet").checked; inp.spused = $("spused").checked;
+    return inp;
+  }
+  function syncVisibility() {
+    var sit = $("situation").value, mode = $("mode").value, type = $("type").value;
+    $("f-cap").hidden = !(sit === "new" || sit === "expand");
+    $("f-months").hidden = !(sit === "new" || sit === "expand");
+    $("f-oldcap").hidden = sit !== "expand";
+    ["f-rmonths", "f-rnobe", "f-rdays"].forEach(function (id) { $(id).hidden = sit !== "reduce"; });
+    $("l-cap").textContent = sit === "expand" ? "増床後の定員（人）" : "利用定員（人）";
+    $("l-months").textContent = sit === "expand" ? "増床からの経過月数" : "開所からの経過月数";
+    $("f-days").hidden = mode === "avg";
+    var nobe = mode === "nobe", w = nobe ? "の延べ数" : "の平均人数";
+    ["c6", "c5", "c4", "c3"].forEach(function (k) { $("l-" + k).textContent = "区分" + k.charAt(1) + w; });
+    $("l-c0").textContent = "区分2以下・非該当" + w;
+    $("l-ynobe").textContent = nobe ? "夜間支援の対象の延べ数（前年度）" : "夜間支援の対象の平均人数（前年度）";
+    $("cat-hint").textContent = nobe ? "障害支援区分ごとの「延べ数（利用者×利用日数）」を入れます。入居日は数え、退居日は数えません。" : "障害支援区分ごとの前年度の平均人数を入れます。";
+    $("f-lpct").hidden = type !== "external";
+    var hints = { new: "新設は6月未満なら利用定員×90%、6月以上は直近の延べ数÷開所日数（直近6月／1年）を使います。延べ数と開所日数は直近の期間のものを入れてください。", expand: "増床後6月未満は、増床時の90%を2通りで出します。延べ数と開所日数は従前（増床前）の実績を入れてください。", reduce: "減床後3月以上は減床後の実績、3月未満は①前年度平均と②減床後の実績を両方出します。上の延べ数と開所日数は前年度の実績を入れてください。" };
+    $("sit-hint").hidden = !hints[sit]; $("sit-hint").textContent = hints[sit] || "";
+  }
+
+  var running = false;
+  function render() {
+    if (running) return;
+    running = true;
+    try {
+      syncVisibility();
+      var r = C.calculate(readInputs()), lines = [];
+      var map = {};
+      var pre = ["res-users", "res-staff", "res-kasan", "res-yakan", "res-def", "res-large"];
+      if (!r.ok) {
+        if (!r.empty) map[r.field || "days"] = r;
+        showErrors(map);
+        $("res-users").innerHTML = '<p class="res-empty">' + (r.empty ? "延べ数と開所日数を入れると、平均利用者数と必要な人数が出ます。" : "赤字の入力を直すと、結果が出ます。") + "</p>";
+        ["res-staff", "res-kasan", "res-yakan", "res-def", "res-large"].forEach(function (id) { $(id).innerHTML = '<p class="res-empty">①の入力が済むと結果が出ます。</p>'; });
+        $("copy").disabled = true; lastText = "";
+        return;
+      }
+      Object.keys(r.errors).forEach(function (k) { map[k] = r.errors[k]; });
+      showErrors(map);
+      var u = renderUsers(r, lines);
+      $("res-users").innerHTML = u;
+      $("res-staff").innerHTML = renderStaffRes(r, lines);
+      $("res-kasan").innerHTML = renderKasan(r, lines);
+      $("res-yakan").innerHTML = renderYakan(r, lines);
+      $("res-def").innerHTML = renderDef(r, lines);
+      $("res-large").innerHTML = renderLarge(r, lines);
+      lastText = "共同生活援助 人員配置の計算結果（目安）\n" + lines.join("\n") + "\n※要確認の項目は指定権者の障害福祉サービス事業所指定担当に確認してください。 https://nhonyx.com/group-home-staffing-calculator/";
+      $("copy").disabled = false;
+    } finally { running = false; }
+  }
+
+  /* 入居日からの日数 */
+  function renderStay() {
+    var fy = Number($("st-fy").value), res = $("st-res");
+    var inn = $("st-in").value, out = $("st-out").value;
+    if (!inn.trim()) { res.textContent = "入居日と退居日を入れると、その年度に数える日数が出ます。"; return; }
+    var n = C.stayDays(inn, out, fy + "-04-01", (fy + 1) + "-03-31");
+    res.textContent = n == null ? "日付の形が違うか、存在しない日付です。2026-04-01 のように、年-月-日で入力してください。" : fy + "年度（" + fy + "年4月1日〜" + (fy + 1) + "年3月31日）に数える日数：" + n + "日（入居日は数え、退居日は数えません）";
+  }
+
+  (function init() {
+    var i, y = new Date().getFullYear(), o;
+    var fyS = $("st-fy"), oy = $("occ-y"), om = $("occ-m");
+    for (i = y - 3; i <= y + 1; i++) { o = document.createElement("option"); o.value = i; o.textContent = i + "年度"; fyS.appendChild(o); }
+    fyS.value = String(y - 1);
+    o = document.createElement("option"); o.value = ""; o.textContent = "（未選択）"; oy.appendChild(o);
+    for (i = 2026; i <= 2030; i++) { o = document.createElement("option"); o.value = i; o.textContent = i + "年"; oy.appendChild(o); }
+    o = document.createElement("option"); o.value = ""; o.textContent = "（未選択）"; om.appendChild(o);
+    for (i = 1; i <= 12; i++) { o = document.createElement("option"); o.value = i; o.textContent = i + "月"; om.appendChild(o); }
+    renderStaff(); renderSettings();
+    $("type").addEventListener("change", function () { readStaff(); renderSettings(); });
+    $("add-staff").addEventListener("click", function () { readStaff(); if (staffState.length < 30) staffState.push({ sewa: "", seikatsu: "", leave: "" }); renderStaff(); render(); });
+    $("staff-rows").addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-del]") : null;
+      if (!b) return;
+      readStaff(); staffState.splice(Number(b.getAttribute("data-del")), 1); renderStaff(); render();
+    });
+    document.addEventListener("input", function (ev) { if (ev.target && /^st-/.test(ev.target.id)) renderStay(); else { readStaff(); render(); } });
+    document.addEventListener("change", function (ev) { if (ev.target && /^st-/.test(ev.target.id)) renderStay(); else { readStaff(); render(); } });
+    $("copy").addEventListener("click", function () {
+      var text = lastText, btn = $("copy");
+      function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    });
+    renderStay(); render();
+  })();
+})();
+</script>
+</body>
+</html>
