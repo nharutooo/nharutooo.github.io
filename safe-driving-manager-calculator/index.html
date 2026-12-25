@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>安全運転管理者 何台から？副安全運転管理者の人数と届出期限</title>
+<meta name="description" content="白ナンバー車の台数から、安全運転管理者・副安全運転管理者の必要人数、選任の届出期限、候補者の資格（30歳・欠格2年）を複数事業所まとめて判定。バイクは0.5台、原付は除外。無料。">
+<link rel="canonical" href="https://nhonyx.com/safe-driving-manager-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="安全運転管理者 何台から？副安全運転管理者の人数と届出期限">
+<meta property="og:description" content="白ナンバー車の台数から、安全運転管理者・副安全運転管理者の必要人数、選任の届出期限、候補者の資格（30歳・欠格2年）を複数事業所まとめて判定。バイクは0.5台、原付は除外。無料。">
+<meta property="og:url" content="https://nhonyx.com/safe-driving-manager-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #146c2e; --ok-bg: #e6f4ea; --warn: #8a5300; --warn-bg: #fff4d6; --warn-line: #e8c46a;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1d3325; --warn: #f2c15b; --warn-bg: #3a2f14; --warn-line: #6b5520;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .office-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .office-head h2 { font-size: 18px; margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .grid .wide { grid-column: 1 / -1; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: var(--arrow); background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 8px;
+    text-overflow: ellipsis;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; }
+  .check input { width: 22px; height: 22px; flex: none; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  details { border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; background: var(--bg); }
+  summary { cursor: pointer; font-weight: 600; padding: 10px 14px; min-height: 44px; display: flex; align-items: center; }
+  .cand { padding: 4px 14px 12px; }
+  .cand h3 { font-size: 16px; margin: 12px 0 6px; }
+  .cres { margin: 8px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 15px; line-height: 1.6; }
+  .cres ul { margin: 4px 0 0; padding-left: 20px; }
+  .tone-ok { background: var(--ok-bg); color: var(--ok); }
+  .tone-ng { background: var(--err-bg); color: var(--err); }
+  .tone-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .tone-info { background: var(--accent-weak); color: var(--text); }
+  .nobr { white-space: nowrap; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 0 8px; border-radius: 999px; line-height: 22px; white-space: nowrap; vertical-align: 1px; }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.ng { background: var(--err-bg); color: var(--err); }
+  #results h2 { font-size: 20px; margin: 8px 0 10px; }
+  #results h3 { font-size: 17px; margin: 0 0 6px; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .tbl th, .tbl td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.5; }
+  .tbl th { background: var(--accent-weak); font-size: 14px; }
+  .tbl th:nth-child(-n+4) { white-space: nowrap; }
+  .tbl td:nth-child(3), .tbl td:nth-child(4) { min-width: 4.5em; }
+  .tbl td:nth-child(4) { white-space: nowrap; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .sumline { margin: 10px 0 0; font-size: 15px; color: var(--sub); }
+  .dl { margin: 0; }
+  .dl > div { display: grid; grid-template-columns: 9em 1fr; gap: 2px 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  .dl > div:last-child { border-bottom: 0; }
+  .dl dt { font-weight: 600; color: var(--sub); font-size: 15px; }
+  .dl dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .sub { font-size: 14px; color: var(--sub); }
+  .confirm-box { margin: 12px 0 16px; }
+  .confirm-box ul { margin: 6px 0 0; padding-left: 20px; }
+  .confirm-box li { margin: 6px 0; }
+  .res-actions { display: flex; justify-content: flex-end; margin: 4px 0 12px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; font-size: 15px; width: 100%; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; line-height: 1.5; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 640px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .tbl, .tbl tbody, .tbl tr, .tbl td { display: block; width: 100%; }
+    .tbl thead { display: none; }
+    .tbl tr { border-bottom: 1px solid var(--line); padding: 6px 0; }
+    .tbl tr:last-child { border-bottom: 0; }
+    .tbl td { border: 0; padding: 3px 10px; }
+    .tbl td { white-space: normal !important; position: relative; padding-left: 9.5em; min-height: 1.5em; }
+    .tbl td::before { content: attr(data-label); position: absolute; left: 10px; width: 8.5em; font-size: 14px; color: var(--sub); font-weight: 600; }
+    .tbl td[colspan] { padding-left: 10px; }
+    .tbl td[colspan]::before { content: none; }
+    .dl > div { grid-template-columns: minmax(0, 1fr); }
+    .text table, .text tbody, .text tr, .text td { display: block; width: 100%; }
+    .text thead { display: none; }
+    .text tr { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 8px; overflow: hidden; }
+    .text td { border: 0; padding: 4px 10px; }
+    .text td:first-child { font-weight: 700; background: var(--accent-weak); }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>安全運転管理者・副安全運転管理者 選任判定</h1>
+  <p class="lead">白ナンバー車の台数を入れると、安全運転管理者・副安全運転管理者が何人必要か、いつまでに届け出るか、候補者が選任できるかを事業所ごとにまとめて判定します。入力すると自動で結果が出ます。</p>
+
+  <section aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">事業所ごとに入力する</h2>
+    <div id="offices"></div>
+    <p><button type="button" class="btn" id="add-office">＋ 事業所を追加</button> <span class="sub" id="add-note">最大10事業所まで</span></p>
+  </section>
+
+  <section id="results" aria-live="polite" aria-labelledby="results-heading">
+    <h2 id="results-heading">判定結果</h2>
+    <div id="results-body"><p class="hint">台数を入れると、ここに結果が出ます。</p></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>事業所ごとに、業態（一般／自動車運転代行業／運送事業者など）を選び、白ナンバー車の台数を入れます。リース車や、業務に使う社員の私有車も台数に含めます。</li>
+      <li>選任（予定）日を入れると、届出期限が出ます。例：2026-04-01 と入れると期限は2026年4月16日（木）、早めの目安は4月15日です。</li>
+      <li>候補者の欄を開き、生年月日・経験月数などを入れると、その人を選任できるかと、選任できる日が出ます。氏名を入れると、同じ人を複数の事業所に入れていないかも確認できます。</li>
+      <li>「結果をコピー」で、結果を文章で貼り付けられます。</li>
+    </ol>
+
+    <h2>計算の仕組み</h2>
+    <p>道路交通法74条の3と同法施行規則9条の8・9条の9・9条の11に沿って計算しています。</p>
+    <table>
+      <thead><tr><th>項目</th><th>ルール</th></tr></thead>
+      <tbody>
+        <tr><td>安全運転管理者</td><td>使用の本拠ごとに、乗車定員11人以上の車が1台、またはその他の車が5台以上で1人。</td></tr>
+        <tr><td>副安全運転管理者</td><td>合計20台以上で、20台ごとに1人（20〜39台で1人、40〜59台で2人）。</td></tr>
+        <tr><td>バイク（二輪）</td><td>1台を0.5台として数えます。原動機付自転車（原付・新基準原付を含む）は数えません。</td></tr>
+        <tr><td>自動車運転代行業</td><td>営業所ごとに台数を問わず管理者1人。随伴用自動車が10台以上で10台ごとに副1人。</td></tr>
+        <tr><td>届出期限</td><td>選任した日から15日以内。期限日が休日なら休日の翌日まで延びる考え方で計算します。</td></tr>
+        <tr><td>候補者の資格</td><td>管理者は20歳以上（副を置くときは30歳以上）で実務2年以上（教習修了者は1年以上）。副は20歳以上で実務1年以上または運転3年以上。公安委員会の認定でも可。解任命令や違反行為から2年たっていない人は選任できません。</td></tr>
+      </tbody>
+    </table>
+    <p><b>計算例：</b>その他の自動車4台と普通二輪1台は 4＋1×0.5＝4.5台で、5台に届かないため管理者は不要です（あと四輪1台か二輪1台で必要になります）。その他の自動車39台と二輪1台は39.5台で副1人、あと0.5台で副2人です。2026年4月14日に選任すると、15日目の4月29日は昭和の日のため、休日の翌日まで延ばした期限は4月30日（木）の計算になります。初日を含めた場合の早めの目安は4月28日（火）です。休日の扱いは都道府県の休日条例で異なることがあるため、要確認です（確認先：管轄警察署の交通課・都道府県の休日条例）。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは目安です。最終的な要否・人数・届出は、使用の本拠を管轄する警察署（交通課）で確認してください。次の点は断定せず「要確認」と表示します。</p>
+    <ul>
+      <li><b>運送事業者などの白ナンバー車：</b>法令上、運送事業者は対象外とされますが、白ナンバー車を使う事業所の扱いは公式資料でも書き方が分かれます（条文は事業者単位、運輸支局の資料は事業所単位）。そのため「対象外（要確認）」と「一般として数えた場合」の両方を出します。黒ナンバーの貨物軽自動車運送事業者は「一般」で判定します。</li>
+      <li><b>届出期限：</b>初日を数えない計算（民法140条）で期限日を出し、初日を含めた場合の日（選任日＋14日）を「早めの目安」として並べます。休日は土日・祝日・12月29日〜1月3日で計算しており、都道府県の休日条例で異なることがあります。</li>
+      <li><b>欠格2年：</b>違反行為をした日（判決日や処分日ではありません）や解任命令の日から2年の満了日を出し、選任できるのは満了日の翌日からとします。満了日の前後3日は要確認です。</li>
+      <li><b>年齢：</b>誕生日の当日から満年齢として判定します。法律上は誕生日の前日の終わりに満年齢になるため、判定は1日厳しめ（安全側）です。誕生日の前日に選任する場合は警察署に確認してください。</li>
+      <li><b>使用の本拠・算入する車・実務経験の該当性：</b>警察が実態で判断します。経験は満月数で入力してください。</li>
+      <li><b>自動車運転代行業：</b>変更の届出は代行業法8条・国家公安委員会関係の施行規則8条により変更日から10日（登記事項証明書を添付する場合は20日）以内ですが、県警のページには「15日以内」とだけ書かれた例もあり、日付は計算していません。随伴用の二輪を0.5台とする扱いは条文の組み合わせによる解釈です。</li>
+      <li><b>法定講習：</b>受講の頻度は法令に定めがなく、京都府警は「年度に1回」、鳥取県の規程は「おおむね年1回」と書き方が異なります。管轄の案内に従ってください。</li>
+      <li>入力した内容（氏名・生年月日を含む）は端末のブラウザ内だけで処理し、送信も保存もしません。ページを閉じると消えます。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>安全運転管理者は何台から必要ですか？</h3>
+    <p>使用の本拠ごとに、乗車定員11人以上の自動車を1台以上、またはそれ以外の自動車を5台以上使う場合に必要です。バイクは1台を0.5台として数えるため、バイクだけなら10台で5台分になります。</p>
+    <h3>副安全運転管理者は何人必要ですか？</h3>
+    <p>自動車の台数が合計20台以上になると、20台ごとに1人です。20〜39台で1人、40〜59台で2人、60〜79台で3人になります。11人以上の車も1台として合計に入ります。</p>
+    <h3>バイクや原付は台数に入りますか？</h3>
+    <p>大型・普通二輪などのバイクは0.5台として入ります。原動機付自転車（原付）は自動車に当たらないため、数えません。</p>
+    <h3>選任の届出はいつまでですか？</h3>
+    <p>選任した日から15日以内に、管轄の警察署へ届け出ます。期限日が休日のときの扱いは都道府県で異なることがあるため、早めの目安も確認してください。</p>
+    <h3>安全運転管理者になれる人の条件は？</h3>
+    <p>20歳以上（副安全運転管理者を置く事業所では30歳以上）で、運転の管理の実務経験が2年以上（教習修了者は1年以上）などの要件があります。解任命令や違反行為から2年たっていない人は選任できません。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var MAX_COUNT = 9999, MAX_MONTHS = 1200;
+
+  /* ---------- 日付の部品（通し日数。時差・夏時間に頼らない） ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s;
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function toDays(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function fromDays(n) { var t = new Date(n * 86400000); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
+  function iso(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+  function split(s) { var p = s.split("-"); return [+p[0], +p[1], +p[2]]; }
+  function addDays(s, n) { var p = split(s); return iso.apply(null, fromDays(toDays(p[0], p[1], p[2]) + n)); }
+  function diffDays(a, b) { var p = split(a), q = split(b); return toDays(p[0], p[1], p[2]) - toDays(q[0], q[1], q[2]); }
+  function dow(y, m, d) { return (toDays(y, m, d) % 7 + 11) % 7; } /* 1970-01-01=木(4) */
+  function weekday(s) { var p = split(s); return WD[dow(p[0], p[1], p[2])]; }
+
+  /** 日付を読む。成功 {ok,iso}／空 {empty}／失敗 {error,fix} */
+  function parseDate(s, min, max, label) {
+    var t = norm(s).replace(/\s/g, "").replace(/[‐-―−ー／\/.]/g, "-");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return { ok: false, error: label + "を日付として読み取れません。", fix: "「2026-04-01」のように、年-月-日で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) {
+      return { ok: false, error: label + "（" + y + "年" + mo + "月" + d + "日）は実在しない日付です。", fix: "月と日を確かめて入力してください。" };
+    }
+    var r = iso(y, mo, d);
+    if (r < min || r > max) {
+      return { ok: false, error: label + "が対応する範囲（" + min.slice(0, 4) + "〜" + max.slice(0, 4) + "年）の外です。", fix: min.slice(0, 4) + "〜" + max.slice(0, 4) + "年の日付で入力してください。" };
+    }
+    return { ok: true, iso: r };
+  }
+
+  /* ---------- 祝日（祝日法の規則から計算。2020〜2099年） ---------- */
+  function nthMonday(y, m, n) {
+    var first = dow(y, m, 1);
+    return 1 + ((8 - first) % 7) + 7 * (n - 1);
+  }
+  function equinox(y, spring) {
+    var a = spring ? 20.8431 : 23.2488;
+    return Math.floor(a + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+  }
+  function baseHoliday(y, m, d) {
+    if (m === 1) return d === 1 || d === nthMonday(y, 1, 2);
+    if (m === 2) return d === 11 || (y >= 2020 && d === 23);
+    if (m === 3) return d === equinox(y, true);
+    if (m === 4) return d === 29;
+    if (m === 5) return d >= 3 && d <= 5;
+    if (m === 7) {
+      if (y === 2020) return d === 23 || d === 24;
+      if (y === 2021) return d === 22 || d === 23;
+      return d === nthMonday(y, 7, 3);
+    }
+    if (m === 8) return d === (y === 2020 ? 10 : y === 2021 ? 8 : 11);
+    if (m === 9) return d === nthMonday(y, 9, 3) || d === equinox(y, false);
+    if (m === 10) return y >= 2022 && d === nthMonday(y, 10, 2);
+    if (m === 11) return d === 3 || d === 23;
+    return false;
+  }
+  function baseAt(n) { var p = fromDays(n); return baseHoliday(p[0], p[1], p[2]); }
+  function isNationalHoliday(s) {
+    var p = split(s), n = toDays(p[0], p[1], p[2]);
+    if (baseAt(n)) return true;
+    /* 振替休日：直前に続く祝日の先頭が日曜 */
+    var q = n - 1;
+    while (baseAt(q)) {
+      var f = fromDays(q);
+      if (dow(f[0], f[1], f[2]) === 0) return true;
+      q--;
+    }
+    /* 国民の休日：前後が祝日の平日 */
+    if (dow(p[0], p[1], p[2]) !== 0 && baseAt(n - 1) && baseAt(n + 1)) return true;
+    return false;
+  }
+  function isHoliday(s) {
+    var p = split(s), w = dow(p[0], p[1], p[2]);
+    if (w === 0 || w === 6) return true;
+    if ((p[1] === 12 && p[2] >= 29) || (p[1] === 1 && p[2] <= 3)) return true;
+    return isNationalHoliday(s);
+  }
+
+  /* ---------- 数の部品 ---------- */
+  var LABELS = { big11: "11人以上の台数", other: "その他の台数", moto: "二輪の台数", scooter: "原付の台数", escort4: "随伴用（四輪）の台数", escort2: "随伴用（二輪）の台数" };
+  function parseCount(s, label) {
+    var t = norm(s).replace(/[\s,]/g, "").replace(/[‐-―−ー]/g, "-");
+    if (t === "") return { ok: true, value: 0, blank: true };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { ok: false, error: label + "を数として読み取れません。", fix: "半角の数字だけで入力してください（例：12）。" };
+    var v = Number(t);
+    if (t.indexOf(".") >= 0) return { ok: false, error: label + "は整数で入力します。", fix: "小数は使えません。二輪も1台ずつ数えて整数で入力してください（0.5台への換算は自動です）。" };
+    if (v < 0) return { ok: false, error: label + "がマイナスです。", fix: "0以上の整数で入力してください。" };
+    if (v > MAX_COUNT) return { ok: false, error: label + "が大きすぎます。", fix: "9,999以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function parseMonths(s, label) {
+    var t = norm(s).replace(/[\s,]/g, "").replace(/[‐-―−ー]/g, "-");
+    if (t === "") return { ok: true, value: 0, blank: true };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { ok: false, error: label + "を数として読み取れません。", fix: "半角の数字で、満の月数を入力してください（例：24）。" };
+    if (t.indexOf(".") >= 0) return { ok: false, error: label + "は整数で入力します。", fix: "満月数（端数は切り捨て）で入力してください。" };
+    var v = Number(t);
+    if (v < 0) return { ok: false, error: label + "がマイナスです。", fix: "0以上の月数で入力してください。" };
+    if (v > MAX_MONTHS) return { ok: false, error: label + "が大きすぎます。", fix: "1,200か月以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  function formatCount(v) {
+    var s = (Math.round(v * 10) / 10).toFixed(1);
+    if (/\.0$/.test(s)) s = s.slice(0, -2);
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function formatDate(s) {
+    var p = split(s);
+    return p[0] + "年" + p[1] + "月" + p[2] + "日（" + weekday(s) + "）";
+  }
+
+  /* ---------- 候補者 ---------- */
+  function birthdayIn(birth, y) { /* y年の誕生日。2/29生まれの平年は3/1（安全側） */
+    var p = split(birth);
+    if (p[1] === 2 && p[2] === 29 && !isLeap(y)) return iso(y, 3, 1);
+    return iso(y, p[1], p[2]);
+  }
+  function ageOn(birth, sel) {
+    var y = +sel.slice(0, 4), a = y - +birth.slice(0, 4);
+    if (sel < birthdayIn(birth, y)) a--;
+    return a;
+  }
+  function addYearsEnd(s, n) { /* n年後の同じ月日（なければ月末） */
+    var p = split(s), y = p[0] + n, d = Math.min(p[2], dim(y, p[1]));
+    return iso(y, p[1], d);
+  }
+
+  function judgeCandidate(role, c, selDate, subs) {
+    c = c || {};
+    var errors = {};
+    var birth = parseDate(c.birth, "1900-01-01", "2099-12-31", "生年月日");
+    if (birth.empty) return { ok: false, empty: true };
+    if (!birth.ok) errors.birth = birth;
+    var sel = parseDate(selDate, "2020-01-01", "2099-12-31", "選任日");
+    if (sel.empty) { if (!errors.birth) return { ok: false, needDate: true }; }
+    else if (!sel.ok) errors.selDate = sel;
+    var jit = parseMonths(c.jitsumu, "運転の管理の実務経験");
+    if (!jit.ok) errors.jitsumu = jit;
+    var unt = role === "sub" ? parseMonths(c.unten, "運転経験") : { ok: true, value: 0 };
+    if (!unt.ok) errors.unten = unt;
+    var kind = c.kekkaku === "kainin" || c.kekkaku === "ihan" ? c.kekkaku : "none";
+    var kd = null;
+    if (kind !== "none") {
+      kd = parseDate(c.kekkakuDate, "1900-01-01", "2099-12-31", kind === "kainin" ? "解任命令の日" : "違反行為をした日");
+      if (kd.empty) errors.kekkakuDate = { error: "欠格の日付が空です。", fix: "解任命令の日、または違反行為をした日（判決日や処分日ではない）を入力してください。" };
+      else if (!kd.ok) errors.kekkakuDate = kd;
+    }
+    if (!errors.birth && sel.ok && birth.iso > sel.iso) errors.birth = { error: "生年月日が選任日より後です。", fix: "生年月日を確かめてください。" };
+    if (kd && kd.ok && sel.ok && kd.iso > sel.iso) {
+      errors.kekkakuDate = { error: "欠格の日付が選任日より後です。", fix: "違反行為をした日（判決日や処分日ではない）を入力してください。選任日以前の日付にします。" };
+    }
+    var keys = Object.keys(errors);
+    if (keys.length) {
+      var first = errors[keys[0]];
+      return { ok: false, errors: errors, error: first.error, fix: first.fix };
+    }
+    if (sel.empty) return { ok: false, needDate: true };
+
+    var selI = sel.iso, birthI = birth.iso;
+    var isMgr = role === "mgr";
+    var minAge = isMgr && subs >= 1 ? 30 : 20;
+    var age = ageOn(birthI, selI);
+    var confirm = ["U6"];
+    var reasons = [];
+    var ageOk = age >= minAge;
+    var reach = null;
+    if (!ageOk) {
+      reach = birthdayIn(birthI, +birthI.slice(0, 4) + minAge);
+      reasons.push("年齢が足りません（" + age + "歳。" + minAge + "歳以上が必要" + (isMgr && minAge === 30 ? "：副を置く事業所のため" : "") + "）。");
+      if (reach === addDays(selI, 1)) confirm.push("age-eve");
+    }
+    var expOk, expText;
+    if (isMgr) {
+      expOk = c.nintei === true || jit.value >= 24 || (c.kyoshu === true && jit.value >= 12);
+      expText = "実務経験 " + jit.value + "か月" + (c.kyoshu ? "（教習修了）" : "");
+      if (!expOk) reasons.push("実務経験が足りません（" + expText + "。実務2年＝24か月以上、教習修了者は12か月以上）。");
+    } else {
+      expOk = c.nintei === true || jit.value >= 12 || unt.value >= 36;
+      expText = "実務経験 " + jit.value + "か月・運転経験 " + unt.value + "か月";
+      if (!expOk) reasons.push("経験が足りません（" + expText + "。実務12か月以上、または運転36か月以上）。");
+    }
+    if (!expOk && c.nintei !== true) confirm.push("nintei-hint");
+    var kekOk = true, kek = null, from = null;
+    if (kind !== "none" && kd && kd.ok) {
+      var until = addYearsEnd(kd.iso, 2);
+      kek = { until: until, kind: kind };
+      confirm.push("U5");
+      if (Math.abs(diffDays(selI, until)) <= 3) confirm.push("kekkaku-edge");
+      if (selI <= until) {
+        kekOk = false;
+        reasons.push("欠格期間中です（満了日 " + formatDate(until) + "。安全側の計算では、選任できるのは満了日の翌日 " + formatDate(addDays(until, 1)) + " からです。要確認：管轄警察署）。");
+      }
+    }
+    var can = ageOk && expOk && kekOk;
+    if (!can && expOk) {
+      var cands = [];
+      if (!ageOk) cands.push(reach);
+      if (!kekOk) cands.push(addDays(kek.until, 1));
+      cands.sort();
+      from = cands[cands.length - 1];
+    }
+    return { ok: true, role: role, age: age, minAge: minAge, can: can, availableFrom: from, kekkaku: kek, confirm: confirm, reasons: reasons, expText: expText, ageOk: ageOk, expOk: expOk, kekOk: kekOk };
+  }
+
+  /* ---------- 事業所 ---------- */
+  function judgeOffice(o) {
+    o = o || {};
+    var type = o.type === "daiko" || o.type === "transport" ? o.type : "general";
+    var fields = type === "daiko" ? ["escort4", "escort2"] : ["big11", "other", "moto", "scooter"];
+    var vals = {}, errors = {}, blanks = 0;
+    fields.forEach(function (k) {
+      var r = parseCount(o[k], LABELS[k]);
+      if (!r.ok) errors[k] = r; else { vals[k] = r.value; if (r.blank) blanks++; }
+    });
+    var anyErr = Object.keys(errors).length > 0;
+    if (!anyErr && blanks === fields.length) return { ok: false, empty: true };
+    var sel = parseDate(o.selDate, "2020-01-01", "2099-12-31", "選任日");
+    if (!sel.ok && !sel.empty) errors.selDate = sel;
+    if (Object.keys(errors).length) return { ok: false, errors: errors };
+
+    var daiko = type === "daiko";
+    var t2, needMgr, subs, base, scooter = 0;
+    if (daiko) {
+      t2 = vals.escort4 * 2 + vals.escort2; base = 10; needMgr = true;
+    } else {
+      t2 = (vals.big11 + vals.other) * 2 + vals.moto; base = 20;
+      needMgr = vals.big11 >= 1 || t2 >= 10;
+      scooter = vals.scooter;
+    }
+    var line2 = base * 2;
+    subs = Math.floor(t2 / line2);
+    var total = t2 / 2;
+    var lineN = (subs + 1) * base;
+    var rem2 = lineN * 2 - t2;
+    var r = {
+      ok: true, type: type, total: total, needMgr: needMgr, subs: subs, minAge: subs >= 1 ? 30 : 20,
+      base: base, scooter: scooter, vals: vals,
+      toNext: { line: lineN, remain: rem2 / 2, four: Math.ceil(rem2 / 2), two: rem2 },
+      toDrop: null, toMgr: null, deadline: null, confirm: ["U2"]
+    };
+    if (subs >= 1) {
+      var d2 = t2 - subs * line2;
+      r.toDrop = { four: Math.floor(d2 / 2) + 1, two: d2 + 1 };
+    }
+    if (!needMgr) { var n2 = 10 - t2; r.toMgr = { four: Math.ceil(n2 / 2), two: n2 }; }
+    if (scooter > 0) r.confirm.push("scooter");
+    if (daiko) {
+      r.filing = "daiko";
+      r.confirm.push("daiko-filing", "daiko-other-cars");
+      if (vals.escort2 > 0) r.confirm.push("moto-escort");
+    } else if (sel.ok) {
+      var raw = addDays(sel.iso, 15), date = raw;
+      while (isHoliday(date)) date = addDays(date, 1);
+      r.deadline = { raw: raw, rawWd: weekday(raw), date: date, wd: weekday(date), early: addDays(sel.iso, 14), shifted: date !== raw };
+      r.confirm.push("deadline");
+      var rp = split(raw);
+      if ((rp[1] === 12 && rp[2] >= 29) || (rp[1] === 1 && rp[2] <= 3)) r.confirm.push("new-year");
+    }
+    if (sel.ok) r.selDate = sel.iso;
+    if (type === "transport") {
+      var ref = judgeOffice(Object.assign({}, o, { type: "general" }));
+      return { ok: true, type: type, excluded: true, ref: ref, confirm: ["U1"] };
+    }
+    var cands = {};
+    ["mgr", "sub"].forEach(function (role) {
+      var c = o[role];
+      if (c && String(c.birth == null ? "" : c.birth).trim() !== "") cands[role] = judgeCandidate(role, c, o.selDate, role === "mgr" ? subs : 0);
+    });
+    r.cands = cands;
+    return r;
+  }
+
+  function personKey(c) {
+    if (!c) return null;
+    var n = norm(c.name).replace(/\s/g, "").toLowerCase();
+    var b = parseDate(c.birth, "1900-01-01", "2099-12-31", "");
+    if (!n || !b.ok) return null;
+    return n + "|" + b.iso;
+  }
+
+  function judgeAll(list) {
+    var offices = (list || []).map(judgeOffice);
+    var groups = {}, order = [];
+    (list || []).forEach(function (o, i) {
+      ["mgr", "sub"].forEach(function (role) {
+        var k = personKey(o && o[role]);
+        if (!k) return;
+        if (!groups[k]) { groups[k] = { name: String(o[role].name).trim(), birth: k.split("|")[1], offices: [] }; order.push(k); }
+        if (groups[k].offices.indexOf(i) < 0) groups[k].offices.push(i);
+      });
+    });
+    var duplicates = order.map(function (k) { return groups[k]; }).filter(function (g) { return g.offices.length >= 2; });
+    var sum = { count: 0, mgr: 0, sub: 0 };
+    offices.forEach(function (r) {
+      if (!r.ok) return;
+      sum.count++;
+      if (r.excluded) return;
+      if (r.needMgr) sum.mgr++;
+      sum.sub += r.subs;
+    });
+    return { offices: offices, duplicates: duplicates, summary: sum };
+  }
+
+  /* ---- 表示用の文面（画面とコピーで共通。テストできるよう計算側に置く） ---- */
+  var CAND_FLAG = ["U5", "kekkaku-edge", "age-eve"];
+  function candView(r) {
+    var flag = r.confirm.some(function (c) { return CAND_FLAG.indexOf(c) >= 0; });
+    var tone = r.can ? (flag ? "warn" : "ok") : (flag ? "warn" : "info");
+    var head = r.can ? "選任できる見込み" : "いまは選任できません";
+    var from = "";
+    if (!r.can) from = r.availableFrom ? "早ければ " + formatDate(r.availableFrom) + " から選任できます（目安。安全側の計算なので要確認：管轄警察署）。" : "経験が要件を満たすまで、選任できる日は決められません。";
+    return { tone: tone, head: head, badge: flag, from: from };
+  }
+  function mgrCell(r) { /* 一覧表「管理者」列の文言（運送事業者などは参考値を併記） */
+    if (r.excluded) return "対象外（参考：一般として数えた場合 " + (r.ref.needMgr ? "1人" : "不要") + "）";
+    return r.needMgr ? "1人" : "不要";
+  }
+  function textSummary(all, names) {
+    var L = ["【安全運転管理者・副安全運転管理者 選任判定】"];
+    var hasDl = false, hasU1 = false, hasCandFlag = false;
+    all.offices.forEach(function (r, i) {
+      if (!r.ok) return;
+      var s = names[i] + "：";
+      if (r.excluded) {
+        hasU1 = true;
+        s += "対象外（要確認）。一般として数えた場合は管理者" + (r.ref.needMgr ? "1" : "0") + "人・副" + r.ref.subs + "人（算入" + formatCount(r.ref.total) + "台）";
+        if (r.ref.deadline) { hasDl = true; s += "／参考の届出期限 " + formatDate(r.ref.deadline.date) + "（早めの目安 " + formatDate(r.ref.deadline.early) + "・要確認）"; }
+        s += "／確認先：管轄警察署の交通課";
+      } else {
+        s += "算入" + formatCount(r.total) + "台／管理者" + (r.needMgr ? "1" : "0") + "人・副" + r.subs + "人";
+        if (r.deadline) { hasDl = true; s += "／届出期限 " + formatDate(r.deadline.date) + "（早めの目安 " + formatDate(r.deadline.early) + "・要確認）"; }
+        if (r.filing === "daiko") s += "／変更届出は変更日から10日（登記事項証明書を添付する場合は20日）以内（要確認。日付は計算していません。根拠：代行業法8条・国家公安委員会関係の施行規則8条）";
+        ["mgr", "sub"].forEach(function (role) {
+          var c = r.cands && r.cands[role];
+          if (!c || !c.ok) return;
+          var v = candView(c);
+          if (v.badge) hasCandFlag = true;
+          s += "／" + (role === "mgr" ? "管理者候補" : "副候補") + "：" + v.head + (v.badge ? "（要確認）" : "") + (v.from ? "。" + v.from : "");
+        });
+      }
+      L.push(s);
+    });
+    if (hasDl) L.push("※届出期限は選任日の翌日から数えた15日目で、休日なら休日の翌日まで延ばした日です。休日の扱いは都道府県の休日条例で異なることがあるため、早めの目安の日までの届出が安心です（確認先：管轄警察署の交通課・都道府県の休日条例）。");
+    if (hasU1) L.push("※運送事業者などの白ナンバー車の扱いは公式資料でも書き方が分かれるため、「対象外」と「一般として数えた場合」を両方示しています（要確認。確認先：管轄警察署の交通課）。");
+    if (hasCandFlag) L.push("※候補者の欠格2年・誕生日前後は安全側の計算です。満了日の前後3日などの境目は要確認です（確認先：管轄警察署）。");
+    L.push("※目安です。最終確認は管轄警察署（交通課）で。");
+    return L.join("\n");
+  }
+
+  return {
+    candView: candView, mgrCell: mgrCell, textSummary: textSummary,
+    judgeOffice: judgeOffice, judgeAll: judgeAll, judgeCandidate: judgeCandidate,
+    isHoliday: isHoliday, isNationalHoliday: isNationalHoliday, weekday: weekday, addDays: addDays,
+    formatCount: formatCount, formatDate: formatDate
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var MAX_OFFICES = 10;
+  var $ = function (id) { return document.getElementById(id); };
+  var officesEl = $("offices"), resBody = $("results-body"), addBtn = $("add-office");
+  var seq = 0;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; });
+  }
+
+  /* 要確認の文言（核心 U1・U3・U5 は断定せず、理由と確認先を出す） */
+  var CONF = {
+    U1: { core: true, title: "運送事業者などの白ナンバー車（U1）", text: "法令上は運送事業者は対象外です。白ナンバー車を使う事業所の扱いは、公式資料でも書き方が分かれます（条文は事業者単位、運輸支局の資料は事業所単位）。そのため「対象外（要確認）」と「一般として数えた場合」の両方を表示しています。", who: "管轄警察署の交通課" },
+    deadline: { core: true, title: "届出期限の数え方と休日（U3）", text: "選任日の翌日から数えて15日目を期限日とし、休日なら休日の翌日まで延ばしています（民法140条・地方自治法4条の2第4項）。初日を含める読み方もあるため、選任日＋14日を「早めの目安」として並べています。休日は土日・祝日・12/29〜1/3 で計算しており、休日の扱いは都道府県の条例で異なります。", who: "管轄警察署の交通課・都道府県の休日条例" },
+    "new-year": { title: "年末年始にかかる期限", text: "期限日が12/29〜1/3にあたります。年末年始が休日になるかは都道府県の条例によるため、早めの目安の日までに届け出ると安心です。", who: "管轄警察署の交通課" },
+    U5: { core: true, title: "欠格2年の満了日（U5）", text: "民法の期間計算で満了日を出し、選任できるのは満了日の翌日からとしています（安全側）。解説する公式資料が見当たらないため、断定はしません。", who: "管轄警察署" },
+    "kekkaku-edge": { core: true, title: "欠格の満了日の前後3日（U5）", text: "満了日の前後3日以内は境目のため、必ず警察署で確認してください。", who: "管轄警察署" },
+    "age-eve": { title: "誕生日の前日の選任", text: "法律上は誕生日の前日の終わりに満年齢になるため、実際には選任できる可能性があります。このツールは誕生日の当日から可とする安全側で判定しています。", who: "管轄警察署" },
+    "nintei-hint": { title: "公安委員会の認定", text: "経験が足りない場合でも、公安委員会の認定で要件を満たせることがあります。認定ありにチェックを入れると反映されます。", who: "管轄警察署" },
+    U2: { title: "使用の本拠・算入する車の範囲（U2）", text: "どの場所を1つの使用の本拠とみるか、どの車を台数に含めるか（社長車・整備中の車など）は、実態により警察が判断します。境目に近い場合は相談してください。", who: "本拠を管轄する警察署" },
+    U6: { title: "実務経験の該当性（U6）", text: "実務経験に当たるかどうかは、届出の経歴書をもとに警察が判断します。入力した月数で計算しています。足りない場合も、公安委員会の認定で要件を満たせることがあります。", who: "管轄警察署" },
+    scooter: { title: "原付の扱い（U4）", text: "新基準原付も法上は原動機付自転車のため、台数に含めていません。", who: "" },
+    "moto-escort": { title: "二輪の随伴用自動車（U4）", text: "二輪の随伴用自動車は条文の組み合わせにより0.5台として数えています。警察の明示は見つかっていません。", who: "管轄警察署" },
+    "daiko-filing": { title: "代行業の届出", text: "代行業は15日の届出ではなく、代行業法8条・国家公安委員会関係の施行規則8条による変更届出（変更日から10日、登記事項証明書を添付する場合は20日以内）です。県警ページに「15日以内」とだけ書かれた例があり、日付は計算していません。", who: "管轄警察署" },
+    "daiko-other-cars": { title: "代行業者のそれ以外の白ナンバー車", text: "代行業の営業所以外で使う白ナンバー車を一般のルールで別に判定するかは、条文ではっきりしません。一般の事業所は別カードで入力し、必要なら警察署に確認してください。", who: "管轄警察署" }
+  };
+  var TYPES = [["general", "一般の事業所"], ["daiko", "自動車運転代行業"], ["transport", "運送事業者など"]];
+  var KEK = [["none", "なし"], ["ihan", "違反行為から2年未満"], ["kainin", "解任命令から2年未満"]];
+
+  function field(id, label, extra) {
+    extra = extra || {};
+    return '<div class="field' + (extra.wide ? " wide" : "") + '"><label for="' + id + '">' + label + '</label>' +
+      '<input type="text" id="' + id + '" data-f="' + extra.f + '" inputmode="' + (extra.mode || "numeric") + '" autocomplete="off"' + (extra.ph ? ' placeholder="' + extra.ph + '"' : "") + ' aria-describedby="' + id + '-err">' +
+      (extra.hint ? '<p class="hint">' + extra.hint + "</p>" : "") + '<p class="err" id="' + id + '-err" data-err="' + extra.f + '" hidden></p></div>';
+  }
+  function candBlock(n, role) {
+    var p = "o" + n + "-" + role + "-", isM = role === "mgr", k = role + ".";
+    return '<h3>' + (isM ? "安全運転管理者の候補者" : "副安全運転管理者の候補者") + '</h3><div class="grid">' +
+      field(p + "name", "氏名（任意）", { f: k + "name", mode: "text", hint: "同じ人を複数の事業所に入れていないか確認するために使います。" }) +
+      field(p + "birth", "生年月日", { f: k + "birth", mode: "text", ph: "例：1985-04-01" }) +
+      field(p + "jitsumu", "運転の管理の実務経験（満月数）", { f: k + "jitsumu", ph: "例：24" }) +
+      (isM ? "" : field(p + "unten", "運転経験（満月数）", { f: k + "unten", ph: "例：36" })) +
+      '<div class="field wide">' + (isM ? '<label class="check"><input type="checkbox" data-f="mgr.kyoshu"> 安全運転管理者の教習を修了している</label>' : "") +
+      '<label class="check"><input type="checkbox" data-f="' + k + 'nintei"> 公安委員会の認定を受けている</label></div>' +
+      '<div class="field wide"><label for="' + p + 'kekkaku">欠格（2年たっていない事由）</label><select id="' + p + 'kekkaku" data-f="' + k + 'kekkaku">' +
+      KEK.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("") + '</select></div>' +
+      field(p + "kekkakuDate", "解任命令の日／違反行為をした日", { f: k + "kekkakuDate", mode: "text", ph: "例：2024-12-18", hint: "判決日や処分日ではなく、違反行為をした日を入力します。欠格を選んだ時だけ使います。", wide: true }) +
+      '</div><div class="cres" data-cres="' + role + '" hidden></div>';
+  }
+
+  function addOffice() {
+    if (officesEl.children.length >= MAX_OFFICES) return;
+    var n = ++seq, p = "o" + n + "-";
+    var el = document.createElement("section");
+    el.className = "card office"; el.dataset.n = n;
+    el.innerHTML = '<div class="office-head"><h2 data-title></h2><button type="button" class="btn plain" data-remove>削除</button></div>' +
+      '<div class="grid">' +
+      field(p + "name", "事業所名（任意）", { f: "name", mode: "text", ph: "例：本社" }) +
+      '<div class="field"><label for="' + p + 'type">業態</label><select id="' + p + 'type" data-f="type">' +
+      TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + "</option>"; }).join("") + '</select>' +
+      '<p class="hint" data-typehint></p></div>' +
+      '<div data-fgen class="grid wide" style="grid-column:1/-1">' +
+      field(p + "big11", "乗車定員11人以上の自動車（台）", { f: "big11", ph: "例：0" }) +
+      field(p + "other", "その他の自動車（台）", { f: "other", ph: "例：5", hint: "リース車・業務に使う社員の私有車も含めます。通勤だけの私有車、貸出用のレンタカーは含めません。" }) +
+      field(p + "moto", "大型・普通二輪（台）", { f: "moto", ph: "例：2", hint: "1台ずつ整数で入力。0.5台への換算は自動です。" }) +
+      field(p + "scooter", "原動機付自転車（台）", { f: "scooter", ph: "例：3", hint: "数えません（参考入力）。" }) +
+      '</div><div data-fdaiko class="grid wide" style="grid-column:1/-1" hidden>' +
+      field(p + "escort4", "随伴用自動車・四輪（台）", { f: "escort4", ph: "例：10" }) +
+      field(p + "escort2", "随伴用自動車・二輪（台）", { f: "escort2", ph: "例：0", hint: "1台ずつ整数で入力。0.5台として数えます。" }) +
+      '</div>' +
+      field(p + "selDate", "選任（予定）日", { f: "selDate", mode: "text", ph: "例：2026-04-01", hint: "空でも人数は出ます。入れると届出期限が出ます。全角・スラッシュ区切りも可。", wide: true }) +
+      '</div>' +
+      '<details><summary>候補者をチェックする（任意）</summary><p class="hint" data-candnote hidden style="padding:4px 14px 0">運送事業者などは対象外のため、候補者の判定は行いません（要確認。確認先：管轄警察署の交通課）。白ナンバー車を事業所として扱う場合は、業態を「一般の事業所」に切り替えると判定できます。</p><div class="cand" data-candbox>' + candBlock(n, "mgr") + candBlock(n, "sub") + '</div></details>';
+    officesEl.appendChild(el);
+    syncOffices();
+    update();
+  }
+
+  function syncOffices() {
+    var cards = officesEl.children;
+    Array.prototype.forEach.call(cards, function (c, i) {
+      c.querySelector("[data-title]").textContent = "事業所 " + (i + 1);
+      c.querySelector("[data-remove]").hidden = cards.length === 1;
+      var t = c.querySelector('[data-f="type"]').value;
+      c.querySelector("[data-fgen]").hidden = t === "daiko";
+      c.querySelector("[data-fdaiko]").hidden = t !== "daiko";
+      var tr = t === "transport";
+      c.querySelector("[data-candnote]").hidden = !tr;
+      Array.prototype.forEach.call(c.querySelectorAll("[data-candbox] input, [data-candbox] select"), function (el) { el.disabled = tr; });
+      c.querySelector("[data-candbox]").style.opacity = tr ? ".5" : "";
+      c.querySelector("[data-typehint]").textContent = t === "transport" ? "自動車運送事業者など、運行管理者を置く事業者。黒ナンバーの貨物軽自動車運送事業者は「一般」で判定します。" : t === "daiko" ? "営業所ごとに、台数を問わず管理者1人が必要です。" : "社用車を使う会社など。使用の本拠（事業所）ごとに数えます。";
+    });
+    addBtn.disabled = cards.length >= MAX_OFFICES;
+    $("add-note").textContent = cards.length >= MAX_OFFICES ? "上限の10事業所です" : "最大10事業所まで（現在 " + cards.length + "）";
+  }
+
+  function readCard(card) {
+    var o = { mgr: {}, sub: {} };
+    Array.prototype.forEach.call(card.querySelectorAll("[data-f]"), function (el) {
+      var f = el.dataset.f, v = el.type === "checkbox" ? el.checked : el.value;
+      var m = /^(mgr|sub)\.(.+)$/.exec(f);
+      if (m) o[m[1]][m[2]] = v; else o[f] = v;
+    });
+    return o;
+  }
+
+  function setErr(card, key, e) {
+    var p = card.querySelector('[data-err="' + key + '"]');
+    if (!p) return;
+    var input = card.querySelector('[data-f="' + key + '"]');
+    if (e) { p.textContent = e.error + (e.fix || ""); p.hidden = false; if (input) input.setAttribute("aria-invalid", "true"); }
+    else { p.textContent = ""; p.hidden = true; if (input) input.removeAttribute("aria-invalid"); }
+  }
+
+  /* ---------- 結果の組み立て ---------- */
+  function badge(cls, t) { return '<span class="badge ' + cls + '">' + t + "</span>"; }
+  function who(code) { var c = CONF[code]; return c && c.who ? "確認先：" + c.who : ""; }
+
+  function renderCand(card, role, r, officeRes) {
+    var box = card.querySelector('[data-cres="' + role + '"]');
+    var o = null;
+    if (!r || r.empty || (officeRes && officeRes.excluded)) { box.hidden = true; box.innerHTML = ""; return; }
+    box.hidden = false;
+    if (r.needDate) { box.className = "cres tone-info"; box.innerHTML = "選任日を入れると、この候補者を選任できるか判定します。"; return; }
+    if (!r.ok) { box.className = "cres tone-info"; box.innerHTML = "入力欄の赤字を直すと判定します。"; return; }
+    var v = C.candView(r);
+    var cls = "tone-" + v.tone;
+    var h = "<b>" + v.head + "</b>（" + r.age + "歳・" + esc(r.expText) + "）";
+    if (v.badge) h += " " + badge("warn", "要確認");
+    if (r.reasons.length) h += "<ul>" + r.reasons.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+    if (v.from) h += "<div>" + esc(v.from) + "</div>";
+    var seen = r.confirm.filter(function (c) { return c !== "U6" && CONF[c]; });
+    if (seen.length) h += "<ul>" + seen.map(function (c) { return "<li>" + badge("warn", "要確認") + " " + esc(CONF[c].text) + " " + esc(who(c)) + "</li>"; }).join("") + "</ul>";
+    box.className = "cres " + cls;
+    box.innerHTML = h;
+  }
+
+  function lineText(n) { return n.four + "台（二輪なら" + n.two + "台）"; }
+
+  function officeRows(res, name) {
+    var d = [];
+    function row(k, v) { d.push("<div><dt>" + k + "</dt><dd>" + v + "</dd></div>"); }
+    if (res.excluded) {
+      row("判定", '<span class="nobr"><b>対象外</b></span> ' + badge("warn", "要確認"));
+      row("理由", esc(CONF.U1.text) + " " + esc(who("U1")));
+      var f = res.ref;
+      row("参考：一般として数えた場合", "算入 " + C.formatCount(f.total) + "台。管理者 " + (f.needMgr ? "1人" : "不要") + "・副 " + f.subs + "人" + (f.deadline ? "。届出期限 " + C.formatDate(f.deadline.date) + "（早めの目安 " + C.formatDate(f.deadline.early) + "）" : ""));
+      return d.join("");
+    }
+    var v = res.vals;
+    if (res.type === "daiko") row("算入台数（随伴用）", "四輪 " + v.escort4 + "台 ＋ 二輪 " + v.escort2 + "台×0.5 ＝ <b>" + C.formatCount(res.total) + "台</b>");
+    else row("算入台数", "11人以上 " + v.big11 + "台 ＋ その他 " + v.other + "台 ＋ 二輪 " + v.moto + "台×0.5 ＝ <b>" + C.formatCount(res.total) + "台</b>" + (v.scooter ? '<div class="sub">原付 ' + v.scooter + "台は数えません</div>" : ""));
+    row("安全運転管理者", res.needMgr ? "<b>1人 必要</b>" + (res.type === "daiko" ? '<span class="sub">（営業所ごと・台数不問）</span>' : "") : "<b>不要</b>（台数上は" + (res.toMgr ? "あと四輪" + res.toMgr.four + "台／二輪" + res.toMgr.two + "台で必要" : "") + "）");
+    row("副安全運転管理者", "<b>" + res.subs + "人</b>" + (res.subs ? '<span class="sub">（管理者は' + res.minAge + "歳以上の要件）</span>" : ""));
+    row("次に副が増えるまで", "台数上は、あと" + lineText(res.toNext) + "で合計" + res.toNext.line + "台になり副" + (res.subs + 1) + "人");
+    if (res.toDrop) row("副が1人減る目安", "台数上は、四輪" + res.toDrop.four + "台（二輪なら" + res.toDrop.two + "台）減ると副" + (res.subs - 1) + "人");
+    if (res.filing === "daiko") row("届出", badge("warn", "要確認") + " 変更日から10日（登記事項証明書を添付する場合は20日）以内の変更届出。日付は計算していません。" + esc(who("daiko-filing")));
+    else if (res.deadline) {
+      var dl = res.deadline;
+      row("届出期限", badge("warn", "要確認") + " <b>" + C.formatDate(dl.date) + "</b>" +
+        '<div>早めの目安：<b>' + C.formatDate(dl.early) + "</b>（初日を含めた場合の日）</div>" +
+        (dl.shifted ? '<div class="sub">選任日の15日目 ' + C.formatDate(dl.raw) + " は休日のため、休日の翌日まで延ばしています。</div>" : "") +
+        '<div class="sub">休日の扱いは都道府県の条例で異なります。' + esc(who("deadline")) + "</div>");
+    } else row("届出期限", '<span class="sub">選任日を入れると表示します（選任から15日以内）。</span>');
+    return d.join("");
+  }
+
+  function update() {
+    var cards = Array.prototype.slice.call(officesEl.children);
+    var list = cards.map(readCard);
+    var all = C.judgeAll(list);
+    var names = cards.map(function (c, i) { return (list[i].name || "").trim() || "事業所" + (i + 1); });
+    var confMap = {};
+    function addConf(code, i) { (confMap[code] = confMap[code] || []).push(names[i]); }
+
+    cards.forEach(function (card, i) {
+      var r = all.offices[i];
+      ["big11", "other", "moto", "scooter", "escort4", "escort2", "selDate"].forEach(function (k) { setErr(card, k, r.errors && r.errors[k]); });
+      var cr = r.ok && !r.excluded ? r.cands : {};
+      ["mgr", "sub"].forEach(function (role) {
+        var c = cr[role];
+        ["birth", "jitsumu", "unten", "kekkakuDate"].forEach(function (k) { setErr(card, role + "." + k, c && c.errors && c.errors[k]); });
+        renderCand(card, role, c, r);
+      });
+    });
+
+    var any = all.offices.some(function (r) { return r.ok; });
+    var bad = all.offices.some(function (r) { return !r.ok && !r.empty; });
+    $("copy-res") && ($("copy-res").disabled = !any);
+    if (!any) {
+      resBody.innerHTML = '<p class="hint">' + (bad ? "入力欄の赤字を直すと、結果が出ます。" : "台数を入れると、ここに結果が出ます。") + "</p>";
+      return;
+    }
+
+    var h = '<div class="res-actions"><button type="button" class="btn" id="copy-res">結果をコピー</button></div>';
+    h += '<table class="tbl"><thead><tr><th>事業所</th><th>算入台数</th><th>管理者</th><th>副</th><th>届出期限</th><th>あと何台で次の副</th><th>何台減で副1人減</th></tr></thead><tbody>';
+    all.offices.forEach(function (r, i) {
+      if (!r.ok) { if (!r.empty) h += '<tr><td data-label="事業所">' + esc(names[i]) + '</td><td colspan="6" data-label="状態">入力に誤りがあります（赤字を直してください）</td></tr>'; return; }
+      var u = r.excluded ? r.ref : r;
+      r.confirm.forEach(function (c) { addConf(c, i); });
+      if (r.excluded) r.ref.confirm.forEach(function (c) { if (c === "deadline" || c === "new-year") addConf(c, i); });
+      var star = r.excluded ? badge("warn", "要確認") : "";
+      h += "<tr><td data-label=\"事業所\"><b>" + esc(names[i]) + "</b></td>" +
+        '<td data-label="算入台数">' + C.formatCount(u.total) + "台" + (r.excluded ? '<div class="sub">（一般として数えた参考値）</div>' : "") + "</td>" +
+        '<td data-label="管理者">' + (r.excluded ? '<span class="nobr"><b>対象外</b></span> ' + star + '<div class="sub">参考：一般として数えた場合 ' + (u.needMgr ? "1人" : "不要") + "</div>" : C.mgrCell(r)) + "</td>" +
+        '<td data-label="副">' + (r.excluded ? "参考 " : "") + u.subs + "人</td>" +
+        '<td data-label="届出期限">' + (u.deadline ? C.formatDate(u.deadline.date) + " " + badge("warn", "要確認") + '<div class="sub">早めの目安 ' + C.formatDate(u.deadline.early) + "</div>" : u.filing === "daiko" ? "変更届出（10日／20日）" : "選任日を入力") + "</td>" +
+        '<td data-label="あと何台で次の副">' + (r.excluded ? "—" : "台数上は " + lineText(u.toNext)) + "</td>" +
+        '<td data-label="何台減で副1人減">' + (!r.excluded && u.toDrop ? "台数上は " + u.toDrop.four + "台（二輪" + u.toDrop.two + "台）" : "—") + "</td></tr>";
+    });
+    h += "</tbody></table>";
+    var s = all.summary;
+    h += '<p class="sumline">入力のある事業所 ' + s.count + "か所：安全運転管理者 計" + s.mgr + "人・副安全運転管理者 計" + s.sub + "人" + (all.offices.some(function (r) { return r.ok && r.excluded; }) ? "（運送事業者などの参考値は含めていません）" : "") + "</p>";
+
+    if (all.duplicates.length) {
+      h += '<div class="cres tone-warn" style="margin-top:12px"><b>同じ人が複数の事業所に入っています</b><ul>' + all.duplicates.map(function (g) {
+        return "<li>" + esc(g.name) + "（" + esc(g.birth) + "生まれ）：" + g.offices.map(function (i) { return esc(names[i]); }).join("、") + "。安全運転管理者は原則として使用の本拠ごとに選任します。兼務できるかは管轄警察署に確認してください。</li>";
+      }).join("") + "</ul></div>";
+    }
+
+    var codes = Object.keys(confMap).filter(function (c) { return CONF[c]; });
+    var order = ["U1", "deadline", "new-year", "U5", "kekkaku-edge", "age-eve", "nintei-hint", "U2", "U6", "scooter", "moto-escort", "daiko-filing", "daiko-other-cars"];
+    cards.forEach(function (card, i) { /* 候補者側の要確認も集計 */
+      var r = all.offices[i];
+      if (!r.ok || r.excluded) return;
+      ["mgr", "sub"].forEach(function (role) { var c = r.cands[role]; if (c && c.ok) c.confirm.forEach(function (k) { if (k !== "U6" || true) addConf(k, i); }); });
+    });
+    codes = order.filter(function (c) { return confMap[c]; });
+    h += '<div class="confirm-box"><h3>' + badge("warn", "要確認") + " 断定できない点と確認先</h3><ul>";
+    codes.forEach(function (c) {
+      var uniq = confMap[c].filter(function (n, k, a) { return a.indexOf(n) === k; });
+      h += "<li><b>" + esc(CONF[c].title) + "</b>（" + uniq.map(esc).join("、") + "）<br>" + esc(CONF[c].text) + (CONF[c].who ? ' <span class="sub">' + esc(who(c)) + "</span>" : "") + "</li>";
+    });
+    h += "</ul></div>";
+
+    h += "<h2>事業所ごとの詳細</h2>";
+    all.offices.forEach(function (r, i) {
+      if (!r.ok) return;
+      h += '<div class="card"><h3>' + esc(names[i]) + "</h3><dl class=\"dl\">" + officeRows(r, names[i]) + "</dl></div>";
+    });
+    resBody.innerHTML = h;
+    $("copy-res").addEventListener("click", function () { copyText(C.textSummary(all, names), $("copy-res")); });
+  }
+
+  function copyText(text, btn) {
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  officesEl.addEventListener("input", update);
+  officesEl.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.f === "type") syncOffices(); update(); });
+  officesEl.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-remove]");
+    if (!b) return;
+    var card = b.closest(".office");
+    if (officesEl.children.length > 1) { officesEl.removeChild(card); syncOffices(); update(); }
+  });
+  addBtn.addEventListener("click", addOffice);
+  addOffice();
+})();
+</script>
+</body>
+</html>
