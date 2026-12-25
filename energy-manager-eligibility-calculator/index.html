@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>エネルギー管理士 実務1年・研修3年の到達日と選任人数計算（無料）</title>
+<meta name="description" content="実務期間の通算から、エネルギー管理士の免状申請可能日・研修の仮申込可能年度・課目合格の免除最終年、工場のエネルギー管理者・管理員の選任人数と期限を一画面で計算します。">
+<link rel="canonical" href="https://nhonyx.com/energy-manager-eligibility-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="エネルギー管理士 実務1年・研修3年の到達日と選任人数計算">
+<meta property="og:description" content="実務期間の通算から、エネルギー管理士の免状申請可能日・研修の仮申込可能年度・課目合格の免除最終年、工場のエネルギー管理者・管理員の選任人数と期限を一画面で計算します。">
+<meta property="og:url" content="https://nhonyx.com/energy-manager-eligibility-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #7a4d00; --warn-bg: #fff4d6; --warn-line: #e0b84a; --info: #0b57d0; --info-bg: #e8f0fe;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --warn: #fdd663; --warn-bg: #3a3017; --warn-line: #7d6a2a; --info: #8ab4f8; --info-bg: #1d2a40;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .nb { display: inline-block; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 19px; margin: 0 0 4px; line-height: 1.4; }
+  .card h3 { font-size: 16px; margin: 18px 0 6px; line-height: 1.4; }
+  .field { margin-bottom: 14px; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  input, select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 26px) 52%, calc(100% - 20px) 52%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input[type="checkbox"] { width: 24px; height: 24px; min-height: 0; padding: 0; flex: none; accent-color: var(--accent); }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 12px; }
+  .row { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--bg); }
+  .row .field:last-child { margin-bottom: 0; }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; }
+  .chk-line { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.sub { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .rowtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .rowtop strong { font-size: 15px; }
+  .res { margin-top: 12px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--accent-weak); }
+  .res.ok { background: var(--ok-bg); border-color: var(--ok); }
+  .res.check { background: var(--warn-bg); border-color: var(--warn-line); }
+  .res.ng { background: var(--err-bg); border-color: var(--err); }
+  .res.info { background: var(--info-bg); border-color: var(--info); }
+  .res h4 { margin: 0 0 6px; font-size: 16px; line-height: 1.5; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-right: 8px; vertical-align: 1px; }
+  .badge.ok { background: var(--ok); color: #fff; }
+  .badge.check { background: var(--warn-line); color: #2b2100; }
+  .badge.ng { background: var(--err); color: #fff; }
+  .badge.info { background: var(--info); color: #fff; }
+  @media (prefers-color-scheme: dark) { .badge.ok, .badge.ng, .badge.info { color: #111; } }
+  .kv { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0; align-items: baseline; }
+  .kv .k { color: var(--sub); font-size: 14px; flex: 0 0 auto; min-width: 9em; }
+  .kv .v { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .kv .v.big { font-size: 22px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; background: var(--info); color: #fff; border-radius: 6px; padding: 0 8px; margin: 0 6px; }
+  @media (prefers-color-scheme: dark) { .tag { color: #111; } }
+  .confirm .tag { background: var(--warn-line); color: #2b2100; margin-left: 0; }
+  .note { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .confirm { font-size: 14px; margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--card); border-left: 4px solid var(--warn-line); line-height: 1.6; }
+  .confirm b { font-weight: 700; }
+  .warnline { color: var(--warn); font-size: 14px; font-weight: 600; margin: 6px 0 0; }
+  .sub-block { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .copyrow { margin-top: 12px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul { padding-left: 1.3em; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .kv .k { min-width: 0; flex-basis: 100%; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>エネルギー管理士 <span class="nb">実務1年・研修3年の</span><span class="nb">到達日と選任人数計算</span></h1>
+  <p class="lead">実務期間を入れるだけで、免状の申請可能日・研修の仮申込可能年度・課目合格の免除最終年が分かります。会社と工場の使用量から、エネルギー管理者・管理員の人数と選任期限も出ます。不確かな点は「要確認」と確認先を結果の近くに表示します。</p>
+
+  <section class="card" aria-labelledby="h-person">
+    <h2 id="h-person">① 個人の資格：実務期間の通算</h2>
+    <p class="hint">エネルギーを消費する設備の運転・維持・管理などの実務の期間を入れます（合格の前後どちらでも通算できます）。空白の期間は入れず、期間ごとに行を分けてください。</p>
+    <div id="periods"></div>
+    <button type="button" class="btn" id="p-add">＋ 期間を追加</button>
+    <p class="err" id="exp-err" role="alert" hidden></p>
+
+    <h3>基準日・日付の設定</h3>
+    <div class="grid2">
+      <div class="field">
+        <label for="f-today">今日の日付（基準日）</label>
+        <input id="f-today" type="date" aria-describedby="today-err">
+        <p class="err" id="today-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="f-pass">試験の合格日（任意・手入力）</label>
+        <input id="f-pass" type="date" aria-describedby="pass-err">
+        <p class="hint">合格発表日は年によって違うため手入力です。</p>
+        <p class="err" id="pass-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="f-ongoing-kind">「継続中」の期間の終わり</label>
+        <select id="f-ongoing-kind" aria-label="継続中の期間の終わりの種類">
+          <option value="today">今日まで</option>
+          <option value="cert">実務従事証明書の証明日まで</option>
+          <option value="plan">見込み（今後の予定日）まで</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-ongoing-end">その日付</label>
+        <input id="f-ongoing-end" type="date" aria-describedby="oend-err">
+        <p class="hint" id="oend-hint">空欄なら今日の日付を使います。</p>
+        <p class="err" id="oend-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-deadline">研修の仮申込締切日（令和8年度の公式の値・変更可）</label>
+      <input id="f-deadline" type="date" aria-describedby="dl-err">
+      <p class="hint">既定値は省エネルギーセンターの令和8年度の案内（2026-09-28）。令和9年度以降は同じ月日の「仮（日程未発表）」で計算します。</p>
+      <p class="err" id="dl-err" role="alert" hidden></p>
+    </div>
+
+    <div id="exp-result" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-subjects">
+    <h2 id="h-subjects">① 続き：課目合格の免除（試験）と研修の課目合格</h2>
+    <h3>試験の課目合格</h3>
+    <p class="hint">合格した年・分野・課目を入れます。免除は「合格した年の翌年から2年（合格年＋2年の12月31日まで）」です。</p>
+    <div id="passes"></div>
+    <button type="button" class="btn" id="s-add">＋ 課目合格を追加</button>
+    <p class="err" id="sub-err" role="alert" hidden></p>
+    <div class="grid2" style="margin-top:14px">
+      <div class="field">
+        <label for="f-target-year">受験を予定する年</label>
+        <input id="f-target-year" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2028" aria-describedby="ty-err">
+        <p class="err" id="ty-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="f-target-field">受験する分野</label>
+        <select id="f-target-field"><option value="heat">熱分野</option><option value="elec">電気分野</option></select>
+      </div>
+    </div>
+    <div id="sub-result" aria-live="polite"></div>
+
+    <h3>研修の課目合格（エネルギー管理研修）</h3>
+    <div class="grid3">
+      <div class="field">
+        <label for="f-tr-pass">合格した年度</label>
+        <input id="f-tr-pass" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026" aria-describedby="tr-err">
+      </div>
+      <div class="field">
+        <label for="f-tr-ext">災害延長（年）</label>
+        <select id="f-tr-ext"><option value="0">なし</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option></select>
+      </div>
+      <div class="field">
+        <label for="f-tr-target">受講する年度</label>
+        <input id="f-tr-target" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027" aria-describedby="tr-err">
+      </div>
+    </div>
+    <p class="hint">年度は4月〜翌3月で数えます（令和8年度＝2026年度）。</p>
+    <p class="err" id="tr-err" role="alert" hidden></p>
+    <div id="tr-result" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-company">
+    <h2 id="h-company">② 事業者の判定：特定事業者・選任人数・期限</h2>
+    <p class="hint">使用量は前年度の原油換算キロリットル（kl）です。年度は4月〜翌3月で、電気や燃料の換算は省エネ法の定めに従って事前に行ってください。</p>
+    <div class="grid2">
+      <div class="field">
+        <label for="f-company">会社全体の使用量（kl）</label>
+        <input id="f-company" type="text" inputmode="decimal" autocomplete="off" placeholder="例：1,500" aria-describedby="co-err">
+        <p class="err" id="co-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="f-fy">この使用量の年度（4月始まりの年）</label>
+        <input id="f-fy" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026" aria-describedby="fy-err">
+        <p class="err" id="fy-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <label class="chk" for="f-already"><input id="f-already" type="checkbox"> すでに特定事業者として指定を受けている</label>
+    <div class="grid2" style="margin-top:8px">
+      <div class="field">
+        <label for="f-event">選任すべき事由が生じた日（任意）</label>
+        <input id="f-event" type="date" aria-describedby="ev-err">
+        <p class="hint">指定の通知を受けた日などです。どの日が起点かは管轄の経済産業局にご確認ください。</p>
+        <p class="err" id="ev-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="f-appt">選任日（任意）</label>
+        <input id="f-appt" type="date" aria-describedby="ap-err">
+        <p class="hint">空欄なら、期限の日に選任した場合の届出期限を出します。</p>
+        <p class="err" id="ap-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <h3>工場・事業所ごとの使用量</h3>
+    <div id="factories"></div>
+    <button type="button" class="btn" id="f-add">＋ 工場・事業所を追加</button>
+    <p class="err" id="fac-err" role="alert" hidden></p>
+    <div id="co-result" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-lecture">
+    <h2 id="h-lecture">③ 資質向上講習の期限（管理員・企画推進者）</h2>
+    <p class="hint">エネルギー管理講習の修了者を管理員・企画推進者に選任した場合に使います。エネルギー管理企画推進者にも同じ計算（施行規則第14条）を使います。免状保有者には当てはまりません。</p>
+    <div class="grid2">
+      <div class="field">
+        <label for="f-lec">エネルギー管理講習の修了日</label>
+        <input id="f-lec" type="date">
+      </div>
+      <div class="field">
+        <label for="f-lec-recent">直近の資質向上講習の受講日（あれば）</label>
+        <input id="f-lec-recent" type="date">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="f-lec-appt">選任日（予定日でも可）</label>
+        <input id="f-lec-appt" type="date">
+      </div>
+      <div class="field">
+        <span class="lbl">解任後の再選任</span>
+        <label class="chk" for="f-reappoint"><input id="f-reappoint" type="checkbox"> 解任された後に再び選任された</label>
+      </div>
+    </div>
+    <p class="err" id="lec-err" role="alert" hidden></p>
+    <div id="lec-result" aria-live="polite"></div>
+  </section>
+
+  <div class="copyrow"><button type="button" class="btn" id="copy">結果の要点をコピー</button></div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ul>
+      <li>実務期間の開始日と終了日を入れます。現在も続いている期間は「継続中」にチェックします。期間が複数ある場合は「期間を追加」で通算します。</li>
+      <li>パート・兼務・休職などを含む期間は「パート等を含む」にチェックします。数えるかは公式に定めがないため、除いた値を安全側として表示し、含めた値も並べます。</li>
+      <li>会社全体と工場ごとの前年度の使用量（原油換算kl）を入れると、特定事業者の該当見込み、第一種・第二種の別、管理者・管理員の人数、選任と届出の期限が出ます。</li>
+    </ul>
+    <p>例：実務を2025-04-01から継続中なら、1年の到達日は2026-03-31で、免状の申請可能日は到達日の翌日の2026-04-01以降です。製造業の工場で前年度の使用量が20,000klなら、エネルギー管理者は2人です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>実務の日数は、開始日と終了日の両方を含めて数え、重なった日は1回だけ数えます。空白の期間は数えません。1年に必要な日数は「最初の開始日の1年後−最初の開始日」で、うるう日を含めば366日です。到達日は、通算した日を古い順に数えて必要日数に達した日です。参考として「365日×年数」で数えた日も表示します。</p>
+    <p>免状は、試験に合格し、エネルギーの使用の合理化に関する実務に1年以上従事した人に交付されます（エネルギー管理士の試験及び免状の交付に関する規則 第6条）。研修は、実務3年以上が受講の条件で、公式の運用では仮申込書を出す時点で3年以上が必要です。このツールは、3年の到達日の翌日が仮申込締切日以前なら申込可と判定します。</p>
+    <p>試験の課目合格は、合格した年の初めから3年以内の試験で免除されます（同規則 第32条）。最終受験年は「合格年＋2年」です。研修の課目合格は、合格した年度の翌年度の研修だけで免除されます（第10条第7項）。試験と研修の課目合格は互いに使えません。</p>
+    <p>特定事業者は、全工場の年度の使用量が原油換算1,500kl以上の事業者です（省エネ法 第7条・施行令 第2条）。1つの工場で3,000kl以上なら第一種、1,500kl以上3,000kl未満なら第二種です。第一種のうち製造業（物品の加工修理業を含む）・鉱業・電気供給業・ガス供給業・熱供給業の工場（事務所を除く）にはエネルギー管理者、それ以外にはエネルギー管理員を置きます。管理者の人数は施行令第4条で、使用量に応じて1〜4人です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。免状の交付、研修の受講、特定事業者の指定の可否を決めるのは、省エネルギーセンターと経済産業大臣（経済産業局）です。</li>
+      <li>パート・兼務・休職・育休・派遣の期間を実務に数えるか、複数期間の「1年」「3年」の日数の数え方、到達日当日付の証明で申請できるか、仮申込締切日ちょうどに到達した場合の扱いは、公式資料に明記がありません。結果の近くに確認先を表示します。</li>
+      <li>「6月以内」の数え方は、初日を含める日付（安全側）と、民法の考え方に従った日付の2つを目安として表示します。</li>
+      <li>研修を希望して全課目を受け直すと、課目合格の免除はすべて無効になります。災害による延長は告示の対象者だけなので、年数を手入力してください。</li>
+      <li>研修や試験の日程・受講料・手数料は年度で変わります。令和8年度の値を既定にしており、令和9年度以降は「仮（日程未発表）」と表示します。試験の合格基準（各課目6割以上）は試験機関の公表基準です。</li>
+      <li>連鎖化事業者・認定管理統括事業者などの特例、荷主・輸送事業者は扱いません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>実務は試験に合格する前の期間でも数えられますか？</h3>
+    <p>はい。実務に従事した時期は、合格の前後を問いません。複数の事業所や期間を通算して1年以上（研修は3年以上）あれば足ります。</p>
+    <h3>パートや兼務の期間は実務に数えられますか？</h3>
+    <p>公式に定めが見当たらないため、このツールは除いた値を安全側として表示し、含めた値も並べます。省エネルギーセンター（免状申請係・研修担当）にご確認ください。</p>
+    <h3>課目合格はいつまで使えますか？</h3>
+    <p>試験の課目合格は、合格年を含めて3年以内の試験で免除されます。2026年に合格した課目は、2027年と2028年の試験で使えます。同じ分野で受験する場合が基本です。</p>
+    <h3>エネルギー管理者とエネルギー管理員の違いは何ですか？</h3>
+    <p>管理者は免状を持つ人から選任します。管理員は、免状を持つ人か、エネルギー管理講習の修了者から選任できます。管理員は工場ごとに1人です。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+var Calc = (function () {
+  "use strict";
+  var DAY = 86400000;
+  var DEFAULT_DEADLINE = "2026-09-28"; /* 令和8年度 エネルギー管理研修 仮申込締切（ECCJ 受講の手引） */
+
+  /* ---------- 文字・数 ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.trim();
+  }
+  function normalizeNumber(s) {
+    return norm(s).replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function formatNumber(v) {
+    return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 });
+  }
+  function parseNumber(s, opt) {
+    opt = opt || {};
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：1200）。" };
+    }
+    var v = Number(t);
+    if (opt.integer && Math.floor(v) !== v) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (opt.min !== undefined && v < opt.min) return { ok: false, error: opt.min + " より小さい数は使えません。", fix: opt.min + " 以上で入力してください。" };
+    if (opt.max !== undefined && v > opt.max) return { ok: false, error: "大きすぎます。", fix: formatNumber(opt.max) + " 以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /* ---------- 日付（通し日数。時差・夏時間に頼らない） ---------- */
+  function ymdToDay(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / DAY); }
+  function dayToYmd(day) { var d = new Date(day * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(day) { if (day === null || day === undefined) return null; var o = dayToYmd(day); return o.y + "-" + pad(o.m) + "-" + pad(o.d); }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function fy(day) { var o = dayToYmd(day); return o.m >= 4 ? o.y : o.y - 1; }
+
+  /** 日付を読む。"2026-04-01"・"2026/4/1"・全角・"2026年4月1日" */
+  function parseDate(s) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/年|月/g, "-").replace(/日/g, "").replace(/[\/.．／]/g, "-").replace(/[‐-―−ー－]/g, "-").replace(/\s/g, "");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "「2026-04-01」のように年-月-日で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1950 || y > 2100) return { ok: false, error: y + "年は範囲外です。", fix: "1950年〜2100年の日付で入力してください。" };
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) {
+      return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しない日付です。", fix: "月末の日数などを確かめて、存在する日付で入力してください。" };
+    }
+    var day = ymdToDay(y, mo, d);
+    return { ok: true, day: day, iso: iso(day) };
+  }
+  /** N年後（2/29 は応当日がなければ3/1） */
+  function addYears(day, n) {
+    var o = dayToYmd(day), y = o.y + n;
+    if (o.m === 2 && o.d === 29 && !isLeap(y)) return ymdToDay(y, 3, 1);
+    return ymdToDay(y, o.m, o.d);
+  }
+  /** 6か月後：応当日があればその前日、なければその月の末日（初日算入の安全側／民法準用で起算日を変える） */
+  function sixFrom(day) {
+    var o = dayToYmd(day), mo = o.m + 6, y = o.y;
+    if (mo > 12) { mo -= 12; y += 1; }
+    if (o.d > dim(y, mo)) return ymdToDay(y, mo, dim(y, mo));
+    return ymdToDay(y, mo, o.d) - 1;
+  }
+  function sixMonths(s) {
+    var p = parseDate(s);
+    if (!p.ok) return p;
+    return { ok: true, safe: iso(sixFrom(p.day)), civil: iso(sixFrom(p.day + 1)) };
+  }
+  /** 選任日後の最初の7月31日（7/31当日の選任は翌年） */
+  function reportDay(day) {
+    var y = dayToYmd(day).y, c = ymdToDay(y, 7, 31);
+    return day < c ? c : ymdToDay(y + 1, 7, 31);
+  }
+  function reportDeadline(s) {
+    var p = parseDate(s);
+    return p.ok ? iso(reportDay(p.day)) : null;
+  }
+
+  /* ---------- 実務期間の通算 ---------- */
+  function intOpt(s, min, max, label) {
+    var n = parseNumber(s, { integer: true, min: min, max: max });
+    if (!n.ok && !n.empty) return { ok: false, error: label + "：" + n.error, fix: n.fix };
+    return n;
+  }
+
+  function buildSet(rows, ctx) {
+    var seen = {}, days = [], i, d, any = false, ongoingLast = false;
+    rows.forEach(function (r) {
+      any = true;
+      for (d = r.s; d <= r.e; d++) if (!seen[d]) { seen[d] = 1; days.push(d); }
+    });
+    days.sort(function (a, b) { return a - b; });
+    var total = days.length, segments = 0;
+    for (i = 0; i < days.length; i++) if (i === 0 || days[i] !== days[i - 1] + 1) segments++;
+    var last = total ? days[total - 1] : null, S = total ? days[0] : null;
+    rows.forEach(function (r) { if (r.ongoing && r.e === last) ongoingLast = true; });
+    function year(N) {
+      var need = S === null ? null : addYears(S, N) - S, need365 = 365 * N;
+      var o = { need: need, need365: need365, reach: null, reach365: null, short: null, projected: null };
+      if (need !== null) {
+        o.short = Math.max(0, need - total);
+        if (total >= need) o.reach = iso(days[need - 1]);
+        if (total >= need365) o.reach365 = iso(days[need365 - 1]);
+        else if (ongoingLast) o.projected365 = iso(last + (need365 - total));
+        if (o.short > 0 && ongoingLast) o.projected = iso(last + o.short);
+      }
+      return o;
+    }
+    var set = { total: total, start: iso(S), last: iso(last), segments: segments, rows: rows.length, one: year(1), three: year(3), anyOngoing: ongoingLast };
+    set.exam = judgeExam(set, ctx);
+    set.training = judgeTraining(set, ctx);
+    return set;
+  }
+
+  function judgeExam(set, ctx) {
+    var o = set.one, flags = [], ref = o.reach || o.projected;
+    var split365 = !o.reach && set.rows > 1 && !!o.reach365; /* 暦では未到達・365日方式では到達（判定が割れる境目） */
+    if (set.rows > 1) flags.push("multi");
+    if (ctx.anyPartial) flags.push("partial");
+    if (ctx.plan && set.anyOngoing) flags.push("plan");
+    if (ref && ctx.today !== null && Math.abs(parseDate(ref).day - ctx.today) <= 7) flags.push("near");
+    var from = null;
+    if (o.reach) {
+      from = parseDate(o.reach).day + 1;
+      if (ctx.pass !== null && ctx.pass > from) from = ctx.pass;
+    }
+    var from365 = null;
+    if (o.reach365) {
+      from365 = parseDate(o.reach365).day + 1;
+      if (ctx.pass !== null && ctx.pass > from365) from365 = ctx.pass;
+    }
+    return {
+      from: iso(from), from365: iso(from365), split365: split365, waitingPass: ctx.pass === null, flags: flags,
+      state: o.reach ? (flags.length ? "check" : "ok") : (split365 ? "check" : "ng")
+    };
+  }
+
+  function judgeTraining(set, ctx) {
+    var t = set.three, flags = [];
+    var ref = t.reach || t.projected;
+    var out = { fy: null, deadline: null, provisional: false, flags: flags, state: "ng", fy365: null, usedProjection: !t.reach && !!t.projected };
+    out.fy365 = pickFY(t.reach365 ? parseDate(t.reach365).day : (t.projected365 ? parseDate(t.projected365).day : null), ctx).fy;
+    if (!ref) {
+      if (set.rows > 1 && t.reach365) { /* 暦では3年未到達・365日方式では到達：赤の断定にしない */
+        flags.push("multi");
+        if (ctx.anyPartial) flags.push("partial");
+        out.state = "check"; out.split365 = true;
+      }
+      return out;
+    }
+    var refDay = parseDate(ref).day;
+    var p = pickFY(refDay, ctx);
+    out.fy = p.fy; out.deadline = p.deadline; out.provisional = p.fy !== ctx.baseYear;
+    if (set.rows > 1) flags.push("multi");
+    if (ctx.anyPartial) flags.push("partial");
+    if (ctx.plan && set.anyOngoing) flags.push("plan");
+    if (out.usedProjection) flags.push("projected");
+    for (var y = Math.max(ctx.baseYear, p.fy - 1); y <= p.fy; y++) {
+      var dd = deadlineDay(y, ctx);
+      if (dd === refDay) { if (flags.indexOf("border") < 0) flags.push("border"); }
+      if (Math.abs(dd - refDay) <= 7 && flags.indexOf("near") < 0) flags.push("near");
+    }
+    for (var y2 = ctx.baseYear; y2 <= p.fy; y2++) if (deadlineDay(y2, ctx) === refDay && flags.indexOf("border") < 0) flags.push("border");
+    out.state = (flags.length || out.provisional) ? "check" : "ok";
+    return out;
+  }
+  function deadlineDay(y, ctx) {
+    var o = dayToYmd(ctx.deadlineBase);
+    return ymdToDay(y, o.m, Math.min(o.d, dim(y, o.m)));
+  }
+  /** 到達日の翌日が仮申込締切日以前になる最初の年度（今日より前の締切は除く） */
+  function pickFY(refDay, ctx) {
+    if (refDay === null) return { fy: null, deadline: null };
+    for (var y = ctx.baseYear; y < ctx.baseYear + 40; y++) {
+      var dd = deadlineDay(y, ctx);
+      if (dd >= refDay + 1 && (ctx.today === null || dd >= ctx.today)) return { fy: y, deadline: iso(dd) };
+    }
+    return { fy: null, deadline: null };
+  }
+
+  function experience(input) {
+    var periods = input.periods || [], rows = [], anyPartial = false, i;
+    var todayP = parseDate(input.today);
+    if (!todayP.ok && !todayP.empty) return { ok: false, error: "基準日：" + todayP.error, fix: todayP.fix, field: "today" };
+    var ongoingP = parseDate(input.ongoingEnd);
+    if (!ongoingP.ok && !ongoingP.empty) return { ok: false, error: "継続中の終端：" + ongoingP.error, fix: ongoingP.fix, field: "ongoing-end" };
+    var ongoingDay = ongoingP.ok ? ongoingP.day : (todayP.ok ? todayP.day : null);
+    var passP = parseDate(input.examPassDate);
+    if (!passP.ok && !passP.empty) return { ok: false, error: "試験合格日：" + passP.error, fix: passP.fix, field: "pass-date" };
+    var dlP = parseDate(input.trainingDeadline || DEFAULT_DEADLINE);
+    if (!dlP.ok) return { ok: false, error: "仮申込締切日：" + dlP.error, fix: dlP.fix, field: "deadline" };
+    for (i = 0; i < periods.length; i++) {
+      var p = periods[i], sP = parseDate(p.start), eP = parseDate(p.end);
+      if (sP.empty && eP.empty && !p.ongoing) continue;
+      if (!sP.ok && !sP.empty) return { ok: false, error: sP.error, fix: sP.fix, row: i, field: "start" };
+      if (sP.empty) return { ok: false, error: "開始日が入力されていません。", fix: "開始日を入力してください。", row: i, field: "start" };
+      var e;
+      if (p.ongoing) {
+        if (ongoingDay === null) return { ok: false, error: "継続中の終端が入力されていません。", fix: "今日の日付または証明日を入力してください。", row: i, field: "ongoing-end" };
+        e = ongoingDay;
+      } else {
+        if (!eP.ok && !eP.empty) return { ok: false, error: eP.error, fix: eP.fix, row: i, field: "end" };
+        if (eP.empty) return { ok: false, error: "終了日が入力されていません。", fix: "終了日を入力するか、現在も続いているなら「継続中」にチェックしてください。", row: i, field: "end" };
+        e = eP.day;
+      }
+      if (e < sP.day) return { ok: false, error: "終了日が開始日より前です。", fix: "終了日を開始日以降の日付にしてください。", row: i, field: p.ongoing ? "ongoing-end" : "end" };
+      if (p.partial) anyPartial = true;
+      rows.push({ s: sP.day, e: e, partial: !!p.partial, ongoing: !!p.ongoing, row: i });
+    }
+    if (!rows.length) return { ok: false, empty: true };
+    var ctx = {
+      today: todayP.ok ? todayP.day : ongoingDay, pass: passP.ok ? passP.day : null,
+      anyPartial: anyPartial, plan: input.ongoingKind === "plan",
+      deadlineBase: dlP.day, baseYear: dayToYmd(dlP.day).y
+    };
+    var main = buildSet(rows.filter(function (r) { return !r.partial; }), ctx);
+    var all = anyPartial ? buildSet(rows, ctx) : null;
+    if (!anyPartial) main = buildSet(rows, ctx);
+    if (anyPartial && main.total === 0) {
+      main.one.need = all.one.need; main.three.need = all.three.need;
+      main.one.short = null; main.three.short = null;
+    }
+    return { ok: true, main: main, all: all, today: iso(ctx.today), anyPartial: anyPartial };
+  }
+
+  /* ---------- 課目合格（試験） ---------- */
+  var FIELDS = { heat: "熱分野", elec: "電気分野" };
+  function examSubjects(input) {
+    var rows = [], i, j, passes = input.passes || [];
+    for (i = 0; i < passes.length; i++) {
+      var p = passes[i], subs = (p.subjects || []).map(Number);
+      var yr = intOpt(p.year, 2000, 2100, "合格年");
+      if (yr.empty && !subs.length) continue;
+      if (!yr.ok && !yr.empty) { yr.row = i; return yr; }
+      if (yr.empty) return { ok: false, error: "合格年が入力されていません。", fix: "合格した年（例：2026）を入力してください。", row: i };
+      if (!subs.length) return { ok: false, error: "合格した課目が選ばれていません。", fix: "合格した課目にチェックを入れてください。", row: i };
+      if (!FIELDS[p.field]) return { ok: false, error: "分野が選ばれていません。", fix: "熱分野か電気分野を選んでください。", row: i };
+      var ex = intOpt(p.ext === "" || p.ext == null ? "0" : p.ext, 0, 3, "災害延長");
+      if (!ex.ok) { ex.row = i; return ex; }
+      var u = [];
+      subs.forEach(function (s) { if (s >= 1 && s <= 4 && u.indexOf(s) < 0) u.push(s); });
+      u.sort();
+      rows.push({ row: i, year: yr.value, field: p.field, subjects: u, ext: ex.value, lastYear: yr.value + 2 + ex.value, full: u.length === 4 });
+    }
+    if (!rows.length) return { ok: false, empty: true };
+    var out = { ok: true, passes: rows, target: null, exempt: [], required: [1, 2, 3, 4], allExempt: false, targetField: input.targetField };
+    var ty = intOpt(input.targetYear, 2000, 2100, "受験する年");
+    if (!ty.ok && !ty.empty) return ty;
+    if (ty.ok) {
+      var Y = ty.value, tf = input.targetField === "elec" ? "elec" : "heat", ex2 = {}, other1 = false;
+      out.target = Y; out.targetField = tf;
+      rows.forEach(function (r) {
+        r.validNow = r.year < Y && Y <= r.lastYear;
+        if (!r.validNow) return;
+        if (r.field === tf) r.subjects.forEach(function (s) { ex2[s] = 1; });
+        else if (r.subjects.indexOf(1) >= 0 && !r.full) other1 = true;
+      });
+      var remain = [2, 3, 4].filter(function (s) { return !ex2[s]; });
+      if (other1 && remain.length) ex2[1] = 1;
+      out.exempt = [1, 2, 3, 4].filter(function (s) { return ex2[s]; });
+      out.required = [1, 2, 3, 4].filter(function (s) { return !ex2[s]; });
+      out.allExempt = out.required.length === 0;
+    }
+    return out;
+  }
+
+  function trainingSubject(input) {
+    var f = intOpt(input.passFY, 2000, 2100, "合格した年度");
+    if (!f.ok) return f;
+    var ex = intOpt(input.ext === "" || input.ext == null ? "0" : input.ext, 0, 3, "災害延長");
+    if (!ex.ok) return ex;
+    var t = intOpt(input.targetFY, 2000, 2100, "受講する年度");
+    if (!t.ok && !t.empty) return t;
+    var from = f.value + 1, to = f.value + 1 + ex.value;
+    return { ok: true, passFY: f.value, validFrom: from, validTo: to, exempt: t.ok ? (t.value >= from && t.value <= to) : null, target: t.ok ? t.value : null };
+  }
+
+  /* ---------- 事業者の判定 ---------- */
+  var GROUP_A = { coke: 1, electric: 1, gas: 1, heat: 1 };
+  var MANAGER_INDUSTRY = { manufacturing: 1, coke: 1, mining: 1, electric: 1, gas: 1, heat: 1 };
+  function managerCount(industry, kl) {
+    if (GROUP_A[industry]) return kl >= 100000 ? 2 : 1;
+    if (kl >= 100000) return 4;
+    if (kl >= 50000) return 3;
+    if (kl >= 20000) return 2;
+    return 1;
+  }
+  function klOf(s, label) {
+    var n = parseNumber(s, { min: 0, max: 100000000 });
+    if (!n.ok && !n.empty) return { ok: false, error: label + "：" + n.error, fix: n.fix };
+    return n;
+  }
+  function deadlinesFor(eventIso, apptDay) {
+    var six = sixMonths(eventIso);
+    if (!six.ok) return null;
+    var base = apptDay !== null ? apptDay : parseDate(six.safe).day;
+    return { safe: six.safe, civil: six.civil, report: iso(reportDay(base)), assumed: apptDay === null };
+  }
+  function company(input) {
+    var cp = klOf(input.companyKl, "会社合計");
+    if (!cp.ok && !cp.empty) { cp.field = "company-kl"; return cp; }
+    var fyP = intOpt(input.fiscalYear === "" || input.fiscalYear == null ? "2026" : input.fiscalYear, 2000, 2100, "年度");
+    if (!fyP.ok) { fyP.field = "fiscal-year"; return fyP; }
+    var evP = parseDate(input.eventDate), apP = parseDate(input.appointmentDate);
+    if (!evP.ok && !evP.empty) return { ok: false, error: "事由が生じた日：" + evP.error, fix: evP.fix, field: "event-date" };
+    if (!apP.ok && !apP.empty) return { ok: false, error: "選任日：" + apP.error, fix: apP.fix, field: "appt-date" };
+    var facs = [], sum = 0, i, warnings = [];
+    var inList = input.factories || [];
+    for (i = 0; i < inList.length; i++) {
+      var f = inList[i], k = klOf(f.kl, "工場の使用量");
+      if (k.empty) continue;
+      if (!k.ok) { k.row = i; return k; }
+      var fe = parseDate(f.eventDate);
+      if (!fe.ok && !fe.empty) return { ok: false, error: "工場の事由が生じた日：" + fe.error, fix: fe.fix, row: i };
+      var klass = k.value >= 3000 ? 1 : (k.value >= 1500 ? 2 : 0);
+      var role = null, count = 0, industry = f.industry || "manufacturing";
+      if (klass === 1) {
+        if (MANAGER_INDUSTRY[industry] && !f.office) { role = "manager"; count = managerCount(industry, k.value); }
+        else { role = "inspector"; count = 1; }
+      } else if (klass === 2) { role = "inspector"; count = 1; }
+      var ev = fe.ok ? fe : evP, dl = null;
+      if (klass && ev.ok) dl = deadlinesFor(ev.iso, apP.ok ? apP.day : null);
+      sum += k.value;
+      facs.push({
+        row: i, name: f.name || "", kl: k.value, industry: industry, office: !!f.office, klass: klass, role: role, count: count,
+        deadlineSafe: dl ? dl.safe : null, deadlineCivil: dl ? dl.civil : null, report: dl ? dl.report : null, reportAssumed: dl ? dl.assumed : false
+      });
+    }
+    if (cp.empty && !facs.length) return { ok: false, empty: true };
+    var total = cp.ok ? cp.value : sum;
+    if (cp.ok && facs.length && cp.value + 1e-9 < sum) {
+      warnings.push("会社合計（" + formatNumber(cp.value) + " kl）が工場の合計（" + formatNumber(Math.round(sum * 1000) / 1000) + " kl）より小さくなっています。会社合計は全工場・事業所の合計です。入力を確かめてください。");
+    }
+    if (evP.ok && apP.ok && apP.day < evP.day) warnings.push("選任日が事由が生じた日より前になっています。日付を確かめてください。");
+    var specific = total >= 1500;
+    var res = {
+      ok: true, total: total, fromFactories: cp.empty, specific: specific, fiscalYear: fyP.value,
+      notifyDeadline: specific ? (fyP.value + 1) + "-05-31" : null,
+      notifyNeeded: specific && !input.alreadySpecific, factories: facs, warnings: warnings, promoter: null
+    };
+    if (specific && evP.ok) res.promoter = deadlinesFor(evP.iso, apP.ok ? apP.day : null);
+    if (res.promoter) res.promoter = { deadlineSafe: res.promoter.safe, deadlineCivil: res.promoter.civil, report: res.promoter.report, reportAssumed: res.promoter.assumed };
+    return res;
+  }
+
+  /* ---------- 資質向上講習 ---------- */
+  function lecture(input) {
+    var a = parseDate(input.lectureDate), r = parseDate(input.recentDate), p = parseDate(input.appointmentDate);
+    if (a.empty && p.empty && r.empty) return { ok: false, empty: true };
+    if (!a.ok) return a.empty ? { ok: false, error: "エネルギー管理講習の修了日が入力されていません。", fix: "修了日を入力してください。" } : { ok: false, error: "管理講習の修了日：" + a.error, fix: a.fix };
+    if (!r.ok && !r.empty) return { ok: false, error: "直近の資質向上講習の受講日：" + r.error, fix: r.fix };
+    if (!p.ok) return p.empty ? { ok: false, error: "選任日が入力されていません。", fix: "選任日（または選任予定日）を入力してください。" } : { ok: false, error: "選任日：" + p.error, fix: p.fix };
+    if (p.day < a.day) return { ok: false, error: "選任日が管理講習の修了日より前です。", fix: "選任日を修了日以降にするか、修了日を確かめてください。" };
+    if (r.ok && r.day < a.day) return { ok: false, error: "直近の資質向上講習の受講日が管理講習の修了日より前です。", fix: "日付を確かめてください。" };
+    if (r.ok && r.day > p.day) return { ok: false, error: "直近の資質向上講習の受講日が選任日より後です。", fix: "選任日以前の受講日を入力するか、空欄にしてください。" };
+    function startAfter(day) { return ymdToDay(fy(day) + 1, 4, 1); }
+    var rule = "3y", basis = r.ok ? r.day : a.day, deadline;
+    var oneYear = false;
+    if (!r.ok && p.day >= addYears(startAfter(a.day), 2)) { rule = "1y-1"; oneYear = true; }
+    else if (r.ok && input.reappoint && p.day >= addYears(startAfter(r.day), 2)) { rule = "1y-2"; oneYear = true; }
+    if (oneYear) deadline = addYears(startAfter(p.day), 1) - 1;
+    else deadline = addYears(startAfter(basis), 3) - 1;
+    return { ok: true, deadline: iso(deadline), rule: rule, base: iso(startAfter(basis)) };
+  }
+
+  /* ---------- コピー用の文（画面の要確認と同じ留保をコピー文にも入れる） ---------- */
+  function reiwaTxt(y) { return "令和" + (y - 2018) + "年度（" + y + "年度）"; }
+  function klassLabel(k) { return k === 1 ? "第一種エネルギー管理指定工場等" : k === 2 ? "第二種エネルギー管理指定工場等" : "指定工場等に当たらない（1,500kl未満）"; }
+  function reachTxt(reach, projected) { return reach ? reach : "未到達" + (projected ? "（見込 " + projected + "）" : ""); }
+  function compactTxt(set) {
+    return "1年到達 " + reachTxt(set.one.reach, set.one.projected) + "／申請可能 " + (set.exam.from ? set.exam.from + " 以降" : "—") +
+      "／3年到達 " + reachTxt(set.three.reach, set.three.projected) + "／研修の仮申込 " + (set.training.fy ? reiwaTxt(set.training.fy) + (set.training.provisional ? "（仮）" : "") : "—");
+  }
+  function copyExperience(r) {
+    if (!r || !r.ok) return [];
+    var m = r.main, o = m.one, t = m.three, ex = m.exam, tr = m.training, multi = m.rows > 1, partial = r.anyPartial, out = [], L;
+    L = "免状（試験ルート）：";
+    if (o.reach) L += "1年到達 " + o.reach + "／申請可能 " + ex.from + " 以降";
+    else L += "暦では1年に未到達" + (o.short !== null ? "（あと" + o.short + "日）" : "") + (o.projected ? "（このまま続けた場合の見込 " + o.projected + "）" : "");
+    if (!o.reach && multi && o.reach365) L += "。365日方式なら1年到達 " + o.reach365 + "／申請可能 " + ex.from365 + " 以降（参考）";
+    if (ex.flags.indexOf("plan") >= 0) L += "（継続中の終わりは見込み日）";
+    if (ex.state === "check" || (ex.state === "ng" && partial)) L += "［要確認］";
+    out.push(L);
+    if (o.reach) out.push("　※申請可能日は到達日の翌日以降（安全側）。到達日当日付の証明で申請できるかは公式に明記がありません。確認先：省エネルギーセンター（免状申請係）");
+    L = "研修ルート：";
+    if (tr.fy) {
+      L += reiwaTxt(tr.fy) + (tr.provisional ? "（仮・日程未発表）" : "") + "から仮申込可（締切 " + tr.deadline + "）";
+      if (tr.usedProjection) L += "（3年にまだ届いていません。このまま途切れず続けた場合の見込み日による判定）";
+    } else {
+      L += "暦では3年に未到達" + (t.short !== null ? "（あと" + t.short + "日）" : "");
+    }
+    if (multi && tr.fy365 && tr.fy365 !== tr.fy) L += "。365日方式なら" + reiwaTxt(tr.fy365) + "（参考）";
+    if (tr.state === "check" || (tr.state === "ng" && partial)) L += "［要確認］";
+    out.push(L);
+    if (tr.flags.indexOf("border") >= 0) out.push("　※3年の到達日が仮申込締切日ちょうどです。安全側では「到達日の翌日が締切以前」の場合に申込可とするため、この年度は申込不可として表示しています。確認先：省エネルギーセンター 研修担当");
+    else if (tr.flags.indexOf("near") >= 0) out.push("　※3年の到達日が仮申込締切日の7日以内の境目です。確認先：省エネルギーセンター 研修担当");
+    if (multi) {
+      out.push("　※複数期間の通算です。日数の数え方（暦か365日か）は公式に明記がなく、暦で数えた日（安全側）を採用しています。365日方式の参考：1年到達 " + (o.reach365 || "未到達") + "／3年到達 " + (t.reach365 || "未到達") + "。確認先：省エネルギーセンター 試験部（免状申請係）／研修担当");
+    }
+    if (partial) {
+      out.push("　※パート・兼務・休職等を含む期間があるため、上の値は除いた安全側の値です。含めた場合の参考値：" + (r.all ? compactTxt(r.all) : "—") + "。確認先：省エネルギーセンター（免状申請係・研修担当）");
+    }
+    return out;
+  }
+  function dlCopy(safe, civil) {
+    return safe === civil ? "選任期限（目安）" + safe + "（安全側・民法準用とも同じ日）" : "選任期限（目安）安全側（初日算入）" + safe + "／民法準用 " + civil;
+  }
+  var DL_NOTE = "［要確認］「6月以内」の数え方と起算日は規定がなく運用によるため目安です。確認先：管轄の経済産業局 省エネルギー担当";
+  function copyCompany(r) {
+    if (!r || !r.ok) return [];
+    var out = [];
+    if (r.specific) {
+      out.push("会社全体 " + formatNumber(r.total) + " kl：特定事業者に該当する見込み（指定は経済産業大臣）");
+      if (r.promoter) out.push("エネルギー管理企画推進者の" + dlCopy(r.promoter.deadlineSafe, r.promoter.deadlineCivil) + DL_NOTE);
+    }
+    r.factories.forEach(function (f) {
+      var nm = f.name || "工場・事業所 " + (f.row + 1), L = nm + "：" + klassLabel(f.klass);
+      if (f.klass) {
+        L += "・" + (f.role === "manager" ? "管理者" : "管理員") + f.count + "人";
+        if (f.deadlineSafe) L += "・" + dlCopy(f.deadlineSafe, f.deadlineCivil) + DL_NOTE;
+      }
+      out.push(L);
+    });
+    return out;
+  }
+
+  return {
+    copyExperience: copyExperience, copyCompany: copyCompany, klassLabel: klassLabel, reiwaTxt: reiwaTxt,
+    normalizeNumber: normalizeNumber, parseNumber: parseNumber, formatNumber: formatNumber, parseDate: parseDate,
+    sixMonths: sixMonths, reportDeadline: reportDeadline, managerCount: managerCount,
+    experience: experience, examSubjects: examSubjects, trainingSubject: trainingSubject, company: company, lecture: lecture,
+    DEFAULT_DEADLINE: DEFAULT_DEADLINE
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "energy-manager-eligibility-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var IND = [
+    ["manufacturing", "製造業（物品の加工修理業を含む）"], ["coke", "コークス製造業"], ["mining", "鉱業"],
+    ["electric", "電気供給業"], ["gas", "ガス供給業"], ["heat", "熱供給業"], ["other", "その他（ホテル・病院・商業施設・事務所等）"]
+  ];
+  var ROMAN = ["", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ"];
+  var S = {
+    periods: [{ start: "", end: "", ongoing: false, partial: false }],
+    passes: [{ year: "", field: "heat", subjects: [], ext: "0" }],
+    factories: [{ name: "", kl: "", industry: "manufacturing", office: false, event: "" }]
+  };
+  var summary = [];
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function jp(iso) { if (!iso) return "—"; var p = iso.split("-"); return +p[0] + "年" + +p[1] + "月" + +p[2] + "日"; }
+  function reiwa(y) { return "令和" + (y - 2018) + "年度（" + y + "年度）"; }
+  function todayIso() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function romanList(a) { return a.length ? "課目" + a.map(function (x) { return ROMAN[x]; }).join("・") : "なし"; }
+  function kv(k, v, big) { return '<div class="kv"><span class="k">' + k + '</span><span class="v' + (big ? " big" : "") + '">' + v + "</span></div>"; }
+  function confirmBox(text, who) { return '<p class="confirm"><span class="tag">要確認</span>' + text + " <b>確認先：" + who + "</b></p>"; }
+  function badge(state) { return '<span class="badge ' + state + '">' + { ok: "可", check: "要確認", ng: "不可", info: "目安" }[state] + "</span>"; }
+
+  /* ---------- 行の描画 ---------- */
+  function periodRow(p, i) {
+    return '<div class="row" data-list="periods" data-i="' + i + '">' +
+      '<div class="rowtop"><strong>期間 ' + (i + 1) + '</strong>' + (S.periods.length > 1 ? '<button type="button" class="btn sub" data-del="periods" data-i="' + i + '" id="p' + i + '-del">削除</button>' : "") + "</div>" +
+      '<div class="grid2"><div class="field"><label for="p' + i + '-start">開始日</label><input id="p' + i + '-start" data-k="start" type="date" value="' + esc(p.start) + '" aria-describedby="p' + i + '-err"></div>' +
+      '<div class="field"><label for="p' + i + '-end">終了日</label><input id="p' + i + '-end" data-k="end" type="date" value="' + esc(p.end) + '"' + (p.ongoing ? " disabled" : "") + ' aria-describedby="p' + i + '-err"></div></div>' +
+      '<div class="chk-line"><label class="chk" for="p' + i + '-ongoing"><input id="p' + i + '-ongoing" data-k="ongoing" type="checkbox"' + (p.ongoing ? " checked" : "") + '> 継続中（現在も従事）</label>' +
+      '<label class="chk" for="p' + i + '-partial"><input id="p' + i + '-partial" data-k="partial" type="checkbox"' + (p.partial ? " checked" : "") + '> パート・兼務・休職等を含む</label></div>' +
+      '<p class="err" id="p' + i + '-err" role="alert" hidden></p></div>';
+  }
+  function passRow(p, i) {
+    var cb = "";
+    for (var k = 1; k <= 4; k++) cb += '<label class="chk" for="s' + i + '-c' + k + '"><input id="s' + i + '-c' + k + '" data-k="c' + k + '" type="checkbox"' + (p.subjects.indexOf(k) >= 0 ? " checked" : "") + '> 課目' + ROMAN[k] + "</label>";
+    return '<div class="row" data-list="passes" data-i="' + i + '">' +
+      '<div class="rowtop"><strong>課目合格 ' + (i + 1) + '</strong>' + (S.passes.length > 1 ? '<button type="button" class="btn sub" data-del="passes" data-i="' + i + '" id="s' + i + '-del">削除</button>' : "") + "</div>" +
+      '<div class="grid3"><div class="field"><label for="s' + i + '-year">合格した年</label><input id="s' + i + '-year" data-k="year" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026" value="' + esc(p.year) + '"></div>' +
+      '<div class="field"><label for="s' + i + '-field">分野</label><select id="s' + i + '-field" data-k="field"><option value="heat"' + (p.field === "heat" ? " selected" : "") + '>熱分野</option><option value="elec"' + (p.field === "elec" ? " selected" : "") + '>電気分野</option></select></div>' +
+      '<div class="field"><label for="s' + i + '-ext">災害延長（年）</label><select id="s' + i + '-ext" data-k="ext">' + [0, 1, 2, 3].map(function (n) { return '<option value="' + n + '"' + (String(p.ext) === String(n) ? " selected" : "") + ">" + (n ? n + "年" : "なし") + "</option>"; }).join("") + "</select></div></div>" +
+      '<div class="chk-line">' + cb + "</div></div>";
+  }
+  function facRow(f, i) {
+    return '<div class="row" data-list="factories" data-i="' + i + '">' +
+      '<div class="rowtop"><strong>工場・事業所 ' + (i + 1) + '</strong>' + (S.factories.length > 1 ? '<button type="button" class="btn sub" data-del="factories" data-i="' + i + '" id="f' + i + '-del">削除</button>' : "") + "</div>" +
+      '<div class="grid2"><div class="field"><label for="f' + i + '-name">名称（任意）</label><input id="f' + i + '-name" data-k="name" type="text" autocomplete="off" placeholder="例：第一工場" value="' + esc(f.name) + '"></div>' +
+      '<div class="field"><label for="f' + i + '-kl">前年度の使用量（kl）</label><input id="f' + i + '-kl" data-k="kl" type="text" inputmode="decimal" autocomplete="off" placeholder="例：3,000" value="' + esc(f.kl) + '" aria-describedby="f' + i + '-err"></div></div>' +
+      '<div class="field"><label for="f' + i + '-ind">業種</label><select id="f' + i + '-ind" data-k="industry">' + IND.map(function (o) { return '<option value="' + o[0] + '"' + (f.industry === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" +
+      '<label class="chk" for="f' + i + '-office"><input id="f' + i + '-office" data-k="office" type="checkbox"' + (f.office ? " checked" : "") + '> 事務所の用途に供する工場等（専ら事務所）</label>' +
+      '<div class="field"><label for="f' + i + '-event">この工場の事由が生じた日（任意・空欄なら上の日付）</label><input id="f' + i + '-event" data-k="event" type="date" value="' + esc(f.event) + '"></div>' +
+      '<p class="err" id="f' + i + '-err" role="alert" hidden></p></div>';
+  }
+  function renderRows(which) {
+    if (!which || which === "periods") $("periods").innerHTML = S.periods.map(periodRow).join("");
+    if (!which || which === "passes") $("passes").innerHTML = S.passes.map(passRow).join("");
+    if (!which || which === "factories") $("factories").innerHTML = S.factories.map(facRow).join("");
+  }
+
+  /* ---------- 結果の部品 ---------- */
+  var WHO = {
+    exam: "省エネルギーセンター 試験部（免状申請係）", train: "省エネルギーセンター 研修担当",
+    region: "管轄の経済産業局 省エネルギー担当", ecc: "省エネルギーセンター（免状申請係・研修担当）"
+  };
+  function flagBoxes(set, kind, withU3) {
+    var o = "", fl = kind === "exam" ? set.exam.flags : set.training.flags, who = kind === "exam" ? WHO.exam : WHO.train;
+    if (fl.indexOf("multi") >= 0) o += confirmBox("複数の期間を通算しています。1年・3年の日数の数え方（暦で数えるか365日で数えるか）は公式に明記がないため、暦で数えた日（安全側）を採用し、365日で数えた日が異なる場合は並べて表示します。", who);
+    if (fl.indexOf("partial") >= 0) o += confirmBox("パート・兼務・休職等を含む期間があります。実務に数えるかは公式に定めがないため、除いた値を安全側として表示し、含めた値を参考に並べています。", WHO.ecc);
+    if (fl.indexOf("plan") >= 0) o += confirmBox("継続中の期間の終わりを「見込み」にしています。実際にその日まで従事した場合の値です。", who);
+    if (fl.indexOf("projected") >= 0) o += confirmBox("まだ3年に届いていません。このまま途切れず続けた場合の見込み日で年度を判定しています。", who);
+    if (fl.indexOf("near") >= 0) o += confirmBox(kind === "exam" ? "到達日が今日から7日以内の境目です。日数の数え方によって1日ずれる可能性があります。" : "到達日が仮申込締切日の7日以内の境目です。日数の数え方で結果が変わる可能性があります。", who);
+    if (fl.indexOf("border") >= 0) o += confirmBox("3年の到達日が仮申込締切日ちょうどです。安全側では「到達日の翌日が締切以前」の場合に申込可とするため、この年度は申込不可として表示しています。", WHO.train);
+    if (kind === "exam" && set.one.reach && withU3) {
+      var u3 = "到達日の当日付の証明で申請できるかは公式に明記がないため、到達日の翌日以降を申請可能日（安全側）としています。";
+      if (fl.indexOf("near") >= 0) o += confirmBox(u3, "省エネルギーセンター（免状申請係）");
+      else o += '<p class="note">' + u3 + "確認先：省エネルギーセンター（免状申請係）。</p>";
+    }
+    return o;
+  }
+  function examBlock(set, full) {
+    var o = set.one, ex = set.exam, h = "";
+    var st = ex.state, lab = { ok: "実務1年を満たしています", check: ex.split365 ? "実務1年：要確認（暦では未到達・365日方式なら到達）" : "実務1年：要確認", ng: "実務1年にまだ届きません" }[st];
+    h += '<div class="res ' + st + '"><h4>' + badge(st) + "免状（試験ルート）：" + lab + "</h4>";
+    h += kv("通算の実務日数", C.formatNumber(set.total) + "日");
+    if (o.reach) {
+      h += kv("1年の到達日", jp(o.reach), true);
+      if (set.rows > 1 && o.reach365 && o.reach365 !== o.reach) h += kv("参考：365日で数えた場合", jp(o.reach365));
+      h += kv("免状の申請可能日", jp(ex.from) + " 以降", true);
+      if (ex.waitingPass) h += '<p class="note">試験の合格日を入れると、合格日がこれより後の場合はそちらを申請可能日にします。申請には試験合格が必要です。</p>';
+    } else {
+      if (o.short !== null) h += kv("1年まで", "あと " + C.formatNumber(o.short) + "日（必要 " + C.formatNumber(o.need) + "日）");
+      if (o.projected) h += kv("このまま続けた場合の到達見込", jp(o.projected) + ' <span class="tag">見込み</span>');
+      if (o.short === null) h += '<p class="note">除外した結果、数えられる期間がありません。</p>';
+      if (ex.split365) {
+        h += kv("参考：365日で数えた場合の1年の到達日", jp(o.reach365), true);
+        h += kv("参考：365日方式での免状の申請可能日", jp(ex.from365) + " 以降");
+        h += '<p class="note">暦で数えるとあと' + C.formatNumber(o.short) + "日足りませんが、365日で数えると届きます。どちらで数えるかは公式に明記がないため、断定せず両方を並べています。</p>";
+      }
+    }
+    h += flagBoxes(set, "exam", full);
+    return h + "</div>";
+  }
+  function trainBlock(set, full) {
+    var t = set.three, tr = set.training, h = "";
+    var st = tr.state, lab = tr.fy ? { ok: "仮申込できます", check: "仮申込の年度（要確認）", ng: "" }[st] : (st === "check" ? "3年：要確認（暦では未到達・365日方式なら到達）" : "3年にまだ届きません");
+    h += '<div class="res ' + st + '"><h4>' + badge(st) + "研修ルート：" + lab + "</h4>";
+    if (t.reach) h += kv("3年の到達日", jp(t.reach), true);
+    else {
+      if (t.short !== null) h += kv("3年まで", "あと " + C.formatNumber(t.short) + "日（必要 " + C.formatNumber(t.need) + "日）");
+      if (t.projected) h += kv("このまま続けた場合の到達見込", jp(t.projected) + ' <span class="tag">見込み</span>');
+    }
+    if (set.rows > 1 && t.reach365 && t.reach365 !== t.reach) h += kv("参考：365日×3年で数えた場合", jp(t.reach365));
+    if (set.rows > 1 && !tr.fy && tr.fy365) h += kv("参考：365日方式なら 仮申込できる最初の年度", reiwa(tr.fy365));
+    if (tr.fy) {
+      h += kv("仮申込できる最初の年度", reiwa(tr.fy) + (tr.provisional ? ' <span class="tag">仮（日程未発表）</span>' : ""), true);
+      h += kv("その年度の仮申込締切日", jp(tr.deadline) + (tr.provisional ? ' <span class="tag">仮</span>' : ""));
+      if (set.rows > 1 && tr.fy365 && tr.fy365 !== tr.fy) h += kv("参考：365日方式なら", reiwa(tr.fy365));
+      if (tr.provisional) h += '<p class="note">令和8年度の仮申込は終了しているか、3年の到達が間に合わないため、令和9年度以降を仮置きで表示しています。実際の日程は毎年公式の「受講の手引」で確認してください。</p>';
+    }
+    h += flagBoxes(set, "train", full);
+    return h + "</div>";
+  }
+  function compact(set) {
+    var h = '<div class="sub-block">';
+    h += kv("通算の実務日数", C.formatNumber(set.total) + "日");
+    h += kv("1年の到達日", set.one.reach ? jp(set.one.reach) : "未到達" + (set.one.projected ? "（見込 " + jp(set.one.projected) + "）" : ""));
+    h += kv("免状の申請可能日", set.exam.from ? jp(set.exam.from) + " 以降" : "—");
+    h += kv("3年の到達日", set.three.reach ? jp(set.three.reach) : "未到達" + (set.three.projected ? "（見込 " + jp(set.three.projected) + "）" : ""));
+    h += kv("研修の仮申込年度", set.training.fy ? reiwa(set.training.fy) + (set.training.provisional ? "（仮）" : "") : "—");
+    return h + "</div>";
+  }
+
+  /* ---------- 画面の更新 ---------- */
+  function clearErr(el) { el.textContent = ""; el.hidden = true; }
+  function setErr(id, msg, inputId) {
+    var el = $(id); el.textContent = msg; el.hidden = false;
+    if (inputId && $(inputId)) $(inputId).setAttribute("aria-invalid", "true");
+  }
+  function clearInvalid(root) {
+    var els = (root || document).querySelectorAll("[aria-invalid]");
+    for (var i = 0; i < els.length; i++) els[i].removeAttribute("aria-invalid");
+  }
+
+  function updateExp() {
+    var box = $("exp-result"), errs = ["exp-err", "today-err", "pass-err", "oend-err", "dl-err"];
+    errs.forEach(function (e) { clearErr($(e)); });
+    S.periods.forEach(function (p, i) { clearErr($("p" + i + "-err")); });
+    ["f-today", "f-pass", "f-ongoing-end", "f-deadline"].forEach(function (id) { $(id).removeAttribute("aria-invalid"); });
+    S.periods.forEach(function (p, i) { ["start", "end"].forEach(function (k) { $("p" + i + "-" + k).removeAttribute("aria-invalid"); }); });
+    var r = C.experience({
+      periods: S.periods, today: $("f-today").value, ongoingEnd: $("f-ongoing-end").value, ongoingKind: $("f-ongoing-kind").value,
+      examPassDate: $("f-pass").value, trainingDeadline: $("f-deadline").value
+    });
+    if (!r.ok) {
+      if (r.error) {
+        var msg = r.error + (r.fix || "");
+        if (typeof r.row === "number") setErr("p" + r.row + "-err", msg, "p" + r.row + "-" + (r.field === "ongoing-end" ? "end" : r.field));
+        else if (r.field === "today") setErr("today-err", msg, "f-today");
+        else if (r.field === "pass-date") setErr("pass-err", msg, "f-pass");
+        else if (r.field === "ongoing-end") setErr("oend-err", msg, "f-ongoing-end");
+        else if (r.field === "deadline") setErr("dl-err", msg, "f-deadline");
+        else setErr("exp-err", msg);
+      }
+      box.innerHTML = r.empty ? '<p class="note">実務期間の開始日と終了日を入れると、ここに結果が出ます。</p>' : "";
+      return;
+    }
+    var m = r.main;
+    if (r.anyPartial) {
+      box.innerHTML = '<h3>安全側の結果（パート・兼務・休職等の期間を除いた場合）</h3>' + examBlock(m, true) + trainBlock(m, true) +
+        '<div class="res"><h4>参考：パート・兼務・休職等を含めた場合</h4>' + compact(r.all) + "</div>";
+    } else {
+      box.innerHTML = examBlock(m, true) + trainBlock(m, true);
+    }
+    var o = m.one;
+    summary.push.apply(summary, C.copyExperience(r));
+    if (!r.anyPartial && o.reach === null && m.total === 0) box.innerHTML = "";
+  }
+
+  function updateSubjects() {
+    var box = $("sub-result"), tbox = $("tr-result"), h = "";
+    clearErr($("sub-err")); clearErr($("ty-err")); clearErr($("tr-err"));
+    $("f-target-year").removeAttribute("aria-invalid");
+    var r = C.examSubjects({
+      passes: S.passes.map(function (p) { return { year: p.year, field: p.field, subjects: p.subjects, ext: p.ext }; }),
+      targetYear: $("f-target-year").value, targetField: $("f-target-field").value
+    });
+    if (!r.ok) {
+      if (r.error) {
+        if (r.error.indexOf("受験する年") === 0) setErr("ty-err", r.error + (r.fix || ""), "f-target-year");
+        else setErr("sub-err", (typeof r.row === "number" ? "課目合格 " + (r.row + 1) + "：" : "") + r.error + (r.fix || ""));
+      }
+      box.innerHTML = r.empty ? '<p class="note">課目合格の年・分野・課目を入れると、免除の最終年が出ます。</p>' : "";
+    } else {
+      h = '<div class="res info"><h4>' + badge("info") + "課目合格の免除</h4>";
+      r.passes.forEach(function (p) {
+        h += kv(p.year + "年 " + (p.field === "heat" ? "熱" : "電気") + "分野（" + romanList(p.subjects) + "）", "免除は " + (p.year + 1) + "〜" + p.lastYear + "年の試験（最終年 " + p.lastYear + "年）" + (p.ext ? '（災害延長 +' + p.ext + "年）" : ""));
+        summary.push("課目合格 " + p.year + "年 → 免除の最終年 " + p.lastYear + "年");
+      });
+      if (r.target) {
+        h += '<div class="sub-block"><strong>' + r.target + "年に" + (r.targetField === "heat" ? "熱" : "電気") + "分野を受験する場合</strong>";
+        h += kv("免除される課目", romanList(r.exempt));
+        h += kv("受験が必要な課目", r.allExempt ? "なし（全課目免除）" : romanList(r.required));
+        r.passes.forEach(function (p) { if (p.year >= r.target || r.target > p.lastYear) h += '<p class="note">' + p.year + "年の合格：" + (p.year >= r.target ? "この年の試験にはまだ使えません。" : "免除期間（" + p.lastYear + "年まで）が過ぎています。") + "</p>"; });
+        summary.push(r.target + "年受験：免除 " + romanList(r.exempt) + "／受験 " + (r.allExempt ? "なし" : romanList(r.required)));
+        h += "</div>";
+      }
+      h += '<p class="note">免除は同じ分野で受験する場合が基本です。分野を変えた場合、課目Ⅰは「その合格が全課目合格ではなく、変更後の分野に課目Ⅰ以外の受験課目が残るとき」だけ免除します（省エネルギーセンターの試験制度Q&Aに基づく）。合格基準（各課目6割以上）は試験機関の公表基準です。災害等による延長は経済産業省の告示の対象者だけなので、対象の場合のみ年数を手入力してください。</p></div>';
+      box.innerHTML = h;
+    }
+    var t = C.trainingSubject({ passFY: $("f-tr-pass").value, ext: $("f-tr-ext").value, targetFY: $("f-tr-target").value });
+    if (!t.ok) {
+      if (t.error) setErr("tr-err", t.error + (t.fix || ""), "f-tr-pass");
+      tbox.innerHTML = "";
+      $("f-tr-pass").removeAttribute("aria-invalid");
+      if (t.error) $("f-tr-pass").setAttribute("aria-invalid", "true");
+    } else {
+      $("f-tr-pass").removeAttribute("aria-invalid");
+      var th = '<div class="res info"><h4>' + badge("info") + "研修の課目合格の免除</h4>";
+      th += kv("免除が使える年度", t.validFrom === t.validTo ? reiwa(t.validFrom) + " の研修だけ" : reiwa(t.validFrom) + "〜" + reiwa(t.validTo));
+      if (t.target !== null) th += kv(reiwa(t.target) + " の研修", t.exempt ? "合格した課目の講義と修了試験が免除" : "全課目を受講（免除なし）");
+      th += '<p class="note">年度は4月〜翌3月で数えます（試験規則の「事業年度」を年度として表示）。研修の課目合格は試験の課目免除には使えず、試験の課目合格も研修では使えません。研修を希望して全課目を受け直すと、課目免除はすべて無効になります。</p></div>';
+      summary.push("研修の課目合格 " + reiwa(t.passFY) + " → 免除は " + reiwa(t.validFrom) + (t.validTo !== t.validFrom ? "〜" + reiwa(t.validTo) : "") + " のみ");
+      tbox.innerHTML = th;
+    }
+  }
+
+  function dlText(safe, civil) {
+    return '<span class="tag">目安</span>安全側 ' + jp(safe) + (civil !== safe ? "／民法の考え方 " + jp(civil) : "");
+  }
+  function updateCompany() {
+    var box = $("co-result");
+    ["co-err", "fy-err", "ev-err", "ap-err", "fac-err"].forEach(function (e) { clearErr($(e)); });
+    ["f-company", "f-fy", "f-event", "f-appt"].forEach(function (id) { $(id).removeAttribute("aria-invalid"); });
+    S.factories.forEach(function (f, i) { clearErr($("f" + i + "-err")); $("f" + i + "-kl").removeAttribute("aria-invalid"); });
+    var r = C.company({
+      companyKl: $("f-company").value, fiscalYear: $("f-fy").value, alreadySpecific: $("f-already").checked,
+      eventDate: $("f-event").value, appointmentDate: $("f-appt").value,
+      factories: S.factories.map(function (f) { return { name: f.name, kl: f.kl, industry: f.industry, office: f.office, eventDate: f.event }; })
+    });
+    if (!r.ok) {
+      if (r.error) {
+        var msg = r.error + (r.fix || "");
+        if (typeof r.row === "number") setErr("f" + r.row + "-err", msg, "f" + r.row + "-kl");
+        else if (r.field === "company-kl") setErr("co-err", msg, "f-company");
+        else if (r.field === "fiscal-year") setErr("fy-err", msg, "f-fy");
+        else if (r.field === "event-date") setErr("ev-err", msg, "f-event");
+        else if (r.field === "appt-date") setErr("ap-err", msg, "f-appt");
+        else setErr("fac-err", msg);
+      }
+      box.innerHTML = r.empty ? '<p class="note">会社全体の使用量（kl）を入れると、ここに判定が出ます。</p>' : "";
+      return;
+    }
+    var h = "";
+    h += '<div class="res ' + (r.specific ? "info" : "") + '"><h4>' + (r.specific ? badge("info") : "") + "会社全体：" + C.formatNumber(Math.round(r.total * 1000) / 1000) + " kl" + (r.fromFactories ? "（工場の合計）" : "") + "</h4>";
+    if (r.specific) {
+      h += kv("特定事業者の判定", "該当する見込み（指定は経済産業大臣）", true);
+      h += r.notifyNeeded ? kv("使用状況の届出期限", jp(r.notifyDeadline) + "（" + r.fiscalYear + "年度の実績・翌年度5月末日）") : '<p class="note">すでに特定事業者として指定されているため、使用状況の届出（法第7条第3項）は不要です。</p>';
+      h += kv("エネルギー管理統括者", "選任すべき事由が生じた日以後、遅滞なく選任");
+      if (r.promoter) {
+        h += kv("エネルギー管理企画推進者の選任期限", dlText(r.promoter.deadlineSafe, r.promoter.deadlineCivil));
+        h += kv("選任の届出期限", jp(r.promoter.report) + (r.promoter.reportAssumed ? '<span class="tag">期限日に選任した場合</span>' : ""));
+        h += confirmBox("「6月以内」の数え方に規定がなく、起算日（事由が生じた日）の特定も運用によります。初日を含める日付（安全側）と民法の考え方による日付を並べた目安です。", WHO.region);
+      } else h += '<p class="note">「選任すべき事由が生じた日」を入れると、企画推進者の選任期限（6月以内）が出ます。</p>';
+    } else {
+      h += kv("特定事業者の判定", "該当しない見込み（1,500kl未満）", true);
+    }
+    h += "</div>";
+    r.warnings.forEach(function (w) { h += '<p class="warnline">⚠ ' + esc(w) + "</p>"; });
+    r.factories.forEach(function (f, n) {
+      var nm = f.name ? esc(f.name) : "工場・事業所 " + (f.row + 1);
+      var cls = C.klassLabel(f.klass);
+      var indLabel = (IND.filter(function (o) { return o[0] === f.industry; })[0] || ["", ""])[1];
+      h += '<div class="res ' + (f.klass ? "info" : "") + '"><h4>' + (f.klass ? badge("info") : "") + nm + "：" + cls + "</h4>";
+      h += kv("使用量・業種", C.formatNumber(f.kl) + " kl／" + esc(indLabel) + (f.office ? "（専ら事務所）" : ""));
+      if (f.role === "manager") h += kv("選任する人", "エネルギー管理者（免状保有者）" + f.count + "人", true);
+      else if (f.role === "inspector") h += kv("選任する人", "エネルギー管理員 " + f.count + "人", true);
+      if (f.role === "manager") h += '<p class="note">管理者の人数は施行令第4条（前年度の使用量による）です。' + (f.industry === "coke" || f.industry === "electric" || f.industry === "gas" || f.industry === "heat" ? "コークス製造業・電気供給業・ガス供給業・熱供給業は10万kl以上で2人、それ未満は1人です。" : "製造業・鉱業は2万kl未満1人、5万kl未満2人、10万kl未満3人、10万kl以上4人です。") + "</p>";
+      if (f.role === "inspector") h += '<p class="note">管理員は免状保有者か、エネルギー管理講習の修了者から選びます。' + (f.klass === 1 ? "第一種でも、事務所の用途の工場や、管理者を置く業種（製造業・鉱業・電気・ガス・熱供給）以外（ホテル・病院等）は管理員1人です。" : "") + "</p>";
+      if (f.klass) {
+        if (f.deadlineSafe) {
+          h += kv("選任期限（6月以内）", dlText(f.deadlineSafe, f.deadlineCivil));
+          h += kv("選任の届出期限", jp(f.report) + (f.reportAssumed ? '<span class="tag">期限日に選任した場合</span>' : ""));
+          h += confirmBox("「6月以内」の数え方に規定がなく、起算日の特定も運用によります。初日を含める日付（安全側）と民法の考え方による日付の2つを目安として並べています。届出は選任日後の最初の7月31日です。", WHO.region);
+        } else {
+          h += '<p class="note">「選任すべき事由が生じた日」を入れると、選任期限（6月以内）と届出期限が出ます。兼任は原則できません。</p>';
+        }
+      }
+      h += "</div>";
+    });
+    summary.push.apply(summary, C.copyCompany(r));
+    box.innerHTML = h;
+  }
+
+  function updateLecture() {
+    var box = $("lec-result");
+    clearErr($("lec-err"));
+    var r = C.lecture({ lectureDate: $("f-lec").value, recentDate: $("f-lec-recent").value, appointmentDate: $("f-lec-appt").value, reappoint: $("f-reappoint").checked });
+    if (!r.ok) {
+      if (r.error) setErr("lec-err", r.error + (r.fix || ""));
+      box.innerHTML = r.empty ? '<p class="note">管理講習の修了日と選任日を入れると、資質向上講習の期限が出ます。</p>' : "";
+      return;
+    }
+    var why = { "3y": "直近の講習を受けた日の属する年度の翌年度の開始日（" + jp(r.base) + "）から3年", "1y-1": "管理講習を受けた年度の翌年度の開始日から2年を超えた日以降に選任されたため、選任日の属する年度の翌年度の開始日から1年（則第14条・第32条ただし書第1号）", "1y-2": "解任後に再び選任され、直近の講習から2年を超えているため、選任日の属する年度の翌年度の開始日から1年（則第14条・第32条ただし書第2号）" }[r.rule];
+    box.innerHTML = '<div class="res info"><h4>' + badge("info") + "資質向上講習の受講期限（目安）</h4>" + kv("期限", jp(r.deadline) + " まで", true) + '<p class="note">' + why + "。期限までに講習を受けさせる必要があります。災害などで受けられない場合の延長は経済産業大臣が定める期間です。</p></div>";
+    summary.push("資質向上講習の期限：" + r.deadline);
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ S: S, v: {
+        ongoingKind: $("f-ongoing-kind").value, ongoingEnd: $("f-ongoing-end").value, pass: $("f-pass").value, deadline: $("f-deadline").value,
+        ty: $("f-target-year").value, tf: $("f-target-field").value, trp: $("f-tr-pass").value, tre: $("f-tr-ext").value, trt: $("f-tr-target").value,
+        company: $("f-company").value, fy: $("f-fy").value, already: $("f-already").checked, event: $("f-event").value, appt: $("f-appt").value,
+        lec: $("f-lec").value, lecRecent: $("f-lec-recent").value, lecAppt: $("f-lec-appt").value, reappoint: $("f-reappoint").checked
+      } }));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var d = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!d || !d.S || !d.v) return;
+      if (d.S.periods && d.S.periods.length) S.periods = d.S.periods;
+      if (d.S.passes && d.S.passes.length) S.passes = d.S.passes;
+      if (d.S.factories && d.S.factories.length) S.factories = d.S.factories;
+      var v = d.v;
+      $("f-ongoing-kind").value = v.ongoingKind || "today"; $("f-ongoing-end").value = v.ongoingEnd || ""; $("f-pass").value = v.pass || "";
+      $("f-deadline").value = v.deadline || C.DEFAULT_DEADLINE; $("f-target-year").value = v.ty || ""; $("f-target-field").value = v.tf || "heat";
+      $("f-tr-pass").value = v.trp || ""; $("f-tr-ext").value = v.tre || "0"; $("f-tr-target").value = v.trt || "";
+      $("f-company").value = v.company || ""; $("f-fy").value = v.fy || $("f-fy").value; $("f-already").checked = !!v.already;
+      $("f-event").value = v.event || ""; $("f-appt").value = v.appt || "";
+      $("f-lec").value = v.lec || ""; $("f-lec-recent").value = v.lecRecent || ""; $("f-lec-appt").value = v.lecAppt || ""; $("f-reappoint").checked = !!v.reappoint;
+    } catch (e) {}
+  }
+
+  function updateAll() {
+    summary = [];
+    var kind = $("f-ongoing-kind").value;
+    $("oend-hint").textContent = kind === "plan" ? "見込みの日付を入れてください。結果は「見込み」と表示します。" : kind === "cert" ? "実務従事証明書に書く証明日を入れてください。" : "空欄なら今日の日付を使います。";
+    updateExp(); updateSubjects(); updateCompany(); updateLecture();
+    $("copy").disabled = !summary.length;
+    save();
+  }
+
+  /* ---------- イベント ---------- */
+  function onRow(e) {
+    var row = e.target.closest ? e.target.closest(".row") : null;
+    if (!row || !e.target.dataset || !e.target.dataset.k) return;
+    var list = row.getAttribute("data-list"), i = +row.getAttribute("data-i"), k = e.target.dataset.k, el = e.target, o = S[list][i];
+    if (list === "passes" && /^c[1-4]$/.test(k)) {
+      var n = +k.charAt(1), pos = o.subjects.indexOf(n);
+      if (el.checked && pos < 0) o.subjects.push(n);
+      if (!el.checked && pos >= 0) o.subjects.splice(pos, 1);
+    } else {
+      o[k] = el.type === "checkbox" ? el.checked : el.value;
+    }
+    if (list === "periods" && k === "ongoing") $("p" + i + "-end").disabled = el.checked;
+    updateAll();
+  }
+  ["periods", "passes", "factories"].forEach(function (id) {
+    $(id).addEventListener("input", onRow);
+    $(id).addEventListener("change", onRow);
+    $(id).addEventListener("click", function (e) {
+      var d = e.target.getAttribute && e.target.getAttribute("data-del");
+      if (!d) return;
+      S[d].splice(+e.target.getAttribute("data-i"), 1);
+      renderRows(d); updateAll();
+    });
+  });
+  $("p-add").addEventListener("click", function () { S.periods.push({ start: "", end: "", ongoing: false, partial: false }); renderRows("periods"); updateAll(); });
+  $("s-add").addEventListener("click", function () { S.passes.push({ year: "", field: "heat", subjects: [], ext: "0" }); renderRows("passes"); updateAll(); });
+  $("f-add").addEventListener("click", function () { S.factories.push({ name: "", kl: "", industry: "manufacturing", office: false, event: "" }); renderRows("factories"); updateAll(); });
+  ["f-today", "f-pass", "f-ongoing-kind", "f-ongoing-end", "f-deadline", "f-target-year", "f-target-field", "f-tr-pass", "f-tr-ext", "f-tr-target",
+   "f-company", "f-fy", "f-already", "f-event", "f-appt", "f-lec", "f-lec-recent", "f-lec-appt", "f-reappoint"].forEach(function (id) {
+    $(id).addEventListener("input", updateAll);
+    $(id).addEventListener("change", updateAll);
+  });
+
+  $("copy").addEventListener("click", function () {
+    var text = "【エネルギー管理士 実務到達・選任人数の計算結果（目安）】\n" + summary.join("\n") + "\n※公式の確認が必要な点は画面の「要確認」を参照。nhonyx.com";
+    var btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果の要点をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  /* 初期値 */
+  var t0 = todayIso(), y0 = +t0.slice(0, 4), m0 = +t0.slice(5, 7);
+  $("f-today").value = t0;
+  $("f-deadline").value = C.DEFAULT_DEADLINE;
+  $("f-fy").value = String(m0 >= 4 ? y0 : y0 - 1);
+  $("f-target-year").value = String(m0 >= 8 ? y0 + 1 : y0);
+  load();
+  $("f-today").value = t0; /* 基準日は毎回今日から始める（保存しない） */
+  renderRows();
+  S.periods.forEach(function (p, i) { if (p.ongoing) $("p" + i + "-end").disabled = true; });
+  updateAll();
+})();
+</script>
+</body>
+</html>
