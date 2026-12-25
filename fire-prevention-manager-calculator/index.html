@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>防火管理者 選任判定｜必要か・甲種乙種・防災・再講習を計算（無料）</title>
+<meta name="description" content="用途と収容人員から、防火管理者の選任が必要か、甲種・乙種、統括防火管理者、防災管理者、再講習の期限までを一度に判定。収容人員の算定にも対応。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/fire-prevention-manager-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="防火管理者 選任判定｜必要か・甲種乙種・防災・再講習を計算（無料）">
+<meta property="og:description" content="用途と収容人員から、防火管理者の選任が必要か、甲種・乙種、統括防火管理者、防災管理者、再講習の期限までを一度に判定。収容人員の算定にも対応。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/fire-prevention-manager-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --yes: #0b57d0; --yes-bg: #e8f0fe; --no: #137333; --no-bg: #e6f4ea;
+    --warn: #7a4b00; --warn-bg: #fff4d6; --warn-line: #e0a800; --na: #5b6470; --na-bg: #eceff2;
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --yes: #8ab4f8; --yes-bg: #1d2a40; --no: #81c995; --no-bg: #1b3022;
+      --warn: #fdd663; --warn-bg: #3a2f10; --warn-line: #b38a00; --na: #a4acb6; --na-bg: #2a2f35;
+      --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .skip { margin: 0 0 8px; }
+  .skip a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 600; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 20px 20px; margin-bottom: 16px; }
+  .step { border-bottom: 1px solid var(--line); padding: 4px 0 10px; }
+  .step:last-of-type { border-bottom: 0; }
+  .step > summary {
+    cursor: pointer; font-weight: 700; font-size: 17px; min-height: 48px; display: flex; align-items: center; list-style: none; padding: 4px 0;
+  }
+  .step > summary::-webkit-details-marker { display: none; }
+  .step > summary::after { content: ""; margin-left: auto; width: 12px; height: 8px; background: var(--chev) no-repeat center; transition: transform .15s; }
+  .step[open] > summary::after { transform: rotate(180deg); }
+  .field { margin-bottom: 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: var(--chev); background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 8px;
+    text-overflow: ellipsis;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .chk { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; min-height: 44px; padding: 6px 0; cursor: pointer; }
+  .chk input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
+  .row2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 12px; }
+  .part { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 4px; margin: 12px 0; background: var(--bg); }
+  .part-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .part input[type="text"], .part select { background-color: var(--card); }
+  button { font: inherit; cursor: pointer; }
+  .mini { font-size: 14px; min-height: 44px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--sub); }
+  .secondary { font-size: 16px; min-height: 48px; padding: 8px 18px; border-radius: 10px; border: 1px dashed var(--accent); background: var(--accent-weak); color: var(--accent); font-weight: 600; width: 100%; margin: 4px 0 8px; }
+  .reset-row { display: flex; justify-content: flex-end; padding-top: 8px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .results h2 { font-size: 20px; margin: 8px 0 10px; }
+  .res-empty { color: var(--sub); margin: 8px 0; }
+  .chips { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  .chip { border-radius: 12px; padding: 8px 8px; text-align: center; display: flex; flex-direction: column; gap: 2px; border: 1px solid transparent; min-width: 0; }
+  .chip-l { font-size: 12px; color: var(--sub); line-height: 1.3; }
+  .chip-v { font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+  .chip-yes, .chip-info { background: var(--yes-bg); color: var(--yes); }
+  .chip-no { background: var(--no-bg); color: var(--no); }
+  .chip-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+  .chip-wait, .chip-na { background: var(--na-bg); color: var(--na); }
+  .rc { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .rc-yes { border-left-color: var(--yes); }
+  .rc-no { border-left-color: var(--no); }
+  .rc-warn { border-left-color: var(--warn-line); background: color-mix(in srgb, var(--warn-bg) 35%, transparent); }
+  .rc-wait, .rc-na { border-left-color: var(--na); }
+  .rc-title { font-size: 17px; line-height: 1.4; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .rc-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--na-bg); color: var(--text); font-size: 13px; flex: none; }
+  .verdict { font-weight: 700; font-size: 17px; margin: 4px 0; line-height: 1.55; }
+  .rc-yes .verdict { color: var(--yes); }
+  .rc-no .verdict { color: var(--no); }
+  .rc-warn .verdict { color: var(--warn); }
+  .rc-wait .verdict, .rc-na .verdict { color: var(--na); }
+  .detail { margin: 4px 0; font-size: 15px; line-height: 1.65; }
+  .detail.sub { color: var(--sub); font-size: 14px; }
+  .detail.strong { font-weight: 700; }
+  .deadline { font-size: 22px; font-weight: 700; margin: 6px 0; line-height: 1.4; }
+  .basis, .note-s { font-size: 13px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .band { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; color: var(--text); }
+  .band-title { font-weight: 700; margin: 0 0 4px; font-size: 15px; color: var(--warn); line-height: 1.5; }
+  .band-line { margin: 2px 0; font-size: 14.5px; line-height: 1.6; }
+  .band-who { margin: 6px 0 0; font-size: 14px; font-weight: 700; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--sub); margin: 8px 0; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .lg-yes::before { background: var(--yes); } .lg-no::before { background: var(--no); } .lg-warn::before { background: var(--warn-line); } .lg-wait::before { background: var(--na); }
+  .always { font-size: 14px; color: var(--sub); border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; line-height: 1.7; }
+  .always p { margin: 4px 0; }
+  .result-actions { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--na-bg); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 10px 14px 16px; }
+    .row3, .row2 { grid-template-columns: 1fr; }
+    .chips { grid-template-columns: repeat(2, 1fr); }
+    .chips .chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .deadline { font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>防火管理者・防災管理者 選任判定</h1>
+  <p class="lead">用途と人数を入れると、防火管理者が必要か・甲種か乙種か・統括防火管理者・防災管理者・再講習の期限まで、1画面で判定します。収容人員の算定にも対応。</p>
+  <p class="skip"><a href="#results">判定結果へ移動 ↓</a></p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">判定する</h2>
+
+    <details class="step" open>
+      <summary>① 用途</summary>
+      <div id="use-box"></div>
+      <p class="hint">どの項に当たるかは、このツールでは判定しません。入力した用途を前提に計算します。迷うときは管轄消防署で確認してください。</p>
+    </details>
+
+    <details class="step" open>
+      <summary id="step-title-cap">② 収容人員</summary>
+      <div id="cap-area"></div>
+    </details>
+
+    <details class="step" open>
+      <summary>③ 建物の規模</summary>
+      <div class="row3">
+      <div class="field ">
+        <label for="totalArea">延べ面積(㎡)</label>
+        <input id="totalArea" type="text" inputmode="decimal" autocomplete="off" data-path="totalArea" placeholder="例：1200" aria-describedby="totalArea-hint totalArea-err">
+        <p class="hint" id="totalArea-hint">建物全体の延べ面積。小数第2位まで。</p>
+        <p class="err" id="totalArea-err" role="alert" hidden></p>
+      </div>
+      <div class="field ">
+        <label for="floors">地上階数</label>
+        <input id="floors" type="text" inputmode="numeric" autocomplete="off" data-path="floors" placeholder="例：5" aria-describedby="floors-hint floors-err">
+        <p class="hint" id="floors-hint"><span id="floors-hint-t">地階（地下）を除いた階数です。</span></p>
+        <p class="err" id="floors-err" role="alert" hidden></p>
+      </div>
+      <div class="field ">
+        <label for="height">建物の高さ(m)</label>
+        <input id="height" type="text" inputmode="decimal" autocomplete="off" data-path="height" placeholder="例：31.5" aria-describedby="height-hint height-err">
+        <p class="hint" id="height-hint">31mを超えるかの判定に使います（空欄可）。</p>
+        <p class="err" id="height-err" role="alert" hidden></p>
+      </div>
+      </div>
+      <div id="row-designated" hidden><div class="field check"><label class="chk"><input id="designated" type="checkbox" data-path="designated"><span>消防長・消防署長から「地下街」の指定を受けている</span></label></div></div>
+      <div id="row-constr" hidden><div class="field check"><label class="chk"><input id="electric" type="checkbox" data-path="electric"><span>電気工事・空調工事・内装工事などが行われている</span></label></div><div class="field ">
+        <label for="basementArea">地階の床面積の合計(㎡)</label>
+        <input id="basementArea" type="text" inputmode="decimal" autocomplete="off" data-path="basementArea" placeholder="例：5000" aria-describedby="basementArea-hint basementArea-err">
+        <p class="hint" id="basementArea-hint">規模要件の判定に使います（空欄可）。</p>
+        <p class="err" id="basementArea-err" role="alert" hidden></p>
+      </div></div>
+    </details>
+
+    <details class="step" open>
+      <summary>④ 管理権原・テナント</summary>
+      <div class="field">
+        <label for="split">建物の管理権原</label>
+        <select id="split" class="sel" data-path="split" aria-describedby="split-err"><option value="0">分かれていない（所有者・借主が1つ）</option><option value="1">分かれている（複数のテナント・所有者がいる）</option></select>
+        <p class="hint" id="split-hint">管理権原が分かれているかは、入居契約などで確認してください。</p>
+        <p class="err" id="split-err" role="alert" hidden></p>
+      </div>
+      <div id="box-role" hidden><div class="field">
+        <label for="role">あなたの立場</label>
+        <select id="role" class="sel" data-path="role" aria-describedby="role-err"><option value="whole">建物全体を管理する立場（ビル全体の判定）</option><option value="tenant">テナント部分の管理権原者</option></select>
+        <p class="err" id="role-err" role="alert" hidden></p>
+      </div></div>
+      <div id="box-tenant" hidden><div id="tenant-fields"></div></div>
+    </details>
+
+    <details class="step" open>
+      <summary>⑤ 講習・選任日（再講習の期限を知りたいとき）</summary>
+      <div class="field">
+        <label for="courseKind">防火管理者になった方法</label>
+        <select id="courseKind" class="sel" data-path="courseKind" aria-describedby="courseKind-err"><option value="course">甲種防火管理講習を修了して選任（新規講習・再講習）</option><option value="other">講習以外の資格で選任（大学の課程・消防職員など）</option></select>
+        <p class="err" id="courseKind-err" role="alert" hidden></p>
+      </div>
+      <div class="row2">
+      <div class="field ">
+        <label for="courseDone">最後に修了した甲種防火管理講習の修了日</label>
+        <input id="courseDone" type="text" inputmode="text" autocomplete="off" data-path="courseDone" placeholder="例：2021-04-02" aria-describedby="courseDone-hint courseDone-err">
+        <p class="hint" id="courseDone-hint">新規講習か再講習のうち、いちばん新しい修了日。</p>
+        <p class="err" id="courseDone-err" role="alert" hidden></p>
+      </div>
+      <div class="field ">
+        <label for="appoint">防火管理者に選任された日（選任予定日）</label>
+        <input id="appoint" type="text" inputmode="text" autocomplete="off" data-path="appoint" placeholder="例：2024-06-01" aria-describedby="appoint-err">
+        <p class="err" id="appoint-err" role="alert" hidden></p>
+      </div>
+      </div>
+      <p class="hint">日付は「2024-06-01」「2024/6/1」「20240601」のどれでも入力できます。</p>
+      <div class="row2">
+      <div class="field ">
+        <label for="bousaiDone">防災管理新規講習の修了日</label>
+        <input id="bousaiDone" type="text" inputmode="text" autocomplete="off" data-path="bousaiDone" placeholder="例：2022-07-01" aria-describedby="bousaiDone-hint bousaiDone-err">
+        <p class="hint" id="bousaiDone-hint">防災管理者にも選任されている場合のみ（任意）。</p>
+        <p class="err" id="bousaiDone-err" role="alert" hidden></p>
+      </div>
+      <div class="field ">
+        <label for="bousaiAppoint">防災管理者に選任された日</label>
+        <input id="bousaiAppoint" type="text" inputmode="text" autocomplete="off" data-path="bousaiAppoint" placeholder="例：2022-08-01" aria-describedby="bousaiAppoint-err">
+        <p class="err" id="bousaiAppoint-err" role="alert" hidden></p>
+      </div>
+      </div>
+      <div class="reset-row"><button type="button" class="mini" id="reset">入力をすべてクリア</button></div>
+    </details>
+  </section>
+
+  <section class="card results" id="results" aria-labelledby="res-heading">
+    <h2 id="res-heading">判定結果</h2>
+    <div aria-live="polite">
+      <p class="res-empty" id="res-empty">①で用途を選ぶと、ここに判定が出ます。入力するたびに自動で更新されます。</p>
+      <div id="res-err" hidden></div>
+      <div id="res-body" hidden>
+        <div class="chips" id="chips"></div>
+        <div class="legend" aria-label="色の意味"><span class="lg-yes">青：必要・該当</span><span class="lg-no">緑：不要・対象外（確定）</span><span class="lg-warn">黄：要確認・両方表示</span><span class="lg-wait">灰：判定待ち</span></div>
+        <div id="rcards"></div>
+        <div class="always">
+          <p>用途の区分（別表第一のどの項か）・管理権原が分かれているか・地下街の指定の有無は、このツールでは判定せず、入力された値を前提にしています。<strong>必ず管轄消防署で確認してください。</strong></p>
+          <p>従業者数は、平常時に勤務する最大の人数で数えるのが一般的です（自治体の運用）。項の細目（用途の細かい区分）の確認も消防署で行います。</p>
+        </div>
+      </div>
+    </div>
+    <div class="result-actions"><button type="button" class="copy" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>①でお店・建物の用途（消防法施行令 別表第一の項）を選びます。たとえば居酒屋なら「(3)項 料理店・飲食店」、事務所なら「(15)項」です。</li>
+      <li>②で収容人員を入れます。用途に合わせて、従業者数・客席・床面積などの入力欄が出ます。人数がすでに分かるときは「収容人員を直接入力」に入れてください。</li>
+      <li>③で延べ面積・地上階数・高さ、④で管理権原が分かれているか（テナントビルか）を入力します。</li>
+      <li>結果は入力するたびに自動で更新されます。再講習の期限を知りたいときは、⑤に最後に修了した講習の修了日と選任日を入れてください。</li>
+    </ol>
+    <p>入力例：(3)項の飲食店で、従業者5人・固定いす20席・長いす1脚（正面幅3.3m）・その他の客席25㎡・延べ250㎡なら、収容人員は39人、防火管理者の選任が必要で、延べ面積300㎡未満のため乙種でも選任できる、と表示されます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p><strong>収容人員</strong>は消防法施行規則1条の3の用途別の式で算定します。従業者数に、客席（固定いす・長いす・立見席）や、床面積を単位面積（3㎡・4㎡など）で割った数を加えます。長いすは1脚ごとに正面幅を0.4mまたは0.5mで割って切り捨てます。(16)項・(16の2)項の複合用途は、用途部分ごとに算定して合計します。</p>
+    <p><strong>選任が必要か</strong>は、施行令1条の2第3項の基準で判定します。(6)項ロ（入所施設）は10人以上、特定用途（飲食店・物販店・ホテル・病院など）は30人以上、それ以外の非特定用途（事務所・工場・共同住宅など）は50人以上です。いずれも「以上」で、ちょうどの人数も対象になります。</p>
+    <p><strong>甲種・乙種</strong>は施行令3条で、特定用途は延べ面積300㎡未満、非特定用途は500㎡未満なら乙種防火対象物（乙種講習の修了者でも選任できる）です。(6)項ロを含むものは面積にかかわらず甲種です。管理権原が分かれた建物では、規則2条の2の2（小規模テナント特例。2条の2第1項2号イ〜ハの人数基準）により、部分の収容人員が10人・30人・50人未満なら乙種の資格者を選べる場合があります。</p>
+    <p><strong>統括防火管理者</strong>は、管理権原が分かれている建物で、高さ31m超、指定された地下街、または施行令3条の3の階数・収容人員の基準（地上3階以上で30人以上など）に当たるときに必要です。<strong>防災管理者</strong>は、対象用途で地上11階以上かつ延べ1万㎡以上、5〜10階で2万㎡以上、4階以下で5万㎡以上などの防災管理対象物で必要になります。</p>
+    <p><strong>再講習</strong>は、収容人員300人以上の特定の用途で甲種講習を修了して選任された防火管理者が対象です。選任日の4年前までに講習を修了していれば選任日から1年以内、それ以外は最後に講習を修了した日以後の最初の4月1日から5年以内です。例：2019年10月1日修了・2024年6月1日選任なら、2025年5月31日までです。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。実際の義務や手続きは、管轄の消防署（消防本部）で確認してください。</li>
+      <li>用途の区分（どの項か）、管理権原が分かれているか、地下街の指定の有無は判定しません。入力した前提で計算します。</li>
+      <li>床面積を単位面積で割った端数は切り捨てて計算しています。省令に定めがなく、消防本部の運用が分かれるため、切り上げると結果が変わる場合は両方を表示して「要確認」とします。和式の宿泊室は切り上げとする消防本部もあります。</li>
+      <li>再講習の「ちょうど4年」の日や、防災管理再講習の起算・特例期限は、資料によって読み方が分かれます。両方を表示し、早い方を安全側として強調しています。</li>
+      <li>高さ31m超で収容人員が選任基準に達していない場合の統括防火管理者、地下街での統括防災管理者の指定、乙種の面積で300人以上の再講習の対象は、断定せずに要確認としています。</li>
+      <li>同一敷地内に管理権原者が同じ防火対象物が複数ある場合は、合算した収容人員を「直接入力」に入れて確認してください（施行令2条）。外部選任（遠隔地勤務の場合など）、建造中の旅客船は扱いません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>防火管理者はどんな建物で必要ですか？</h3>
+    <p>収容人員が一定以上の建物です。(6)項ロは10人以上、飲食店・物販店・ホテル・病院などの特定用途は30人以上、事務所・工場・共同住宅などは50人以上で、管理権原者が選任します。テナントビルでは、建物全体の収容人員で判定されます。</p>
+    <h3>甲種と乙種の違いは何ですか？</h3>
+    <p>建物の規模に応じて必要な資格が違います。特定用途で延べ300㎡以上、非特定用途で500㎡以上の建物は甲種防火管理者が必要で、これより小さい建物は乙種の資格でも選任できます。甲種は講習が2日程度、乙種は1日程度が一般的です（実施機関により異なります）。</p>
+    <h3>収容人員はどう数えますか？</h3>
+    <p>用途ごとに式が決まっています。従業者数に、客席の数や、床面積を3㎡・4㎡などで割った数を足します。従業者は、平常時に勤務する最大の人数で数えます。このツールの②に入力すると、自動で算定します。</p>
+    <h3>防火管理者の再講習はいつまでに受ければいいですか？</h3>
+    <p>収容人員300人以上の特定の用途で、甲種講習を修了して選任された防火管理者が対象です。最後に講習を修了した日以後の最初の4月1日から5年以内が基本で、⑤に日付を入れると期限を計算します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   長さ・面積は 0.01 単位の整数（cm・0.01㎡）で持ち、浮動小数の誤差を避ける。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 用途の表 ----------
+     g: S=特定用途(30人・300㎡) N=非特定(50人・500㎡) I=(6)項ロ(10人) X=選任基準の表の対象外 C=複合・地下街 K=工事中
+     b: 防災管理の対象用途  s: 甲種防火管理再講習の対象用途 */
+  var USES = {
+    "1":     { l: "(1)項 劇場・映画館・公会堂・集会場", g: "S", b: 1, s: 1, f: ["staff", "seats", "benches", "standing", "otherArea"] },
+    "2play": { l: "(2)項ロ 遊技場（パチンコ・麻雀・ゲームセンター等）", g: "S", b: 1, s: 1, f: ["staff", "gameUsers", "seats", "benches"] },
+    "2":     { l: "(2)項イ・ハ・ニ キャバレー・カラオケ・ネットカフェ等", g: "S", b: 1, s: 1, f: ["staff", "seats", "benches", "otherArea"] },
+    "3":     { l: "(3)項 料理店・飲食店（居酒屋・レストラン・カフェ）", g: "S", b: 1, s: 1, f: ["staff", "seats", "benches", "otherArea"] },
+    "4":     { l: "(4)項 百貨店・物販店・展示場", g: "S", b: 1, s: 1, f: ["staff", "eatArea", "salesArea"] },
+    "5i":    { l: "(5)項イ 旅館・ホテル・宿泊所", g: "S", b: 1, s: 1, f: ["staff", "beds", "tatami", "tatamiSmall", "seats", "benches", "otherArea"] },
+    "6i":    { l: "(6)項イ 病院・診療所・助産所", g: "S", b: 1, s: 1, f: ["staff", "beds", "waitArea"] },
+    "6ha":   { l: "(6)項ハ 通所介護・保育所等", g: "S", b: 1, s: 1, f: ["staff", "protectedPersons"] },
+    "6ni":   { l: "(6)項ニ 幼稚園・特別支援学校", g: "S", b: 1, s: 1, f: ["staff", "pupils"], lab: { staff: "教職員数", pupils: "幼児・児童・生徒の数" } },
+    "9i":    { l: "(9)項イ 蒸気浴場・サウナ等", g: "S", b: 1, s: 1, f: ["staff", "publicArea"], lab: { publicArea: "浴場・脱衣場・マッサージ室・休憩部分の床面積の合計(㎡)" } },
+    "6ro":   { l: "(6)項ロ 老人ホーム等の入所施設", g: "I", b: 1, s: 1, f: ["staff", "protectedPersons"] },
+    "5ro":   { l: "(5)項ロ 寄宿舎・下宿・共同住宅", g: "N", b: 0, s: 0, f: ["residents"] },
+    "7":     { l: "(7)項 学校（小・中・高校・大学等）", g: "N", b: 1, s: 0, f: ["staff", "pupils"], lab: { staff: "教職員数", pupils: "児童・生徒・学生の数" } },
+    "8":     { l: "(8)項 図書館・博物館・美術館", g: "N", b: 1, s: 0, f: ["staff", "publicArea"], lab: { publicArea: "閲覧室・展示室・会議室・休憩室の床面積の合計(㎡)" } },
+    "9ro":   { l: "(9)項ロ 一般の公衆浴場", g: "N", b: 1, s: 0, f: ["staff", "publicArea"], lab: { publicArea: "浴場・脱衣場・マッサージ室・休憩部分の床面積の合計(㎡)" } },
+    "10":    { l: "(10)項 駅・空港・港の旅客施設", g: "N", b: 1, s: 0, f: ["staff"] },
+    "11":    { l: "(11)項 神社・寺院・教会", g: "N", b: 1, s: 0, f: ["staff", "publicArea"], lab: { staff: "神職・僧侶・牧師等の従業者数", publicArea: "礼拝・集会・休憩部分の床面積の合計(㎡)" } },
+    "12":    { l: "(12)項 工場・スタジオ", g: "N", b: 1, s: 0, f: ["staff"] },
+    "13i":   { l: "(13)項イ 駐車場", g: "N", b: 1, s: 0, f: ["staff"] },
+    "13ro":  { l: "(13)項ロ 航空機の格納庫", g: "N", b: 0, s: 0, f: ["staff"] },
+    "14":    { l: "(14)項 倉庫", g: "N", b: 0, s: 0, f: ["staff"] },
+    "15":    { l: "(15)項 事務所・その他の事業場", g: "N", b: 1, s: 0, f: ["staff", "publicArea"], lab: { publicArea: "主として従業者以外の人が使う部分の床面積(㎡)" } },
+    "17":    { l: "(17)項 重要文化財・史跡等", g: "N", b: 1, s: 0, f: ["floorArea"] },
+    "16i":   { l: "(16)項イ 特定用途を含む複合ビル", g: "C", b: 0, s: 1, f: [] },
+    "16ro":  { l: "(16)項ロ 特定用途を含まない複合ビル", g: "C", b: 0, s: 0, f: [] },
+    "16_2":  { l: "(16の2)項 地下街", g: "C", b: 0, s: 1, f: [] },
+    "16_3":  { l: "(16の3)項 準地下街", g: "X", b: 0, s: 0, f: [] },
+    "x18":   { l: "(18)〜(20)項 アーケード・山林・舟車", g: "X", b: 0, s: 0, f: [] },
+    "constr": { l: "新築工事中の建築物", g: "K", b: 0, s: 0, f: ["staff", "provisional"], lab: { staff: "工事に従事する人数（従業者数）" } }
+  };
+  var TENANT_EXTRA = { "c16i": "(16)項イにあたる複合部分", "c16ro": "(16)項ロにあたる複合部分", "c162": "(16の2)項（地下街）の部分" };
+
+  var FIELD = {
+    staff: { k: "int", l: "従業者数" },
+    seats: { k: "int", l: "固定いす席の数" },
+    benches: { k: "list", l: "長いす式いす席の正面幅(m)" },
+    standing: { k: "dec", l: "立見席の床面積(㎡)" },
+    otherArea: { k: "dec", l: "その他の部分の床面積(㎡)" },
+    gameUsers: { k: "int", l: "遊技機械で同時に遊技できる人数" },
+    eatArea: { k: "dec", l: "飲食・休憩の用に供する部分の床面積(㎡)" },
+    salesArea: { k: "dec", l: "その他の部分（売場・展示場など）の床面積(㎡)" },
+    beds: { k: "int", l: "洋式ベッドの数・病室内の病床数" },
+    tatami: { k: "list", l: "和式の宿泊室の床面積(㎡)" },
+    tatamiSmall: { k: "flag", l: "簡易宿所・主として団体客を宿泊させるもの（÷3㎡）" },
+    waitArea: { k: "dec", l: "待合室の床面積(㎡)" },
+    protectedPersons: { k: "int", l: "要保護者（入所者・通所者・園児等）の数" },
+    pupils: { k: "int", l: "幼児・児童・生徒・学生の数" },
+    publicArea: { k: "dec", l: "その部分の床面積の合計(㎡)" },
+    residents: { k: "int", l: "居住者数" },
+    floorArea: { k: "dec", l: "床面積(㎡)" },
+    provisional: { k: "int", l: "仮使用認定を受けた部分の収容人員（任意）" },
+    direct: { k: "int", l: "収容人員を直接入力（任意）" }
+  };
+
+  /* ---------- 文字の整え ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s;
+  }
+  function cleanNum(s) {
+    return norm(s).replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function isOn(x) { return x === true || x === 1 || x === "1" || x === "on" || x === "true"; }
+  function fmtN(n) { return Number(n).toLocaleString("ja-JP", { maximumFractionDigits: 2 }); }
+
+  /** 数を読む。int＝整数、dec＝小数第2位まで（戻り値は0.01単位の整数）。空は null。誤りは errs に積んで null */
+  function readNum(s, o, errs, field) {
+    var t = cleanNum(s);
+    if (t === "") return null;
+    var lab = o.label || "値";
+    function bad(error, fix) { errs.push({ field: field, error: error, fix: fix }); return null; }
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return bad(lab + "が数として読み取れません。", "半角の数字で入力してください（例：" + (o.ex || "10") + "）。");
+    var neg = t.charAt(0) === "-";
+    if (neg) t = t.slice(1);
+    var pr = t.split("."), ip = pr[0] || "0", fp = pr[1] || "";
+    if (o.kind === "int") {
+      if (/[1-9]/.test(fp)) return bad(lab + "に小数は使えません。", "整数で入力してください。");
+    } else {
+      fp = fp.replace(/0+$/, "");
+      if (fp.length > 2) return bad(lab + "は小数第3位以下を扱えません。", "小数第2位までで入力してください（例：" + (o.ex || "12.5") + "）。");
+    }
+    ip = ip.replace(/^0+(?=\d)/, "");
+    if (ip.length > 9) return bad(lab + "が大きすぎます。", "現実的な値を入力してください。");
+    var v = o.kind === "int" ? Number(ip) : Number(ip) * 100 + Number((fp + "00").slice(0, 2));
+    var real = o.kind === "int" ? v : v / 100;
+    if (neg && v !== 0) return bad(lab + "に負の数は使えません。", "0以上の数で入力してください。");
+    var min = o.min === undefined ? 0 : o.min;
+    if (real < min) {
+      return bad(lab + "は" + fmtN(min) + "以上で入力してください。", min > 0 ? (fmtN(min) + "以上の数にしてください。" + (o.minHint || "")) : "0以上の数にしてください。");
+    }
+    if (o.max !== undefined && real > o.max) return bad(lab + "が大きすぎます。", fmtN(o.max) + "以下で入力してください。");
+    return v;
+  }
+
+  /** 長いす・和室の一覧を読む。「1.9×10」「3.3, 2.4」の形。戻り値 [{h:0.01単位, n:脚数}] */
+  function readList(s, o, errs, field) {
+    var t = norm(s).replace(/[×✕✖xX＊]/g, "*").replace(/\s*\*\s*/g, "*").trim();
+    if (t === "") return [];
+    var out = [], toks = t.split(/[,\s、;；]+/);
+    for (var i = 0; i < toks.length; i++) {
+      var k = toks[i];
+      if (k === "") continue;
+      var m = /^(\d+(?:\.\d+)?|\.\d+)(?:\*(\d+))?$/.exec(k);
+      if (!m) { errs.push({ field: field, error: o.label + "の書き方を読み取れません（「" + k + "」）。", fix: "「1.9×10」または「1.9, 2.4」の形で入力してください。" }); return null; }
+      var sub = [];
+      var h = readNum(m[1], { kind: "dec", max: 100000, label: o.label }, sub, field);
+      if (sub.length) { errs.push(sub[0]); return null; }
+      var n = m[2] === undefined ? 1 : Number(m[2]);
+      if (n < 1 || n > 10000) { errs.push({ field: field, error: o.label + "の数（" + k + "）が範囲外です。", fix: "1〜10000の整数にしてください。" }); return null; }
+      out.push({ h: h, n: n });
+    }
+    return out;
+  }
+
+  /* ---------- 日付（通し日数。Date を使わない） ---------- */
+  function toSerial(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function fromSerial(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp + (mp < 10 ? 3 : -9);
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function validYmd(y, m, d) {
+    if (m < 1 || m > 12 || d < 1 || d > 31) return false;
+    var r = fromSerial(toSerial(y, m, d));
+    return r.y === y && r.m === m && r.d === d;
+  }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(z) { var r = fromSerial(z); return r.y + "-" + p2(r.m) + "-" + p2(r.d); }
+  /** 年を n 年進める（応当日がなければ翌月1日＝2/29→3/1） */
+  function addYears(z, n) {
+    var r = fromSerial(z);
+    return validYmd(r.y + n, r.m, r.d) ? toSerial(r.y + n, r.m, r.d) : toSerial(r.y + n, r.m + 1, 1);
+  }
+  /** その日以後の最初の4月1日（4/1当日ならその日） */
+  function firstApr1(z) {
+    var r = fromSerial(z);
+    if (r.m < 4 || (r.m === 4 && r.d === 1)) return toSerial(r.y, 4, 1);
+    return toSerial(r.y + 1, 4, 1);
+  }
+  function readDate(s, errs, field, label) {
+    var t = norm(s).trim();
+    if (t === "") return null;
+    t = t.replace(/[.／\/‐-―−ー－]/g, "-");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) { errs.push({ field: field, error: label + "を日付として読み取れません。", fix: "「2024-06-01」「2024/6/1」「20240601」の形で入力してください。" }); return null; }
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (!validYmd(y, mo, d)) { errs.push({ field: field, error: label + "（" + y + "年" + mo + "月" + d + "日）は存在しない日付です。", fix: "月の日数を確認して入力し直してください（例：2月は28日か29日まで）。" }); return null; }
+    if (y < 1950 || y > 2100) { errs.push({ field: field, error: label + "の年が範囲外です。", fix: "1950〜2100年の日付を入力してください。" }); return null; }
+    return toSerial(y, mo, d);
+  }
+
+  /* ---------- 収容人員 ---------- */
+  function qd(h, u, up) { var r = h % u, b = (h - r) / u; return up && r > 0 ? b + 1 : b; }
+  function benchSum(list, u) { var t = 0; for (var i = 0; i < list.length; i++) t += Math.floor(list[i].h / u) * list[i].n; return t; }
+  function tatamiSum(list, u, up) { var t = 0; for (var i = 0; i < list.length; i++) t += qd(list[i].h, u, up) * list[i].n; return t; }
+
+  function labelOf(use, k) {
+    var U = USES[use];
+    return (U && U.lab && U.lab[k]) || FIELD[k].l;
+  }
+
+  /** 用途別の算定式（規則1条の3）。up=true は面積除算の端数を切り上げる運用（比較用）。terms に内訳を積む */
+  function evalCap(use, v, up, terms) {
+    var n = function (x) { return x == null ? 0 : x; };
+    var tot = 0;
+    function add(k, label, val) { tot += val; if (terms) terms.push({ k: k, label: label, n: val }); }
+    function area(k, label, u) { add(k, label, v[k] == null ? 0 : qd(v[k], u, up)); }
+    function bench(k, u) { add(k, "長いす", benchSum(v[k] || [], u)); }
+    switch (use) {
+      case "1": add("staff", "従業者", n(v.staff)); add("seats", "固定いす", n(v.seats)); bench("benches", 40); area("standing", "立見席", 20); area("otherArea", "その他の部分", 50); break;
+      case "2play": add("staff", "従業者", n(v.staff)); add("gameUsers", "遊技者", n(v.gameUsers)); add("seats", "固定いす", n(v.seats)); bench("benches", 50); break;
+      case "2": case "3": add("staff", "従業者", n(v.staff)); add("seats", "固定いす", n(v.seats)); bench("benches", 50); area("otherArea", "その他の客席部分", 300); break;
+      case "4": add("staff", "従業者", n(v.staff)); area("eatArea", "飲食・休憩部分", 300); area("salesArea", "その他の部分", 400); break;
+      case "5i": add("staff", "従業者", n(v.staff)); add("beds", "洋式ベッド", n(v.beds)); add("tatami", "和式宿泊室", tatamiSum(v.tatami || [], v.tatamiSmall ? 300 : 600, up)); add("seats", "固定いす", n(v.seats)); bench("benches", 50); area("otherArea", "集会・飲食・休憩部分", 300); break;
+      case "5ro": add("residents", "居住者", n(v.residents)); break;
+      case "6i": add("staff", "従業者", n(v.staff)); add("beds", "病床", n(v.beds)); area("waitArea", "待合室", 300); break;
+      case "6ro": case "6ha": add("staff", "従業者", n(v.staff)); add("protectedPersons", "要保護者", n(v.protectedPersons)); break;
+      case "6ni": case "7": add("staff", "教職員", n(v.staff)); add("pupils", "児童・生徒等", n(v.pupils)); break;
+      case "8": case "9i": case "9ro": case "11": case "15": add("staff", "従業者", n(v.staff)); area("publicArea", "該当部分", 300); break;
+      case "17": area("floorArea", "床面積", 500); break;
+      case "constr": add("staff", "従事者", n(v.staff)); add("provisional", "仮使用部分", n(v.provisional)); break;
+      default: add("staff", "従業者", n(v.staff));
+    }
+    return tot;
+  }
+
+  /** 1つの用途の収容人員。入力欄の誤りは errs に積む */
+  function capOf(use, f, pre, errs) {
+    var U = USES[use], v = {};
+    f = f || {};
+    for (var i = 0; i < U.f.length; i++) {
+      var k = U.f[i];
+      var d = FIELD[k], lab = labelOf(use, k);
+      if (d.k === "int") v[k] = readNum(f[k], { kind: "int", max: 1000000, label: lab, ex: "10" }, errs, pre + k);
+      else if (d.k === "dec") v[k] = readNum(f[k], { kind: "dec", max: 10000000, label: lab, ex: "112.5" }, errs, pre + k);
+      else if (d.k === "list") v[k] = readList(f[k], { label: lab }, errs, pre + k) || [];
+      else v[k] = isOn(f[k]);
+    }
+    var direct = use === "constr" ? null : readNum(f.direct, { kind: "int", max: 1000000, label: FIELD.direct.l, ex: "40" }, errs, pre + "direct");
+    if (direct != null) return { value: direct, alt: direct, terms: null, tatamiDiff: false, mode: "direct" };
+    var terms = [];
+    var val = evalCap(use, v, false, terms), alt = evalCap(use, v, true, null);
+    var small = v.tatamiSmall ? 300 : 600;
+    var td = !!(v.tatami && v.tatami.length && tatamiSum(v.tatami, small, false) !== tatamiSum(v.tatami, small, true));
+    return { value: val, alt: alt, terms: terms, tatamiDiff: td, mode: use === "constr" ? "construct" : "calc" };
+  }
+
+  function specific(U) { return U.g === "S" || U.g === "I"; }
+
+  /* ---------- 再講習の期限 ---------- */
+  /** 選任日・最終修了日から期限を出す。A=「四年前までに」読み／B=「4年を超える」読み */
+  function saikou(done, appoint) {
+    var fb = addYears(appoint, -4);
+    var oneYear = addYears(appoint, 1) - 1;
+    var apr = addYears(firstApr1(done), 5) - 1;
+    var A = done <= fb, B = done < fb;
+    var dA = A ? oneYear : apr, dB = B ? oneYear : apr;
+    var min = Math.min(dA, dB);
+    return { dA: dA, dB: dB, conflict: dA !== dB, deadline: min, oneYear: min === oneYear && (A || B) };
+  }
+
+  /* ================================================================ 判定 */
+  function judge(input) {
+    input = input || {};
+    var use = norm(input.use).replace(/\s/g, "");
+    if (use === "") return { ok: false, empty: true };
+    var U = USES[use];
+    if (!U) return failWith([{ field: "use", error: "用途を読み取れません。", fix: "用途の一覧から選び直してください。" }]);
+    var errs = [], f = input.f || {}, g = U.g;
+    var composite = g === "C";
+
+    /* --- 収容人員 --- */
+    var cap = { value: null, alt: null, terms: null, parts: [], tatamiDiff: false, mode: "calc", sensitive: false, showBoth: false };
+    var P = [];
+    if (composite) {
+      var pin = input.parts || [];
+      for (var i = 0; i < pin.length; i++) {
+        var p = pin[i] || {}, pu = norm(p.use).replace(/\s/g, "");
+        if (!pu) continue;
+        var PU = USES[pu];
+        if (!PU || PU.g === "C" || PU.g === "X" || PU.g === "K") {
+          errs.push({ field: "parts." + i + ".use", error: "用途部分の用途を読み取れません。", fix: "用途部分には単独の用途を選んでください。" });
+          continue;
+        }
+        var c = capOf(pu, p.f, "parts." + i + ".f.", errs);
+        var ar = readNum(p.area, { kind: "dec", min: 0.01, max: 10000000, label: "用途部分の床面積", ex: "800" }, errs, "parts." + i + ".area");
+        var tp = readNum(p.top, { kind: "int", min: 1, max: 200, label: "用途部分の最上階", ex: "5", minHint: "地下だけの部分は1階として入力してください。" }, errs, "parts." + i + ".top");
+        P.push({ i: i, use: pu, U: PU, cap: c, area: ar, top: tp });
+      }
+      var anySpec = P.some(function (q) { return specific(q.U); });
+      if (use === "16i" && P.length && !anySpec) {
+        errs.push({ field: "parts." + P[0].i + ".use", error: "(16)項イは特定用途を含む複合ビルですが、特定用途の部分がありません。", fix: "特定用途の部分を追加するか、用途を(16)項ロに変えてください。" });
+      }
+      if (use === "16ro") {
+        P.forEach(function (q) {
+          if (specific(q.U)) errs.push({ field: "parts." + q.i + ".use", error: "(16)項ロは特定用途を含まない複合ビルですが、特定用途（" + q.U.l.split(" ")[0] + "）の部分があります。", fix: "用途を(16)項イに変えてください。" });
+        });
+      }
+    } else if (g !== "X") {
+      cap = Object.assign(cap, capOf(use, f, "f.", errs));
+    }
+    var has6ro = P.some(function (q) { return q.use === "6ro"; });
+    var grp = g;
+    if (use === "16i" || use === "16_2") grp = has6ro ? "I" : "S";
+    else if (use === "16ro") grp = "N";
+
+    if (composite) {
+      var sum = 0, alt = 0, td = false;
+      cap.mode = "parts";
+      P.forEach(function (q) {
+        sum += q.cap.value; alt += q.cap.alt; td = td || q.cap.tatamiDiff;
+        cap.parts.push({ use: q.use, label: q.U.l, value: q.cap.value, alt: q.cap.alt, mode: q.cap.mode, terms: q.cap.terms });
+      });
+      if (P.length) { cap.value = sum; cap.alt = alt; cap.tatamiDiff = td; }
+    }
+    if (input._alt && cap.alt != null) cap.value = cap.alt; /* 内部用：切上げ側で全体を判定し直す（U1） */
+
+    /* --- 建物 --- */
+    var totalArea = readNum(input.totalArea, { kind: "dec", min: 0.01, max: 10000000, label: "延べ面積", ex: "1200", minHint: "" }, errs, "totalArea");
+    var floors = readNum(input.floors, { kind: "int", min: 1, max: 200, label: "地上階数", ex: "5", minHint: "地階（地下）を除いた階数です。" }, errs, "floors");
+    var height = readNum(input.height, { kind: "dec", max: 1000, label: "建物の高さ", ex: "31.5" }, errs, "height");
+    var basement = use === "constr" ? readNum(input.basementArea, { kind: "dec", max: 10000000, label: "地階の床面積の合計", ex: "5000" }, errs, "basementArea") : null;
+    var split = isOn(input.split), designated = isOn(input.designated), electric = isOn(input.electric);
+    var role = input.role === "tenant" ? "tenant" : "whole";
+
+    /* --- テナント --- */
+    var tin = input.tenant || {}, tUse = norm(tin.use).replace(/\s/g, ""), tCap = null, tHas6 = isOn(tin.has6ro);
+    var tenantOn = split && role === "tenant";
+    if (tenantOn) {
+      if (tUse && !USES[tUse] && !TENANT_EXTRA[tUse]) errs.push({ field: "tenant.use", error: "テナント部分の用途を読み取れません。", fix: "一覧から選び直してください。" });
+      tCap = readNum(tin.cap, { kind: "int", max: 1000000, label: "テナント部分の収容人員", ex: "20" }, errs, "tenant.cap");
+    }
+
+    /* --- 日付 --- */
+    var today = readDate(input.today, [], "today", "今日");
+    var courseDone = readDate(input.courseDone, errs, "courseDone", "最終の修了日");
+    var appoint = readDate(input.appoint, errs, "appoint", "選任日");
+    var bDone = readDate(input.bousaiDone, errs, "bousaiDone", "防災管理新規講習の修了日");
+    var bAppoint = readDate(input.bousaiAppoint, errs, "bousaiAppoint", "防災管理者の選任日");
+    if (today != null) {
+      if (courseDone != null && courseDone > today) errs.push({ field: "courseDone", error: "修了日が今日より後の日付です。", fix: "すでに修了した日付を入力してください。" });
+      if (bDone != null && bDone > today) errs.push({ field: "bousaiDone", error: "修了日が今日より後の日付です。", fix: "すでに修了した日付を入力してください。" });
+    }
+
+    if (errs.length) return failWith(errs);
+
+    var need = [];
+
+    /* --- 1 防火管理者の要否 --- */
+    function fireOf(Cv) {
+      if (g === "X") return { state: "na", threshold: null, cls: null, shortfall: null, capacity: null, confirm: false };
+      if (use === "constr") {
+        var met = (floors != null && totalArea != null && floors >= 11 && totalArea >= 1000000) || (totalArea != null && totalArea >= 5000000) || (basement != null && basement >= 500000);
+        var res = { threshold: 50, cls: "2", capacity: Cv, confirm: false, scale: met };
+        if (!met) {
+          if (floors == null || totalArea == null) { res.state = "wait"; res.shortfall = null; return res; }
+          res.state = "no"; res.shortfall = null; res.why = "scale"; return res;
+        }
+        if (Cv >= 50) {
+          if (electric) res.state = "yes"; else { res.state = "no"; res.confirm = true; res.why = "electric"; }
+          res.shortfall = 0; return res;
+        }
+        res.state = "no"; res.shortfall = 50 - Cv; return res;
+      }
+      if (Cv == null) return { state: "wait", threshold: null, cls: null, shortfall: null, capacity: null, confirm: false };
+      var th = grp === "I" ? 10 : grp === "S" ? 30 : 50;
+      var yes = Cv >= th;
+      return { state: yes ? "yes" : "no", threshold: th, cls: grp === "I" ? "1i" : grp === "S" ? "1ro" : "1ha", shortfall: yes ? 0 : th - Cv, capacity: Cv, confirm: false };
+    }
+    var fire = fireOf(cap.value);
+
+    /* --- 統括防火管理者 --- */
+    function toukaOf(Cv, fr) {
+      var res = { state: "no", grade: null, reasons: [], why: null, heightUnknown: height == null };
+      if (!split) { res.why = "notSplit"; return res; }
+      if (use === "constr") { res.why = "constr"; return res; }
+      if (use === "x18") { res.why = "use"; return res; }
+      var reasons = [], limits = [], kouAlways = false, confirm = false, needFloors = false;
+      if (use === "16_3") { reasons.push("r4"); limits.push(30000); }
+      else if (use === "16_2") {
+        if (designated) { reasons.push("underground"); if (grp === "I") kouAlways = true; else limits.push(30000); }
+        else res.why = "notDesignated";
+      } else {
+        var over = height != null && height > 3100;
+        if (over) {
+          if (fr.state === "yes") { reasons.push("height"); if (grp === "I") kouAlways = true; else limits.push(grp === "N" ? 50000 : 30000); }
+          else confirm = true;
+        }
+        if (Cv != null) {
+          if (grp === "I" && (use === "6ro" || use === "16i")) {
+            if (floors == null) needFloors = true; else if (floors >= 3 && Cv >= 10) { reasons.push("r1"); kouAlways = true; }
+          } else if (grp === "S") {
+            if (floors == null) needFloors = true; else if (floors >= 3 && Cv >= 30) { reasons.push("r2"); limits.push(30000); }
+          } else if (use === "16ro") {
+            if (floors == null) needFloors = true; else if (floors >= 5 && Cv >= 50) { reasons.push("r3"); limits.push(50000); }
+          }
+        }
+      }
+      res.reasons = reasons;
+      if (reasons.length) {
+        res.state = "yes"; res.why = null;
+        if (kouAlways) res.grade = "kou";
+        else if (totalArea != null) res.grade = totalArea < Math.min.apply(null, limits) ? "otsu" : "kou";
+      } else if (needFloors) { res.state = "wait"; res.need = "floors"; }
+      else if (confirm) { res.state = "confirm"; res.why = "height"; }
+      else if (!res.why) res.why = "none";
+      return res;
+    }
+    var touka = fire.state === "wait" ? { state: "wait", grade: null, reasons: [], why: null, heightUnknown: height == null } : toukaOf(cap.value, fire);
+
+    /* --- 2 甲種・乙種 --- */
+    var grade;
+    var tenant = null;
+    if (fire.state === "wait") grade = { state: "wait", why: null, fixed: false, tenant: null };
+    else if (fire.state !== "yes") grade = { state: "na", why: fire.state === "na" ? "excluded" : "notTarget", fixed: false, tenant: null };
+    else if (use === "constr") grade = { state: "kou", why: "constr", fixed: true, tenant: null };
+    else if (grp === "I") grade = { state: "kou", why: "cls1i", fixed: false, tenant: null };
+    else if (totalArea == null) grade = { state: "wait", why: null, fixed: false, tenant: null, need: "totalArea" };
+    else {
+      var lim = grp === "S" ? 30000 : 50000;
+      grade = { state: totalArea < lim ? "otsu" : "kou", why: "area", limit: lim / 100, area: totalArea / 100, fixed: false, tenant: null };
+    }
+    if (grade.state === "kou" && tenantOn && !grade.fixed) {
+      if (!tUse || tCap == null) tenant = { state: "wait", limit: null, special: false };
+      else {
+        var tl;
+        if (tUse === "c16ro") tl = 50;
+        else if (tUse === "c16i" || tUse === "c162") tl = tHas6 ? 10 : 30;
+        else tl = USES[tUse].g === "I" ? 10 : USES[tUse].g === "S" ? 30 : 50;
+        tenant = { state: tCap < tl ? "otsu" : "kou", limit: tl, special: tCap < tl, capacity: tCap };
+      }
+      grade.tenant = tenant;
+    }
+
+    /* --- 4 防災管理 --- */
+    function ruleBousai(F, top, A) {
+      if (F >= 11) return top >= 11 ? A >= 1000000 : (top >= 5 ? A >= 2000000 : A >= 5000000);
+      if (F >= 5) return top >= 5 ? A >= 2000000 : A >= 5000000;
+      return A >= 5000000;
+    }
+    var bousai;
+    if (fire.state === "wait") bousai = { state: "wait", touka: null, why: null };
+    else if (fire.state !== "yes") bousai = { state: "no", touka: null, why: fire.state === "na" ? "excluded" : "notTarget" };
+    else if (use === "constr") bousai = { state: "no", touka: null, why: "constr" };
+    else {
+      var bs = null, bneed = [], bwhy = null, detail = null;
+      if (use === "16_2") {
+        if (totalArea == null) bneed.push("totalArea"); else bs = totalArea >= 100000;
+      } else if (use === "16i" || use === "16ro") {
+        var tg = P.filter(function (q) { return q.U.b; });
+        if (!tg.length) { bs = false; bwhy = "noTargetPart"; }
+        else if (floors == null) bneed.push("floors");
+        else if (tg.some(function (q) { return q.area == null || q.top == null; })) bneed.push("parts");
+        else {
+          var A = 0, top = 0;
+          tg.forEach(function (q) { A += q.area; if (q.top > top) top = q.top; });
+          bs = ruleBousai(floors, top, A);
+          detail = { area: A / 100, top: top };
+        }
+      } else if (!U.b) { bs = false; bwhy = "use"; }
+      else {
+        if (floors == null) bneed.push("floors");
+        if (totalArea == null) bneed.push("totalArea");
+        if (!bneed.length) bs = ruleBousai(floors, floors, totalArea);
+      }
+      if (bs === null) bousai = { state: "wait", touka: null, why: null, need: bneed };
+      else {
+        bousai = { state: bs ? "yes" : "no", touka: null, why: bs ? null : (bwhy || "scale"), detail: detail };
+        if (bs) bousai.touka = !split ? "no" : (use === "16_2" && !designated ? "confirm" : "yes");
+      }
+    }
+
+    /* --- 5 再講習 --- */
+    function recoBase() {
+      if (fire.state === "wait") return { state: "wait", why: "fire" };
+      if (fire.state !== "yes") return { state: "no", why: "notTarget" };
+      if (!U.s) return { state: "no", why: "useOut" };
+      if (cap.value < 300) return { state: "no", why: "capacity" };
+      if (tenant && tenant.special) return { state: "no", why: "tenantSpecial" };
+      if (input.courseKind === "other") return { state: "no", why: "noCourse" };
+      if (grade.state === "wait") return { state: "wait", why: "totalArea" };
+      var res = { state: "yes" };
+      if (grade.state === "otsu") res.state = "confirm", res.why = "otsuArea";
+      if (courseDone == null || appoint == null) return { state: "wait", why: "dates", base: res.state, need: [courseDone == null ? "courseDone" : null, appoint == null ? "appoint" : null].filter(Boolean) };
+      var s = saikou(courseDone, appoint);
+      res.deadline = fmtDate(s.deadline);
+      res.conflict = s.conflict;
+      res.readingA = fmtDate(s.dA);
+      res.readingB = fmtDate(s.dB);
+      res.oneYear = s.oneYear;
+      res.passed = today != null ? s.deadline < today : false;
+      res.note = courseDone > appoint ? "修了日が選任日より後のため、選任後に受けた講習として、修了日以後の最初の4月1日から5年以内で計算しています。" : null;
+      res.special = null;
+      res._deadline = s.deadline;
+      return res;
+    }
+    var reco = recoBase();
+    reco.bousai = null;
+    reco.special = reco.special || null;
+    if (bousai.state === "yes" && bDone != null && bAppoint != null) {
+      var bs2 = saikou(bDone, bAppoint);
+      var tfd = bs2.deadline, notice = addYears(bDone, 5) - 1;
+      reco.bousai = { tfd: fmtDate(tfd), notice: fmtDate(notice), deadline: fmtDate(Math.min(tfd, notice)), conflict: tfd !== notice,
+        u2: bs2.conflict ? { a: fmtDate(bs2.dA), b: fmtDate(bs2.dB) } : null };
+      if (reco.state === "yes" && reco._deadline != null && !reco.oneYear && bDone <= reco._deadline) {
+        var base = reco._deadline, st = Math.max(base, tfd), sn = Math.max(base, notice);
+        if (st > base || sn > base) reco.special = { base: fmtDate(base), tfd: fmtDate(st), notice: fmtDate(sn), safe: fmtDate(Math.min(st, sn)) };
+      }
+    }
+    delete reco._deadline;
+
+    var res = { ok: true, cap: cap, fire: fire, grade: grade, touka: touka, bousai: bousai, reco: reco, group: grp, has6ro: has6ro, need: need, altInfo: null };
+
+    /* --- 端数の扱い（U1）：切上げ運用で結論が変わるか（切上げ側で全体を判定し直して比べる） --- */
+    if (!input._alt && use !== "constr" && cap.value != null && cap.alt != null && cap.alt !== cap.value) {
+      var s1 = fire.state + "|" + toukaOf(cap.value, fire).state + "|" + (cap.value >= 300);
+      var fa = fireOf(cap.alt);
+      var s2 = fa.state + "|" + toukaOf(cap.alt, fa).state + "|" + (cap.alt >= 300);
+      var altR = judge(Object.assign({}, input, { _alt: true }));
+      var diff = [];
+      if (altR.ok) CARDS.forEach(function (k) { if (sigOf(k, res) !== sigOf(k, altR)) diff.push(k); });
+      cap.sensitive = s1 !== s2 || diff.length > 0;
+      if (altR.ok) res.altInfo = { value: cap.value, alt: cap.alt, diff: diff, main: briefs(res), altB: briefs(altR) };
+    }
+    cap.showBoth = !!(cap.tatamiDiff || cap.sensitive);
+    if (cap.sensitive) fire.confirm = true;
+    if (fire.confirm && !fire.why) fire.why = "u1";
+    return res;
+  }
+
+  var CARDS = ["fire", "grade", "touka", "bousai", "reco"];
+  function sigOf(k, r) {
+    if (k === "fire") return r.fire.state;
+    if (k === "grade") return r.grade.state + "|" + (r.grade.tenant ? r.grade.tenant.state : "");
+    if (k === "touka") return r.touka.state + "|" + r.touka.grade;
+    if (k === "bousai") return r.bousai.state + "|" + r.bousai.touka;
+    return r.reco.state + "|" + (r.reco.deadline || "");
+  }
+  /* 各カードの結論を短い言葉にしたもの（切捨て／切上げの並記・コピー文用） */
+  function briefs(r) {
+    var w = function (st, m) { return m[st] || "判定待ち"; };
+    return {
+      fire: w(r.fire.state, { yes: "防火管理者の選任が必要", no: "選任不要", na: "対象外" }),
+      grade: r.grade.state === "kou" ? "甲種" : r.grade.state === "otsu" ? "乙種可" : r.grade.state === "na" ? "判定の対象外（選任不要）" : "判定待ち",
+      touka: w(r.touka.state, { yes: "統括防火管理者が必要", no: "統括防火管理者は不要", confirm: "要確認" }),
+      bousai: w(r.bousai.state, { yes: "防災管理者が必要", no: "防災管理者は不要" }),
+      reco: (r.reco.state === "wait" && r.reco.why === "dates") ? (r.reco.base === "confirm" ? "要確認（日付未入力）" : "甲種再講習の対象（日付未入力）") : w(r.reco.state, { yes: "甲種再講習の対象", confirm: "要確認", no: "甲種再講習は対象外" })
+    };
+  }
+
+  function failWith(errs) {
+    return { ok: false, errors: errs, error: errs[0].error, fix: errs[0].fix };
+  }
+
+  /* ================================================================ 表示の判定・コピー文（画面と同じ判定をテストできるよう、ここに置く） */
+  var WDN = ["日", "月", "火", "水", "木", "金", "土"];
+  function ja(d) {
+    var m = /^(\d+)-(\d+)-(\d+)$/.exec(d);
+    var t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    return +m[1] + "年" + +m[2] + "月" + +m[3] + "日（" + WDN[t.getUTCDay()] + "）";
+  }
+  function jd(d) { return ja(d).replace(/（.*/, ""); }
+  var CK = "管轄消防署", CK2 = "講習実施機関（日本防火・防災協会等）・管轄消防署";
+  var LBL = { fire: "防火管理者", grade: "甲種・乙種", touka: "統括防火", bousai: "防災管理", reco: "甲種再講習" };
+
+  /** 各カードの色。yes=青（必要）／no=緑（不要・対象外）／warn=黄（要確認・両方表示）／wait=灰／na。核心が絡むときは確定色にしない */
+  function viewOf(r) {
+    var d = r.altInfo ? r.altInfo.diff : [], u1 = function (k) { return d.indexOf(k) >= 0; };
+    var f = r.fire, g = r.grade, t = r.touka, b = r.bousai, c = r.reco, v = {};
+    v.fire = f.state === "wait" ? "wait" : f.state === "na" ? "na" : f.state === "yes" ? (f.confirm ? "warn" : "yes") : f.why === "scale" ? "no" : (f.confirm ? "warn" : "no");
+    v.grade = (u1("grade") || (f.state === "no" && f.why === "electric")) ? "warn" : (g.state === "kou" || g.state === "otsu") ? "yes" : g.state === "wait" ? "wait" : "na";
+    v.gradeChip = v.grade === "warn" ? "warn" : (g.state === "kou" || g.state === "otsu") ? "info" : v.grade;
+    v.touka = u1("touka") ? "warn" : t.state === "yes" ? "yes" : t.state === "no" ? "no" : t.state === "confirm" ? "warn" : "wait";
+    v.bousai = (u1("bousai") || (b.state === "yes" && b.touka === "confirm")) ? "warn" : b.state === "yes" ? "yes" : b.state === "no" ? "no" : "wait";
+    var bz = c.bousai && (c.bousai.conflict || c.bousai.u2);
+    if (c.state === "yes") v.reco = (c.passed || c.conflict || c.special || bz) ? "warn" : "yes";
+    else if (c.state === "confirm") v.reco = "warn";
+    else if (c.state === "wait") v.reco = (c.bousai || (c.why === "dates" && c.base === "confirm")) ? "warn" : "wait";
+    else v.reco = c.bousai ? "warn" : "no";
+    if (u1("reco")) v.reco = "warn";
+    return v;
+  }
+
+  /** 結果コピー用の行。画面と同じ留保（両方の値・安全側・要確認・確認先）を出し、断定にしない */
+  function copyLines(r, inp) {
+    inp = inp || {};
+    var L = [], v = viewOf(r), B = r.altInfo, f = r.fire, c = r.reco, b = r.bousai, t = r.touka, g = r.grade, cap = r.cap;
+    var N = fmtN, d = B ? B.diff : [];
+    var pair = function (k) { return "切捨て：" + B.main[k] + "／切上げ：" + B.altB[k]; };
+    var word = { yes: "必要", no: "不要", na: "対象外", wait: "—" };
+    /* 1 防火管理者 */
+    if (cap.sensitive && B && d.indexOf("fire") < 0) {
+      L.push("防火管理者：" + word[f.state] + "（収容人員は切捨て" + N(cap.value) + "人／切上げ" + N(cap.alt) + "人で、選任の要否は同じです。端数の扱いで他の項目の結果が変わるため要確認。確認先：" + CK + "）");
+    } else if (cap.sensitive && B) {
+      L.push("防火管理者：要確認（床面積÷単位面積の端数の扱いで結果が変わります。切捨て" + N(cap.value) + "人→" + B.main.fire + "／切上げ" + N(cap.alt) + "人→" + B.altB.fire + "。確認先：" + CK + "）");
+    } else if (cap.tatamiDiff && cap.alt != null) {
+      L.push("防火管理者：" + word[f.state] + "（収容人員は切捨て" + N(cap.value) + "人／切上げ" + N(cap.alt) + "人で、和式宿泊室の端数の扱いは要確認。確認先：" + CK + "）");
+    } else if (f.confirm) {
+      L.push("防火管理者：要確認（工事の段階により選任義務が生じます。確認先：" + CK + "）");
+    } else {
+      L.push("防火管理者：" + word[f.state] + (f.capacity != null ? "（収容人員" + N(f.capacity) + "人）" : ""));
+    }
+    /* 2 甲種・乙種 */
+    if (d.indexOf("grade") >= 0) L.push("甲種・乙種：要確認（" + pair("grade") + "。確認先：" + CK + "）");
+    else if (v.grade === "warn") L.push("甲種・乙種：要確認（工事の段階によっては選任義務があり、その場合は甲種。確認先：" + CK + "）");
+    else {
+      var gw = g.state === "kou" ? "甲種" : g.state === "otsu" ? "乙種可" : "—";
+      if (g.tenant && g.tenant.state !== "wait") gw = g.tenant.special ? "テナント:乙種可" : "テナント:甲種";
+      L.push("甲種・乙種：" + gw);
+    }
+    /* 3 統括防火 */
+    if (d.indexOf("touka") >= 0) L.push("統括防火管理者：要確認（" + pair("touka") + "。確認先：" + CK + "）");
+    else if (t.state === "confirm") L.push("統括防火管理者：要確認（高さ31m超で収容人員が基準未満の場合の扱いは未確定。確認先：" + CK + "）");
+    else L.push("統括防火管理者：" + word[t.state] + (t.grade ? "（" + (t.grade === "kou" ? "甲種" : "乙種可") + "）" : ""));
+    if (inp.use === "16_2" && String(inp.split) === "1" && String(inp.designated) !== "1") L.push("地下街の指定：指定の有無は消防長・消防署長が決めるため要確認（確認先：" + CK + "）");
+    /* 4 防災 */
+    if (d.indexOf("bousai") >= 0) L.push("防災管理者：要確認（" + pair("bousai") + "。確認先：" + CK + "）");
+    else {
+      var bl = "防災管理者：" + word[b.state];
+      if (b.touka) bl += "／統括防災：" + (b.touka === "confirm" ? "要確認（地下街で指定が必要かは未確認。確認先：" + CK + "）" : word[b.touka]);
+      if (b.state === "yes" || b.state === "no") bl += "（同一敷地内の合算（令2条）の扱いは要確認。確認先：" + CK + "）";
+      L.push(bl);
+    }
+    /* 5 再講習 */
+    if (d.indexOf("reco") >= 0) L.push("甲種防火管理再講習：要確認（" + pair("reco") + "。確認先：" + CK + "）");
+    else if (c.state === "wait" && c.why === "dates" && c.base === "confirm") L.push("甲種防火管理再講習：要確認（収容人員300人以上で延べ面積が乙種の範囲のため、対象が甲種防火対象物に限られるかは未確認。日付未入力のため期限は未算出。確認先：" + CK + "）");
+    else if (c.state === "wait" && c.why === "dates" && c.base === "yes") L.push("甲種防火管理再講習：対象（日付未入力のため期限は未算出）");
+    else if ((c.state === "yes" || c.state === "confirm") && c.deadline) {
+      var parts = [];
+      if (c.state === "confirm") parts.push("収容人員300人以上で延べ面積が乙種の範囲のため、対象が甲種防火対象物に限られるかは未確認");
+      if (c.conflict) parts.push("「ちょうど4年」の扱いが資料で分かれます。安全側：" + jd(c.deadline) + "まで／もう一方の読み：" + jd(c.readingA === c.deadline ? c.readingB : c.readingA) + "まで");
+      if (c.special) parts.push("防災管理再講習との特例あり。特例を使わない期限：" + jd(c.special.base) + "／特例を使う場合（東京消防庁の読み）：" + jd(c.special.tfd) + "／（平成20年通知の読み）：" + jd(c.special.notice) + "。安全側：" + jd(c.special.safe) + "。特例が使えるかも確認が必要");
+      if (c.passed) parts.push("期限を過ぎています");
+      if (parts.length) L.push("甲種防火管理再講習：" + ja(c.deadline) + "まで（安全側・要確認。" + parts.join("。") + "。確認先：" + (c.special ? CK2 : CK) + "）");
+      else L.push("甲種防火管理再講習：" + ja(c.deadline) + "まで");
+    } else if (c.state === "confirm") L.push("甲種防火管理再講習：要確認（収容人員300人以上で延べ面積が乙種の範囲のため、対象が甲種防火対象物に限られるかは未確認。確認先：" + CK + "）");
+    else if (c.state === "yes") L.push("甲種防火管理再講習：対象");
+    else if (c.state === "no" && c.bousai) L.push("甲種防火管理再講習：対象外（甲種のみ。防災管理再講習は次の行）");
+    else L.push("甲種防火管理再講習：" + (c.state === "no" ? "対象外" : "—"));
+    if (c.bousai) {
+      var bb = c.bousai, ex = ["東京消防庁の読み：" + jd(bb.tfd) + "／平成20年通知の読み：" + jd(bb.notice)];
+      if (bb.u2) ex.push("「ちょうど4年」の読み：" + jd(bb.u2.a) + "／" + jd(bb.u2.b));
+      L.push("防災管理再講習：" + ja(bb.deadline) + "まで（安全側・要確認。" + ex.join("。") + "。確認先：" + CK2 + "）");
+    } else if (b.state === "no") L.push("防災管理再講習：防災管理対象物でないため対象外");
+    return L;
+  }
+
+  return { USES: USES, TENANT_EXTRA: TENANT_EXTRA, FIELD: FIELD, labelOf: labelOf, normalize: cleanNum, judge: judge, fmtN: fmtN, ja: ja, jd: jd, viewOf: viewOf, copyLines: copyLines };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "fire-prevention-manager-calculator:v1"; /* localStorage のキーはツール名で始める */
+  var $ = function (id) { return document.getElementById(id); };
+  var idOf = function (path) { return path.replace(/\./g, "-"); };
+  var MAX_PARTS = 12;
+
+  function newPart() { return { use: "", f: {}, area: "", top: "" }; }
+  function defaults() {
+    return {
+      use: "", f: {}, parts: [], totalArea: "", floors: "", height: "", split: "0", role: "whole", designated: "", electric: "", basementArea: "",
+      tenant: { use: "", cap: "", has6ro: "" }, courseKind: "course", courseDone: "", appoint: "", bousaiDone: "", bousaiAppoint: ""
+    };
+  }
+  var S = defaults();
+
+  function getP(path) {
+    var p = path.split("."), o = S;
+    for (var i = 0; i < p.length; i++) { if (o == null) return ""; o = o[p[i]]; }
+    return o == null ? "" : o;
+  }
+  function setP(path, val) {
+    var p = path.split("."), o = S;
+    for (var i = 0; i < p.length - 1; i++) { if (o[p[i]] == null) o[p[i]] = {}; o = o[p[i]]; }
+    o[p[p.length - 1]] = val;
+  }
+
+  /* ---------- 入力欄の部品 ---------- */
+  var HINT = {
+    staff: "平常時に勤務する最大の人数（正社員・パート・派遣を含む。短期の臨時雇用は除く）。",
+    seats: "背もたれのある固定の席の数。",
+    benches: "長いすは1脚ずつの正面幅(m)を「1.9, 1.9」、同じ幅は「1.9×10」の形で。",
+    standing: "立見席の部分の床面積。0.2㎡で1人として数えます。",
+    otherArea: "客席の上記以外の部分（通路を除く）の床面積。",
+    tatami: "部屋ごとの面積を「20, 18.5」、同じ面積は「20×2」の形で。1室ごとに÷6㎡して切り捨てます。",
+    waitArea: "病院の待合室として使う部分の床面積。",
+    eatArea: "売場の中で飲食・休憩に使う部分の床面積。",
+    salesArea: "売場・展示場など、飲食・休憩以外で従業者以外の人が使う部分。",
+    publicArea: "廊下・階段・便所は含めません。",
+    provisional: "仮使用認定を受けた部分は、別に算定した人数を入れます（なければ空欄）。",
+    direct: "分かっている場合は、ここに入れると上の入力より優先します。"
+  };
+  var PH = { staff: "例：5", seats: "例：20", benches: "例：1.9×10", standing: "例：10.1", otherArea: "例：25", tatami: "例：20×2", residents: "例：600", direct: "例：40", beds: "例：40", protectedPersons: "例：6", pupils: "例：90", eatArea: "例：10", salesArea: "例：90", waitArea: "例：10", publicArea: "例：10", floorArea: "例：26", gameUsers: "例：20", provisional: "例：20" };
+
+  function field(path, label, o) {
+    o = o || {};
+    var id = idOf(path), box = document.createElement("div");
+    box.className = "field" + (o.cls ? " " + o.cls : "");
+    var lab = document.createElement("label");
+    lab.setAttribute("for", id);
+    lab.textContent = label;
+    var inp;
+    if (o.type === "select") {
+      inp = document.createElement("select");
+      inp.className = "sel";
+      (o.options || []).forEach(function (g) {
+        var parent = inp;
+        if (g.group) { parent = document.createElement("optgroup"); parent.label = g.group; inp.appendChild(parent); }
+        (g.items || [[g.v, g.t]]).forEach(function (it) { var op = document.createElement("option"); op.value = it[0]; op.textContent = it[1]; parent.appendChild(op); });
+      });
+    } else {
+      inp = document.createElement("input");
+      inp.type = "text";
+      inp.autocomplete = "off";
+      inp.inputMode = o.mode || "decimal";
+      if (o.ph) inp.placeholder = o.ph;
+    }
+    inp.id = id;
+    inp.setAttribute("data-path", path);
+    inp.value = getP(path);
+    var hid = id + "-hint", eid = id + "-err";
+    inp.setAttribute("aria-describedby", (o.hint ? hid + " " : "") + eid);
+    box.appendChild(lab);
+    box.appendChild(inp);
+    if (o.hint) { var h = document.createElement("p"); h.className = "hint"; h.id = hid; h.textContent = o.hint; box.appendChild(h); }
+    var er = document.createElement("p");
+    er.className = "err"; er.id = eid; er.setAttribute("role", "alert"); er.hidden = true;
+    box.appendChild(er);
+    return box;
+  }
+  function flag(path, label) {
+    var id = idOf(path), wrap = document.createElement("div");
+    wrap.className = "field check";
+    var lab = document.createElement("label");
+    lab.className = "chk";
+    var inp = document.createElement("input");
+    inp.type = "checkbox"; inp.id = id; inp.setAttribute("data-path", path); inp.checked = getP(path) === "1";
+    lab.appendChild(inp);
+    var sp = document.createElement("span"); sp.textContent = label; lab.appendChild(sp);
+    wrap.appendChild(lab);
+    return wrap;
+  }
+
+  var SINGLE_GROUPS = [
+    { group: "特定用途（30人以上で選任）", ids: ["1", "2play", "2", "3", "4", "5i", "6i", "6ha", "6ni", "9i"] },
+    { group: "(6)項ロ（10人以上で選任）", ids: ["6ro"] },
+    { group: "非特定用途（50人以上で選任）", ids: ["5ro", "7", "8", "9ro", "10", "11", "12", "13i", "13ro", "14", "15", "17"] }
+  ];
+  function useOptions(withTop, withExtra) {
+    var out = [{ v: "", t: "選んでください", items: [["", "選んでください"]] }];
+    SINGLE_GROUPS.forEach(function (g) { out.push({ group: g.group, items: g.ids.map(function (k) { return [k, C.USES[k].l]; }) }); });
+    if (withTop) {
+      out.push({ group: "複合用途・地下街", items: [["16i", C.USES["16i"].l], ["16ro", C.USES["16ro"].l], ["16_2", C.USES["16_2"].l]] });
+      out.push({ group: "選任基準の表の対象外", items: [["16_3", C.USES["16_3"].l], ["x18", C.USES["x18"].l]] });
+      out.push({ group: "工事中", items: [["constr", C.USES["constr"].l]] });
+    }
+    if (withExtra) out.push({ group: "複合部分", items: Object.keys(C.TENANT_EXTRA).map(function (k) { return [k, C.TENANT_EXTRA[k]]; }) });
+    return out;
+  }
+
+  /* ---------- 動的な入力欄 ---------- */
+  function appendCapFields(box, pre, use) {
+    var U = C.USES[use];
+    U.f.forEach(function (k) {
+      var d = C.FIELD[k], path = pre + k, lab = C.labelOf(use, k);
+      if (d.k === "flag") { box.appendChild(flag(path, lab)); return; }
+      box.appendChild(field(path, lab, { mode: d.k === "list" ? "text" : (d.k === "int" ? "numeric" : "decimal"), ph: PH[k], hint: HINT[k] }));
+    });
+    if (use !== "constr") box.appendChild(field(pre + "direct", C.FIELD.direct.l, { mode: "numeric", ph: PH.direct, hint: HINT.direct, cls: "direct" }));
+  }
+
+  function buildPartFields(i) {
+    var box = $("part-fields-" + i);
+    if (!box) return;
+    box.textContent = "";
+    var pu = S.parts[i].use;
+    if (pu && C.USES[pu]) appendCapFields(box, "parts." + i + ".f.", pu);
+    else { var p = document.createElement("p"); p.className = "hint"; p.textContent = "用途を選ぶと、収容人員の入力欄が出ます。"; box.appendChild(p); }
+  }
+  function buildParts(box) {
+    var intro = document.createElement("p");
+    intro.className = "hint";
+    intro.textContent = "建物を用途ごとの部分に分けて、部分ごとに収容人員を入力します（規則1条の3第2項。合算します）。床面積と最上階は防災管理の判定に使います。";
+    box.appendChild(intro);
+    S.parts.forEach(function (pt, i) {
+      var wrap = document.createElement("div");
+      wrap.className = "part";
+      var head = document.createElement("div");
+      head.className = "part-head";
+      var t = document.createElement("strong"); t.textContent = "用途部分 " + (i + 1); head.appendChild(t);
+      var rm = document.createElement("button"); rm.type = "button"; rm.className = "mini"; rm.textContent = "この部分を削除"; rm.setAttribute("data-remove", String(i));
+      head.appendChild(rm);
+      wrap.appendChild(head);
+      wrap.appendChild(field("parts." + i + ".use", "この部分の用途", { type: "select", options: useOptions(false, false) }));
+      var ff = document.createElement("div"); ff.id = "part-fields-" + i; wrap.appendChild(ff);
+      var row = document.createElement("div"); row.className = "row2";
+      row.appendChild(field("parts." + i + ".area", "この用途の床面積の合計(㎡)", { ph: "例：800", hint: "防災管理の判定に使います（空欄でも可）。" }));
+      row.appendChild(field("parts." + i + ".top", "最上階（地上の階数）", { mode: "numeric", ph: "例：5", hint: "この用途の部分がある最も上の階。" }));
+      wrap.appendChild(row);
+      box.appendChild(wrap);
+    });
+    if (S.parts.length < MAX_PARTS) {
+      var add = document.createElement("button");
+      add.type = "button"; add.className = "secondary"; add.id = "add-part"; add.textContent = "＋ 用途部分を追加";
+      box.appendChild(add);
+    }
+  }
+  function buildCap() {
+    var box = $("cap-area");
+    box.textContent = "";
+    var U = C.USES[S.use];
+    if (!U) { var p = document.createElement("p"); p.className = "hint"; p.textContent = "①で用途を選ぶと、収容人員の入力欄が出ます。"; box.appendChild(p); return; }
+    if (U.g === "C") { buildParts(box); S.parts.forEach(function (pt, i) { buildPartFields(i); }); }
+    else if (U.g === "X") { var q = document.createElement("p"); q.className = "hint"; q.textContent = "この用途は選任基準の表（令1条の2第3項）の対象外のため、収容人員の入力は不要です。建物の規模と管理権原を入力してください。"; box.appendChild(q); }
+    else appendCapFields(box, "f.", S.use);
+  }
+  function syncVisibility() {
+    var u = S.use;
+    $("row-designated").hidden = u !== "16_2";
+    $("row-constr").hidden = u !== "constr";
+    $("floors-hint-t").textContent = u === "16_2" ? "地下街は空欄でも判定できます。" : "地階（地下）を除いた階数です。";
+    var split = S.split === "1";
+    $("box-role").hidden = !split;
+    $("box-tenant").hidden = !(split && S.role === "tenant");
+    $("row-has6ro").hidden = !(S.tenant.use === "c16i" || S.tenant.use === "c162");
+    $("step-title-cap").textContent = u === "constr" ? "② 工事に従事する人数" : "② 収容人員";
+  }
+
+  /* ---------- 結果の部品 ---------- */
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  var ja = C.ja;
+  var N = function (n) { return C.fmtN(n); };
+  var CHECK = "管轄消防署";
+  function setCard(a, kind, verdict) { a.className = "rc rc-" + kind; if (verdict) a.querySelector(".verdict").textContent = verdict; }
+
+  function band(title, lines, who) {
+    var b = el("div", "band");
+    b.appendChild(el("p", "band-title", "要確認｜" + title));
+    lines.forEach(function (l) { b.appendChild(el("p", "band-line", l)); });
+    if (who) b.appendChild(el("p", "band-who", "確認先：" + who));
+    return b;
+  }
+  function card(num, title, kind, verdict) {
+    var a = el("article", "rc rc-" + kind);
+    var h = el("h3", "rc-title");
+    h.appendChild(el("span", "rc-num", num));
+    h.appendChild(document.createTextNode(title));
+    a.appendChild(h);
+    a.appendChild(el("p", "verdict", verdict));
+    return a;
+  }
+  function basis(a, t) { a.appendChild(el("p", "basis", "根拠：" + t)); }
+
+  var CLS = { "1i": "(6)項ロ等 10人以上", "1ro": "特定用途 30人以上", "1ha": "非特定用途 50人以上" };
+  var REASON = {
+    height: "高さ31mを超える高層建築物（消防法8条の2）",
+    underground: "指定を受けた地下街（消防法8条の2）",
+    r1: "(6)項ロ等で地上3階以上・収容人員10人以上（令3条の3第1号）",
+    r2: "特定用途で地上3階以上・収容人員30人以上（令3条の3第2号）",
+    r3: "(16)項ロで地上5階以上・収容人員50人以上（令3条の3第3号）",
+    r4: "(16の3)項（規模の要件なし。令3条の3第4号）"
+  };
+
+  function renderResult(r, lines) {
+    var cards = [], chips = [];
+    var cap = r.cap, fire = r.fire, grade = r.grade, touka = r.touka, bousai = r.bousai, reco = r.reco;
+    var v = C.viewOf(r), ai = r.altInfo, u1d = ai ? ai.diff : [];
+    var pair = function (k) { return "切捨て：" + ai.main[k] + "／切上げ：" + ai.altB[k]; };
+    var yesNo = function (st) { return st === "yes" ? ["必要", "yes"] : st === "no" ? ["不要", "no"] : st === "confirm" ? ["要確認", "warn"] : ["—", "wait"]; };
+
+    /* 1 防火管理者 */
+    var kind, verdict;
+    if (fire.state === "wait") { kind = "wait"; verdict = "収容人員を算定できると判定します（複合用途は用途部分を追加してください）。"; }
+    else if (fire.state === "na") { kind = "na"; verdict = "選任基準の表（令1条の2第3項）の対象外の用途です。"; }
+    else if (fire.state === "yes") { kind = fire.confirm ? "warn" : "yes"; verdict = "防火管理者の選任が必要です。"; }
+    else if (fire.why === "scale") { kind = "no"; verdict = "工事中の選任の対象となる規模（令1条の2第3項2号）に当たりません。"; }
+    else if (fire.why === "electric") { kind = "warn"; verdict = "規模・人数は基準に達していますが、電気工事・内装工事などが行われているかの確認が必要です。"; }
+    else { kind = fire.confirm ? "warn" : "no"; verdict = "選任義務の基準に達していません" + (fire.shortfall != null ? "（あと" + fire.shortfall + "人で対象）。" : "。"); }
+    if (cap.sensitive) { kind = "warn"; verdict = u1d.indexOf("fire") < 0 ? (fire.state === "yes" ? "防火管理者の選任は必要ですが、端数の扱いで他の項目の結果が変わります（要確認）。" : "防火管理者の選任は不要ですが、端数の扱いで他の項目の結果が変わります（要確認）。") : "選任が必要かどうか、断定できません（端数の扱いで結果が変わります）。"; }
+    var a1 = card("1", "防火管理者の選任", kind, verdict);
+    if (fire.state === "yes" || (fire.state === "no" && fire.capacity != null)) {
+      a1.appendChild(el("p", "detail", "収容人員 " + N(fire.capacity) + "人" + (fire.capacity >= fire.threshold ? " ≧ " : " ＜ ") + "基準 " + fire.threshold + "人" + (fire.cls && CLS[fire.cls] ? "（" + CLS[fire.cls] + "）" : "") + (fire.cls === "2" ? "（工事中の従業者数）" : "")));
+    }
+    if (fire.state === "na") a1.appendChild(el("p", "detail", "防火管理者の要否は" + CHECK + "で確認してください。"));
+    if (cap.mode === "calc" && cap.terms) {
+      var ts = cap.terms.filter(function (t) { return t.n > 0; }).map(function (t) { return t.label + " " + N(t.n); });
+      if (ts.length) a1.appendChild(el("p", "detail sub", "内訳：" + ts.join(" ＋ ") + " ＝ " + N(cap.value) + "人"));
+    } else if (cap.mode === "parts" && cap.parts.length) {
+      a1.appendChild(el("p", "detail sub", "内訳：" + cap.parts.map(function (p, i) { return "部分" + (i + 1) + "（" + p.label.split(" ")[0] + "）" + N(p.value) + "人"; }).join(" ＋ ") + " ＝ " + N(cap.value) + "人"));
+    } else if (cap.mode === "direct") a1.appendChild(el("p", "detail sub", "収容人員は直接入力の値を使っています。"));
+    if (cap.showBoth) {
+      if (cap.sensitive) {
+        var bl1 = [
+          "切捨てで計算（既定）：" + N(cap.value) + "人 → " + (ai ? ai.main.fire : (fire.state === "yes" ? "選任が必要" : "選任不要")),
+          "端数を切り上げる運用の場合：" + N(cap.alt) + "人 → " + (ai ? ai.altB.fire : "（判定を比べられません）")
+        ];
+        u1d.forEach(function (k) { if (k !== "fire") bl1.push("切上げで変わる項目（" + ({ grade: "甲種・乙種", touka: "統括防火", bousai: "防災管理", reco: "甲種再講習" })[k] + "）：" + pair(k)); });
+        bl1.push("省令には床面積を単位面積で割ったときの端数処理の定めがなく、消防本部の運用が分かれます（切捨てが一般的、和式宿泊室は切上げとする消防本部もあります）。どちらの結論になるかは確認が必要です。");
+        a1.appendChild(band("床面積÷単位面積の端数の扱いで結果が変わります", bl1, CHECK));
+      } else {
+        a1.appendChild(band("和式宿泊室の端数の扱いに差があります", [
+          "切捨て（既定）：" + N(cap.value) + "人／切上げ：" + N(cap.alt) + "人（どちらでも選任の要否は同じですが、端数の扱いは消防本部で分かれるため要確認です）。"
+        ], CHECK));
+      }
+    } else if (cap.mode === "calc" && cap.value != null) {
+      a1.appendChild(el("p", "note-s", "床面積を単位面積で割った端数は切り捨てて計算しています（省令に定めがなく、自治体の運用による）。"));
+    }
+    if (fire.why === "electric") a1.appendChild(band("設備工事等の実施", ["規則1条の2の工事（電気工事・空調工事など）が行われている段階かどうかで対象が決まります。工事の進み具合は工事の段階で変わります。"], CHECK));
+    basis(a1, "消防法8条、施行令1条の2第3項・規則1条の3" + (fire.cls === "2" ? "（2号：新築工事中の建築物）" : ""));
+    cards.push(a1);
+    var ch = fire.confirm ? ["要確認", "warn"] : (fire.state === "yes" ? ["必要", "yes"] : fire.state === "no" ? ["不要", "no"] : fire.state === "na" ? ["対象外", "na"] : ["—", "wait"]);
+    chips.push(["防火管理者", ch[0], ch[1]]);
+
+    /* 2 甲種・乙種 */
+    if (grade.state === "kou") { kind = "yes"; verdict = "甲種防火管理者が必要です（甲種防火対象物）。"; }
+    else if (grade.state === "otsu") { kind = "yes"; verdict = "乙種防火管理講習の修了者でも選任できます（乙種防火対象物）。"; }
+    else if (grade.state === "wait") { kind = "wait"; verdict = grade.need === "totalArea" ? "③の延べ面積を入力すると判定します。" : "収容人員の判定後に表示します。"; }
+    else { kind = "na"; verdict = "防火管理者の選任義務がないため、甲種・乙種の判定は行いません。"; }
+    if (u1d.indexOf("grade") >= 0) verdict = "端数の扱いで結果が変わります（" + pair("grade") + "）。";
+    else if (v.grade === "warn") verdict = "工事の段階によっては選任義務があり、その場合は甲種です。電気工事等の有無の確認後に判定されます。";
+    var a2 = card("2", "甲種・乙種", v.grade, verdict);
+    if (grade.why === "cls1i") a2.appendChild(el("p", "detail", "(6)項ロの用途部分があるため、延べ面積にかかわらず甲種です。"));
+    if (grade.why === "constr") a2.appendChild(el("p", "detail", "新築工事中の建築物は、このツールでは甲種として扱います。"));
+    if (grade.why === "area") a2.appendChild(el("p", "detail", "延べ面積 " + N(grade.area) + "㎡ " + (grade.state === "otsu" ? "＜ " : "≧ ") + N(grade.limit) + "㎡（" + (grade.limit === 300 ? "特定用途" : "非特定用途") + "は" + N(grade.limit) + "㎡未満で乙種）"));
+    if (grade.tenant) {
+      var tn = grade.tenant;
+      if (tn.state === "wait") a2.appendChild(el("p", "detail", "テナント部分の用途と収容人員を④に入力すると、小規模テナント特例を判定します。"));
+      else a2.appendChild(el("p", "detail strong", "あなたのテナント部分：" + (tn.special ? "乙種講習の修了者でも防火管理者にできます（小規模テナント特例）。" : "甲種の資格が必要です。") + " 部分の収容人員 " + N(tn.capacity) + "人 " + (tn.special ? "＜ " : "≧ ") + tn.limit + "人"));
+    }
+    basis(a2, "施行令3条、消防法施行規則2条の2の2（小規模テナント特例。2条の2第1項2号イ〜ハの人数基準）");
+    cards.push(a2);
+    ch = grade.state === "kou" ? ["甲種", "info"] : grade.state === "otsu" ? ["乙種可", "info"] : ["—", grade.state === "na" ? "na" : "wait"];
+    if (grade.tenant && grade.tenant.state !== "wait") ch = [grade.tenant.special ? "テナント:乙種可" : "テナント:甲種", "info"];
+    if (v.grade === "warn") ch = ["要確認", "warn"];
+    chips.push(["甲種・乙種", ch[0], ch[1]]);
+
+    /* 3 統括防火 */
+    var yn = yesNo(touka.state);
+    if (touka.state === "yes") verdict = "統括防火管理者の選任が必要です。";
+    else if (touka.state === "confirm") verdict = "統括防火管理者が必要かどうか、断定できません。";
+    else if (touka.state === "wait") verdict = "地上階数を入力すると判定します。";
+    else verdict = touka.why === "notSplit" ? "管理権原が分かれていないため、統括防火管理者は不要です（防火管理者のみ）。" : touka.why === "constr" ? "工事中の建築物は統括防火管理者の対象外として扱います。" : touka.why === "notDesignated" ? "地下街の指定がなければ、統括防火管理者の対象に当たりません。" : "統括防火管理者の選任対象に当たりません。";
+    if (u1d.indexOf("touka") >= 0) verdict = "端数の扱いで結果が変わります（" + pair("touka") + "）。";
+    var a3 = card("3", "統括防火管理者", v.touka, verdict);
+    if (touka.state === "yes") {
+      a3.appendChild(el("p", "detail", "該当する理由：" + touka.reasons.map(function (k) { return REASON[k]; }).join("／")));
+      if (touka.grade) a3.appendChild(el("p", "detail strong", touka.grade === "kou" ? "統括防火管理者は甲種の資格が必要です。" : "延べ面積が小さいため、乙種の資格者でも統括防火管理者になれます（令4条）。"));
+    }
+    if (touka.state === "confirm") a3.appendChild(band("高さ31m超で、収容人員が選任基準に達していない場合", ["消防法8条の2の条文には収容人員の要件がなく、収容人員が基準未満の高層建築物の扱いは確認が必要です。"], CHECK));
+    if (touka.heightUnknown && S.split === "1") a3.appendChild(el("p", "note-s", "建物の高さが未入力のため、高さ31m超（高層建築物）かどうかは見ていません。"));
+    if (S.use === "16_2" && S.split === "1" && S.designated !== "1") a3.appendChild(el("p", "note-s", "地下街の指定の有無は消防長・消防署長が決めます。指定されているか" + CHECK + "で確認してください。"));
+    basis(a3, "消防法8条の2、施行令3条の3・4条（管理権原が分かれている場合のみ）");
+    cards.push(a3);
+    chips.push(["統括防火", v.touka === "warn" ? "要確認" : yn[0], v.touka]);
+
+    /* 4 防災 */
+    yn = yesNo(bousai.state);
+    if (bousai.state === "yes") verdict = "防災管理者の選任が必要です（防災管理対象物）。";
+    else if (bousai.state === "wait") verdict = "③の延べ面積・地上階数" + (S.use === "16i" || S.use === "16ro" ? "と各用途部分の床面積・最上階" : "") + "を入力すると判定します。";
+    else verdict = bousai.why === "notTarget" ? "防火管理者の選任義務がないため、防災管理者の判定は行いません。" : bousai.why === "excluded" ? "対象外の用途です。" : bousai.why === "constr" ? "工事中の建築物は防災管理の対象に当たりません。" : bousai.why === "use" ? "この用途は防災管理の対象用途に入りません。" : bousai.why === "noTargetPart" ? "防災管理の対象用途の部分がありません。" : "防災管理対象物の規模に達していません。";
+    if (u1d.indexOf("bousai") >= 0) verdict = "端数の扱いで結果が変わります（" + pair("bousai") + "）。";
+    var a4 = card("4", "防災管理者・統括防災管理者", v.bousai, verdict);
+    if (bousai.state === "yes") {
+      var tk = bousai.touka;
+      a4.appendChild(el("p", "detail strong", tk === "yes" ? "管理権原が分かれているため、統括防災管理者も必要です。" : tk === "no" ? "管理権原が分かれていないため、統括防災管理者は不要です。" : "統括防災管理者が必要かは断定できません。"));
+      if (tk === "confirm") a4.appendChild(band("地下街で統括防災管理者に「指定」が必要か", ["統括防災管理者は消防法8条の2を準用しますが、地下街の場合に消防長・消防署長の指定が必要かどうかを確認してください。"], CHECK));
+      a4.appendChild(el("p", "detail sub", "防災管理者は、防火管理者の業務も行います（消防法36条）。"));
+    }
+    if (bousai.state === "yes" || bousai.state === "no") a4.appendChild(band("同一敷地内の合算（令2条）", ["同一敷地内で管理権原者が同じ防火対象物が複数ある場合の合算を、防災管理対象物の判定にも適用するかは確認が必要です。"], CHECK));
+    basis(a4, "消防法36条、施行令4条の2の4・46条（階数と延べ面積で判定。(16)項は対象用途部分の最上階と床面積の合計）");
+    cards.push(a4);
+    chips.push(["防災管理", u1d.indexOf("bousai") >= 0 ? "要確認" : (v.bousai === "warn" ? "必要／統括は要確認" : yn[0]), v.bousai]);
+
+    /* 5 再講習 */
+    var a5;
+    if (reco.state === "yes" || reco.state === "confirm") {
+      if (reco.state === "confirm") { a5 = card("5", "甲種防火管理再講習", "warn", "再講習の対象かどうか、断定できません。"); a5.appendChild(band("対象が「甲種防火対象物」に限られるか", ["収容人員は300人以上ですが、延べ面積が乙種の範囲です。再講習の対象が甲種防火対象物に限られるかは、規則2条の3と自治体の説明で表現が分かれます。"], CHECK)); }
+      else a5 = card("5", "甲種防火管理再講習", (reco.passed || reco.conflict || reco.special || (reco.bousai && reco.bousai.conflict)) ? "warn" : "yes", "甲種防火管理再講習を受ける必要があります（収容人員300人以上の対象）。");
+      if (reco.deadline) {
+        var dl = [];
+        if (reco.conflict) dl.push("安全側");
+        if (reco.special) dl.push("特例を使わない場合");
+        if (reco.conflict || reco.special) dl.push("要確認");
+        a5.appendChild(el("p", "deadline", "受講期限" + (dl.length ? "（" + dl.join("・") + "）" : "") + "：" + ja(reco.deadline) + "まで"));
+        a5.appendChild(el("p", "detail", reco.conflict ? "「ちょうど4年」に当たるため、読み方によって期限が2通りあります（下の黄色帯）。早い方を安全側として表示しています。" : (reco.oneYear ? "選任日の4年前までに講習を修了しているため、選任日から1年以内です。" : "最後に講習を修了した日以後の最初の4月1日から5年以内です。")));
+        if (reco.conflict) a5.appendChild(band("「ちょうど4年」の扱いが資料で分かれます", [
+          "告示の読み（選任日の「4年前までに」修了）：" + ja(reco.readingA).replace(/（.*/, "") + " まで" + (reco.readingA === reco.deadline ? "（安全側）" : ""),
+          "自治体の説明の読み（「4年を超える」場合のみ選任日から1年以内）：" + ja(reco.readingB).replace(/（.*/, "") + " まで" + (reco.readingB === reco.deadline ? "（安全側）" : ""),
+          "早い方（" + ja(reco.deadline).replace(/（.*/, "") + "）を安全側として表示しています。"
+        ], CHECK));
+        if (reco.note) a5.appendChild(el("p", "note-s", reco.note));
+        if (reco.passed) a5.appendChild(band("期限を過ぎています", ["期限を過ぎた場合は、防火管理者が選任されていないものとして扱われると説明する消防本部があります（修了証自体は失効しない）。今すぐの対応は" + CHECK + "に確認してください。"], CHECK));
+        if (reco.special) a5.appendChild(band("防災管理再講習との特例期限", [
+          "特例を使わない場合の期限：" + ja(reco.special.base).replace(/（.*/, ""),
+          "特例を使う場合（東京消防庁の説明の読み）：" + ja(reco.special.tfd).replace(/（.*/, "") + " まで",
+          "特例を使う場合（平成20年通知の読み）：" + ja(reco.special.notice).replace(/（.*/, "") + " まで",
+          "早い方（" + ja(reco.special.safe).replace(/（.*/, "") + "）を安全側としています。特例が使えるかどうか自体も確認してください。"
+        ], "講習実施機関（日本防火・防災協会等）・" + CHECK));
+      }
+    } else if (reco.state === "wait") {
+      a5 = card("5", "甲種防火管理再講習", "wait", reco.why === "dates" ? "⑤に最後に修了した講習の修了日と選任日を入力すると、受講期限を出します。" : reco.why === "totalArea" ? "③の延べ面積を入力すると判定します。" : "収容人員の判定後に表示します。");
+      if (reco.why === "dates" && reco.base === "confirm") a5.appendChild(band("対象が「甲種防火対象物」に限られるか", ["収容人員は300人以上ですが、延べ面積が乙種の範囲です。再講習の対象になるかは確認が必要です。"], CHECK));
+    } else {
+      var W = { notTarget: "防火管理者の選任義務がないため、再講習の対象外です。", useOut: "この用途は甲種防火管理再講習の対象用途（(1)〜(4)、(5)イ、(6)、(9)イ、(16)イ、(16の2)項）に入りません。", capacity: "収容人員が300人未満のため、甲種防火管理再講習の対象外です。", tenantSpecial: "小規模テナント特例の部分の防火管理者は、再講習の対象から除かれます。", noCourse: "講習以外の資格（大学の課程・消防職員など）で選任された場合は、受講義務の対象外です。" };
+      a5 = card("5", "甲種防火管理再講習", "no", W[reco.why] || "再講習の対象外です。");
+    }
+    if (reco.bousai) {
+      var bl = reco.bousai;
+      a5.appendChild(el("p", "detail strong", "防災管理再講習の期限（安全側・要確認）：" + ja(bl.deadline).replace(/（.*/, "") + " まで"));
+      if (bl.u2) a5.appendChild(band("防災管理再講習も「ちょうど4年」の扱いが資料で分かれます", [
+        "告示の読み（選任日の「4年前までに」修了）：" + ja(bl.u2.a).replace(/（.*/, "") + " まで",
+        "自治体の説明の読み（「4年を超える」場合のみ選任日から1年以内）：" + ja(bl.u2.b).replace(/（.*/, "") + " まで",
+        "早い方を安全側として表示しています。"
+      ], CHECK));
+      a5.appendChild(band("防災管理再講習の起算・期限の読み", [
+        "東京消防庁の説明の読み（甲種と同じ、最初の4月1日から5年以内など）：" + ja(bl.tfd).replace(/（.*/, "") + " まで",
+        "平成20年通知の読み（防災管理新規講習の修了日から5年以内）：" + ja(bl.notice).replace(/（.*/, "") + " まで",
+        "早い方を安全側としています。"
+      ], "講習実施機関（日本防火・防災協会等）・" + CHECK));
+    }
+    if (u1d.indexOf("reco") >= 0) setCard(a5, "warn", "端数の扱いで結果が変わります（" + pair("reco") + "）。");
+    else if (reco.state === "no" && reco.bousai) setCard(a5, "warn", "甲種防火管理再講習は対象外ですが、防災管理再講習の期限があります（要確認）。");
+    else setCard(a5, v.reco);
+    if (reco.deadline || reco.bousai) a5.appendChild(el("p", "note-s", "期限は「初日算入・応当日の前日」で数えています。2/29など応当日がない日は3/1の前日（2/28）としています。"));
+    basis(a5, "消防法施行規則2条の3、施行令4条の2の2、平成16年消防庁告示第2号");
+    cards.push(a5);
+    if (reco.state === "yes") ch = [reco.deadline ? "〜" + ja(reco.deadline).replace(/（.*/, "").replace(/^(\d+)年/, "$1/").replace("月", "/").replace("日", "") : "対象", v.reco];
+    else if (reco.state === "confirm") ch = ["要確認", "warn"];
+    else if (reco.state === "no") ch = ["対象外", "no"];
+    else ch = ["—", "wait"];
+    if (v.reco === "warn" && reco.state !== "yes") ch = ["要確認", "warn"];
+    chips.push([v.reco === "warn" && reco.state === "yes" ? "再講習（要確認）" : "再講習", ch[0], v.reco]);
+
+    /* 出力 */
+    var chipBox = $("chips"); chipBox.textContent = "";
+    chips.forEach(function (c) {
+      var d = el("div", "chip chip-" + c[2]);
+      d.appendChild(el("span", "chip-l", c[0]));
+      d.appendChild(el("strong", "chip-v", c[1]));
+      chipBox.appendChild(d);
+    });
+    var rc = $("rcards"); rc.textContent = "";
+    cards.forEach(function (c) { rc.appendChild(c); });
+  }
+
+  /* ---------- 全体の更新 ---------- */
+  function clearErrors() {
+    var es = document.querySelectorAll("p.err");
+    for (var i = 0; i < es.length; i++) { es[i].hidden = true; es[i].textContent = ""; }
+    var bad = document.querySelectorAll("[aria-invalid]");
+    for (var j = 0; j < bad.length; j++) bad[j].removeAttribute("aria-invalid");
+  }
+  var lastText = "";
+  function update() {
+    var r = C.judge(S);
+    clearErrors();
+    var empty = $("res-empty"), errBox = $("res-err"), body = $("res-body"), copyBtn = $("copy");
+    empty.hidden = true; errBox.hidden = true; body.hidden = true;
+    if (!r.ok && r.empty) { empty.hidden = false; copyBtn.disabled = true; lastText = ""; save(); return; }
+    if (!r.ok) {
+      var first = true;
+      errBox.textContent = "";
+      errBox.appendChild(el("p", "err", "入力に誤りがあります。赤字の欄を直すと、判定が出ます。"));
+      r.errors.forEach(function (e) {
+        var id = idOf(e.field), er = $(id + "-err"), inp = $(id);
+        if (er) { er.textContent = e.error + e.fix; er.hidden = false; }
+        if (inp) inp.setAttribute("aria-invalid", "true");
+        errBox.appendChild(el("p", "err-line", e.error + e.fix));
+        first = false;
+      });
+      errBox.hidden = false; copyBtn.disabled = true; lastText = ""; save(); return;
+    }
+    var lines = C.copyLines(r, S);
+    renderResult(r, lines);
+    body.hidden = false;
+    lastText = "防火管理者・防災管理者 選任判定（" + C.USES[S.use].l + "）\n" + lines.join("\n") + "\n※目安です。用途の区分・管理権原・地下街の指定は" + CHECK + "で確認してください。 https://nhonyx.com/fire-prevention-manager-calculator/";
+    copyBtn.disabled = false;
+    save();
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v || typeof v !== "object") return;
+      var d = defaults();
+      Object.keys(d).forEach(function (k) {
+        if (k === "tenant" && v.tenant && typeof v.tenant === "object") { d.tenant = { use: String(v.tenant.use || ""), cap: String(v.tenant.cap || ""), has6ro: String(v.tenant.has6ro || "") }; }
+        else if (k === "f" && v.f && typeof v.f === "object") { Object.keys(v.f).forEach(function (q) { d.f[q] = String(v.f[q]); }); }
+        else if (k === "parts" && Array.isArray(v.parts)) {
+          d.parts = v.parts.slice(0, MAX_PARTS).map(function (p) { var o = newPart(); p = p || {}; o.use = String(p.use || ""); o.area = String(p.area || ""); o.top = String(p.top || ""); Object.keys(p.f || {}).forEach(function (q) { o.f[q] = String(p.f[q]); }); return o; });
+        } else if (typeof v[k] === "string") d[k] = v[k];
+      });
+      S = d;
+    } catch (e) {}
+  }
+
+  /* ---------- イベント ---------- */
+  function onChange(e) {
+    var t = e.target;
+    var path = t.getAttribute && t.getAttribute("data-path");
+    if (!path) return;
+    var val = t.type === "checkbox" ? (t.checked ? "1" : "") : t.value;
+    if (getP(path) === val && e.type === "change") { /* 値が同じなら何もしない */ }
+    setP(path, val);
+    if (path === "use") {
+      var U = C.USES[val];
+      if (U && U.g === "C" && S.parts.length === 0) { S.parts.push(newPart()); S.parts.push(newPart()); }
+      buildCap(); syncVisibility();
+    } else if (/^parts\.\d+\.use$/.test(path)) {
+      buildPartFields(+path.split(".")[1]);
+    } else if (path === "split" || path === "role" || path === "tenant.use") {
+      syncVisibility();
+    }
+    update();
+  }
+  document.addEventListener("input", onChange);
+  document.addEventListener("change", onChange);
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.id === "add-part") {
+      if (S.parts.length < MAX_PARTS) S.parts.push(newPart());
+      buildCap(); update();
+    } else if (t.getAttribute && t.getAttribute("data-remove") !== null) {
+      S.parts.splice(+t.getAttribute("data-remove"), 1);
+      buildCap(); update();
+    } else if (t.id === "reset") {
+      S = defaults(); initForm(); update();
+    }
+  });
+
+  var copyBtn = $("copy");
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  function initForm() {
+    var useBox = $("use-box"); useBox.textContent = "";
+    useBox.appendChild(field("use", "建物の用途（消防法施行令 別表第一の項）", { type: "select", options: useOptions(true, false) }));
+    var st = $("static-fields");
+    var map = ["totalArea", "floors", "height", "basementArea", "split", "role", "courseKind", "courseDone", "appoint", "bousaiDone", "bousaiAppoint", "designated", "electric"];
+    map.forEach(function (k) {
+      var e = $(k);
+      if (!e) return;
+      if (e.type === "checkbox") e.checked = S[k] === "1"; else e.value = S[k];
+    });
+    var tb = $("tenant-fields"); tb.textContent = "";
+    tb.appendChild(field("tenant.use", "あなたのテナント部分の用途", { type: "select", options: useOptions(false, true) }));
+    tb.appendChild(field("tenant.cap", "テナント部分の収容人員", { mode: "numeric", ph: "例：20", hint: "あなたが管理権原をもつ部分だけの人数です。" }));
+    var h6 = flag("tenant.has6ro", "この部分に(6)項ロ（入所施設等）の用途が含まれる");
+    h6.id = "row-has6ro"; tb.appendChild(h6);
+    buildCap(); syncVisibility();
+  }
+
+  load();
+  initForm();
+  update();
+})();
+</script>
+</body>
+</html>
