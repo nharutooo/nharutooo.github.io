@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>技能講習 免除コース判定｜フォーク・玉掛け・取る順番（無料）</title>
+<meta name="description" content="フォークリフト・車両系・玉掛け・小型移動式クレーン・高所作業車の技能講習が、免許や経験で何時間のコースになるかを判定。あと何か月で短くなるか、総時間が最短の取る順番も出します。">
+<link rel="canonical" href="https://nhonyx.com/skill-training-exemption-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="技能講習 免除コース判定｜フォーク・玉掛け・取る順番（無料）">
+<meta property="og:description" content="フォークリフト・車両系・玉掛け・小型移動式クレーン・高所作業車の技能講習が、免許や経験で何時間のコースになるかを判定。あと何か月で短くなるか、総時間が最短の取る順番も出します。">
+<meta property="og:url" content="https://nhonyx.com/skill-training-exemption-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #8a5300; --warn-bg: #fff4e0; --warn-line: #f0c987; --ok: #1a6b32; --ok-bg: #e6f4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f3c46a; --warn-bg: #36291a; --warn-line: #5c4720; --ok: #81c995; --ok-bg: #1c3023;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .h1sub { display: block; font-size: 16px; font-weight: 600; color: var(--sub); line-height: 1.5; margin-top: 2px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .field { margin-bottom: 16px; }
+  .field > .lab, label.lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  fieldset { border: 0; margin: 0 0 16px; padding: 0; min-width: 0; }
+  legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+  select, input[type="text"] {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    appearance: none; -webkit-appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 17px) 50%;
+    background-size: 7px 7px, 7px 7px; background-repeat: no-repeat;
+  }
+  select:focus, input:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .chk {
+    display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; margin: 0;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-weight: 400; cursor: pointer; line-height: 1.4;
+  }
+  .chk input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
+  .chk:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); }
+  .chk.one { grid-column: 1 / -1; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .inwrap { display: flex; align-items: center; gap: 8px; }
+  .inwrap input { max-width: 140px; }
+  .inwrap .unit { color: var(--sub); }
+  details.more { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 14px; background: var(--bg); }
+  details.more > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 14px; list-style: none; }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg) translate(-2px, -2px); }
+  details.more[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+  details.more > .body { padding: 4px 14px 14px; }
+  .exp-field { margin-bottom: 14px; }
+  .exp-field .lab { font-size: 15px; }
+
+  .results { margin-top: 20px; }
+  .plan { padding: 16px; border-radius: 12px; background: var(--accent-weak); margin-bottom: 14px; }
+  .plan .cap { font-size: 14px; color: var(--sub); }
+  .plan .big { font-size: 22px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .plan .total { font-size: 32px; font-weight: 700; line-height: 1.3; color: var(--accent); }
+  .plan p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; }
+  .course { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--card); }
+  .course h3 { font-size: 16px; margin: 0 0 4px; line-height: 1.5; }
+  .course .num { display: inline-block; min-width: 24px; text-align: center; border-radius: 999px; background: var(--accent); color: var(--card); font-size: 14px; padding: 0 8px; margin-right: 6px; }
+  .course .hrs { font-size: 28px; font-weight: 700; color: var(--accent); line-height: 1.3; }
+  .course .hrs small { font-size: 14px; font-weight: 400; color: var(--sub); margin-left: 8px; }
+  .course .row { font-size: 15px; margin: 4px 0; line-height: 1.6; }
+  .course .row b { font-weight: 600; }
+  .tag { display: inline-block; font-size: 13px; padding: 0 8px; border-radius: 999px; background: var(--ok-bg); color: var(--ok); margin-left: 6px; }
+  .warn { margin: 8px 0 0; padding: 8px 12px; border: 1px solid var(--warn-line); border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: 14px; line-height: 1.6; }
+  .warn b { font-weight: 700; }
+  .wait { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--accent-weak); color: var(--text); font-size: 14px; line-height: 1.6; }
+  .nw { white-space: nowrap; }
+  .nogain { margin: 8px 0 0; font-size: 14px; color: var(--sub); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .confirm { margin-top: 12px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .empty { color: var(--sub); margin: 16px 0 0; font-size: 15px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul { padding-left: 1.3em; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  .tbl th, .tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; line-height: 1.5; }
+  .tbl th { background: var(--accent-weak); }
+  .tbl td:first-child { white-space: nowrap; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .checks, .two { grid-template-columns: 1fr; }
+    .plan .total { font-size: 28px; }
+    .plan .big { font-size: 19px; }
+    .course .hrs { font-size: 26px; }
+    .course .hrs small { display: block; margin: 0; line-height: 1.5; }
+    .tbl th, .tbl td { padding: 4px 5px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>技能講習 免除コース判定<span class="h1sub">フォーク・玉掛け・車両系・取る順番</span></h1>
+  <p class="lead">取りたい技能講習と、持っている免許・修了証・経験月数を入れると、何時間のコースか、免除される科目、あと何か月で短くなるか、総時間が最短の取る順番を出します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">条件を入力する</h2>
+
+    <fieldset>
+      <legend>取りたい技能講習（複数選べます）</legend>
+      <div class="checks" id="targets">
+        <label class="chk"><input type="checkbox" name="target" value="forklift" checked> フォークリフト</label>
+        <label class="chk"><input type="checkbox" name="target" value="vehicle"> 車両系建設機械</label>
+        <label class="chk"><input type="checkbox" name="target" value="slinging"> 玉掛け</label>
+        <label class="chk"><input type="checkbox" name="target" value="mobile"> 小型移動式クレーン</label>
+        <label class="chk one"><input type="checkbox" name="target" value="aerial"> 高所作業車（作業床の高さ10m以上）</label>
+      </div>
+      <p class="hint">車両系は整地・運搬・積込み用及び掘削用です。</p>
+    </fieldset>
+
+    <div class="two">
+      <div class="field">
+        <label class="lab" for="lic">運転免許（普通など）</label>
+        <select id="lic">
+          <option value="none">持っていない</option>
+          <option value="small">小型特殊・原付・二輪のみ（免除なし）</option>
+          <option value="ordinary">普通・準中型・中型・大型（二種・AT限定を含む）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="lab" for="big">大型特殊免許</label>
+        <select id="big">
+          <option value="none">持っていない</option>
+          <option value="cat">カタピラ限定（二種を含む）</option>
+          <option value="full">限定なし（二種を含む）</option>
+        </select>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>業務の経験月数（受講初日の時点の満月数）</legend>
+      <div class="exp-field" id="wrap-forklift">
+        <label class="lab" for="e-forklift">フォークリフトの運転</label>
+        <div class="inwrap"><input id="e-forklift" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="e-forklift-err"><span class="unit">か月</span></div>
+        <p class="err" id="e-forklift-err" role="alert" hidden></p>
+      </div>
+      <div class="exp-field" id="wrap-vehicle" hidden>
+        <label class="lab" for="e-vehicle">車両系建設機械（ブルドーザー・ショベル等）または不整地運搬車の運転</label>
+        <div class="inwrap"><input id="e-vehicle" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="e-vehicle-err"><span class="unit">か月</span></div>
+        <p class="err" id="e-vehicle-err" role="alert" hidden></p>
+      </div>
+      <div class="exp-field" id="wrap-craneOp" hidden>
+        <label class="lab" for="e-craneOp">クレーン・デリック・移動式クレーン等の運転（つり上げ荷重1t以上の移動式を含む）</label>
+        <div class="inwrap"><input id="e-craneOp" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="e-craneOp-err"><span class="unit">か月</span></div>
+        <p class="err" id="e-craneOp-err" role="alert" hidden></p>
+      </div>
+      <div class="exp-field" id="wrap-slingAssist" hidden>
+        <label class="lab" for="e-slingAssist">つり上げ荷重1t以上のクレーン等の玉掛けの補助作業</label>
+        <div class="inwrap"><input id="e-slingAssist" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="e-slingAssist-err"><span class="unit">か月</span></div>
+        <p class="err" id="e-slingAssist-err" role="alert" hidden></p>
+      </div>
+      <div class="exp-field" id="wrap-sling1t" hidden>
+        <label class="lab" for="e-sling1t">つり上げ荷重1t未満のクレーン等の玉掛け業務</label>
+        <div class="inwrap"><input id="e-sling1t" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="e-sling1t-err"><span class="unit">か月</span></div>
+        <p class="err" id="e-sling1t-err" role="alert" hidden></p>
+      </div>
+      <p class="hint">空欄は0か月として扱います。特別教育を受けたあとの業務の月数を目安に、受講先で確認してください。</p>
+    </fieldset>
+
+    <details class="more" id="certs-box">
+      <summary>修了証・運転士免許を持っている</summary>
+      <div class="body">
+        <div class="checks">
+          <label class="chk"><input type="checkbox" name="cert" value="forklift"> フォークリフト修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="vehicle"> 車両系（整地等）修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="slinging"> 玉掛け修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="mobileSmall"> 小型移動式クレーン修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="aerial"> 高所作業車修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="overhead"> 床上操作式クレーン修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="foundation"> 車両系（基礎工事用）修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="demolition"> 車両系（解体用）修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="roughTerrain"> 不整地運搬車修了</label>
+          <label class="chk"><input type="checkbox" name="cert" value="shovelLoader"> ショベルローダー等修了</label>
+          <label class="chk"><input type="checkbox" name="oplic" value="craneDerrick"> クレーン・デリック運転士免許</label>
+          <label class="chk"><input type="checkbox" name="oplic" value="mobileCrane"> 移動式クレーン運転士免許</label>
+          <label class="chk one"><input type="checkbox" name="oplic" value="cargoHandling"> 揚貨装置運転士免許</label>
+        </div>
+        <p class="hint">すでに修了している講習を「取りたい講習」に選んでも、判定の対象から外します。</p>
+      </div>
+    </details>
+
+    <details class="more" id="cm-box">
+      <summary>施工管理技術検定に合格している</summary>
+      <div class="body">
+        <div class="checks">
+          <label class="chk one"><input type="checkbox" id="cm-any"> 合格している（種別は問わない・分からない）</label>
+          <label class="chk one"><input type="checkbox" id="cm-vehicle"> 車両系の免除対象の種別（1級でトラクター系・ショベル系を選んでいない／2級の第4〜6号の種別）</label>
+          <label class="chk one"><input type="checkbox" id="cm-crane"> 小型移動式の免除対象の種別（1級でショベル系・基礎工事用を選択／2級の第2号・第6号の種別）</label>
+        </div>
+        <p class="hint">種別が分からないときは、車両系・小型移動式では免除なしで計算します（種別によっては短くなります）。</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="results" id="results" aria-live="polite">
+    <p class="empty" id="empty">取りたい技能講習を1つ以上選ぶと、結果が出ます。</p>
+    <div id="out" hidden></div>
+    <div class="actions"><button type="button" class="copy" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ul>
+      <li>取りたい技能講習にチェックを入れます（複数可）。</li>
+      <li>運転免許と大型特殊免許を選び、該当する業務の経験月数（受講初日の時点の満月数）を入れます。持っている修了証や運転士免許があれば、折りたたみの中で選びます。</li>
+      <li>結果に、講習ごとの時間・免除される科目・あと何か月で短くなるか、複数選んだときは総時間が最短の取る順番が出ます。</li>
+    </ul>
+    <p>入力例：普通免許を持ち、フォークリフトの経験がない人がフォークリフトを選ぶと、走行装置の知識4時間が免除されて31時間です。経験が3か月になると走行の操作20時間も免除され、11時間になります。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>各講習の「標準の講習時間」から、免除される科目の時間を引いた合計がコース時間です。標準の時間は、フォークリフト35時間、車両系建設機械38時間、玉掛け19時間、小型移動式クレーン20時間、高所作業車17時間です（厚生労働省の各技能講習規程。修了試験の時間は含みません）。免除は科目単位で、同じ科目が複数の条件で免除されるときは1回だけ引きます。</p>
+    <table class="tbl">
+      <tr><th>講習</th><th>主な短縮の条件と時間</th></tr>
+      <tr><td>フォークリフト</td><td>普通免許など31時間／大型特殊（限定なし）11時間／免許＋運転3か月以上11時間／免許なしでも運転6か月以上15時間</td></tr>
+      <tr><td>車両系建設機械</td><td>普通免許など＋対象業務3か月以上14時間／免許不問6か月以上18時間／基礎工事用修了34時間／解体用修了6時間</td></tr>
+      <tr><td>玉掛け</td><td>クレーン等の運転6か月以上18時間／小型移動式修了や運転士免許15時間／玉掛けの補助作業6か月以上16時間／1t未満玉掛け6か月以上15時間</td></tr>
+      <tr><td>小型移動式クレーン</td><td>運転や1t未満玉掛けの6か月以上19時間／玉掛け修了16時間／基礎工事用修了17時間</td></tr>
+      <tr><td>高所作業車</td><td>普通免許など14時間／小型移動式修了や移動式クレーン運転士免許12時間（業務経験では短くなりません）</td></tr>
+    </table>
+    <p>複数の講習を取るときは、「先に取った講習の修了証」が次の講習の免除になることがあります（玉掛けと小型移動式は力学と合図の4時間、小型移動式から高所作業車は5時間、フォーク・車両系から高所作業車は3時間）。このツールは、取る順番をすべて試して合計時間が最小になる並びを出します。</p>
+    <p>計算例：資格がない人が玉掛け・小型移動式クレーン・高所作業車を取ると、玉掛け19時間→小型移動式16時間（20−力学3−合図1）→高所作業車12時間（17−原動機3−一般的事項2）で合計47時間です。高所作業車を先に取ると合計52時間になります。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>経験月数の数え方（暦月か実働日数か、中断や複数の事業場の合算、基準日）は告示に定めがありません。ここでは満月数（小数は切り捨て）を前提に、合算はしていません。経験を使った結果は、受講先で確認してください。</li>
+      <li>経験の証明（事業者の証明書など）が必要になることがあります。様式や、証明できない場合の扱いは受講先によって異なります。</li>
+      <li>AT限定・準中型5t限定・中型8t限定の免許は、告示に除外規定がないため普通免許等として扱っていますが、公式な明記は確認できていません。受講先で確認してください。</li>
+      <li>玉掛けは、補助作業や1t未満玉掛けの経験がある人が、第3条の免除コースを選べるかが未確認のため、両方の時間を出します。大型特殊のカタピラ限定の車両系も、受講先により扱いが異なるため両方を出します。</li>
+      <li>移動式クレーン運転士免許をお持ちの場合、小型移動式クレーンの講習自体が不要の可能性があります（根拠条文は未確認）。このツールは受講する前提の時間を出します。</li>
+      <li>建設機械施工管理技術検定は、級と種別で免除が変わります。種別が分からないときは、車両系・小型移動式では免除なしで計算します。</li>
+      <li>日数・日程・費用は教習機関によって異なるため、このツールでは出しません。講習時間は令和8年12月時点の告示によります。法令改正や受講先の運用は、受講予定の登録教習機関または都道府県労働局で確認してください。鉱山の業務は対象外です。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>普通免許があると短くなる技能講習はどれですか？</h3>
+    <p>フォークリフト（35→31時間）と高所作業車（17→14時間）です。車両系建設機械は、普通免許だけでは短くならず、対象業務の経験が3か月以上あって初めて14時間になります。</p>
+    <h3>玉掛けと小型移動式クレーンはどちらを先に取るのが得ですか？</h3>
+    <p>経験がなければ、どちらを先にしても合計35時間で同じです。玉掛けの補助作業や1t未満の玉掛けの経験などがあると、順番で合計が変わることがあります。このツールで入力すると比べられます。</p>
+    <h3>経験月数は何を数えますか？</h3>
+    <p>告示の対象業務（フォークリフトの運転、車両系建設機械等の運転、クレーン等の運転、玉掛けの補助作業など）に従事した月数です。月の数え方は受講先で確認してください。「3か月以上」「6か月以上」は、ちょうど3か月・6か月も含みます。</p>
+    <h3>AT限定の普通免許でも短縮されますか？</h3>
+    <p>告示に除外規定はありませんが、公式な明記を確認できていません。受講先に確認してください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var KEYS = ["forklift", "vehicle", "slinging", "mobile", "aerial"];
+  var CERT_OF = { forklift: "forklift", vehicle: "vehicle", slinging: "slinging", mobile: "mobileSmall", aerial: "aerial" };
+  var BASIS_DATE = "令和8年12月時点の告示";
+  /* 科目：[id, 名前, 時間, t=学科/p=実技] */
+  var DEF = {
+    forklift: [["runK", "走行装置の知識", 4, "t"], ["loadK", "荷役装置の知識", 4, "t"], ["mech", "力学の知識", 2, "t"], ["law", "関係法令", 1, "t"], ["runOp", "走行の操作", 20, "p"], ["loadOp", "荷役の操作", 4, "p"]],
+    vehicle: [["runK", "走行装置の知識", 4, "t"], ["workK", "作業装置の知識", 5, "t"], ["general", "一般的事項", 3, "t"], ["law", "関係法令", 1, "t"], ["runOp", "走行の操作", 20, "p"], ["workOp", "作業装置の操作", 5, "p"]],
+    slinging: [["craneK", "クレーン等の知識", 1, "t"], ["mech", "力学", 3, "t"], ["method", "玉掛けの方法", 7, "t"], ["law", "関係法令", 1, "t"], ["sling", "玉掛けの実技", 6, "p"], ["signal", "合図", 1, "p"]],
+    mobile: [["kind", "小型移動式クレーンの知識", 6, "t"], ["engine", "原動機及び電気", 3, "t"], ["mech", "力学", 3, "t"], ["law", "関係法令", 1, "t"], ["op", "運転の実技", 6, "p"], ["signal", "合図", 1, "p"]],
+    aerial: [["workK", "作業装置の知識", 5, "t"], ["engine", "原動機", 3, "t"], ["general", "一般的事項", 2, "t"], ["law", "関係法令", 1, "t"], ["op", "作業装置の操作", 6, "p"]]
+  };
+  /* 経験月数の入力欄ごとの「短くなる月数」 */
+  var WAIT_FIELDS = {
+    forklift: { forklift: [3, 6] },
+    vehicle: { vehicle: [3, 6] },
+    slinging: { craneOp: [6], slingAssist: [6], sling1t: [6] },
+    mobile: { craneOp: [6], sling1t: [6] },
+    aerial: {}
+  };
+  var EXP_FIELDS = ["forklift", "vehicle", "craneOp", "slingAssist", "sling1t"];
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 経験月数：空欄は0、小数は切り捨て（注記つき）、0〜600 */
+  function parseMonths(str) {
+    var t = normalizeNumber(str);
+    if (t === "") return { ok: true, months: 0 };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { ok: false, error: "月数として読み取れません。", fix: "半角の数字で入力してください（例：6）。" };
+    }
+    var v = Number(t);
+    if (!isFinite(v)) return { ok: false, error: "大きすぎます。", fix: "600以下で入力してください。" };
+    if (v < 0) return { ok: false, error: "マイナスの月数は使えません。", fix: "0以上で入力してください。" };
+    if (v > 600) return { ok: false, error: "大きすぎます（50年を超えています）。", fix: "600以下で入力してください。" };
+    var m = Math.floor(v);
+    var r = { ok: true, months: m };
+    if (m !== v) r.note = "小数は切り捨てて" + m + "か月として計算しました。";
+    return r;
+  }
+
+  function fmt(h) {
+    return Math.round(h * 10) % 10 === 0 ? String(Math.round(h)) : (Math.round(h * 10) / 10).toFixed(1);
+  }
+  function r2(x) { return Math.round(x * 100) / 100; }
+
+  function build(def, ex) {
+    var th = 0, pr = 0, names = [];
+    def.forEach(function (r) {
+      if (ex.indexOf(r[0]) >= 0) names.push(r[1] + " " + fmt(r[2]) + "時間");
+      else if (r[3] === "t") th += r[2];
+      else pr += r[2];
+    });
+    return { hours: th + pr, theory: th, practical: pr, exempt: names };
+  }
+  function has(s, k) { return s.held[k] === true; }
+
+  /* ---- 講習ごとの判定。戻り値の strict は「第3条を選べない場合」の時間（玉掛けのみ違う） ---- */
+  function forklift(s) {
+    var lic = s.ordinary || s.big === "cat";
+    var ex = [];
+    if (s.big === "full" || (lic && s.e.forklift >= 3)) ex.push("runK", "runOp");
+    if (lic) ex.push("runK");
+    if (s.e.forklift >= 6) ex.push("runOp");
+    var r = build(DEF.forklift, ex);
+    r.basis = "告示111号 " + (ex.length ? "第3条" : "第2条");
+    r.strict = r.hours;
+    return r;
+  }
+  function vehicle(s) {
+    var r;
+    if (has(s, "demolition")) {
+      r = { hours: 6, theory: 4, practical: 2, exempt: ["解体用修了者の特例コース（科目の時間が標準より短い）"], basis: "告示112号 第4条" };
+      r.strict = 6;
+      return r;
+    }
+    var ex = [];
+    if (s.cm.vehicle) ex.push("runK", "general", "law", "runOp");
+    if (s.big !== "none" || (s.ordinary && s.e.vehicle >= 3) || has(s, "roughTerrain")) ex.push("runK", "runOp");
+    if (s.e.vehicle >= 6) ex.push("runOp");
+    if (has(s, "foundation")) ex.push("runK");
+    r = build(DEF.vehicle, ex);
+    r.basis = "告示112号 " + (ex.length ? "第3条" : "第2条");
+    r.strict = r.hours;
+    return r;
+  }
+  function slinging(s) {
+    var ex = [];
+    if (has(s, "mobileSmall") || has(s, "overhead") || s.op.craneDerrick || s.op.mobileCrane || s.op.cargoHandling) ex.push("mech", "signal");
+    if (s.e.craneOp >= 6) ex.push("signal");
+    var r3 = build(DEF.slinging, ex);
+    r3.basis = "告示119号 " + (ex.length ? "第3条" : "第2条");
+    var sp = [];
+    if (s.e.slingAssist >= 6) sp.push({ hours: 16, theory: 11, practical: 5, exempt: ["第4条1項の特例コース（科目の時間が標準より短い）"], basis: "告示119号 第4条1項" });
+    if (s.e.sling1t >= 6) sp.push({ hours: 15, theory: 11, practical: 4, exempt: ["第4条2項の特例コース（科目の時間が標準より短い）"], basis: "告示119号 第4条2項" });
+    var best = r3, strict = r3;
+    sp.forEach(function (c) { if (c.hours < best.hours) best = c; });
+    if (sp.length) { strict = sp[0]; sp.forEach(function (c) { if (c.hours < strict.hours) strict = c; }); }
+    var out = { hours: best.hours, theory: best.theory, practical: best.practical, exempt: best.exempt, basis: best.basis };
+    out.strict = strict.hours;
+    return out;
+  }
+  function mobile(s) {
+    var ex = [];
+    if (has(s, "slinging") || has(s, "overhead") || s.op.craneDerrick || s.op.cargoHandling) ex.push("mech", "signal");
+    if (has(s, "foundation") || s.cm.crane) ex.push("engine");
+    if (s.e.craneOp >= 6 || s.e.sling1t >= 6) ex.push("signal");
+    var r = build(DEF.mobile, ex);
+    r.basis = "告示92号 " + (ex.length ? "第3条" : "第2条");
+    r.strict = r.hours;
+    return r;
+  }
+  function aerial(s) {
+    var ex = [];
+    if (has(s, "mobileSmall") || s.op.mobileCrane) ex.push("engine", "general");
+    if (s.ordinary || s.big !== "none" || s.cm.any || has(s, "forklift") || has(s, "vehicle") || has(s, "foundation") || has(s, "demolition") || has(s, "roughTerrain") || has(s, "shovelLoader")) ex.push("engine");
+    var r = build(DEF.aerial, ex);
+    r.basis = "告示67号 " + (ex.length ? "第3条" : "第2条");
+    r.strict = r.hours;
+    return r;
+  }
+  var COURSE = { forklift: forklift, vehicle: vehicle, slinging: slinging, mobile: mobile, aerial: aerial };
+
+  function clone(s, patch) {
+    var o = {};
+    Object.keys(s).forEach(function (k) { o[k] = s[k]; });
+    Object.keys(patch || {}).forEach(function (k) { o[k] = patch[k]; });
+    return o;
+  }
+  function withHeld(s, held) { return clone(s, { held: held }); }
+  function copyHeld(h) { var o = {}; Object.keys(h).forEach(function (k) { o[k] = h[k]; }); return o; }
+  function withExp(s, field, v) {
+    var e = {};
+    EXP_FIELDS.forEach(function (f) { e[f] = s.e[f]; });
+    e[field] = v;
+    return clone(s, { e: e });
+  }
+  var ZERO_E = { forklift: 0, vehicle: 0, craneOp: 0, slingAssist: 0, sling1t: 0 };
+
+  /* 経験月数を増やしたときに短くなる点（コース単位） */
+  function waitsFor(key, s) {
+    var base = COURSE[key](s).hours, out = [], fields = WAIT_FIELDS[key];
+    Object.keys(fields).forEach(function (f) {
+      var prev = base;
+      fields[f].forEach(function (thr) {
+        if (thr <= s.e[f]) return;
+        var h = COURSE[key](withExp(s, f, thr)).hours;
+        if (h < prev) {
+          out.push({ field: f, wait: thr - s.e[f], months: thr, hours: h });
+          prev = h;
+        }
+      });
+    });
+    out.sort(function (a, b) { return a.wait - b.wait || a.hours - b.hours; });
+    return out;
+  }
+
+  /* コースの説明（フラグ・両方表示・待ち月数つき） */
+  function describe(key, s) {
+    var res = COURSE[key](s);
+    var flags = [];
+    if (COURSE[key](clone(s, { e: ZERO_E })).hours > res.hours) flags.push("C1", "C2");
+    if (s.ordinary && COURSE[key](clone(s, { ordinary: false })).hours > res.hours) flags.push("C3");
+    if ((key === "vehicle" && (s.cm.any || s.cm.vehicle)) || (key === "mobile" && (s.cm.any || s.cm.crane))) flags.push("C6");
+    if (key === "mobile" && s.op.mobileCrane) flags.push("C7");
+    if (key === "forklift" && res.hours === 15) flags.push("I1");
+    var out = {
+      key: key, hours: res.hours, theory: res.theory, practical: res.practical, exempt: res.exempt, basis: res.basis,
+      standard: build(DEF[key], []).hours, flags: flags, alt: null, waits: waitsFor(key, s), noGain: false
+    };
+    if (key === "slinging" && res.strict !== res.hours) { flags.push("C4"); out.alt = { kind: "C4", hours: res.strict }; }
+    if (key === "vehicle" && s.big === "cat") {
+      var s2 = clone(s, { big: "none" });
+      var a = COURSE.vehicle(s2);
+      if (a.hours !== res.hours) { flags.push("C5"); out.alt = { kind: "C5", hours: a.hours, ordinary: s.ordinary, waits: waitsFor("vehicle", s2) }; }
+    }
+    if (!out.waits.length) {
+      var w = WAIT_FIELDS[key];
+      out.noGain = Object.keys(w).some(function (f) { return s.e[f] > 0; });
+    }
+    return out;
+  }
+
+  function perms(a) {
+    if (a.length <= 1) return [a.slice()];
+    var out = [];
+    for (var i = 0; i < a.length; i++) {
+      var rest = a.slice(0, i).concat(a.slice(i + 1));
+      perms(rest).forEach(function (p) { out.push([a[i]].concat(p)); });
+    }
+    return out;
+  }
+  function evalOrder(s, order) {
+    var held = copyHeld(s.held), hours = {}, hs = {}, tot = 0, tots = 0;
+    order.forEach(function (k) {
+      var c = COURSE[k](withHeld(s, held));
+      hours[k] = c.hours; hs[k] = c.strict;
+      tot += c.hours; tots += c.strict;
+      held[CERT_OF[k]] = true;
+    });
+    return { order: order, total: r2(tot), totalStrict: r2(tots), hours: hours, hoursStrict: hs };
+  }
+  function cmpRank(a, b) {
+    for (var i = 0; i < a.length; i++) {
+      var d = KEYS.indexOf(a[i]) - KEYS.indexOf(b[i]);
+      if (d) return d;
+    }
+    return 0;
+  }
+  function hoursKey(o) { return KEYS.map(function (k) { return o.hours[k] == null ? "-" : o.hours[k]; }).join(","); }
+  function makePlan(s, remain) {
+    var all = perms(remain).map(function (o) { return evalOrder(s, o); });
+    var byTotal = all.slice().sort(function (a, b) { return a.total - b.total || cmpRank(a.order, b.order); });
+    var byStrict = all.slice().sort(function (a, b) { return a.totalStrict - b.totalStrict || cmpRank(a.order, b.order); });
+    var best = byTotal[0], bestS = byStrict[0], worst = byTotal[byTotal.length - 1];
+    var tie = byTotal.some(function (o) { return o.total === best.total && hoursKey(o) !== hoursKey(best); });
+    var diff = all.filter(function (o) { return o.totalStrict !== o.total; });
+    diff.sort(function (a, b) { return b.total - a.total || cmpRank(a.order, b.order); });
+    return {
+      best: best,
+      c4Diff: diff.length ? diff[0] : null,
+      bestStrict: { order: bestS.order, total: bestS.totalStrict, hours: bestS.hoursStrict },
+      all: byTotal,
+      worst: worst,
+      orderMatters: worst.total !== best.total,
+      tie: tie
+    };
+  }
+  function planWaits(s, remain, baseTotal) {
+    var fieldSet = {};
+    remain.forEach(function (k) { Object.keys(WAIT_FIELDS[k]).forEach(function (f) { fieldSet[f] = WAIT_FIELDS[k][f]; }); });
+    var out = [];
+    Object.keys(fieldSet).forEach(function (f) {
+      var prev = baseTotal;
+      fieldSet[f].forEach(function (thr) {
+        if (thr <= s.e[f]) return;
+        var tot = makePlan(withExp(s, f, thr), remain).best.total;
+        if (tot < prev) { out.push({ field: f, wait: thr - s.e[f], months: thr, total: tot, saved: r2(baseTotal - tot) }); prev = tot; }
+      });
+    });
+    out.sort(function (a, b) { return a.wait - b.wait || a.total - b.total; });
+    return out;
+  }
+
+  /**
+   * input: { targets, ordinary, bigSpecial, certs, opLic, cm:{any,vehicle,crane}, exp:{...文字列} }
+   */
+  function calc(input) {
+    input = input || {};
+    var e = {}, notes = [];
+    var expIn = input.exp || {};
+    for (var i = 0; i < EXP_FIELDS.length; i++) {
+      var f = EXP_FIELDS[i], p = parseMonths(expIn[f]);
+      if (!p.ok) return { ok: false, error: p.error, fix: p.fix, field: f };
+      e[f] = p.months;
+      if (p.note) notes.push(p.note);
+    }
+    var held = {}, op = {};
+    (input.certs || []).forEach(function (c) { held[c] = true; });
+    (input.opLic || []).forEach(function (c) { op[c] = true; });
+    var cmIn = input.cm || {};
+    var cm = { vehicle: !!cmIn.vehicle, crane: !!cmIn.crane };
+    cm.any = !!cmIn.any || cm.vehicle || cm.crane;
+    var s = { ordinary: !!input.ordinary, big: input.bigSpecial === "cat" || input.bigSpecial === "full" ? input.bigSpecial : "none", held: held, op: op, cm: cm, e: e };
+
+    var targets = KEYS.filter(function (k) { return (input.targets || []).indexOf(k) >= 0; });
+    if (!targets.length) return { ok: false, empty: true };
+    var done = targets.filter(function (k) { return held[CERT_OF[k]] === true; });
+    var remain = targets.filter(function (k) { return done.indexOf(k) < 0; });
+
+    var plan, courses = {}, pw = [];
+    if (!remain.length) {
+      var z = { order: [], total: 0, totalStrict: 0, hours: {}, hoursStrict: {} };
+      plan = { best: z, bestStrict: { order: [], total: 0, hours: {} }, all: [z], worst: z, orderMatters: false, tie: false };
+    } else {
+      plan = makePlan(s, remain);
+      var heldNow = copyHeld(held);
+      plan.best.order.forEach(function (k) {
+        courses[k] = describe(k, withHeld(s, heldNow));
+        courses[k].position = Object.keys(courses).length;
+        heldNow[CERT_OF[k]] = true;
+      });
+      pw = planWaits(s, remain, plan.best.total);
+    }
+    var planAlt = null;
+    if (remain.indexOf("vehicle") >= 0 && s.big === "cat" && courses.vehicle && courses.vehicle.alt) {
+      var pa = makePlan(clone(s, { big: "none" }), remain);
+      planAlt = { order: pa.best.order, total: pa.best.total, totalStrict: pa.best.totalStrict, worstTotal: pa.worst.total };
+    }
+    return { ok: true, courses: courses, plan: plan, planAlt: planAlt, planWaits: pw, done: done, notes: notes, basisDate: BASIS_DATE, remain: remain };
+  }
+
+  return { calc: calc, parseMonths: parseMonths, normalizeNumber: normalizeNumber, fmt: fmt, KEYS: KEYS };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "skill-training-exemption-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var SHORT = { forklift: "フォークリフト", vehicle: "車両系建設機械", slinging: "玉掛け", mobile: "小型移動式クレーン", aerial: "高所作業車" };
+  var LONG = { forklift: "フォークリフト運転技能講習", vehicle: "車両系建設機械（整地・運搬・積込み用及び掘削用）運転技能講習", slinging: "玉掛け技能講習", mobile: "小型移動式クレーン運転技能講習", aerial: "高所作業車運転技能講習" };
+  var FIELD = { forklift: "フォークリフトの運転", vehicle: "車両系建設機械等の運転", craneOp: "クレーン等の運転", slingAssist: "玉掛けの補助作業", sling1t: "1t未満の玉掛け業務" };
+  var EXP_IDS = ["forklift", "vehicle", "craneOp", "slingAssist", "sling1t"];
+  var SHOW = { forklift: ["forklift"], vehicle: ["vehicle"], craneOp: ["slinging", "mobile"], slingAssist: ["slinging"], sling1t: ["slinging", "mobile"] };
+  var CONFIRM = "受講予定の登録教習機関／都道府県労働局";
+  var lastText = "";
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function checked(name) {
+    return Array.prototype.filter.call(document.querySelectorAll('input[name="' + name + '"]'), function (i) { return i.checked; }).map(function (i) { return i.value; });
+  }
+  function fmt(h) { return C.fmt(h); }
+
+  function flagText(f, c) {
+    switch (f) {
+      case "C1": return ["要確認", "経験月数の数え方（暦月か実働日数か、中断・合算、基準日）は告示に定めがなく、受講初日時点の満月数・合算なしで計算しています。確認先：" + CONFIRM + "。"];
+      case "C2": return ["要確認", "経験で短くなる場合、事業者の経験証明が必要になることがあります（様式・証明できない場合の扱いは未確認）。確認先：" + CONFIRM + "。"];
+      case "C3": return ["要確認", "AT限定・準中型5t限定・中型8t限定などの扱いは告示に除外規定がないため、短縮後の時間を出しています（断定ではありません）。確認先：" + CONFIRM + "。"];
+      case "C4": return ["両方表示", "補助作業や1t未満玉掛けの経験（第4条）がある人が、第3条の免除コースを選べるかは未確認です。選べる場合 " + fmt(c.hours) + "時間／選べない場合（第4条のコース）" + fmt(c.alt.hours) + "時間。確認先：" + CONFIRM + "。"];
+      case "C5": return ["両方表示", "大型特殊のカタピラ限定は、告示上は " + fmt(c.hours) + "時間の対象です。受講先が「限定なし」を条件にする場合は " + fmt(c.alt.hours) + "時間" + altWait(c) + "です。確認先：" + CONFIRM + "。"];
+      case "C6": return ["要確認", "施工管理技術検定は級と種別で免除が変わります。種別が分からないときは免除なしで計算しています。合格証明書の種別が免除対象かは未確認です。確認先：" + CONFIRM + "。"];
+      case "C7": return ["要確認", "移動式クレーン運転士免許をお持ちの場合、小型移動式クレーンの講習自体が不要の可能性があります（根拠条文は未確認）。ここでは受講する前提の時間を出しています。確認先：クレーン等安全規則の原文・" + CONFIRM + "。"];
+      case "I1": return ["注記", "このコース（免許なし・経験6か月の15時間）を開いていない教習機関もあります。"];
+    }
+    return null;
+  }
+  function altWait(c) {
+    var ws = c.alt && c.alt.waits;
+    if (!ws || !ws.length) return "";
+    return "（" + FIELD.vehicle + "の経験が" + ws.map(function (w) { return w.months + "か月以上で" + fmt(w.hours) + "時間"; }).join("、") + "）";
+  }
+
+  function waitLine(w, cur) {
+    return FIELD[w.field] + "をあと" + w.wait + "か月（合計" + w.months + "か月）積んでから受講すると " + fmt(cur) + "時間 → " + fmt(w.hours) + "時間（−" + fmt(cur - w.hours) + "時間）";
+  }
+  /* 「（−4時間）」が1文字ずつ折り返されないよう、末尾の括弧を nowrap にした要素を作る */
+  function nwEl(tag, cls, text) {
+    var n = el(tag, cls), i = text.lastIndexOf("（−");
+    if (i < 0) { n.textContent = text; return n; }
+    n.appendChild(document.createTextNode(text.slice(0, i)));
+    n.appendChild(el("span", "nw", text.slice(i)));
+    return n;
+  }
+
+  function render() {
+    var targets = checked("target");
+    // 経験欄は、選んだ講習に関係するものだけ見せる
+    EXP_IDS.forEach(function (f) {
+      var show = SHOW[f].some(function (k) { return targets.indexOf(k) >= 0; });
+      $("wrap-" + f).hidden = !show;
+    });
+    var exp = {}, firstBad = null;
+    EXP_IDS.forEach(function (f) {
+      var inp = $("e-" + f), er = $("e-" + f + "-err");
+      var visible = !$("wrap-" + f).hidden;
+      var p = C.parseMonths(inp.value);
+      if (visible && !p.ok) {
+        er.textContent = p.error + p.fix; er.hidden = false; inp.setAttribute("aria-invalid", "true");
+        if (!firstBad) firstBad = f;
+      } else {
+        er.hidden = true; er.textContent = ""; inp.removeAttribute("aria-invalid");
+      }
+      exp[f] = visible ? inp.value : "0";
+    });
+    save();
+    var out = $("out"), empty = $("empty"), copy = $("copy");
+    out.textContent = ""; lastText = "";
+    if (firstBad) {
+      empty.textContent = "月数の入力を直すと、結果が出ます。"; empty.hidden = false; out.hidden = true; copy.disabled = true;
+      return;
+    }
+    var r = C.calc({
+      targets: targets, ordinary: $("lic").value === "ordinary", bigSpecial: $("big").value,
+      certs: checked("cert"), opLic: checked("oplic"),
+      cm: { any: $("cm-any").checked, vehicle: $("cm-vehicle").checked, crane: $("cm-crane").checked }, exp: exp
+    });
+    if (!r.ok) {
+      empty.textContent = r.empty ? "取りたい技能講習を1つ以上選ぶと、結果が出ます。" : r.error + (r.fix || "");
+      empty.hidden = false; out.hidden = true; copy.disabled = true;
+      return;
+    }
+    empty.hidden = true; out.hidden = false; copy.disabled = false;
+    var lines = [];
+    var plan = r.plan, best = plan.best;
+
+    // ---- 最短の取る順番 ----
+    var box = el("div", "plan");
+    if (r.remain.length === 0) {
+      box.appendChild(el("div", "big", "選んだ講習はすべて修了済みです。"));
+      lines.push("選んだ講習はすべて修了済みです。");
+    } else if (r.remain.length === 1) {
+      var k0 = r.remain[0];
+      box = null;
+      lines.push(SHORT[k0] + "：" + fmt(best.total) + "時間");
+    } else {
+      box.appendChild(el("div", "cap", "総時間が最短の取る順番"));
+      box.appendChild(el("div", "big", best.order.map(function (k) { return SHORT[k]; }).join(" → ")));
+      box.appendChild(el("div", "total", "合計 " + fmt(best.total) + "時間"));
+      lines.push("最短の取る順番：" + best.order.map(function (k) { return SHORT[k] + fmt(best.hours[k]) + "h"; }).join(" → ") + "（合計" + fmt(best.total) + "時間）");
+      if (plan.orderMatters) {
+        var wt = "並べ方で合計が変わります。最も長い並びは " + fmt(plan.worst.total) + "時間（" + plan.worst.order.map(function (k) { return SHORT[k]; }).join(" → ") + "）です" + (plan.worst.totalStrict !== plan.worst.total ? "（玉掛けの第3条コースを選べない場合は " + fmt(plan.worst.totalStrict) + "時間）" : "") + "。";
+        box.appendChild(el("p", null, wt));
+        lines.push(wt);
+      } else {
+        box.appendChild(el("p", null, "この条件では、取る順番を変えても合計は同じです。"));
+      }
+      if (plan.tie) box.appendChild(el("p", null, "同じ合計になる並びが他にもあります（上は、免除を与える講習を先にした既定の並びです）。"));
+      var sb = plan.bestStrict;
+      if (sb.total !== best.total || sb.order.join() !== best.order.join()) {
+        box.appendChild(el("p", null, "玉掛けの第3条コースを選べない場合の最短は " + sb.order.map(function (k) { return SHORT[k]; }).join(" → ") + " の " + fmt(sb.total) + "時間です（要確認）。"));
+        lines.push("玉掛けの第3条コースを選べない場合：" + fmt(sb.total) + "時間");
+      } else if (best.order.indexOf("slinging") >= 0 && best.totalStrict !== best.total) {
+        var st = "玉掛けの第3条コースを選べない場合も、この並びが最短です（" + fmt(best.totalStrict) + "時間）。";
+        box.appendChild(el("p", null, st));
+        lines.push(st);
+      }
+      var cd = plan.c4Diff;
+      if (cd) {
+        var ct = "【両方表示】玉掛けは、補助作業や1t未満玉掛けの経験（第4条）がある人が第3条の免除コースを選べるかが未確認です。" + cd.order.map(function (k) { return SHORT[k]; }).join(" → ") + " の並びでは、選べる場合 " + fmt(cd.total) + "時間／選べない場合 " + fmt(cd.totalStrict) + "時間になります。確認先：" + CONFIRM + "。";
+        var cw = el("p", null, ct);
+        box.appendChild(cw);
+        lines.push(ct);
+      }
+      if (r.planAlt) {
+        var pa = r.planAlt;
+        var at = "【両方表示】大型特殊のカタピラ限定で「限定なし」を条件にされる場合、車両系建設機械が " + fmt(r.courses.vehicle.alt.hours) + "時間になり、合計は " + pa.order.map(function (k) { return SHORT[k]; }).join(" → ") + " の最短で " + fmt(pa.total) + "時間です（上の " + fmt(best.total) + "時間は告示どおり14時間として数えた場合）。確認先：" + CONFIRM + "。";
+        box.appendChild(el("p", null, at));
+        lines.push(at);
+      }
+    }
+    if (box) out.appendChild(box);
+
+    // ---- 講習ごとのカード ----
+    var multi = r.remain.length > 1, flagSeen = {};
+    best.order.forEach(function (k, idx) {
+      var c = r.courses[k];
+      var card = el("div", "course");
+      var h3 = el("h3");
+      if (multi) h3.appendChild(el("span", "num", String(idx + 1)));
+      h3.appendChild(document.createTextNode(LONG[k]));
+      card.appendChild(h3);
+      var hrs = el("div", "hrs", fmt(c.hours) + "時間");
+      var sm = el("small", null, "学科" + fmt(c.theory) + "／実技" + fmt(c.practical) + (c.hours < c.standard ? "（標準" + fmt(c.standard) + "時間から−" + fmt(c.standard - c.hours) + "）" : "（標準コース）"));
+      hrs.appendChild(sm);
+      card.appendChild(hrs);
+      var ex = el("div", "row");
+      ex.appendChild(el("b", null, "免除される科目："));
+      ex.appendChild(document.createTextNode(c.exempt.length ? c.exempt.join("、") : "なし"));
+      card.appendChild(ex);
+      var bs = el("div", "row");
+      bs.appendChild(el("b", null, "根拠："));
+      bs.appendChild(document.createTextNode(c.basis));
+      card.appendChild(bs);
+      lines.push("・" + SHORT[k] + " " + fmt(c.hours) + "時間（学" + fmt(c.theory) + "／実" + fmt(c.practical) + "）免除：" + (c.exempt.length ? c.exempt.join("、") : "なし"));
+      c.flags.forEach(function (f) {
+        var t = flagText(f, c);
+        if (!t) return;
+        var w = el("div", "warn");
+        w.appendChild(el("b", null, t[0] + "："));
+        w.appendChild(document.createTextNode(t[1]));
+        card.appendChild(w);
+        var fl = "　【" + t[0] + "】" + t[1];
+        if (flagSeen[f + "|" + t[1]]) return;
+        flagSeen[f + "|" + t[1]] = true;
+        lines.push(fl);
+      });
+      c.waits.forEach(function (w) {
+        card.appendChild(nwEl("div", "wait", waitLine(w, c.hours)));
+        lines.push("　" + waitLine(w, c.hours));
+      });
+      if (c.noGain) card.appendChild(el("div", "nogain", "この条件では、経験月数を増やしても短くなりません。"));
+      out.appendChild(card);
+    });
+    if (r.done.length) {
+      var dn = el("div", "course");
+      dn.appendChild(el("h3", null, "修了済みのため判定から外した講習"));
+      dn.appendChild(el("div", "row", r.done.map(function (k) { return SHORT[k]; }).join("、")));
+      out.appendChild(dn);
+    }
+
+    // ---- 複数講習の「待った後の合計」 ----
+    if (multi && r.planWaits.length) {
+      var wb = el("div", "plan");
+      wb.appendChild(el("div", "cap", "あと何か月で、合計が短くなるか"));
+      r.planWaits.forEach(function (w) {
+        var t = FIELD[w.field] + "をあと" + w.wait + "か月（合計" + w.months + "か月）積んでから受講すると、合計 " + fmt(best.total) + "時間 → " + fmt(w.total) + "時間（−" + fmt(w.saved) + "時間）";
+        wb.appendChild(nwEl("p", null, t));
+        lines.push(t);
+      });
+      out.appendChild(wb);
+    }
+    r.notes.forEach(function (n) { out.appendChild(el("p", "hint", n)); });
+    out.appendChild(el("p", "confirm", "時間は" + r.basisDate + "の講習規程による目安です（修了試験の時間は含みません）。日数・費用は教習機関で異なります。最終確認は" + CONFIRM + "でお願いします。"));
+    lastText = "技能講習 免除コース判定（nhonyx.com）\n" + lines.join("\n") + "\n※" + r.basisDate + "による目安。最終確認は" + CONFIRM + "で。";
+    $("copy").setAttribute("data-copy", lastText);
+  }
+
+  /* ---- 保存・復元 ---- */
+  function save() {
+    try {
+      var v = { targets: checked("target"), certs: checked("cert"), oplic: checked("oplic"), lic: $("lic").value, big: $("big").value, cm: [$("cm-any").checked, $("cm-vehicle").checked, $("cm-crane").checked], exp: {} };
+      EXP_IDS.forEach(function (f) { v.exp[f] = $("e-" + f).value; });
+      localStorage.setItem(STORE, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      function set(name, arr) { Array.prototype.forEach.call(document.querySelectorAll('input[name="' + name + '"]'), function (i) { i.checked = (arr || []).indexOf(i.value) >= 0; }); }
+      set("target", v.targets); set("cert", v.certs); set("oplic", v.oplic);
+      if (v.lic) $("lic").value = v.lic;
+      if (v.big) $("big").value = v.big;
+      if (v.cm) { $("cm-any").checked = !!v.cm[0]; $("cm-vehicle").checked = !!v.cm[1]; $("cm-crane").checked = !!v.cm[2]; }
+      EXP_IDS.forEach(function (f) { if (v.exp && typeof v.exp[f] === "string") $("e-" + f).value = v.exp[f]; });
+      if ((v.certs && v.certs.length) || (v.oplic && v.oplic.length)) $("certs-box").open = true;
+      if (v.cm && (v.cm[0] || v.cm[1] || v.cm[2])) $("cm-box").open = true;
+    } catch (e) {}
+  }
+
+  $("copy").addEventListener("click", function () {
+    var btn = $("copy"), text = lastText;
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("input, select"), function (n) {
+    n.addEventListener(n.type === "text" ? "input" : "change", render);
+    if (n.type === "checkbox") n.addEventListener("input", render);
+  });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
