@@ -1,0 +1,1264 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>保育士配置基準 必要人数計算｜あと何人？比較（無料）</title>
+<meta name="description" content="保育所・小規模保育の保育士配置基準を、児童数から計算。設備運営基準・公定価格・配置改善加算を同時に比較し、あと何人必要か、年齢別の受入上限まで出します。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/nursery-staffing-standard-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="保育士配置基準 必要人数計算｜あと何人？比較（無料）">
+<meta property="og:description" content="保育所・小規模保育の保育士配置基準を、児童数から計算。設備運営基準・公定価格・配置改善加算を同時に比較し、あと何人必要か、年齢別の受入上限まで出します。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/nursery-staffing-standard-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --ok-line: #9bd1ac;
+    --warn: #7a4b00; --warn-bg: #fff4d6; --warn-line: #e8c56a;
+    --short: #b3261e; --short-bg: #fdecea; --short-line: #f0a8a3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #16301f; --ok-line: #2f6b43;
+      --warn: #f5d37a; --warn-bg: #3a3014; --warn-line: #7a6320;
+      --short: #f28b82; --short-bg: #3b1f1e; --short-line: #7c3a36;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2.sec { font-size: 18px; line-height: 1.4; margin: 0 0 10px; }
+  .card h3.sub { font-size: 15px; margin: 16px 0 6px; color: var(--sub); }
+  .field { margin-bottom: 14px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type=text], input[type=date], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select { appearance: none; -webkit-appearance: none; padding-right: 48px; text-overflow: ellipsis; }
+  .selwrap { position: relative; }
+  .selwrap::after {
+    content: ""; position: absolute; right: 20px; top: 50%; width: 9px; height: 9px; margin-top: -7px;
+    border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); pointer-events: none;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid { display: grid; gap: 10px 10px; grid-template-columns: repeat(3, 1fr); }
+  .grid2 { display: grid; gap: 10px 14px; grid-template-columns: repeat(2, 1fr); }
+  .grid .field, .grid2 .field { margin-bottom: 4px; }
+  .grid label, .grid2 label { font-size: 14px; }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; margin: 0; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+  details { border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; margin: 12px 0 0; }
+  summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 15px; }
+  details[open] { padding-bottom: 12px; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1.5; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn); vertical-align: middle; white-space: nowrap; }
+  .chip.ok { border-color: var(--ok-line); background: var(--ok-bg); color: var(--ok); }
+  .chip.short { border-color: var(--short-line); background: var(--short-bg); color: var(--short); }
+  .chip.info { border-color: var(--line); background: var(--accent-weak); color: var(--accent); }
+  .sumline { border: 1px solid var(--line); border-left-width: 6px; border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 15px; line-height: 1.6; }
+  .st-ok { border-color: var(--ok-line); background: var(--ok-bg); }
+  .st-short { border-color: var(--short-line); background: var(--short-bg); }
+  .st-mixed { border-color: var(--warn-line); background: var(--warn-bg); }
+  .st-none { background: var(--accent-weak); }
+  .sumline b { font-size: 17px; }
+  .mgrid { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); margin: 10px 0; }
+  .mcard { border: 1px solid var(--line); border-left-width: 6px; border-radius: 10px; padding: 10px 12px; font-size: 14px; line-height: 1.55; }
+  .mcard .mname { font-weight: 700; font-size: 14px; }
+  .mcard .mnum { font-size: 30px; font-weight: 700; line-height: 1.3; }
+  .mcard .mnum small { font-size: 14px; font-weight: 600; margin-left: 2px; }
+  .mcard .mline { margin-top: 2px; }
+  .krow { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .krow .kname { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .kcells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+  .kcells.two { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 560px) { .kcells { grid-template-columns: repeat(2, 1fr); } }
+  .kcells div { background: var(--bg); border-radius: 8px; padding: 4px 2px; font-size: 14px; line-height: 1.4; }
+  .kcells span { display: block; font-size: 12px; color: var(--sub); word-break: keep-all; overflow-wrap: break-word; }
+  .kcells b { font-size: 18px; }
+  .rtable { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+  .rtable th, .rtable td { border-bottom: 1px solid var(--line); padding: 8px 2px; text-align: center; line-height: 1.35; }
+  .rtable th:first-child, .rtable td:first-child { text-align: left; width: 22%; padding-left: 4px; }
+  .rtable th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .rtable td.bad { color: var(--short); font-weight: 700; }
+  .notes { margin: 10px 0 0; padding: 0; list-style: none; }
+  .notes li { font-size: 14px; line-height: 1.6; padding: 8px 10px; border-radius: 8px; margin: 6px 0; border: 1px solid var(--line); background: var(--accent-weak); }
+  .notes li.warn { border-color: var(--warn-line); background: var(--warn-bg); color: var(--text); }
+  .notes li.bad { border-color: var(--short-line); background: var(--short-bg); }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .confirm { font-size: 14px; }
+  .confirm li { margin: 4px 0; }
+  .empty { color: var(--sub); font-size: 15px; margin: 4px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .mgrid { grid-template-columns: 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>保育士配置基準 必要人数計算</h1>
+  <p class="lead">児童の人数を入れると、保育所・小規模保育の保育士が何人必要かを、設備運営基準・公定価格・配置改善加算の3つで同時に比較します。あと何人足りないか、年齢別に何人まで受け入れられるかも出ます。</p>
+
+  <section class="card" aria-labelledby="in-heading">
+    <h2 id="in-heading" class="sec">1. 施設と児童数</h2>
+
+    <div class="field">
+      <label for="type">施設の種類</label>
+      <div class="selwrap"><select id="type" aria-describedby="type-hint">
+        <option value="hoikusho">認可保育所</option>
+        <option value="A">小規模保育事業 A型</option>
+        <option value="B">小規模保育事業 B型</option>
+        <option value="C">小規模保育事業 C型</option>
+        <option value="katei">家庭的保育事業</option>
+        <option value="kyotaku">居宅訪問型保育事業</option>
+        <option value="jigyo20">事業所内保育事業（利用定員20人以上）</option>
+        <option value="jigyo19">事業所内保育事業（利用定員19人以下）</option>
+      </select></div>
+      <p class="hint" id="type-hint"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="field" data-types="hoikusho A B C katei jigyo20 jigyo19">
+        <label for="teiin">利用定員（人）</label>
+        <input id="teiin" type="text" inputmode="numeric" autocomplete="off" placeholder="例：90" aria-describedby="e-teiin">
+        <p class="err" id="e-teiin" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="baseDate">計算の基準日</label>
+        <input id="baseDate" type="date" aria-describedby="e-baseDate">
+        <p class="err" id="e-baseDate" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="ageBasis">年齢の数え方（下の児童数は、どの日の満年齢ですか）</label>
+      <div class="selwrap"><select id="ageBasis">
+        <option value="nendo">年度の初日の前日の満年齢</option>
+        <option value="tsuki">毎月初日の満年齢</option>
+        <option value="other">基準日（今日）の満年齢</option>
+      </select></div>
+      <p class="hint">設備運営基準で年齢をいつ時点で数えるかは自治体の判断です <span class="chip">要確認</span>。公定価格・加算は年度の初日の前日の満年齢で数えるため、ほかを選ぶと、その部分は参考値になります。</p>
+    </div>
+
+    <div class="lab">年齢別の児童数（人。いない年齢は空欄か0）</div>
+    <div class="grid" id="ages">
+      <div class="field"><label for="n0">0歳（乳児）</label><input id="n0" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-ages"><p class="err" id="e-n0" hidden></p></div>
+      <div class="field"><label for="n1">1歳</label><input id="n1" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-ages"><p class="err" id="e-n1" hidden></p></div>
+      <div class="field"><label for="n2">2歳</label><input id="n2" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-ages"><p class="err" id="e-n2" hidden></p></div>
+      <div class="field"><label for="n3">3歳</label><input id="n3" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-ages"><p class="err" id="e-n3" hidden></p></div>
+      <div class="field"><label for="n4">4歳</label><input id="n4" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-ages"><p class="err" id="e-n4" hidden></p></div>
+      <div class="field"><label for="n5">5歳</label><input id="n5" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-ages"><p class="err" id="e-n5" hidden></p></div>
+    </div>
+    <p class="err" id="e-ages" role="alert" hidden></p>
+
+    <div class="field" data-types="hoikusho A B">
+      <label class="chk" for="hyojun"><input id="hyojun" type="checkbox" checked> 保育標準時間認定（最長11時間）の児童がいる</label>
+      <p class="hint">公定価格の補完職員（＋1人）に関わります。「いる」を前提に計算するときはチェックのままにしてください。</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="st-heading">
+    <h2 id="st-heading" class="sec">2. いまの職員（人）</h2>
+    <p class="hint" style="margin-top:0">実人数で入力します。常勤換算の扱いは自治体の判断です <span class="chip">要確認</span>。空欄のままでも必要人数は出ます。</p>
+    <div class="grid2">
+      <div class="field" data-types="hoikusho A B jigyo20 jigyo19"><label for="hoikushi">保育士</label><input id="hoikushi" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-hoikushi"><p class="err" id="e-hoikushi" role="alert" hidden></p></div>
+      <div class="field" data-types="hoikusho A B jigyo20 jigyo19"><label for="kangoshi">看護師等（保育士とみなす）</label><input id="kangoshi" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-kangoshi"><p class="err" id="e-kangoshi" role="alert" hidden></p></div>
+      <div class="field" data-types="hoikusho A B jigyo20 jigyo19"><label for="pt">特定理学療法士等（同上）</label><input id="pt" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-pt"><p class="err" id="e-pt" role="alert" hidden></p></div>
+      <div class="field" data-types="hoikusho A jigyo20"><label for="kyoyu">幼稚園教諭等（附則第95条）</label><input id="kyoyu" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-kyoyu"><p class="err" id="e-kyoyu" role="alert" hidden></p></div>
+      <div class="field" data-types="B jigyo19"><label for="kenshu">研修修了者など（保育士以外の保育従事者）</label><input id="kenshu" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-kenshu"><p class="err" id="e-kenshu" role="alert" hidden></p></div>
+      <div class="field" data-types="C katei kyotaku"><label for="kateisha">家庭的保育者</label><input id="kateisha" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-kateisha"><p class="err" id="e-kateisha" role="alert" hidden></p></div>
+      <div class="field" data-types="C katei"><label for="hojosha">家庭的保育補助者</label><input id="hojosha" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-hojosha"><p class="err" id="e-hojosha" role="alert" hidden></p></div>
+    </div>
+
+    <details data-types="hoikusho jigyo20">
+      <summary>朝夕などの少数時間帯（附則第94条）</summary>
+      <div class="field"><label class="chk" for="allow94"><input id="allow94" type="checkbox"> 附則第94条の特例を使う（条例に同じ規定がある場合）</label></div>
+      <div class="field"><label for="d94">保育士と同等の知識・経験を認められた者（朝夕用）</label><input id="d94" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-d94"><p class="err" id="e-d94" role="alert" hidden></p>
+        <p class="hint">本文で必要な保育士が1人になる場合だけ、「保育士1＋同等者1」にできます。当てはまるかは計算の方式ごとに判定し、安全側（保育士2人）を先に示します。</p></div>
+    </details>
+    <details data-types="hoikusho A jigyo20">
+      <summary>開所8時間を超える時間帯（附則第96条）</summary>
+      <div class="field"><label for="s96">開所時間を通じて必要な保育士の総数（人）</label><input id="s96" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-s96"><p class="err" id="e-s96" role="alert" hidden></p></div>
+      <div class="field"><label for="d96">同等者（8時間超の時間帯用）</label><input id="d96" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-d96"><p class="err" id="e-d96" role="alert" hidden></p>
+        <p class="hint">「定員に応じた数」を本文の必要人数と解釈して、保育士とみなせる上限を「開所時間を通じて必要な総数」から本文の必要人数を引いた差までとしています。解釈なので <span class="chip">要確認</span></p></div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="op-heading">
+    <h2 id="op-heading" class="sec">3. 経過措置・加算・自治体設定</h2>
+
+    <div data-types="hoikusho A B jigyo20 jigyo19">
+      <div class="lab">経過措置（使えるかは自治体の判断です <span class="chip">要確認</span>。既定はオフ＝安全側）</div>
+      <label class="chk" for="keika3"><input id="keika3" type="checkbox"> 3歳児を旧基準（20:1）で運営する（2028-03-31まで）</label>
+      <label class="chk" for="keika4"><input id="keika4" type="checkbox"> 4歳以上児を旧基準（30:1）で運営する（当分の間）</label>
+    </div>
+
+    <div data-types="hoikusho">
+      <h3 class="sub">配置改善加算の取得を考える加算</h3>
+      <label class="chk" for="k3"><input id="k3" type="checkbox" checked> 3歳児配置改善加算（15:1）</label>
+      <label class="chk" for="k4"><input id="k4" type="checkbox" checked> 4歳以上児配置改善加算（25:1）</label>
+      <label class="chk" for="team"><input id="team" type="checkbox"> チーム保育推進加算を算定している（4歳以上児加算は対象外）</label>
+      <label class="chk" for="k1"><input id="k1" type="checkbox" checked> 1歳児配置改善加算（5:1）</label>
+      <div id="k1box">
+        <p class="hint">1歳児加算の他の要件（確認用）</p>
+        <label class="chk" for="kubun"><input id="kubun" type="checkbox"> 処遇改善等加算の区分1・2・3をすべて取得</label>
+        <label class="chk" for="ict"><input id="ict" type="checkbox"> ICT活用（登降園管理など）がある</label>
+        <div class="grid2">
+          <div class="field"><label for="expY">職員の平均経験年数：年</label><input id="expY" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-expY"><p class="err" id="e-expY" role="alert" hidden></p></div>
+          <div class="field"><label for="expM">か月（0〜11）</label><input id="expM" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-expM"><p class="err" id="e-expM" role="alert" hidden></p></div>
+        </div>
+      </div>
+    </div>
+
+    <details id="muni">
+      <summary>自治体設定（条例の上乗せ・方式の選択）</summary>
+      <p class="hint">空欄は国の基準（乳児3・1歳6・2歳6・3歳15・4歳以上25、最低2人、看護師等・特定理学療法士等は各1人）です。自治体の条例で違う場合だけ入れてください。</p>
+      <div class="grid">
+        <div class="field"><label for="muni-rInf">乳児の比率</label><input id="muni-rInf" type="text" inputmode="numeric" autocomplete="off" placeholder="3" aria-describedby="e-muni-rInf"><p class="err" id="e-muni-rInf" role="alert" hidden></p></div>
+        <div class="field"><label for="muni-r1">1歳の比率</label><input id="muni-r1" type="text" inputmode="numeric" autocomplete="off" placeholder="6" aria-describedby="e-muni-r1"><p class="err" id="e-muni-r1" role="alert" hidden></p></div>
+        <div class="field"><label for="muni-r2">2歳の比率</label><input id="muni-r2" type="text" inputmode="numeric" autocomplete="off" placeholder="6" aria-describedby="e-muni-r2"><p class="err" id="e-muni-r2" role="alert" hidden></p></div>
+        <div class="field"><label for="muni-r3">3歳の比率</label><input id="muni-r3" type="text" inputmode="numeric" autocomplete="off" placeholder="15" aria-describedby="e-muni-r3"><p class="err" id="e-muni-r3" role="alert" hidden></p></div>
+        <div class="field"><label for="muni-r4">4歳以上の比率</label><input id="muni-r4" type="text" inputmode="numeric" autocomplete="off" placeholder="25" aria-describedby="e-muni-r4"><p class="err" id="e-muni-r4" role="alert" hidden></p></div>
+        <div class="field"><label for="muni-minStaff">最低人数</label><input id="muni-minStaff" type="text" inputmode="numeric" autocomplete="off" placeholder="2" aria-describedby="e-muni-minStaff"><p class="err" id="e-muni-minStaff" role="alert" hidden></p></div>
+        <div class="field"><label for="muni-maxKango">看護師等の上限</label><input id="muni-maxKango" type="text" inputmode="numeric" autocomplete="off" placeholder="1" aria-describedby="e-muni-maxKango"><p class="err" id="e-muni-maxKango" role="alert" hidden></p></div>
+        <div class="field"><label for="muni-maxPt">特定理学療法士等の上限</label><input id="muni-maxPt" type="text" inputmode="numeric" autocomplete="off" placeholder="1" aria-describedby="e-muni-maxPt"><p class="err" id="e-muni-maxPt" role="alert" hidden></p></div>
+      </div>
+      <p class="hint">1歳児の基準本体を5:1にする改正は未発表です。1歳の比率を5にすると、将来値による仮計算になります。</p>
+      <div class="field" data-types="hoikusho A B jigyo20 jigyo19"><label for="keika4End">4歳以上の経過措置の終了日（未発表のため空欄＝当分の間）</label><input id="keika4End" type="date" aria-describedby="e-keika4End"><p class="err" id="e-keika4End" role="alert" hidden></p></div>
+      <div class="field">
+        <label for="adopt">端数処理の方式（自治体の方式が分かる場合だけ）</label>
+        <div class="selwrap"><select id="adopt">
+          <option value="auto">指定しない（安全側＝最大値）</option>
+          <option value="A">方式A 年齢別に切上げ</option>
+          <option value="B">方式B 合計を切上げ</option>
+          <option value="C">方式C 公定価格方式（切捨て→四捨五入）</option>
+        </select></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="res-heading" aria-live="polite">
+    <h2 id="res-heading" class="sec">結果</h2>
+    <div id="result"><p class="empty">年齢別の児童数を入れると、ここに結果が出ます。</p></div>
+    <p style="margin:12px 0 0"><button type="button" class="copy" id="copy" disabled>結果をコピー</button></p>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1．施設の種類を選び、利用定員と、年齢別の児童数を入れます。結果は入力するたびに自動で出ます。</p>
+    <p>2．いまの保育士などの人数を入れると、「あと何人」と、年齢別に何人まで受け入れられるかが出ます。空欄なら必要人数だけ出ます。</p>
+    <p>3．経過措置（3歳児20:1・4歳以上30:1）を使っている園はチェックします。自治体が比率や最低人数を上乗せしている場合は、「自治体設定」に入れると、その値で計算し直します。</p>
+    <p>例：0歳9人・1歳12人・2歳15人・3歳18人・4歳18人・5歳18人、利用定員90人、保育標準時間認定の児童がいる園は、設備運営基準で10〜12人（方式により異なります）、公定価格で12人、と出ます。</p>
+
+    <h2>計算の仕組み</h2>
+    <h3>設備運営基準（児童福祉施設の設備及び運営に関する基準 第33条）</h3>
+    <p>保育士の数は、乳児おおむね3人につき1人、1・2歳おおむね6人につき1人、3歳おおむね15人につき1人、4歳以上おおむね25人につき1人です。ただし、1つの保育所につき2人を下回ることはできません。経過措置として、3歳児の20:1は2028年3月31日まで、4歳以上児の30:1は当分の間、使える場合があります。</p>
+    <p>「おおむね」の端数をどう扱うかは、国の明文が見つかっていません。自治体で扱いが違うため、このツールは次の3方式を並べ、最大の値を安全側として先に示します。</p>
+    <ul>
+      <li>方式A：年齢区分ごとに切り上げて合計する</li>
+      <li>方式B：合計してから切り上げる</li>
+      <li>方式C：公定価格と同じ方式（年齢ごとに小数第1位まで切り捨て、合計を四捨五入）</li>
+    </ul>
+    <p>計算例（上の例）：乳児9÷3＝3、1・2歳27÷6＝4.5、3歳18÷15＝1.2、4歳以上36÷25＝1.44。方式Aは3＋5＋2＋2＝12人、方式Bは合計10.14を切り上げて11人、方式Cは3.0＋4.5＋1.2＋1.4＝10.1を四捨五入して10人です。</p>
+    <h3>公定価格の配置基準上保育士数</h3>
+    <p>旧比率（乳児3・1・2歳6・3歳20・4歳以上30）で、年齢ごとに小数第1位まで（第2位以下は切り捨て）計算し、合計を四捨五入します。年齢は年度の初日の前日の満年齢です。これに補完職員として、利用定員90人以下なら＋1人、保育標準時間認定の児童がいる施設なら＋1人を足します。上の例は3.0＋4.5＋0.9＋1.2＝9.6で10人、補完2人を足して12人です。</p>
+    <h3>配置改善加算</h3>
+    <p>3歳児は15:1、4歳以上児は25:1（チーム保育推進加算を算定する施設を除く）、1歳児は5:1（処遇改善等加算の区分1・2・3をすべて取得、ICT活用、職員の平均経験年数10年以上が必要。小規模C型・家庭的保育・居宅訪問型は対象外）で算定します。基本の人数との差が「増分」で、増分が0人なら現在の配置で人数の要件は満たします。複数の加算を同時に取るときは、比率を置き換える一括式と、各増分を足し合わせる式の2通りを並べ、大きい方を安全側に示します。</p>
+    <h3>小規模保育・家庭的保育など</h3>
+    <p>小規模A型・B型・事業所内保育（19人以下）は、各年齢の合計に1人を足します。B型などは、そのうち半数以上が保育士で、必要な保育士は「従事者数÷2を切り上げ」です。このツールでは、方式ごとの従事者数から出します。C型と家庭的保育は、家庭的保育者1人あたり3人まで（補助者と組めば5人まで）、居宅訪問型は1人につき1人です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は目安です。「おおむね」の端数処理、複数加算の同時取得の算式、自治体条例の上乗せ、経過措置を使えるか、年齢をいつの時点で数えるかは、自治体によって違います。必ず、施設のある都道府県・指定都市・中核市の保育担当課（地域型保育は市町村の担当課、加算は市町村の施設型給付担当課）に確認してください。</li>
+      <li>黄色の「要確認」は、方式や自治体の判断で数字が変わる部分です。緑（充足）は、3方式すべてで足りている場合だけに出します。</li>
+      <li>常勤換算、子育て支援員を保育士と同等と認めるかどうか、公定価格の減算や調整は、このツールでは扱いません。</li>
+      <li>1歳児の基準本体を5:1に改める時期と、4歳以上の経過措置の終了日は未発表です。自治体設定で入れた値は仮計算になります。</li>
+      <li>法令は2026年12月時点の内容で作っています。改正があれば、最新の資料を確認してください。</li>
+      <li>入力した内容は、お使いの端末の中だけで計算し、外部に送りません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>保育士の配置基準は何対何ですか。</h3>
+    <p>国の設備運営基準では、乳児3:1、1・2歳6:1、3歳15:1、4歳以上25:1で、最低2人です。2024年の改正で3歳は20:1から15:1、4歳以上は30:1から25:1になり、経過措置があります。</p>
+    <h3>設備運営基準と公定価格の人数は何が違いますか。</h3>
+    <p>設備運営基準は認可を保つための最低基準、公定価格は施設への給付額を決める配置の考え方です。公定価格は旧比率（3歳20・4歳以上30）を基本に、補完職員を足します。配置改善加算を取ると、その分の人数が上乗せになります。</p>
+    <h3>端数はどう扱えばよいですか。</h3>
+    <p>自治体によって、年齢別に切り上げる、公定価格方式を準用する、通分して四捨五入するなど、扱いが違います。このツールは3方式を並べ、最大値を安全側に示します。自治体の方式が分かるときは、自治体設定で選べます。</p>
+    <h3>あと何人足りないか、どう見ればよいですか。</h3>
+    <p>「あと何人」は、方式名と「要確認」のラベル付きで出ます。複数の方式で数字が違うときは黄色で示します。まず安全側の数字で準備し、自治体に方式を確かめてください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   人数は整数、端数は十分率（0.1単位の整数）で計算し、小数の誤差を持ち込まない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var DEF = { inf: 3, y1: 6, y2: 6, y3: 15, y4: 25, minStaff: 2, maxKango: 1, maxPt: 1 };
+  var OLD3 = 20, OLD4 = 30;
+  var KEIKA3_END = "2028-03-31";
+  var MAXN = 9999;
+  var TYPES = {
+    hoikusho: { label: "認可保育所", kind: "ratio", plus: false, min2: true, k94: true, kyoyu: true, d96: true, koutei: "hoikusho", kasan: true },
+    A: { label: "小規模保育事業A型", kind: "ratio", plus: true, min2: false, kyoyu: true, d96: true, koutei: "A", cap: [6, 19] },
+    B: { label: "小規模保育事業B型", kind: "half", plus: true, koutei: "B", cap: [6, 19] },
+    C: { label: "小規模保育事業C型", kind: "child", helper: true, cap: [6, 10] },
+    katei: { label: "家庭的保育事業", kind: "child", helper: true, cap: [1, 5] },
+    kyotaku: { label: "居宅訪問型保育事業", kind: "child", helper: false },
+    jigyo20: { label: "事業所内保育事業（定員20人以上）", kind: "ratio", plus: false, min2: true, k94: true, kyoyu: true, d96: true, cap: [20, null] },
+    jigyo19: { label: "事業所内保育事業（定員19人以下）", kind: "half", plus: true, cap: [1, 19] }
+  };
+  var METHODS = ["A", "B", "C"];
+  var CAPERR = {
+    A: ["小規模保育事業の利用定員は6〜19人です。", "6〜19人の範囲で入力してください。"],
+    B: ["小規模保育事業の利用定員は6〜19人です。", "6〜19人の範囲で入力してください。"],
+    C: ["小規模保育事業C型の利用定員は6〜10人です。", "6〜10人の範囲で入力してください。"],
+    katei: ["家庭的保育事業の利用定員は1〜5人です。", "1〜5人の範囲で入力してください。"],
+    jigyo20: ["この種別は利用定員20人以上です。", "19人以下なら「事業所内保育事業（利用定員19人以下）」を選んでください。"],
+    jigyo19: ["この種別は利用定員19人以下です。", "20人以上なら「事業所内保育事業（利用定員20人以上）」を選んでください。"]
+  };
+
+  /** 入力の文字を整える：全角→半角、空白・カンマを除く、いろいろなマイナス記号を "-" に */
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 数を読み取る。失敗したら「理由（error）」と「直し方（fix）」を返す。opt: { min, max, integer } */
+  function parseNumber(s, opt) {
+    opt = opt || {};
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：12）。" };
+    }
+    var v = Number(t);
+    if (opt.integer && Math.floor(v) !== v) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (opt.min !== undefined && v < opt.min) return { ok: false, error: opt.min + " より小さい数は使えません。", fix: opt.min + " 以上で入力してください。" };
+    if (opt.max !== undefined && v > opt.max) return { ok: false, error: "大きすぎます。", fix: formatNumber(opt.max) + " 以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /** 表示用の数（3桁区切り） */
+  function formatNumber(v) {
+    return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 });
+  }
+
+  /** 日付 YYYY-MM-DD を読み、実在する日だけ正規形で返す（うるう年を含む）。だめなら null */
+  function parseDate(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.trim().replace(/[\/.]/g, "-");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return (m[1]) + "-" + (mo < 10 ? "0" : "") + mo + "-" + (d < 10 ? "0" : "") + d;
+  }
+
+  function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+  function lcm(a, b) { return a / gcd(a, b) * b; }
+  function ceilDiv(a, b) { return Math.floor((a + b - 1) / b); }
+  /** 小数第1位まで（第2位以下切捨て）を、十分率の整数で返す */
+  function tenths(n, r) { return Math.floor(n * 10 / r); }
+  /** 十分率の合計を四捨五入（0.5は切上げ） */
+  function rhu(t10) { return Math.floor((t10 + 5) / 10); }
+
+  /** 年齢区分と比率の組（1・2歳は比率が同じなら合算） */
+  function buildTerms(c, R) {
+    var t = [{ n: c.inf, r: R.inf }];
+    if (R.y1 === R.y2) t.push({ n: c.y1 + c.y2, r: R.y1 });
+    else { t.push({ n: c.y1, r: R.y1 }); t.push({ n: c.y2, r: R.y2 }); }
+    t.push({ n: c.y3, r: R.y3 });
+    t.push({ n: c.y4p, r: R.y4 });
+    return t;
+  }
+
+  /** 設備運営基準の「おおむね」の3方式（本文値）。plus は小規模の＋1人 */
+  function rawMethods(c, R, plus) {
+    var t = buildTerms(c, R), A = 0, t10 = 0, L = 1, N = 0, i;
+    for (i = 0; i < t.length; i++) {
+      A += ceilDiv(t[i].n, t[i].r);
+      t10 += tenths(t[i].n, t[i].r);
+      if (t[i].n > 0) L = lcm(L, t[i].r);
+    }
+    for (i = 0; i < t.length; i++) if (t[i].n > 0) N += t[i].n * (L / t[i].r);
+    if (plus) { A += 1; N += L; t10 += 10; }
+    return { A: A, B: ceilDiv(N, L), C: rhu(t10) };
+  }
+
+  /** 公定価格・加算：[[人数, 比率], …] を各項小数第1位まで切捨て→合計を四捨五入 */
+  function sum10(list) {
+    var s = 0;
+    for (var i = 0; i < list.length; i++) s += tenths(list[i][0], list[i][1]);
+    return s;
+  }
+  function kouteiTenths(c) { return sum10([[c.inf, 3], [c.y1 + c.y2, 6], [c.y3, OLD3], [c.y4p, OLD4]]); }
+
+  function addCounts(c, key, k) {
+    var o = { inf: c.inf, y1: c.y1, y2: c.y2, y3: c.y3, y4p: c.y4p };
+    o[key] += k;
+    return o;
+  }
+
+  function status(shorts) {
+    var z = 0, p = 0;
+    for (var i = 0; i < shorts.length; i++) { if (shorts[i] > 0) p++; else z++; }
+    if (!shorts.length) return "none";
+    return p === 0 ? "ok" : (z === 0 ? "short" : "mixed");
+  }
+
+  /** 家庭的保育者の最小人数：補助者と組む者は5人、そうでない者は3人まで */
+  function childCap(g, h) { return 5 * Math.min(g, h) + 3 * Math.max(0, g - h); }
+  function childNeed(n, h) {
+    var g = 1;
+    while (childCap(g, h) < n) g++;
+    return g;
+  }
+
+  function calc(input) {
+    input = input || {};
+    var ty = TYPES[input.type];
+    if (!ty) return { ok: false, error: "施設の種類が選ばれていません。", fix: "施設の種類を選んでください。", field: "type", errors: {} };
+    var errors = {}, order = [];
+    function bad(field, p) {
+      if (!errors[field]) { errors[field] = { error: p.error, fix: p.fix }; order.push(field); }
+    }
+    /** 整数の読み取り。空は null */
+    function pint(field, v, max, min) {
+      var p = parseNumber(v, { min: min === undefined ? 0 : min, max: max, integer: true });
+      if (p.empty) return null;
+      if (!p.ok) { bad(field, p); return null; }
+      return p.value;
+    }
+
+    var ages = [], i;
+    for (i = 0; i < 6; i++) { var a = pint("n" + i, input["n" + i], MAXN); ages.push(a === null ? 0 : a); }
+
+    var teiin = pint("teiin", input.teiin, 99999);
+    if (teiin !== null && !errors.teiin) {
+      if (input.type === "hoikusho" && teiin < 1) bad("teiin", { error: "利用定員は1人以上です。", fix: "1人以上で入力してください。" });
+      else if (ty.cap) {
+        var lo = ty.cap[0], hi = ty.cap[1];
+        if (teiin < lo || (hi !== null && teiin > hi)) bad("teiin", { error: CAPERR[input.type][0], fix: CAPERR[input.type][1] });
+      }
+    }
+
+    var st = {};
+    ["hoikushi", "kangoshi", "pt", "kyoyu", "d94", "d96", "kenshu", "kateisha", "hojosha"].forEach(function (k) {
+      st[k] = pint(k, input[k], MAXN);
+    });
+    var s96 = pint("s96", input.s96, MAXN);
+    var entered = ["hoikushi", "kangoshi", "pt", "kyoyu", "d94", "d96", "kenshu", "kateisha", "hojosha"].some(function (k) {
+      return normalizeNumber(input[k]) !== "";
+    });
+    ["hoikushi", "kangoshi", "pt", "kyoyu", "d94", "d96", "kenshu", "kateisha", "hojosha"].forEach(function (k) { st[k] = st[k] || 0; });
+
+    /* 基準日・経過措置 */
+    var baseRaw = normalizeNumber(input.baseDate), baseDate = null;
+    if (baseRaw !== "") {
+      baseDate = parseDate(input.baseDate);
+      if (!baseDate) bad("baseDate", { error: "存在しない日付です。", fix: "年-月-日の形で、実在する日付を入れてください（例：2026-12-24）。" });
+    }
+    var keika3 = !!input.keika3, keika4 = !!input.keika4;
+    var k4EndRaw = normalizeNumber(input.keika4End), k4End = null;
+    if (k4EndRaw !== "") {
+      k4End = parseDate(input.keika4End);
+      if (!k4End) bad("keika4End", { error: "存在しない日付です。", fix: "年-月-日の形で、実在する日付を入れてください（例：2030-03-31）。" });
+    }
+    if (!errors.baseDate && baseDate === null && (keika3 || (keika4 && k4End))) {
+      bad("baseDate", { error: "経過措置の期限を判定するには基準日が必要です。", fix: "計算の基準日を入れてください。" });
+    }
+
+    /* 1歳児加算の要件 */
+    var expY = pint("expY", input.expY, 99), expM = pint("expM", input.expM, 11);
+
+    /* 自治体設定 */
+    var mu = input.muni || {};
+    var R = { inf: DEF.inf, y1: DEF.y1, y2: DEF.y2, y3: DEF.y3, y4: DEF.y4 };
+    var lim = { minStaff: DEF.minStaff, maxKango: DEF.maxKango, maxPt: DEF.maxPt };
+    var muniActive = false;
+    [["rInf", "inf"], ["r1", "y1"], ["r2", "y2"], ["r3", "y3"], ["r4", "y4"]].forEach(function (p) {
+      var v = pint("muni-" + p[0], mu[p[0]], 99, 1);
+      if (v !== null && v !== R[p[1]]) { R[p[1]] = v; muniActive = true; }
+      else if (v === null && !errors["muni-" + p[0]]) { /* 空欄は既定 */ }
+    });
+    [["minStaff", 0, 20], ["maxKango", 0, 20], ["maxPt", 0, 20]].forEach(function (p) {
+      var v = pint("muni-" + p[0], mu[p[0]], p[2], p[1]);
+      if (v !== null && v !== lim[p[0]]) { lim[p[0]] = v; muniActive = true; }
+    });
+    /* 比率のエラー文言を比率向けに言い直す */
+    Object.keys(errors).forEach(function (f) {
+      if (/^muni-r/.test(f)) errors[f] = { error: "比率は1〜99の整数です。", fix: "1〜99の整数で入力してください（空欄なら国の基準）。" };
+    });
+
+    if (order.length) {
+      var f0 = order[0];
+      return { ok: false, error: errors[f0].error, fix: errors[f0].fix, field: f0, errors: errors };
+    }
+
+    var c = { inf: ages[0], y1: ages[1], y2: ages[2], y3: ages[3], y4p: ages[4] + ages[5] };
+    c.total = c.inf + c.y1 + c.y2 + c.y3 + c.y4p;
+    if (c.total === 0) return { ok: false, empty: true };
+
+    var notes = [];
+    function note(id, level, text) { notes.push({ id: id, level: level, text: text }); }
+
+    /* 経過措置（比率のある種別だけ） */
+    var hasRatio = ty.kind === "ratio" || ty.kind === "half";
+    var keika = { keika3Applied: false, keika3Expired: false, keika4Applied: false, keika4Expired: false };
+    if (keika3) {
+      if (baseDate !== null && baseDate <= KEIKA3_END) keika.keika3Applied = true;
+      else keika.keika3Expired = true;
+    }
+    if (keika4) {
+      if (k4End !== null && baseDate !== null && baseDate > k4End) keika.keika4Expired = true;
+      else keika.keika4Applied = true;
+    }
+    var Rm = { inf: R.inf, y1: R.y1, y2: R.y2, y3: R.y3, y4: R.y4 };
+    if (hasRatio) {
+      if (keika.keika3Applied) Rm.y3 = OLD3;
+      if (keika.keika4Applied) Rm.y4 = OLD4;
+    }
+    var ratios = { inf: Rm.inf, y1: Rm.y1, y2: Rm.y2, y3: Rm.y3, y4: Rm.y4, minStaff: lim.minStaff, maxKango: lim.maxKango, maxPt: lim.maxPt, future1: Rm.y1 !== DEF.y1 };
+
+    /* 注記 */
+    if (input.type !== "kyotaku" && teiin !== null && c.total > teiin) {
+      note("over-capacity", "warn", "児童数の合計（" + c.total + "人）が利用定員（" + teiin + "人）を超えています。計算は実際の児童数で続けます。定員の超過は、自治体への届出や指導の対象になることがあります。");
+    }
+    if (input.type === "hoikusho" && teiin !== null && teiin < 20) {
+      note("teiin-small", "info", "認可保育所の利用定員は、原則として20人以上です。定員が20人未満の場合は、小規模保育などの種別かどうかを確認してください。");
+    }
+    if ((input.type === "A" || input.type === "B" || input.type === "jigyo19") && (c.y3 + c.y4p) > 0) {
+      note("small-3plus", "warn", "小規模保育・小規模型の事業所内保育で3歳以上を受け入れられるのは、法律で定める場合に限られます。3歳以上の人数を入れた場合も、設備運営基準は保育所と同じ比率で計算します。公定価格は、保育所の旧比率（3歳20:1・4歳以上30:1）による仮計算です（小規模向けの比率は確認できていません）。要確認です。");
+    }
+    if (input.ageBasis === "tsuki" || input.ageBasis === "other") {
+      note("age-basis", "warn", "公定価格と配置改善加算は、年度の初日の前日の満年齢で数えます。入力した年齢の数え方が違うため、その部分は参考値です。");
+    }
+    if (ratios.future1) {
+      note("future1", "warn", "1歳の比率が6:1以外です。1歳児の基準本体を5:1にする改正は、まだ発表されていません。手入力の値による仮計算です。");
+    }
+    if (keika.keika3Expired) note("keika3-expired", "bad", "3歳児の経過措置（20:1）は2028-03-31で終わります。基準日が過ぎているため、15:1で計算しています。");
+    if (keika.keika4Expired) note("keika4-expired", "bad", "設定した4歳以上の経過措置の終了日を過ぎているため、25:1で計算しています。");
+
+    /* 職員 */
+    var kangoA = Math.min(st.kangoshi, lim.maxKango), ptA = Math.min(st.pt, lim.maxPt);
+    if (st.kangoshi > lim.maxKango || st.pt > lim.maxPt) {
+      note("mina-limit", "warn", "看護師等・特定理学療法士等は、それぞれ上限（看護師等" + lim.maxKango + "人・特定理学療法士等" + lim.maxPt + "人）までしか保育士に数えません。超えた分は人数に入れていません。");
+    }
+    var kyoyuA = ty.kyoyu ? st.kyoyu : 0;
+    if (st.kyoyu > 0 && !ty.kyoyu) note("kyoyu-na", "info", "この種別には、幼稚園教諭等を保育士とみなす特例を適用していません。人数に入れていません。");
+    var baseEff = st.hoikushi + kangoA + ptA + kyoyuA;
+    var staff = { hoikushi: st.hoikushi, kangoshiApplied: kangoA, ptApplied: ptA, kyoyuApplied: kyoyuA, kenshu: st.kenshu, d94: st.d94, d96Applied: 0, baseEff: baseEff, effective: baseEff, entered: entered };
+
+    var out = {
+      ok: true, type: input.type, typeLabel: ty.label, kind: ty.kind, counts: c, ratios: ratios, muniActive: muniActive,
+      keika: keika, notes: notes, staff: staff, setsubi: null, koutei: null, kasan: null, reverse: {}
+    };
+
+    /* ---------- 設備運営基準 ---------- */
+    if (ty.kind === "child") {
+      var h = ty.helper ? st.hojosha : 0;
+      var g = input.type === "kyotaku" ? c.total : childNeed(c.total, h);
+      var sh = Math.max(0, g - st.kateisha);
+      out.setsubi = { kind: "child", kateisha: { need: g, current: st.kateisha, short: sh, hojosha: h }, verdict: status([sh]) };
+      var capNow = input.type === "kyotaku" ? st.kateisha : childCap(st.kateisha, h);
+      if (teiin !== null && input.type !== "kyotaku") capNow = Math.min(capNow, teiin);
+      out.reverse.kateisha = { more: Math.max(0, capNow - c.total) };
+      if (input.type !== "kyotaku" && st.kateisha > 0 && h > st.kateisha) {
+        note("hojosha-extra", "info", "補助者は、家庭的保育者1人につき1人まで組めます。余った補助者は人数に数えていません。");
+      }
+      return out;
+    }
+
+    var plus = !!ty.plus;
+    function needOf(cc, m) {
+      var raw = rawMethods(cc, Rm, plus)[m];
+      return ty.min2 ? Math.max(raw, lim.minStaff) : raw;
+    }
+    var rawAll = rawMethods(c, Rm, plus);
+    var half = ty.kind === "half";
+    var methods = {};
+    METHODS.forEach(function (m) {
+      var raw = rawAll[m];
+      var need = ty.min2 ? Math.max(raw, lim.minStaff) : raw;
+      var use94 = !!(input.allow94 && ty.k94 && raw === 1 && lim.minStaff <= 2);
+      var needHoikushi = half ? ceilDiv(need, 2) : (use94 ? 1 : need);
+      var needDoutou = use94 ? 1 : 0;
+      var cap96 = (ty.d96 && s96 !== null && st.d96 > 0) ? Math.max(0, s96 - need) : 0;
+      var d96A = ty.d96 ? Math.min(st.d96, cap96) : 0;
+      var eff = baseEff + d96A;
+      var o = { raw: raw, need: need, use94: use94, needHoikushi: needHoikushi, needDoutou: needDoutou, cap96: cap96, d96Applied: d96A, effective: eff };
+      if (half) {
+        var hoikushiEq = st.hoikushi + kangoA + ptA;
+        o.effective = hoikushiEq + st.kenshu;
+        o.short = Math.max(0, need - o.effective);
+        o.shortHoikushi = Math.max(0, needHoikushi - hoikushiEq);
+        o.shortDoutou = 0;
+        o.twoThirds = { applicable: false, need: 0, have: st.hoikushi, ok: true, short: 0 };
+      } else {
+        if (use94) {
+          o.shortHoikushi = Math.max(0, 1 - eff);
+          o.shortDoutou = Math.max(0, 1 - st.d94);
+          o.short = o.shortHoikushi + o.shortDoutou;
+        } else {
+          o.short = Math.max(0, need - eff);
+          o.shortHoikushi = 0;
+          o.shortDoutou = 0;
+        }
+        var tw = (kyoyuA > 0 || d96A > 0);
+        var twNeed = tw ? ceilDiv(2 * need, 3) : 0;
+        o.twoThirds = tw
+          ? { applicable: true, need: twNeed, have: st.hoikushi, ok: st.hoikushi >= twNeed, short: Math.max(0, twNeed - st.hoikushi) }
+          : { applicable: false, need: 0, have: st.hoikushi, ok: true, short: 0 };
+      }
+      o.ok = o.short === 0 && o.shortHoikushi === 0 && o.shortDoutou === 0 && o.twoThirds.ok;
+      methods[m] = o;
+    });
+    var safe = { method: "A", need: methods.A.need };
+    ["B", "C"].forEach(function (m) { if (methods[m].need > safe.need) safe = { method: m, need: methods[m].need }; });
+    var adopted = (input.adopt === "A" || input.adopt === "B" || input.adopt === "C")
+      ? { method: input.adopt, need: methods[input.adopt].need, basis: "muni" }
+      : { method: safe.method, need: safe.need, basis: "safe" };
+    staff.d96Applied = methods[safe.method].d96Applied;
+    staff.effective = half ? methods[safe.method].effective : baseEff + staff.d96Applied;
+    out.setsubi = {
+      kind: ty.kind, methods: methods, safe: safe, adopted: adopted,
+      verdict: status(METHODS.map(function (m) { return methods[m].ok ? 0 : 1; })),
+      provisional: !!ratios.future1
+    };
+    /* 仮計算（将来値の手入力）のときは、全方式で足りていても緑の確定表示にしない */
+    out.setsubi.display = (out.setsubi.verdict === "ok" && out.setsubi.provisional) ? "caution" : out.setsubi.verdict;
+
+    /* 受入上限（設備運営基準） */
+    if (entered) {
+      var KEYS = ["inf", "y1", "y2", "y3", "y4p"], rev = {};
+      var hoikushiEqR = st.hoikushi + kangoA + ptA;
+      /* 人数に加えて、3分の2要件（附則第97条）・半数要件も満たすか */
+      var okFor = function (cc, m) {
+        var nd = needOf(cc, m);
+        if (nd > methods[m].effective) return false;
+        if (half) return ceilDiv(nd, 2) <= hoikushiEqR;
+        if (methods[m].twoThirds.applicable) return st.hoikushi >= ceilDiv(2 * nd, 3);
+        return true;
+      };
+      METHODS.forEach(function (m) {
+        rev[m] = {};
+        KEYS.forEach(function (key) {
+          if (!okFor(c, m)) { rev[m][key] = -1; return; }
+          var k = 0;
+          while (k < 1000 && okFor(addCounts(c, key, k + 1), m)) k++;
+          rev[m][key] = k;
+        });
+      });
+      out.reverse.setsubi = rev;
+    }
+
+    /* ---------- 公定価格 ---------- */
+    var teiin90 = teiin !== null && teiin <= 90;
+    if (ty.koutei === "hoikusho") {
+      var t10 = kouteiTenths(c), ageBased = rhu(t10);
+      var hokan = { teiin90: teiin90, hyojun: !!input.hyojun, total: (teiin90 ? 1 : 0) + (input.hyojun ? 1 : 0) };
+      var ko = { kind: "hoikusho", ageBased: ageBased, hokan: hokan, reference: (input.ageBasis === "tsuki" || input.ageBasis === "other"), needTeiin: teiin === null };
+      if (teiin === null) { ko.need = null; ko.short = null; }
+      else { ko.need = ageBased + hokan.total; ko.short = Math.max(0, ko.need - baseEff); }
+      out.koutei = ko;
+      if (entered && teiin !== null) {
+        var avail = baseEff - hokan.total, rk = { available: avail }, KS = ["inf", "y1", "y2", "y3", "y4p"];
+        KS.forEach(function (key) {
+          if (rhu(kouteiTenths(c)) > avail) { rk[key] = -1; return; }
+          var k = 0;
+          while (k < 1000 && rhu(kouteiTenths(addCounts(c, key, k + 1))) <= avail) k++;
+          rk[key] = k;
+        });
+        out.reverse.koutei = rk;
+      }
+    } else if (ty.koutei === "A" || ty.koutei === "B") {
+      var wk = rhu(kouteiTenths(c) + 10);
+      var hs = ty.koutei === "A" ? wk : ceilDiv(wk, 2);
+      var curH = st.hoikushi + kangoA + ptA + kyoyuA;
+      out.koutei = {
+        kind: ty.koutei, workers: wk, hoikushi: hs, hyojunNote: !!input.hyojun,
+        reference: (input.ageBasis === "tsuki" || input.ageBasis === "other"),
+        need: wk, short: Math.max(0, wk - (curH + (ty.koutei === "B" ? st.kenshu : 0))),
+        shortHoikushi: Math.max(0, hs - curH),
+        provisional3plus: (c.y3 + c.y4p) > 0
+      };
+    }
+
+    /* ---------- 配置改善加算（保育所のみ） ---------- */
+    if (ty.kasan) {
+      var baseT = kouteiTenths(c), baseV = rhu(baseT);
+      var s3 = !!input.k3, s4 = !!input.k4 && !input.team, s1 = !!input.k1;
+      var hk = out.koutei.needTeiin ? null : out.koutei.hokan.total;
+      var refAge = (input.ageBasis === "tsuki" || input.ageBasis === "other");
+      var WHY_REF = "参考値（年齢の数え方が年度初日の前日以外）";
+      var WHY_K4 = "4歳以上を経過措置（30:1）の間は加算の要件を満たしません";
+      var WHY_K1 = "1歳児加算の他の要件（区分・ICT・経験年数）が未達または未確認";
+      var WHY_SPLIT = "(i)と(ii)で結果が割れています";
+      var years = null;
+      if (expY !== null || expM !== null) years = (expY || 0) + ((expM || 0) >= 6 ? 1 : 0);
+      var items = [
+        { label: "処遇改善等加算の区分1・2・3をすべて取得", ok: !!input.kubun },
+        { label: "ICT活用（登降園管理など）", ok: !!input.ict },
+        { label: "職員の平均経験年数10年以上", ok: years !== null && years >= 10 }
+      ];
+      var k1elig = { ok: items.every(function (x) { return x.ok; }), years: years, items: items };
+      var k4unmet = keika.keika4Applied;
+      function mkEntry(value, selected, available, why) {
+        var inc = value - baseV;
+        return {
+          value: value, inc: inc, zeroInc: inc === 0, selected: selected, available: available,
+          need: hk === null ? null : value + hk,
+          short: hk === null ? null : Math.max(0, value + hk - baseEff),
+          caution: why.length > 0, why: why
+        };
+      }
+      var refWhy = refAge ? [WHY_REF] : [];
+      var v3 = rhu(sum10([[c.inf, 3], [c.y1 + c.y2, 6], [c.y3, 15], [c.y4p, OLD4]]));
+      var v4 = rhu(sum10([[c.inf, 3], [c.y1 + c.y2, 6], [c.y3, OLD3], [c.y4p, 25]]));
+      var v1 = rhu(sum10([[c.inf, 3], [c.y1, 5], [c.y2, 6], [c.y3, OLD3], [c.y4p, OLD4]]));
+      var kas = {
+        base: { value: baseV, need: hk === null ? null : baseV + hk },
+        single: {
+          k3: mkEntry(v3, s3, true, refWhy),
+          k4: mkEntry(v4, !!input.k4, !input.team, refWhy.concat(k4unmet ? [WHY_K4] : [])),
+          k1: mkEntry(v1, s1, true, refWhy.concat(k1elig.ok ? [] : [WHY_K1]))
+        },
+        together: null, needTeiin: hk === null, reference: refAge, k4unmet: k4unmet
+      };
+      var nSel = (s3 ? 1 : 0) + (s4 ? 1 : 0) + (s1 ? 1 : 0);
+      if (nSel >= 2) {
+        var repl = [[c.inf, 3]];
+        if (s1) { repl.push([c.y1, 5]); repl.push([c.y2, 6]); } else repl.push([c.y1 + c.y2, 6]);
+        repl.push([c.y3, s3 ? 15 : OLD3]);
+        repl.push([c.y4p, s4 ? 25 : OLD4]);
+        var rv = rhu(sum10(repl));
+        var sv = baseV + (s3 ? v3 - baseV : 0) + (s4 ? v4 - baseV : 0) + (s1 ? v1 - baseV : 0);
+        var tw = refWhy.concat(s4 && k4unmet ? [WHY_K4] : [], s1 && !k1elig.ok ? [WHY_K1] : []);
+        var te = { replace: mkEntry(rv, true, true, tw.slice()), sum: mkEntry(sv, true, true, tw.slice()) };
+        if (te.replace.short !== null && (te.replace.short > 0) !== (te.sum.short > 0)) {
+          var okOne = te.replace.short > 0 ? te.sum : te.replace;
+          okOne.why.push(WHY_SPLIT);
+          okOne.caution = true;
+        }
+        var pick = rv >= sv ? "replace" : "sum";
+        var whyAll = [];
+        [te.replace, te.sum].forEach(function (e) { e.why.forEach(function (w) { if (whyAll.indexOf(w) < 0) whyAll.push(w); }); });
+        te.safe = { which: pick, value: te[pick].value, inc: te[pick].inc, need: te[pick].need, short: te[pick].short, caution: whyAll.length > 0, why: whyAll };
+        kas.together = te;
+      }
+      kas.k1elig = k1elig;
+      if (input.k4 && keika.keika4Applied) {
+        note("kasan4-keika", "warn", "4歳以上を経過措置（30:1）で運営している間は、4歳以上児配置改善加算（25:1）の要件を満たしません。");
+      }
+      out.kasan = kas;
+    }
+
+    return out;
+  }
+
+  /** 方式ごとの不足の言い方（人数・3分の2要件・半数要件）。足りていれば空 */
+  function lackText(o, half) {
+    var p = [];
+    if (o.short > 0) p.push("あと" + o.short + "人");
+    if (!half && o.twoThirds && !o.twoThirds.ok) p.push("保育士があと" + o.twoThirds.short + "人（3分の2以上）");
+    if (half && o.shortHoikushi > 0) p.push("保育士があと" + o.shortHoikushi + "人（半数以上）");
+    return p.join("、");
+  }
+
+  /** 加算の1項目の状態：none／short／caution（足りるが確定とは言えない）／ok */
+  function entryStatus(e, entered) {
+    if (!entered || e.short === null) return "none";
+    if (e.short > 0) return "short";
+    return e.caution ? "caution" : "ok";
+  }
+
+  var MSHORT = { A: "方式A（年齢別切上げ）", B: "方式B（合計切上げ）", C: "方式C（公定価格方式）" };
+
+  /** コピー用の文章（画面と同じ内容。核心の両方表示・要確認・確認先を含む） */
+  function copyText(r) {
+    if (!r || !r.ok) return "";
+    var L = [], entered = r.staff.entered, S = r.setsubi, half = S.kind === "half", k;
+    L.push(r.typeLabel + "／児童" + r.counts.total + "人");
+    var needTogether = false;
+    if (r.kind === "child") {
+      k = S.kateisha;
+      var tc = "必要な家庭的保育者：" + k.need + "人（条例の上乗せは要確認）";
+      if (entered) tc += "／現在" + k.current + "人／" + (k.short > 0 ? "あと" + k.short + "人" : "充足");
+      L.push(tc);
+    } else {
+      var okWord = S.provisional ? "充足（仮計算）" : "充足";
+      var parts = METHODS.map(function (m) {
+        var o = S.methods[m];
+        return MSHORT[m] + o.need + "人" + (entered ? "（" + (o.ok ? okWord : lackText(o, half)) + "）" : "");
+      });
+      L.push("設備運営基準（要確認）：" + parts.join("／"));
+      var ad = S.adopted, am = S.methods[ad.method];
+      var l2 = "　採用：" + (ad.basis === "safe" ? "安全側（最大値）" : "自治体方式") + "＝" + MSHORT[ad.method] + am.need + "人";
+      if (entered) l2 += "／現在" + am.effective + "人／" + (am.ok ? okWord : lackText(am, half));
+      if (entered && S.verdict === "mixed") l2 += "／方式で結果が分かれます";
+      if (S.provisional) l2 += "／仮計算（1歳児の比率が6:1以外の手入力値）";
+      if (r.muniActive) l2 += "／自治体設定の比率・人数で計算";
+      L.push(l2);
+      var u94 = METHODS.filter(function (m) { return S.methods[m].use94; });
+      if (u94.length) L.push("　附則第94条：方式" + u94.join("・") + "は保育士1人＋同等者1人の適用です。特例を使えるかは要確認");
+      var ko = r.koutei;
+      if (ko) {
+        var refW = ko.reference ? "（参考値：年齢の数え方が年度初日の前日以外）" : "";
+        if (ko.kind === "hoikusho") {
+          if (ko.needTeiin) L.push("公定価格（旧比率）：年齢別" + ko.ageBased + "人（利用定員が未入力のため補完職員は未計算）" + refW);
+          else {
+            var tk = "公定価格（旧比率）：年齢別" + ko.ageBased + "人＋補完" + ko.hokan.total + "人＝" + ko.need + "人";
+            if (entered) tk += "／現在" + r.staff.baseEff + "人／" + (ko.short > 0 ? "あと" + ko.short + "人" : "充足");
+            L.push(tk + "（要確認）" + refW);
+          }
+        } else {
+          var tk2 = "公定価格（旧比率）：従事者" + ko.workers + "人・保育士" + ko.hoikushi + "人";
+          if (entered) tk2 += "／" + (ko.short > 0 ? "従事者あと" + ko.short + "人" : "従事者は充足") + (ko.shortHoikushi > 0 ? "、保育士あと" + ko.shortHoikushi + "人" : "");
+          L.push(tk2 + "（要確認）" + refW);
+          if (ko.provisional3plus) L.push("　3歳以上は保育所の旧比率（20・30）による仮計算です。要確認");
+        }
+      }
+      var ks = r.kasan;
+      if (ks) {
+        var names = { k3: "3歳児配置改善加算（15:1）", k4: "4歳以上児配置改善加算（25:1）", k1: "1歳児配置改善加算（5:1）" };
+        var kword = function (e) {
+          var w = (!entered || e.short === null) ? "要確認" : (e.short > 0 ? "あと" + e.short + "人" : "充足");
+          return w + (e.caution ? "［要確認：" + e.why.join("・") + "］" : "");
+        };
+        var kline = function (nm, e) {
+          return nm + "：" + e.value + "人" + (e.need === null ? "" : "（補完込み" + e.need + "人）") + "／" + kword(e);
+        };
+        ["k3", "k4", "k1"].forEach(function (key) {
+          var e = ks.single[key];
+          if (e.selected && e.available) L.push("加算 " + kline(names[key], e));
+        });
+        if (ks.together) {
+          var T = ks.together;
+          needTogether = true;
+          L.push("加算（複数同時取得・要確認）：算式の明文が見つからないため2通りを並べます");
+          L.push("　" + kline("(i)置き換え一括式", T.replace));
+          L.push("　" + kline("(ii)基本分＋各加算の増分の合計", T.sum));
+          L.push("　安全側（多い方）＝" + (T.safe.which === "replace" ? "(i)" : "(ii)") + " " + T.safe.value + "人");
+        }
+      }
+    }
+    L.push("※目安です。端数処理・条例・経過措置・年齢の基準日は自治体に確認してください。");
+    L.push("確認先：施設のある都道府県・指定都市・中核市の保育担当課（地域型保育は市町村の担当課）" + (needTogether ? "。加算を複数同時に取る場合の算式は市町村の施設型給付担当課" : "") + "。");
+    L.push("（nhonyx.com）");
+    return L.join("\n");
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, parseNumber: parseNumber, formatNumber: formatNumber, parseDate: parseDate,
+    calc: calc, status: status, TYPES: TYPES, KEIKA3_END: KEIKA3_END,
+    lackText: lackText, entryStatus: entryStatus, copyText: copyText
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "nursery-staffing-standard-calculator:v1"; /* localStorage のキーはツール名で始める */
+  var $ = function (id) { return document.getElementById(id); };
+  var typeSel = $("type");
+  var out = $("result"), copyBtn = $("copy");
+  var TEXT_IDS = ["teiin", "n0", "n1", "n2", "n3", "n4", "n5", "hoikushi", "kangoshi", "pt", "kyoyu", "kenshu", "kateisha", "hojosha", "d94", "s96", "d96", "expY", "expM",
+    "muni-rInf", "muni-r1", "muni-r2", "muni-r3", "muni-r4", "muni-minStaff", "muni-maxKango", "muni-maxPt"];
+  var CHK_IDS = ["hyojun", "allow94", "keika3", "keika4", "k3", "k4", "team", "k1", "kubun", "ict"];
+  var SEL_IDS = ["type", "ageBasis", "adopt"];
+  var HINTS = {
+    hoikusho: "認可保育所です。設備運営基準・公定価格・配置改善加算を比べます。",
+    A: "保育士の数は、各年齢の合計に1人を足します。全員が保育士です。公定価格も出します。",
+    B: "従事者は各年齢の合計＋1人で、そのうち半数以上が保育士です。公定価格も出します。",
+    C: "家庭的保育者1人につき3人まで（補助者と組めば5人まで）。利用定員は6〜10人です。",
+    katei: "家庭的保育者1人につき3人まで（補助者と組めば5人まで）。利用定員は5人以下です。",
+    kyotaku: "家庭的保育者1人が、児童1人を保育します（1対1）。",
+    jigyo20: "保育所と同じ比率で、最低2人です。公定価格・加算の比較は出しません。",
+    jigyo19: "小規模B型と同じ考え方（合計＋1人、半数以上が保育士）です。公定価格・加算の比較は出しません。"
+  };
+  var MNAME = { A: "方式A 年齢別に切上げ", B: "方式B 合計を切上げ", C: "方式C 公定価格方式" };
+  var MSHORT = { A: "方式A（年齢別切上げ）", B: "方式B（合計切上げ）", C: "方式C（公定価格方式）" };
+  var lastText = "";
+
+  function today() {
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]; });
+  }
+  function num(n) { return C.formatNumber(n); }
+
+  /** 種類に合わない入力欄の枠を隠す。隠した枠の値は計算に使わない */
+  function visible(el) {
+    var box = el.closest("[data-types]");
+    while (box) {
+      if (box.hidden) return false;
+      box = box.parentElement && box.parentElement.closest("[data-types]");
+    }
+    return true;
+  }
+  function applyType() {
+    var t = typeSel.value;
+    var boxes = document.querySelectorAll("[data-types]");
+    for (var i = 0; i < boxes.length; i++) boxes[i].hidden = boxes[i].getAttribute("data-types").split(" ").indexOf(t) < 0;
+    $("type-hint").textContent = HINTS[t] || "";
+    $("k1box").hidden = !$("k1").checked;
+  }
+  function val(id) { var el = $(id); return visible(el) ? el.value : ""; }
+  function chk(id) { var el = $(id); return visible(el) && el.checked; }
+
+  function gather() {
+    return {
+      type: typeSel.value, baseDate: $("baseDate").value, ageBasis: $("ageBasis").value, adopt: $("adopt").value,
+      n0: $("n0").value, n1: $("n1").value, n2: $("n2").value, n3: $("n3").value, n4: $("n4").value, n5: $("n5").value,
+      teiin: val("teiin"), hyojun: chk("hyojun"),
+      hoikushi: val("hoikushi"), kangoshi: val("kangoshi"), pt: val("pt"), kyoyu: val("kyoyu"), kenshu: val("kenshu"),
+      kateisha: val("kateisha"), hojosha: val("hojosha"),
+      allow94: chk("allow94"), d94: val("d94"), s96: val("s96"), d96: val("d96"),
+      keika3: chk("keika3"), keika4: chk("keika4"), keika4End: val("keika4End"),
+      k3: chk("k3"), k4: chk("k4"), team: chk("team"), k1: chk("k1"), kubun: chk("kubun"), ict: chk("ict"), expY: val("expY"), expM: val("expM"),
+      muni: { rInf: val("muni-rInf"), r1: val("muni-r1"), r2: val("muni-r2"), r3: val("muni-r3"), r4: val("muni-r4"), minStaff: val("muni-minStaff"), maxKango: val("muni-maxKango"), maxPt: val("muni-maxPt") }
+    };
+  }
+
+  function showErrors(r) {
+    var errs = (r && !r.ok && r.errors) || {};
+    var all = document.querySelectorAll(".err"), ageMsgs = [];
+    var AGE = { n0: "0歳", n1: "1歳", n2: "2歳", n3: "3歳", n4: "4歳", n5: "5歳" };
+    for (var i = 0; i < all.length; i++) {
+      var id = all[i].id.slice(2), e = errs[id], inp = $(id);
+      if (id === "ages") continue;
+      all[i].textContent = e ? e.error + e.fix : "";
+      all[i].hidden = !e || !!AGE[id];
+      if (e && AGE[id]) ageMsgs.push(AGE[id] + "：" + e.error + e.fix);
+      if (inp) { if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
+    }
+    $("e-ages").innerHTML = ageMsgs.map(esc).join("<br>");
+    $("e-ages").hidden = !ageMsgs.length;
+  }
+
+  /* ---------- 結果の組み立て ---------- */
+  var CHIP = '<span class="chip">要確認</span>';
+  function stClass(s) { return s === "ok" ? "st-ok" : s === "short" ? "st-short" : (s === "mixed" || s === "caution") ? "st-mixed" : "st-none"; }
+  function stChip(s, why) {
+    return s === "ok" ? '<span class="chip ok">充足</span>' : s === "short" ? '<span class="chip short">不足</span>' : s === "mixed" ? '<span class="chip">方式で結果が分かれる</span>' : s === "caution" ? '<span class="chip">足りる見込み・' + esc(why || "要確認") + "</span>" : "";
+  }
+
+  function noteList(r) {
+    if (!r.notes.length) return "";
+    return '<ul class="notes">' + r.notes.map(function (n) { return '<li class="' + n.level + '">' + esc(n.text) + "</li>"; }).join("") + "</ul>";
+  }
+
+  function buildChild(r) {
+    var k = r.setsubi.kateisha, entered = r.staff.entered;
+    var s = r.setsubi.verdict;
+    var h = '<h3 class="sub">必要な家庭的保育者（設備運営基準）</h3>';
+    h += '<div class="sumline ' + (entered ? stClass(s) : "st-none") + '"><b>' + k.need + "人</b> 必要" + (r.type === "kyotaku" ? "（児童1人につき1人）" : "（補助者" + k.hojosha + "人と組む場合）") + " " + '<span class="chip">条例の上乗せは要確認</span>';
+    if (entered) {
+      h += "<br>現在 " + k.current + "人 → " + (k.short > 0 ? "<b>あと" + k.short + "人</b>" : "足りています") + " " + stChip(s);
+    }
+    h += "</div>";
+    if (entered && r.reverse.kateisha) h += '<p class="hint">いまの体制であと <b>' + r.reverse.kateisha.more + "人</b> まで受け入れられます（利用定員の範囲内）。</p>";
+    if (!entered) h += '<p class="hint">いまの家庭的保育者の人数を入れると、「あと何人」と受入の余裕が出ます。</p>';
+    h += '<p class="hint">この種別は年齢別の算式（公定価格・配置改善加算）の対象外です。補助者がいる場合は、補助者と組む1人が5人まで、ほかの1人が3人までで計算しています。</p>';
+    return h;
+  }
+
+  function buildSetsubi(r) {
+    var S = r.setsubi, M = S.methods, entered = r.staff.entered, half = S.kind === "half";
+    var h = '<h3 class="sub">設備運営基準（第33条など）' + CHIP + "</h3>";
+    var chips = "";
+    if (r.muniActive) chips += '<span class="chip info">自治体設定で計算中</span> ';
+    if (r.keika.keika3Applied) chips += '<span class="chip">3歳 経過措置（20:1）を使用</span> ';
+    if (r.keika.keika4Applied) chips += '<span class="chip">4歳以上 経過措置（30:1）を使用</span> ';
+    if (S.provisional) chips += '<span class="chip">仮計算（1歳の比率が手入力の値）</span> ';
+    if (chips) h += "<p>" + chips + "</p>";
+    var unit = half ? "保育従事者" : "保育士";
+    h += '<div class="mgrid">';
+    METHODS_LOOP(function (m) {
+      var o = M[m];
+      var cls = !entered ? "st-none" : (o.ok ? (S.display === "ok" ? "st-ok" : "st-mixed") : "st-short");
+      var badge = S.adopted.method === m ? (S.adopted.basis === "muni" ? ' <span class="chip info">自治体方式</span>' : "") : "";
+      if (S.adopted.basis === "safe" && S.safe.method === m) badge += ' <span class="chip info">安全側（最大）</span>';
+      h += '<div class="mcard ' + cls + '" style="border-left-color:' + (cls === "st-ok" ? "var(--ok)" : cls === "st-short" ? "var(--short)" : cls === "st-mixed" ? "var(--warn-line)" : "var(--accent)") + '"><div class="mname">' + MNAME[m] + badge + "</div>";
+      h += '<div class="mnum">' + o.need + "<small>人</small></div>";
+      var lines2 = [];
+      if (half) lines2.push("うち保育士 " + o.needHoikushi + "人以上");
+      else if (o.use94) lines2.push("附則第94条を適用：保育士1人＋同等者1人（本文の計算値は" + o.raw + "人。最低2人のただし書の特例）");
+      if (o.raw !== o.need && !half && !o.use94) lines2.push("本文の計算値 " + o.raw + "人 → 最低人数で " + o.need + "人");
+      if (entered) {
+        if (o.use94) {
+          lines2.push("現在：保育士等 " + o.effective + "人・同等者 " + r.staff.d94 + "人 → " + (o.ok ? "足りています" : "<b>" + C.lackText(o, half) + "</b>"));
+        } else {
+          lines2.push("現在 " + o.effective + "人 → " + (o.ok ? "足りています" : "<b>" + C.lackText(o, half) + "</b>"));
+        }
+        if (half && o.shortHoikushi > 0) lines2.push("保育士があと" + o.shortHoikushi + "人（半数以上）");
+        if (o.twoThirds.applicable) lines2.push("保育士は3分の2以上＝" + o.twoThirds.need + "人以上（現在" + o.twoThirds.have + "人）" + (o.twoThirds.ok ? "" : " <b>不足" + o.twoThirds.short + "人</b>"));
+      }
+      lines2.forEach(function (l) { h += '<div class="mline">' + l + "</div>"; });
+      h += '<div class="mline">' + CHIP + (entered ? " " + (o.ok ? (S.display === "ok" ? '<span class="chip ok">充足</span>' : (S.provisional && S.verdict === "ok" ? '<span class="chip">充足（仮計算）</span>' : '<span class="chip">この方式では充足</span>')) : '<span class="chip short">不足</span>') : "") + "</div>";
+      h += "</div>";
+    });
+    h += "</div>";
+    var ad = S.adopted, am = M[ad.method];
+    var sum = '<div class="sumline ' + (entered ? stClass(S.display) : "st-none") + '">設備運営基準：<b>' + (ad.basis === "safe" ? "安全側（最大値）" : "自治体方式") + "＝" + MSHORT[ad.method] + " " + am.need + "人</b> " + CHIP;
+    if (entered) {
+      sum += "<br>現在 " + am.effective + "人 → " + (am.ok ? "足りています" : "<b>" + C.lackText(am, half) + "</b>") + " ［" + MSHORT[ad.method] + "］" + " " + stChip(S.display, "仮計算");
+      if (S.verdict === "mixed") {
+        var parts = METHODS_MAP(function (m) { return MSHORT[m] + "＝" + (M[m].ok ? "充足" : C.lackText(M[m], half)); });
+        sum += "<br>" + parts.join("／");
+      }
+    }
+    sum += "</div>";
+    h = h.replace('<div class="mgrid">', sum + '<div class="mgrid">');
+    h += '<p class="hint">3方式の違い：A＝年齢区分ごとに切り上げて合計／B＝合計してから切り上げ／C＝公定価格と同じ（年齢ごとに小数第1位まで切り捨て→合計を四捨五入）。端数処理は自治体で扱いが違います。確認先：都道府県・指定都市・中核市の保育担当課（地域型保育は市町村の担当課）。</p>';
+    if (half) h += '<p class="hint">必要な保育士（半数以上）は、方式ごとの従事者数から「÷2を切り上げ」で出しています。</p>';
+    var any94 = METHODS_MAP(function (m) { return M[m].use94; }).some(Boolean);
+    if (any94) h += '<p class="hint">附則第94条（朝夕など最低2人の特例）は方式ごとに判定しています。適用する方式は「保育士1人＋同等者1人」、方式Aなど本文の計算値が2人以上になる方式では保育士2人が必要です。特例を使えるかは自治体に確認してください。 ' + CHIP + "</p>";
+    return h;
+  }
+  function METHODS_LOOP(fn) { ["A", "B", "C"].forEach(fn); }
+  function METHODS_MAP(fn) { return ["A", "B", "C"].map(fn); }
+
+  function buildKoutei(r) {
+    var k = r.koutei, entered = r.staff.entered;
+    if (!k) return "";
+    var h = '<h3 class="sub">公定価格の配置基準上保育士数（旧比率） <span class="chip">常勤換算・調整は要確認</span></h3>';
+    if (k.reference) h += '<p class="hint"><span class="chip">参考値</span> 年齢を年度初日の前日以外で数えているため、参考値です。</p>';
+    if (k.kind === "hoikusho") {
+      if (k.needTeiin) return h + '<p class="empty">利用定員を入れると、補完職員を足した必要人数が出ます。年齢別の人数は <b>' + k.ageBased + "人</b> です。</p>";
+      var st = entered ? (k.short > 0 ? "short" : (k.reference ? "caution" : "ok")) : "none";
+      h += '<div class="sumline ' + stClass(st) + '">公定価格：年齢別 ' + k.ageBased + "人 ＋ 補完職員 " + k.hokan.total + "人（定員90人以下" + (k.hokan.teiin90 ? "＋1" : "：なし") + "、標準時間" + (k.hokan.hyojun ? "＋1" : "：なし") + "）＝ <b>" + k.need + "人</b>";
+      if (entered) { h += "<br>現在 " + r.staff.baseEff + "人 → " + (k.short > 0 ? "<b>あと" + k.short + "人</b>" : "足りています") + " " + stChip(st, "参考値"); }
+      h += "</div>";
+    } else {
+      var hasShort = k.short > 0 || k.shortHoikushi > 0;
+      h += '<div class="sumline ' + stClass(entered ? (hasShort ? "short" : (k.reference ? "caution" : "ok")) : "none") + '">公定価格：保育従事者 <b>' + k.workers + "人</b>（公定価格方式の合計＋1人）、うち保育士 <b>" + k.hoikushi + "人</b>" + (k.kind === "B" ? "（従事者÷2を四捨五入）" : "（全員保育士）");
+      if (entered) { h += "<br>" + (k.short > 0 ? "<b>従事者があと" + k.short + "人</b>" : "従事者は足りています") + (k.shortHoikushi > 0 ? "、<b>保育士があと" + k.shortHoikushi + "人</b>" : "") + (!hasShort && k.reference ? " " + stChip("caution", "参考値") : ""); }
+      h += "</div>";
+      if (k.provisional3plus) h += '<p class="hint"><span class="chip">仮計算・要確認</span> 3歳以上の人数は、保育所の旧比率（3歳20:1・4歳以上30:1）で仮に計算しています。小規模保育向けの比率は確認できていません。</p>';
+      if (k.hyojunNote) h += '<p class="hint">保育標準時間認定の児童を受け入れる場合は、別に非常勤の保育従事者1人（A型は保育士）が必要です。上の人数には含めていません。</p>';
+    }
+    h += '<p class="hint">公定価格では、上の人数のほかに、研修代替の保育士、施設長、調理員等、非常勤職員などの配置も算定されます（このツールでは数えません）。</p>';
+    return h;
+  }
+
+  function kcell(label, v) { return "<div><span>" + label + "</span><b>" + v + "</b></div>"; }
+  function krow(name, e, entered, extra, chipHtml) {
+    var st = C.entryStatus(e, entered);
+    var h = '<div class="krow ' + stClass(st) + '"><div class="kname">' + name + (chipHtml || "") + (st === "caution" ? ' <span class="chip">要確認</span>' : "") + "</div>" + (st === "caution" ? '<p class="hint" style="margin:2px 0 6px">確定とは言えない理由：' + esc(e.why.join("・")) + "</p>" : "") + "<div class=\"kcells\">";
+    h += kcell("配置基準上の保育士数", e.value + "人");
+    h += kcell("基本との増分", (e.inc > 0 ? "+" : "") + e.inc + "人");
+    h += kcell("必要（補完込み）", e.need === null ? "—" : e.need + "人");
+    h += kcell("あと", !entered || e.short === null ? "—" : (e.short > 0 ? e.short + "人" : "0人"));
+    h += "</div>" + (extra || "") + "</div>";
+    return h;
+  }
+  function buildKasan(r) {
+    var k = r.kasan, entered = r.staff.entered;
+    if (!k) return "";
+    var h = '<h3 class="sub">配置改善加算の必要人数（保育所）</h3>';
+    if (k.needTeiin) h += '<p class="empty">利用定員を入れると、補完職員を足した必要人数と「あと何人」が出ます。</p>';
+    if (k.reference) h += '<p class="hint"><span class="chip">参考値</span> 年齢を年度初日の前日以外で数えているため、加算の人数は参考値です。</p>';
+    h += '<div class="krow"><div class="kname">基本（旧比率）</div><div class="kcells two">' + kcell("配置基準上の保育士数", k.base.value + "人") + kcell("必要（補完込み）", k.base.need === null ? "—" : k.base.need + "人") + "</div></div>";
+    var names = { k3: "3歳児配置改善加算（15:1）", k4: "4歳以上児配置改善加算（25:1）", k1: "1歳児配置改善加算（5:1）" };
+    ["k3", "k4", "k1"].forEach(function (key) {
+      var e = k.single[key], extra = "";
+      if (!e.available) extra = '<p class="hint">チーム保育推進加算を算定している施設は対象外です。</p>';
+      else if (e.zeroInc) extra = '<p class="hint">増分0人：現在の配置で人数の要件は満たします（ほかの要件は別途）。</p>';
+      if (key === "k4" && k.k4unmet) extra += '<p class="hint">4歳以上を経過措置（30:1）で運営している間は、この加算の要件を満たしません。</p>';
+      if (key === "k1") {
+        var el = k.k1elig;
+        extra += '<p class="hint">要件：' + el.items.map(function (x) { return (x.ok ? "○" : "×") + x.label; }).join("／") + (el.years !== null ? "（平均経験年数 " + el.years + "年扱い）" : "") + (el.ok ? "" : " <span class=\"chip\">要件を満たすか確認</span>") + "</p>";
+      }
+      h += krow(names[key] + (e.selected ? "" : '（取得を考えていない）'), e, entered && e.available, extra, "");
+    });
+    if (k.together) {
+      var T = k.together;
+      var s = C.status([T.replace.short, T.sum.short].filter(function (x) { return x !== null; }));
+      if (s === "ok" && T.safe.caution) s = "caution";
+      h += '<h3 class="sub">複数の加算を同時に取る場合 ' + CHIP + "</h3>";
+      h += krow("(i) 置き換え一括式（選んだ加算の比率をまとめて置き換え）", T.replace, entered, "", "");
+      h += krow("(ii) 基本分＋各加算の増分の合計", T.sum, entered, "", "");
+      h += '<div class="sumline ' + (entered && T.safe.short !== null ? stClass(s) : "st-none") + '">安全側（多い方）：<b>' + (T.safe.which === "replace" ? "(i) 置き換え一括式" : "(ii) 基本分＋増分合計") + " " + T.safe.value + "人</b>" + (T.safe.need === null ? "" : "（補完込み " + T.safe.need + "人）");
+      if (entered && T.safe.short !== null) {
+        h += "<br>" + (T.safe.short > 0 ? "<b>あと" + T.safe.short + "人</b> ［" + (T.safe.which === "replace" ? "(i)" : "(ii)") + "］" : "現在の人数で足ります") + " " + stChip(s, "要確認");
+        if (s === "caution") h += "<br>" + esc(T.safe.why.join("／"));
+      }
+      h += '</div><p class="hint">同時に取るときの要件の算式は、国の明文が見つかっていません。2通りを並べ、多い方を安全側に示しています。確認先：市町村の施設型給付担当課。</p>';
+    }
+    return h;
+  }
+
+  function buildReverse(r) {
+    var rs = r.reverse.setsubi;
+    if (!rs) {
+      return '<h3 class="sub">年齢別の受入上限</h3><p class="empty">いまの職員の人数を入れると、年齢別に何人まで増やせるかが出ます。</p>';
+    }
+    var cols = [["inf", "0歳"], ["y1", "1歳"], ["y2", "2歳"], ["y3", "3歳"], ["y4p", "4・5歳"]];
+    function cell(v) { return v < 0 ? '<td class="bad">基準割れ</td>' : (v >= 1000 ? "<td>1000人以上</td>" : "<td>+" + v + "人</td>"); }
+    var h = '<h3 class="sub">年齢別の受入上限（あと何人まで増やせるか）' + CHIP + "</h3>";
+    h += '<table class="rtable"><thead><tr><th scope="col">方式</th>' + cols.map(function (c) { return '<th scope="col">' + c[1] + "</th>"; }).join("") + "</tr></thead><tbody>";
+    ["A", "B", "C"].forEach(function (m) {
+      h += '<tr><td>' + (m === "A" ? "設備A" : m === "B" ? "設備B" : "設備C") + "</td>" + cols.map(function (c) { return cell(rs[m][c[0]]); }).join("") + "</tr>";
+    });
+    if (r.reverse.koutei) {
+      var rk = r.reverse.koutei;
+      h += "<tr><td>公定価格</td>" + cols.map(function (c) { return cell(rk[c[0]]); }).join("") + "</tr>";
+    }
+    h += "</tbody></table>";
+    h += '<p class="hint">その年齢だけを増やしたとき、現在の人数のままで足りる人数です。「+3人」なら、4人目を受け入れると必要人数が1人増えます。基準割れは、すでに必要人数や保育士の割合（3分の2・半数）の要件に届いていません。方式A・B・Cで大きく変わります。</p>';
+    return h;
+  }
+
+  function confirmList(r) {
+    var any94 = r.setsubi && r.setsubi.methods && ["A", "B", "C"].some(function (m) { return r.setsubi.methods[m].use94; });
+    return '<h3 class="sub">どこに確認するか</h3><ul class="confirm">' +
+      "<li>端数処理の方式・条例の上乗せ・経過措置・年齢の基準日：施設のある都道府県・指定都市・中核市の保育担当課（地域型保育は市町村の担当課）</li>" +
+      (any94 ? "<li>附則第94条（朝夕など最低2人の特例）を使えるか、同等者の認定：上と同じ保育担当課</li>" : "") +
+      "<li>配置改善加算を複数取るときの算式：市町村の施設型給付担当課</li>" +
+      "<li>常勤換算、同等者の認定、公定価格の減算：実施機関（上の各課）</li></ul>";
+  }
+
+  function render() {
+    var r = C.calc(gather());
+    showErrors(r);
+    if (r.ok) {
+      var h = '<p class="hint" style="margin-top:0">' + esc(r.typeLabel) + "｜児童 " + r.counts.total + "人（0歳" + r.counts.inf + "・1歳" + r.counts.y1 + "・2歳" + r.counts.y2 + "・3歳" + r.counts.y3 + "・4歳以上" + r.counts.y4p + "）</p>";
+      h += noteList(r);
+      if (r.kind === "child") {
+        h += buildChild(r);
+      } else {
+        h += buildSetsubi(r);
+        h += buildKoutei(r);
+        h += buildKasan(r);
+        h += buildReverse(r);
+      }
+      h += confirmList(r);
+      out.innerHTML = h;
+      lastText = C.copyText(r);
+      copyBtn.disabled = false;
+    } else {
+      var msg = r.empty ? "年齢別の児童数を入れると、ここに結果が出ます。" : "入力の赤字を直すと、結果が出ます。";
+      out.innerHTML = '<p class="empty">' + msg + "</p>";
+      lastText = "";
+      copyBtn.disabled = true;
+    }
+    save();
+  }
+
+  function save() {
+    try {
+      var o = {};
+      TEXT_IDS.forEach(function (id) { o[id] = $(id).value; });
+      CHK_IDS.forEach(function (id) { o[id] = $(id).checked; });
+      SEL_IDS.forEach(function (id) { o[id] = $(id).value; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!o) return;
+      TEXT_IDS.forEach(function (id) { if (typeof o[id] === "string") $(id).value = o[id]; });
+      CHK_IDS.forEach(function (id) { if (typeof o[id] === "boolean") $(id).checked = o[id]; });
+      SEL_IDS.forEach(function (id) { if (typeof o[id] === "string" && $(id).querySelector('option[value="' + o[id] + '"]')) $(id).value = o[id]; });
+    } catch (e) {}
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  function onChange() { applyType(); render(); }
+  typeSel.addEventListener("change", onChange);
+  $("k1").addEventListener("change", onChange);
+  var ids = TEXT_IDS.concat(CHK_IDS, SEL_IDS, ["baseDate", "keika4End"]);
+  ids.forEach(function (id) {
+    var el = $(id);
+    el.addEventListener("input", render);
+    el.addEventListener("change", render);
+  });
+  $("baseDate").value = today();
+  load();
+  applyType();
+  render();
+})();
+</script>
+</body>
+</html>
