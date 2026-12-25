@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>国民健康保険 軽減判定｜7割・5割・2割を世帯収入から逆算</title>
+<meta name="description" content="国民健康保険の7割・5割・2割軽減に当たるかを、世帯員ごとの給与・年金・事業所得から自動判定。擬制世帯主や後期高齢者に移った人も反映し、次の段まであと何円かを所得と収入の両方で逆算します。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/national-health-insurance-reduction-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="国民健康保険 軽減判定｜7割・5割・2割を世帯収入から逆算">
+<meta property="og:description" content="国民健康保険の7割・5割・2割軽減に当たるかを、世帯員ごとの給与・年金・事業所得から自動判定。擬制世帯主や後期高齢者に移った人も反映し、次の段まであと何円かを所得と収入の両方で逆算します。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/national-health-insurance-reduction-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --ok-line: #34a853;
+    --warn: #7a4b00; --warn-bg: #fef3d0; --warn-line: #e8a200;
+    --none: #b3261e; --none-bg: #fdecea; --none-line: #d93025;
+    --neutral-bg: #eef0f3;
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1c3526; --ok-line: #3c8a55;
+      --warn: #fdd663; --warn-bg: #3a3017; --warn-line: #a87a10;
+      --none: #f28b82; --none-bg: #3b1f1e; --none-line: #b3463f;
+      --neutral-bg: #2a2f35;
+      --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .field { margin-bottom: 14px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 52px; font-size: 16px;
+    background-image: var(--chev); background-repeat: no-repeat; background-position: right 20px center; background-size: 14px 9px;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grid .full { grid-column: 1 / -1; }
+  .member { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 4px; margin-bottom: 14px; background: var(--card); }
+  .member-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .member-head h3 { margin: 0; font-size: 17px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.sub { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+  .chip { font: inherit; font-size: 14px; padding: 8px 14px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--text); }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 0; font-weight: 400; margin: 0 0 4px; cursor: pointer; }
+  .chk input { width: 24px; height: 24px; flex: none; margin: 0; }
+  details.opt { border-top: 1px dashed var(--line); margin: 6px 0 12px; padding-top: 4px; }
+  details.opt summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+  .sub-box { background: var(--neutral-bg); border-radius: 10px; padding: 10px 12px 2px; margin: 4px 0 12px; }
+  .center { text-align: center; }
+  /* 結果 */
+  .verdict { border-radius: 12px; padding: 16px; border: 2px solid var(--line); background: var(--neutral-bg); }
+  .verdict .chipst { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 12px; border-radius: 999px; background: var(--card); margin-bottom: 4px; }
+  .verdict .big { font-size: 30px; font-weight: 700; line-height: 1.3; margin: 2px 0; overflow-wrap: anywhere; }
+  .verdict .small { font-size: 15px; margin: 4px 0 0; }
+  .verdict.ok { background: var(--ok-bg); border-color: var(--ok-line); color: var(--ok); }
+  .verdict.check { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+  .verdict.none { background: var(--none-bg); border-color: var(--none-line); color: var(--none); }
+  .verdict.wait { background: var(--neutral-bg); border-color: var(--line); color: var(--text); }
+  .verdict .small { color: var(--text); }
+  .callout { border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: 15px; line-height: 1.65; border: 1px solid; }
+  .callout b.t { display: block; font-size: 16px; margin-bottom: 2px; }
+  .callout p { margin: 4px 0; }
+  .callout.red { background: var(--none-bg); border-color: var(--none-line); }
+  .callout.yellow { background: var(--warn-bg); border-color: var(--warn-line); }
+  .callout.gray { background: var(--neutral-bg); border-color: var(--line); }
+  .callout .where { font-weight: 600; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .pair > div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px; line-height: 1.55; }
+  .pair b { display: block; font-size: 15px; }
+  .lv { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+  .lv > div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 15px; line-height: 1.6; }
+  .lv > div.cur { border-width: 2px; border-color: var(--text); }
+  .lv .lvt { font-weight: 700; }
+  .nw { white-space: nowrap; font-weight: 700; }
+  h3.sec { font-size: 17px; margin: 20px 0 6px; }
+  ul.list { margin: 6px 0; padding-left: 20px; }
+  ul.list li { margin: 4px 0; font-size: 15px; line-height: 1.65; }
+  .person { border-top: 1px solid var(--line); padding: 8px 0; font-size: 15px; line-height: 1.6; }
+  .person b { font-weight: 700; }
+  .muted { color: var(--sub); font-size: 15px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul { margin: 6px 0; padding-left: 22px; }
+  .text li { margin: 4px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--neutral-bg); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid { grid-template-columns: 1fr; }
+    .pair { grid-template-columns: 1fr; }
+    .verdict .big { font-size: 25px; }
+    .text table { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>国民健康保険 軽減判定計算（7割・5割・2割）</h1>
+  <p class="lead">世帯員ごとの給与・年金・事業所得を入れると、7割・5割・2割軽減に当たるかと、「あと何円で段が変わるか」を一画面で出します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">世帯の情報を入れる</h2>
+
+    <div>
+      <div class="field">
+        <label for="year">判定する年度</label>
+        <select id="year">
+          <option value="R8">令和8年度</option>
+          <option value="R7">令和7年度</option>
+          <option value="R9">令和9年度（仮計算）</option>
+        </select>
+        <p class="hint" id="year-desc">令和8年度は、令和7年中の所得で判定します。</p>
+      </div>
+      <div class="field" id="r9box" hidden>
+        <div class="lab">令和9年度の加算額（未発表のため仮の値）</div>
+        <div class="grid">
+          <div>
+            <label for="over5">5割：1人あたり</label>
+            <input id="over5" type="text" inputmode="numeric" autocomplete="off" placeholder="310000" aria-describedby="over5-err">
+            <p class="err" id="over5-err" role="alert" hidden></p>
+          </div>
+          <div>
+            <label for="over2">2割：1人あたり</label>
+            <input id="over2" type="text" inputmode="numeric" autocomplete="off" placeholder="570000" aria-describedby="over2-err">
+            <p class="err" id="over2-err" role="alert" hidden></p>
+          </div>
+        </div>
+        <p class="hint">空のままなら令和8年度の値（31万円・57万円）で仮計算します。</p>
+      </div>
+    </div>
+
+    <div class="lab">例を入れてみる</div>
+    <div class="chips">
+      <button type="button" class="chip" data-ex="single">単身・給与108万円</button>
+      <button type="button" class="chip" data-ex="couple">夫婦・給与118万円と60万円</button>
+      <button type="button" class="chip" data-ex="giseishu">国保外の世帯主（給与300万円）と妻</button>
+      <button type="button" class="chip" data-ex="tokutei">75歳で後期高齢者に移った夫と妻</button>
+    </div>
+
+    <div id="members"></div>
+    <div class="actions">
+      <button type="button" class="btn" id="add">＋ 世帯の人を追加</button>
+      <button type="button" class="btn sub" id="clear">入力を消す</button>
+    </div>
+    <p class="hint">金額は円で入力します（「300万」「250万円」も使えます）。収入がない人は0と入力してください。</p>
+
+    <details class="opt" id="prem-box">
+      <summary>保険料の軽減額の目安も見る（任意）</summary>
+      <p class="hint">お住まいの市区町村の料率表にある金額を入れると、軽減額の目安を出します。所得割は対象外です。</p>
+      <div class="field">
+        <label for="prem-per">均等割（加入者1人あたり・年額）</label>
+        <input id="prem-per" type="text" inputmode="numeric" autocomplete="off" placeholder="例：50000" aria-describedby="prem-per-err">
+        <p class="hint">医療分・後期高齢者支援金分（・介護分）の均等割の合計。</p>
+        <p class="err" id="prem-per-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="prem-child">子ども・子育て支援金分の均等割（加入者1人あたり・年額）</label>
+        <input id="prem-child" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3000" aria-describedby="prem-child-err">
+        <p class="hint">令和8年度から。18歳未満の人の分は、法定軽減の後にさらに全額が減額されます。</p>
+        <p class="err" id="prem-child-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="prem-hh">世帯別平等割（1世帯・年額）</label>
+        <input id="prem-hh" type="text" inputmode="numeric" autocomplete="off" placeholder="例：30000" aria-describedby="prem-hh-err">
+        <p class="err" id="prem-hh-err" role="alert" hidden></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="result-card" aria-labelledby="result-heading">
+    <h2 id="result-heading" style="font-size:20px;margin:0 0 10px">判定結果</h2>
+    <div id="result" aria-live="polite"></div>
+    <div class="actions"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 判定する年度を選びます（既定は令和8年度）。2. 世帯の人ごとに、区分・生年月日・給与収入・年金収入・事業などの所得を入れます。世帯員は「＋ 世帯の人を追加」で増やせます。3. 入力すると自動で判定が出て、「あと何円で何割になるか」が表示されます。</p>
+    <ul>
+      <li><b>世帯主（国保に加入）／加入者</b>：国保に入っている人です。</li>
+      <li><b>国保に入っていない世帯主（擬制世帯主）</b>：会社の健康保険に入っている世帯主など。所得は合計に入りますが、人数には数えません。</li>
+      <li><b>後期高齢者医療へ移った人（特定同一世帯所属者）</b>：75歳になって国保を抜け、同じ世帯にいる人です。所得も人数も数えます。</li>
+      <li><b>国保に入っていない世帯員（世帯主以外）</b>：判定の対象外です。</li>
+    </ul>
+    <p>入力例：単身で給与収入108万円なら、判定所得は43万円で7割軽減（ちょうど基準額）。108万1円なら5割になります。「例を入れてみる」のボタンで試せます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>軽減の判定は、世帯主・国保の加入者・特定同一世帯所属者の「判定所得」を合計して基準額と比べます（国民健康保険法施行令29条の7）。基準額以下なら軽減になります。令和8年度の基準額は次のとおりです。</p>
+    <table>
+      <tr><th>軽減</th><th>基準額（この金額以下）</th></tr>
+      <tr><td>7割</td><td>43万円＋10万円×（給与所得者等の数−1）※給与所得者等が2人以上のときだけ加算</td></tr>
+      <tr><td>5割</td><td>7割の基準額＋31万円×（被保険者数＋特定同一世帯所属者数）</td></tr>
+      <tr><td>2割</td><td>7割の基準額＋57万円×（被保険者数＋特定同一世帯所属者数）</td></tr>
+    </table>
+    <p>令和7年度は5割が30.5万円、2割が56万円です。令和7年度を選ぶと使う旧い給与所得の表（162.5万円付近の補正行を含む）は、原典を再取得できていません。境目付近の結果は、市区町村の表と照合してください。令和9年度の加算額は未発表のため、このツールでは仮計算になります。</p>
+    <p>判定所得は、収入から所得を求めた金額で、基礎控除や社会保険料控除などの所得控除は引きません。給与収入は給与所得控除（令和7年分から最低65万円）、年金収入は公的年金等控除で所得に換算します。65歳以上は、年金の所得からさらに15万円を引きます（15万円に満たなければ0）。給与と年金の両方がある人は、所得金額調整控除（最大10万円）を給与所得から引きます。事業専従者への給与は、払った側に足し戻し、受け取った側は給与なしとして扱います。</p>
+    <p>給与所得者等の数は、給与収入が55万円を超える人、給与がなくて年金収入が60万円（65歳以上は125万円）を超える人を数えます。ちょうど55万円は数えません。</p>
+    <p>計算例：夫の給与収入118万円（給与所得53万円）と妻の給与収入60万円（給与所得0円）の世帯。どちらも55万円を超えるので給与所得者等は2人で、基準額は43万円＋10万円＝53万円。判定所得53万円は基準以下なので7割軽減です。</p>
+    <p>「あと何円」の逆算は、世帯の判定所得と各段の基準額の差（所得ベース）と、その人の給与収入または年金収入をいくらまで動かせるか（収入ベース）の両方を出します。給与所得控除は4,000円刻みで、給与所得者等の数も収入で変わるため、2つは一致しないことがあります。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は目安です。実際の判定と保険料は、お住まいの市区町村の国保窓口で確かめてください。</li>
+      <li>令和7年度を選んだときの給与所得の換算（旧い表）は、原典の再取得ができていません。境目付近は、お住まいの市区町村の表と照合してください。</li>
+      <li>基準日は賦課期日の4月1日です。年度の途中で世帯員が増減しても、判定は変わらないのが原則です。</li>
+      <li>世帯主か加入者か特定同一世帯所属者に、所得を申告していない人がいると、軽減の判定ができません（収入がない人も申告が必要です）。申告後の扱いは市区町村にご確認ください。</li>
+      <li>軽減されるのは均等割と平等割だけで、所得割は対象外です。未就学児はさらに均等割が5割減り、18歳未満は子ども・子育て支援金分の均等割が全額減額されます。</li>
+      <li>次の点は取り扱いが定まっていないため、結果を断定せず「要確認」として併記します：後期高齢者医療に移った人の世帯主が変わった場合、専従者給与を受けた人を給与所得者等に数えるか、青色申告特別控除の前後どちらで判定するか。</li>
+      <li>遺族年金・障害年金・雇用保険などの非課税の収入、退職所得は入れません。譲渡所得・配当などは、判定用の所得を「事業・その他の所得」に入れてください。繰越損失は使いません。</li>
+      <li>85万円超の所得金額調整控除、自治体独自の減免、6割・4割や5割・3割の代替軽減を使う自治体、国民健康保険税の自治体の細かい扱いは対象外です。端数処理は自治体によります。</li>
+    </ul>
+    <p>根拠：国民健康保険法施行令（29条の7・29条の7の2・附則5条）、地方税法314条の2第2項第1号。いずれもe-Gov法令検索で確認できます。</p>
+
+    <h2>よくある質問</h2>
+    <h3>世帯主が国保に入っていなくても、軽減判定に所得が入りますか？</h3>
+    <p>入ります。会社の健康保険に入っている世帯主は「擬制世帯主」と呼ばれ、所得は判定の合計に加わります。ただし人数（5割・2割の加算に掛ける数）には数えません。</p>
+    <h3>75歳になって後期高齢者医療に移った人は、人数に数えますか？</h3>
+    <p>同じ世帯にいる間は「特定同一世帯所属者」として、所得も人数も数えます。ただし移ったあとに世帯主が変わった場合の扱いは自治体の案内が分かれており、このツールは算入ありとなしの両方を表示します。</p>
+    <h3>所得を申告していないと、軽減は受けられませんか？</h3>
+    <p>所得の申告がない人がいると判定ができず、軽減されません。収入がない人も申告が必要です。申告したあとにさかのぼって軽減されるかどうかは、市区町村によります。</p>
+    <h3>5割・2割の基準額はいくらですか？</h3>
+    <p>令和8年度は、5割が「43万円＋31万円×人数」、2割が「43万円＋57万円×人数」です（給与所得者等が2人以上なら10万円×（人数−1）を加えます）。単身なら、7割が43万円、5割が74万円、2割が100万円です。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var MAX = 1e10; /* 100億円 */
+
+  /* 年度の設定値（仕様メモ§9）。令和9年度の加算額・給与表は未発表なので令和8年度値で仮計算 */
+  var CFG = {
+    R8: { label: "令和8年度", fyStart: "2026-04-01", base: 430000, p5: 310000, p2: 570000, add: 100000, table: "new", age65: "1961-01-01", provisional: false },
+    R7: { label: "令和7年度", fyStart: "2025-04-01", base: 430000, p5: 305000, p2: 560000, add: 100000, table: "old", age65: "1960-01-01", provisional: false },
+    R9: { label: "令和9年度", fyStart: "2027-04-01", base: 430000, p5: 310000, p2: 570000, add: 100000, table: "new", age65: "1962-01-01", provisional: true }
+  };
+  var WAGE_EARNER = 550000; /* 給与収入がこの金額「超」で給与所得者等 */
+  var PEN_U65 = 600000; /* 年金収入がこの金額「超」（65歳未満） */
+  var PEN_O65 = 1250000; /* 同（65歳以上。本則110万円を附則5条で読み替え） */
+  var PEN_DED_O65 = 150000; /* 65歳以上の年金所得から引く金額 */
+  var CONFIRM = "お住まいの市区町村の国民健康保険の窓口";
+
+  /** 入力の文字を整える：全角→半角、空白・カンマを除く、いろいろなマイナス記号を "-" に */
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 金額（円）を読み取る。「300万」「250万円」「1,080,000円」も可。opt: { min, max } */
+  function parseMoney(s, opt) {
+    opt = opt || {};
+    var min = opt.min === undefined ? 0 : opt.min;
+    var max = opt.max === undefined ? MAX : opt.max;
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/円$/, "");
+    var mult = 1;
+    if (/万$/.test(t)) { mult = 10000; t = t.slice(0, -1); }
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { ok: false, error: "金額として読み取れません。", fix: "数字で入力してください（例：1080000、108万）。" };
+    }
+    var x = Number(t) * mult;
+    var v = Math.round(x);
+    if (Math.abs(x - v) > 1e-6) return { ok: false, error: "円未満（小数）は使えません。", fix: "整数（円）で入力してください。" };
+    if (v < min) {
+      if (min === 0) return { ok: false, error: "マイナスの金額は入力できません。", fix: "0以上の金額（円）で入力してください。" };
+      return { ok: false, error: "小さすぎます。", fix: formatNumber(min) + "円以上で入力してください。" };
+    }
+    if (v > max) return { ok: false, error: "大きすぎます。", fix: "100億円以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  function formatNumber(v) {
+    return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 });
+  }
+
+  /* ---------- 日付・年齢 ---------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function daysIn(y, m) {
+    if (m === 2) return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28;
+    return [4, 6, 9, 11].indexOf(m) >= 0 ? 30 : 31;
+  }
+  /** 生年月日を読み取る（YYYY-MM-DD・YYYY/M/D・YYYY年M月D日・YYYYMMDD） */
+  function parseBirth(s, yk) {
+    var cfg = CFG[yk] || CFG.R8;
+    var t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    t = t.replace(/\s/g, "");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    var fix = "1960-05-12 または 19600512 の形で入力してください。";
+    if (!m) return { ok: false, error: "生年月日として読み取れません。", fix: fix };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > daysIn(y, mo)) return { ok: false, error: "存在しない日付です（" + y + "年" + mo + "月" + d + "日）。", fix: "月と日を確かめて、" + fix };
+    var v = y + "-" + pad(mo) + "-" + pad(d);
+    if (y < 1900) return { ok: false, error: "1900年より前は入力できません。", fix: "西暦で、" + fix };
+    if (v > cfg.fyStart) return { ok: false, error: "賦課期日（" + cfg.fyStart.replace(/-0?/g, function (x, i) { return i === 4 ? "年" : "月"; }) + "日）より後の生年月日です。", fix: "生まれた日を確かめて、" + fix };
+    return { ok: true, value: v };
+  }
+  /** 判定年の12月31日時点で65歳以上か（令和8年度は1961-01-01以前生まれ） */
+  function isOver65(birth, yk) {
+    return !!birth && birth <= (CFG[yk] || CFG.R8).age65;
+  }
+  /** 「n歳に達する日（誕生日の前日）以後の最初の3月31日」が賦課期日（4月1日）以後か */
+  function untilMar31(birth, years, fyStart) {
+    var p = birth.split("-");
+    var d = new Date(Date.UTC(+p[0] + years, +p[1] - 1, +p[2]));
+    d.setUTCDate(d.getUTCDate() - 1);
+    var y = d.getUTCFullYear();
+    if (d.getUTCMonth() > 2) y += 1;
+    return y + "-03-31" >= fyStart;
+  }
+  function childStatus(birth, yk) {
+    if (!birth || !/^\d{4}-\d{2}-\d{2}$/.test(birth)) return { preschool: false, under18: false };
+    var f = (CFG[yk] || CFG.R8).fyStart;
+    return { preschool: untilMar31(birth, 6, f), under18: untilMar31(birth, 18, f) };
+  }
+
+  /* ---------- 収入→所得 ---------- */
+  /** 給与収入→給与所得（住民税の表。A＝4,000円未満切捨て、円未満切捨て） */
+  function wageIncome(W, yk) {
+    var old = (CFG[yk] || CFG.R8).table === "old";
+    W = Math.floor(W);
+    if (W <= 0) return 0;
+    var A = Math.floor(W / 4000) * 4000;
+    if (old) {
+      if (W <= 550999) return 0;
+      if (W <= 1618999) return W - 550000;
+      if (W <= 1619999) return 1069000;
+      if (W <= 1621999) return 1070000;
+      if (W <= 1623999) return 1072000;
+      if (W <= 1627999) return 1074000;
+      if (W <= 1799999) return A / 10 * 6 + 100000;
+      if (W <= 3599999) return A / 10 * 7 - 80000;
+    } else {
+      if (W <= 650999) return 0;
+      if (W <= 1900000) return W - 650000;
+      if (W <= 3599999) return A / 10 * 7 - 80000;
+    }
+    if (W <= 6599999) return A / 5 * 4 - 440000;
+    if (W <= 8499999) return Math.floor(W * 9 / 10) - 1100000;
+    return W - 1950000;
+  }
+  /** 公的年金等の収入→雑所得（65歳以上の15万円控除の前）。other＝年金以外の所得の合計 */
+  function pensionIncome(P, o65, other) {
+    P = Math.floor(P);
+    if (P <= 0) return 0;
+    var red = other > 20000000 ? 200000 : other > 10000000 ? 100000 : 0; /* 控除が減る分 */
+    var v;
+    if (P >= 10000000) v = P - 1955000 + red;
+    else if (P >= 7700000) v = Math.floor(P * 95 / 100) - 1455000 + red;
+    else if (P >= 4100000) v = Math.floor(P * 85 / 100) - 685000 + red;
+    else if (o65) v = P >= 3300000 ? Math.floor(P * 75 / 100) - 275000 + red : Math.max(0, P - (1100000 - red));
+    else v = P >= 1300000 ? Math.floor(P * 75 / 100) - 275000 + red : Math.max(0, P - (600000 - red));
+    return v;
+  }
+
+  /* ---------- 世帯の判定 ---------- */
+  function getCfg(yk, opt) {
+    var c = CFG[yk] || CFG.R8;
+    var o = { fyStart: c.fyStart, base: c.base, p5: c.p5, p2: c.p2, add: c.add, provisional: c.provisional, label: c.label };
+    if (yk === "R9" && opt) {
+      if (opt.over5 != null) o.p5 = opt.over5;
+      if (opt.over2 != null) o.p2 = opt.over2;
+    }
+    return o;
+  }
+
+  /** 1人分：mode { excludeU1, senjuK, blueBack } */
+  function evalPerson(m, yk, mode, flags) {
+    var role = m.role === "head" ? "insured" : m.role;
+    if (role === "outside") return { counted: false, why: "国保に入っていない世帯員（世帯主以外）は判定の対象外" };
+    if (role === "tokutei" && mode.excludeU1 && m.u1) {
+      if (m.isHead) role = "giseishu";
+      else return { counted: false, why: "世帯主が変わり、国保外の世帯員として算入しない" };
+    }
+    var wage = m.wage || 0, pen = m.pension || 0;
+    var o65 = isOver65(m.birth, yk);
+    var w0 = wageIncome(wage, yk);
+    var other0 = (m.other || 0) + (m.senjuPaid || 0) + (mode.blueBack ? (m.blue || 0) : 0);
+    var p0 = pen > 0 ? pensionIncome(pen, o65, w0 + other0) : 0;
+    var adj = w0 > 0 && p0 > 0 ? Math.max(0, Math.min(w0, 100000) + Math.min(p0, 100000) - 100000) : 0;
+    var w;
+    var jl = !!m.jobless && role !== "giseishu";
+    if (jl) { w = Math.floor(w0 * 30 / 100) - adj; flags.u5 = true; } /* 30%を先に掛け、そのあと調整控除（U5） */
+    else w = w0 - adj;
+    if (w < 0) w = 0;
+    var p = p0;
+    if (o65 && pen > 0) p = Math.max(0, p0 - PEN_DED_O65);
+    var S = Math.max(0, w + p + other0);
+    var k = 0;
+    var senjuK = !!mode.senjuK && (m.senjuReceived || 0) > WAGE_EARNER;
+    if (wage > WAGE_EARNER || senjuK) k = 1;
+    else if (pen > (o65 ? PEN_O65 : PEN_U65)) k = 1;
+    return { counted: true, role: role, S: S, k: k, n: role === "insured" || role === "tokutei" ? 1 : 0, w: w, p: p, other: other0, o65: o65, jobless: jl, senjuIgnored: (m.senjuReceived || 0) > 0 && !senjuK };
+  }
+
+  function scenario(members, yk, mode, cfg, flags) {
+    var S = 0, k = 0, n = 0, unrep = false, persons = [];
+    for (var i = 0; i < members.length; i++) {
+      var e = evalPerson(members[i], yk, mode, flags);
+      e.idx = i;
+      persons.push(e);
+      if (!e.counted) continue;
+      if (members[i].unreported) unrep = true;
+      S += e.S; k += e.k; n += e.n;
+    }
+    var B7 = cfg.base + cfg.add * Math.max(0, k - 1);
+    var B5 = B7 + cfg.p5 * n;
+    var B2 = B7 + cfg.p2 * n;
+    var tier = S <= B7 ? 7 : S <= B5 ? 5 : S <= B2 ? 2 : 0;
+    return { S: S, k: k, n: n, B7: B7, B5: B5, B2: B2, tier: tier, unreported: unrep, persons: persons };
+  }
+
+  function rankOf(tier) { return tier === null || tier === undefined ? -1 : tier; }
+
+  /** 世帯を判定する。members は数値版（円の整数）。opt: { over5, over2 }（令和9年度の手入力） */
+  function judge(members, yk, opt) {
+    var cfg = getCfg(yk, opt);
+    var flags = {};
+    var main = scenario(members, yk, {}, cfg, flags);
+    var out = { ok: true, provisional: cfg.provisional, oldTable: (CFG[yk] || CFG.R8).table === "old", yearLabel: cfg.label, flags: flags, alts: [], needConfirm: false };
+    for (var key in main) out[key] = main[key];
+    if (main.unreported) { out.tier = null; out.unreported = true; out.levels = []; out.reverse = null; return out; }
+    var hasU1 = false, hasU2 = false, hasU4 = false, i;
+    for (i = 0; i < members.length; i++) {
+      var m = members[i];
+      if (m.role === "tokutei" && m.u1) hasU1 = true;
+      if ((m.senjuReceived || 0) > WAGE_EARNER) hasU2 = true;
+      if ((m.blue || 0) > 0 && m.role !== "outside") hasU4 = true;
+    }
+    function alt(key, mode) {
+      var a = scenario(members, yk, mode, cfg, {});
+      a.key = key;
+      return a;
+    }
+    if (hasU1) out.alts.push(alt("u1", { excludeU1: true }));
+    if (hasU2) { var a2 = alt("u2", { senjuK: true }); if (a2.k !== main.k) out.alts.push(a2); }
+    if (hasU4) out.alts.push(alt("u4", { blueBack: true }));
+    for (i = 0; i < out.alts.length; i++) if (out.alts[i].tier !== main.tier) out.needConfirm = true;
+    var B = { 7: main.B7, 5: main.B5, 2: main.B2 };
+    out.levels = [7, 5, 2].map(function (r) { return { rate: r, B: B[r], diff: main.S - B[r], hit: main.S <= B[r] }; });
+    var room = null, need = null, next = null;
+    if (main.tier === 7) { room = main.B7 - main.S; }
+    else if (main.tier === 5) { room = main.B5 - main.S; need = main.S - main.B7; next = 7; }
+    else if (main.tier === 2) { room = main.B2 - main.S; need = main.S - main.B5; next = 5; }
+    else { need = main.S - main.B2; next = 2; }
+    out.reverse = { room: room, need: need, nextTier: next };
+    return out;
+  }
+
+  function copyMembers(members) { return members.map(function (m) { var c = {}; for (var k in m) c[k] = m[k]; return c; }); }
+
+  /**
+   * 収入ベースの逆算：idx 番目の人の field（"wage" か "pension"）を動かして、今の段を保てる上限と、
+   * 1つ上の段（より軽い負担）に入る上限を探す。収入ごとにkも計算し直す。
+   */
+  function reverseRevenue(members, yk, idx, field, opt) {
+    var cfg = getCfg(yk, opt);
+    var cur = members[idx][field] || 0;
+    function tierAt(v) {
+      var ms = copyMembers(members);
+      ms[idx][field] = v;
+      return scenario(ms, yk, {}, cfg, {}).tier;
+    }
+    var r0 = tierAt(cur);
+    var STEP = 20000, CAP = 100000000;
+    var out = { cur: cur, tier: r0, keepMax: null, keepBy: null, unlimited: false, better: null };
+    if (r0 > 0) {
+      var good = cur, bad = null, v = cur + STEP;
+      while (v <= CAP) {
+        if (rankOf(tierAt(v)) < rankOf(r0)) { bad = v; break; }
+        good = v; v += STEP;
+      }
+      if (bad === null) out.unlimited = true;
+      else {
+        while (bad - good > 1) {
+          var mid = Math.floor((good + bad) / 2);
+          if (rankOf(tierAt(mid)) < rankOf(r0)) bad = mid; else good = mid;
+        }
+        out.keepMax = good; out.keepBy = good - cur;
+      }
+    }
+    if (r0 < 7) {
+      var hi = cur, lo = null, w = cur - STEP;
+      while (true) {
+        if (w < 0) w = 0;
+        if (rankOf(tierAt(w)) > rankOf(r0)) { lo = w; break; }
+        if (w === 0) break;
+        hi = w; w -= STEP;
+      }
+      if (lo !== null) {
+        while (hi - lo > 1) {
+          var m2 = Math.floor((lo + hi) / 2);
+          if (rankOf(tierAt(m2)) > rankOf(r0)) lo = m2; else hi = m2;
+        }
+        out.better = { tier: tierAt(lo), max: lo, decreaseBy: cur - lo };
+      }
+    }
+    return out;
+  }
+
+  /** 軽減額の目安（均等割・平等割のみ。未就学児の追加5割、18歳未満の子ども分の全額減額）。端数は円未満切捨て */
+  function reduction(o) {
+    var yk = o.year || "R8";
+    var num = { 7: 3, 5: 5, 2: 8 }[o.tier] || 10; /* 軽減後に残る割合（/10） */
+    var rows = [], before = 0, after = 0;
+    for (var i = 0; i < o.members.length; i++) {
+      var m = o.members[i];
+      if (m.role !== "insured" && m.role !== "head") continue;
+      var cs = childStatus(m.birth, yk);
+      var per = o.per || 0, ch = o.child || 0;
+      var pa = Math.floor(per * num / 10);
+      var ca = Math.floor(ch * num / 10);
+      if (cs.preschool) { pa = Math.floor(pa / 2); ca = Math.floor(ca / 2); }
+      if (cs.under18) ca = 0;
+      rows.push({ idx: i, preschool: cs.preschool, under18: cs.under18, perBefore: per, perAfter: pa, childBefore: ch, childAfter: ca, reduced: per + ch - pa - ca });
+      before += per + ch; after += pa + ca;
+    }
+    var hh = o.hh || 0;
+    var ha = Math.floor(hh * num / 10);
+    before += hh; after += ha;
+    return { rows: rows, hhBefore: hh, hhAfter: ha, before: before, after: after, reduced: before - after };
+  }
+
+  /** 画面の入力（文字列）から判定まで。成功 { ok:true, result, members }／空 { ok:false, empty:true }／失敗 { ok:false, errors } */
+  function calc(raw) {
+    var yk = CFG[raw.year] ? raw.year : "R8";
+    var errors = {}, any = false;
+    var opt = {};
+    if (yk === "R9") {
+      var f5 = parseMoney(raw.over5, { min: 0, max: 10000000 });
+      var f2 = parseMoney(raw.over2, { min: 0, max: 10000000 });
+      if (!f5.ok && !f5.empty) errors.over5 = f5;
+      if (!f2.ok && !f2.empty) errors.over2 = f2;
+      if (f5.ok) opt.over5 = f5.value;
+      if (f2.ok) opt.over2 = f2.value;
+    }
+    var members = [];
+    var list = raw.members || [];
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      var m = { role: r.role || "insured", birth: "", wage: 0, pension: 0, other: 0, blue: 0, senjuPaid: 0, senjuReceived: 0, unreported: false, jobless: false, u1: false, isHead: false };
+      members.push(m);
+      if (m.role === "outside") continue;
+      var spec = [["wage", 0], ["pension", 0], ["other", -MAX], ["blue", 0], ["senjuPaid", 0], ["senjuReceived", 0]];
+      for (var j = 0; j < spec.length; j++) {
+        var f = spec[j][0];
+        var p = parseMoney(r[f], { min: spec[j][1], max: MAX });
+        if (p.ok) { m[f] = p.value; any = true; }
+        else if (!p.empty) errors[i + "." + f] = p;
+      }
+      var b = parseBirth(r.birth, yk);
+      if (b.ok) m.birth = b.value;
+      else if (!b.empty) errors[i + ".birth"] = b;
+      else if (m.pension > 0) errors[i + ".birth"] = { ok: false, error: "年金収入を入れたときは生年月日が必要です。", fix: "65歳以上かどうかで計算が変わります。1960-05-12 の形で入力してください。" };
+      m.unreported = !!r.unreported;
+      if (m.unreported) any = true;
+      m.jobless = !!r.jobless;
+      m.u1 = !!r.u1;
+      m.isHead = !!r.isHead;
+    }
+    var pr = raw.premium || {}, premAny = false, prem = {};
+    ["per", "hh", "child"].forEach(function (key) {
+      var p = parseMoney(pr[key], { min: 0, max: 1000000000 });
+      if (p.ok) { prem[key] = p.value; premAny = true; }
+      else if (!p.empty) errors["prem." + key] = p;
+    });
+    for (var ek in errors) return { ok: false, errors: errors };
+    if (!any) return { ok: false, empty: true };
+    var result = judge(members, yk, opt);
+    if (result.tier !== null && premAny) result.reduction = reduction({ tier: result.tier, per: prem.per, hh: prem.hh, child: prem.child, year: yk, members: members });
+    result.revenue = [];
+    if (result.tier !== null) {
+      for (var q = 0; q < members.length && result.revenue.length < 4; q++) {
+        var mm = members[q];
+        if (mm.role === "outside") continue;
+        if (mm.wage > 0) result.revenue.push({ idx: q, field: "wage", rv: reverseRevenue(members, yk, q, "wage", opt) });
+        if (mm.pension > 0 && result.revenue.length < 4) result.revenue.push({ idx: q, field: "pension", rv: reverseRevenue(members, yk, q, "pension", opt) });
+      }
+    }
+    return { ok: true, result: result, members: members };
+  }
+
+  /* ---------- 表示とコピー文で共通の文言 ---------- */
+  var ALT_INFO = {
+    u1: { title: "【要確認】後期高齢者医療に移った人の世帯主が変わった場合",
+      why: "条文には世帯主の条件がありませんが、移行後に世帯主が変わると適用されないと案内する市区町村もあります。算入する場合としない場合の両方を出します。",
+      mainLab: "算入あり（上の判定）", altLab: "算入なし" },
+    u2: { title: "【要確認】事業専従者給与を受け取った人を給与所得者等の数に数えるか",
+      why: "上の判定は、数えない（基準額が低め＝安全側）で計算しています。数えると基準額が10万円変わります。",
+      mainLab: "数えない（上の判定）", altLab: "数える" },
+    u4: { title: "【要確認】青色申告特別控除を引いた後の所得で判定するか",
+      why: "上の判定は、控除後の所得で計算しています。市区町村によって扱いが異なる可能性があるため、控除前の場合も参考に出します。",
+      mainLab: "控除後（上の判定）", altLab: "控除前（参考）" }
+  };
+  var PROV_NOTE = "5割・2割の加算額と給与所得控除の表が未発表のため、令和8年度の値（または手入力の加算額）で仮に計算しています。発表後に値を更新します。";
+  var OLD_NOTE = "令和7年度の給与所得の表（162.5万円付近の補正行）は、原典を再取得できていません。境目付近の結果は、市区町村の表と照合してください。";
+  function yenS(n) { return formatNumber(n) + "円"; }
+  function tierLabel(t) { return t ? t + "割軽減" : "軽減なし"; }
+  function sknLabel(a) { return "判定所得 " + yenS(a.S) + "・給与所得者等 " + a.k + "人・人数 " + a.n + "人（基準額：7割 " + yenS(a.B7) + "／5割 " + yenS(a.B5) + "／2割 " + yenS(a.B2) + "）"; }
+  /** 結果コピー用の文章。画面の比較ブロックと同じ内容（別パターン・要確認・確認先）を入れる */
+  function copyText(r) {
+    var L = [], head = "国民健康保険 軽減判定（" + r.yearLabel + (r.provisional ? "・仮計算" : "") + "）：", i;
+    if (r.unreported) {
+      L.push(head + "判定できません（所得未申告の人がいます）");
+    } else {
+      var mark = r.provisional && r.needConfirm ? "（仮計算・要確認）" : r.provisional ? "（仮計算）" : r.needConfirm ? "（要確認）" : "";
+      L.push(head + tierLabel(r.tier) + mark + "／判定所得 " + yenS(r.S) + "・給与所得者等 " + r.k + "人・人数 " + r.n + "人");
+    }
+    if (r.provisional) L.push("※令和9年度は仮計算です。" + PROV_NOTE);
+    if (r.oldTable) L.push("※" + OLD_NOTE);
+    if (!r.unreported) {
+      for (i = 0; i < r.alts.length; i++) {
+        var a = r.alts[i], info = ALT_INFO[a.key], diff = a.tier !== r.tier;
+        L.push(info.title);
+        L.push("・" + info.mainLab + "：" + tierLabel(r.tier) + "／" + sknLabel(r));
+        L.push("・" + info.altLab + "：" + tierLabel(a.tier) + "／" + sknLabel(a));
+        L.push(diff ? "考え方によって結果が分かれます。どちらの扱いが適用されるかは決められないため、" + CONFIRM + "で確かめてください。"
+          : "どちらの考え方でも同じ段になりますが、扱いが分かれる点を含むため、念のため" + CONFIRM + "で確かめてください。");
+      }
+      if (r.flags && r.flags.u5) L.push("【注意】失業特例の計算順序は仮の順序で計算しています。境目付近では結果が変わる場合があるため、" + CONFIRM + "で確かめてください。");
+      for (i = 0; i < r.levels.length; i++) {
+        var lv = r.levels[i];
+        L.push(lv.rate + "割 基準額 " + yenS(lv.B) + "（" + (lv.hit ? "以下" : "超過 " + yenS(lv.diff)) + "）");
+      }
+      if (r.reduction) {
+        var d = r.reduction;
+        L.push("軽減額の目安 " + yenS(d.reduced) + "（軽減前 " + yenS(d.before) + " → 軽減後 " + yenS(d.after) + "）" + (r.needConfirm ? "※上の「要確認」の考え方によって変わります" : ""));
+      }
+    }
+    L.push("※目安です。確認先：" + CONFIRM);
+    return L.join("\n");
+  }
+
+  return {
+    CONFIRM: CONFIRM, ALT_INFO: ALT_INFO, PROV_NOTE: PROV_NOTE, OLD_NOTE: OLD_NOTE, copyText: copyText, sknLabel: sknLabel, normalizeNumber: normalizeNumber, parseMoney: parseMoney, formatNumber: formatNumber,
+    parseBirth: parseBirth, isOver65: isOver65, childStatus: childStatus, wageIncome: wageIncome, pensionIncome: pensionIncome,
+    judge: judge, reverseRevenue: reverseRevenue, reduction: reduction, calc: calc
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "national-health-insurance-reduction-calculator:v1"; /* localStorage のキーはツール名で始める */
+  var $ = function (id) { return document.getElementById(id); };
+  var ROLES = [
+    ["head", "世帯主（国保に加入）"],
+    ["insured", "加入者（世帯主以外）"],
+    ["giseishu", "擬制世帯主"],
+    ["tokutei", "特定同一世帯所属者"],
+    ["outside", "国保外の世帯員"]
+  ];
+  var ROLE_DESC = {
+    head: "国保に加入している世帯主です。",
+    insured: "世帯主以外で、国保に加入している人です。",
+    giseishu: "国保に入っていない世帯主（会社の健康保険に入っている世帯主など）です。所得は合計に入りますが、人数には数えません。",
+    tokutei: "後期高齢者医療へ移った人（特定同一世帯所属者）です。所得も人数も数えます。",
+    outside: "国保に入っていない世帯主以外の人です。判定の対象外です。"
+  };
+  var YEAR_DESC = {
+    R8: "令和8年度は、令和7年中の所得で判定します。",
+    R7: "令和7年度は、令和6年中の所得で判定します。",
+    R9: "令和9年度は仮計算です（令和8年中の所得で判定）。"
+  };
+  var SHORT = { head: "世帯主", insured: "加入者", giseishu: "擬制世帯主", tokutei: "特定同一世帯所属者", outside: "国保外の世帯員" };
+  var MAXM = 8;
+  var nextId = 0;
+  var state = { year: "R8", over5: "", over2: "", members: [], premium: { per: "", hh: "", child: "" } };
+  var lastText = "";
+
+  function yen(n) { return C.formatNumber(n) + "円"; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function tierName(t) { return t ? t + "割軽減" : "軽減なし"; }
+
+  function blankMember(role) {
+    return { id: nextId++, role: role, birth: "", wage: "", pension: "", other: "", blue: "", senjuPaid: "", senjuReceived: "", unreported: false, jobless: false, u1: "0", isHead: "1" };
+  }
+
+  /* ---------- 入力欄の組み立て ---------- */
+  function fld(id, f, label, hint, ph, val) {
+    return '<div class="field"><label for="m' + id + "-" + f + '">' + label + '</label>' +
+      '<input id="m' + id + "-" + f + '" data-f="' + f + '" type="text" inputmode="' + (f === "birth" ? "numeric" : "text") + '" autocomplete="off" placeholder="' + ph + '" value="' + esc(val) + '" aria-describedby="m' + id + "-" + f + '-err">' +
+      (hint ? '<p class="hint">' + hint + "</p>" : "") +
+      '<p class="err" id="m' + id + "-" + f + '-err" role="alert" hidden></p></div>';
+  }
+  function chk(id, f, label, on) {
+    return '<label class="chk" data-w="' + f + '"><input type="checkbox" data-f="' + f + '" id="m' + id + "-" + f + '"' + (on ? " checked" : "") + "> <span>" + label + "</span></label>";
+  }
+  function memberHTML(m, index) {
+    var id = m.id;
+    var opts = ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (m.role === r[0] ? " selected" : "") + ">" + r[1] + "</option>"; }).join("");
+    return '<div class="member" data-id="' + id + '">' +
+      '<div class="member-head"><h3>世帯員 <span class="num">' + (index + 1) + "</span></h3>" +
+      (index > 0 ? '<button type="button" class="btn sub rm" data-id="' + id + '" aria-label="世帯員' + (index + 1) + 'を削除">削除</button>' : "") + "</div>" +
+      '<div class="field"><label for="m' + id + '-role">区分</label><select id="m' + id + '-role" data-f="role">' + opts + '</select><p class="hint role-desc">' + ROLE_DESC[m.role] + "</p></div>" +
+      '<p class="hint" data-show="outside">国保に入っていない世帯主以外の人は、判定の対象外です。入力は不要です。</p>' +
+      '<div data-hide="outside">' +
+      '<div class="grid">' +
+      fld(id, "birth", "生年月日", "年金収入がある人は必須。例：1960-05-12", "1960-05-12", m.birth) +
+      fld(id, "wage", "給与収入（年額）", "源泉徴収票の「支払金額」", "例：1080000", m.wage) +
+      fld(id, "pension", "公的年金の収入（年額）", "遺族年金・障害年金は入れません", "例：1680000", m.pension) +
+      fld(id, "other", "事業・その他の所得（年額）", "事業所得は青色申告特別控除<b>後</b>の金額。赤字はマイナスで", "例：450000", m.other) +
+      "</div>" +
+      chk(id, "unreported", "所得を申告していない（未申告）", m.unreported) +
+      '<div data-hide="giseishu">' + chk(id, "jobless", "会社都合などの離職（非自発的失業）で、給与所得を30%で判定する特例を使う", m.jobless) + "</div>" +
+      '<div data-show="tokutei" class="sub-box"><div class="field"><label for="m' + id + '-u1">後期高齢者医療に移ったあとの世帯主</label>' +
+      '<select id="m' + id + '-u1" data-f="u1"><option value="0"' + (m.u1 === "0" ? " selected" : "") + '>変わっていない</option><option value="1"' + (m.u1 === "1" ? " selected" : "") + '>変わった／分からない</option></select></div>' +
+      '<div class="field" data-show="u1"><label for="m' + id + '-isHead">この人は、今の世帯主ですか</label>' +
+      '<select id="m' + id + '-isHead" data-f="isHead"><option value="1"' + (m.isHead === "1" ? " selected" : "") + '>はい（今も世帯主）</option><option value="0"' + (m.isHead === "0" ? " selected" : "") + ">いいえ（ほかの人が世帯主）</option></select>" +
+      '<p class="hint">世帯主が変わった場合の扱いは自治体の案内が分かれるため、算入あり・なしの両方を表示します。</p></div></div>' +
+      '<details class="opt"><summary>事業専従者・青色申告の入力（該当する人だけ）</summary>' +
+      '<div class="grid">' +
+      fld(id, "blue", "青色申告特別控除の額", "事業所得を控除前の場合の参考結果を併記します", "例：650000", m.blue) +
+      fld(id, "senjuPaid", "支払った専従者給与（事業主の人）", "青色専従者給与・専従者控除の合計。足し戻します", "例：700000", m.senjuPaid) +
+      fld(id, "senjuReceived", "受け取った専従者給与（専従者の人）", "給与なしとして扱います", "例：700000", m.senjuReceived) +
+      "</div></details>" +
+      "</div></div>";
+  }
+
+  function syncCard(card) {
+    var role = card.querySelector('[data-f="role"]').value;
+    var rd = card.querySelector(".role-desc");
+    if (rd) rd.textContent = ROLE_DESC[role] || "";
+    var u1 = card.querySelector('[data-f="u1"]');
+    var u1v = u1 ? u1.value : "0";
+    var nodes = card.querySelectorAll("[data-show],[data-hide]");
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i], s = el.getAttribute("data-show"), h = el.getAttribute("data-hide");
+      var hide = false;
+      if (s) hide = s === "u1" ? !(role === "tokutei" && u1v === "1") : s !== role;
+      if (h && h === role) hide = true;
+      el.hidden = hide;
+    }
+  }
+
+  function buildMembers() {
+    $("members").innerHTML = state.members.map(memberHTML).join("");
+    var cards = $("members").querySelectorAll(".member");
+    for (var i = 0; i < cards.length; i++) syncCard(cards[i]);
+    $("add").disabled = state.members.length >= MAXM;
+  }
+
+  function collect() {
+    state.year = $("year").value;
+    state.over5 = $("over5").value;
+    state.over2 = $("over2").value;
+    state.premium = { per: $("prem-per").value, hh: $("prem-hh").value, child: $("prem-child").value };
+    var cards = $("members").querySelectorAll(".member");
+    for (var i = 0; i < cards.length; i++) {
+      var id = +cards[i].getAttribute("data-id");
+      var m = state.members.filter(function (x) { return x.id === id; })[0];
+      if (!m) continue;
+      var ins = cards[i].querySelectorAll("[data-f]");
+      for (var j = 0; j < ins.length; j++) {
+        var f = ins[j].getAttribute("data-f");
+        m[f] = ins[j].type === "checkbox" ? ins[j].checked : ins[j].value;
+      }
+    }
+  }
+  function toRaw() {
+    return {
+      year: state.year, over5: state.over5, over2: state.over2, premium: state.premium,
+      members: state.members.map(function (m) {
+        return { role: m.role, birth: m.birth, wage: m.wage, pension: m.pension, other: m.other, blue: m.blue, senjuPaid: m.senjuPaid, senjuReceived: m.senjuReceived, unreported: m.unreported, jobless: m.jobless, u1: m.role === "tokutei" && m.u1 === "1", isHead: m.isHead === "1" };
+      })
+    };
+  }
+
+  /* ---------- 赤字（入力欄のすぐ下） ---------- */
+  function setErr(input, errEl, e) {
+    errEl.textContent = e ? e.error + (e.fix || "") : "";
+    errEl.hidden = !e;
+    if (e) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid");
+  }
+  function showErrors(errors) {
+    errors = errors || {};
+    ["over5", "over2"].forEach(function (k) { setErr($(k), $(k + "-err"), errors[k]); });
+    ["per", "hh", "child"].forEach(function (k) { setErr($("prem-" + k), $("prem-" + k + "-err"), errors["prem." + k]); });
+    for (var i = 0; i < state.members.length; i++) {
+      var id = state.members[i].id;
+      ["birth", "wage", "pension", "other", "blue", "senjuPaid", "senjuReceived"].forEach(function (f) {
+        var inp = $("m" + id + "-" + f);
+        if (inp) setErr(inp, $("m" + id + "-" + f + "-err"), errors[i + "." + f]);
+      });
+    }
+  }
+
+  /* ---------- 結果 ---------- */
+  function label(i) { return "世帯員" + (i + 1) + "（" + SHORT[state.members[i].role] + "）"; }
+
+  function altBlock(a, main) {
+    var diff = a.tier !== main.tier;
+    var t, why, mainLab, altLab;
+    var info = C.ALT_INFO[a.key];
+    t = info.title; why = info.why; mainLab = info.mainLab; altLab = info.altLab;
+    return '<div class="callout yellow"><b class="t">' + t + "</b><p>" + why + "</p>" +
+      '<div class="pair"><div><b>' + mainLab + "：" + tierName(main.tier) + "</b>" + esc(C.sknLabel(main)) + "</div>" +
+      "<div><b>" + altLab + "：" + tierName(a.tier) + "</b>" + esc(C.sknLabel(a)) + "</div></div>" +
+      "<p>" + (diff ? "考え方によって結果が分かれます。どちらの扱いが適用されるかは決められないため、" : "どちらの考え方でも同じ段になります。念のため、") + '<span class="where">' + C.CONFIRM + "</span>で確かめてください。</p></div>";
+  }
+
+  function render() {
+    collect();
+    $("year-desc").textContent = YEAR_DESC[state.year] || "";
+    var raw = toRaw();
+    var out = C.calc(raw);
+    showErrors(out.errors);
+    var box = $("result"), copyBtn = $("copy");
+    if (!out.ok) {
+      box.innerHTML = out.empty
+        ? '<p class="muted">世帯の人の収入を入力すると、ここに判定が出ます（収入がない人は0と入力）。</p>'
+        : '<p class="muted">入力欄の赤字を直すと、結果が出ます。</p>';
+      copyBtn.disabled = true; lastText = "";
+      save();
+      return;
+    }
+    var r = out.result, h = "", i;
+    if (r.provisional) h += '<div class="callout yellow"><b class="t">令和9年度は仮計算です</b><p>' + C.PROV_NOTE + '</p></div>';
+    if (r.oldTable) h += '<div class="callout yellow"><b class="t">令和7年度は境目付近の照合をおすすめします</b><p>' + C.OLD_NOTE + '</p></div>';
+    if (r.unreported) {
+      h += '<div class="callout red"><b class="t">所得が未申告の人がいます</b><p>世帯主・加入者・特定同一世帯所属者に未申告の人がいると、軽減の判定ができません（収入がない人も申告が必要です）。申告したあとの扱い（さかのぼって軽減されるか）は、<span class="where">' + C.CONFIRM + "</span>へお問い合わせください。</p></div>";
+      h += '<div class="verdict wait"><span class="chipst">判定不可</span><div class="big">判定できません</div><p class="small">未申告の人が所得を申告したあとに、入力して判定してください（実際は申告済みなら、チェックを外します）。</p></div>';
+    } else {
+      var prov = r.provisional;
+      var cls = prov || r.needConfirm ? "check" : r.tier ? "ok" : "none";
+      var chip = prov ? (r.needConfirm ? "仮計算・要確認" : "仮計算（確定ではありません）") : r.needConfirm ? "要確認" : r.tier ? "軽減に該当" : "軽減なし（該当しない）";
+      var big = prov ? tierName(r.tier) + (r.needConfirm ? "（仮計算・要確認）" : "（仮計算）") : r.needConfirm ? tierName(r.tier) + "（要確認）" : tierName(r.tier);
+      h += '<div class="verdict ' + cls + '"><span class="chipst">' + chip + '</span><div class="big">' + big + "</div>" +
+        '<p class="small">' + esc(r.yearLabel) + "｜判定所得 <b>" + yen(r.S) + "</b>／給与所得者等 " + r.k + "人／人数 " + r.n + "人</p>" +
+        (prov ? '<p class="small">令和9年度の基準額は未発表のため、仮の値での計算です。確定の結果ではありません。</p>' : "") +
+        (r.needConfirm ? '<p class="small">考え方によって結果が分かれる点があります。下の「要確認」を見て、窓口で確かめてください。</p>' : "") + "</div>";
+      for (i = 0; i < r.alts.length; i++) h += altBlock(r.alts[i], r);
+      if (r.flags.u5) h += '<div class="callout yellow"><b class="t">【注意】失業特例の計算順序</b><p>給与所得控除の後に30%を掛け、そのあとに所得金額調整控除を引く仮の順序で計算しています（条文や自治体の案内で順序が確認できていません）。境目付近では結果が変わる場合があるため、<span class="where">' + C.CONFIRM + "</span>で確かめてください。</p></div>";
+      h += '<h3 class="sec">各段の基準額との差（所得ベース）</h3><div class="lv">';
+      for (i = 0; i < r.levels.length; i++) {
+        var lv = r.levels[i];
+        var cur = lv.rate === r.tier;
+        h += '<div class="' + (cur ? "cur" : "") + '"><span class="lvt">' + lv.rate + "割：基準額 " + yen(lv.B) + "以下</span>" + (cur ? ' <span class="nw">← 今の判定</span>' : "") + "<br>" +
+          (lv.hit ? "判定所得は基準額以下です（あと " + yen(lv.B - r.S) + " までは増えても同じ）。" : "判定所得が基準額を " + yen(lv.diff) + " 超えています（あと " + yen(lv.diff) + " 下がれば基準額以下）。") + "</div>";
+      }
+      h += "</div>";
+      var rv = r.reverse, lines = [];
+      if (rv.room !== null) lines.push("今の段（" + tierName(r.tier) + "）のまま増やせる所得：あと <b>" + yen(rv.room) + "</b>（これを1円でも超えると" + (r.tier === 7 ? "5割" : r.tier === 5 ? "2割" : "軽減なし") + "に下がります）");
+      if (rv.need !== null) lines.push(rv.nextTier + "割軽減にするために下げる所得：あと <b>" + yen(rv.need) + "</b>");
+      h += '<ul class="list"><li>' + lines.join("</li><li>") + "</li></ul>";
+      if (r.revenue && r.revenue.length) {
+        h += '<h3 class="sec">収入ベースの逆算</h3><ul class="list">';
+        for (i = 0; i < r.revenue.length; i++) {
+          var x = r.revenue[i], v = x.rv, nm = x.field === "wage" ? "給与収入" : "年金収入";
+          var s = label(x.idx) + "の" + nm + "（いま " + yen(v.cur) + "）：";
+          if (v.tier === 0) s += "今は軽減なし。";
+          else if (v.unlimited) s += "増やしても段は下がりません。";
+          else s += "今の段を保てるのは <b>" + yen(v.keepMax) + "</b> まで（あと " + yen(v.keepBy) + "）。";
+          if (v.better) s += " " + tierName(v.better.tier) + "になるのは <b>" + yen(v.better.max) + "</b> 以下（" + yen(v.better.decreaseBy) + "減）。";
+          else if (v.tier < 7) s += " この収入を0にしても上の段には届きません。";
+          h += "<li>" + s + "</li>";
+        }
+        h += '</ul><p class="hint">収入が変わると給与所得者等の数も変わり、基準額が動くことがあります。4,000円刻みの給与所得控除もあり、所得ベースの差とは一致しないことがあります。</p>';
+      }
+      h += '<h3 class="sec">世帯員ごとの内訳</h3><div>';
+      for (i = 0; i < r.persons.length; i++) {
+        var p = r.persons[i], mm = out.members[i];
+        h += '<div class="person"><b>' + label(i) + "</b>：";
+        if (!p.counted) h += esc(p.why) + "。";
+        else {
+          h += "判定所得 " + yen(p.S) + "（給与所得 " + yen(p.w) + "＋年金所得 " + yen(p.p) + "＋その他 " + yen(p.other) + "）／給与所得者等に" + (p.k ? "数える" : "数えない") + "／人数に" + (p.n ? "数える" : "数えない");
+          if (p.role === "giseishu") h += "（擬制世帯主は所得とkに入れ、人数には入れません）";
+          if (p.jobless) h += "（失業特例：給与所得を30%で判定）";
+          if (mm.jobless && p.role === "giseishu") h += "（失業特例は擬制世帯主には使えません）";
+          if (p.senjuIgnored) h += "（専従者給与は給与なしとして扱い、給与所得者等には数えない側で計算）";
+        }
+        h += "</div>";
+      }
+      h += "</div>";
+      if (r.reduction) {
+        var d = r.reduction, pre = 0, u18 = 0;
+        d.rows.forEach(function (x) { if (x.preschool) pre++; if (x.under18) u18++; });
+        h += '<h3 class="sec">軽減額の目安（均等割・平等割のみ）</h3><ul class="list">' +
+          "<li>軽減前：" + yen(d.before) + " → 軽減後：" + yen(d.after) + "（軽減額 <b>" + yen(d.reduced) + "</b>）</li>" +
+          (pre ? "<li>未就学児 " + pre + "人は、法定軽減のあとの均等割がさらに5割減ります。</li>" : "") +
+          (u18 ? "<li>18歳未満 " + u18 + "人は、子ども・子育て支援金分の均等割が全額減額されます。</li>" : "") +
+          (r.needConfirm ? "<li>上の「要確認」の考え方によって、軽減額は変わります。</li>" : "") +
+          "<li>円未満は切り捨てて計算した目安です。実際の端数処理は自治体によります。所得割は含みません。</li></ul>";
+      }
+      if (r.tier === 0) h += '<p class="muted">軽減なしでも、未就学児の均等割の5割減額や18歳未満の子ども分の減額は、別に受けられる場合があります。</p>';
+    }
+    h += '<div class="callout gray"><b class="t">この結果について</b><ul class="list">' +
+      "<li>判定は目安です。確認先：<span class=\"where\">" + C.CONFIRM + "</span>。</li>" +
+      "<li>軽減されるのは均等割と平等割だけで、所得割は対象外です。基準日は4月1日です。</li>" +
+      "<li>判定所得・軽減額の端数処理、未申告のあとに申告した場合の扱い、所得を更正した場合の再判定は、市区町村が決めます。</li>" +
+      "<li>6割・4割／5割・3割の代替軽減を使う自治体や、国民健康保険税の自治体の細かい扱いは、このツールでは見ていません。</li></ul></div>";
+    box.innerHTML = h;
+    lastText = C.copyText(r);
+    copyBtn.disabled = !lastText;
+    save();
+  }
+
+  /* ---------- 保存・復元 ---------- */
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v || !v.members || !v.members.length) return false;
+      state.year = v.year || "R8"; state.over5 = v.over5 || ""; state.over2 = v.over2 || ""; state.premium = v.premium || state.premium;
+      state.members = v.members.slice(0, MAXM).map(function (m) { var b = blankMember(m.role || "insured"); for (var k in m) if (k !== "id") b[k] = m[k]; return b; });
+      return true;
+    } catch (e) { return false; }
+  }
+  function applyToControls() {
+    $("year").value = state.year;
+    $("over5").value = state.over5; $("over2").value = state.over2;
+    $("prem-per").value = state.premium.per; $("prem-hh").value = state.premium.hh; $("prem-child").value = state.premium.child;
+    $("r9box").hidden = state.year !== "R9";
+    buildMembers();
+  }
+
+  var EXAMPLES = {
+    single: [{ role: "head", wage: "1080000" }],
+    couple: [{ role: "head", wage: "1180000" }, { role: "insured", wage: "600000" }],
+    giseishu: [{ role: "giseishu", wage: "3000000" }, { role: "insured", wage: "0" }],
+    tokutei: [{ role: "tokutei", birth: "1950-06-15", pension: "2300000", u1: "1", isHead: "1" }, { role: "insured", birth: "1953-03-03", pension: "800000" }]
+  };
+  function setExample(key) {
+    state.members = EXAMPLES[key].map(function (e) { var b = blankMember(e.role); for (var k in e) b[k] = e[k]; return b; });
+    applyToControls();
+    render();
+  }
+
+  /* ---------- イベント ---------- */
+  $("members").addEventListener("input", function (e) { var c = e.target.closest(".member"); if (c) { if (e.target.tagName === "SELECT") syncCard(c); render(); } });
+  $("members").addEventListener("change", function (e) { var c = e.target.closest(".member"); if (c) { syncCard(c); render(); } });
+  $("members").addEventListener("click", function (e) {
+    var b = e.target.closest(".rm");
+    if (!b) return;
+    collect();
+    var id = +b.getAttribute("data-id");
+    state.members = state.members.filter(function (m) { return m.id !== id; });
+    buildMembers(); render();
+  });
+  $("add").addEventListener("click", function () {
+    collect();
+    if (state.members.length >= MAXM) return;
+    state.members.push(blankMember("insured"));
+    buildMembers(); render();
+  });
+  $("clear").addEventListener("click", function () {
+    state.members = [blankMember("head")]; state.over5 = ""; state.over2 = ""; state.premium = { per: "", hh: "", child: "" };
+    applyToControls(); render();
+  });
+  $("year").addEventListener("change", function () { $("r9box").hidden = $("year").value !== "R9"; render(); });
+  ["over5", "over2", "prem-per", "prem-hh", "prem-child"].forEach(function (id) { $(id).addEventListener("input", render); });
+  var chips = document.querySelectorAll(".chip");
+  for (var ci = 0; ci < chips.length; ci++) chips[ci].addEventListener("click", function (e) { setExample(e.currentTarget.getAttribute("data-ex")); });
+
+  $("copy").addEventListener("click", function () {
+    var text = lastText, copyBtn = $("copy");
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  if (!load()) state.members = [blankMember("head")];
+  applyToControls();
+  render();
+})();
+</script>
+</body>
+</html>
