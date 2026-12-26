@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>産廃 収集運搬業の許可区域・費用・講習期限を判定（無料）</title>
+<meta name="description" content="積込み・積卸しの県から必要な許可区域と手数料の合計、講習修了証の有効性、更新の逆算、欠格5年の解除日まで一画面で判定。複数県・特管にも対応します。">
+<link rel="canonical" href="https://nhonyx.com/industrial-waste-collection-transport-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="産業廃棄物収集運搬業 許可区域・費用・講習期限判定計算">
+<meta property="og:description" content="積込み・積卸しの県から必要な許可区域と手数料の合計、講習修了証の有効性、更新の逆算、欠格5年の解除日まで一画面で判定。複数県・特管にも対応します。">
+<meta property="og:url" content="https://nhonyx.com/industrial-waste-collection-transport-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a5300; --warn-bg: #fff3d1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1c3326; --warn: #fdd663; --warn-bg: #3a3014;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .sec-h { font-size: 17px; line-height: 1.4; margin: 0 0 10px; }
+  .field { margin-bottom: 14px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  .lab-sub { font-weight: 400; font-size: 14px; color: var(--sub); }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  .sel { position: relative; }
+  select { -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: ellipsis; cursor: pointer; }
+  .sel::after {
+    content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; margin-top: -7px;
+    border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); pointer-events: none;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0 0 8px; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 4px; margin: 0 0 14px; background: var(--card); }
+  .box > .sec-h { font-size: 15px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.sub { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+  .chip {
+    font: inherit; font-size: 15px; min-height: 44px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent-weak); color: var(--text);
+  }
+  .chip::after { content: " ×"; color: var(--sub); }
+  details.opt { margin: 4px 0 14px; border-top: 1px solid var(--line); padding-top: 4px; }
+  details.opt > summary, details.src > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent); }
+  details.src { margin-top: 10px; font-size: 14px; color: var(--sub); }
+  details.src p, details.src li { margin: 4px 0; }
+  .drow { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 2px; margin-bottom: 10px; }
+  .aopt { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+  .aopt strong { display: block; margin-bottom: 6px; }
+  /* 結果 */
+  .res { margin-top: 16px; }
+  .res h2 { font-size: 18px; line-height: 1.4; margin: 0 0 10px; }
+  .res-card { background: var(--card); border: 1px solid var(--line); border-left-width: 6px; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+  .res-card.lv-ok { border-left-color: var(--ok); }
+  .res-card.lv-confirm { border-left-color: var(--warn); }
+  .res-card.lv-ng { border-left-color: var(--warn); }
+  .res-card.lv-info { border-left-color: var(--accent); }
+  .res-card.lv-none { border-left-color: var(--line); }
+  .badge { display: inline-flex; align-items: center; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; line-height: 1.6; }
+  .badge.lv-ok { color: var(--ok); background: var(--ok-bg); }
+  .badge.lv-confirm { color: var(--warn); background: var(--warn-bg); }
+  .badge.lv-ng { color: var(--warn); background: var(--warn-bg); }
+  .badge.lv-info { color: var(--accent); background: var(--accent-weak); }
+  .warn-note { color: var(--warn); font-size: 15px; font-weight: 700; margin: 6px 0 0; }
+  .badge.lv-none { color: var(--sub); background: var(--bg); }
+  .sum { list-style: none; margin: 8px 0 12px; padding: 0; }
+  .sum li { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; padding: 6px 0; border-top: 1px solid var(--line); }
+  .sum li:first-child { border-top: 0; }
+  .sum .badge { margin-top: 3px; }
+  .big { font-size: 30px; font-weight: 700; line-height: 1.3; }
+  .tbl-wrap { overflow-x: auto; margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--sub); white-space: nowrap; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  td.nw { white-space: nowrap; }
+  td small { display: block; color: var(--sub); font-size: 13px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .small { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .item { padding: 10px 0; border-top: 1px solid var(--line); }
+  .item:first-of-type { border-top: 0; }
+  .item p { margin: 4px 0; }
+  .item .head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-weight: 700; }
+  .confirm-at { font-size: 14px; font-weight: 600; color: var(--warn); margin: 4px 0; }
+  .copy-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul { margin: 8px 0; padding-left: 22px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .two { grid-template-columns: 1fr; }
+    .big { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>産業廃棄物収集運搬業 許可区域・費用・講習期限判定計算</h1>
+  <p class="lead">積込み・積卸しの県を選ぶだけで、必要な許可区域と手数料の合計、講習修了証が使えるか、更新はいつから動くか、欠格5年がいつ明けるかを一画面で判定します（積込み・積卸し・複数県・特管・更新逆算に対応）。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="sec-h">1. どんな許可を、どこで？</h2>
+
+    <div class="two">
+      <div class="field">
+        <label for="kinds">取り扱う廃棄物</label>
+        <div class="sel"><select id="kinds">
+          <option value="normal">通常の産業廃棄物</option>
+          <option value="tokkan">特別管理産業廃棄物</option>
+          <option value="both">両方（許可2件）</option>
+        </select></div>
+      </div>
+      <div class="field">
+        <label for="appType">申請の種類</label>
+        <div class="sel"><select id="appType">
+          <option value="new">新規</option>
+          <option value="renew">更新</option>
+          <option value="change">変更許可</option>
+        </select></div>
+      </div>
+    </div>
+    <label class="chk" id="also-change-wrap" hidden><input type="checkbox" id="also-change"> 更新と同時に変更許可（品目の追加など）も申請する</label>
+
+    <div class="field">
+      <label for="role">運び方</label>
+      <div class="sel"><select id="role">
+        <option value="carrier">他人から委託されて運ぶ</option>
+        <option value="self">自社の廃棄物を自分で運ぶ（自ら運搬）</option>
+        <option value="sub">建設工事の下請として自ら運ぶ</option>
+      </select></div>
+    </div>
+    <label class="chk" id="senmon-wrap"><input type="checkbox" id="senmon"> 運ぶのは古紙・鉄くず・空きびん・古繊維だけ（専ら物）</label>
+
+    <div class="box" id="sub-box" hidden>
+      <h3 class="sec-h">下請の「自ら運搬」の条件（規則18条の2）</h3>
+      <div class="two">
+        <div class="field">
+          <label for="sub-yen">請負代金（円）</label>
+          <input id="sub-yen" type="text" inputmode="numeric" autocomplete="off" placeholder="例：4500000" aria-describedby="sub-yen-err">
+          <p class="err" id="sub-yen-err" data-errkey="sub.yen" data-input="sub-yen" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="sub-m3">1回の運搬量（㎥）</label>
+          <input id="sub-m3" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0.8" aria-describedby="sub-m3-err">
+          <p class="err" id="sub-m3-err" data-errkey="sub.m3" data-input="sub-m3" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="sub-work">工事の種類</label>
+        <div class="sel"><select id="sub-work">
+          <option value="other">解体・新築・増築以外</option>
+          <option value="repair">引渡し済みの瑕疵補修</option>
+          <option value="build">解体・新築・増築</option>
+        </select></div>
+      </div>
+      <label class="chk"><input type="checkbox" id="sub-adjacent" checked> 排出場所の県か隣接県にある、元請の施設へ運ぶ</label>
+      <label class="chk"><input type="checkbox" id="sub-storage"> 運搬の途中で保管する</label>
+      <label class="chk"><input type="checkbox" id="sub-written" checked> 書面の請負契約で定めている</label>
+      <p class="hint">契約を分けて金額を小さくしても、正当な理由がなければ1契約とみなされます。</p>
+    </div>
+
+    <div class="field">
+      <span class="lab">積込みをする県 <span class="lab-sub">（廃棄物を積む場所がある県）</span></span>
+      <div class="sel"><select id="load-add" aria-label="積込みの県を追加"></select></div>
+      <div class="chips" id="load-chips"></div>
+      <p class="err" id="load-err" data-errkey="load" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <span class="lab">積卸しをする県 <span class="lab-sub">（処分場・中間処理施設など、降ろす場所がある県）</span></span>
+      <div class="sel"><select id="unload-add" aria-label="積卸しの県を追加"></select></div>
+      <div class="chips" id="unload-chips"></div>
+      <p class="err" id="unload-err" data-errkey="unload" role="alert" hidden></p>
+    </div>
+    <details class="opt" id="pass-det">
+      <summary>通るだけの県がある（任意）</summary>
+      <div class="field">
+        <div class="sel"><select id="pass-add" aria-label="通過だけの県を追加"></select></div>
+        <div class="chips" id="pass-chips"></div>
+        <p class="hint">積卸しも積込みもしない県は許可が不要です。ここに入れると「不要」の一覧に出ます。</p>
+        <p class="err" id="pass-err" data-errkey="pass" role="alert" hidden></p>
+      </div>
+    </details>
+
+    <details class="opt" id="city-det">
+      <summary>一つの市内だけで運ぶ・積替え保管をする（任意）</summary>
+      <label class="chk"><input type="checkbox" id="one-city"> 全行程が、一つの指定都市・中核市の区域内だけ</label>
+      <div class="field" id="one-city-wrap" hidden>
+        <label for="one-city-name">市名</label>
+        <input id="one-city-name" type="text" autocomplete="off" placeholder="例：さいたま市" aria-describedby="one-city-err">
+        <p class="err" id="one-city-err" data-errkey="oneCityName" data-input="one-city-name" role="alert" hidden></p>
+      </div>
+      <label class="chk"><input type="checkbox" id="transfer"> 積替え保管を行う（積替え保管を含む許可）</label>
+      <label class="chk" id="transfer-city-wrap" hidden><input type="checkbox" id="transfer-city"> 積替えを行う場所が指定都市・中核市の区域内にある</label>
+      <div class="field" id="transfer-city-name-wrap" hidden>
+        <label for="transfer-city-name">積替え場所の市名</label>
+        <input id="transfer-city-name" type="text" autocomplete="off" placeholder="例：さいたま市" aria-describedby="transfer-city-err">
+        <p class="err" id="transfer-city-err" data-errkey="transferCityName" data-input="transfer-city-name" role="alert" hidden></p>
+      </div>
+      <p class="hint">積替え保管ありは主な対象外です。区域・金額は参考表示になります。</p>
+    </details>
+
+    <details class="opt" id="area-det" hidden>
+      <summary>県ごとに申請の種類・手数料を変える（任意）</summary>
+      <p class="hint">例：東京都だけ更新、他は新規。電子交付などで額が違う自治体は、手数料を手入力してください。</p>
+      <div id="area-opts"></div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="cert-heading">
+    <h2 id="cert-heading" class="sec-h">2. 講習修了証</h2>
+    <div class="field">
+      <label for="course">受講した（する）課程</label>
+      <div class="sel"><select id="course">
+        <option value="new">新規課程（産廃）</option>
+        <option value="newTok">新規課程（特管）</option>
+        <option value="renew">更新課程（産廃・特管）</option>
+      </select></div>
+    </div>
+    <div class="two">
+      <div class="field">
+        <label for="course-date">修了日</label>
+        <input id="course-date" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2021-12-21" aria-describedby="course-date-err">
+        <p class="err" id="course-date-err" data-errkey="courseDate" data-input="course-date" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="cert-expiry">修了証に書かれた有効期限 <span class="lab-sub">（あれば）</span></label>
+        <input id="cert-expiry" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026-12-20" aria-describedby="cert-expiry-err">
+        <p class="err" id="cert-expiry-err" data-errkey="certExpiry" data-input="cert-expiry" role="alert" hidden></p>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="other-permit"> 他の都道府県・政令市で、同じ種類の許可をすでに持っている</label>
+    <p class="hint">修了証に有効期限が書かれていれば、その日付を優先して判定します。</p>
+  </section>
+
+  <section class="card" aria-labelledby="date-heading">
+    <h2 id="date-heading" class="sec-h">3. 申請の日・許可の期限</h2>
+    <div class="two">
+      <div class="field">
+        <label for="app-date">申請予定日</label>
+        <input id="app-date" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026-12-20" aria-describedby="app-date-err">
+        <p class="err" id="app-date-err" data-errkey="appDate" data-input="app-date" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="expiry">いまの許可の満了日 <span class="lab-sub">（更新）</span></label>
+        <input id="expiry" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027-03-31" aria-describedby="expiry-err">
+        <p class="err" id="expiry-err" data-errkey="expiry" data-input="expiry" role="alert" hidden></p>
+      </div>
+    </div>
+    <details class="opt">
+      <summary>許可日・優良認定・更新申請の提出日・判定日（任意）</summary>
+      <div class="two">
+        <div class="field">
+          <label for="permit-date">許可日 <span class="lab-sub">（満了日が分からない時）</span></label>
+          <input id="permit-date" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2021-04-01" aria-describedby="permit-date-err">
+          <p class="err" id="permit-date-err" data-errkey="permitDate" data-input="permit-date" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="renew-filed">更新申請を出した日 <span class="lab-sub">（出していれば）</span></label>
+          <input id="renew-filed" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026-03-20" aria-describedby="renew-filed-err">
+          <p class="err" id="renew-filed-err" data-errkey="renewFiled" data-input="renew-filed" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="today">判定日 <span class="lab-sub">（既定は今日）</span></label>
+        <input id="today" type="text" inputmode="numeric" autocomplete="off" aria-describedby="today-err">
+        <p class="err" id="today-err" data-errkey="today" data-input="today" role="alert" hidden></p>
+      </div>
+      <label class="chk"><input type="checkbox" id="yuryo"> 今回の更新で優良認定を受ける（有効期間7年）</label>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="disq-heading">
+    <h2 id="disq-heading" class="sec-h">4. 欠格事由（5年経過日）</h2>
+    <p class="hint" style="margin-top:0">役員・政令使用人・申請者など、対象者ごとに1行ずつ入れます。日付を入れると解除日が出ます。</p>
+    <div id="disq-rows"></div>
+    <button type="button" class="btn" id="disq-add">欠格事由を1行追加</button>
+  </section>
+
+  <section class="card" aria-labelledby="chg-heading">
+    <h2 id="chg-heading" class="sec-h">5. 変更届の期限</h2>
+    <div class="two">
+      <div class="field">
+        <label for="change-date">変更があった日</label>
+        <input id="change-date" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026-12-01" aria-describedby="change-date-err">
+        <p class="err" id="change-date-err" data-errkey="change.date" data-input="change-date" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="change-kind">変更の種類</label>
+        <div class="sel"><select id="change-kind">
+          <option value="ten">車両・所在地など（10日以内）</option>
+          <option value="thirty">役員など登記が要る変更（30日以内）</option>
+        </select></div>
+      </div>
+    </div>
+    <p class="small" id="change-out" aria-live="polite"></p>
+  </section>
+
+  <div class="res" id="results" aria-live="polite">
+    <div class="res-card lv-none" id="out-empty"><p style="margin:0">積込み・積卸しの県を選ぶと、ここに判定が出ます。</p></div>
+    <div id="out-main" hidden>
+      <div class="res-card" id="out-summary"></div>
+      <div class="res-card" id="out-areas"></div>
+      <div class="res-card" id="out-cert"></div>
+      <div class="res-card" id="out-term"></div>
+      <div class="res-card" id="out-disq"></div>
+    </div>
+  </div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1．取り扱う廃棄物（通常・特別管理・両方）と申請の種類（新規・更新・変更許可）を選びます。2．「積込みをする県」と「積卸しをする県」を、複数ある場合はすべて追加します。通過するだけの県は「通るだけの県」に入れておくと、許可が不要な県として別に表示されます。3．講習の修了日、申請予定日、更新なら今の許可の満了日を入れると、修了証が使えるか・いつから更新を動くかが出ます。入力すると自動で判定され、結果はコピーできます。</p>
+    <p>例：積込みが東京都と埼玉県、積卸しが千葉県で新規申請なら、東京都・埼玉県・千葉県の3つの許可が必要で、手数料は81,000円×3＝243,000円です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>許可区域は、廃棄物処理法14条1項により、運搬のみを業として行う場合は「積卸しを行う区域」の許可が必要で、実務では積込み地と積卸し地の都道府県を重複なしで数えます。通過するだけの県は不要です（茨城県のよくある質問に明記）。許可権者は原則その県の知事ですが、一つの指定都市・中核市の区域内だけで行う場合と、積替えを行う区域は市長です（廃棄物処理法施行令27条1項5号）。</p>
+    <p>手数料は、地方公共団体の手数料の標準に関する政令の標準額（新規81,000円、更新73,000円（特管74,000円）、変更許可71,000円（特管72,000円））を基準にし、東京都は積替え保管を除く更新を42,000円（特管43,000円）として計算します。実際の額は自治体の条例によるため、確認できていない自治体は「仮」と表示します。</p>
+    <p>講習修了証は、新規課程が5年、更新課程が自治体により2年または5年です。有効期間の端の数え方は自治体で表現が違うため、「基準日のN年前の日以降に修了」（静岡式）と「修了日のN年後の応当日の前日まで」（前日式）の両方で計算し、食い違えば要確認にします。許可の有効期間は5年（優良認定の更新は7年）で、更新後は従前の満了日の翌日から数えます。欠格要件の5年は、民法140条・143条により、事由の日の翌日から数えて5年後の応当日の前日までとし、その翌日を解除日とします。</p>
+    <p>計算例：修了日が2021年12月21日、申請日が2026年12月21日なら、静岡式では有効、前日式では無効になるため「要確認」です。罰金刑の執行終了が2021年12月21日なら、解除日は2026年12月22日です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。許可区域・手数料・講習修了証の扱い・受付開始日は自治体の運用で変わります。申請先の都道府県・政令市に必ず確認してください。</li>
+      <li>積替え保管を含む許可、一つの市内だけの許可（市長許可）は、金額や県許可との関係を断定せず、参考表示と要確認で出します。</li>
+      <li>更新の受付開始日は「頃」の目安です。東京都は満了の4か月前、埼玉県は3か月前、千葉県は3か月前の月、茨城県は6か月前から。予約制の自治体は、希望日の予約が先になることがあります。</li>
+      <li>手数料と講習の受講料は年度で変わります。受講料はJWセンターの2026年度の料金で、講習の時間は目安です。</li>
+      <li>修了証が申請時に間に合わない場合の誓約書の運用は自治体で違い、不明な自治体は「要確認」と表示します。</li>
+      <li>経理的基礎、運搬施設、事業計画などの書類・施設の要件、欠格のうち日付で判定できないもの（心身の故障など）は判定しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>通過するだけの県の許可は必要ですか？</h3>
+    <p>廃棄物の積込みも積卸しもしない県は、許可は不要です。ただし、その県で積込みか積卸しをするなら必要です。</p>
+    <h3>講習修了証は何年使えますか？</h3>
+    <p>新規課程は5年、更新課程は自治体によって2年か5年です。このツールは県ごとの設定で判定し、設定がない県は2年と5年の両方で計算して、結果が割れるときは要確認と表示します。修了証に有効期限が書かれていれば、その日付を入力すると優先して判定します。</p>
+    <h3>更新はいつから申請できますか？</h3>
+    <p>満了日の3〜6か月前から受け付ける自治体が多く、東京都は4か月前、埼玉県は3か月前、千葉県は3か月前の月、茨城県は6か月前からです。満了日までに申請すれば、処分があるまで従前の許可が有効です。</p>
+    <h3>手数料は自治体で違いますか？</h3>
+    <p>標準額は新規81,000円ですが、実際は条例で決まり、東京都は更新の額が違います。確認できていない自治体は標準額を「仮」で表示するので、申請先の額を手入力してください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 基本データ ---------- */
+  var PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+  var STD_FEE = {
+    normal: { "new": 81000, renew: 73000, change: 71000 },
+    tokkan: { "new": 81000, renew: 74000, change: 72000 }
+  };
+  /* 自治体設定値（確認できたものだけ。空欄は「不明」＝断定しない）
+     fee: 手数料の表がある（tokyo／std）。certBase: 更新の修了証の基準日（apply／expiry／expiryNext）
+     renewYears: 更新課程の年数。special: 他自治体許可＋更新課程で新規申請可（yes／no）
+     pledge: 修了証が間に合わない時の誓約書運用。accept: 更新受付開始（m＝n か月前、first＝n か月前の月の1日） */
+  var CFG = {
+    "東京都": { fee: "tokyo", certBase: "expiryNext", renewYears: 2, special: "yes", pledge: null, accept: { t: "m", n: 4 } },
+    "埼玉県": { fee: "std", certBase: null, renewYearsFrom: { date: "2026-01-01", yearsFrom: 5, yearsBefore: 2 }, newYearsUnsure: true, special: "no", pledge: "no", accept: { t: "m", n: 3 } },
+    "千葉県": { fee: "std", certBase: null, renewYears: null, special: null, pledge: "yes", accept: { t: "first", n: 3 } },
+    "茨城県": { pledge: "yes", accept: { t: "m", n: 6 } },
+    "新潟県": { certBase: "expiry", renewYears: 2 },
+    "静岡県": { certBase: "expiry", renewYears: 2, special: "yes" },
+    "愛知県": { renewYears: 5 },
+    "神奈川県": { pledge: "limited" },
+    "神戸市": { certBase: "apply", renewYears: 5, special: "yes", pledge: "yes" }
+  };
+  function cfgFor(name) { return CFG[name] || {}; }
+  var BASE_LABEL = { apply: "申請日", expiry: "許可の満了日", expiryNext: "満了日の翌日" };
+  var KIND_LABEL = { normal: "通常", tokkan: "特管" };
+  var APP_LABEL = { "new": "新規", renew: "更新", change: "変更" };
+  var CONFIRM_PREF = "申請先の都道府県・政令市";
+  var CONFIRM_LOCAL = "申請先自治体";
+
+  /* ---------- 日付（通し日数。Date の時差に頼らない） ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function toSerial(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function fromSerial(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400;
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153);
+    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp < 10 ? mp + 3 : mp - 9;
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+  function fmtDate(n) { var o = fromSerial(n); return pad(o.y, 4) + "-" + pad(o.m, 2) + "-" + pad(o.d, 2); }
+  function fmtJ(n) { var o = fromSerial(n); return o.y + "年" + o.m + "月" + o.d + "日"; }
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  function weekday(n) { return (((n % 7) + 7 + 4) % 7); }
+  function addDays(n, k) { return n + k; }
+  /** 年を足す。応当日がなければ翌月1日（その前日が月末になる＝民法143条2項） */
+  function addYears(n, k) {
+    var o = fromSerial(n), y = o.y + k;
+    if (o.d > dim(y, o.m)) return o.m === 12 ? toSerial(y + 1, 1, 1) : toSerial(y, o.m + 1, 1);
+    return toSerial(y, o.m, o.d);
+  }
+  /** 月を足す。応当日がなければ月末 */
+  function addMonths(n, k) {
+    var o = fromSerial(n), idx = o.y * 12 + (o.m - 1) + k;
+    var y = Math.floor(idx / 12), m = idx - y * 12 + 1;
+    return toSerial(y, m, Math.min(o.d, dim(y, m)));
+  }
+  function firstOfMonth(n) { var o = fromSerial(n); return toSerial(o.y, o.m, 1); }
+
+  function normText(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[‐-―−ー]/g, "-").replace(/^\s+|\s+$/g, "");
+  }
+  var MIN_Y = 1990, MAX_Y = 2100;
+  function parseDate(s) {
+    var t = normText(s).replace(/\s/g, "");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読めません。", fix: "例：2026-12-21 のように、年・月・日を入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) return { ok: false, error: "存在しない日付です。", fix: "年月日を確かめてください（例：2026-12-21）。" };
+    if (y < MIN_Y || y > MAX_Y) return { ok: false, error: "日付の範囲外です（" + MIN_Y + "年〜" + MAX_Y + "年）。", fix: MIN_Y + "年〜" + MAX_Y + "年の日付を入力してください。" };
+    return { ok: true, serial: toSerial(y, mo, d) };
+  }
+  /** 数（金額・体積）。カンマ・全角・空白可。失敗は理由と直し方 */
+  function parseAmount(s, max) {
+    var t = normText(s).replace(/[\s,]/g, "");
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：4500000）。" };
+    var v = Number(t);
+    if (v < 0) return { ok: false, error: "負の数は使えません。", fix: "0以上で入力してください。" };
+    if (v > max) return { ok: false, error: "大きすぎます。", fix: formatNumber(max) + " 以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function formatNumber(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 }); }
+  function yen(v) { return formatNumber(v) + "円"; }
+
+  function defaults() {
+    return {
+      kinds: "normal", appType: "new", load: [], unload: [], pass: [],
+      oneCity: { on: false, name: "" }, transfer: false, transferCity: { on: false, name: "" },
+      role: "carrier", senmon: false,
+      sub: { yen: "", m3: "", work: "other", adjacent: true, storage: false, written: true },
+      alsoChange: false, areaOpts: {},
+      course: "new", courseDate: "", certExpiry: "", otherPermit: false,
+      permitDate: "", expiry: "", yuryo: false, renewFiled: "", appDate: "", today: "",
+      disq: [], change: { date: "", kind: "ten" }
+    };
+  }
+  function uniq(a) { var o = [], i; for (i = 0; i < a.length; i++) if (o.indexOf(a[i]) < 0) o.push(a[i]); return o; }
+
+  /* ---------- 1) 自ら運搬・専ら物・下請の特例 ---------- */
+  function exemption(inp, errors) {
+    var out = { normal: { need: true, code: "carrier" }, tokkan: { need: true, code: "carrier" } };
+    if (inp.role === "self") {
+      out.normal = { need: false, code: "self" }; out.tokkan = { need: false, code: "self" };
+      return out;
+    }
+    if (inp.role === "sub") {
+      var s = inp.sub || {}, unmet = [], incomplete = false;
+      var ya = parseAmount(s.yen, 1e12), ma = parseAmount(s.m3, 1e6);
+      if (inp.role === "sub") {
+        if (!ya.ok && !ya.empty) errors["sub.yen"] = { error: ya.error, fix: ya.fix };
+        if (!ma.ok && !ma.empty) errors["sub.m3"] = { error: ma.error, fix: ma.fix };
+      }
+      if (!ya.ok || !ma.ok) incomplete = true;
+      if (!incomplete) {
+        if (s.work === "build") unmet.push("work");
+        if (ya.value > 5000000) unmet.push("amount");
+        if (ma.value > 1) unmet.push("volume");
+        if (!s.adjacent) unmet.push("adjacent");
+        if (s.storage) unmet.push("storage");
+        if (!s.written) unmet.push("written");
+      }
+      if (inp.senmon) out.normal = { need: false, code: "senmon" };
+      else if (incomplete) out.normal = { need: true, code: "incomplete" };
+      else if (unmet.length) out.normal = { need: true, code: "sub-ng", unmet: unmet };
+      else out.normal = { need: false, code: "sub-ok" };
+      out.tokkan = { need: true, code: "tokkan-sub" };
+      return out;
+    }
+    if (inp.senmon) out.normal = { need: false, code: "senmon" };
+    return out;
+  }
+  function needKinds(inp, ex) {
+    var o = [];
+    if ((inp.kinds === "normal" || inp.kinds === "both") && ex.normal.need) o.push("normal");
+    if ((inp.kinds === "tokkan" || inp.kinds === "both") && ex.tokkan.need) o.push("tokkan");
+    return o;
+  }
+
+  /* ---------- 2) 許可区域 ---------- */
+  function checkPrefs(list, field, errors) {
+    var bad = [], ok = [], i;
+    for (i = 0; i < (list || []).length; i++) {
+      var n = normText(list[i]);
+      if (PREFS.indexOf(n) < 0) bad.push(list[i]); else ok.push(n);
+    }
+    if (bad.length) errors[field] = { error: "都道府県名が正しくありません（" + bad.join("、") + "）。", fix: "47都道府県から選んでください（例：東京都）。" };
+    return uniq(ok);
+  }
+  function requiredAreas(inp, errors, kinds) {
+    var load = checkPrefs(inp.load, "load", errors), unload = checkPrefs(inp.unload, "unload", errors), pass = checkPrefs(inp.pass, "pass", errors);
+    var set = uniq(load.concat(unload));
+    var res = { list: [], notRequired: [], notes: [], passOverlap: [] };
+    var i;
+    for (i = 0; i < pass.length; i++) {
+      if (set.indexOf(pass[i]) < 0) res.notRequired.push(pass[i]); else res.passOverlap.push(pass[i]);
+    }
+    var cityName = normText(inp.oneCity && inp.oneCity.name);
+    if (inp.oneCity && inp.oneCity.on) {
+      if (cityName === "") errors.oneCityName = { error: "市名を入れてください。", fix: "例：さいたま市（全行程がその市の区域内だけの場合）。" };
+      else if (set.length > 1) errors.oneCityName = { error: "一つの市内だけなら、県は1つのはずです。", fix: "積込み・積卸しの県を1つにするか、このチェックを外してください。" };
+      else {
+        res.list.push({ name: cityName, authority: cityName + "長", type: "city", pref: set[0] || "", flags: ["confirm", "oneCity"] });
+        res.notes.push("全行程が一つの指定都市・中核市の区域内だけなら、その市長の許可になります（令27条1項5号）。県の許可の範囲とは別なので、" + CONFIRM_PREF + "に確認してください。");
+      }
+    } else {
+      for (i = 0; i < set.length; i++) res.list.push({ name: set[i], authority: set[i] + "知事", type: "pref", flags: [] });
+    }
+    if (inp.transfer) {
+      res.notes.push("積替え保管ありは、積替えを行う区域の許可になります。許可区域・金額は断定せず参考表示です。" + "確認先：" + CONFIRM_PREF + "。");
+      for (i = 0; i < res.list.length; i++) res.list[i].flags.push("transfer");
+      if (inp.transferCity && inp.transferCity.on) {
+        var tn = normText(inp.transferCity.name);
+        if (tn === "") errors.transferCityName = { error: "積替え場所の市名を入れてください。", fix: "例：さいたま市（積替えを行う場所がある指定都市・中核市）。" };
+        else if (!(inp.oneCity && inp.oneCity.on && cityName === tn)) {
+          res.list.push({ name: tn, authority: tn + "長", type: "city", pref: "", flags: ["transfer", "confirm", "transferCity"] });
+          res.notes.push("積替えを行う区域が指定都市・中核市なら市長許可で、県許可の効力は市域を除く場合があります（令27条1項5号(b)・埼玉県の合理化ページ）。県許可との関係は" + CONFIRM_PREF + "に要確認です。");
+        }
+      }
+    }
+    if (!kinds.length) { res.list = []; }
+    return res;
+  }
+
+  /* ---------- 3) 手数料 ---------- */
+  function feeParts(name, area, kind, appType, inp) {
+    var cfg = cfgFor(name), std = STD_FEE[kind];
+    var known = area.type === "pref" && !!cfg.fee, v, reason = null;
+    if (cfg.fee === "tokyo" && area.type === "pref" && appType === "renew" && !inp.transfer) {
+      known = false;
+      reason = "東京都の更新手数料は、通常42,000円・特管43,000円のどちらの列がどの区分に当たるか（列対応）が確認できていません。確認先：申請先自治体（東京都）。";
+    }
+    if (appType === "renew") {
+      if (cfg.fee === "tokyo" && area.type === "pref") v = inp.transfer ? (kind === "tokkan" ? 74000 : 73000) : (kind === "tokkan" ? 43000 : 42000);
+      else v = std.renew;
+    } else v = std[appType];
+    return { yen: v, known: known, reason: reason };
+  }
+  function fees(inp, areas, kinds, errors) {
+    var rows = [], total = 0, prov = [], provNotes = [], hasRef = false, i, k;
+    for (i = 0; i < areas.length; i++) {
+      var a = areas[i], opt = (inp.areaOpts && inp.areaOpts[a.name]) || {};
+      var at = opt.appType || inp.appType;
+      var ov = null, ovr = parseAmount(opt.fee, 1000000);
+      if (ovr.ok) ov = Math.floor(ovr.value);
+      else if (!ovr.empty) errors["fee." + a.name] = { error: "手数料の手入力が正しくありません。" + ovr.error, fix: ovr.fix === "0以上で入力してください。" ? ovr.fix : "0〜1,000,000円の整数で入力してください。" };
+      for (k = 0; k < kinds.length; k++) {
+        var kind = kinds[k], p = feeParts(a.name, a, kind, at, inp), y = p.yen, parts = [APP_LABEL[at] + " " + formatNumber(p.yen)];
+        if (at === "renew" && inp.alsoChange) { y += STD_FEE[kind].change; parts.push("変更 " + formatNumber(STD_FEE[kind].change)); }
+        var prv = !p.known || a.type === "city";
+        var ref = !!inp.transfer || (a.flags.indexOf("transfer") >= 0 && a.type === "city");
+        var overridden = ov !== null;
+        if (overridden) { y = ov; prv = false; }
+        if (prv && prov.indexOf(a.name) < 0) prov.push(a.name);
+        if (prv && p.reason && provNotes.indexOf(p.reason) < 0) provNotes.push(p.reason);
+        if (ref) hasRef = true;
+        rows.push({ area: a.name, authority: a.authority, kind: kind, appType: at, yen: y, provisional: prv, provReason: p.reason, reference: ref, overridden: overridden, parts: parts });
+        total += y;
+      }
+    }
+    var note = "手数料は自治体の条例で決まり、年度で変わります。「仮」の行は標準額（政令の標準）を仮に入れた値です。実際の額は" + CONFIRM_PREF + "で確認し、違う場合は「手数料の手入力」で直してください。";
+    return { rows: rows, total: total, provisionalAreas: prov, provisionalNotes: provNotes, hasReference: hasRef, confirmed: rows.length > 0 && !prov.length && !hasRef, note: note };
+  }
+
+  /* ---------- 4) 講習修了証 ---------- */
+  var COURSE = {
+    "new": { name: "産廃の収集・運搬課程（新規）", hours: "約12時間", fee: "オンライン27,500円／対面33,000円" },
+    newTok: { name: "特管産廃の収集・運搬課程（新規）", hours: "約16.5時間", fee: "オンライン40,700円／対面51,700円" },
+    renew: { name: "産廃又は特管産廃の収集・運搬課程（更新）", hours: "約6時間", fee: "オンライン17,600円／対面22,000円" }
+  };
+  function courseInfo(inp) {
+    var c = COURSE[inp.course] || COURSE["new"];
+    return { name: c.name, text: c.name + "：" + c.hours + "・受講料 " + c.fee + "（税込。JWセンター2026年度。年度で変わります）" };
+  }
+  function eligibility(inp, area, at) {
+    var cfg = cfgFor(area.name), kinds = {};
+    function one(kind) {
+      if (inp.course === "newTok") return "ok";
+      if (inp.course === "new") return kind === "normal" ? "ok" : "ng";
+      if (at !== "new") return "ok";
+      if (!inp.otherPermit) return "ng";
+      if (cfg.special === "yes") return "special";
+      if (cfg.special === "no") return "ng";
+      return "confirm";
+    }
+    return one;
+  }
+  function pledgeText(cfg) {
+    var p = cfg.pledge;
+    if (p === "yes") return "修了証が間に合わない時は、誓約書などで受け付ける運用があります（許可証は修了証の提出後）";
+    if (p === "no") return "修了証がないと原則受理されません";
+    if (p === "limited") return "期限間際の更新申請に限り、誓約書で受け付ける運用があります";
+    return "修了証が間に合わない時の誓約書の運用は不明です（要確認）";
+  }
+  function dimDiff(outs, dimName) {
+    var i, j, others = ["years", "base", "style", "v"].filter(function (x) { return x !== dimName; });
+    for (i = 0; i < outs.length; i++) for (j = i + 1; j < outs.length; j++) {
+      var same = others.every(function (d) { return outs[i][d] === outs[j][d]; });
+      if (same && outs[i][dimName] !== outs[j][dimName] && outs[i].valid !== outs[j].valid) return true;
+    }
+    return false;
+  }
+  function validity(inp, area, at, dates) {
+    var cfg = cfgFor(area.name), cd = dates.courseDate, ce = dates.certExpiry;
+    var res = { validity: "pending", details: { years: [], bases: [], outcomes: [], reasons: [], manual: false, explain: [] }, pendingText: "" };
+    if (cd == null && ce == null) { res.pendingText = "修了日（または修了証記載の有効期限）を入れると判定します。"; return res; }
+    var baseKeys, bases = [], i, j;
+    var guideOnly = at === "renew" && cfg.certBase === "expiryNext";
+    if (at === "renew") baseKeys = cfg.certBase && !guideOnly ? [cfg.certBase] : ["apply", "expiry", "expiryNext"];
+    else baseKeys = ["apply"];
+    for (i = 0; i < baseKeys.length; i++) {
+      var bk = baseKeys[i], B = null;
+      if (bk === "apply") B = dates.appDate;
+      else if (dates.expiry != null) B = bk === "expiry" ? dates.expiry : dates.expiry + 1;
+      if (B != null) bases.push({ key: bk, serial: B });
+    }
+    if (!bases.length) {
+      res.pendingText = at === "renew" && cfg.certBase && cfg.certBase !== "apply" ? "既存許可の満了日を入れると判定します。" : "申請予定日を入れると判定します。";
+      return res;
+    }
+    var years;
+    if (ce != null) years = [0];
+    else if (inp.course === "renew") {
+      if (cfg.renewYearsFrom) years = dates.expiry == null ? [2, 5] : [dates.expiry >= parseDate(cfg.renewYearsFrom.date).serial ? cfg.renewYearsFrom.yearsFrom : cfg.renewYearsFrom.yearsBefore];
+      else if (cfg.renewYears) years = [cfg.renewYears];
+      else years = [2, 5];
+    } else years = [5];
+    var outs = [];
+    for (i = 0; i < years.length; i++) for (j = 0; j < bases.length; j++) {
+      var y = years[i], b = bases[j];
+      if (ce != null) {
+        outs.push({ years: 0, base: b.key, style: "M", v: 0, valid: b.serial <= ce });
+        res.details.explain.push("修了証に書かれた有効期限 " + fmtDate(ce) + " と、基準日 " + fmtDate(b.serial) + "（" + BASE_LABEL[b.key] + "）を比べます。");
+      } else {
+        var lower = addYears(b.serial, -y), lowers = [lower];
+        var feb = fromSerial(b.serial).m === 2 && fromSerial(b.serial).d === 29;
+        if (feb) lowers.push(lower - 1);
+        var endB = addDays(addYears(cd, y), -1);
+        var oA = lowers.map(function (lw, idx) { return { years: y, base: b.key, style: "A", v: idx, valid: cd >= lw }; });
+        outs = outs.concat(oA);
+        outs.push({ years: y, base: b.key, style: "B", v: 0, valid: endB >= b.serial });
+        res.details.explain.push(y + "年扱い・基準日 " + fmtDate(b.serial) + "（" + BASE_LABEL[b.key] + "）：前日式は有効期限 " + fmtDate(endB) + "（" + (endB >= b.serial ? "有効" : "無効") + "）／静岡式は基準日の" + y + "年前の日 " + fmtDate(lower) + " 以降の修了で有効（" + (cd >= lower ? "有効" : "無効") + "）" + (feb ? "。基準日が2/29のため、「" + y + "年前の日」を " + fmtDate(lower - 1) + " と読む場合もあります" : "") + "。");
+      }
+    }
+    var nValid = outs.filter(function (o) { return o.valid; }).length;
+    var v = nValid === outs.length ? "valid" : nValid === 0 ? "invalid" : "confirm";
+    var reasons = [];
+    if (v === "confirm") {
+      if (dimDiff(outs, "years")) reasons.push("years");
+      if (dimDiff(outs, "base")) reasons.push("base");
+      if (dimDiff(outs, "style")) reasons.push("style");
+      if (dimDiff(outs, "v")) reasons.push("feb29");
+    }
+    if (guideOnly && v === "valid" && bases.length < 3) { v = "confirm"; reasons.push("tokyoBase"); }
+    if (v === "valid" && ce == null && cfg.newYearsUnsure && inp.course !== "renew") { v = "confirm"; reasons.push("newYearsUnsure"); }
+    res.validity = v;
+    res.details = { years: ce != null ? [] : years, bases: bases.map(function (b) { return b.key; }), outcomes: outs, reasons: reasons, manual: ce != null, explain: uniq(res.details.explain) };
+    return res;
+  }
+  var REASON_TEXT = {
+    years: "更新課程の年数（2年／5年）が自治体で違います。2年と5年の両方で計算しました。",
+    base: "修了証を見る基準日（申請日／満了日／満了日の翌日）が自治体で違います。3つとも計算しました。",
+    style: "有効期間の端の数え方（静岡式／前日式）で結果が割れます。",
+    feb29: "基準日が2月29日で、「N年前の日」の読み方で結果が割れます。",
+    tokyoBase: "東京都の更新の基準日（満了日の翌日）は東京都の手引のみの根拠です。申請予定日が未入力などで他の基準日と比べられないため、要確認にしています。",
+    newYearsUnsure: "この県の新規課程の有効期間は公式資料で確認できていません。5年として計算した結果です。"
+  };
+  function certSection(inp, areas, kinds, dates, errors) {
+    var list = [], i, k;
+    for (i = 0; i < areas.length; i++) {
+      var a = areas[i], cfg = cfgFor(a.name), opt = (inp.areaOpts && inp.areaOpts[a.name]) || {}, at = opt.appType || inp.appType;
+      var one = eligibility(inp, a, at), elig = {};
+      for (k = 0; k < kinds.length; k++) elig[kinds[k]] = one(kinds[k]);
+      var vv = validity(inp, a, at, dates);
+      var eligVals = Object.keys(elig).map(function (x) { return elig[x]; });
+      var status;
+      if (eligVals.indexOf("ng") >= 0 || vv.validity === "invalid") status = "ng";
+      else if (vv.validity === "pending") status = "pending";
+      else if (eligVals.indexOf("confirm") >= 0 || eligVals.indexOf("special") >= 0 || vv.validity === "confirm") status = "confirm";
+      else status = "ok";
+      var notes = [];
+      if (a.name === "東京都") notes.push("東京都：前回の申請に使った修了証は再使用できません（手引）。更新の基準日・他自治体許可での特例も手引ベースです。");
+      notes.push(pledgeText(cfg) + "。");
+      if (eligVals.indexOf("special") >= 0) notes.push("他自治体で同種の許可を持っている場合の更新課程での新規申請は、自治体の取扱い（手引）によります。許可証の写しなどが必要になることがあります。");
+      if (eligVals.indexOf("ng") >= 0 && inp.course === "renew" && at === "new") notes.push("この自治体では原則、新規課程の修了証が必要です（例外：個人事業者が法人代表者になる場合など）。");
+      var conf = [];
+      if (vv.details.reasons.indexOf("years") >= 0 || eligVals.indexOf("confirm") >= 0 || eligVals.indexOf("special") >= 0 || eligVals.indexOf("ng") >= 0) conf.push(CONFIRM_PREF);
+      if (vv.details.reasons.some(function (r) { return r === "base" || r === "style" || r === "feb29" || r === "newYearsUnsure" || r === "tokyoBase"; }) || vv.validity === "invalid" || vv.validity === "valid") conf.push(CONFIRM_LOCAL);
+      var guide = at === "renew" && cfg.certBase === "expiryNext";
+      var confirmAt = "確認先：" + uniq(conf.length ? conf : [CONFIRM_PREF]).join("・") + (guide ? "（東京都）" : "");
+      list.push({ area: a.name, status: status, validity: vv.validity, elig: elig, details: vv.details, pendingText: vv.pendingText, notes: notes, confirmAt: confirmAt, appType: at, guideOnly: guide,
+        reasonTexts: vv.details.reasons.map(function (r) { return REASON_TEXT[r]; }) });
+    }
+    return { list: list };
+  }
+
+  /* ---------- 5) 許可期間・更新逆算 ---------- */
+  function termSection(inp, dates) {
+    var expiry = dates.expiry, permit = dates.permitDate;
+    if (expiry == null && permit != null) expiry = addDays(addYears(permit, 5), -1);
+    if (expiry == null) return null;
+    var years = inp.yuryo ? 7 : 5;
+    var next = addDays(addYears(addDays(expiry, 1), years), -1);
+    var today = dates.today, state = "none", daysLeft = null;
+    if (today != null) {
+      daysLeft = expiry - today;
+      if (today <= expiry) state = "valid";
+      else if (dates.renewFiled != null && dates.renewFiled <= expiry) state = "pending";
+      else state = "lapsed";
+    }
+    return { state: state, expiry: fmtDate(expiry), nextExpiry: fmtDate(next), years: years, daysLeft: daysLeft, derived: dates.expiry == null };
+  }
+  function planSection(inp, areas, dates) {
+    if (dates.expiry == null) return null;
+    var accept = [], i, earliest = null;
+    var anyRenew = false;
+    for (i = 0; i < areas.length; i++) {
+      var opt = (inp.areaOpts && inp.areaOpts[areas[i].name]) || {};
+      if ((opt.appType || inp.appType) === "renew") anyRenew = true;
+    }
+    if (!anyRenew) return null;
+    for (i = 0; i < areas.length; i++) {
+      var ac = cfgFor(areas[i].name).accept;
+      if (!ac) continue;
+      var d = ac.t === "first" ? firstOfMonth(addMonths(dates.expiry, -ac.n)) : addMonths(dates.expiry, -ac.n);
+      accept.push({ area: areas[i].name, date: fmtDate(d), serial: d, approx: true, rule: ac.t === "first" ? ac.n + "か月前の月の1日" : ac.n + "か月前" });
+      if (earliest == null || d < earliest) earliest = d;
+    }
+    var assumed = dates.appDate == null;
+    var app = dates.appDate != null ? dates.appDate : earliest;
+    var res = { accept: accept, earliestAccept: earliest != null ? fmtDate(earliest) : null, prepStart: earliest != null ? fmtDate(earliest - 30) : null,
+      certNeededBy: null, daysLeft: null, warn: null, appDateAssumed: assumed && app != null, expiryClosed: weekday(dates.expiry) === 0 || weekday(dates.expiry) === 6,
+      expiryWeekday: WD[weekday(dates.expiry)] };
+    if (app != null) {
+      var cn = app - 21;
+      res.certNeededBy = fmtDate(cn);
+      if (dates.today != null) {
+        res.daysLeft = cn - dates.today;
+        res.warn = res.daysLeft < 0 ? "late" : res.daysLeft < 30 ? "soon" : null;
+      }
+    }
+    return res;
+  }
+  function changeDeadline(s, kind) {
+    var d = parseDate(s);
+    if (!d.ok) return d;
+    var n = kind === "thirty" ? 30 : 10;
+    return { ok: true, deadline: fmtDate(d.serial + n), days: n };
+  }
+
+  /* ---------- 6) 欠格 ---------- */
+  var DISQ_TYPES = {
+    fine: "罰金刑の執行終了日など",
+    prison: "拘禁刑以上の執行終了日など",
+    revoke: "許可の取消しの日",
+    abolish: "取消し聴聞後の廃止届の日",
+    gang: "暴力団員でなくなった日",
+    bankrupt: "破産（復権日。未復権なら空欄）"
+  };
+  function disqClear(s) {
+    var d = parseDate(s);
+    if (!d.ok) return null;
+    return fmtDate(addYears(d.serial + 1, 5));
+  }
+  function disqSection(inp, dates, errors) {
+    var rows = [], i, ev = dates.appDate != null ? dates.appDate : dates.today, latest = null;
+    for (i = 0; i < (inp.disq || []).length; i++) {
+      var r = inp.disq[i] || {}, type = r.type || "", dtxt = normText(r.date);
+      if (type === "" && dtxt === "") continue;
+      if (type === "") { errors["disq." + i + ".type"] = { error: "種類が選ばれていません。", fix: "欠格事由の種類を選んでください。" }; continue; }
+      if (!DISQ_TYPES[type]) continue;
+      var pd = parseDate(r.date), serial = null;
+      if (pd.ok) serial = pd.serial;
+      else if (!pd.empty) { errors["disq." + i + ".date"] = { error: pd.error, fix: pd.fix }; continue; }
+      if (serial == null && type !== "bankrupt") continue;
+      var clear = null, hit, badge = false;
+      if (type === "bankrupt") { clear = serial; hit = ev == null ? true : (serial == null ? true : ev < serial); }
+      else { clear = addYears(serial + 1, 5); hit = ev == null ? null : ev < clear; badge = ev != null && Math.abs(ev - clear) <= 2; }
+      if (clear != null && type !== "bankrupt" && (latest == null || clear > latest)) latest = clear;
+      if (clear != null && type === "bankrupt" && (latest == null || clear > latest)) latest = clear;
+      rows.push({ who: r.who || "", type: type, label: DISQ_TYPES[type], event: serial != null ? fmtDate(serial) : null, clear: clear != null ? fmtDate(clear) : null, hit: hit, badge: badge });
+    }
+    var noClear = rows.some(function (x) { return x.clear == null; }), near = rows.some(function (x) { return x.badge; });
+    if (noClear) latest = null;
+    var level = rows.length ? "ok" : "none";
+    for (i = 0; i < rows.length; i++) {
+      if (rows[i].hit) { level = "ng"; break; }
+      if (rows[i].badge) level = "confirm";
+    }
+    return { rows: rows, level: level, noClear: noClear, near: near, latestClear: latest != null ? fmtDate(latest) : null, confirmAt: "確認先：" + CONFIRM_LOCAL, evalDate: ev != null ? fmtDate(ev) : null };
+  }
+
+  /* ---------- まとめ ---------- */
+  var RANK = { ok: 0, info: 0, none: 0, confirm: 1, ng: 2 };
+  function summarize(R, inp) {
+    var lines = [], i;
+    function add(level, text) { lines.push({ level: level, text: text }); }
+    var ex = R.exemption;
+    var kinds = R.kinds;
+    if (!kinds.length && (R.areas.list.length || (inp.load || []).length || (inp.unload || []).length)) {
+      add("ok", "許可が不要になる条件（自ら運搬・専ら物・下請の特例）に当たる入力です。条件を1つでも外れると許可が必要です。");
+    }
+    if (R.areas.list.length) {
+      var nm = R.areas.list.map(function (a) { return a.authority; }).join("・");
+      var flagged = R.areas.list.some(function (a) { return a.flags.indexOf("confirm") >= 0; }) || !!inp.transfer;
+      add(flagged ? "confirm" : "ok", "必要な許可：" + R.areas.list.length + "区域 × " + kinds.map(function (k) { return KIND_LABEL[k]; }).join("・") + "（" + nm + "）" + (flagged ? "。市長許可・積替えが絡むため要確認（確認先：" + CONFIRM_PREF + "）" : ""));
+    }
+    if (R.fees.rows.length) {
+      var lv = "ok", t = "手数料の合計：" + yen(R.fees.total);
+      if (R.fees.hasReference) { lv = "confirm"; t = "手数料の合計（参考）：" + yen(R.fees.total) + "。積替え保管ありのため金額は確定しません"; }
+      if (R.fees.provisionalAreas.length) {
+        lv = "confirm";
+        if (R.fees.provisionalNotes.length) t += "（仮：" + R.fees.provisionalNotes.join("").replace(/。$/, "") + "）";
+        var stdProv = R.fees.rows.filter(function (x) { return x.provisional && !x.provReason; }).map(function (x) { return x.area; });
+        if (stdProv.length) t += "（仮：" + uniq(stdProv).join("・") + "は標準額を仮に入れた値）";
+      }
+      if (lv !== "ok") t += "。確認先：" + CONFIRM_PREF;
+      add(lv, t);
+    }
+    var certGroups = [], cg;
+    for (i = 0; i < R.cert.list.length; i++) {
+      var c = R.cert.list[i];
+      if (c.status === "pending") continue;
+      var vtext = c.validity === "valid" ? "有効と計算されます" : c.validity === "invalid" ? "無効と計算されます" : "要確認（" + (c.reasonTexts.join("").replace(/。$/, "") || "数え方で結果が割れます") + "）";
+      var etext = "";
+      if (c.elig.normal === "ng" || c.elig.tokkan === "ng") etext = "課程が合わないため使えません。";
+      else if (c.elig.normal === "special" || c.elig.tokkan === "special") etext = "他自治体許可での特例（要確認）。";
+      else if (c.elig.normal === "confirm" || c.elig.tokkan === "confirm") etext = "更新課程で新規申請できるかは要確認。";
+      var body = "：" + etext + vtext + (c.status === "ok" ? "" : "。" + c.confirmAt) + (c.guideOnly && c.details.reasons.indexOf("tokyoBase") < 0 ? "。東京都の更新の基準日（満了日の翌日）は手引のみの根拠のため、他の基準日とも比べています（確認先：申請先自治体＝東京都）" : "");
+      var found = null;
+      for (cg = 0; cg < certGroups.length; cg++) if (certGroups[cg].body === body && certGroups[cg].level === c.status) found = certGroups[cg];
+      if (found) found.areas.push(c.area); else certGroups.push({ body: body, level: c.status, areas: [c.area] });
+    }
+    for (cg = 0; cg < certGroups.length; cg++) add(certGroups[cg].level, "講習修了証（" + certGroups[cg].areas.join("・") + "）" + certGroups[cg].body);
+    if (R.term) {
+      var s = R.term;
+      if (s.state === "lapsed") add("ng", "許可は " + s.expiry + " で満了済みです。更新の申請がなければ失効しており、新規申請が必要です。");
+      else if (s.state === "pending") add("info", "更新申請中です。処分があるまで従前の許可が有効です（新しい満了日の目安 " + s.nextExpiry + "）。");
+      else if (s.state === "valid") add("ok", "許可の満了日 " + s.expiry + "（更新後の満了日の目安 " + s.nextExpiry + "）。");
+    }
+    if (R.plan) {
+      var p = R.plan;
+      if (p.warn === "late") add("ng", "修了証の到着に必要な日（" + p.certNeededBy + "）を過ぎています。申請予定日を見直してください。");
+      else if (p.warn === "soon") add("confirm", "修了証は " + p.certNeededBy + " までに必要です（残り" + p.daysLeft + "日）。講習の申込みを急いでください。");
+      if (p.accept.length) add("ok", "更新の受付開始の目安：" + p.accept.map(function (x) { return x.area + " " + x.date + "頃"; }).join("、"));
+    }
+    if (R.disq.rows.length) {
+      var nearText = R.disq.near ? "解除日の前後2日以内の人もいます（要確認。" + R.disq.confirmAt + "）。" : "";
+      if (R.disq.level === "ng") add("ng", "欠格要件：該当する人がいます" + (R.disq.noClear ? "（復権するまで該当する事由があり、全体の解除日は決まりません。日付のある事由の解除日は個別に確認してください）。" : "（最も遅い解除日 " + (R.disq.latestClear || "なし") + "）。") + nearText);
+      else if (R.disq.level === "confirm") add("confirm", "欠格要件：解除日の前後2日以内です（要確認。" + R.disq.confirmAt + "）。");
+      else add("ok", "欠格要件：入力した事由は解除日を過ぎています（最も遅い解除日 " + R.disq.latestClear + "）。数え方は民法の計算です。");
+    }
+    if (R.change) add("none", "変更届の期限：" + R.change.deadline + " まで（変更日から" + R.change.days + "日以内）。");
+    var rel = lines.filter(function (l) { return l.level !== "none"; });
+    var level = rel.length ? "ok" : "none";
+    for (i = 0; i < rel.length; i++) if (RANK[rel[i].level] > RANK[level]) level = rel[i].level;
+    if (level === "ok" && rel.every(function (l) { return l.level === "info"; })) level = "info";
+    var tag = { ok: "", info: "【進行中】", none: "【参考】", confirm: "【要確認】", ng: "【要対応】" };
+    var text = "産廃収集運搬業 許可判定（目安）\n" + lines.map(function (l) { return "・" + tag[l.level] + l.text; }).join("\n") + "\n※目安です。法令・金額・運用は申請先で必ず確認してください。";
+    return { level: level, lines: lines, text: text };
+  }
+
+  /* ---------- 全体 ---------- */
+  function run(raw) {
+    var inp = Object.assign(defaults(), raw || {});
+    inp.sub = Object.assign(defaults().sub, inp.sub || {});
+    inp.oneCity = Object.assign({ on: false, name: "" }, inp.oneCity || {});
+    inp.transferCity = Object.assign({ on: false, name: "" }, inp.transferCity || {});
+    inp.change = Object.assign({ date: "", kind: "ten" }, inp.change || {});
+    var errors = {};
+    var dates = {};
+    function pdate(key, field) {
+      var r = parseDate(inp[key]);
+      if (r.ok) dates[field || key] = r.serial;
+      else { dates[field || key] = null; if (!r.empty) errors[field || key] = { error: r.error, fix: r.fix }; }
+    }
+    pdate("courseDate"); pdate("certExpiry"); pdate("permitDate"); pdate("expiry"); pdate("renewFiled"); pdate("appDate"); pdate("today");
+    if (dates.courseDate != null && dates.appDate != null && dates.courseDate > dates.appDate) errors.courseDate = { error: "修了日が申請予定日より後です。", fix: "修了日か申請予定日を確かめてください。" };
+    if (dates.permitDate != null && dates.expiry != null && dates.expiry < dates.permitDate) errors.expiry = { error: "満了日が許可日より前です。", fix: "許可日と満了日を確かめてください（満了日は許可日の約5年後）。" };
+
+    var ex = exemption(inp, errors);
+    var kinds = needKinds(inp, ex);
+    var areas = requiredAreas(inp, errors, kinds);
+    var empty = !(areas.list.length || (inp.load || []).length || (inp.unload || []).length || (inp.pass || []).length || inp.oneCity.on ||
+      normText(inp.courseDate) || normText(inp.certExpiry) || normText(inp.permitDate) || normText(inp.expiry) || normText(inp.renewFiled) || normText(inp.appDate) ||
+      (inp.disq || []).some(function (d) { return d && (d.type || normText(d.date)); }) || normText(inp.change.date));
+    var f = fees(inp, areas.list, kinds, errors);
+    var cert = certSection(inp, areas.list, kinds, dates, errors);
+    var term = termSection(inp, dates);
+    var plan = planSection(inp, areas.list, dates);
+    var planSkipped = !!(plan && term && (term.state === "lapsed" || term.state === "pending"));
+    if (planSkipped) plan = null;
+    var dq = disqSection(inp, dates, errors);
+    var change = null;
+    if (normText(inp.change.date)) {
+      var cd = changeDeadline(inp.change.date, inp.change.kind);
+      if (cd.ok) change = { deadline: cd.deadline, days: cd.days };
+      else if (!cd.empty) errors["change.date"] = { error: cd.error, fix: cd.fix };
+    }
+    var R = { empty: empty, errors: errors, kinds: kinds, exemption: ex, areas: areas, fees: f, cert: cert, term: term, plan: plan, planSkipped: planSkipped, disq: dq, change: change, courseInfo: courseInfo(inp), inp: inp };
+    R.summary = summarize(R, inp);
+    return R;
+  }
+
+  return { PREFS: PREFS, CFG: CFG, DISQ_TYPES: DISQ_TYPES, defaults: defaults, run: run, parseDate: parseDate, fmtDate: fmtDate, fmtJ: fmtJ,
+    addYears: addYears, addMonths: addMonths, addDays: addDays, weekday: weekday, changeDeadline: changeDeadline, disqClear: disqClear, formatNumber: formatNumber, yen: yen,
+    BASE_LABEL: BASE_LABEL, KIND_LABEL: KIND_LABEL, APP_LABEL: APP_LABEL, CONFIRM_PREF: CONFIRM_PREF, CONFIRM_LOCAL: CONFIRM_LOCAL, normText: normText };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var S = C.defaults();
+  var lastSig = null, lastR = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  var SYM = { ok: "○", info: "▷", confirm: "△", ng: "✕", none: "－", pending: "－" };
+  var LBL = { ok: "見込み", info: "進行中", confirm: "要確認", ng: "要対応", none: "未入力", pending: "入力待ち" };
+  function badge(level, text) { return '<span class="badge lv-' + (level === "pending" ? "none" : level) + '">' + SYM[level] + " " + esc(text || LBL[level]) + "</span>"; }
+  function tagBadge(level, text) { return '<span class="badge lv-' + level + '">' + esc(text) + "</span>"; }
+
+  /* ---------- 入力の読み取り ---------- */
+  function fillSelect(id, label) {
+    var el = $(id), h = '<option value="">' + label + "</option>", i;
+    for (i = 0; i < C.PREFS.length; i++) h += '<option value="' + C.PREFS[i] + '">' + C.PREFS[i] + "</option>";
+    el.innerHTML = h;
+  }
+  function renderChips(g) {
+    var h = "", i, list = S[g];
+    for (i = 0; i < list.length; i++) h += '<button type="button" class="chip" data-g="' + g + '" data-v="' + esc(list[i]) + '" aria-label="' + esc(list[i]) + 'を外す">' + esc(list[i]) + "</button>";
+    $(g + "-chips").innerHTML = h;
+  }
+  ["load", "unload", "pass"].forEach(function (g) {
+    fillSelect(g + "-add", "県を追加…");
+    $(g + "-add").addEventListener("change", function (e) {
+      var v = e.target.value;
+      if (v && S[g].indexOf(v) < 0) S[g].push(v);
+      e.target.value = "";
+      renderChips(g); render();
+    });
+    $(g + "-chips").addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".chip") : null;
+      if (!b) return;
+      S[g] = S[g].filter(function (x) { return x !== b.getAttribute("data-v"); });
+      renderChips(g); render();
+    });
+  });
+
+  function readStatic() {
+    S.kinds = $("kinds").value; S.appType = $("appType").value; S.role = $("role").value;
+    S.senmon = $("senmon").checked; S.alsoChange = $("also-change").checked;
+    S.sub = { yen: $("sub-yen").value, m3: $("sub-m3").value, work: $("sub-work").value, adjacent: $("sub-adjacent").checked, storage: $("sub-storage").checked, written: $("sub-written").checked };
+    S.oneCity = { on: $("one-city").checked, name: $("one-city-name").value };
+    S.transfer = $("transfer").checked;
+    S.transferCity = { on: $("transfer-city").checked, name: $("transfer-city-name").value };
+    S.course = $("course").value; S.courseDate = $("course-date").value; S.certExpiry = $("cert-expiry").value; S.otherPermit = $("other-permit").checked;
+    S.appDate = $("app-date").value; S.expiry = $("expiry").value; S.permitDate = $("permit-date").value; S.renewFiled = $("renew-filed").value; S.today = $("today").value;
+    S.yuryo = $("yuryo").checked;
+    S.change = { date: $("change-date").value, kind: $("change-kind").value };
+  }
+  function toggles() {
+    $("also-change-wrap").hidden = S.appType !== "renew";
+    $("senmon-wrap").hidden = S.role === "self";
+    $("sub-box").hidden = S.role !== "sub";
+    $("one-city-wrap").hidden = !S.oneCity.on;
+    $("transfer-city-wrap").hidden = !S.transfer;
+    $("transfer-city-name-wrap").hidden = !(S.transfer && S.transferCity.on);
+  }
+
+  /* ---------- 県ごとの上書き ---------- */
+  function buildAreaOpts(names) {
+    var h = "", i;
+    var appOpts = '<option value="">全体の設定（' + "既定" + '）</option><option value="new">新規</option><option value="renew">更新</option><option value="change">変更許可</option>';
+    for (i = 0; i < names.length; i++) {
+      var n = names[i], o = S.areaOpts[n] || {};
+      h += '<div class="aopt"><strong>' + esc(n) + '</strong><div class="two"><div class="field"><label for="ao-t-' + i + '">申請の種類</label><div class="sel"><select id="ao-t-' + i + '" data-a="' + esc(n) + '" data-k="appType">' + appOpts + '</select></div></div>' +
+        '<div class="field"><label for="ao-f-' + i + '">手数料の手入力（円・1件あたり）</label><input id="ao-f-' + i + '" type="text" inputmode="numeric" autocomplete="off" data-a="' + esc(n) + '" data-k="fee" placeholder="空なら自動" value="' + esc(o.fee || "") + '">' +
+        '<p class="err" data-errkey="fee.' + esc(n) + '" data-input="ao-f-' + i + '" role="alert" hidden></p></div></div></div>';
+    }
+    $("area-opts").innerHTML = h;
+    for (i = 0; i < names.length; i++) { var sel = $("ao-t-" + i); sel.value = (S.areaOpts[names[i]] || {}).appType || ""; }
+  }
+  $("area-opts").addEventListener("input", function (e) { saveAreaOpt(e.target); });
+  $("area-opts").addEventListener("change", function (e) { saveAreaOpt(e.target); });
+  function saveAreaOpt(el) {
+    var a = el.getAttribute("data-a"), k = el.getAttribute("data-k");
+    if (!a || !k) return;
+    S.areaOpts[a] = S.areaOpts[a] || {};
+    S.areaOpts[a][k] = el.value;
+    render(true);
+  }
+
+  /* ---------- 欠格事由の行 ---------- */
+  function buildDisq() {
+    var h = "", i, k, opts = '<option value="">種類を選ぶ</option>';
+    for (k in C.DISQ_TYPES) opts += '<option value="' + k + '">' + esc(C.DISQ_TYPES[k]) + "</option>";
+    for (i = 0; i < S.disq.length; i++) {
+      h += '<div class="drow"><div class="two"><div class="field"><label for="dq-w-' + i + '">対象者 <span class="lab-sub">（メモ）</span></label><input id="dq-w-' + i + '" type="text" autocomplete="off" data-i="' + i + '" data-k="who" placeholder="例：代表者・役員A" value="' + esc(S.disq[i].who) + '"></div>' +
+        '<div class="field"><label for="dq-t-' + i + '">事由の種類</label><div class="sel"><select id="dq-t-' + i + '" data-i="' + i + '" data-k="type">' + opts + '</select></div>' +
+        '<p class="err" data-errkey="disq.' + i + '.type" data-input="dq-t-' + i + '" role="alert" hidden></p></div></div>' +
+        '<div class="field"><label for="dq-d-' + i + '">日付（執行終了・取消し・届出・復権などの日）</label><input id="dq-d-' + i + '" type="text" inputmode="numeric" autocomplete="off" data-i="' + i + '" data-k="date" placeholder="例：2021-12-21" value="' + esc(S.disq[i].date) + '">' +
+        '<p class="err" data-errkey="disq.' + i + '.date" data-input="dq-d-' + i + '" role="alert" hidden></p></div>' +
+        '<div class="field"><button type="button" class="btn sub" data-del="' + i + '">この行を消す</button></div></div>';
+    }
+    $("disq-rows").innerHTML = h;
+    for (i = 0; i < S.disq.length; i++) $("dq-t-" + i).value = S.disq[i].type;
+  }
+  $("disq-add").addEventListener("click", function () { S.disq.push({ who: "", type: "", date: "" }); buildDisq(); render(); });
+  $("disq-rows").addEventListener("input", dqChange);
+  $("disq-rows").addEventListener("change", dqChange);
+  function dqChange(e) {
+    var i = e.target.getAttribute("data-i"), k = e.target.getAttribute("data-k");
+    if (i == null || !k) return;
+    S.disq[+i][k] = e.target.value; render();
+  }
+  $("disq-rows").addEventListener("click", function (e) {
+    var d = e.target.getAttribute && e.target.getAttribute("data-del");
+    if (d == null) return;
+    S.disq.splice(+d, 1); buildDisq(); render();
+  });
+
+  /* ---------- 結果の描画 ---------- */
+  var EX_TEXT = {
+    self: "自社の産業廃棄物を自分で運ぶ（排出事業者の自ら運搬）なら、許可は不要です（法14条1項ただし書・14条の4第1項ただし書）。他社の廃棄物を運ぶと許可が必要です。",
+    senmon: "古紙・鉄くず・空きびん・古繊維だけ（専ら物）の通常の産業廃棄物は、許可が不要です（法14条1項ただし書）。特別管理産業廃棄物にはこの例外がありません。",
+    "sub-ok": "建設工事の下請が自ら運ぶ特例（規則18条の2）の全条件に当たる入力です。契約を分けた場合は1契約として数えます。一つでも外れると許可が必要です。",
+    incomplete: "下請の特例を判定するには、請負代金と1回の運搬量を入れてください。入力があるまでは、許可が必要な側で表示します。",
+    "tokkan-sub": "特別管理産業廃棄物には、下請の自ら運搬の特例がありません。"
+  };
+  var UNMET = { work: "解体・新築・増築工事は特例の対象外", amount: "請負代金が500万円を超える", volume: "1回の運搬量が1㎥を超える", adjacent: "排出場所の県か隣接県の元請の施設へ運ぶ条件を満たさない", storage: "途中で保管する", written: "書面の請負契約がない" };
+  function exText(ex) {
+    var out = [], k, e;
+    for (k in { normal: 1, tokkan: 1 }) {
+      e = ex[k];
+      if (!e || e.need) {
+        if (e && e.code === "sub-ng") out.push((k === "normal" ? "通常" : "特管") + "：下請の特例に当たりません（" + e.unmet.map(function (u) { return UNMET[u]; }).join("、") + "）。許可が必要です。");
+        else if (e && (e.code === "incomplete" || e.code === "tokkan-sub") && EX_TEXT[e.code]) out.push(EX_TEXT[e.code]);
+      } else if (EX_TEXT[e.code]) out.push((k === "normal" ? "通常：" : "特管：") + EX_TEXT[e.code]);
+    }
+    return uniqArr(out);
+  }
+  function uniqArr(a) { var o = [], i; for (i = 0; i < a.length; i++) if (o.indexOf(a[i]) < 0) o.push(a[i]); return o; }
+
+  function areaHtml(R) {
+    var h = "<h2>① 必要な許可区域・手数料</h2>", i;
+    var fl = R.fees.hasReference ? "confirm" : R.fees.provisionalAreas.length || R.areas.list.some(function (a) { return a.flags.indexOf("confirm") >= 0; }) ? "confirm" : "ok";
+    if (!R.kinds.length) {
+      h += "<p>" + esc(exText(R.exemption).join(" ") || "許可が必要な区分がありません。") + "</p>";
+    } else if (!R.fees.rows.length) {
+      h += "<p>積込み・積卸しの県を選ぶと、許可区域と手数料が出ます。</p>";
+    } else {
+      h += '<div class="tbl-wrap"><table><thead><tr><th>区域・許可権者</th><th>区分・申請</th><th class="num">手数料</th></tr></thead><tbody>';
+      for (i = 0; i < R.fees.rows.length; i++) {
+        var r = R.fees.rows[i], a = R.areas.list.filter(function (x) { return x.name === r.area; })[0] || { flags: [] };
+        var tags = "";
+        if (r.provisional) tags += tagBadge("confirm", "仮");
+        if (r.reference) tags += tagBadge("none", "参考");
+        if (r.overridden) tags += tagBadge("ok", "手入力");
+        if (a.flags.indexOf("confirm") >= 0 || r.reference) tags += tagBadge("confirm", "要確認");
+        h += '<tr><td class="nw">' + esc(r.area) + "<small>" + esc(r.authority) + '</small></td><td class="nw">' + C.KIND_LABEL[r.kind] + "・" + C.APP_LABEL[r.appType] + (r.parts.length > 1 ? "<small>" + esc(r.parts.join(" ＋ ")) + "</small>" : "") + '</td><td class="num">' + C.formatNumber(r.yen) + '円<span class="tags" style="justify-content:flex-end">' + tags + "</span></td></tr>";
+      }
+      h += "</tbody></table></div>";
+      h += '<p class="big">' + (R.fees.hasReference ? "参考合計 " : "手数料合計 ") + C.yen(R.fees.total) + " " + badge(fl, fl === "ok" ? "見込み" : "要確認") + "</p>";
+      h += '<p class="confirm-at">' + esc(R.fees.note) + "</p>";
+    }
+    for (i = 0; i < R.fees.provisionalNotes.length; i++) h += '<p class="confirm-at">' + esc(R.fees.provisionalNotes[i]) + "</p>";
+    for (i = 0; i < R.areas.notes.length; i++) h += '<p class="confirm-at">' + esc(R.areas.notes[i]) + "</p>";
+    var ex = exText(R.exemption);
+    if (R.kinds.length) for (i = 0; i < ex.length; i++) h += '<p class="small">' + esc(ex[i]) + "</p>";
+    if (R.areas.notRequired.length) h += '<p class="small"><strong>通過のみ・許可不要：</strong>' + esc(R.areas.notRequired.join("、")) + "（積込みも積卸しもしない県）</p>";
+    if (R.areas.passOverlap.length) h += '<p class="small">' + esc(R.areas.passOverlap.join("、")) + "は積込みか積卸しがあるため、通過扱いにせず許可区域に入れています。</p>";
+    h += '<details class="src"><summary>根拠・出典</summary><p>許可区域：廃棄物処理法14条1項（積卸しを行う区域）。通過のみは不要（茨城県のよくある質問）。市長許可：施行令27条1項5号。</p><p>手数料：地方公共団体の手数料の標準に関する政令の標準額と、東京都・埼玉県・千葉県の公式ページ。東京都の更新（積替え保管を除く）は42,000円・43,000円とされていますが、通常・特管の列対応は未確認のため「仮」で表示します。</p></details>';
+    var lvl = !R.kinds.length ? "ok" : !R.fees.rows.length ? "none" : fl;
+    return { html: h, level: lvl };
+  }
+  var STATUS_TEXT = { valid: "有効", invalid: "無効", confirm: "要確認", pending: "判定待ち" };
+  var ELIG_TEXT = { ok: "この課程で申請できます", special: "他自治体許可での特例で使える見込み（要確認）", ng: "この課程は使えません", confirm: "更新課程で新規申請できるかは要確認" };
+  function certHtml(R) {
+    var h = "<h2>② 講習修了証が使えるか</h2>", i, lvl = "none";
+    h += '<p class="small" style="margin-top:0">' + esc(R.courseInfo.text) + "</p>";
+    if (!R.cert.list.length) h += "<p>県を選ぶと判定します。</p>";
+    for (i = 0; i < R.cert.list.length; i++) {
+      var c = R.cert.list[i], k;
+      if (c.status !== "pending" && (lvl === "none" || (c.status === "ng") || (c.status === "confirm" && lvl === "ok"))) lvl = c.status;
+      h += '<div class="item"><div class="head">' + esc(c.area) + " " + badge(c.status, c.status === "ok" ? "有効見込み" : c.status === "ng" ? "使えません" : c.status === "pending" ? "入力待ち" : "要確認") + "</div>";
+      for (k in c.elig) h += "<p>" + C.KIND_LABEL[k] + "：" + esc(ELIG_TEXT[c.elig[k]]) + "</p>";
+      if (c.validity === "pending") h += '<p class="small">' + esc(c.pendingText) + "</p>";
+      else {
+        h += "<p>修了証の有効性：<strong>" + STATUS_TEXT[c.validity] + "</strong>" + (c.details.manual ? "（修了証に書かれた有効期限で判定）" : "") + "</p>";
+        for (k = 0; k < c.reasonTexts.length; k++) h += '<p class="small">' + esc(c.reasonTexts[k]) + "</p>";
+        if (c.status !== "ok") h += '<p class="confirm-at">' + esc(c.confirmAt) + "</p>";
+        h += '<details class="src"><summary>計算の中身</summary>' + c.details.explain.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + "</details>";
+      }
+      h += '<p class="small">' + c.notes.map(esc).join(" ") + "</p></div>";
+    }
+    h += '<details class="src"><summary>根拠・出典</summary><p>課程と受講料：JWセンター2026年度の講習会案内。修了証の有効期間：東京都・新潟県・静岡県・埼玉県・愛知県・神戸市の公式ページ（自治体差あり）。例：JWセンターの案内に「修了日から5年後の応当日の前日まで申請できる」という例があります（前日式）。</p><p>有効期間の端の数え方は、静岡式と前日式の両方を計算しています。食い違うときは申請先に確認してください。</p></details>';
+    return { html: h, level: lvl };
+  }
+  function termHtml(R) {
+    var h = "<h2>③ 許可の期限と更新の逆算</h2>", lvl = "none", i;
+    if (!R.term && !R.plan) return { html: h + "<p>今の許可の満了日（または許可日）を入れると、更新の逆算が出ます。</p>", level: "none" };
+    if (R.term) {
+      var t = R.term, st = { valid: "ok", pending: "info", lapsed: "ng", none: "none" }[t.state];
+      lvl = st;
+      h += '<p>許可の満了日：<strong>' + esc(C.fmtJ(C.parseDate(t.expiry).serial)) + "</strong>" + (t.derived ? "（許可日の5年後応当日の前日で計算）" : "") + " " +
+        badge(st, { valid: "有効", pending: "更新申請中（従前の許可が有効）", lapsed: "失効：新規申請が必要", none: "判定日なし" }[t.state]) + "</p>";
+      if (t.daysLeft != null && t.state === "valid") h += "<p>満了まで あと" + t.daysLeft + "日。</p>";
+      if (t.state === "lapsed") {
+        h += '<p class="warn-note">満了日を過ぎて更新申請がないため、許可は失効しています。続けるには新規申請（新規の手数料・新規課程の修了証）が必要です。</p>';
+        h += '<p class="small">更新後の満了日・更新の受付開始・書類の準備開始・修了証の到着日の逆算・誓約書の確認は、更新できないため対象外です。新規申請の日程は申請先に確認してください（確認先：' + C.CONFIRM_PREF + "）。</p>";
+      } else if (t.state === "pending") {
+        h += "<p>更新後の満了日の目安：<strong>" + esc(C.fmtJ(C.parseDate(t.nextExpiry).serial)) + "</strong>（従前の満了日の翌日から" + t.years + "年）</p>";
+        h += '<p class="small">更新の申請は提出済みのため、受付開始・書類の準備開始・修了証の到着日の逆算は出していません。処分の結果は申請先に確認してください（確認先：' + C.CONFIRM_PREF + "）。</p>";
+      } else h += "<p>更新後の満了日の目安：<strong>" + esc(C.fmtJ(C.parseDate(t.nextExpiry).serial)) + "</strong>（従前の満了日の翌日から" + t.years + "年）</p>";
+    }
+    if (R.plan) {
+      var p = R.plan;
+      h += '<div class="tbl-wrap"><table><thead><tr><th>自治体</th><th>受付開始の目安</th><th>ルール</th></tr></thead><tbody>';
+      for (i = 0; i < p.accept.length; i++) h += '<tr><td class="nw">' + esc(p.accept[i].area) + "</td><td class=\"nw\">" + esc(C.fmtJ(p.accept[i].serial)) + "頃</td><td>" + esc(p.accept[i].rule) + "</td></tr>";
+      if (!p.accept.length) h += '<tr><td colspan="3">登録のない自治体です。申請先の予約・受付の案内を確認してください。</td></tr>';
+      h += "</tbody></table></div>";
+      if (p.prepStart) h += "<p>書類の準備開始の目安：<strong>" + esc(C.fmtJ(C.parseDate(p.prepStart).serial)) + "</strong>（最も早い受付開始の30日前。ツール独自の目安）</p>";
+      if (p.certNeededBy) h += "<p>修了証が手元に必要な日：<strong>" + esc(C.fmtJ(C.parseDate(p.certNeededBy).serial)) + "</strong>（申請予定日の21日前。修了証は講習の約3週間後に届きます）" + (p.appDateAssumed ? "。申請予定日が未入力のため、最も早い受付開始日で仮置きしています" : "") + "</p>";
+      if (p.warn === "late") { h += '<p class="warn-note">修了証の到着に必要な日を過ぎています。申請予定日を見直すか、誓約書の運用があるか申請先に確認してください。</p>'; lvl = "ng"; }
+      else if (p.warn === "soon") { h += '<p class="confirm-at">残り' + p.daysLeft + "日です。講習の申込みを急いでください。</p>"; if (lvl !== "ng") lvl = "confirm"; }
+      if (p.expiryClosed) { h += '<p class="confirm-at">満了日は' + p.expiryWeekday + "曜日です。申請は満了日より前の開庁日までに出してください（祝日・年末年始も確認）。</p>"; if (lvl === "ok" || lvl === "none") lvl = "confirm"; }
+      h += '<p class="small">受付開始の日付は窓口・予約システムの運用で変わるため「頃」の目安です。確認先：' + C.CONFIRM_PREF + "。</p>";
+    }
+    h += '<details class="src"><summary>根拠・出典</summary><p>有効期間：施行令6条の9（5年、優良認定の更新は7年）。更新中の効力・更新後の起算：法14条3項・4項。受付開始：東京都4か月前、埼玉県3か月前、千葉県3か月前の月、茨城県6か月前（各自治体の公式ページ・手引）。</p></details>';
+    return { html: h, level: lvl };
+  }
+  function disqHtml(R) {
+    var h = "<h2>④ 欠格要件の5年経過日</h2>", i, d = R.disq;
+    if (!d.rows.length) return { html: h + "<p>欠格事由の行に日付を入れると、解除日が出ます。</p>", level: "none" };
+    for (i = 0; i < d.rows.length; i++) {
+      var r = d.rows[i], st = r.hit ? "ng" : r.badge ? "confirm" : "ok";
+      h += '<div class="item"><div class="head">' + esc(r.who || "対象者の指定なし") + " " + badge(st, r.hit ? "欠格に当たる" : "非該当") + (r.badge ? " " + tagBadge("confirm", "要確認") : "") + "</div>" +
+        "<p>" + esc(r.label) + "：" + esc(r.event || "日付なし") + "</p><p>解除日：<strong>" + esc(r.clear || "なし（復権するまで該当）") + "</strong></p></div>";
+    }
+    if (d.noClear) h += "<p><strong>復権するまで該当する事由があります。</strong>全体が解除される日は決まりません。日付のある事由の解除日は、上の各行の解除日だけを見てください（判定の日：" + esc(d.evalDate || "") + "）。</p>";
+    else if (d.latestClear) h += "<p>最も遅い解除日：<strong>" + esc(C.fmtJ(C.parseDate(d.latestClear).serial)) + "</strong>（判定の日：" + esc(d.evalDate || "") + "）</p>";
+    h += '<p class="confirm-at">解除日の数え方は民法の計算（事由の日の翌日から5年・応当日の前日まで）です。解除日の前後2日は「要確認」です。' + esc(d.confirmAt) + "。</p>";
+    h += '<details class="src"><summary>根拠・出典</summary><p>法14条5項2号、法7条5項4号イ〜ト。起算：民法140条（初日不算入）・143条。拘禁刑は、改正前の懲役・禁錮も含むものとして扱うのが安全です（要確認）。心身の故障・不正不誠実のおそれは日付で判定できません。</p></details>';
+    return { html: h, level: d.level };
+  }
+  function summaryHtml(R) {
+    var s = R.summary, h = '<div class="copy-row">' + badge(s.level, { ok: "見込み", info: "進行中", confirm: "要確認あり", ng: "要対応あり", none: s.lines.length ? "参考" : "未入力" }[s.level]) + "</div><h2>判定のまとめ</h2><ul class=\"sum\">", i;
+    if (!s.lines.length) h += '<li><span class="badge lv-none">－</span><span>入力すると、ここにまとめが出ます。</span></li>';
+    for (i = 0; i < s.lines.length; i++) h += "<li>" + tagBadge(s.lines[i].level, SYM[s.lines[i].level] + " " + (s.lines[i].level === "none" ? "参考" : LBL[s.lines[i].level])) + "<span>" + esc(s.lines[i].text) + "</span></li>";
+    h += '</ul><div class="copy-row"><button type="button" class="btn" id="copy">結果をコピー</button><span class="small" id="copy-msg" role="status"></span></div>';
+    h += '<p class="small">目安です。法令・金額・運用は申請先で必ず確認してください。</p>';
+    return h;
+  }
+  function setCard(id, r) { var el = $(id); el.className = "res-card lv-" + (r.level === "pending" ? "none" : r.level); el.innerHTML = r.html; }
+
+  function applyErrors(errs) {
+    var els = document.querySelectorAll("[data-errkey]"), i;
+    for (i = 0; i < els.length; i++) {
+      var el = els[i], e = errs[el.getAttribute("data-errkey")], inp = $(el.getAttribute("data-input") || "");
+      if (e) { el.textContent = e.error + (e.fix || ""); el.hidden = false; if (inp) inp.setAttribute("aria-invalid", "true"); }
+      else { el.textContent = ""; el.hidden = true; if (inp) inp.removeAttribute("aria-invalid"); }
+    }
+  }
+
+  function render(keepOpts) {
+    readStatic(); toggles();
+    var R = C.run(S);
+    lastR = R;
+    var names = R.areas.list.map(function (a) { return a.name; });
+    var sig = names.join("|");
+    if (sig !== lastSig) {
+      lastSig = sig;
+      Object.keys(S.areaOpts).forEach(function (k) { if (names.indexOf(k) < 0) delete S.areaOpts[k]; });
+      buildAreaOpts(names);
+      $("area-det").hidden = !names.length;
+    }
+    applyErrors(R.errors);
+    var ch = S.change.date ? R.change : null;
+    $("change-out").textContent = ch ? "変更届の期限：" + C.fmtJ(C.parseDate(ch.deadline).serial) + "まで（変更日から" + ch.days + "日以内。変更届そのものに手数料はありません）。" : "";
+    if (R.empty) { $("out-empty").hidden = false; $("out-main").hidden = true; return; }
+    $("out-empty").hidden = true; $("out-main").hidden = false;
+    var sm = $("out-summary");
+    sm.className = "res-card lv-" + R.summary.level;
+    sm.innerHTML = summaryHtml(R);
+    setCard("out-areas", areaHtml(R));
+    setCard("out-cert", certHtml(R));
+    setCard("out-term", termHtml(R));
+    setCard("out-disq", disqHtml(R));
+  }
+
+  $("results").addEventListener("click", function (e) {
+    if (!e.target || e.target.id !== "copy" || !lastR) return;
+    var text = lastR.summary.text, msg = $("copy-msg");
+    function done() { msg.textContent = "コピーしました"; setTimeout(function () { var m = $("copy-msg"); if (m) m.textContent = ""; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (er) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  ["kinds", "appType", "role", "senmon", "also-change", "sub-yen", "sub-m3", "sub-work", "sub-adjacent", "sub-storage", "sub-written", "one-city", "one-city-name", "transfer", "transfer-city", "transfer-city-name",
+    "course", "course-date", "cert-expiry", "other-permit", "app-date", "expiry", "permit-date", "renew-filed", "today", "yuryo", "change-date", "change-kind"].forEach(function (id) {
+    $(id).addEventListener("input", function () { render(); });
+    $(id).addEventListener("change", function () { render(); });
+  });
+  $("today").value = todayStr();
+  renderChips("load"); renderChips("unload"); renderChips("pass");
+  render();
+})();
+</script>
+</body>
+</html>
