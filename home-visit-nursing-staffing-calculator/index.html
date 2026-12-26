@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>訪問看護 人員基準 計算｜常勤換算2.5人・管理者・機能強化型</title>
+<meta name="description" content="訪問看護ステーションの常勤換算2.5人・常勤1名・管理者要件を介護・医療で同時に判定。不足時間の逆算と機能強化型1〜4の目安まで。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/home-visit-nursing-staffing-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="訪問看護 人員基準 計算｜常勤換算2.5人・管理者・機能強化型">
+<meta property="og:description" content="訪問看護ステーションの常勤換算2.5人・常勤1名・管理者要件を介護・医療で同時に判定。不足時間の逆算と機能強化型1〜4の目安まで。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/home-visit-nursing-staffing-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #0d6b2f; --ok-bg: #e3f4e8; --conf: #8a4b00; --conf-bg: #fff1d6; --ng: #b3261e; --ng-bg: #fdecea; --ref: #3b4a5f; --ref-bg: #e9edf3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #7fd99a; --ok-bg: #16301f; --conf: #ffc46b; --conf-bg: #3a2c10; --ng: #f28b82; --ng-bg: #3b1f1e; --ref: #b6c3d6; --ref-bg: #2a3240;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 19px; margin: 0 0 12px; line-height: 1.4; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 14px; }
+  .field { margin-bottom: 4px; min-width: 0; }
+  label, .lbl { display: block; font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 16px; padding: 8px 12px; min-height: 46px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 23px) 52%, calc(100% - 17px) 52%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .chk { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; margin: 0; flex: none; }
+  .hint { font-size: 13px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 14px; font-weight: 600; margin: 4px 0 0; }
+  .staff { display: grid; gap: 12px; margin: 12px 0; }
+  .person { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--card); }
+  .person-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .person-head b { font-size: 15px; }
+  details.more { margin-top: 10px; }
+  details.more > summary { cursor: pointer; font-size: 14px; color: var(--accent); min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); font-weight: 600;
+  }
+  .btn.solid { background: var(--accent); color: var(--bg); }
+  .btn.plain { border-color: var(--line); color: var(--sub); font-weight: 400; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+  .panel h3 { font-size: 16px; margin: 0 0 8px; }
+  .row { padding: 8px 0; border-top: 1px solid var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .card > .hint { margin-bottom: 12px; }
+  .row > div > .chip:first-child { margin-left: 0; }
+  .row .k { font-size: 13px; color: var(--sub); }
+  .big { font-size: 30px; font-weight: 700; line-height: 1.2; }
+  .chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-left: 6px; vertical-align: middle; border: 1px solid currentColor; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); }
+  .chip.conf { color: var(--conf); background: var(--conf-bg); }
+  .chip.ng { color: var(--ng); background: var(--ng-bg); }
+  .chip.ref { color: var(--ref); background: var(--ref-bg); }
+  .sub { font-size: 14px; color: var(--sub); }
+  .alt { font-size: 14px; background: var(--conf-bg); color: var(--text); border-left: 4px solid var(--conf); padding: 6px 10px; border-radius: 6px; margin-top: 6px; }
+  .notes { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--conf-bg); border-left: 4px solid var(--conf); font-size: 14px; }
+  .notes h3 { font-size: 15px; margin: 0 0 6px; color: var(--conf); }
+  .notes ul { margin: 0; padding-left: 20px; }
+  .notes li { margin: 6px 0; }
+  .law { margin-top: 12px; font-size: 13px; color: var(--sub); }
+  .type { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+  .type h3 { font-size: 16px; margin: 0 0 6px; }
+  .items { list-style: none; margin: 6px 0; padding: 0; font-size: 14px; }
+  .items li { padding: 5px 0; border-top: 1px solid var(--line); }
+  .items li:first-child { border-top: 0; }
+  .mark { display: inline-block; width: 1.4em; font-weight: 700; }
+  .mark.ok { color: var(--ok); } .mark.ng { color: var(--ng); }
+  .items .d { display: block; color: var(--sub); font-size: 13px; margin-left: 1.4em; }
+  .checks { font-size: 14px; }
+  .checks .chk { font-size: 14px; font-weight: 400; align-items: flex-start; padding: 6px 0; min-height: 44px; }
+  .contrib { font-size: 14px; width: 100%; border-collapse: collapse; }
+  .contrib th, .contrib td { text-align: left; padding: 6px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; font-size: 14px; width: 100%; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 700px) { .panels { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .big { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>訪問看護 人員基準 計算ツール</h1>
+  <p class="lead">職員の資格・週の時間を入れると、介護保険・医療保険の常勤換算2.5人／常勤1名／管理者の要件を同時に判定し、足りない時間と機能強化型1〜4の目安まで出します。制度があいまいな点は断定せず「要確認」と確認先を添えます。</p>
+
+  <section class="card" aria-labelledby="h-cond">
+    <h2 id="h-cond">1. 事業所の条件</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="facility">事業所の種類</label>
+        <select id="facility">
+          <option value="station">訪問看護ステーション</option>
+          <option value="hospital">病院・診療所（みなし指定）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="weekly">常勤の週所定時間（時間）</label>
+        <input id="weekly" type="text" inputmode="decimal" autocomplete="off" aria-describedby="weekly-hint weekly-err">
+        <p class="hint" id="weekly-hint">32時間未満の事業所は32時間で計算します。</p>
+        <p class="err" id="weekly-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="mgrMode">管理者の管理業務の時間を2.5に</label>
+        <select id="mgrMode">
+          <option value="exclude">含めない（安全側）</option>
+          <option value="include">含める</option>
+        </select>
+        <p class="hint">どちらの場合も結果に並べて表示します。</p>
+      </div>
+      <div class="field">
+        <span class="lbl">サテライト</span>
+        <label class="chk" for="satOn"><input type="checkbox" id="satOn">サテライトがある</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-staff">
+    <h2 id="h-staff">2. 職員（看護職員・PT/OT/ST・管理者）</h2>
+    <p class="hint">その事業所の当該職種の週の時間を入れます。休暇・出張の時間は除いてください。</p>
+    <div class="staff" id="staff"></div>
+    <div class="actions">
+      <button type="button" class="btn solid" id="addStaff">＋ 職員を追加</button>
+      <button type="button" class="btn plain" id="reset">入力をリセット</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-res">
+    <h2 id="h-res">3. 判定結果</h2>
+    <p class="err" id="global-err" role="alert" hidden></p>
+    <div id="results" aria-live="polite"><p class="sub">職員の時間を入力すると、ここに判定が出ます。</p></div>
+    <div class="actions" style="margin-top:14px">
+      <button type="button" class="btn" id="copy" disabled>判定をコピー</button>
+    </div>
+  </section>
+
+  <section class="card" id="kinouCard" aria-labelledby="h-kin">
+    <h2 id="h-kin">4. 機能強化型訪問看護管理療養費の目安（任意）</h2>
+    <p class="hint">届出を考えるときだけ入力します。常勤数と看護職員割合は上の職員から自動で数えます。</p>
+    <div class="grid" id="kinForm">
+      <div class="field"><span class="lbl">24時間対応体制加算</span><label class="chk" for="k_h24"><input type="checkbox" id="k_h24">届出している</label></div>
+      <div class="field"><label for="k_terminal">前年度（4〜3月）のターミナルケア件数</label><input id="k_terminal" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_terminal-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_kid1">超重症児等（15歳未満）の人数：直近3か月の1か月目</label><input id="k_kid1" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_kid1-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_kid2">同：2か月目</label><input id="k_kid2" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_kid2-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_kid3">同：3か月目</label><input id="k_kid3" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_kid3-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_b7">別表第七の利用者（直近1年の延べ人数）</label><input id="k_b7" type="text" inputmode="numeric" autocomplete="off"><p class="hint">延べ人数÷12が月の人数です。</p><p class="err" id="k_b7-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_b8">別表第八の利用者（直近1年の延べ）</label><input id="k_b8" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_b8-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_psychCoop">精神科重症患者支援管理連携加算の利用者（延べ）</label><input id="k_psychCoop" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_psychCoop-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_joint">複数ステーション共同訪問の利用者（延べ）</label><input id="k_joint" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_joint-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_psychSevere">精神科の重い状態の利用者（延べ・型4用）</label><input id="k_psychSevere" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_psychSevere-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_extFull">同一敷地の療養通所等の常勤看護職員（人）</label><input id="k_extFull" type="text" inputmode="numeric" autocomplete="off"><p class="err" id="k_extFull-err" role="alert" hidden></p></div>
+      <div class="field"><label for="k_extNon">同：非常勤の常勤換算（人）</label><input id="k_extNon" type="text" inputmode="decimal" autocomplete="off"><p class="err" id="k_extNon-err" role="alert" hidden></p></div>
+    </div>
+    <div id="kinResults" aria-live="polite" style="margin-top:12px"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-law">
+    <h2 id="h-law">基準を満たさないとき</h2>
+    <p class="sub" style="margin:0">人員基準を満たさない状態が続くと、指定権者（都道府県・指定都市・中核市）から勧告・命令、指定の取消し等を受けることがあります（介護保険法第76条の2・第77条第1項第3号、健康保険法第95条第1号）。報酬の減算があるかどうかを含め、最新の告示・通知は指定権者・地方厚生（支）局で確認してください。不足が見込まれるときは、早めに相談してください。</p>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「事業所の条件」で、常勤の週所定時間（多くは40時間）を入れます。管理者が看護職員を兼ねる場合は、管理業務の時間の扱いも選べます。</li>
+      <li>職員ごとに、資格・常勤か非常勤か・週の時間を入れます。管理者には「管理者」にチェックを入れ、管理業務の時間を入れます。時短勤務・休業・登録看護職員・サテライトは「詳細設定」から選びます。</li>
+      <li>結果に、介護保険・医療保険それぞれの常勤換算、常勤1名、管理者の判定が出ます。足りないときは、あと週何時間・常勤換算で何人分かも出ます。</li>
+      <li>機能強化型を考えるときは、実績の人数を入れると、型1〜4の数値要件の目安が出ます。</li>
+    </ol>
+    <p>例：常勤看護師1人（週40時間）と非常勤20時間×3人なら、(40＋60)÷40＝2.5で、介護・医療とも2.5人を満たします。非常勤の合計が59.6時間だと2.49（表示は2.4）で、あと0.4時間の不足です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>常勤換算は「看護職員の勤務延時間数 ÷ 常勤の職員が勤務すべき時間数」です。週32時間を下回る事業所は32時間で割ります。1人の算入は常勤の時間数が上限で、残業で超えた分は数えません。兼務の職員は、その職種の時間だけを数えます。</p>
+    <table>
+      <tr><th></th><th>介護保険（省令第37号）</th><th>医療保険（省令第80号）</th></tr>
+      <tr><td>看護職員の範囲</td><td>保健師・看護師・准看護師</td><td>助産師も含む</td></tr>
+      <tr><td>管理者の資格</td><td>保健師・看護師</td><td>助産師も含む</td></tr>
+      <tr><td>30時間で常勤扱いになる時短</td><td>育児・介護、母性健康管理、治療と仕事の両立</td><td>通知は育児・介護のみ記載</td></tr>
+      <tr><td>産休・育休中の非常勤換算特例</td><td>あり</td><td>記載なし（特例なしで計算）</td></tr>
+    </table>
+    <p>共通して、常勤換算2.5以上のうち1人は常勤で、PT・OT・STは適当数、管理者は常勤専従（支障がなければ兼務可）です。計算は分単位の整数で行い、表示だけ小数第2位以下を切り捨てます。</p>
+    <p>機能強化型（令和8年6月から1〜4）は、常勤看護職員が型1で7人以上（うち1人分は非常勤の常勤換算で可）、型2で5人以上（同）、型3・4で4人以上（非常勤は数えません）、看護職員割合6割以上、実績の要件などを組み合わせて判定します。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールの結果は目安です。届出や指導の最終判断は、指定権者（介護）・地方厚生（支）局（医療）にご確認ください。</li>
+      <li>管理者が看護職員を兼ねるとき、管理者としての時間を2.5に含めるかは、国の通知に明文がなく、自治体で指導が分かれています。このツールは含めない場合を安全側の主表示にして、含める場合も併記します。</li>
+      <li>「要確認」と出た点は、読み方によって結果が変わります。理由と確認先を結果の下に出しているので、事前に問い合わせる材料にしてください。</li>
+      <li>機能強化型は令和8年改定の要件確認が済んでいないため、満たす場合も「見込み」と表示します。型4は参考表示です。</li>
+      <li>月の途中の入退職、1か月を超える休暇の細かな扱い、条例による上乗せは判定していません。介護の人員基準は条例で定められるため、お住まいの地域の基準も確認してください。</li>
+      <li>入力した内容は、端末のブラウザの中だけで計算し、外部に送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>訪問看護の常勤換算2.5人はどう計算しますか？</h3>
+    <p>看護職員（保健師・看護師・准看護師）の週の勤務時間の合計を、常勤の週所定時間（32時間未満なら32時間）で割ります。常勤1人は1.0、非常勤は時間÷常勤の時間です。そのうち1人は常勤が必要です。</p>
+    <h3>助産師は人員基準に数えられますか？</h3>
+    <p>介護保険では看護職員に数えません。医療保険では助産師も看護職員に含まれます。そのため、助産師が多い事業所は介護だけ不足になることがあります。</p>
+    <h3>管理者が看護師を兼務すると2.5に入りますか？</h3>
+    <p>管理者としての時間は含めず、訪問などの看護の時間だけを数える運用が自治体の指導資料に見られます。国の明文は見つかっていないため、このツールは両方を表示し、確認先を示します。</p>
+    <h3>機能強化型の要件が足りているか知りたいです。</h3>
+    <p>常勤数・看護職員割合・実績（ターミナル件数、超重症児等、別表第七の人数など）を入れると、型1〜4の数値要件の目安が出ます。その他の要件はチェック表で確認できます。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var NURSE_CARE = { ph: 1, rn: 1, pn: 1 };
+  var NURSE_MED = { ph: 1, mw: 1, rn: 1, pn: 1 };
+  var MGR_CARE = { ph: 1, rn: 1 };
+  var MGR_MED = { ph: 1, mw: 1, rn: 1 };
+  var THERAPIST = { pt: 1, ot: 1, st: 1 };
+  var QUALS = { ph: 1, mw: 1, rn: 1, pn: 1, pt: 1, ot: 1, st: 1, other: 1 };
+  var SHORTS = { none: 1, child: 1, mater: 1, treat: 1 };
+  var LEAVES = { none: 1, ftleave: 1, maternity: 1, over1m: 1 };
+
+  var WHO = {
+    both: "指定権者（都道府県・指定都市・中核市）または地方厚生（支）局",
+    med: "地方厚生（支）局",
+    care: "指定権者（都道府県・指定都市・中核市）"
+  };
+  var REASONS = {
+    U1: { short: "管理者業務の時間を2.5に含めるか", text: "管理者が看護職員を兼務するとき、管理者としての時間を常勤換算2.5に含めるかは、国の通知に明文が見つかっていません。千葉県・札幌市は含めないよう指導しています。選んだ側を主表示にして、もう一方の結果も併記します。", who: WHO.both },
+    U2: { short: "医療の時短特例（母性健康管理・治療両立）", text: "医療保険の通知（保発0305第20号）は、30時間で常勤扱いにできる時短を育児・介護休業法の短縮措置に限っています。母性健康管理・治療と仕事の両立の時短を含められるかは記載がなく、特例なしで計算しています。", who: WHO.med },
+    U3: { short: "医療の産休等・常勤の休暇の特例", text: "医療保険の通知には、産休・育休中に複数の非常勤で常勤要件を満たす扱いや、常勤の休暇（暦月1か月以内）を勤務扱いにする記載がなく、特例なしで計算しています。", who: WHO.med },
+    U5: { short: "超重症児等の「常時」の読み方", text: "超重症児等が「常時」何人かは、3か月の各月の最小値で判定しています（安全側）。3か月の平均で見る読み方もあり得ます。", who: WHO.med },
+    U8: { short: "サテライトの合算", text: "サテライト（従たる事業所・出張所）の時間は国の扱いでは合算できますが、主たる事業所だけで2.5以上を求める指定権者の例があります。", who: WHO.both },
+    M1: { short: "管理者を常勤1名に数えるか", text: "管理者業務の時間を除くと、管理者を看護職員の「常勤1名」に数えられるかは明文がありません。数える側で表示しています。", who: WHO.both },
+    M2: { short: "併設兼務の常勤判定", text: "併設事業所など他の業務の時間を合算して常勤と判定できるかは、介護保険は合算できる取り扱いがありますが、医療保険は記載がなく安全側（合算しない）です。", who: WHO.both },
+    X1: { short: "療養通所等の職員の算入", text: "同一敷地・同一開設者の療養通所介護等の職員を、機能強化型の「常勤のみ6（4）人」に数えられるかは不明のため、数えない（安全側）で表示しています。", who: WHO.med },
+    MIX: { short: "複数の読み方が重なる", text: "管理者の扱い・特例・サテライトなど複数の読み方が重なって、結果が変わります。", who: WHO.both }
+  };
+  var U6 = { code: "U6", short: "令和8年改定の要件", text: "機能強化型は令和8年6月から1〜4に改定されます。1〜3の要件に変更がないかの確認が済んでいないため、満たす場合も見込みとして表示します。型4は参考表示です。", who: "厚生労働省の令和8年度診療報酬改定資料・地方厚生（支）局" };
+
+  var OTHERS = {
+    1: ["居宅介護支援事業所又は相談支援事業所を同一敷地内に設置している", "休日・祝日等も含め計画的な訪問看護を行う体制がある", "人材育成のための研修等を実施している", "地域住民・関係機関への情報提供・相談対応を行っている", "専門研修（600時間以上、又は保健師助産師看護師法第37条の2第2項第5号の指定研修機関の研修）を修了した看護師を配置している"],
+    2: ["休日・祝日等も含め計画的な訪問看護を行う体制がある", "人材育成のための研修等を実施している", "地域住民・関係機関への情報提供・相談対応を行っている"],
+    3: ["退院時共同指導の実績（直近3か月）がある", "地域医療機関の看護職員の勤務実績・研修等の要件を確認した", "同一敷地内の同一開設者の医療機関がある場合、他の医師が主治医の利用者が1割以上である"],
+    4: ["退院時共同指導の実績がある", "連携機関等の要件を確認した"]
+  };
+
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /* 数の読み取り。空→{empty}、失敗→{error,fix}。opt: min,max,integer */
+  function num(s, opt) {
+    var t = norm(s);
+    if (t === "") return { empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { error: "数として読み取れません。", fix: "数字で入力してください（例：40、19.5）。" };
+    var v = Number(t);
+    if (opt.integer && Math.floor(v) !== v) return { error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (v < opt.min) return { error: opt.min === 0 ? "負の数は使えません。" : opt.min + "未満は使えません。", fix: opt.min + "以上で入力してください。" };
+    if (v > opt.max) return { error: "大きすぎます（上限 " + opt.max + "）。", fix: opt.max + "以下で入力してください。" };
+    return { value: v };
+  }
+  function toMin(v) { return Math.round(v * 60); }
+
+  function parse(input) {
+    var staffIn = input.staff || [];
+    var errors = [];
+    if (!staffIn.length) return { empty: true };
+    var w = num(input.weekly, { min: 1, max: 60 });
+    if (w.empty) return { empty: true };
+    if (w.error) {
+      return { errors: [{ row: 0, field: "weekly", error: "常勤の週所定時間：" + w.error, fix: "1〜60の数で入力してください（例：40）。" }] };
+    }
+    var D = toMin(Math.max(w.value, 32));
+    var staff = [], mgrCount = 0;
+    staffIn.forEach(function (s, i) {
+      var row = i + 1;
+      var o = { qual: QUALS[s.qual] ? s.qual : "rn", ft: !!s.ft, isMgr: !!s.isMgr, registered: !!s.registered, sat: !!s.sat, name: s.name || "",
+        short: SHORTS[s.short] ? s.short : "none", leave: LEAVES[s.leave] ? s.leave : "none", hours: 0, mgr: 0, other: 0 };
+      var h = num(s.hours, { min: 0, max: 168 });
+      if (h.error) errors.push({ row: row, field: "hours", error: h.error, fix: h.fix });
+      else if (!h.empty) o.hours = toMin(h.value);
+      if (o.isMgr) {
+        mgrCount++;
+        if (mgrCount > 1) errors.push({ row: row, field: "isMgr", error: "管理者が2人以上になっています。", fix: "管理者は1人だけにしてください。" });
+        var m = num(s.mgrHours, { min: 0, max: 168 });
+        if (m.error) errors.push({ row: row, field: "mgrHours", error: m.error, fix: m.fix });
+        else if (!m.empty) {
+          o.mgr = toMin(m.value);
+          if (!h.error && o.mgr > o.hours) errors.push({ row: row, field: "mgrHours", error: "管理者業務の時間が週の時間より大きくなっています。", fix: "週の時間以下で入力してください。" });
+        }
+      }
+      var ot = num(s.other, { min: 0, max: 168 });
+      if (ot.error) errors.push({ row: row, field: "other", error: ot.error, fix: ot.fix });
+      else if (!ot.empty) o.other = toMin(ot.value);
+      staff.push(o);
+    });
+    if (errors.length) return { errors: errors };
+    return { ok: true, W: w.value, D: D, staff: staff };
+  }
+
+  /* 1人の状態（読み方 v に応じて変わる） */
+  function state(s, D, care, v) {
+    var spL = care || v.special, active = true, leaveSp = false;
+    if (s.leave !== "none") {
+      if (!s.ft) active = false;
+      else if (s.leave === "ftleave") active = spL;
+      else { active = false; if (s.leave === "maternity" && spL) leaveSp = true; }
+    }
+    var shortOK = s.ft && s.short !== "none" && s.hours >= 1800 && (care || s.short === "child" || v.special);
+    var full1 = active && s.ft && (s.hours >= D || shortOK);
+    var comb = active && s.ft && !full1 && v.combine && s.other > 0 && s.hours + s.other >= D;
+    return { active: active, leaveSp: leaveSp, full1: full1, comb: comb, shortOK: shortOK };
+  }
+
+  /* 1つの読み方での評価。v: mgrInc, special, main, mgrFull, combine */
+  function evalVariant(P, ins, v) {
+    var D = P.D, care = ins === "care", set = care ? NURSE_CARE : NURSE_MED;
+    var A = 0, H = 0, nfH = 0, nfP = 0, full = 0, leaveSp = false, ptNum = 0, mgr = null, rows = [];
+    P.staff.forEach(function (s) {
+      var r = { min: 0, note: "" };
+      rows.push(r);
+      var st = state(s, D, care, v);
+      if (s.isMgr) mgr = { present: true, qualOK: !!(care ? MGR_CARE : MGR_MED)[s.qual], fullOK: !!st.full1 };
+      if (v.main && s.sat) { r.note = "サテライト分は主たる事業所だけの計算から除きます"; return; }
+      if (THERAPIST[s.qual]) { if (st.active) { r.min = Math.min(s.hours, D); } return; }
+      if (!set[s.qual]) { r.note = s.qual === "mw" ? "助産師は介護保険の看護職員に数えません" : s.qual === "other" ? "看護職員・PT等に数えません" : ""; return; }
+      if (!st.active) { r.note = "休暇・休業中のため算入しません"; if (st.leaveSp) leaveSp = true; return; }
+      var mg = s.isMgr ? s.mgr : 0, h = s.hours;
+      if (!v.mgrInc) h = Math.max(0, h - mg);
+      var notFull = mg > 0 && !v.mgrInc && !v.mgrFull;
+      if (st.full1) {
+        if (v.mgrInc || mg === 0) { A++; r.min = D; if (s.hours > D) r.note = "週" + (D / 60) + "時間を上限に算入"; }
+        else { r.min = Math.min(h, D); H += r.min; r.note = "管理者業務の時間を除いて算入"; }
+        if (!notFull) full++;
+      } else if (st.comb) {
+        r.min = Math.min(h, D); H += r.min; r.note = "他の業務と合算して常勤と判定";
+        if (!notFull) full++;
+      } else {
+        r.min = Math.min(h, D); H += r.min; nfH += r.min; if (r.min > 0) nfP++;
+        if (h > D) r.note = "週" + (D / 60) + "時間を上限に算入";
+      }
+      if (!v.mgrInc && mg > 0 && !r.note) r.note = "管理者業務の時間を除いて算入";
+    });
+    var total = A * D + H;
+    return { num: total, D: D, A: A, H: H, nfH: nfH, nfP: nfP, full: full, ptNum: ptNum, rows: rows, mgr: mgr,
+      meets: 2 * total >= 5 * D,
+      hasFull: full >= 1 || (leaveSp && nfP >= 2 && nfH >= D) };
+  }
+  function evalPt(P, v) {
+    var D = P.D, n = 0;
+    P.staff.forEach(function (s) {
+      if (!THERAPIST[s.qual]) return;
+      var st = state(s, D, false, v);
+      if (st.active) n += Math.min(s.hours, D);
+    });
+    return n;
+  }
+
+  function reasonObj(code) {
+    var r = REASONS[code];
+    return { code: code, short: r.short, text: r.text, who: r.who };
+  }
+  function dimReasons(P, dim) {
+    var out = [];
+    if (dim === "mgrInc") out.push("U1");
+    else if (dim === "special") {
+      var u2 = P.staff.some(function (s) { return s.ft && (s.short === "mater" || s.short === "treat"); });
+      var u3 = P.staff.some(function (s) { return s.ft && (s.leave === "maternity" || s.leave === "ftleave"); });
+      if (u2) out.push("U2");
+      if (u3) out.push("U3");
+      if (!u2 && !u3) out.push("U2");
+    } else if (dim === "main") out.push("U8");
+    else if (dim === "mgrFull") out.push("M1");
+    else if (dim === "combine") out.push("M2");
+    else if (dim === "kidAvg") out.push("U5");
+    else if (dim === "extFull") out.push("X1");
+    return out;
+  }
+  /* 読み方を変えて結果が変わるかを調べる。fn(v)→判定値。 */
+  function judge(P, dims, prim, fn) {
+    var pv = fn(prim), anyDiff = false, codes = [];
+    var n = dims.length, mask, k, v;
+    for (mask = 0; mask < (1 << n); mask++) {
+      v = {}; for (var key in prim) v[key] = prim[key];
+      for (k = 0; k < n; k++) if (mask & (1 << k)) v[dims[k]] = !prim[dims[k]];
+      if (fn(v) !== pv) anyDiff = true;
+    }
+    dims.forEach(function (d) {
+      v = {}; for (var key in prim) v[key] = prim[key];
+      v[d] = !prim[d];
+      if (fn(v) !== pv) dimReasons(P, d).forEach(function (c) { if (codes.indexOf(c) < 0) codes.push(c); });
+    });
+    if (anyDiff && !codes.length) codes.push("MIX");
+    return { value: pv, anyDiff: anyDiff, reasons: codes.map(reasonObj) };
+  }
+  function mk(j, okWhenTrue) {
+    return { value: j.value, status: j.anyDiff ? "conf" : (j.value ? "ok" : "ng"), reasons: j.reasons };
+  }
+
+  function insResult(P, ins, mgrInc) {
+    var care = ins === "care", D = P.D;
+    var dims = care ? ["mgrInc", "main", "mgrFull", "combine"] : ["mgrInc", "special", "main", "mgrFull", "combine"];
+    var prim = { mgrInc: mgrInc, special: care, main: false, mgrFull: true, combine: care };
+    var cache = {};
+    function ev(v) {
+      var key = [v.mgrInc, v.special, v.main, v.mgrFull, v.combine].join();
+      return cache[key] || (cache[key] = evalVariant(P, ins, v));
+    }
+    var p = ev(prim);
+    var fte25 = mk(judge(P, dims, prim, function (v) { return ev(v).meets; }));
+    var full = mk(judge(P, dims, prim, function (v) { return ev(v).hasFull; }));
+    var mgr = { present: false };
+    if (p.mgr) {
+      var j = judge(P, dims, prim, function (v) { var m = ev(v).mgr; return m ? (m.qualOK && m.fullOK) : false; });
+      var m1 = mk(j);
+      mgr = { present: true, qualOK: p.mgr.qualOK, fullOK: p.mgr.fullOK, value: m1.value, status: m1.status, reasons: m1.reasons, confirm: !p.mgr.qualOK };
+      if (!p.mgr.qualOK) { mgr.status = "ng"; mgr.confirm = true; }
+    }
+    var shortMin = Math.max(0, Math.ceil((5 * D - 2 * p.num) / 2));
+    function alt(inc) { var e = ev({ mgrInc: inc, special: prim.special, main: false, mgrFull: true, combine: prim.combine }); return { fteTenths: Math.floor(10 * e.num / D), meets: e.meets, shortMin: Math.max(0, Math.ceil((5 * D - 2 * e.num) / 2)) }; }
+    var hasSat = P.staff.some(function (s) { return s.sat; });
+    var mainOnly = null;
+    if (hasSat) { var e2 = ev({ mgrInc: mgrInc, special: prim.special, main: true, mgrFull: true, combine: prim.combine }); mainOnly = { fteTenths: Math.floor(10 * e2.num / D), meets: e2.meets }; }
+    return { kind: "station", num: p.num, D: D, fteTenths: Math.floor(10 * p.num / D), fte: (Math.floor(10 * p.num / D) / 10).toFixed(1),
+      shortMin: shortMin, shortHours: Math.ceil(shortMin / 6) / 10, needPeople: Math.ceil(shortMin / D), needFte: (Math.ceil(shortMin * 100 / D) / 100).toFixed(2),
+      fte25: fte25, full: full, mgr: mgr, byMode: { inc: alt(true), exc: alt(false) }, mainOnly: mainOnly, rows: p.rows };
+  }
+
+  /* ---------- 機能強化型 ---------- */
+  function intField(kin, key, errors, label, integer, max) {
+    var r = num(kin[key], { min: 0, max: max || 1000000, integer: integer !== false });
+    if (r.error) { errors.push({ row: 0, field: key, error: label + "：" + r.error, fix: r.fix }); return 0; }
+    return r.empty ? 0 : r.value;
+  }
+  function parseKinou(kin, errors) {
+    kin = kin || {};
+    var k = { h24: !!kin.h24 };
+    k.terminal = intField(kin, "terminal", errors, "前年度のターミナルケア件数");
+    var kid = kin.kid || [];
+    k.kid = [0, 1, 2].map(function (i) {
+      var r = num(kid[i], { min: 0, max: 100000, integer: true });
+      if (r.error) { errors.push({ row: 0, field: "kid" + (i + 1), error: "超重症児等の人数（" + (i + 1) + "か月目）：" + r.error, fix: r.fix }); return 0; }
+      return r.empty ? 0 : r.value;
+    });
+    k.b7 = intField(kin, "b7", errors, "別表第七の利用者の延べ人数");
+    k.b8 = intField(kin, "b8", errors, "別表第八の利用者の延べ人数");
+    k.psychCoop = intField(kin, "psychCoop", errors, "精神科重症患者支援管理連携加算の延べ人数");
+    k.psychSevere = intField(kin, "psychSevere", errors, "精神科の重い状態の利用者の延べ人数");
+    k.joint = intField(kin, "joint", errors, "共同訪問の利用者の延べ人数");
+    k.extFull = intField(kin, "extFull", errors, "療養通所等の常勤看護職員", true, 1000);
+    k.extNon = intField(kin, "extNon", errors, "療養通所等の非常勤の常勤換算", false, 1000);
+    k.others = kin.others || {};
+    return k;
+  }
+  function fl10(x, D) { return (Math.floor(10 * x / D) / 10).toFixed(1); }
+
+  function kinouTypes(P, k, v, ev, ptNum) {
+    var D = P.D;
+    var ext = k.extFull > 0 ? D : Math.min(D, Math.round(k.extNon * D));
+    var fullMin = ev.full * D + (v.extFull ? ext : 0);
+    var k1Min = ev.full * D + Math.min(ev.nfH, D) + ext;
+    var ratioOK = ev.num > 0 && 2 * ev.num >= 3 * ptNum;
+    function kidGE(th) { return v.kidAvg ? (k.kid[0] + k.kid[1] + k.kid[2]) >= 3 * th : Math.min(k.kid[0], k.kid[1], k.kid[2]) >= th; }
+    var T = k.terminal;
+    var kidTxt = v.kidAvg ? "3か月の平均 " + ((k.kid[0] + k.kid[1] + k.kid[2]) / 3).toFixed(1) + "人" : "3か月の最小 " + Math.min(k.kid[0], k.kid[1], k.kid[2]) + "人";
+    var pct = ev.num + ptNum > 0 ? Math.floor(ev.num * 1000 / (ev.num + ptNum)) : 0;
+    var staffDetail = function (needFull, needAll) {
+      return "常勤のみ " + fl10(fullMin, D) + "人（必要 " + needFull + "）／非常勤1人分まで含めて " + fl10(k1Min, D) + "人" + (needAll ? "（必要 " + needAll + "）" : "");
+    };
+    var ratioItem = { key: "ratio", label: "看護職員割合 6割以上", ok: ratioOK, detail: "現在 " + (pct / 10).toFixed(1) + "%（看護職員の常勤換算 ÷（看護職員＋PT/OT/ST））" };
+    var h24Item = { key: "h24", label: "24時間対応体制加算の届出", ok: k.h24, detail: k.h24 ? "届出あり" : "届出なし（チェックなし）" };
+    var rec1 = T >= 20 || (T >= 15 && kidGE(4)) || kidGE(6);
+    var rec2 = T >= 15 || (T >= 10 && kidGE(3)) || kidGE(5);
+    var recDetail = function () { return "前年度ターミナル " + T + "件／超重症児等 " + kidTxt; };
+    var items = {
+      1: [
+        { key: "staff", label: "常勤の看護職員 7人以上（うち常勤のみ6人）", ok: fullMin >= 6 * D && k1Min >= 7 * D, detail: staffDetail(6, 7) },
+        ratioItem, h24Item,
+        { key: "record", label: "実績：ターミナル20件以上／15件以上かつ超重症児等4人以上／超重症児等6人以上", ok: rec1, detail: recDetail() },
+        { key: "b7", label: "別表第七の利用者 月10人以上（直近1年の延べ120人以上）", ok: k.b7 >= 120, detail: "延べ " + k.b7 + "人（月 " + (Math.floor(k.b7 * 10 / 12) / 10).toFixed(1) + "人）" }
+      ],
+      2: [
+        { key: "staff", label: "常勤の看護職員 5人以上（うち常勤のみ4人）", ok: fullMin >= 4 * D && k1Min >= 5 * D, detail: staffDetail(4, 5) },
+        ratioItem, h24Item,
+        { key: "record", label: "実績：ターミナル15件以上／10件以上かつ超重症児等3人以上／超重症児等5人以上", ok: rec2, detail: recDetail() },
+        { key: "b7", label: "別表第七の利用者 月7人以上（直近1年の延べ84人以上）", ok: k.b7 >= 84, detail: "延べ " + k.b7 + "人（月 " + (Math.floor(k.b7 * 10 / 12) / 10).toFixed(1) + "人）" }
+      ],
+      3: [
+        { key: "staff", label: "常勤の看護職員 4人以上（非常勤は数えない）", ok: fullMin >= 4 * D, detail: "常勤のみ " + fl10(fullMin, D) + "人（必要 4）" },
+        ratioItem, h24Item,
+        { key: "record", label: "実績：別表第七・第八・精神科連携加算の利用者 月10人以上（延べ120人以上）、又は共同訪問の利用者 月10人以上", ok: (k.b7 + k.b8 + k.psychCoop >= 120) || k.joint >= 120, detail: "別表第七・第八・連携加算の延べ " + (k.b7 + k.b8 + k.psychCoop) + "人／共同訪問の延べ " + k.joint + "人" }
+      ],
+      4: [
+        { key: "staff", label: "常勤の看護職員 4人以上（非常勤は数えない）", ok: fullMin >= 4 * D, detail: "常勤のみ " + fl10(fullMin, D) + "人（必要 4）" },
+        ratioItem, h24Item,
+        { key: "record", label: "実績：別表第七・第八 月3人以上（延べ36人以上）かつ精神科の重い状態の利用者 月7人以上（延べ84人以上）", ok: (k.b7 + k.b8 >= 36) && k.psychSevere >= 84, detail: "別表第七・第八の延べ " + (k.b7 + k.b8) + "人／精神科の重い状態の延べ " + k.psychSevere + "人" }
+      ]
+    };
+    return { items: items, pct: pct, ratioOK: ratioOK, fullMin: fullMin };
+  }
+
+  function kinouResult(P, k, mgrInc) {
+    var D = P.D;
+    var dims = ["mgrInc", "special", "mgrFull", "combine", "kidAvg", "extFull"];
+    var prim = { mgrInc: mgrInc, special: false, mgrFull: true, combine: false, kidAvg: false, extFull: false, main: false };
+    var cache = {};
+    function run(v) {
+      var key = [v.mgrInc, v.special, v.mgrFull, v.combine, v.kidAvg, v.extFull].join();
+      if (cache[key]) return cache[key];
+      var ev = evalVariant(P, "med", { mgrInc: v.mgrInc, special: v.special, main: false, mgrFull: v.mgrFull, combine: v.combine });
+      var pt = evalPt(P, { special: v.special });
+      return (cache[key] = kinouTypes(P, k, v, ev, pt));
+    }
+    var base = run(prim);
+    var types = {};
+    [1, 2, 3, 4].forEach(function (n) {
+      var j = judge(P, dims, prim, function (v) { return run(v).items[n].every(function (i) { return i.ok; }); });
+      var status = n === 4 ? "ref" : (j.value || j.anyDiff ? "conf" : "ng");
+      var oth = (k.others && k.others[n]) || [];
+      var done = 0;
+      OTHERS[n].forEach(function (_, i) { if (oth[i]) done++; });
+      types[n] = { n: n, items: base.items[n], numeric: { value: j.value, status: j.anyDiff ? (n === 4 ? "ref" : "conf") : (n === 4 ? "ref" : (j.value ? "conf" : "ng")) },
+        status: status, reasons: j.reasons, others: { labels: OTHERS[n], total: OTHERS[n].length, done: done } };
+      if (n !== 4 && j.value && !j.anyDiff) types[n].numeric.status = "conf";
+    });
+    return { types: types, ratio: { value: base.ratioOK, pctTenths: base.pct }, u6: U6 };
+  }
+
+  /* ---------- 全体 ---------- */
+  function evaluate(input) {
+    var P = parse(input);
+    if (P.empty) return { ok: false, empty: true };
+    var kinErrors = [];
+    var k = null;
+    if (!P.errors && input.facility !== "hospital" && input.kinou) k = parseKinou(input.kinou, kinErrors);
+    var errs = (P.errors || []).concat(kinErrors);
+    if (errs.length) return { ok: false, errors: errs };
+    var mgrInc = input.mgrMode === "include";
+    if (input.facility === "hospital") {
+      return { ok: true, facility: "hospital", W: P.W, D: P.D, care: { kind: "hospital" }, med: { kind: "hospital" } };
+    }
+    var res = { ok: true, facility: "station", W: P.W, D: P.D, mgrMode: mgrInc ? "include" : "exclude",
+      care: insResult(P, "care", mgrInc), med: insResult(P, "med", mgrInc) };
+    if (k) res.kinou = kinouResult(P, k, mgrInc);
+    return res;
+  }
+
+  /* ---------- コピー文 ---------- */
+  var ST = { ok: "満たす", ng: "満たさない", conf: "要確認" };
+  function insLine(name, d) {
+    if (d.kind === "hospital") return "【" + name + "】病院・診療所（みなし指定）：看護職員は適当数（2.5・常勤1名の判定はしません）";
+    var f = d.fte25, l = "【" + name + "】常勤換算 " + d.fte + "（基準2.5以上）：";
+    if (f.status === "ok") l += "満たす";
+    else if (f.status === "ng") l += "不足（あと週" + d.shortHours + "時間／常勤換算で" + d.needFte + "人分）";
+    else l += (f.value ? "満たす見込み" : "安全側では不足（あと週" + d.shortHours + "時間）") + "・要確認";
+    l += "／常勤1名：" + (d.full.status === "conf" ? (d.full.value ? "あり見込み・要確認" : "なし・要確認") : (d.full.value ? "あり" : "なし"));
+    if (d.mgr.present) l += "／管理者：" + (d.mgr.status === "conf" ? "要確認" : d.mgr.value ? "資格・常勤の要件に適合" : "要件外" + (d.mgr.confirm ? "（例外の可否は要確認）" : ""));
+    return l;
+  }
+  function summaryText(r) {
+    if (!r || !r.ok) return "";
+    var lines = ["訪問看護ステーションの人員基準の判定（目安）", "常勤の週所定時間：" + r.W + "時間（常勤換算の分母 " + (r.D / 60) + "時間）"];
+    lines.push(insLine("介護保険", r.care));
+    lines.push(insLine("医療保険", r.med));
+    var seen = {}, notes = [];
+    function collect(d) {
+      if (d.kind === "hospital") return;
+      [d.fte25, d.full, d.mgr].forEach(function (c) { (c && c.reasons || []).forEach(function (x) { if (!seen[x.code]) { seen[x.code] = 1; notes.push(x); } }); });
+    }
+    collect(r.care); collect(r.med);
+    if (r.kinou) {
+      [1, 2, 3, 4].forEach(function (n) {
+        var t = r.kinou.types[n], ok = t.numeric.value;
+        var l = "機能強化型" + n + "：" + (n === 4 ? "参考（" + (ok ? "数値要件を満たす見込み" : "未達") + "）" : ok ? "数値要件を満たす見込み・要確認" : (t.status === "conf" ? "読み方により変わる・要確認" : "未達"));
+        if (ok || t.status === "conf") l += "（その他要件 " + t.others.done + "/" + t.others.total + "確認）";
+        lines.push(l);
+        t.reasons.forEach(function (x) { if (!seen[x.code]) { seen[x.code] = 1; notes.push(x); } });
+      });
+      notes.push({ code: "U6", short: U6.short, who: U6.who });
+    }
+    if (notes.length) {
+      lines.push("要確認の点：");
+      notes.forEach(function (x) { lines.push("・" + x.short + "（確認先：" + x.who + "）"); });
+    }
+    lines.push("※目安です。最終的な判断は指定権者・地方厚生（支）局に確認してください。");
+    return lines.join("\n");
+  }
+
+  return { evaluate: evaluate, summaryText: summaryText, normalize: norm, OTHERS: OTHERS, U6: U6 };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "home-visit-nursing-staffing-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  var QUAL = [["rn", "看護師"], ["ph", "保健師"], ["pn", "准看護師"], ["mw", "助産師"], ["pt", "理学療法士（PT）"], ["ot", "作業療法士（OT）"], ["st", "言語聴覚士（ST）"], ["other", "その他（管理者のみ等）"]];
+  var SHORT = [["none", "なし"], ["child", "育児・介護の短時間勤務"], ["mater", "母性健康管理の短時間勤務"], ["treat", "治療と仕事の両立の短時間勤務"]];
+  var LEAVE = [["none", "なし"], ["ftleave", "常勤の休暇（暦月で1か月以内）"], ["maternity", "産前産後・育児・介護休業等の取得中"], ["over1m", "1か月を超える休暇・休業"]];
+  var KFIELDS = ["terminal", "kid1", "kid2", "kid3", "b7", "b8", "psychCoop", "psychSevere", "joint", "extFull", "extNon"];
+
+  function newPerson(o) {
+    var p = { name: "", qual: "rn", ft: false, hours: "", isMgr: false, mgrHours: "", short: "none", leave: "none", other: "", registered: false, sat: false };
+    for (var k in o) p[k] = o[k];
+    return p;
+  }
+  function defaults() {
+    return { facility: "station", weekly: "40", mgrMode: "exclude", satOn: false,
+      staff: [newPerson({ ft: true, hours: "40", isMgr: true, mgrHours: "0" }), newPerson({ hours: "20" }), newPerson({ hours: "20" })],
+      kinou: { h24: false, terminal: "", kid1: "", kid2: "", kid3: "", b7: "", b8: "", psychCoop: "", psychSevere: "", joint: "", extFull: "", extNon: "", others: {} } };
+  }
+  var S = defaults();
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && Array.isArray(v.staff) && v.staff.length) {
+        var d = defaults();
+        d.facility = v.facility === "hospital" ? "hospital" : "station";
+        d.weekly = String(v.weekly == null ? "" : v.weekly);
+        d.mgrMode = v.mgrMode === "include" ? "include" : "exclude";
+        d.satOn = !!v.satOn;
+        d.staff = v.staff.slice(0, 60).map(function (p) { return newPerson(p); });
+        if (v.kinou) { for (var k in d.kinou) if (v.kinou[k] !== undefined) d.kinou[k] = v.kinou[k]; }
+        S = d;
+      }
+    } catch (e) {}
+  }
+
+  function opts(list, cur) { return list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + ">" + o[1] + "</option>"; }).join(""); }
+
+  function cardHTML(p, i) {
+    var n = i + 1, id = "p" + i + "_";
+    return '<div class="person" data-i="' + i + '">' +
+      '<div class="person-head"><b>職員 ' + n + '</b><button type="button" class="btn plain" data-act="del" aria-label="職員' + n + 'を削除">削除</button></div>' +
+      '<div class="grid">' +
+      '<div class="field"><label for="' + id + 'name">名前・メモ（任意）</label><input type="text" id="' + id + 'name" data-f="name" autocomplete="off" value="' + esc(p.name) + '"></div>' +
+      '<div class="field"><label for="' + id + 'qual">資格</label><select id="' + id + 'qual" data-f="qual">' + opts(QUAL, p.qual) + '</select></div>' +
+      '<div class="field"><label for="' + id + 'ft">勤務形態</label><select id="' + id + 'ft" data-f="ft">' + opts([["false", "非常勤"], ["true", "常勤"]], String(p.ft)) + '</select></div>' +
+      '<div class="field"><label for="' + id + 'hours" data-role="hoursLabel">週の時間（時間）</label><input type="text" id="' + id + 'hours" data-f="hours" inputmode="decimal" autocomplete="off" placeholder="例：20" value="' + esc(p.hours) + '"><p class="err" data-err="hours" role="alert" hidden></p></div>' +
+      '</div>' +
+      '<div><label class="chk"><input type="checkbox" data-f="isMgr"' + (p.isMgr ? " checked" : "") + '>管理者にする（1人まで）</label></div>' +
+      '<div class="field" data-show="mgr"><label for="' + id + 'mgrHours">うち管理者業務の時間（時間）</label><input type="text" id="' + id + 'mgrHours" data-f="mgrHours" inputmode="decimal" autocomplete="off" placeholder="例：20" value="' + esc(p.mgrHours) + '"><p class="err" data-err="mgrHours" role="alert" hidden></p><p class="err" data-err="isMgr" role="alert" hidden></p></div>' +
+      '<details class="more"' + (p.short !== "none" || p.leave !== "none" || p.other || p.registered || p.sat ? " open" : "") + '><summary>詳細設定（時短・休業・兼務など）</summary>' +
+      '<div class="grid">' +
+      '<div class="field" data-show="ft"><label for="' + id + 'short">時短勤務（常勤の短縮措置）</label><select id="' + id + 'short" data-f="short">' + opts(SHORT, p.short) + '</select><p class="hint">週30時間以上で常勤扱いになる場合があります。</p></div>' +
+      '<div class="field"><label for="' + id + 'leave">休暇・休業</label><select id="' + id + 'leave" data-f="leave">' + opts(LEAVE, p.leave) + '</select></div>' +
+      '<div class="field" data-show="ft"><label for="' + id + 'other">併設事業所など他の業務の週時間</label><input type="text" id="' + id + 'other" data-f="other" inputmode="decimal" autocomplete="off" value="' + esc(p.other) + '"><p class="hint">常勤の判定にだけ使います。</p><p class="err" data-err="other" role="alert" hidden></p></div>' +
+      '</div>' +
+      '<div data-show="nft"><label class="chk"><input type="checkbox" data-f="registered"' + (p.registered ? " checked" : "") + '>登録看護職員（勤務日・時間が不定期）</label></div>' +
+      '<div data-show="sat"><label class="chk"><input type="checkbox" data-f="sat"' + (p.sat ? " checked" : "") + '>サテライトに配置</label></div>' +
+      '</details></div>';
+  }
+
+  function renderStaff() {
+    $("staff").innerHTML = S.staff.map(cardHTML).join("");
+    syncAll();
+  }
+  function syncCard(el, p) {
+    el.querySelector('[data-show="mgr"]').hidden = !p.isMgr;
+    Array.prototype.forEach.call(el.querySelectorAll('[data-show="ft"]'), function (x) { x.hidden = !p.ft; });
+    el.querySelector('[data-show="nft"]').hidden = p.ft;
+    el.querySelector('[data-show="sat"]').hidden = !S.satOn;
+    var lab = el.querySelector('[data-role="hoursLabel"]');
+    lab.textContent = p.registered && !p.ft ? "前年度の週平均稼働時間（提供＋移動）。実績なしは勤務表に明記した時間" : "週の時間（時間）";
+  }
+  function syncAll() {
+    Array.prototype.forEach.call($("staff").querySelectorAll(".person"), function (el) { syncCard(el, S.staff[+el.getAttribute("data-i")]); });
+  }
+
+  function chip(status, text) { return '<span class="chip ' + status + '">' + ({ ok: "✓ ", ng: "✕ ", conf: "！", ref: "○ " }[status]) + text + "</span>"; }
+  function hh(min) { return Math.ceil(min / 6) / 10; }
+
+  function insPanel(title, d, r) {
+    if (d.kind === "hospital") {
+      return '<div class="panel"><h3>' + title + '</h3><p class="sub" style="margin:0">病院・診療所（みなし指定）の看護職員は「適当数」で、常勤換算2.5・常勤1名の基準は適用されません。</p></div>';
+    }
+    var f = d.fte25, h = '<div class="panel"><h3>' + title + "</h3>";
+    var label = f.status === "ok" ? chip("ok", "2.5を満たす") : f.status === "ng" ? chip("ng", "2.5に不足") : chip("conf", f.value ? "満たす見込み・要確認" : "安全側では不足・要確認");
+    h += '<div class="row"><div class="k">常勤換算（小数第2位以下は切り捨て表示）</div><div><span class="big">' + d.fte + '</span> 人' + label + "</div>";
+    if (!f.value) h += '<div class="sub">基準は2.5以上。あと週 ' + d.shortHours + " 時間（常勤換算で " + d.needFte + " 人分）</div>";
+    var a = d.byMode;
+    if (a.exc.fteTenths !== a.inc.fteTenths || a.exc.meets !== a.inc.meets) {
+      h += '<div class="alt">管理者の管理業務の時間を<b>含めない</b>と ' + (a.exc.fteTenths / 10).toFixed(1) + "（" + (a.exc.meets ? "満たす" : "あと週" + hh(a.exc.shortMin) + "時間") + "）、<b>含める</b>と " + (a.inc.fteTenths / 10).toFixed(1) + "（" + (a.inc.meets ? "満たす" : "あと週" + hh(a.inc.shortMin) + "時間") + "）です。</div>";
+    }
+    if (d.mainOnly) {
+      h += '<div class="alt">サテライトを含めた合算が上の値です。主たる事業所だけだと ' + (d.mainOnly.fteTenths / 10).toFixed(1) + "（" + (d.mainOnly.meets ? "2.5以上" : "2.5未満") + "）です。</div>";
+    }
+    h += "</div>";
+    var fl = d.full;
+    h += '<div class="row"><div class="k">常勤の看護職員 1名以上</div><div>' + (fl.status === "ok" ? chip("ok", "常勤あり") : fl.status === "ng" ? chip("ng", "常勤なし") : chip("conf", fl.value ? "常勤あり見込み・要確認" : "常勤なし・要確認")) + "</div></div>";
+    var m = d.mgr;
+    h += '<div class="row"><div class="k">管理者（常勤専従・資格）</div><div>';
+    if (!m.present) h += '<span class="sub">職員に「管理者」を指定すると判定します。</span>';
+    else if (!m.qualOK) h += chip("ng", "資格が要件外") + '<div class="sub">原則は看護師・保健師' + (r.med === d ? "・助産師" : "") + "です。やむを得ない理由がある場合の例外は、指定権者・地方厚生（支）局に要確認です。</div>";
+    else h += m.status === "ok" ? chip("ok", "資格・常勤の要件に適合") : m.status === "ng" ? chip("ng", "常勤の要件に不足") : chip("conf", "要確認");
+    h += "</div></div>";
+    return h + "</div>";
+  }
+
+  function notesHTML(res) {
+    var seen = {}, list = [];
+    [res.care, res.med].forEach(function (d) {
+      if (d.kind === "hospital") return;
+      [d.fte25, d.full, d.mgr].forEach(function (c) { (c && c.reasons || []).forEach(function (x) { if (!seen[x.code]) { seen[x.code] = 1; list.push(x); } }); });
+    });
+    if (!list.length) return "";
+    return '<div class="notes"><h3>要確認の点（結果が読み方で変わります）</h3><ul>' + list.map(function (x) { return "<li>" + esc(x.text) + "<br><b>確認先：</b>" + esc(x.who) + "</li>"; }).join("") + "</ul></div>";
+  }
+
+  function contribHTML(res) {
+    var rows = S.staff.map(function (p, i) {
+      function cell(d) { var r = d.rows[i]; return (r.min / res.D).toFixed(2) + (r.note ? "（" + esc(r.note) + "）" : ""); }
+      return "<tr><td>" + esc(p.name || "職員" + (i + 1)) + "</td><td>" + cell(res.care) + "</td><td>" + cell(res.med) + "</td></tr>";
+    }).join("");
+    return '<details class="more"><summary>職員ごとの算入（常勤換算での換算値）</summary><table class="contrib"><tr><th>職員</th><th>介護</th><th>医療</th></tr>' + rows + "</table></details>";
+  }
+
+  function renderResults(res) {
+    var box = $("results");
+    if (!res.ok) {
+      box.innerHTML = '<p class="sub">職員の時間と常勤の週所定時間を入力すると、ここに判定が出ます。</p>';
+      return;
+    }
+    var h = '<div class="panels">' + insPanel("介護保険（指定訪問看護）", res.care, res) + insPanel("医療保険（指定訪問看護）", res.med, res) + "</div>";
+    if (res.facility === "station") {
+      h += notesHTML(res);
+      h += '<p class="law">看護職員の範囲・管理者資格の違い：介護は保健師・看護師・准看護師（管理者は保健師・看護師）、医療は助産師も含みます。准看護師は管理者の資格に含まれません。</p>';
+      h += contribHTML(res);
+    }
+    box.innerHTML = h;
+  }
+
+  function renderKinou(res) {
+    var card = $("kinouCard");
+    card.hidden = !(res.ok && res.facility === "station");
+    var box = $("kinResults");
+    if (!res.ok || !res.kinou) { box.innerHTML = ""; return; }
+    var K = res.kinou, h = "";
+    [1, 2, 3, 4].forEach(function (n) {
+      var t = K.types[n], c;
+      if (n === 4) c = chip("ref", t.numeric.value ? "参考：数値要件を満たす見込み" : "参考：数値要件は未達");
+      else if (t.status === "ng") c = chip("ng", "数値要件が未達");
+      else c = chip("conf", t.numeric.value ? "数値要件を満たす見込み・要確認" : "読み方で変わる・要確認");
+      h += '<div class="type"><h3>機能強化型' + n + (n === 4 ? "（令和8年6月新設・精神科中心）" : "") + c + "</h3><ul class=\"items\">";
+      t.items.forEach(function (it) { h += '<li><span class="mark ' + (it.ok ? "ok" : "ng") + '">' + (it.ok ? "✓" : "✕") + "</span>" + esc(it.label) + '<span class="d">' + esc(it.detail) + "</span></li>"; });
+      h += "</ul>";
+      if (t.reasons.length) h += '<div class="alt">' + t.reasons.map(function (x) { return esc(x.text) + "（確認先：" + esc(x.who) + "）"; }).join("<br>") + "</div>";
+      h += '<details class="more checks"><summary>その他の要件の自己チェック（' + t.others.done + "/" + t.others.total + "）</summary>";
+      t.others.labels.forEach(function (lb, i) {
+        var on = S.kinou.others[n] && S.kinou.others[n][i];
+        h += '<label class="chk"><input type="checkbox" data-oth="' + n + "_" + i + '"' + (on ? " checked" : "") + ">" + esc(lb) + "</label>";
+      });
+      h += "</details></div>";
+    });
+    h += '<div class="notes"><h3>機能強化型について</h3><ul><li>' + esc(K.u6.text) + "<br><b>確認先：</b>" + esc(K.u6.who) + "</li><li>ターミナルケア件数は前年度合計、超重症児等は直近3か月の各月の最小値、別表第七は直近1年の延べ人数÷12で見ています。1人は最も該当する1区分だけに数えてください。</li></ul></div>";
+    box.innerHTML = h;
+  }
+
+  function showErrors(res) {
+    var all = document.querySelectorAll("[data-err], #weekly-err, #global-err, [id$='-err']");
+    Array.prototype.forEach.call(all, function (e) { e.hidden = true; e.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll('[aria-invalid="true"]'), function (e) { e.removeAttribute("aria-invalid"); });
+    if (res.ok || res.empty) return;
+    res.errors.forEach(function (er) {
+      var el, inp;
+      if (er.row === 0 && er.field === "weekly") { el = $("weekly-err"); inp = $("weekly"); }
+      else if (er.row === 0) { el = $("k_" + er.field + "-err"); inp = $("k_" + er.field); }
+      else {
+        var card = $("staff").querySelector('.person[data-i="' + (er.row - 1) + '"]');
+        el = card && card.querySelector('[data-err="' + er.field + '"]');
+        inp = card && card.querySelector('[data-f="' + er.field + '"]');
+      }
+      if (!el) { el = $("global-err"); }
+      el.hidden = false;
+      el.textContent = (er.row > 0 ? "職員" + er.row + "：" : "") + er.error + er.fix;
+      if (inp) inp.setAttribute("aria-invalid", "true");
+    });
+  }
+
+  var last = null;
+  function recalc() {
+    var input = { facility: S.facility, weekly: S.weekly, mgrMode: S.mgrMode, staff: S.staff, kinou: kinInput() };
+    last = Calc.evaluate(input);
+    showErrors(last);
+    renderResults(last);
+    renderKinou(last);
+    $("copy").disabled = !last.ok;
+    save();
+  }
+  function kinInput() {
+    var k = S.kinou;
+    return { h24: k.h24, terminal: k.terminal, kid: [k.kid1, k.kid2, k.kid3], b7: k.b7, b8: k.b8, psychCoop: k.psychCoop, psychSevere: k.psychSevere, joint: k.joint, extFull: k.extFull, extNon: k.extNon, others: k.others };
+  }
+
+  function bindTop() {
+    $("facility").value = S.facility; $("weekly").value = S.weekly; $("mgrMode").value = S.mgrMode; $("satOn").checked = S.satOn;
+    $("k_h24").checked = S.kinou.h24;
+    KFIELDS.forEach(function (f) { $("k_" + f).value = S.kinou[f]; });
+    $("facility").addEventListener("change", function () { S.facility = this.value; recalc(); });
+    $("weekly").addEventListener("input", function () { S.weekly = this.value; recalc(); });
+    $("mgrMode").addEventListener("change", function () { S.mgrMode = this.value; recalc(); });
+    $("satOn").addEventListener("change", function () {
+      S.satOn = this.checked;
+      if (!S.satOn) S.staff.forEach(function (p) { p.sat = false; });
+      renderStaff(); recalc();
+    });
+    $("k_h24").addEventListener("change", function () { S.kinou.h24 = this.checked; recalc(); });
+    KFIELDS.forEach(function (f) { $("k_" + f).addEventListener("input", function () { S.kinou[f] = this.value; recalc(); }); });
+    $("kinResults").addEventListener("change", function (e) {
+      var o = e.target.getAttribute && e.target.getAttribute("data-oth");
+      if (!o) return;
+      var parts = o.split("_"), n = parts[0], i = +parts[1];
+      S.kinou.others[n] = S.kinou.others[n] || [];
+      S.kinou.others[n][i] = e.target.checked;
+      recalc();
+    });
+    $("addStaff").addEventListener("click", function () {
+      if (S.staff.length >= 60) return;
+      S.staff.push(newPerson({}));
+      renderStaff(); recalc();
+      var cards = $("staff").querySelectorAll(".person");
+      var inp = cards[cards.length - 1].querySelector('[data-f="hours"]');
+      if (inp) inp.focus();
+    });
+    $("reset").addEventListener("click", function () {
+      S = defaults(); bindValues(); renderStaff(); recalc();
+    });
+    var st = $("staff");
+    function onField(e) {
+      var el = e.target, f = el.getAttribute("data-f");
+      if (!f) return;
+      var card = el.closest(".person"), p = S.staff[+card.getAttribute("data-i")];
+      if (el.type === "checkbox") p[f] = el.checked;
+      else if (f === "ft") p.ft = el.value === "true";
+      else p[f] = el.value;
+      if (f === "isMgr" && el.checked) {
+        S.staff.forEach(function (q) { if (q !== p) q.isMgr = false; });
+        Array.prototype.forEach.call(st.querySelectorAll('[data-f="isMgr"]'), function (c) { c.checked = c === el; });
+        syncAll();
+      } else syncCard(card, p);
+      recalc();
+    }
+    st.addEventListener("input", function (e) { if (e.target.type === "text") onField(e); });
+    st.addEventListener("change", function (e) { if (e.target.type !== "text") onField(e); });
+    st.addEventListener("click", function (e) {
+      if (e.target.getAttribute("data-act") !== "del") return;
+      var i = +e.target.closest(".person").getAttribute("data-i");
+      S.staff.splice(i, 1);
+      if (!S.staff.length) S.staff.push(newPerson({}));
+      renderStaff(); recalc();
+    });
+    $("copy").addEventListener("click", function () {
+      var text = Calc.summaryText(last), b = $("copy");
+      function done() { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "判定をコピー"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (er) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  }
+  function bindValues() {
+    $("facility").value = S.facility; $("weekly").value = S.weekly; $("mgrMode").value = S.mgrMode; $("satOn").checked = S.satOn;
+    $("k_h24").checked = S.kinou.h24;
+    KFIELDS.forEach(function (f) { $("k_" + f).value = S.kinou[f]; });
+  }
+
+  load();
+  bindTop();
+  renderStaff();
+  recalc();
+})();
+</script>
+</body>
+</html>
