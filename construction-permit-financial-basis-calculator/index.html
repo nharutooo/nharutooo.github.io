@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>建設業許可の財産的基礎 判定計算｜一般500万・特定4000万</title>
+<meta name="description" content="建設業許可の財産的基礎（一般500万円・特定4000万円）を法人・個人別に判定。自己資本・欠損比率・流動比率の不足額と、残高証明の期限の注意を逆算します。">
+<link rel="canonical" href="https://nhonyx.com/construction-permit-financial-basis-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="建設業許可の財産的基礎 判定計算｜一般500万・特定4000万">
+<meta property="og:description" content="建設業許可の財産的基礎（一般500万円・特定4000万円）を法人・個人別に判定。自己資本・欠損比率・流動比率の不足額と、残高証明の期限の注意を逆算します。">
+<meta property="og:url" content="https://nhonyx.com/construction-permit-financial-basis-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #1b6e37; --ok-bg: #e6f4ea; --warn: #9a4a00; --warn-bg: #fff3e0; --warn-line: #f0a24b;
+    --gray-bg: #eceff2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1d3626; --warn: #f6ae5c; --warn-bg: #3a2a12; --warn-line: #b8742a;
+      --gray-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 12px; }
+  .jump { display: inline-flex; align-items: center; min-height: 44px; margin: 0 0 8px; color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 17px) 50%;
+    background-size: 7px 7px, 7px 7px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; min-height: 44px; padding: 6px 0; cursor: pointer; }
+  .check input { width: 24px; height: 24px; min-height: 0; margin: 4px 0 0; flex: 0 0 auto; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .sub-h { font-size: 15px; font-weight: 700; color: var(--sub); margin: 8px 0 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .dep { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .dep .field { margin-bottom: 10px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .need { background: var(--gray-bg); color: var(--sub); border-radius: 12px; padding: 14px 16px; margin: 0; }
+  .sum { border-radius: 12px; padding: 16px; margin-bottom: 14px; border: 1px solid transparent; }
+  .sum .sum-h { font-size: 19px; font-weight: 700; line-height: 1.45; margin: 0; }
+  .sum .sum-s { margin: 6px 0 0; font-size: 15px; }
+  .sum.st-pass { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .sum.st-check, .sum.st-short { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+  .item { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--card); }
+  .item.st-pass { border-left-color: var(--ok); }
+  .item.st-check { border-left-color: var(--warn-line); background: var(--warn-bg); }
+  .item.st-short { border-left-color: var(--warn-line); }
+  .item.st-na { border-left-color: var(--line); background: var(--gray-bg); }
+  .item h3 { font-size: 16px; line-height: 1.5; margin: 6px 0 4px; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; line-height: 1.6; }
+  .st-pass .badge { background: var(--ok-bg); color: var(--ok); }
+  .st-check .badge, .st-short .badge { background: var(--warn-bg); color: var(--warn); }
+  .st-na .badge { background: var(--card); color: var(--sub); }
+  .calc { margin: 2px 0; font-weight: 700; color: var(--accent); background: var(--accent-weak); border-radius: 8px; padding: 6px 10px; overflow-wrap: anywhere; }
+  .gap { margin: 6px 0 0; color: var(--warn); font-weight: 600; overflow-wrap: anywhere; }
+  .why { margin: 6px 0 0; font-size: 14px; color: var(--sub); overflow-wrap: anywhere; }
+  .box { border-radius: 12px; padding: 12px 14px; margin-top: 12px; background: var(--gray-bg); color: var(--text); font-size: 14px; }
+  .box.warn { background: var(--warn-bg); color: var(--text); border: 1px solid var(--warn-line); }
+  .box h3 { font-size: 15px; margin: 0 0 4px; }
+  .box ul { margin: 4px 0 0; padding-left: 20px; }
+  .box li { margin: 4px 0; }
+  .box .who { font-weight: 700; color: var(--warn); }
+  .actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--gray-bg); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid, .dep { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>建設業許可の財産的基礎 判定計算</h1>
+  <p class="lead">一般建設業の500万円、特定建設業の4,000万円などの基準を、決算書の数字から法人・個人別に判定します。足りないときは、あといくらで届くかも逆算します。</p>
+  <a class="jump" href="#out-heading">↓ 判定結果へ</a>
+
+  <section class="card" aria-labelledby="h-cond">
+    <h2 id="h-cond">1. 申請の条件</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="entity">申請する人</label>
+        <select id="entity" data-save>
+          <option value="corp">法人</option>
+          <option value="indiv">個人事業主</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="kind">許可の区分</label>
+        <select id="kind" data-save>
+          <option value="general">一般建設業</option>
+          <option value="specific">特定建設業</option>
+        </select>
+      </div>
+      <div class="field" id="f-app">
+        <label for="app">申請の種類</label>
+        <select id="app" data-save>
+          <option value="new">新規</option>
+          <option value="renewal">更新</option>
+          <option value="add">業種追加</option>
+          <option value="gs">般・特新規（区分の変更）</option>
+        </select>
+      </div>
+      <div class="field" id="f-auth">
+        <label for="authority">許可を受ける行政庁</label>
+        <select id="authority" data-save>
+          <option value="tokyo">東京都</option>
+          <option value="osaka">大阪府</option>
+          <option value="shiga">滋賀県</option>
+          <option value="shizuoka">静岡県</option>
+          <option value="minister">国土交通大臣（地方整備局）</option>
+          <option value="other">その他の都道府県</option>
+        </select>
+        <p class="hint">残高証明の期限の数え方が行政庁で違うため選びます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-bs">
+    <h2 id="h-bs">2. 直前の決算書の数字</h2>
+    <div class="field">
+      <label for="unit">決算書の金額の単位</label>
+      <select id="unit" data-save>
+        <option value="1">円</option>
+        <option value="1000">千円</option>
+        <option value="1000000">百万円</option>
+      </select>
+      <p class="hint">貸借対照表の表示単位に合わせます。残高証明・融資証明・増資額は、単位に関係なく円で入れます。</p>
+    </div>
+
+    <div id="p-corp">
+      <div class="grid">
+        <div class="field" data-f="netAssets">
+          <label for="netAssets">純資産合計</label>
+          <input id="netAssets" type="text" inputmode="text" autocomplete="off" placeholder="例：5,000,000" data-save aria-describedby="e-netAssets">
+          <p class="hint">貸借対照表の「純資産の部」の合計。マイナスは「-」を付けます。</p>
+          <p class="err" id="e-netAssets" role="alert" hidden></p>
+        </div>
+        <div class="field" data-f="capital">
+          <label for="capital">資本金</label>
+          <input id="capital" type="text" inputmode="text" autocomplete="off" placeholder="例：20,000,000" data-save aria-describedby="e-capital">
+          <p class="hint">払込資本金（持分会社は出資金額）。</p>
+          <p class="err" id="e-capital" role="alert" hidden></p>
+        </div>
+      </div>
+      <div id="p-corp-sp">
+        <p class="sub-h">欠損の計算に使う項目（特定）</p>
+        <div class="grid">
+          <div class="field" data-f="retainedCarry">
+            <label for="retainedCarry">繰越利益剰余金</label>
+            <input id="retainedCarry" type="text" inputmode="text" autocomplete="off" placeholder="損失は -4,000,000" data-save aria-describedby="e-retainedCarry">
+            <p class="hint">赤字（繰越損失）はマイナスで入れます。</p>
+            <p class="err" id="e-retainedCarry" role="alert" hidden></p>
+          </div>
+          <div class="field" data-f="capSurplus">
+            <label for="capSurplus">資本剰余金</label>
+            <input id="capSurplus" type="text" inputmode="text" autocomplete="off" placeholder="なければ空欄" data-save aria-describedby="e-capSurplus">
+            <p class="err" id="e-capSurplus" role="alert" hidden></p>
+          </div>
+          <div class="field" data-f="legalReserve">
+            <label for="legalReserve">利益準備金</label>
+            <input id="legalReserve" type="text" inputmode="text" autocomplete="off" placeholder="なければ空欄" data-save aria-describedby="e-legalReserve">
+            <p class="err" id="e-legalReserve" role="alert" hidden></p>
+          </div>
+          <div class="field" data-f="otherRetained">
+            <label for="otherRetained">任意積立金など</label>
+            <input id="otherRetained" type="text" inputmode="text" autocomplete="off" placeholder="なければ空欄" data-save aria-describedby="e-otherRetained">
+            <p class="hint">その他利益剰余金のうち、繰越利益剰余金を除いた分。</p>
+            <p class="err" id="e-otherRetained" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="p-indiv" hidden>
+      <div class="grid">
+        <div class="field" data-f="openingCapital">
+          <label for="openingCapital">期首資本金（元入金）</label>
+          <input id="openingCapital" type="text" inputmode="text" autocomplete="off" placeholder="例：3,000,000" data-save aria-describedby="e-openingCapital">
+          <p class="hint">マイナスの場合は「-」を付けます。</p>
+          <p class="err" id="e-openingCapital" role="alert" hidden></p>
+        </div>
+        <div class="field" data-f="ownerBorrow">
+          <label for="ownerBorrow">事業主借</label>
+          <input id="ownerBorrow" type="text" inputmode="text" autocomplete="off" placeholder="なければ 0" data-save aria-describedby="e-ownerBorrow">
+          <p class="err" id="e-ownerBorrow" role="alert" hidden></p>
+        </div>
+        <div class="field" data-f="ownerProfit">
+          <label for="ownerProfit">事業主利益（損失は-）</label>
+          <input id="ownerProfit" type="text" inputmode="text" autocomplete="off" placeholder="例：4,000,000" data-save aria-describedby="e-ownerProfit">
+          <p class="hint">青色申告決算書の所得金額。損失ならマイナス。</p>
+          <p class="err" id="e-ownerProfit" role="alert" hidden></p>
+        </div>
+        <div class="field" data-f="ownerLend">
+          <label for="ownerLend">事業主貸</label>
+          <input id="ownerLend" type="text" inputmode="text" autocomplete="off" placeholder="なければ 0" data-save aria-describedby="e-ownerLend">
+          <p class="err" id="e-ownerLend" role="alert" hidden></p>
+        </div>
+        <div class="field full" data-f="reserves">
+          <label for="reserves">利益留保性の引当金・準備金</label>
+          <input id="reserves" type="text" inputmode="text" autocomplete="off" placeholder="なければ空欄" data-save aria-describedby="e-reserves">
+          <p class="err" id="e-reserves" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="p-cur" hidden>
+      <p class="sub-h">流動比率に使う項目（特定）</p>
+      <div class="grid">
+        <div class="field" data-f="currentAssets">
+          <label for="currentAssets">流動資産合計</label>
+          <input id="currentAssets" type="text" inputmode="text" autocomplete="off" placeholder="例：30,000,000" data-save aria-describedby="e-currentAssets">
+          <p class="err" id="e-currentAssets" role="alert" hidden></p>
+        </div>
+        <div class="field" data-f="currentLiab">
+          <label for="currentLiab">流動負債合計</label>
+          <input id="currentLiab" type="text" inputmode="text" autocomplete="off" placeholder="例：40,000,000" data-save aria-describedby="e-currentLiab">
+          <p class="err" id="e-currentLiab" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="p-inc" hidden>
+      <div class="field" data-f="capIncrease">
+        <label for="capIncrease">決算後から申請日までに増資した額（円）</label>
+        <input id="capIncrease" type="text" inputmode="text" autocomplete="off" placeholder="なければ空欄" data-save aria-describedby="e-capIncrease">
+        <p class="hint">登記が済んだ増資だけ。資本金の基準にだけ使えます（自己資本・欠損・流動比率には使えません）。</p>
+        <p class="err" id="e-capIncrease" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="p-gen" aria-labelledby="h-dep">
+    <h2 id="h-dep">3. 残高証明・実績（一般建設業）</h2>
+    <div class="field">
+      <label for="applyDate">申請予定日（東京都は受付日）</label>
+      <input id="applyDate" type="date" data-save aria-describedby="e-applyDate">
+      <p class="hint">残高証明の期限の判定に使います。</p>
+      <p class="err" id="e-applyDate" role="alert" hidden></p>
+    </div>
+    <p class="lab">預金残高証明書（口座ごとに1行・円）</p>
+    <div id="deps"></div>
+    <div class="actions" style="margin:0 0 14px"><button type="button" class="btn" id="add-dep">＋ 口座を追加</button></div>
+    <div class="field">
+      <label for="loanCert">融資証明書の金額（円）</label>
+      <input id="loanCert" type="text" inputmode="text" autocomplete="off" placeholder="なければ空欄" data-save aria-describedby="e-loanCert">
+      <p class="hint">借入で増えた預金を残高証明に使えるかは、行政庁によって扱いが違う可能性があります。</p>
+      <p class="err" id="e-loanCert" role="alert" hidden></p>
+    </div>
+    <label class="check" for="licensed5y"><input id="licensed5y" type="checkbox" data-save>直前5年間、許可を受けて継続して営業している</label>
+    <label class="check" for="licensedSwitch"><input id="licensedSwitch" type="checkbox" data-save>その5年に、大臣許可・他の都道府県の許可からの許可換えを含む</label>
+  </section>
+
+  <section class="card" id="out-card" aria-labelledby="out-heading">
+    <h2 id="out-heading">判定結果</h2>
+    <div id="out" aria-live="polite"></div>
+  </section>
+
+  <div class="box" id="subcon-box">
+    <h3>特定建設業の許可が「必要か」は別の基準です</h3>
+    <p style="margin:4px 0">元請として受ける1件の工事で、下請代金の合計が5,000万円以上（建築工事業は8,000万円以上。令和7年2月1日施行）になると特定建設業の許可が必要です。これは許可区分の要否の基準で、上の財産的基礎（資本金2,000万円・自己資本4,000万円など）とは別のものです。このツールは財産的基礎だけを判定します。</p>
+  </div>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「申請する人（法人・個人事業主）」「許可の区分（一般・特定）」「申請の種類」「許可を受ける行政庁」を選びます。</li>
+      <li>直前の決算書の数字を入れます。法人は貸借対照表、個人事業主は青色申告決算書の数字です。千円単位の決算書なら、単位を「千円」にします。全角数字やカンマ付きでも入力できます。</li>
+      <li>一般建設業は、預金残高証明書の金額・残高日と申請予定日、直前5年の許可の実績を入れます。</li>
+      <li>入力するとすぐ「判定結果」に出ます。足りない項目には、あといくらで届くかの目安が出ます。</li>
+    </ol>
+    <p>例：一般・法人・新規で、純資産合計が5,000,000円なら、自己資本500万円以上の基準を満たします。4,999,999円なら1円足りない、と表示されます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>全国共通の基準は、国土交通省の「建設業許可事務ガイドライン」（第7条関係・第15条関係）と建設業法7条4号・15条3号にもとづきます。</p>
+    <h3>一般建設業（次のいずれか）</h3>
+    <ul>
+      <li>① 自己資本が500万円以上</li>
+      <li>② 500万円以上の資金調達能力（預金残高証明書・融資証明書で確認）</li>
+      <li>③ 申請の直前5年間、許可を受けて継続して営業した実績（新規申請では使えません）</li>
+    </ul>
+    <h3>特定建設業（次のすべて）</h3>
+    <ul>
+      <li>欠損の額が資本金の20%以下</li>
+      <li>流動比率（流動資産÷流動負債）が75%以上</li>
+      <li>資本金が2,000万円以上</li>
+      <li>自己資本が4,000万円以上</li>
+    </ul>
+    <h3>数字の取り方</h3>
+    <p>法人の自己資本は貸借対照表の「純資産合計」です。個人事業主は「期首資本金＋事業主借＋事業主利益−事業主貸＋利益留保性の引当金・準備金」で計算します。欠損は、法人なら繰越利益剰余金がマイナスで、その絶対値が（資本剰余金＋利益準備金＋任意積立金など）を上回る額です。個人事業主は、事業主損失が（事業主借−事業主貸＋引当金など）を上回る額です。</p>
+    <p>流動比率は丸めずに「4×流動資産 ≧ 3×流動負債」で判定し、画面に出す比率だけを小数第2位で切り捨てています。</p>
+    <h3>計算例</h3>
+    <table>
+      <tr><th>入力（特定・法人）</th><th>結果</th></tr>
+      <tr><td>資本金20,000,000円、繰越利益剰余金−4,000,000円、純資産40,000,000円、流動資産30,000,000円、流動負債40,000,000円</td><td>欠損比率20.00%、流動比率75.00%、資本金・自己資本とも基準ちょうどで4項目すべて満たす</td></tr>
+      <tr><td>上の流動資産を29,984,000円にする</td><td>流動比率74.96%で届かない。流動資産をあと16,000円増やすか、流動負債を21,334円減らす</td></tr>
+    </table>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は計算上の目安です。許可を出すかどうかは許可行政庁が判断します。最終的な確認は、許可を受ける都道府県または地方整備局に行ってください。</li>
+      <li>残高証明の有効期間や複数口座の合算は、行政庁によって扱いが違います。このツールは東京都（残高日の1か月後の前日まで・同じ残高日なら複数の金融機関を合算可）、大阪府（申請日の前4週間以内。27日以内は有効、28日目は要確認）、滋賀県（残高日を含めて4週間）を登録しています。静岡県・大臣許可・その他は「要確認」と表示します。</li>
+      <li>期限の日が土日祝日など閉庁日にあたる場合に、前の開庁日までに申請が必要かどうかは行政庁に確認してください。</li>
+      <li>増資は、資本金の基準にだけ使えます（申請日までに登記が済んだものに限る）。自己資本・欠損・流動比率は、決算後に増資しても補えません。借入は負債なので自己資本は増えません。</li>
+      <li>許可を受けた後に基準を下回っても、すぐに許可の効力が失われるとはされていません。ただし次の更新や業種追加のときに、あらためて判定されます。</li>
+      <li>新設の会社や、決算がまだない個人事業主の扱い（開始貸借対照表など）は、このツールでは判定しません。行政庁の手引きを確認してください。</li>
+      <li>流動負債が0円のときの流動比率の扱いは公式に見当たらないため、「算出不可・要確認」としています。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>建設業許可の財産的基礎は、何円必要ですか</h3>
+    <p>一般建設業は、自己資本500万円以上、500万円以上の資金調達能力（残高証明など）、直前5年の許可の実績のいずれかです。特定建設業は、欠損比率20%以下、流動比率75%以上、資本金2,000万円以上、自己資本4,000万円以上のすべてが必要です。</p>
+    <h3>残高証明は、いつまで有効ですか</h3>
+    <p>行政庁によって違います。東京都は、証明日（残高の日。発行日ではありません）が受付日から1か月以内、大阪府は残高日が申請日前4週間以内、滋賀県は残高日を含めて4週間以内です。ツールで行政庁を選ぶと、期限の目安が出ます。</p>
+    <h3>決算後に増資すれば、自己資本は足りますか</h3>
+    <p>足りません。申請日までの増資で補えるのは資本金の基準だけです。自己資本は決算書で基準を満たす必要があるため、次の決算で反映させる必要があります。</p>
+    <h3>特定建設業の流動比率は、どう計算しますか</h3>
+    <p>流動資産合計÷流動負債合計×100で、75%以上が基準です。このツールは丸めずに判定します（例：74.96%は届かない）。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var MAXYEN = 1e13, MIN5 = 5000000, CAP20 = 20000000, EQ40 = 40000000;
+  var UNITS = { "1": 1, "1000": 1000, "1000000": 1000000 };
+  var SCALE = { 1: 0, 1000: 3, 1000000: 6 };
+  var WHO_DEFAULT = "許可を受ける行政庁（大臣許可は地方整備局）";
+  var AUTH = {
+    tokyo: { name: "東京都", rule: "tokyo", who: "東京都（許可行政庁）の建設業許可の窓口" },
+    osaka: { name: "大阪府", rule: "osaka", who: "大阪府 建築振興課" },
+    shiga: { name: "滋賀県", rule: "shiga", who: "滋賀県（許可行政庁）の建設業許可の窓口" },
+    shizuoka: { name: "静岡県", rule: "shizuoka", who: "静岡県 建設業課" },
+    minister: { name: "国土交通大臣許可（地方整備局）", rule: "other", who: "許可を受ける地方整備局" },
+    other: { name: "その他の都道府県", rule: "other", who: WHO_DEFAULT }
+  };
+  var FIELDS = {
+    netAssets: { label: "純資産合計", neg: true },
+    capital: { label: "資本金" },
+    capSurplus: { label: "資本剰余金" },
+    legalReserve: { label: "利益準備金" },
+    otherRetained: { label: "任意積立金など" },
+    retainedCarry: { label: "繰越利益剰余金", neg: true },
+    currentAssets: { label: "流動資産合計" },
+    currentLiab: { label: "流動負債合計" },
+    capIncrease: { label: "決算後の増資額", yen: true },
+    openingCapital: { label: "期首資本金（元入金）", neg: true },
+    ownerBorrow: { label: "事業主借" },
+    ownerLend: { label: "事業主貸" },
+    ownerProfit: { label: "事業主利益", neg: true },
+    reserves: { label: "引当金・準備金" },
+    loanCert: { label: "融資証明書の金額", yen: true }
+  };
+  var IND = ["openingCapital", "ownerBorrow", "ownerProfit", "ownerLend", "reserves"];
+  var USED = {
+    "corp:general": ["netAssets"],
+    "corp:specific": ["netAssets", "capital", "capSurplus", "legalReserve", "otherRetained", "retainedCarry", "currentAssets", "currentLiab", "capIncrease"],
+    "indiv:general": IND,
+    "indiv:specific": IND.concat(["currentAssets", "currentLiab"])
+  };
+  var REQ = {
+    "corp:general": ["netAssets"],
+    "corp:specific": ["netAssets", "capital", "retainedCarry", "currentAssets", "currentLiab"],
+    "indiv:general": ["openingCapital", "ownerBorrow", "ownerProfit", "ownerLend"],
+    "indiv:specific": ["openingCapital", "ownerBorrow", "ownerProfit", "ownerLend", "currentAssets", "currentLiab"]
+  };
+
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fmt(n) { return Number(n).toLocaleString("ja-JP", { maximumFractionDigits: 0 }) + "円"; }
+
+  /** 金額を円の整数にする（decimal を文字列のまま扱い、誤差を出さない） */
+  function parseAmount(s, unit, opt) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(t);
+    if (!m || (m[2] === "" && !m[3])) {
+      return { ok: false, error: opt.label + "を数として読み取れません。", fix: "数字で入力してください（例：5,000,000）。" };
+    }
+    var ip = m[2] || "0", fp = m[3] || "", k = SCALE[unit];
+    if (ip.length > 15) return big(opt);
+    if (/[1-9]/.test(fp.slice(k))) {
+      return { ok: false, error: opt.label + "に円未満の端数があります。", fix: unit === 1 ? "円単位の整数で入力してください。" : "単位を下げるか、円の整数になるように入力してください。" };
+    }
+    var yen = Number(ip) * unit + (k ? Number((fp.slice(0, k) + "000000").slice(0, k)) : 0);
+    if (yen > MAXYEN) return big(opt);
+    if (m[1] === "-" && yen > 0 && !opt.neg) {
+      return { ok: false, error: opt.label + "は負の数にできません。", fix: "0以上で入力してください（資産・負債・資本金などは負にならないため）。" };
+    }
+    return { ok: true, value: m[1] === "-" && yen > 0 ? -yen : yen };
+  }
+  function big(opt) {
+    return { ok: false, error: opt.label + "が大きすぎます。", fix: "10兆円（10,000,000,000,000円）以下で入力してください。" };
+  }
+
+  function dayNum(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function dim(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function iso(n) {
+    var d = new Date(n * 86400000);
+    function p(x) { return (x < 10 ? "0" : "") + x; }
+    return d.getUTCFullYear() + "-" + p(d.getUTCMonth() + 1) + "-" + p(d.getUTCDate());
+  }
+  function parseDate(s, label) {
+    var t = norm(s).replace(/[\/.]/g, "-");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    var y = m ? +m[1] : 0, mo = m ? +m[2] : 0, d = m ? +m[3] : 0;
+    if (!m || y < 1990 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) {
+      return { ok: false, error: label + "「" + String(s).trim() + "」は存在しない日付です。", fix: "実在する日付で入力してください（例：2026-04-20）。" };
+    }
+    return { ok: true, y: y, m: mo, d: d, n: dayNum(y, mo, d) };
+  }
+
+  /** 4桁以上の比率を小数2桁で切り捨てて「12.34%」にする（BigInt で桁あふれを避ける） */
+  function pct(n, d) {
+    var s;
+    if (typeof BigInt === "function") {
+      s = (BigInt(n) * BigInt(10000) / BigInt(d)).toString();
+    } else {
+      s = String(Math.floor(n * 10000 / d));
+    }
+    while (s.length < 3) s = "0" + s;
+    return s.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + s.slice(-2) + "%";
+  }
+  function floorDiv(a, b) { return (a - (a % b)) / b; }
+
+  /** 東京都・大阪府・滋賀県の残高日の期限。st: valid / check / invalid */
+  function rowDate(rule, b, a) {
+    if (rule === "osaka") {
+      var df = a.n - b.n;
+      return { st: df <= 27 ? "valid" : df === 28 ? "check" : "invalid", until: b.n + 27, osaka28: df === 28 };
+    }
+    if (rule === "shiga") return { st: a.n <= b.n + 27 ? "valid" : "invalid", until: b.n + 27 };
+    var ny = b.m === 12 ? b.y + 1 : b.y, nm = b.m === 12 ? 1 : b.m + 1;
+    var nd = dim(ny, nm), strict = dayNum(ny, nm, Math.min(b.d, nd)) - 1, upper = dayNum(ny, nm, nd);
+    var amb = b.d > nd || b.d === dim(b.y, b.m);
+    if (a.n <= strict) return { st: "valid", until: strict, monthEnd: amb };
+    if (amb && a.n <= upper) return { st: "check", until: strict, monthEnd: true };
+    return { st: "invalid", until: strict, monthEnd: amb };
+  }
+
+  /** ② 資金調達能力（残高証明・融資証明） */
+  function evalB(authKey, rows, apply, loan) {
+    var A = AUTH[authKey], rule = A.rule;
+    var res = { status: "short", sum: 0, total: 0, short: MIN5, expired: false, validUntil: null, crossDate: false, reason: "", confirms: [], countRows: rows.length };
+    var needDate = rule === "tokyo" || rule === "osaka" || rule === "shiga";
+    var total = 0, maxSingle = 0;
+    rows.forEach(function (r) { total += r.amount; if (r.amount > maxSingle) maxSingle = r.amount; });
+    res.total = total;
+    function ds(date) {
+      if (!needDate) return { st: "valid" };
+      if (!date || !apply) return { st: "nodate" };
+      return rowDate(rule, date, apply);
+    }
+    function addNoDate() {
+      res.confirms.push({ what: "残高日または申請予定日が未入力のため、期限を判定していません。", who: "（日付を入力すると自動で判定します）" });
+    }
+    var pass = false, check = false, exp = false;
+
+    if (rule === "tokyo" || rule === "shiga") {
+      var groups = {}, keys = [];
+      rows.forEach(function (r) {
+        var k = r.date ? String(r.date.n) : "x";
+        if (!groups[k]) { groups[k] = { sum: 0, date: r.date }; keys.push(k); }
+        groups[k].sum += r.amount;
+      });
+      var best = null, bestPass = null;
+      keys.forEach(function (k) {
+        var g = groups[k];
+        if (!best || g.sum > best.sum) best = g;
+        if (g.sum < MIN5) return;
+        var d = ds(g.date);
+        g.d = d;
+        if (d.st === "valid") { if (!bestPass) bestPass = g; pass = true; }
+        else if (d.st === "invalid") exp = true;
+        else {
+          check = true;
+          if (d.st === "nodate") addNoDate();
+          else if (d.monthEnd) res.confirms.push({ what: "東京都：残高日が月末（または翌月に同じ日がない日）のため、「1か月以内」の数え方が分かれます。申請日がその間にあたります。", who: A.who });
+        }
+      });
+      if (best) {
+        res.sum = best.sum;
+        var shown = bestPass || best;
+        if (shown.date && needDate && apply) res.validUntil = iso(rowDate(rule, shown.date, apply).until);
+      }
+      res.crossDate = total >= MIN5 && res.sum < MIN5 && rows.length > 1;
+      if (res.crossDate) res.reason = A.name + "は、残高日が同じ口座の分だけ合算できます。残高日が違う口座の分は合算に使えないため、同じ残高日で取り直せるか確認してください。";
+    } else if (rule === "osaka") {
+      var okRows = [];
+      rows.forEach(function (r) {
+        var d = ds(r.date);
+        r.d = d;
+        if (d.st !== "invalid") okRows.push(r);
+        if (r.amount >= MIN5) {
+          if (d.st === "valid") pass = true;
+          else if (d.st === "invalid") exp = true;
+          else {
+            check = true;
+            if (d.st === "nodate") addNoDate();
+            else res.confirms.push({ what: "大阪府：申請日が残高日から28日目です。「申請日前4週間（28日）以内」に含まれるかの数え方が手引きから読み取れません（27日以内は有効、29日以上は無効としています）。", who: A.who });
+          }
+        }
+      });
+      res.sum = maxSingle;
+      if (!pass && !check) {
+        var s2 = 0;
+        okRows.forEach(function (r) { s2 += r.amount; });
+        if (okRows.length >= 2 && s2 >= MIN5) {
+          check = true;
+          res.confirms.push({ what: "大阪府：複数の口座・金融機関の残高を合算できるか、手引きに記載がありません（1口座で500万円以上なら合算は不要です）。", who: A.who });
+        }
+      }
+      var ref = null;
+      rows.forEach(function (r) { if (r.amount === maxSingle && r.date && apply && (!ref || (r.d && r.d.st === "valid"))) ref = r; });
+      if (ref && apply) res.validUntil = iso(rowDate("osaka", ref.date, apply).until);
+    } else {
+      // 静岡県・大臣許可・その他：期限と合算の扱いが未登録 → 金額が足りていれば要確認
+      res.sum = maxSingle;
+      if (total >= MIN5) {
+        check = true;
+        res.confirms.push(rule === "shizuoka"
+          ? { what: "静岡県：残高証明の期間（平成17年通知「証明日が申請しようとする日の1週間前まで」）が現在も有効か、また意味を確認できていません。", who: A.who }
+          : { what: A.name + "：残高証明の有効期間・複数口座の合算の扱いを登録していません。", who: A.who });
+      }
+    }
+    res.short = Math.max(0, MIN5 - res.sum);
+    if (pass) res.status = "pass";
+    else if (check) res.status = "check";
+    else res.status = "short";
+    if (res.status === "short" && exp) {
+      res.expired = true;
+      res.reason = "金額は足りていますが、残高日からの期限を過ぎています。新しい残高証明を取り直してください。";
+    }
+    if (res.status === "short" && loan != null && loan >= MIN5) {
+      res.status = "check";
+      res.expired = false;
+      res.reason = "";
+      res.viaLoan = true;
+      res.confirms.push({ what: "融資証明書の有効期間・要件は行政庁によって異なります。", who: A.who });
+    }
+    return res;
+  }
+
+  function judge(inp) {
+    inp = inp || {};
+    var entity = inp.entity === "indiv" ? "indiv" : "corp";
+    var kind = inp.kind === "specific" ? "specific" : "general";
+    var app = { "new": 1, renewal: 1, add: 1, gs: 1 }[inp.app] ? inp.app : "new";
+    var authKey = AUTH[inp.authority] ? inp.authority : "other";
+    var unit = UNITS[String(inp.unit)] || 1;
+    var ck = entity + ":" + kind, used = USED[ck], req = REQ[ck];
+    var errors = [], v = {};
+    function err(field, r) { errors.push({ field: field, error: r.error, fix: r.fix }); }
+
+    used.forEach(function (f) {
+      var r = parseAmount(inp[f], FIELDS[f].yen ? 1 : unit, { label: FIELDS[f].label, neg: !!FIELDS[f].neg });
+      if (r.ok) v[f] = r.value;
+      else if (r.empty) v[f] = null;
+      else err(f, r);
+    });
+
+    var apply = null, rows = [], loan = null;
+    if (kind === "general") {
+      var ap = parseDate(inp.applyDate, "申請予定日");
+      if (ap.ok) apply = ap; else if (!ap.empty) err("applyDate", ap);
+      var lc = parseAmount(inp.loanCert, 1, { label: "融資証明書の金額", neg: false });
+      if (lc.ok) loan = lc.value; else if (!lc.empty) err("loanCert", lc);
+      (inp.deposits || []).forEach(function (d, i) {
+        d = d || {};
+        var am = parseAmount(d.amount, 1, { label: "残高証明の金額", neg: false });
+        var dt = parseDate(d.date, "残高日");
+        var bad = false;
+        if (!am.ok && !am.empty) { err("deposit" + i, am); bad = true; }
+        if (!dt.ok && !dt.empty) { err("depositDate" + i, dt); bad = true; }
+        if (bad || am.empty) return;
+        rows.push({ idx: i, amount: am.value, date: dt.ok ? dt : null });
+      });
+      if (apply) {
+        rows.forEach(function (r) {
+          if (r.date && r.date.n > apply.n) {
+            errors.push({ field: "depositDate" + r.idx, error: "残高日が申請予定日より後になっています。", fix: "残高日は申請予定日以前の日にしてください。" });
+          }
+        });
+      }
+    }
+    if (errors.length) return { ok: false, errors: errors, error: errors[0].error, fix: errors[0].fix, field: errors[0].field };
+
+    var missing = req.filter(function (f) { return v[f] == null; });
+    var anyProvided = used.some(function (f) { return v[f] != null && f !== "capIncrease"; });
+    var otherInfo = rows.length > 0 || loan != null || !!inp.licensed5y;
+    if (kind === "specific" && missing.length) return { ok: false, empty: true, missing: missing };
+    if (kind === "general" && ((anyProvided && missing.length) || (!anyProvided && !otherInfo))) return { ok: false, empty: true, missing: missing };
+    var eqProvided = kind === "specific" || missing.length === 0;
+
+    function z(f) { return v[f] == null ? 0 : v[f]; }
+    var equity = null, cap = null, deficit = null, buffer = null;
+    if (eqProvided) {
+      if (entity === "corp") equity = v.netAssets;
+      else equity = z("openingCapital") + z("ownerBorrow") + z("ownerProfit") - z("ownerLend") + z("reserves");
+    }
+    var A = AUTH[authKey], items = {}, confirms = [], notes = [];
+
+    if (kind === "general") {
+      items.A = eqProvided
+        ? { status: equity >= MIN5 ? "pass" : "short", equity: equity, short: Math.max(0, MIN5 - equity) }
+        : { status: "na", equity: null, short: null };
+      var B = evalB(authKey, rows, apply, loan);
+      items.B = B;
+      var C = { status: "na", reason: "" };
+      if (app !== "new" && inp.licensed5y) {
+        if (app === "gs" || inp.licensedSwitch) {
+          C.status = "check";
+          confirms.push({ what: "5年実績：般・特新規の区分変更や、大臣許可・他の都道府県の許可からの許可換えを含む5年を通算できるかは、行政庁によって扱いが分かれる可能性があります。", who: A.who });
+        } else C.status = "pass";
+      }
+      items.C = C;
+      B.confirms.forEach(function (c) { confirms.push(c); });
+      var sts = [items.A.status, B.status, C.status];
+      var overall = sts.indexOf("pass") >= 0 ? "pass" : sts.indexOf("check") >= 0 ? "check" : "short";
+      // 総合が pass のとき、要確認は結果に影響しないので確認事項から外す
+      if (overall === "pass") confirms = [];
+      notes.push("借入は負債のため、自己資本は増えません。借入で増えた預金を残高証明に使えるかは、行政庁によって扱いが違う可能性があります。");
+      if (B.validUntil) notes.push("残高証明の期限の目安：" + B.validUntil + " まで。その日が土日祝日など閉庁日のとき、前の開庁日までに申請が必要かは行政庁に確認してください。");
+      if (B.crossDate) notes.push(B.reason);
+      if (entity === "indiv") notes.push("個人事業主の自己資本は、期首資本金＋事業主借＋事業主利益−事業主貸＋引当金・準備金で計算しています。");
+      return finish({ ok: true, entity: entity, kind: kind, app: app, authority: authKey, equity: equity, cap: null, deficit: null, overall: overall, items: items }, confirms, notes);
+    }
+
+    // 特定
+    cap = entity === "corp" ? v.capital : v.openingCapital;
+    if (entity === "corp") {
+      buffer = z("capSurplus") + z("legalReserve") + z("otherRetained");
+      deficit = v.retainedCarry < 0 ? Math.max(0, -v.retainedCarry - buffer) : 0;
+    } else {
+      buffer = z("ownerBorrow") - z("ownerLend") + z("reserves");
+      deficit = v.ownerProfit < 0 ? Math.max(0, -v.ownerProfit - buffer) : 0;
+    }
+    var inc = entity === "corp" ? z("capIncrease") : 0;
+    var D = { amount: deficit, bufferNegative: entity === "indiv" && v.ownerProfit < 0 && buffer < 0, mismatch: false, unavailable: false, profitNeeded: 0, capNeeded: 0 };
+    if (cap <= 0) {
+      D.status = "short"; D.unavailable = true; D.ratioText = "算出不可"; D.profitNeeded = null; D.capNeeded = null;
+      D.reason = "資本金が0円以下のため、欠損比率を算出できません。資本金の基準（2,000万円以上）も満たさないため、「届かない」として扱っています。";
+    } else {
+      var okD = 5 * deficit <= cap;
+      D.status = okD ? "pass" : "short";
+      D.ratioText = pct(deficit, cap);
+      D.mismatch = !okD && D.ratioText === "20.00%";
+      D.profitNeeded = okD ? 0 : Math.max(0, deficit - floorDiv(cap, 5));
+      D.capNeeded = okD ? 0 : Math.max(0, 5 * deficit - cap);
+      D.reason = D.mismatch ? "比率は小数第2位で切り捨てて表示しているため20.00%と出ますが、実際は20%をわずかに超えているので届かない扱いです。" : "";
+    }
+    items.deficit = D;
+
+    var ca = v.currentAssets, cl = v.currentLiab;
+    var U = { unavailable: false, addCA: 0, cutCL: 0, reason: "" };
+    if (cl === 0) {
+      U.status = "check"; U.unavailable = true; U.ratioText = "算出不可";
+      U.reason = "流動負債が0円のため、流動比率を算出できません。この場合の扱いは公式の資料に見当たりません。";
+      confirms.push({ what: "流動負債が0円のときの流動比率の判定方法は、公式の資料で確認できていません。", who: "許可行政庁（許可を受ける都道府県または地方整備局）" });
+    } else {
+      var okU = 4 * ca >= 3 * cl;
+      U.status = okU ? "pass" : "short";
+      U.ratioText = pct(ca, cl);
+      U.addCA = okU ? 0 : Math.ceil(3 * cl / 4) - ca;
+      U.cutCL = okU ? 0 : cl - floorDiv(4 * ca, 3);
+    }
+    items.current = U;
+
+    var capTotal = cap + inc;
+    items.capital = { status: capTotal >= CAP20 ? "pass" : "short", base: cap, withIncrease: capTotal, increase: inc, short: Math.max(0, CAP20 - capTotal) };
+    items.equity = { status: equity >= EQ40 ? "pass" : "short", value: equity, short: Math.max(0, EQ40 - equity) };
+    var st4 = [D.status, U.status, items.capital.status, items.equity.status];
+    var ov = st4.indexOf("short") >= 0 ? "short" : st4.indexOf("check") >= 0 ? "check" : "pass";
+    notes.push("増資は資本金の基準にだけ使えます（申請日までに登記が済んだもの）。自己資本・欠損・流動比率は、決算後の増資では補えず、次の決算の財務諸表で満たす必要があります。借入は負債のため自己資本は増えません。");
+    if (D.bufferNegative) notes.push("事業主借−事業主貸＋引当金がマイナスのため、式のとおり欠損が大きくなっています。この場合の扱いが気になるときは行政庁に確認してください。");
+    if (D.unavailable) notes.push(D.reason);
+    if (D.mismatch) notes.push(D.reason);
+    return finish({ ok: true, entity: entity, kind: kind, app: app, authority: authKey, equity: equity, cap: cap, deficit: deficit, overall: ov, items: items }, confirms, notes);
+  }
+
+  function finish(r, confirms, notes) {
+    notes.push("許可を受けた後に基準を下回っても、直ちに許可の効力に影響するとはされていません（ガイドライン第7条関係）。特定建設業にも同じ扱いかは明文で確認できていないため、次の更新・業種追加で再判定される前提でご確認ください。");
+    r.confirms = confirms;
+    r.notes = notes;
+    var g = r.kind === "general";
+    if (r.overall === "pass") r.headline = g ? "一般建設業の財産的基礎の基準を満たしています" : "特定建設業の4項目すべてで基準を満たしています";
+    else if (r.overall === "check") r.headline = "要確認：現在の入力では確定できない点があります";
+    else r.headline = g ? "現在の入力では、一般建設業の基準に届いていません" : "現在の入力では、基準に届いていない項目があります";
+    return r;
+  }
+
+  var STATUS_TEXT = { pass: "基準以上", short: "不足", check: "要確認", na: "対象外" };
+
+  /** 画面とコピー文で共通の項目リスト */
+  function describe(r) {
+    var o = [], it = r.items, x;
+    if (r.kind === "general") {
+      x = it.A;
+      o.push({ key: "A", status: x.status, title: "① 自己資本が500万円以上",
+        main: x.status === "na" ? "決算書の数字が未入力のため、判定していません。" : "自己資本 " + fmt(x.equity),
+        gap: x.status === "short" ? "不足 " + fmt(x.short) + "（次の決算までに利益や出資で自己資本を増やす目安。決算後の増資は今回の決算書に反映されません）" : "", why: "" });
+      x = it.B;
+      var mainB = x.countRows ? "判定に使う残高 " + fmt(x.sum) + (x.validUntil ? "／期限の目安 " + x.validUntil : "") : "残高証明の入力はありません。";
+      var loanText = "融資証明書の金額は500万円以上です。有効期間などの要件は許可行政庁に要確認です。";
+      if (x.viaLoan && !x.countRows) mainB = loanText;
+      o.push({ key: "B", status: x.status, title: "② 500万円以上の資金調達能力（残高証明・融資証明）",
+        calc: !!x.countRows,
+        main: mainB,
+        gap: x.viaLoan ? "" : x.status === "short" && !x.expired ? "不足 " + fmt(x.short) + "（預金を増やし、その残高日から期限内に申請する目安）" : x.status === "check" && x.short > 0 ? "合算を認めない場合は、単独の口座で " + fmt(x.short) + " 不足" : "",
+        why: x.viaLoan && x.countRows ? loanText : x.reason });
+      x = it.C;
+      o.push({ key: "C", status: x.status, title: "③ 直前5年間の許可の実績",
+        main: x.status === "pass" ? "許可を受けて5年以上継続して営業した実績あり（入力どおり）" : x.status === "check" ? "通算できるか要確認" : r.app === "new" ? "新規申請は許可の実績がないため使えません。" : "実績のチェックがないため使っていません。",
+        gap: "", why: "" });
+    } else {
+      x = it.deficit;
+      o.push({ key: "deficit", status: x.status, title: "欠損の額が資本金の20%以下",
+        main: x.unavailable ? "欠損比率：算出不可" : "欠損 " + fmt(x.amount) + "／資本金 " + fmt(r.cap) + " ＝ " + x.ratioText,
+        gap: x.status === "short" && !x.unavailable ? "次の決算までに利益 " + fmt(x.profitNeeded) + " 以上（または次期決算時点の資本金を " + fmt(x.capNeeded) + " 増やす）で届く目安。今回の申請には効きません。" : "",
+        why: x.reason });
+      x = it.current;
+      o.push({ key: "current", status: x.status, title: "流動比率が75%以上",
+        main: x.unavailable ? "流動比率：算出不可" : "流動比率 " + x.ratioText,
+        gap: x.status === "short" ? "流動資産をあと " + fmt(x.addCA) + " 増やす、または流動負債を " + fmt(x.cutCL) + " 減らすと届きます（どちらか一方）。" : "",
+        why: x.reason });
+      x = it.capital;
+      o.push({ key: "capital", status: x.status, title: "資本金が2,000万円以上",
+        main: "資本金 " + fmt(x.base) + (x.increase > 0 ? "＋決算後の増資 " + fmt(x.increase) + "＝" + fmt(x.withIncrease) : ""),
+        gap: x.status === "short" ? "不足 " + fmt(x.short) + "（申請日までに増資して登記すれば、この基準は満たせます）" : "", why: "" });
+      x = it.equity;
+      o.push({ key: "equity", status: x.status, title: "自己資本が4,000万円以上",
+        main: "自己資本 " + fmt(x.value),
+        gap: x.status === "short" ? "不足 " + fmt(x.short) + "（決算後の増資では補えません。次の決算の財務諸表で満たす必要があります）" : "", why: "" });
+    }
+    return o;
+  }
+
+  function copyText(r) {
+    if (!r || !r.ok) return "";
+    var L = [];
+    L.push("建設業許可 財産的基礎の判定（" + (r.entity === "corp" ? "法人" : "個人事業主") + "・" + (r.kind === "general" ? "一般" : "特定") + (r.kind === "general" ? "／" + AUTH[r.authority].name : "") + "）");
+    L.push("総合：" + r.headline);
+    describe(r).forEach(function (d) {
+      L.push("・" + d.title + "：" + STATUS_TEXT[d.status] + "／" + d.main + (d.gap ? "／" + d.gap : "") + (d.why ? "／" + d.why : ""));
+    });
+    if (r.confirms.length) {
+      L.push("要確認の点：");
+      r.confirms.forEach(function (c) { L.push("・" + c.what + "（確認先：" + c.who + "）"); });
+    }
+    L.push("※計算上の目安です。判断は許可行政庁が行います。");
+    return L.join("\n");
+  }
+
+  return { judge: judge, describe: describe, copyText: copyText, parseAmount: parseAmount, parseDate: parseDate, fmt: fmt, iso: iso, FIELDS: FIELDS, STATUS_TEXT: STATUS_TEXT, AUTH: AUTH };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "construction-permit-financial-basis-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var MAXROWS = 6, nRows = 3;
+  var depsEl = $("deps"), outEl = $("out");
+  var lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function buildRows() {
+    var h = "";
+    for (var i = 0; i < nRows; i++) {
+      h += '<div class="dep"><div class="field"><label for="dep-amt-' + i + '">口座' + (i + 1) + 'の残高（円）</label>' +
+        '<input id="dep-amt-' + i + '" type="text" inputmode="text" autocomplete="off" placeholder="例：5,000,000" data-save aria-describedby="e-deposit' + i + '">' +
+        '<p class="err" id="e-deposit' + i + '" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="dep-date-' + i + '">口座' + (i + 1) + 'の残高日</label>' +
+        '<input id="dep-date-' + i + '" type="date" data-save aria-describedby="e-depositDate' + i + '">' +
+        '<p class="err" id="e-depositDate' + i + '" role="alert" hidden></p></div></div>';
+    }
+    depsEl.innerHTML = h;
+    $("add-dep").disabled = nRows >= MAXROWS;
+  }
+
+  function val(id) { var e = $(id); return e ? e.value : ""; }
+
+  function collect() {
+    var inp = {
+      entity: val("entity"), kind: val("kind"), app: val("app"), authority: val("authority"), unit: val("unit"),
+      applyDate: val("applyDate"), loanCert: val("loanCert"),
+      licensed5y: $("licensed5y").checked, licensedSwitch: $("licensedSwitch").checked, deposits: []
+    };
+    Object.keys(C.FIELDS).forEach(function (f) { if (f !== "loanCert") inp[f] = val(f); });
+    for (var i = 0; i < nRows; i++) inp.deposits.push({ amount: val("dep-amt-" + i), date: val("dep-date-" + i) });
+    return inp;
+  }
+
+  function save() {
+    var o = { rows: nRows, v: {} };
+    var els = document.querySelectorAll("[data-save]");
+    for (var i = 0; i < els.length; i++) o.v[els[i].id] = els[i].type === "checkbox" ? els[i].checked : els[i].value;
+    try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!o || !o.v) return;
+      if (o.rows >= 3 && o.rows <= MAXROWS) nRows = o.rows;
+      buildRows();
+      Object.keys(o.v).forEach(function (id) {
+        var e = $(id);
+        if (!e) return;
+        if (e.type === "checkbox") e.checked = !!o.v[id]; else if (typeof o.v[id] === "string") e.value = o.v[id];
+      });
+    } catch (e) {}
+  }
+
+  function visibility() {
+    var corp = val("entity") === "corp", sp = val("kind") === "specific";
+    function show(id, on) { $(id).hidden = !on; }
+    show("p-corp", corp);
+    show("p-corp-sp", corp && sp);
+    var capField = document.querySelector('[data-f="capital"]');
+    capField.hidden = !(corp && sp);
+    show("p-indiv", !corp);
+    show("p-cur", sp);
+    show("p-inc", corp && sp);
+    show("p-gen", !sp);
+    show("f-app", !sp);
+    show("f-auth", !sp);
+  }
+
+  var FIELD_EL = {};
+  function elOf(field) {
+    var m = /^(deposit|depositDate)(\d+)$/.exec(field);
+    if (m) return { input: $((m[1] === "deposit" ? "dep-amt-" : "dep-date-") + m[2]), err: $("e-" + field) };
+    return { input: $(field), err: $("e-" + field) };
+  }
+  function clearErrors() {
+    var errs = document.querySelectorAll(".err");
+    for (var i = 0; i < errs.length; i++) { errs[i].hidden = true; errs[i].textContent = ""; }
+    var ins = document.querySelectorAll("[aria-invalid]");
+    for (var j = 0; j < ins.length; j++) ins[j].removeAttribute("aria-invalid");
+  }
+
+  function weekday(isoStr) {
+    var p = isoStr.split("-");
+    return "日月火水木金土"[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()];
+  }
+
+  function listHtml(r) {
+    var h = "";
+    C.describe(r).forEach(function (d) {
+      var label = { pass: "✓ 基準以上", short: "▲ 不足", check: "？ 要確認", na: "－ 対象外" }[d.status];
+      var main = d.main;
+      if (d.key === "B" && r.items.B.validUntil) main = main.replace(r.items.B.validUntil, r.items.B.validUntil + "（" + weekday(r.items.B.validUntil) + "）");
+      h += '<div class="item st-' + d.status + '"><span class="badge">' + label + '</span><h3>' + esc(d.title) + '</h3>' +
+        (d.status === "na" || d.calc === false || (d.key === "C" && d.status !== "pass") || (d.key === "B" && !d.calc) ? '<p class="why">' + esc(main) + '</p>' : '<p class="calc">' + esc(main) + '</p>') +
+        (d.gap ? '<p class="gap">' + esc(d.gap) + '</p>' : "") +
+        (d.why ? '<p class="why">' + esc(d.why) + '</p>' : "") + '</div>';
+    });
+    return h;
+  }
+
+  function render() {
+    visibility();
+    clearErrors();
+    var r = C.judge(collect());
+    var h = "";
+    if (!r.ok && r.errors) {
+      r.errors.forEach(function (e) {
+        var x = elOf(e.field);
+        if (x.err) { x.err.textContent = e.error + e.fix; x.err.hidden = false; }
+        if (x.input) x.input.setAttribute("aria-invalid", "true");
+      });
+      h = '<p class="need">入力に直すところがあります。赤字の案内を確認してください。</p>';
+      lastText = "";
+    } else if (!r.ok) {
+      var names = (r.missing || []).map(function (f) { return C.FIELDS[f].label; });
+      h = '<p class="need">' + (names.length ? "あと「" + esc(names.join("」「")) + "」を入力すると判定します。" : "決算書の数字や残高証明を入力すると、ここに判定結果が出ます。") + "</p>";
+      lastText = "";
+    } else {
+      h = '<div class="sum st-' + r.overall + '"><p class="sum-h">' + esc(r.headline) + '</p><p class="sum-s">' +
+        (r.overall === "pass" ? "計算上の目安です。許可の判断は許可行政庁が行います。" : r.overall === "check" ? "下の「要確認の点」の確認先に問い合わせると確定できます。" : "不足額の目安を下に出しています。") + "</p></div>";
+      h += listHtml(r);
+      if (r.confirms.length) {
+        h += '<div class="box warn"><h3>要確認の点</h3><ul>';
+        r.confirms.forEach(function (c) { h += "<li>" + esc(c.what) + '<br><span class="who">確認先：' + esc(c.who) + "</span></li>"; });
+        h += "</ul></div>";
+      }
+      h += '<div class="box"><h3>注記</h3><ul>';
+      r.notes.forEach(function (n) { h += "<li>" + esc(n) + "</li>"; });
+      h += "</ul></div>";
+      h += '<div class="actions"><button type="button" class="btn" id="copy">結果をコピー</button></div>';
+      lastText = C.copyText(r);
+    }
+    outEl.innerHTML = h;
+    save();
+  }
+
+  document.addEventListener("click", function (ev) {
+    var b = ev.target;
+    if (b && b.id === "copy") {
+      var text = lastText;
+      var done = function () { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "結果をコピー"; }, 1500); };
+      var fallback = function () {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    }
+  });
+  $("add-dep").addEventListener("click", function () {
+    if (nRows >= MAXROWS) return;
+    var inp = collect().deposits;
+    nRows++;
+    buildRows();
+    inp.forEach(function (d, i) { $("dep-amt-" + i).value = d.amount; $("dep-date-" + i).value = d.date; });
+    render();
+  });
+  document.addEventListener("input", function (ev) { if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-save")) render(); });
+  document.addEventListener("change", function (ev) { if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-save")) render(); });
+
+  buildRows();
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
