@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>認証・指定工場の要件判定｜作業場・整備士の不足を逆算</title>
+<meta name="description" content="自動車特定整備事業の認証・指定工場の基準を一画面で判定。作業場の間口×奥行、従業員と整備士の割合、検査員の要件を入れると、あと何m・何人・何の資格が足りないかが分かります。">
+<link rel="canonical" href="https://nhonyx.com/auto-maintenance-certification-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="自動車特定整備事業 認証・指定工場 要件判定計算">
+<meta property="og:description" content="自動車特定整備事業の認証・指定工場の基準を一画面で判定。作業場の間口×奥行、従業員と整備士の割合、検査員の要件を入れると、あと何m・何人・何の資格が足りないかが分かります。">
+<meta property="og:url" content="https://nhonyx.com/auto-maintenance-certification-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --info: #0b57d0; --info-bg: #e8f0fe;
+    --ok: #137333; --ok-bg: #e6f4ea;
+    --warn: #b45309; --warn-bg: #fff4e0; --warn-line: #f0c27a;
+    --mute: #5b6470; --mute-bg: #eef0f3;
+    --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --info: #8ab4f8; --info-bg: #1d2a40;
+      --ok: #81c995; --ok-bg: #16301f;
+      --warn: #fbbc6a; --warn-bg: #3a2a12; --warn-line: #7a5a20;
+      --mute: #a4acb6; --mute-bg: #2a2f35;
+      --err: #f28b82; --err-bg: #3b1f1e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 14px; max-width: 760px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (min-width: 1020px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 420px; gap: 20px; }
+    .results-col { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .card > h2 { font-size: 18px; line-height: 1.4; margin: 0 0 10px; }
+  .step { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--info-bg); color: var(--info); font-size: 14px; margin-right: 8px; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); margin-bottom: 14px; font-size: 15px; }
+  .quick a { color: var(--info); }
+  .field { margin-bottom: 12px; }
+  .grp-title, label.lbl { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (min-width: 560px) { .row4 { grid-template-columns: 1fr 1fr 1fr 1fr; } }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    appearance: none; -webkit-appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--info-bg); border-color: var(--info); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .unit { font-size: 13px; color: var(--sub); margin: 0 0 4px; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 14px; font-weight: 600; margin: 4px 0 0; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; }
+  .seg label, .chk {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 15px; font-weight: 500; margin: 0;
+  }
+  .seg label:has(input:checked), .chk:has(input:checked) { border-color: var(--info); background: var(--info-bg); }
+  .seg label:has(input:disabled), .chk:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+  .seg input, .chk input { width: 20px; height: 20px; margin: 0; flex: none; }
+  .chk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .chk-wide { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .sub { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 12px; }
+  .qgrid { display: grid; grid-template-columns: 1fr 92px 92px; gap: 6px 8px; align-items: center; }
+  .qgrid .qh { font-size: 13px; color: var(--sub); }
+  .qgrid .qn { font-size: 15px; }
+  .qgrid input { font-size: 16px; min-height: 44px; padding: 6px 8px; text-align: right; }
+  .qgrid .na { color: var(--sub); text-align: center; font-size: 13px; }
+  .qgroup { grid-column: 1 / -1; font-size: 13px; font-weight: 700; color: var(--sub); margin-top: 6px; }
+  details { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; background: var(--card); margin-bottom: 12px; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  .eq-list { display: grid; gap: 6px; margin: 6px 0 12px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+  button.sm { font: inherit; font-size: 14px; padding: 6px 12px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  /* 結果 */
+  .summary { border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid var(--line); background: var(--info-bg); }
+  .summary .big { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  .summary.s-ok { background: var(--ok-bg); border-color: var(--ok); }
+  .summary.s-short, .summary.s-check { background: var(--warn-bg); border-color: var(--warn-line); }
+  .summary.s-empty { background: var(--mute-bg); }
+  .counts { font-size: 14px; color: var(--sub); margin-top: 4px; }
+  .items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .it { border: 1px solid var(--line); border-left-width: 6px; border-radius: 10px; padding: 10px 12px; background: var(--card); }
+  .it-ok { border-left-color: var(--ok); }
+  .it-short, .it-check { border-left-color: var(--warn); background: var(--warn-bg); }
+  .it-empty, .it-na { border-left-color: var(--mute); background: var(--mute-bg); }
+  .it-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-weight: 700; }
+  .badge { display: inline-block; font-size: 13px; padding: 1px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+  .b-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .b-short { background: var(--warn); color: #fff; }
+  .b-check { background: var(--card); color: var(--warn); border: 1px solid var(--warn); }
+  .b-empty, .b-na { background: var(--card); color: var(--mute); border: 1px solid var(--line); }
+  @media (prefers-color-scheme: dark) { .b-short { color: #1b1f24; } }
+  .it-r { font-size: 14px; color: var(--info); margin: 4px 0 0; font-weight: 600; }
+  .it-d { font-size: 15px; margin: 4px 0 0; }
+  .it-n { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .it-n.core { color: var(--warn); }
+  .notes { margin-top: 14px; }
+  .notes h3 { font-size: 15px; margin: 12px 0 4px; }
+  .note { font-size: 14px; padding: 8px 10px; border-radius: 8px; margin: 6px 0; background: var(--mute-bg); color: var(--text); }
+  .note.check { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--info); background: var(--card); color: var(--info); margin-top: 10px;
+  }
+  .text { margin: 28px 0 32px; max-width: 760px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .qgrid { grid-template-columns: 1fr 78px 78px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>自動車特定整備事業 認証・指定工場 要件判定計算</h1>
+  <p class="lead">作業場の間口×奥行、従業員と整備士の割合、検査員の要件を入れると、認証と指定を一画面で判定し、あと何m・何人・どんな資格が足りないかを逆算します。</p>
+
+  <div class="quick" id="quick" aria-live="polite">判定：入力すると結果が出ます</div>
+
+  <div class="layout">
+  <div class="inputs">
+
+  <section class="card" aria-labelledby="h-step1">
+    <h2 id="h-step1"><span class="step">1</span>目標・車種・整備の範囲</h2>
+    <div class="field">
+      <span class="grp-title">目標</span>
+      <div class="seg" role="radiogroup" aria-label="目標">
+        <label><input type="radio" name="goal" value="cert" checked>認証（特定整備事業）</label>
+        <label><input type="radio" name="goal" value="desig">指定（認証＋指定工場）</label>
+      </div>
+      <p class="hint">指定でも、認証の要件を同時に判定します。</p>
+    </div>
+    <div class="field">
+      <span class="grp-title">対象車種（複数選べます）</span>
+      <div class="chk-grid" id="classes"></div>
+      <p class="hint" id="u9-note" hidden>小型二輪の電子制御装置整備は別表第四に基準がないため、このツールでは判定しません。</p>
+    </div>
+    <div class="field">
+      <span class="grp-title">整備の範囲</span>
+      <div class="seg" role="radiogroup" aria-label="整備の範囲">
+        <label><input type="radio" name="scope" value="disassembly" checked>分解整備</label>
+        <label id="scope-ecu-label"><input type="radio" name="scope" value="ecu">電子制御装置整備のみ</label>
+        <label><input type="radio" name="scope" value="both">分解＋電子制御</label>
+      </div>
+      <p class="hint" id="scope-hint"></p>
+      <p class="err" id="err-scope" hidden></p>
+    </div>
+    <div class="field" id="devices-wrap">
+      <span class="grp-title">対象装置（分解整備）</span>
+      <div class="chk-grid" id="devices"></div>
+      <p class="hint">原動機を含むかで、二級シャシのみの人を主資格者にできるかが変わります。</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-step2">
+    <h2 id="h-step2"><span class="step">2</span>作業場（壁・柱の内側で測った寸法）</h2>
+    <div id="veh-wrap" class="field">
+      <span class="grp-title" id="veh-title">車両整備作業場</span>
+      <div class="row2">
+        <div><p class="unit">間口（m）</p><input type="text" id="veh-w" aria-label="車両整備作業場の間口（m）" inputmode="decimal" autocomplete="off" placeholder="例：4" aria-describedby="err-veh-w"></div>
+        <div><p class="unit">奥行（m）</p><input type="text" id="veh-d" aria-label="車両整備作業場の奥行（m）" inputmode="decimal" autocomplete="off" placeholder="例：8" aria-describedby="err-veh-d"></div>
+      </div>
+      <p class="err" id="err-veh-w" hidden></p><p class="err" id="err-veh-d" hidden></p>
+    </div>
+    <div id="insp-wrap" class="field">
+      <span class="grp-title">点検作業場</span>
+      <div class="row2">
+        <div><p class="unit">間口（m）</p><input type="text" id="insp-w" aria-label="点検作業場の間口（m）" inputmode="decimal" autocomplete="off" placeholder="例：4" aria-describedby="err-insp-w"></div>
+        <div><p class="unit">奥行（m）</p><input type="text" id="insp-d" aria-label="点検作業場の奥行（m）" inputmode="decimal" autocomplete="off" placeholder="例：8" aria-describedby="err-insp-d"></div>
+      </div>
+      <p class="err" id="err-insp-w" hidden></p><p class="err" id="err-insp-d" hidden></p>
+      <label class="chk" id="insp-share-wrap" style="margin-top:8px"><input type="checkbox" id="insp-share">車両整備作業場と同じ場所で兼用する（上の寸法で判定）</label>
+    </div>
+    <div id="parts-wrap" class="field">
+      <label class="lbl" for="parts">部品整備作業場（面積 ㎡）</label>
+      <input type="text" id="parts" inputmode="decimal" autocomplete="off" placeholder="例：8" aria-describedby="err-parts">
+      <p class="err" id="err-parts" hidden></p>
+    </div>
+    <div id="ecu-wrap" class="field sub">
+      <span class="grp-title">電子制御装置点検整備作業場</span>
+      <label class="lbl" for="ecu-share" style="font-weight:500">設置の方法</label>
+      <select id="ecu-share">
+        <option value="none">専用の作業場を設ける</option>
+        <option value="veh">車両整備作業場（屋内）と兼用する</option>
+        <option value="insp">点検作業場（屋内）と兼用する</option>
+      </select>
+      <div id="ecu-dims" style="margin-top:10px">
+        <div class="row4">
+          <div><p class="unit">全体の間口（m）</p><input type="text" id="ecu-w" aria-label="電子制御作業場の全体の間口（m）" inputmode="decimal" autocomplete="off" aria-describedby="err-ecu-w"></div>
+          <div><p class="unit">全体の奥行（m）</p><input type="text" id="ecu-d" aria-label="電子制御作業場の全体の奥行（m）" inputmode="decimal" autocomplete="off" aria-describedby="err-ecu-d"></div>
+          <div><p class="unit">うち屋内の間口（m）</p><input type="text" id="ecu-iw" aria-label="電子制御作業場の屋内部分の間口（m）" inputmode="decimal" autocomplete="off" aria-describedby="err-ecu-iw"></div>
+          <div><p class="unit">うち屋内の奥行（m）</p><input type="text" id="ecu-id" aria-label="電子制御作業場の屋内部分の奥行（m）" inputmode="decimal" autocomplete="off" aria-describedby="err-ecu-id"></div>
+        </div>
+        <p class="err" id="err-ecu-w" hidden></p><p class="err" id="err-ecu-d" hidden></p><p class="err" id="err-ecu-iw" hidden></p><p class="err" id="err-ecu-id" hidden></p>
+      </div>
+      <p class="hint">基準は全体の寸法と屋内部分の寸法の両方で見ます。離れた場所への設置・他事業者との共同使用・完成検査場との兼用は判定しません。</p>
+    </div>
+    <div class="field sub">
+      <span class="grp-title">車両置場</span>
+      <div class="row2">
+        <div><p class="unit">間口（m）</p><input type="text" id="yard-w" aria-label="車両置場の間口（m）" inputmode="decimal" autocomplete="off" placeholder="例：3" aria-describedby="err-yard-w"></div>
+        <div><p class="unit">奥行（m）</p><input type="text" id="yard-d" aria-label="車両置場の奥行（m）" inputmode="decimal" autocomplete="off" placeholder="例：5.5" aria-describedby="err-yard-d"></div>
+      </div>
+      <p class="err" id="err-yard-w" hidden></p><p class="err" id="err-yard-d" hidden></p>
+      <div id="yard-area-wrap" style="margin-top:8px">
+        <p class="unit">面積（㎡）— 指定の判定用。空欄なら間口×奥行で計算します</p>
+        <input type="text" id="yard-area" aria-label="車両置場の面積（㎡）" inputmode="decimal" autocomplete="off" aria-describedby="err-yard-area">
+        <p class="err" id="err-yard-area" hidden></p>
+      </div>
+    </div>
+    <div id="desig-area" class="sub" hidden>
+      <div class="field">
+        <label class="lbl" for="indoorArea">屋内現車作業場の面積（㎡）</label>
+        <input type="text" id="indoorArea" inputmode="decimal" autocomplete="off" placeholder="例：64" aria-describedby="err-indoorArea">
+        <p class="hint">完成検査場・通路は含めません。</p>
+        <p class="err" id="err-indoorArea" hidden></p>
+      </div>
+      <div class="field">
+        <label class="lbl" for="hall">完成検査場</label>
+        <select id="hall"><option value="">選んでください</option><option value="yes">ある（屋内・水平舗装）</option><option value="no">ない</option></select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-step3">
+    <h2 id="h-step3"><span class="step">3</span>人員</h2>
+    <div class="field">
+      <label class="lbl" for="staff-n"><span id="n-label">従業員数（特定整備に従事する人）</span></label>
+      <input type="text" id="staff-n" inputmode="numeric" autocomplete="off" placeholder="例：4" aria-describedby="err-staff-n">
+      <p class="err" id="err-staff-n" hidden></p>
+    </div>
+    <div class="field">
+      <label class="lbl" for="staff-part">うち、パート・他事業場との兼務など、数えるか分からない人数（任意）</label>
+      <input type="text" id="staff-part" inputmode="numeric" autocomplete="off" placeholder="なければ空欄" aria-describedby="err-staff-part">
+      <p class="hint">認証の従業員数への数え方は、数える場合と除く場合の両方で判定し、結果が分かれるときは要確認にします。</p>
+      <p class="err" id="err-staff-part" hidden></p>
+    </div>
+    <span class="grp-title">資格別の人数（1人につき最も上位の資格1つだけで数える）</span>
+    <div class="qgrid" id="qgrid"></div>
+    <p class="err" id="err-staff-q" hidden></p><p class="err" id="err-staff-done" hidden></p>
+    <p class="hint">「講習修了」は、運輸監理部長・運輸支局長の講習を修了した人数です（電子制御装置整備を行う場合に使います）。</p>
+  </section>
+
+  <section class="card" id="desig-card" aria-labelledby="h-step4" hidden>
+    <h2 id="h-step4"><span class="step">4</span>指定の追加条件</h2>
+    <div id="labor-wrap" class="field">
+      <span class="grp-title">大型車を含む場合の省力化機器など（工員4人の緩和に関係）</span>
+      <div class="chk-grid chk-wide">
+        <label class="chk"><input type="checkbox" id="lab-crane">電動クレーン／トランスミッション・ジャッキ</label>
+        <label class="chk"><input type="checkbox" id="lab-dolly">ホイールドーリー</label>
+        <label class="chk"><input type="checkbox" id="lab-torque">増力装置付きトルクレンチ等</label>
+        <label class="chk"><input type="checkbox" id="mgmt">合理的な管理体制がある</label>
+        <label class="chk"><input type="checkbox" id="treat">工員の処遇が適切</label>
+        <label class="chk"><input type="checkbox" id="quality">工員の質が適切</label>
+      </div>
+      <p class="hint">処遇・質の具体的な基準は公表資料で確認できないため、これらを満たしても「要確認」のままで、安全側は5人です。</p>
+    </div>
+    <div class="field">
+      <span class="grp-title">自動車検査員の候補（1人）</span>
+      <label class="lbl" for="insp-kind" style="font-weight:500">資格</label>
+      <select id="insp-kind">
+        <option value="none">選んでください</option>
+        <option value="g1">一級の自動車整備士</option>
+        <option value="g2">二級整備士（シャシのみは除く）</option>
+        <option value="g2c">二級シャシ整備士のみ</option>
+        <option value="other">その他（検査官の経験者など）</option>
+      </select>
+      <p class="hint">「二級整備士」は、二級自動車シャシ整備士のみの人を除きます（その人は下の「二級シャシ整備士のみ」を選びます）。</p>
+      <div class="row2" style="margin-top:10px">
+        <div><p class="unit">整備主任者としての経験（か月）</p><input type="text" id="inspector-months" aria-label="整備主任者としての経験（か月）" inputmode="numeric" autocomplete="off" placeholder="例：12" aria-describedby="err-inspector-months"></div>
+        <div style="display:flex;align-items:flex-end"><label class="chk" style="width:100%"><input type="checkbox" id="insp-trained">教習を修了</label></div>
+      </div>
+      <p class="err" id="err-inspector-months" hidden></p>
+    </div>
+  </section>
+
+  <details id="eq-c-box">
+    <summary>作業機械等のチェックリスト（認証・別表第五）</summary>
+    <div class="hint">持っている物にチェックすると、足りない品目を判定します。何もチェックしなければ判定しません。</div>
+    <div class="chk-grid" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" id="eq-noGas">ガソリン・LPG原動機は点検しない</label>
+      <label class="chk"><input type="checkbox" id="eq-noIC">内燃機関は点検しない</label>
+    </div>
+    <div class="btns"><button type="button" class="sm" id="eq-c-all">必要な品目をすべて保有にする</button><button type="button" class="sm" id="eq-c-none">すべて外す</button></div>
+    <div class="eq-list" id="eq-c-list"></div>
+  </details>
+  <details id="eq-d-box" hidden>
+    <summary>検査用機器のチェックリスト（指定・9品目）</summary>
+    <div class="chk-grid" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" id="eq-diesel" checked>軽油車を検査する</label>
+      <label class="chk"><input type="checkbox" id="eq-gas" checked>ガソリン・LPG車を検査する</label>
+    </div>
+    <div class="btns"><button type="button" class="sm" id="eq-d-all">必要な品目をすべて保有にする</button><button type="button" class="sm" id="eq-d-none">すべて外す</button></div>
+    <div class="eq-list" id="eq-d-list"></div>
+  </details>
+
+  </div>
+
+  <aside class="results-col" id="results" aria-labelledby="h-res">
+    <section class="card">
+      <h2 id="h-res">判定結果</h2>
+      <div id="res-body" aria-live="polite"></div>
+      <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+    </section>
+  </aside>
+  </div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 目標（認証か指定）、対象車種、整備の範囲（分解・電子制御のみ・両方）を選びます。分解整備では対象装置も選びます。</p>
+    <p>2. 作業場の寸法（間口×奥行）、部品整備作業場の面積、車両置場を入れます。寸法は壁・柱の内側で測った値を入れてください。</p>
+    <p>3. 従業員数と、資格別の人数を入れます。1人につき最も上位の資格1つだけで数えてください。指定の場合は検査員の候補も選びます。</p>
+    <p>入力すると、右側（スマホでは下）に項目ごとの判定が出ます。緑は基準以上、橙は不足または要確認、灰は未入力・対象外です。不足は「あと何m・何人・何㎡」で出るので、そのまま計画に使えます。例えば普通乗用の原動機を含む分解整備で車両整備作業場が3.9m×9mなら、面積は35.1㎡あっても間口があと0.1m足りません。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>認証の作業場は、道路運送車両法施行規則の別表第四が「間口×奥行（m）」で基準を定めています（部品整備作業場だけは㎡）。そのため、面積が足りていても間口か奥行のどちらかが不足すると不適合です。複数の車種や装置を選んだときは、該当する基準のすべてに適合する必要があるので、間口と奥行をそれぞれ最大の値で判定します。電子制御装置点検整備作業場は、全体の寸法と屋内部分の寸法の両方を見ます。</p>
+    <p>認証の人員は、施行規則第57条に基づき、従業員2人以上、1級または2級の整備士1人以上（原動機を含む分解整備では二級シャシのみの人を除く）、1〜3級の合格者数が従業員数の4分の1以上（端数は切り上げ、最低1人）です。例：従業員9人なら必要数は3人で、二級1人と三級1人の計2人ならあと1人です。1/3は指定の基準で、認証の基準ではありません。</p>
+    <p>指定は、国土交通省の通達（別紙３の２）などに基づき、工員4人以上（大型車を含むと5人以上）、整備士2人以上かつ工員の3分の1以上、屋内現車作業場が車両整備作業場と点検作業場の合計面積以上、車両置場が屋内現車作業場の0.3倍以上、そして検査用機器9品目と自動車検査員（整備主任者の経験1年以上、一級は6か月以上）を見ます。例：屋内現車作業場が70.5㎡なら、車両置場は21.15㎡以上です。比較は1/100単位の整数で行い、境目ちょうどを誤って不足にしません。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは目安です。最終判断は管轄の運輸支局です。次の点は法令などの資料だけでは決まらないため、要確認として表示します。</p>
+    <ul>
+      <li>大型車を含む指定工場の工員4人への緩和：国土交通省の通達本文とプレス資料で条件の書き方が異なります。安全側として5人で判定し、4人で可の可能性がある場合は要確認とします。</li>
+      <li>大型特殊の車両置場・電子制御装置整備の基準：別表第四に数値が示されていないため、判定せず要確認とします。</li>
+      <li>従業員数にパートや他事業場との兼務者を数えるか：数える場合と除く場合で結果が変わるときだけ要確認とします。</li>
+      <li>指定で複数の車種を選んだときの屋内現車作業場：最も大きい行で計算し、要確認とします。</li>
+      <li>点検作業場と車両整備作業場の兼用、作業場と車両置場の同一敷地、基準を下回ったときの是正の猶予は、実施機関の判断や裁量です。標準処理期間はここには表示しません。</li>
+      <li>整備用スキャンツールの必須化には経過措置があります。既存の認証工場の期限は未確認のため、運輸支局に確認してください。</li>
+    </ul>
+    <p>小型二輪の電子制御装置整備は別表第四に基準がなく、このツールでは判定できません。優良認定の判定も対象外です。入力した内容は端末のブラウザの中だけで計算します。</p>
+
+    <h2>よくある質問</h2>
+    <h3>認証と指定の違いは何ですか？</h3>
+    <p>認証は特定整備を行うための許可にあたる制度で、指定は認証を受けた事業者が検査設備と自動車検査員を備え、自社で完成検査（車検の検査相当）を行える制度です。指定の方が工員数・整備士数・屋内現車作業場などの基準が重くなります。</p>
+    <h3>作業場の面積は足りているのに、不適合になるのはなぜですか？</h3>
+    <p>別表第四が間口と奥行で基準を定めているためです。面積に換算せず、間口と奥行のそれぞれが基準以上である必要があります。部品整備作業場だけは面積（㎡）で見ます。</p>
+    <h3>認証の整備士の割合は3分の1ですか、4分の1ですか？</h3>
+    <p>現行の認証基準は、従業員数を4で割った人数以上です。3分の1は指定（および優良認定）の基準です。このツールは指定でも、認証の4分の1と指定の3分の1を同時に判定します。</p>
+    <h3>パートは従業員に数えますか？</h3>
+    <p>省令は「特定整備に従事する従業員」とだけ定めていて、パートや兼務者の扱いは資料から確認できていません。数える場合と除く場合で結果が分かれるときは要確認として、管轄の運輸支局への確認を勧めます。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。出典：道路運送車両法施行規則、指定自動車整備事業規則、国土交通省通達・プレス資料。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   長さは 1/100 m、面積は 1/100 ㎡ の整数で持ち、比較は整数演算で行う。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var CLASS_KEYS = ["large", "mid", "ospecial", "cargo", "pass", "small4", "small3", "small2", "kei"];
+  var CLASS_NAME = { large: "大型", mid: "中型", ospecial: "大型特殊", cargo: "普通貨物・特種用途", pass: "普通乗用等", small4: "小型四輪", small3: "小型三輪", small2: "小型二輪", kei: "軽" };
+  var DEV_KEYS = ["eng", "trans", "run", "steer", "brake", "damp", "link"];
+  var DEV_NAME = { eng: "原動機", trans: "動力伝達", run: "走行", steer: "操縦", brake: "制動", damp: "緩衝", link: "連結" };
+  var TRS = ["trans", "run", "steer", "brake", "damp"];
+  var QUAL_KEYS = ["g1s", "g1l", "g1m", "g2g", "g2d", "g2c", "g2m", "g3c", "g3g", "g3d", "g3m", "sTire", "sElec", "sBody"];
+  var QUAL_NAME = {
+    g1s: "一級小型", g1l: "一級大型", g1m: "一級二輪", g2g: "二級ガソリン", g2d: "二級ジーゼル", g2c: "二級シャシ", g2m: "二級二輪",
+    g3c: "三級シャシ", g3g: "三級ガソリンエンジン", g3d: "三級ジーゼルエンジン", g3m: "三級二輪",
+    sTire: "タイヤ整備士", sElec: "電気装置整備士", sBody: "車体整備士"
+  };
+  var DONE_KEYS = ["g1m", "g2g", "g2d", "g2c", "g2m", "sElec", "sBody"];
+  var CHECK_AT = "管轄の運輸支局";
+  var SCAN_TOOL_NOTE = "整備用スキャンツールは、新規認証・移転などから必須化されています。既存の認証工場の経過措置の期限など詳細は未確認です（2026年12月時点の設定値）。最新の取扱いは" + CHECK_AT + "へ確認してください。";
+
+  function H(x) { return Math.round(x * 100); }
+  /* 別表第四（施行規則）。[間口, 奥行, 部品整備作業場㎡]。ecu=[全体間口, 全体奥行, 屋内間口, 屋内奥行]、yard=[間口, 奥行] */
+  var TBL = {
+    large: { eng: [5, 13, 12], trs: [5, 12, 7], lnk: [3.5, 12.5, 7], ecu: [5, 16, 5, 7], yard: [3.5, 11] },
+    mid: { eng: [5, 10, 12], trs: [5, 9, 7], lnk: [3.5, 9.5, 7], ecu: [3, 13, 3, 7], yard: [3.5, 8] },
+    ospecial: { eng: [5, 10, 12], trs: [5, 9, 7], lnk: [3.5, 9.5, 7], ecu: null, yard: null },
+    cargo: { eng: [4.5, 8, 10], trs: [4.5, 7, 6], lnk: [3, 7.5, 6], ecu: [2.5, 7, 2.5, 3], yard: [3, 6] },
+    pass: { eng: [4, 8, 8], trs: [4, 6, 5], lnk: [2.8, 6.5, 5], ecu: [2.5, 6, 2.5, 3], yard: [3, 5.5] },
+    small4: { eng: [4, 8, 8], trs: [4, 6, 5], lnk: [2.8, 6.5, 5], ecu: [2.5, 6, 2.5, 3], yard: [3, 5.5] },
+    small3: { eng: [4, 8, 8], trs: [4, 6, 5], lnk: [2.8, 6.5, 5], ecu: [2.5, 6, 2.5, 3], yard: [3, 5.5] },
+    small2: { eng: [3, 3.5, 4], trs: [3, 3.5, 4], lnk: [3, 3.5, 4], ecu: null, yard: [2, 2.5] },
+    kei: { eng: [3.5, 5, 6.5], trs: [3.5, 4.4, 4.5], lnk: [2.5, 4.7, 4.5], ecu: [2, 5.5, 2, 4], yard: [2.5, 3.5] }
+  };
+  var ROW_NAME = { eng: "原動機", trs: "動力伝達〜緩衝", lnk: "連結" };
+
+  /* 別表第五（作業機械等・全26品目）。cols＝その装置を対象とすると必要 */
+  var D7 = ["eng", "trans", "run", "steer", "brake", "damp", "link"];
+  var EQUIP = [
+    { id: "press", name: "プレス", cols: D7 },
+    { id: "compressor", name: "エア・コンプレッサ", cols: D7 },
+    { id: "chain", name: "チェーン・ブロック", cols: ["eng", "link"] },
+    { id: "jack", name: "ジャッキ", cols: ["eng", "trans", "run", "steer", "brake", "damp"] },
+    { id: "vise", name: "バイス", cols: D7 },
+    { id: "charger", name: "充電器", cols: ["eng"] },
+    { id: "caliper", name: "ノギス", cols: D7 },
+    { id: "torque", name: "トルク・レンチ", cols: D7 },
+    { id: "level", name: "水準器", cols: ["assist", "auto"] },
+    { id: "circuit", name: "サーキット・テスタ", cols: D7 },
+    { id: "hydro", name: "比重計又はバッテリ・テスタ", cols: ["eng"] },
+    { id: "compgauge", name: "コンプレッション・ゲージ", cols: ["eng"] },
+    { id: "vacuum", name: "ハンディ・バキューム・ポンプ", cols: ["eng", "trans", "steer", "brake"] },
+    { id: "tacho", name: "エンジン・タコ・テスタ又は整備用スキャンツール", cols: ["eng", "trans", "steer"] },
+    { id: "timing", name: "タイミング・ライト又は整備用スキャンツール", cols: ["eng"] },
+    { id: "sickness", name: "シックネス・ゲージ", cols: ["eng", "trans", "run", "steer", "brake", "link"] },
+    { id: "dial", name: "ダイヤル・ゲージ", cols: ["eng", "trans", "run", "steer", "brake", "damp"] },
+    { id: "tiregauge", name: "タイヤ・ゲージ", cols: ["run"] },
+    { id: "lift", name: "検車装置", cols: ["eng", "trans", "run", "steer", "brake", "damp"] },
+    { id: "co", name: "一酸化炭素測定器", cols: ["eng"] },
+    { id: "hc", name: "炭化水素測定器", cols: ["eng"] },
+    { id: "scan", name: "整備用スキャンツール", cols: ["eng", "trans", "steer", "brake", "damp", "assist", "auto"] },
+    { id: "wheelpuller", name: "ホイール・プーラ", cols: ["run", "brake"] },
+    { id: "bearingpuller", name: "ベアリング・レース・プーラ", cols: ["trans", "run", "brake"] },
+    { id: "grease", name: "グリース・ガン又はシャシ・ルブリケータ", cols: D7 },
+    { id: "washer", name: "部品洗浄槽", cols: D7 }
+  ];
+  /* 指定自動車整備事業規則 第2条（検査用機器・現行9品目） */
+  var DEQUIP = [
+    { id: "align", name: "ホイール・アライメント・テスタ又はサイドスリップ・テスタ" },
+    { id: "brake", name: "ブレーキ・テスタ" },
+    { id: "head", name: "前照灯試験機" },
+    { id: "sound", name: "音量計" },
+    { id: "speed", name: "速度計試験機" },
+    { id: "co", name: "CO測定器" },
+    { id: "hc", name: "HC測定器" },
+    { id: "smoke", name: "黒煙測定器又はオパシメータ" },
+    { id: "scanD", name: "検査用スキャンツール" }
+  ];
+
+  var CORE_TEXT = {
+    U1: "【要確認・U1】大型車を含む指定工場の工員4人への緩和は、国交省の通達本文（別紙３の２ 1-1-2）では「省力化機器すべて＋合理的な管理体制＋（処遇又は質）」、プレス資料では4条件すべてと読め、公式資料で食い違っています。安全側として5人で判定しています。確認先：" + CHECK_AT + "。",
+    U2: "【要確認・U2】大型特殊の車両置場・電子制御装置点検整備作業場は、別表第四に基準が示されていないため判定できません。確認先：" + CHECK_AT + "。",
+    U5: "【要確認・U5】認証の従業員数にパート・他事業場との兼務者を数えるかは、資料から確認できていません。確認先：" + CHECK_AT + "。",
+    U8: "【要確認・U8】指定で複数の車種を選ぶときの屋内現車作業場の基準行は、最大の行（面積が最も大きい行）で計算しています。確認先：" + CHECK_AT + "。",
+    U4: "【要確認・U4】点検作業場と車両整備作業場を同じ場所で兼用できるかは明文がなく、実施機関の判断です。確認先：" + CHECK_AT + "。"
+  };
+
+  /* ---------- 入力を読む ---------- */
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 数を 1/100 単位の整数にする（小数の掛け算は使わず、文字列で桁を読む）。scale は 100 固定（互換のため引数に残す） */
+  function toUnits(s, scale, maxV) {
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    var body = t.charAt(0) === "-" ? t.slice(1) : t;
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(body)) return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：4.5）。" };
+    if (t.charAt(0) === "-") return { ok: false, error: "負の数は使えません。", fix: "0以上の数で入力してください。" };
+    var parts = t.split(".");
+    var ip = parts[0] || "0", fp = parts[1] || "";
+    if (fp.length > 2) return { ok: false, error: "小数第3位以下は使えません。", fix: "小数第2位までで入力してください。" };
+    if (ip.length > 9) return { ok: false, error: "大きすぎます。", fix: "もっと小さい数で入力してください。" };
+    while (fp.length < 2) fp += "0";
+    var v = parseInt(ip, 10) * 100 + parseInt(fp, 10);
+    if (maxV !== undefined && v > maxV) return { ok: false, error: "大きすぎます。", fix: (maxV / 100) + " 以下で入力してください。" };
+    return { ok: true, v: v };
+  }
+  function toInt(s, maxV) {
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    var body = t.charAt(0) === "-" ? t.slice(1) : t;
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(body)) return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：4）。" };
+    if (t.charAt(0) === "-") return { ok: false, error: "負の数は使えません。", fix: "0以上の整数で入力してください。" };
+    if (!/^\d+$/.test(t)) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (t.length > 9) return { ok: false, error: "大きすぎます。", fix: "もっと小さい数で入力してください。" };
+    var v = parseInt(t, 10);
+    if (maxV !== undefined && v > maxV) return { ok: false, error: "大きすぎます。", fix: maxV + " 以下で入力してください。" };
+    return { ok: true, v: v };
+  }
+
+  /* ---------- 表示用の整形 ---------- */
+  function fL(n) { return String(+(n / 100).toFixed(2)); }          /* 1/100 m → m */
+  function fA(n) { return String(+(n / 10000).toFixed(4)); }        /* 1/10000 ㎡ → ㎡ */
+  function fP(n) { return String(+(n / 100).toFixed(2)); }          /* 1/100 ㎡ → ㎡ */
+  function maxOf(a, k) { var m = 0; a.forEach(function (x) { if (x[k] > m) m = x[k]; }); return m; }
+  function has(a, x) { return a.indexOf(x) >= 0; }
+
+  var STATUS_LABEL = { ok: "○ 基準以上", short: "× 不足", check: "△ 要確認", na: "対象外", empty: "未入力" };
+
+  function mk(id, label, status) { return { id: id, label: label, status: status, req: {}, lack: {}, core: [], notes: [], detail: "", reqText: "" }; }
+  function fin(it) {
+    if (it.core.length && it.status === "ok") it.status = "check";
+    it.core.forEach(function (u) { if (CORE_TEXT[u] && has(it.notes, CORE_TEXT[u]) === false) it.notes.push(CORE_TEXT[u]); });
+    return it;
+  }
+
+  function lackDimText(l, pre) {
+    var a = [];
+    if (l.w > 0) a.push(pre + "間口あと" + fL(l.w * 100) + "m");
+    if (l.d > 0) a.push(pre + "奥行あと" + fL(l.d * 100) + "m");
+    return a;
+  }
+
+  /* ---------- 機器 ---------- */
+  function classExcludes(id, c) {
+    if (c === "small2" && (id === "press" || id === "chain" || id === "jack" || id === "lift" || id === "scan")) return true;
+    if (c === "ospecial" && id === "scan") return true;
+    if ((id === "wheelpuller" || id === "bearingpuller" || id === "grease") && !(c === "large" || c === "mid" || c === "ospecial")) return true;
+    return false;
+  }
+  function pick(inp) {
+    var cls = (inp.classes || []).filter(function (c) { return has(CLASS_KEYS, c); });
+    var devs = (inp.devices || []).filter(function (d) { return has(DEV_KEYS, d); });
+    var scope = inp.scope === "ecu" || inp.scope === "both" ? inp.scope : "disassembly";
+    return { cls: cls, devs: devs, scope: scope, dis: scope !== "ecu", ecu: scope !== "disassembly" };
+  }
+  function requiredEquipment(inp) {
+    var p = pick(inp), eq = inp.equip || {};
+    var out = [];
+    EQUIP.forEach(function (e) {
+      var need = false;
+      p.cls.forEach(function (c) {
+        if (classExcludes(e.id, c)) return;
+        var cols = [];
+        if (p.dis) cols = cols.concat(p.devs);
+        if (p.ecu && c !== "small2") cols.push("assist", "auto");
+        if (cols.some(function (k) { return has(e.cols, k); })) need = true;
+      });
+      if (need && eq.noGas && has(["timing", "co", "hc"], e.id)) need = false;
+      if (need && eq.noIC && has(["timing", "co", "hc", "compgauge"], e.id)) need = false;
+      if (need) out.push({ id: e.id, name: e.name });
+    });
+    return out;
+  }
+  function requiredInspectEquipment(inp) {
+    var p = pick(inp), d = inp.desig || {};
+    var four = p.cls.some(function (c) { return c !== "small2" && c !== "small3"; });
+    var scan = p.cls.some(function (c) { return c !== "ospecial" && c !== "small2"; });
+    var out = [];
+    DEQUIP.forEach(function (e) {
+      if (e.id === "align" && !four) return;
+      if (e.id === "scanD" && !scan) return;
+      if (e.id === "smoke" && d.diesel === false) return;
+      if ((e.id === "co" || e.id === "hc") && d.gas === false) return;
+      out.push({ id: e.id, name: e.name });
+    });
+    return out;
+  }
+  function equipItem(id, label, req, owned, alt) {
+    var it = mk(id, label, "empty");
+    it.optional = true;
+    it.reqText = "必要 " + req.length + "品目";
+    it.req = { count: req.length };
+    if (!owned || !owned.length) { it.detail = "チェックリストで持っている物を選ぶと判定します（任意）。"; return it; }
+    var lacking = req.filter(function (e) {
+      if (has(owned, e.id)) return false;
+      if (alt && alt[e.id] && has(owned, alt[e.id])) return false;
+      return true;
+    });
+    it.lack = { count: lacking.length, names: lacking.map(function (e) { return e.name; }) };
+    it.status = lacking.length ? "short" : "ok";
+    it.detail = lacking.length ? "あと" + lacking.length + "品目：" + it.lack.names.join("、") : "必要な" + req.length + "品目がそろっています。";
+    return it;
+  }
+
+  /* ---------- 判定の本体 ---------- */
+  function evaluate(inp) {
+    inp = inp || {};
+    var errors = {}, items = [], notes = [], unsupported = [];
+    var goal = inp.goal === "desig" ? "desig" : "cert";
+    var p = pick(inp);
+    var scope = p.scope, classes = p.cls, devices = p.devs, hasDis = p.dis, hasEcu = p.ecu;
+    if (goal === "desig" && scope === "ecu") {
+      errors.scope = { error: "指定の判定は分解整備を含む範囲で行います。", fix: "整備の範囲を「分解整備」か「分解＋電子制御」にしてください。" };
+      goal = "cert";
+    }
+    var eng = hasDis && has(devices, "eng");
+    function len(key, v, max) { var r = toUnits(v, 100, max); if (!r.ok && !r.empty) errors[key] = { error: r.error, fix: r.fix }; return r; }
+    function area(key, v) { return len(key, v, 10000000); }
+    function dim(key, v) { return len(key, v, 100000); }
+
+    /* 行の選び方 */
+    var rows = [];
+    if (hasDis) {
+      classes.forEach(function (c) {
+        if (has(devices, "eng")) rows.push({ c: c, r: "eng" });
+        if (devices.some(function (d) { return has(TRS, d); })) rows.push({ c: c, r: "trs" });
+        if (has(devices, "link")) rows.push({ c: c, r: "lnk" });
+      });
+    }
+    var rowVals = rows.map(function (x) { var v = TBL[x.c][x.r]; return { w: H(v[0]), d: H(v[1]), part: H(v[2]) }; });
+    var reqVeh = rowVals.length ? { w: maxOf(rowVals, "w"), d: maxOf(rowVals, "d"), part: maxOf(rowVals, "part") } : null;
+    var basisText = rows.length ? "（" + classes.map(function (c) { return CLASS_NAME[c]; }).join("・") + "／" + (devices.length === DEV_KEYS.length ? "全装置" : devices.map(function (d) { return DEV_NAME[d]; }).join("・")) + "）" : "";
+    var ospecial = has(classes, "ospecial");
+    var ecuClasses = classes.filter(function (c) { return TBL[c].ecu; });
+    var yardClasses = classes.filter(function (c) { return TBL[c].yard; });
+    var reqYard = yardClasses.length ? { w: H(Math.max.apply(null, yardClasses.map(function (c) { return TBL[c].yard[0]; }))), d: H(Math.max.apply(null, yardClasses.map(function (c) { return TBL[c].yard[1]; }))) } : null;
+
+    function cmp(hw, hd, rw, rd) {
+      if (!hw.ok || !hd.ok) return null;
+      return { w: Math.max(0, rw - hw.v), d: Math.max(0, rd - hd.v) };
+    }
+
+    /* --- 作業場 --- */
+    var vW = hasDis || (inp.ecu && inp.ecu.share === "veh") ? dim("veh.w", inp.veh && inp.veh.w) : { ok: false, empty: true };
+    var vD = hasDis || (inp.ecu && inp.ecu.share === "veh") ? dim("veh.d", inp.veh && inp.veh.d) : { ok: false, empty: true };
+    var iWr, iDr;
+    if (hasDis && inp.inspShare) { iWr = vW; iDr = vD; }
+    else if (hasDis || (inp.ecu && inp.ecu.share === "insp")) { iWr = dim("insp.w", inp.insp && inp.insp.w); iDr = dim("insp.d", inp.insp && inp.insp.d); }
+    else { iWr = { ok: false, empty: true }; iDr = iWr; }
+
+    var it = mk("veh", "車両整備作業場", "na");
+    if (hasDis) {
+      if (!reqVeh) { it.status = "empty"; it.detail = "車種と対象装置を選ぶと判定します。"; }
+      else {
+        it.req = { w: reqVeh.w / 100, d: reqVeh.d / 100 };
+        it.reqText = "間口 " + fL(reqVeh.w) + "m × 奥行 " + fL(reqVeh.d) + "m 以上" + basisText;
+        var c1 = cmp(vW, vD, reqVeh.w, reqVeh.d);
+        if (!c1) { it.status = "empty"; it.detail = "間口と奥行を入力すると判定します。"; }
+        else {
+          it.lack = { w: c1.w / 100, d: c1.d / 100 };
+          it.status = c1.w || c1.d ? "short" : "ok";
+          it.detail = it.status === "ok" ? "間口・奥行とも基準以上です。" : lackDimText(it.lack, "").join("、") + "。面積が足りていても、間口と奥行の両方が基準以上でないと不適合です。";
+        }
+      }
+    } else { it.detail = "電子制御のみのため、車両整備作業場の基準はありません（兼用先として使う場合だけ入力）。"; }
+    items.push(fin(it));
+
+    it = mk("insp", "点検作業場", "na");
+    if (hasDis) {
+      if (!reqVeh) { it.status = "empty"; it.detail = "車種と対象装置を選ぶと判定します。"; }
+      else {
+        it.req = { w: reqVeh.w / 100, d: reqVeh.d / 100 };
+        it.reqText = "間口 " + fL(reqVeh.w) + "m × 奥行 " + fL(reqVeh.d) + "m 以上（車両整備作業場と同じ寸法）";
+        var c2 = cmp(iWr, iDr, reqVeh.w, reqVeh.d);
+        if (!c2) { it.status = "empty"; it.detail = "間口と奥行を入力すると判定します。"; }
+        else {
+          it.lack = { w: c2.w / 100, d: c2.d / 100 };
+          it.status = c2.w || c2.d ? "short" : "ok";
+          it.detail = it.status === "ok" ? "間口・奥行とも基準以上です。" : lackDimText(it.lack, "").join("、") + "。";
+        }
+        if (inp.inspShare) { it.core.push("U4"); it.detail += (it.detail ? " " : "") + "車両整備作業場と兼用する前提で判定しています。"; }
+      }
+    } else { it.detail = "電子制御のみのため、点検作業場の基準はありません。"; }
+    items.push(fin(it));
+
+    it = mk("parts", "部品整備作業場（面積）", "na");
+    var pr = hasDis ? area("parts", inp.parts) : { ok: false, empty: true };
+    if (hasDis) {
+      if (!reqVeh) { it.status = "empty"; it.detail = "車種と対象装置を選ぶと判定します。"; }
+      else {
+        it.req = { area: reqVeh.part / 100 };
+        it.reqText = fP(reqVeh.part) + "㎡ 以上" + basisText;
+        if (!pr.ok) { it.status = "empty"; it.detail = "面積を入力すると判定します。"; }
+        else {
+          var la = Math.max(0, reqVeh.part - pr.v);
+          it.lack = { area: la / 100 };
+          it.status = la ? "short" : "ok";
+          it.detail = la ? "あと" + fP(la) + "㎡" : "面積は基準以上です。";
+        }
+      }
+    } else { it.detail = "電子制御のみのため、部品整備作業場の基準はありません。"; }
+    items.push(fin(it));
+
+    /* ECU */
+    it = mk("ecu", "電子制御装置点検整備作業場", "na");
+    if (hasEcu) {
+      var share = inp.ecu && (inp.ecu.share === "veh" || inp.ecu.share === "insp") ? inp.ecu.share : "none";
+      var hv = null;
+      if (ecuClasses.length) {
+        var reqE = { w: H(Math.max.apply(null, ecuClasses.map(function (c) { return TBL[c].ecu[0]; }))), d: H(Math.max.apply(null, ecuClasses.map(function (c) { return TBL[c].ecu[1]; }))), iw: H(Math.max.apply(null, ecuClasses.map(function (c) { return TBL[c].ecu[2]; }))), id: H(Math.max.apply(null, ecuClasses.map(function (c) { return TBL[c].ecu[3]; }))) };
+        it.req = { w: reqE.w / 100, d: reqE.d / 100, iw: reqE.iw / 100, id: reqE.id / 100 };
+        it.reqText = "全体 間口 " + fL(reqE.w) + "m × 奥行 " + fL(reqE.d) + "m、うち屋内 " + fL(reqE.iw) + "m × " + fL(reqE.id) + "m 以上";
+        var ww, dd, iw2, id2;
+        if (share === "veh") { ww = iw2 = vW; dd = id2 = vD; }
+        else if (share === "insp") { ww = iw2 = iWr; dd = id2 = iDr; }
+        else {
+          ww = dim("ecu.w", inp.ecu && inp.ecu.w); dd = dim("ecu.d", inp.ecu && inp.ecu.d);
+          iw2 = dim("ecu.iw", inp.ecu && inp.ecu.iw); id2 = dim("ecu.id", inp.ecu && inp.ecu.id);
+          if (iw2.ok && ww.ok && iw2.v > ww.v) errors["ecu.iw"] = { error: "屋内部分の間口が全体の間口より大きくなっています。", fix: "屋内部分は全体の内側なので、全体以下で入力してください。" };
+          if (id2.ok && dd.ok && id2.v > dd.v) errors["ecu.id"] = { error: "屋内部分の奥行が全体の奥行より大きくなっています。", fix: "屋内部分は全体の内側なので、全体以下で入力してください。" };
+        }
+        if (errors["ecu.iw"] || errors["ecu.id"] || !ww.ok || !dd.ok || !iw2.ok || !id2.ok) { it.status = "empty"; it.detail = share === "none" ? "全体と屋内部分の寸法を入力すると判定します。" : "兼用先の寸法を入力すると判定します。"; }
+        else {
+          var lk = { w: Math.max(0, reqE.w - ww.v), d: Math.max(0, reqE.d - dd.v), iw: Math.max(0, reqE.iw - iw2.v), id: Math.max(0, reqE.id - id2.v) };
+          it.lack = { w: lk.w / 100, d: lk.d / 100, iw: lk.iw / 100, id: lk.id / 100 };
+          var bad = lk.w || lk.d || lk.iw || lk.id;
+          it.status = bad ? "short" : "ok";
+          var parts2 = lackDimText({ w: it.lack.w, d: it.lack.d }, "全体の").concat(lackDimText({ w: it.lack.iw, d: it.lack.id }, "屋内部分の"));
+          it.detail = bad ? parts2.join("、") + "。" : "全体・屋内部分とも基準以上です。";
+          if (share !== "none") it.detail += " " + (share === "veh" ? "車両整備作業場" : "点検作業場") + "（屋内）と兼用する前提で、その寸法を全体・屋内の両方に使っています。";
+        }
+        if (ospecial) it.core.push("U2");
+      } else if (ospecial) {
+        it.status = "check"; it.core.push("U2"); it.detail = "大型特殊の電子制御装置点検整備作業場は別表第四に規定がなく、判定しません。";
+      } else { it.detail = "小型二輪の電子制御装置整備は判定の対象外です。"; }
+    } else { it.detail = "分解整備のみのため、電子制御装置点検整備作業場の基準はありません。"; }
+    items.push(fin(it));
+
+    /* 車両置場（認証） */
+    it = mk("yard", "車両置場", "empty");
+    var yW = dim("yard.w", inp.yard && inp.yard.w), yD = dim("yard.d", inp.yard && inp.yard.d);
+    var yA = goal === "desig" ? area("yard.area", inp.yard && inp.yard.area) : { ok: false, empty: true };
+    if (!classes.length) { it.detail = "車種を選ぶと判定します。"; }
+    else if (!reqYard) { it.status = "check"; it.core.push("U2"); it.detail = "大型特殊の車両置場は別表第四に基準が示されておらず、判定しません。"; }
+    else {
+      it.req = { w: reqYard.w / 100, d: reqYard.d / 100 };
+      it.reqText = "間口 " + fL(reqYard.w) + "m × 奥行 " + fL(reqYard.d) + "m 以上（選んだ車種の最大）";
+      var c3 = cmp(yW, yD, reqYard.w, reqYard.d);
+      if (!c3) { it.detail = "間口と奥行を入力すると判定します。"; }
+      else {
+        it.lack = { w: c3.w / 100, d: c3.d / 100 };
+        it.status = c3.w || c3.d ? "short" : "ok";
+        it.detail = it.status === "ok" ? "間口・奥行とも基準以上です。" : lackDimText(it.lack, "").join("、") + "。";
+      }
+      if (ospecial) { it.core.push("U2"); it.detail += " 大型特殊の置場基準は別表第四にないため、その分は判定していません。"; }
+    }
+    items.push(fin(it));
+
+    /* --- 人員 --- */
+    var nR = toInt(inp.staff && inp.staff.n, 9999);
+    if (!nR.ok && !nR.empty) errors["staff.n"] = { error: nR.error, fix: nR.fix };
+    var partR = toInt(inp.staff && inp.staff.part, 9999);
+    if (!partR.ok && !partR.empty) errors["staff.part"] = { error: partR.error, fix: partR.fix };
+    var q = {}, dn = {}, qBad = false, dBad = false, qTotal = 0;
+    QUAL_KEYS.forEach(function (k) {
+      var r = toInt(inp.staff && inp.staff.q && inp.staff.q[k], 9999);
+      if (!r.ok && !r.empty) { qBad = true; if (!errors["staff.q"]) errors["staff.q"] = { error: QUAL_NAME[k] + "：" + r.error, fix: r.fix }; }
+      q[k] = r.ok ? r.v : 0; qTotal += q[k];
+    });
+    DONE_KEYS.forEach(function (k) {
+      var r = toInt(inp.staff && inp.staff.done && inp.staff.done[k], 9999);
+      if (!r.ok && !r.empty) { dBad = true; if (!errors["staff.done"]) errors["staff.done"] = { error: QUAL_NAME[k] + "（講習修了）：" + r.error, fix: r.fix }; }
+      dn[k] = r.ok ? r.v : 0;
+      if (dn[k] > q[k] && !errors["staff.done"]) { dBad = true; errors["staff.done"] = { error: QUAL_NAME[k] + "の講習修了人数が、その資格の人数を超えています。", fix: "講習修了は資格の人数以下で入力してください。" }; }
+    });
+    if (nR.ok && !qBad && qTotal > nR.v) { qBad = true; errors["staff.q"] = { error: "資格者の合計（" + qTotal + "人）が従業員数（" + nR.v + "人）を超えています。", fix: "1人につき最も上位の資格1つだけで数えてください。" }; }
+    var partV = partR.ok ? partR.v : 0;
+    if (nR.ok && partR.ok && partV > nR.v) errors["staff.part"] = { error: "数えるか分からない人数が従業員数を超えています。", fix: "従業員数以下で入力してください。" };
+    var staffBad = !nR.ok || errors["staff.n"] || errors["staff.part"] || errors["staff.q"] || errors["staff.done"];
+    function staffEmpty(id, label) { var e = mk(id, label, "empty"); e.detail = "従業員数と資格別の人数を入力すると判定します。"; return e; }
+
+    var cnt123 = q.g1s + q.g1l + q.g1m + q.g2g + q.g2d + q.g2c + q.g2m + q.g3c + q.g3g + q.g3d + q.g3m;
+    var one = q.g1s + q.g1l;
+    var leadCnt, ratioCnt, leadText;
+    if (scope === "disassembly") {
+      leadCnt = one + q.g1m + q.g2g + q.g2d + q.g2m + (eng ? 0 : q.g2c);
+      ratioCnt = cnt123;
+      leadText = eng ? "1級または2級の自動車整備士（原動機を含むため、二級シャシのみの人は除く）" : "1級または2級の自動車整備士";
+    } else if (scope === "ecu") {
+      leadCnt = one + dn.g1m + dn.g2g + dn.g2d + dn.g2c + dn.g2m + dn.sBody + dn.sElec;
+      ratioCnt = cnt123 + q.sBody + q.sElec;
+      leadText = "一級（一級二輪を除く）の整備士、または 一級二輪・二級・車体・電気装置整備士で講習を修了した人";
+    } else {
+      leadCnt = one + dn.g1m + dn.g2g + dn.g2d + dn.g2m + (eng ? 0 : dn.g2c);
+      ratioCnt = cnt123;
+      leadText = "一級（一級二輪を除く）の整備士、または 一級二輪・二級で講習を修了した人" + (eng ? "（原動機を含むため、二級シャシのみの人は除く）" : "");
+    }
+
+    if (staffBad) {
+      items.push(staffEmpty("staffN", "従業員（2人以上）"), staffEmpty("lead", "主資格者"), staffEmpty("ratio", "1〜3級の合格者数（従業員の1/4以上）"), staffEmpty("chief", "整備主任者"));
+    } else {
+      var n = nR.v, nS = n - partV;
+      var needOf = function (x) { return Math.max(1, Math.ceil(x / 4)); };
+      var u5 = partV > 0;
+      it = mk("staffN", "従業員（2人以上）", "ok");
+      it.req = { people: 2 }; it.reqText = "2人以上";
+      var passL = n >= 2, passS = nS >= 2;
+      if (u5 && passL !== passS) {
+        it.status = "check"; it.core.push("U5");
+        it.detail = "パート等を数えると" + n + "人で基準以上、除くと" + nS + "人で" + (passS ? "基準以上" : "あと" + (2 - nS) + "人") + "です。";
+        it.lack = { people: Math.max(0, 2 - nS) };
+      } else if (!passL) {
+        it.status = "short"; it.lack = { people: 2 - n }; it.detail = "あと" + (2 - n) + "人（特定整備に従事する従業員2人以上）。";
+      } else { it.lack = { people: 0 }; it.detail = n + "人で基準以上です。"; }
+      items.push(fin(it));
+
+      it = mk("lead", "主資格者（1級・2級など）", "ok");
+      it.req = { people: 1 }; it.reqText = leadText + " 1人以上";
+      if (leadCnt >= 1) { it.lack = { people: 0 }; it.detail = "該当する人が" + leadCnt + "人います。"; }
+      else { it.status = "short"; it.lack = { people: 1 }; it.detail = "あと1人。必要な資格：" + leadText + "。"; }
+      items.push(fin(it));
+
+      it = mk("ratio", "1〜3級の合格者数（従業員の1/4以上）", "ok");
+      var nL = needOf(n), nSn = needOf(nS);
+      it.req = { people: nL };
+      it.reqText = "従業員" + n + "人 ÷ 4 → " + nL + "人以上" + (scope === "ecu" ? "（車体・電気装置整備士も数える）" : scope === "both" ? "（車体・電気装置整備士は数えない）" : "");
+      var rL = ratioCnt >= nL, rS = ratioCnt >= nSn;
+      if (u5 && rL !== rS) {
+        it.status = "check"; it.core.push("U5");
+        it.detail = "パート等を数える（" + n + "人）と必要" + nL + "人、除く（" + nS + "人）と必要" + nSn + "人。有資格者は" + ratioCnt + "人です。";
+        it.lack = { people: Math.max(0, nL - ratioCnt) };
+      } else if (!rL) {
+        it.status = "short"; it.lack = { people: nL - ratioCnt };
+        it.detail = "あと" + (nL - ratioCnt) + "人（必要" + nL + "人、有資格者" + ratioCnt + "人）。" + (u5 ? "パート等を除いても不足です。" : "");
+      } else { it.lack = { people: 0 }; it.detail = "有資格者" + ratioCnt + "人で、必要" + nL + "人以上です。"; }
+      items.push(fin(it));
+
+      it = mk("chief", "整備主任者（選任できる有資格者）", leadCnt >= 1 ? "ok" : "short");
+      it.req = { people: 1 }; it.reqText = leadText + " 1人";
+      it.lack = { people: leadCnt >= 1 ? 0 : 1 };
+      it.detail = (leadCnt >= 1 ? "選任できる人がいます。" : "選任できる有資格者がいません。") + "事業場ごとに1人、他の事業場の整備主任者との兼務はできません。選任届は事業開始・変更から15日以内です。";
+      items.push(fin(it));
+    }
+
+    /* 機器（認証） */
+    var reqEq = requiredEquipment(inp);
+    var eqC = equipItem("equipC", "作業機械等（別表第五）", reqEq, inp.equip && inp.equip.owned, { tacho: "scan", timing: "scan" });
+    eqC.notes.push(SCAN_TOOL_NOTE);
+    items.push(eqC);
+
+    /* --- 指定 --- */
+    if (goal === "desig") {
+      var big = has(classes, "large") && hasDis;
+      var minW = big ? 5 : 4;
+      var dsg = inp.desig || {}, lab = dsg.labor || {};
+      if (staffBad) {
+        items.push(staffEmpty("workers", "工員数"), staffEmpty("mechanics", "整備士数・保有率"));
+      } else {
+        var N = nR.v;
+        it = mk("workers", "工員数（" + (big ? "大型車を含む：5人以上" : "4人以上") + "）", "ok");
+        it.req = { people: minW }; it.reqText = minW + "人以上" + (big ? "（大型車を含むため。緩和は要確認）" : "");
+        if (N >= minW) { it.lack = { people: 0 }; it.detail = "工員" + N + "人で基準以上です。工員は常時作業に直接従事する人（一時雇用・工具係・部品係などは含めない）です。"; }
+        else {
+          var laborAll = !!(lab.crane && lab.dolly && lab.torque);
+          var relaxT = laborAll && !!dsg.mgmt && !!(dsg.treat || dsg.quality);
+          var relaxP = laborAll && !!dsg.mgmt && !!dsg.treat && !!dsg.quality;
+          if (big && N >= 4 && (relaxT || relaxP)) {
+            it.status = "check"; it.core.push("U1");
+            it.lack = { people: 5 - N };
+            it.detail = "4人で可の可能性があります（通達本文の読み" + (relaxP ? "・プレス資料の読みの両方" : "") + "）。ただし公式で食い違うため、安全側の5人ではあと" + (5 - N) + "人です。";
+          } else {
+            it.status = "short"; it.lack = { people: minW - N };
+            it.detail = "あと" + (minW - N) + "人（工員" + N + "人、必要" + minW + "人）。";
+            if (big && N >= 4) it.detail += "省力化機器・管理体制・処遇または質の条件がそろえば4人で可の可能性があります（要確認）。";
+          }
+        }
+        items.push(fin(it));
+
+        var needM = Math.max(2, Math.ceil(N / 3));
+        it = mk("mechanics", "整備士2人以上かつ工員の1/3以上", "ok");
+        it.req = { people: needM };
+        it.reqText = "工員" + N + "人 ÷ 3 → " + needM + "人以上（1〜3級。特殊整備士は数えない）";
+        if (cnt123 >= needM) { it.lack = { people: 0 }; it.detail = "整備士" + cnt123 + "人で基準以上です。"; }
+        else { it.status = "short"; it.lack = { people: needM - cnt123 }; it.detail = "あと" + (needM - cnt123) + "人（必要" + needM + "人、整備士" + cnt123 + "人）。"; }
+        items.push(fin(it));
+      }
+
+      /* 屋内現車作業場 */
+      var ir = area("indoorArea", inp.indoorArea);
+      var reqIn = 0;
+      rowVals.forEach(function (x) { var a = x.w * x.d * 2; if (a > reqIn) reqIn = a; });
+      it = mk("indoor", "屋内現車作業場", "empty");
+      if (!rows.length) { it.detail = "車種と対象装置を選ぶと判定します。"; }
+      else {
+        it.req = { area: reqIn / 10000 };
+        it.reqText = fA(reqIn) + "㎡ 以上（別表第四の車両整備作業場＋点検作業場。最大の行）";
+        var multi = classes.length >= 2;
+        if (multi) it.core.push("U8");
+        if (!ir.ok) { it.detail = "面積を入力すると判定します。"; if (multi) it.detail += " 複数車種のため最大の行で計算します。"; }
+        else {
+          var lackIn = Math.max(0, reqIn - ir.v * 100);
+          it.lack = { area: lackIn / 10000 };
+          it.status = lackIn ? "short" : "ok";
+          it.detail = lackIn ? "あと" + fA(lackIn) + "㎡" : "面積は基準以上です。";
+          if (multi) it.detail += " 複数車種のため、最大の行で計算しています。";
+        }
+      }
+      items.push(fin(it));
+
+      /* 車両置場（屋内×0.3） */
+      it = mk("yardD", "車両置場の面積（屋内現車作業場の0.3倍以上）", "empty");
+      var yAErr = !yA.ok && !yA.empty; /* 面積欄にエラーがある間は間口×奥行へ逃げない */
+      var yArea = yA.ok ? { ok: true, v: yA.v * 100 } : (!yAErr && yW.ok && yD.ok ? { ok: true, v: yW.v * yD.v } : { ok: false });
+      if (!ir.ok) { it.detail = "屋内現車作業場の面積を入力すると判定します。"; }
+      else {
+        var needY = ir.v * 30; /* 1/100㎡ × 100（→1/10000㎡）× 3/10 は常に整数 */
+        it.req = { area: needY / 10000 };
+        it.reqText = fA(needY) + "㎡ 以上（屋内現車作業場 " + fP(ir.v) + "㎡ × 0.3）";
+        if (!yArea.ok) { it.detail = yAErr ? "車両置場の面積の入力に誤りがあるため、判定しません（赤字の案内を直してください）。" : "車両置場の面積（または間口×奥行）を入力すると判定します。"; }
+        else {
+          var lackY = Math.max(0, needY - yArea.v);
+          it.lack = { area: lackY / 10000 };
+          it.status = lackY ? "short" : "ok";
+          it.detail = lackY ? "あと" + fA(lackY) + "㎡（現在 " + fA(yArea.v) + "㎡）" : "面積は基準以上です（" + fA(yArea.v) + "㎡）。";
+        }
+      }
+      items.push(fin(it));
+
+      /* 検査員 */
+      var ins = inp.inspector || {};
+      it = mk("inspector", "自動車検査員", "empty");
+      var mR = toInt(ins.months, 1200);
+      if (!mR.ok && !mR.empty) errors["inspector.months"] = { error: mR.error, fix: mR.fix };
+      it.reqText = "整備主任者としての経験 1年以上（一級は6か月以上）＋地方運輸局長の教習修了。二級シャシのみの人は対象外";
+      if (ins.kind === "g2c") {
+        it.status = "short"; it.detail = "二級シャシ（二級自動車シャシ整備士）のみの合格者は、検査員の要件から除かれます。一級または二級（シャシのみ以外）の人が必要です。";
+      } else if (ins.kind === "other") {
+        it.status = "check"; it.detail = "検査官の経験者など、整備主任者以外の経路があります。個別の判断が必要です。確認先：" + CHECK_AT + "。";
+      } else if (ins.kind === "g1" || ins.kind === "g2") {
+        var needMo = ins.kind === "g1" ? 6 : 12;
+        it.req = { months: needMo };
+        if (!mR.ok) { it.detail = "経験月数を入力すると判定します。"; }
+        else {
+          var lackMo = Math.max(0, needMo - mR.v);
+          it.lack = { months: lackMo };
+          var untrained = !ins.trained;
+          it.status = lackMo || untrained ? "short" : "ok";
+          var msg = [];
+          if (lackMo) msg.push("経験があと" + lackMo + "か月（必要" + needMo + "か月）");
+          if (untrained) msg.push("地方運輸局長の教習の修了が必要");
+          it.detail = msg.length ? msg.join("。") + "。" : "経験・教習とも基準以上です。";
+        }
+      } else { it.detail = "資格を選ぶと判定します。"; }
+      items.push(fin(it));
+
+      /* 完成検査場 */
+      it = mk("hall", "完成検査場（有無）", "empty");
+      it.reqText = "屋内で水平に舗装された完成検査場（面積の数値基準なし）";
+      if (inp.hall === "yes") { it.status = "ok"; it.detail = "あります。広さは「十分な面積」とされ、数値の基準はありません。"; }
+      else if (inp.hall === "no") { it.status = "short"; it.detail = "完成検査場を設ける必要があります。"; }
+      else { it.detail = "有無を選ぶと判定します。"; }
+      items.push(fin(it));
+
+      var reqD = requiredInspectEquipment(inp);
+      items.push(equipItem("equipD", "検査用機器（現行9品目）", reqD, inp.equipD && inp.equipD.owned, null));
+    }
+
+    /* --- 注記・未対応 --- */
+    if (hasEcu && has(classes, "small2")) {
+      unsupported.push({ id: "U9", text: "小型二輪の電子制御装置整備は、別表第四に基準がないため判定しません。" });
+    }
+    notes.push({ id: "U3", tone: "ref", text: "寸法は壁・柱の内側で測った値を入れてください（関東運輸局の案内資料による。法令本文に明文はありません）。" });
+    if (hasDis) notes.push({ id: "U4", tone: "check", text: "作業場と車両置場が同一敷地内か、点検作業場と車両整備作業場を兼用できるかは明文がなく、実施機関の判断です。確認先：" + CHECK_AT + "。" });
+    if (hasEcu) notes.push({ id: "ECU", tone: "check", text: "電子制御装置点検整備作業場の離れた場所への設置、他事業者との共同使用、完成検査場との兼用は判定の対象外です（要確認）。確認先：" + CHECK_AT + "。" });
+    notes.push({ id: "U6", tone: "ref", text: "標準処理期間はここには表示しません。申請の期間は" + CHECK_AT + "へ確認してください。" });
+    notes.push({ id: "U7", tone: "ref", text: "基準を下回った場合の改善命令・事業停止・認証取消しは行政の裁量で、是正の猶予の目安は公表資料で確認できません。" });
+    notes.push({ id: "U10", tone: "check", text: SCAN_TOOL_NOTE });
+
+    /* --- 総合 --- */
+    var counts = { ok: 0, short: 0, check: 0, empty: 0, na: 0 };
+    var core = [];
+    items.forEach(function (x) {
+      if (x.optional && x.status === "empty") { counts.na++; return; }
+      counts[x.status]++;
+      x.core.forEach(function (u) { if (!has(core, u)) core.push(u); });
+    });
+    var overall = counts.short ? "short" : counts.check ? "check" : counts.empty ? "empty" : counts.ok ? "ok" : "empty";
+    if (overall === "ok" && Object.keys(errors).length) overall = "empty"; /* 入力エラーがある間は緑にしない */
+    return { ok: true, goal: goal, scope: scope, errors: errors, items: items, notes: notes, unsupported: unsupported, overall: overall, counts: counts, core: core };
+  }
+
+  /* ---------- コピー用の文章 ---------- */
+  function copyText(inp, r) {
+    var p = pick(inp);
+    var scopeName = { disassembly: "分解整備", ecu: "電子制御装置整備のみ", both: "分解＋電子制御" }[p.scope];
+    var overallText = { ok: "入力した範囲では、基準を満たしています。", short: "不足があります。", check: "要確認の項目があります。", empty: Object.keys(r.errors).length ? "入力に誤りがあります。" : "未入力の項目があります。" }[r.overall];
+    var lines = [];
+    lines.push("自動車特定整備事業 要件判定（" + (r.goal === "desig" ? "指定" : "認証") + "）");
+    lines.push("車種：" + (p.cls.map(function (c) { return CLASS_NAME[c]; }).join("・") || "未選択") + "／範囲：" + scopeName);
+    lines.push("総合：" + overallText);
+    r.items.forEach(function (x) {
+      if (x.status === "na" || (x.optional && x.status === "empty")) return;
+      var line = "[" + STATUS_LABEL[x.status] + "] " + x.label + "：" + (x.reqText ? "基準 " + x.reqText + "。" : "") + x.detail;
+      if (x.core.length) line += "（核心 " + x.core.join("・") + "：要確認。確認先：" + CHECK_AT + "）";
+      lines.push(line);
+    });
+    if (r.core.length) lines.push("※要確認の項目（" + r.core.join("・") + "）は断定できません。確認先：" + CHECK_AT + "。");
+    lines.push("※このツールは目安です。最終判断は" + CHECK_AT + "です。");
+    return lines.join("\n");
+  }
+
+  return {
+    CLASS_KEYS: CLASS_KEYS, CLASS_NAME: CLASS_NAME, DEV_KEYS: DEV_KEYS, DEV_NAME: DEV_NAME, QUAL_KEYS: QUAL_KEYS, QUAL_NAME: QUAL_NAME, DONE_KEYS: DONE_KEYS,
+    EQUIP: EQUIP, DEQUIP: DEQUIP, STATUS_LABEL: STATUS_LABEL, SCAN_TOOL_NOTE: SCAN_TOOL_NOTE, CHECK_AT: CHECK_AT,
+    toUnits: toUnits, toInt: toInt, evaluate: evaluate, copyText: copyText,
+    requiredEquipment: requiredEquipment, requiredInspectEquipment: requiredInspectEquipment
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "auto-maintenance-certification-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var ownedC = [], ownedD = [];
+  var lastText = "";
+
+  /* 部品の組み立て */
+  $("classes").innerHTML = C.CLASS_KEYS.map(function (k) {
+    return '<label class="chk"><input type="checkbox" class="cls" value="' + k + '"' + (k === "pass" ? " checked" : "") + '>' + esc(C.CLASS_NAME[k]) + "</label>";
+  }).join("");
+  $("devices").innerHTML = C.DEV_KEYS.map(function (k) {
+    return '<label class="chk"><input type="checkbox" class="dev" value="' + k + '" checked>' + esc(C.DEV_NAME[k]) + "</label>";
+  }).join("");
+  var qHtml = '<span class="qh"></span><span class="qh">人数</span><span class="qh">うち講習修了</span>';
+  var groups = [["一級", ["g1s", "g1l", "g1m"]], ["二級", ["g2g", "g2d", "g2c", "g2m"]], ["三級", ["g3c", "g3g", "g3d", "g3m"]], ["特殊整備士", ["sTire", "sElec", "sBody"]]];
+  groups.forEach(function (g) {
+    qHtml += '<span class="qgroup">' + g[0] + "</span>";
+    g[1].forEach(function (k) {
+      var hasDone = C.DONE_KEYS.indexOf(k) >= 0;
+      qHtml += '<label class="qn" for="q-' + k + '">' + esc(C.QUAL_NAME[k]) + '</label><input type="text" id="q-' + k + '" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="' + esc(C.QUAL_NAME[k]) + 'の人数">' +
+        (hasDone ? '<input type="text" id="d-' + k + '" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="' + esc(C.QUAL_NAME[k]) + 'のうち講習修了">' : '<span class="na">—</span>');
+    });
+  });
+  $("qgrid").innerHTML = qHtml;
+
+  function radio(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ""; }
+  function checkedVals(cls) { return Array.prototype.map.call(document.querySelectorAll("input." + cls + ":checked"), function (e) { return e.value; }); }
+
+  function readInput() {
+    var v = function (id) { return $(id).value; };
+    var q = {}, d = {};
+    C.QUAL_KEYS.forEach(function (k) { q[k] = v("q-" + k); });
+    C.DONE_KEYS.forEach(function (k) { d[k] = v("d-" + k); });
+    return {
+      goal: radio("goal"), classes: checkedVals("cls"), scope: radio("scope"), devices: checkedVals("dev"),
+      veh: { w: v("veh-w"), d: v("veh-d") }, insp: { w: v("insp-w"), d: v("insp-d") }, inspShare: $("insp-share").checked,
+      parts: v("parts"), ecu: { w: v("ecu-w"), d: v("ecu-d"), iw: v("ecu-iw"), id: v("ecu-id"), share: v("ecu-share") },
+      yard: { w: v("yard-w"), d: v("yard-d"), area: v("yard-area") }, indoorArea: v("indoorArea"), hall: v("hall"),
+      staff: { n: v("staff-n"), part: v("staff-part"), q: q, done: d },
+      desig: { labor: { crane: $("lab-crane").checked, dolly: $("lab-dolly").checked, torque: $("lab-torque").checked }, mgmt: $("mgmt").checked, treat: $("treat").checked, quality: $("quality").checked, diesel: $("eq-diesel").checked, gas: $("eq-gas").checked },
+      inspector: { kind: v("insp-kind"), months: v("inspector-months"), trained: $("insp-trained").checked },
+      equip: { owned: ownedC, noGas: $("eq-noGas").checked, noIC: $("eq-noIC").checked },
+      equipD: { owned: ownedD }
+    };
+  }
+
+  /* 見える・見えない */
+  function applyVisibility(inp) {
+    var desig = inp.goal === "desig";
+    var ecuOnly = document.querySelector('input[name="scope"][value="ecu"]');
+    ecuOnly.disabled = desig;
+    if (desig && ecuOnly.checked) { document.querySelector('input[name="scope"][value="both"]').checked = true; inp.scope = "both"; }
+    var dis = inp.scope !== "ecu", ecu = inp.scope !== "disassembly";
+    $("devices-wrap").hidden = !dis;
+    $("veh-wrap").hidden = !(dis || inp.ecu.share === "veh");
+    $("insp-wrap").hidden = !(dis || inp.ecu.share === "insp");
+    $("insp-share-wrap").hidden = !dis;
+    $("veh-title").textContent = dis ? "車両整備作業場" : "車両整備作業場（電子制御作業場の兼用先）";
+    $("parts-wrap").hidden = !dis;
+    $("ecu-wrap").hidden = !ecu;
+    $("ecu-dims").hidden = inp.ecu.share !== "none";
+    $("yard-area-wrap").hidden = !desig;
+    $("desig-area").hidden = !desig;
+    $("desig-card").hidden = !desig;
+    $("labor-wrap").hidden = !(desig && inp.classes.indexOf("large") >= 0 && dis);
+    $("eq-d-box").hidden = !desig;
+    $("n-label").textContent = desig ? "従業員（工員）数" : "従業員数（特定整備に従事する人）";
+    $("scope-hint").textContent = desig ? "指定の判定は分解整備を含む範囲で行います（電子制御のみは選べません）。" : "";
+    var s2 = document.querySelector('input.cls[value="small2"]');
+    if (inp.scope === "ecu") { s2.checked = false; s2.disabled = true; } else s2.disabled = false;
+    $("u9-note").hidden = !(ecu && (inp.scope === "ecu" || inp.classes.indexOf("small2") >= 0));
+  }
+
+  function showErrors(errors) {
+    var all = document.querySelectorAll(".err");
+    Array.prototype.forEach.call(all, function (e) { e.hidden = true; e.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll('input[aria-invalid="true"]'), function (e) { e.removeAttribute("aria-invalid"); });
+    Object.keys(errors).forEach(function (k) {
+      var id = k.replace(/\./g, "-");
+      var el = $("err-" + id);
+      if (el) { el.textContent = errors[k].error + errors[k].fix; el.hidden = false; }
+      var inp = $(id);
+      if (inp) inp.setAttribute("aria-invalid", "true");
+      if (k === "staff.q") C.QUAL_KEYS.forEach(function (x) { $("q-" + x).setAttribute("aria-invalid", "true"); });
+    });
+  }
+
+  /* 機器チェックリスト */
+  function buildEquip(inp) {
+    var rc = C.requiredEquipment(inp), rd = C.requiredInspectEquipment(inp);
+    ownedC = ownedC.filter(function (id) { return true; });
+    function list(req, owned, kind) {
+      return req.map(function (e) {
+        return '<label class="chk"><input type="checkbox" class="eqc" data-kind="' + kind + '" value="' + e.id + '"' + (owned.indexOf(e.id) >= 0 ? " checked" : "") + ">" + esc(e.name) + "</label>";
+      }).join("") || '<p class="hint">車種と装置を選ぶと品目が出ます。</p>';
+    }
+    $("eq-c-list").innerHTML = list(rc, ownedC, "c");
+    $("eq-d-list").innerHTML = list(rd, ownedD, "d");
+    $("eq-c-list").dataset.key = rc.map(function (e) { return e.id; }).join(",");
+  }
+  var eqKey = "";
+  function maybeBuildEquip(inp) {
+    var key = JSON.stringify([inp.classes, inp.scope, inp.devices, inp.equip.noGas, inp.equip.noIC, inp.goal, inp.desig.diesel, inp.desig.gas]);
+    if (key === eqKey) return;
+    eqKey = key; buildEquip(inp);
+  }
+  document.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t && t.classList && t.classList.contains("eqc")) {
+      var arr = t.dataset.kind === "c" ? ownedC : ownedD;
+      var i = arr.indexOf(t.value);
+      if (t.checked && i < 0) arr.push(t.value);
+      if (!t.checked && i >= 0) arr.splice(i, 1);
+    }
+  });
+  function setAll(kind, on) {
+    var inp = readInput();
+    var req = kind === "c" ? C.requiredEquipment(inp) : C.requiredInspectEquipment(inp);
+    var ids = req.map(function (e) { return e.id; });
+    if (kind === "c") ownedC = on ? ids : []; else ownedD = on ? ids : [];
+    eqKey = ""; render();
+  }
+  $("eq-c-all").addEventListener("click", function () { setAll("c", true); });
+  $("eq-c-none").addEventListener("click", function () { setAll("c", false); });
+  $("eq-d-all").addEventListener("click", function () { setAll("d", true); });
+  $("eq-d-none").addEventListener("click", function () { setAll("d", false); });
+
+  /* 結果の描画 */
+  var OVERALL = {
+    ok: ["s-ok", "入力した範囲では、基準を満たしています"],
+    short: ["s-short", "不足があります"],
+    check: ["s-check", "要確認の項目があります"],
+    empty: ["s-empty", "入力を続けると判定が出ます"]
+  };
+  function renderResults(r, inp) {
+    var o = OVERALL[r.overall];
+    if (Object.keys(r.errors).length && r.overall === "empty") o = ["s-empty", "入力に誤りがあります。赤字の案内を直してください"];
+    var html = '<div class="summary ' + o[0] + '"><div class="big">' + esc(o[1]) + "</div>" +
+      '<div class="counts">不足 ' + r.counts.short + "・要確認 " + r.counts.check + "・基準以上 " + r.counts.ok + "・未入力 " + r.counts.empty + "</div></div>";
+    html += '<ul class="items">';
+    r.items.forEach(function (x) {
+      if (x.optional && x.status === "empty") return;
+      if (x.status === "na") return;
+      html += '<li class="it it-' + x.status + '"><div class="it-h"><span class="badge b-' + x.status + '">' + esc(C.STATUS_LABEL[x.status]) + "</span><span>" + esc(x.label) + "</span></div>";
+      if (x.reqText) html += '<p class="it-r">基準：' + esc(x.reqText) + "</p>";
+      if (x.detail) html += '<p class="it-d">' + esc(x.detail) + "</p>";
+      x.notes.forEach(function (n) { html += '<p class="it-n' + (/要確認/.test(n) ? " core" : "") + '">' + esc(n) + "</p>"; });
+      html += "</li>";
+    });
+    html += "</ul>";
+    var na = r.items.filter(function (x) { return x.status === "na"; });
+    if (na.length) html += '<div class="notes"><h3>対象外</h3>' + na.map(function (x) { return '<p class="note">' + esc(x.label) + "：" + esc(x.detail) + "</p>"; }).join("") + "</div>";
+    html += '<div class="notes"><h3>確認が必要な点・参考</h3>';
+    r.unsupported.forEach(function (u) { html += '<p class="note">' + esc(u.text) + "</p>"; });
+    r.notes.forEach(function (n) { html += '<p class="note ' + (n.tone === "check" ? "check" : "") + '">' + esc(n.text) + "</p>"; });
+    html += '<p class="note">最終判断は管轄の運輸支局です。通達・運輸局資料に基づく項目を含みます。</p></div>';
+    $("res-body").innerHTML = html;
+    lastText = C.copyText(inp, r);
+    $("copy").disabled = false;
+    $("quick").innerHTML = "判定：<strong>" + esc(o[1]) + "</strong>（不足 " + r.counts.short + "・要確認 " + r.counts.check + "） <a href=\"#results\">結果を見る</a>";
+  }
+
+  function save() {
+    try {
+      var s = { v: {}, c: {}, r: {}, oc: ownedC, od: ownedD };
+      Array.prototype.forEach.call(document.querySelectorAll('input[type="text"], select'), function (e) { s.v[e.id] = e.value; });
+      Array.prototype.forEach.call(document.querySelectorAll('input[type="checkbox"]'), function (e) { s.c[e.id || e.className + ":" + e.value] = e.checked; });
+      ["goal", "scope"].forEach(function (n) { s.r[n] = radio(n); });
+      localStorage.setItem(STORE, JSON.stringify(s));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!s) return;
+      Object.keys(s.v || {}).forEach(function (id) { var e = $(id); if (e) e.value = s.v[id]; });
+      Object.keys(s.c || {}).forEach(function (k) {
+        var e = $(k);
+        if (!e) { var p = k.split(":"); e = document.querySelector("input." + p[0] + '[value="' + p[1] + '"]'); }
+        if (e) e.checked = s.c[k];
+      });
+      Object.keys(s.r || {}).forEach(function (n) { var e = document.querySelector('input[name="' + n + '"][value="' + s.r[n] + '"]'); if (e) e.checked = true; });
+      ownedC = s.oc || []; ownedD = s.od || [];
+    } catch (e) {}
+  }
+
+  function render() {
+    var inp = readInput();
+    applyVisibility(inp);
+    inp = readInput();
+    maybeBuildEquip(inp);
+    var r = C.evaluate(inp);
+    showErrors(r.errors);
+    renderResults(r, inp);
+    save();
+  }
+
+  $("copy").addEventListener("click", function () {
+    var btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = lastText; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(done, fallback);
+    else fallback();
+  });
+
+  document.addEventListener("input", function (e) { if (e.target && !e.target.classList.contains("eqc")) render(); });
+  document.addEventListener("change", function (e) { if (e.target && !e.target.classList.contains("eqc")) render(); else render(); });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
