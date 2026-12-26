@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>派遣・職業紹介 許可の資産要件 計算｜不足額と増資額を一括判定</title>
+<meta name="description" content="労働者派遣と有料職業紹介の許可の資産要件を、貸借対照表の数字から同時に判定。基準資産額・現預金の不足額、増資・借入・債務免除の必要額、事業所数の上限、更新期限を計算します。無料。">
+<link rel="canonical" href="https://nhonyx.com/worker-dispatch-employment-placement-asset-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="労働者派遣・有料職業紹介 許可 資産要件判定計算">
+<meta property="og:description" content="労働者派遣と有料職業紹介の許可の資産要件を、貸借対照表の数字から同時に判定。基準資産額・現預金の不足額、増資・借入・債務免除の必要額、事業所数の上限、更新期限を計算します。無料。">
+<meta property="og:url" content="https://nhonyx.com/worker-dispatch-employment-placement-asset-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --ok-line: #a8d5b5;
+    --warn: #9a4400; --warn-bg: #fff1e0; --warn-line: #f0b878;
+    --mute-bg: #eef0f3;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --ok-line: #2f5a40;
+      --warn: #ffb870; --warn-bg: #3a2a16; --warn-line: #6b4a22;
+      --mute-bg: #2a2f35;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; word-break: keep-all; overflow-wrap: anywhere; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .card h3 { font-size: 16px; margin: 20px 0 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .card.inputs h3:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  #out h3 { margin-top: 24px; }
+  .field { margin-bottom: 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .opt { font-weight: 400; color: var(--sub); font-size: 14px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: var(--arrow); background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 400; margin: 0; cursor: pointer; }
+  .check input { width: 22px; height: 22px; min-height: 22px; margin: 3px 0 0; flex: none; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .hint .fmt { color: var(--accent); font-weight: 600; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .subnote { font-size: 14px; color: var(--sub); margin: 0 0 12px; }
+
+  /* 結果 */
+  .sumline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0 0 10px; }
+  .sumline .lbl { color: var(--sub); font-size: 14px; }
+  .big { font-size: 30px; font-weight: 700; line-height: 1.25; color: var(--accent); overflow-wrap: anywhere; }
+  .big small, .num small { display: block; font-size: 13px; font-weight: 400; color: var(--sub); }
+  .lic { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-radius: 10px; margin: 8px 0; border: 1px solid var(--line); }
+  .lic.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .lic.confirm, .lic.ng { background: var(--warn-bg); border-color: var(--warn-line); }
+  .lic.ref { background: var(--mute-bg); }
+  .lic .name { font-weight: 700; }
+  .lic .msg { flex: 1 1 220px; }
+  .chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; line-height: 1.6; border: 1px solid; white-space: nowrap; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+  .chip.confirm, .chip.ng { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-line); }
+  .chip.ref { color: var(--sub); background: var(--mute-bg); border-color: var(--line); }
+  .confirm-line { color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin: 6px 0 4px;
+  }
+  .req { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .req.ok { border-color: var(--ok-line); }
+  .req.confirm, .req.ng { border-color: var(--warn-line); }
+  .req.ref { background: var(--mute-bg); }
+  .req .hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-bottom: 4px; }
+  .req .ttl { font-weight: 700; }
+  .kv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 12px; margin: 0; }
+  .kv div { min-width: 0; }
+  .kv dt { font-size: 13px; color: var(--sub); }
+  .kv dd { margin: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+  .kv dd.short { color: var(--warn); }
+  .kv dd.cur { color: var(--accent); }
+  .kv dd small { display: block; font-size: 12px; font-weight: 400; color: var(--sub); }
+  .note { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .note.warn { color: var(--warn); }
+  .acts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .act { border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+  .act .ttl { font-weight: 700; font-size: 15px; }
+  .act .num { font-size: 22px; font-weight: 700; color: var(--accent); line-height: 1.3; margin: 4px 0; overflow-wrap: anywhere; }
+  .act p { font-size: 14px; margin: 4px 0 0; color: var(--text); }
+  .act .tag { font-size: 13px; color: var(--warn); font-weight: 700; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl td:first-child, .tbl th:first-child { white-space: nowrap; }
+  .tbl th:nth-child(2) { white-space: nowrap; }
+  .tbl th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .dl-line { margin: 6px 0; }
+  .dl-line b { color: var(--accent); }
+  .nlist { margin: 0; padding: 0; list-style: none; }
+  .nlist li { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+  .nlist li b { color: var(--warn); }
+  .nlist li.gray { border-color: var(--line); background: var(--mute-bg); }
+  .nlist li.gray b { color: var(--sub); }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul { padding-left: 1.3em; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .row2 { grid-template-columns: 1fr; }
+    .kv { grid-template-columns: 1fr; }
+    .kv div { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .kv dd { text-align: right; }
+    .acts { grid-template-columns: 1fr; }
+    .big { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>労働者派遣・有料職業紹介 許可 資産要件判定計算</h1>
+  <p class="lead">貸借対照表の数字と事業所数を入れるだけで、派遣と職業紹介の資産要件を同時に判定します。足りない時の増資・借入・債務免除の必要額、事業所数の上限、更新期限まで一画面で逆算します。</p>
+
+  <section class="card inputs" aria-labelledby="in-heading">
+    <h2 id="in-heading">入力</h2>
+
+    <h3>1. 事業者と貸借対照表</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="entity">事業の形態</label>
+        <select id="entity" aria-describedby="entity-hint">
+          <option value="corp">法人</option>
+          <option value="individual">個人事業主</option>
+        </select>
+        <p class="hint" id="entity-hint">個人は住宅ローンなど私的な負債も含めて入力してください（安全側。扱いは要確認）。</p>
+      </div>
+      <div class="field">
+        <label for="unit">金額の単位</label>
+        <select id="unit">
+          <option value="yen">円</option>
+          <option value="man">万円</option>
+        </select>
+        <p class="hint">万円は小数第4位（1円）まで入力できます。</p>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="A">資産総額</label>
+        <input id="A" type="text" inputmode="decimal" autocomplete="off" placeholder="例：100000000" aria-describedby="A-hint A-err">
+        <p class="hint" id="A-hint"></p>
+        <p class="err" id="A-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="L">負債総額</label>
+        <input id="L" type="text" inputmode="decimal" autocomplete="off" placeholder="例：80000000" aria-describedby="L-hint L-err">
+        <p class="hint" id="L-hint"></p>
+        <p class="err" id="L-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="D">繰延資産 <span class="opt">（空欄は0）</span></label>
+        <input id="D" type="text" inputmode="decimal" autocomplete="off" aria-describedby="D-hint D-err">
+        <p class="hint" id="D-hint"></p>
+        <p class="err" id="D-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="G">営業権（のれん） <span class="opt">（空欄は0）</span></label>
+        <input id="G" type="text" inputmode="decimal" autocomplete="off" aria-describedby="G-hint G-err">
+        <p class="hint" id="G-hint"></p>
+        <p class="err" id="G-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="C">自己名義の現金・預金</label>
+      <input id="C" type="text" inputmode="decimal" autocomplete="off" aria-describedby="C-hint C-err">
+      <p class="hint" id="C-hint"></p>
+      <p class="hint">貸借対照表の「現金及び預金」の額を入れます。CMS（キャッシュ・マネジメント・システム）の預け金・短期貸付金は含めません。ほかの科目が含まれるかは管轄労働局の判断です（U7）。</p>
+      <p class="err" id="C-err" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label for="basis">判定に使う決算</label>
+      <select id="basis" aria-describedby="basis-hint basis-err">
+        <option value="annual">直近の事業年度の決算（貸借対照表）</option>
+        <option value="audit">中間・月次決算（公認会計士・監査法人の監査証明あり）</option>
+        <option value="agreed">中間・月次決算（合意された手続。更新のみ）</option>
+      </select>
+      <p class="hint" id="basis-hint">中間・月次決算を使う時は、資産・負債・現金預金のすべてを同じ月の数字で入れます。税理士の証明は使えません。</p>
+      <p class="err" id="basis-err" role="alert" hidden></p>
+    </div>
+
+    <h3>2. 労働者派遣</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="nH">派遣事業所の数 <span class="opt">（0＝派遣なし）</span></label>
+        <input id="nH" type="text" inputmode="numeric" autocomplete="off" value="1" aria-describedby="nH-err">
+        <p class="err" id="nH-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="modeH">派遣の申請</label>
+        <select id="modeH">
+          <option value="new">新規許可</option>
+          <option value="renew">更新</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="nOther">派遣以外の事業所の数 <span class="opt">（他の業務を営む事業所など。空欄は0）</span></label>
+      <input id="nOther" type="text" inputmode="numeric" autocomplete="off" aria-describedby="nOther-hint nOther-err">
+      <p class="hint" id="nOther-hint">通常の要件は「派遣事業を行う事業所」の数で判定します。暫定措置の「1事業所」の判定は、他業務の事業所も含めます（U4）。</p>
+      <p class="err" id="nOther-err" role="alert" hidden></p>
+    </div>
+    <div class="field" id="small-wrap" hidden>
+      <label class="check" for="small"><input id="small" type="checkbox"><span>小規模派遣元事業主の暫定的な配慮措置（基準資産1,000万円・現預金800万円）を使う</span></label>
+      <p class="hint">更新のみ・1事業所・対象者限定です。該当するかは管轄労働局に確認が必要です。</p>
+    </div>
+    <div class="field" id="expiryH-wrap" hidden>
+      <label for="expiryH">派遣許可の満了日 <span class="opt">（任意。更新申請の期限を出します）</span></label>
+      <input id="expiryH" type="date" aria-describedby="expiryH-err">
+      <p class="err" id="expiryH-err" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label class="check" for="siteNewH"><input id="siteNewH" type="checkbox"><span>許可の有効期間中に派遣事業所を新設する</span></label>
+    </div>
+
+    <h3>3. 有料職業紹介</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="nS">紹介事業所の数 <span class="opt">（空欄・0＝紹介なし）</span></label>
+        <input id="nS" type="text" inputmode="numeric" autocomplete="off" aria-describedby="nS-err">
+        <p class="err" id="nS-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="modeS">紹介の申請</label>
+        <select id="modeS">
+          <option value="new">新規許可</option>
+          <option value="renew">更新</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="expiryS-wrap" hidden>
+      <label for="expiryS">紹介許可の満了日 <span class="opt">（任意）</span></label>
+      <input id="expiryS" type="date" aria-describedby="expiryS-err">
+      <p class="err" id="expiryS-err" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label class="check" for="siteNewS"><input id="siteNewS" type="checkbox"><span>許可の有効期間中に紹介事業所を新設する（全事業所を新規の基準で試算します）</span></label>
+    </div>
+
+    <h3>4. 対処法の計算用（任意）</h3>
+    <div class="field">
+      <label for="loanOfficer">役員借入金の残高 <span class="opt">（債務免除・DESの上限。空欄は0）</span></label>
+      <input id="loanOfficer" type="text" inputmode="decimal" autocomplete="off" aria-describedby="loanOfficer-hint loanOfficer-err">
+      <p class="hint" id="loanOfficer-hint"></p>
+      <p class="err" id="loanOfficer-err" role="alert" hidden></p>
+    </div>
+    <p class="subnote">入力はこの端末のブラウザの中だけで計算し、外部には送りません。</p>
+  </section>
+
+  <section class="card" id="out-card" aria-labelledby="out-heading" hidden>
+    <h2 id="out-heading">判定結果</h2>
+    <div id="out" aria-live="polite"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ul>
+      <li>貸借対照表から、資産総額・負債総額・繰延資産・営業権（のれん）・現金及び預金を入れます。単位は円か万円を選べます。</li>
+      <li>派遣と紹介の事業所数、新規か更新かを選びます。片方だけでも、両方でも使えます。</li>
+      <li>基準資産額、各要件の必要額・現在額・不足額、増資・借入・債務免除の必要額が自動で出ます。結果はコピーできます。</li>
+    </ul>
+    <p>入力例：派遣・新規・1事業所で、資産総額1億円・負債総額8,000万円・現金預金1,500万円なら、基準資産額は2,000万円で3要件とも基準どおりです。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>基準資産額は「資産総額から繰延資産と営業権を除き、負債総額を引いた額」です。派遣・紹介で共通です。</p>
+    <ul>
+      <li>派遣：基準資産額が2,000万円×事業所数以上、基準資産額が負債総額の7分の1以上、自己名義の現金・預金が1,500万円×事業所数以上。3つすべてが必要です（新規・更新とも）。</li>
+      <li>紹介（新規）：基準資産額が500万円×事業所数以上、現金・預金が150万円＋60万円×（事業所数−1）以上。</li>
+      <li>紹介（更新）：基準資産額が350万円×事業所数以上。現預金の要件はありません。</li>
+      <li>両方の許可を持つ場合、派遣の資産要件を満たせば紹介の資産審査は原則不要です。満たさない場合は紹介の要件で確認します。</li>
+    </ul>
+    <p>対処法は次のとおり計算します。金銭増資は基準資産額と現預金の両方を増やすので、各不足額と「負債の7分の1」の不足額のうち最大の額が必要です。借入は資産と負債が同時に増えるため基準資産額は変わらず、負債が増えて7分の1の要件が厳しくなります（借入できる上限は「基準資産額×7−負債総額」）。役員借入金の債務免除・DESは基準資産額が増え負債が減りますが、現預金は増えません。</p>
+    <p>計算例：派遣・3事業所で、資産総額8,000万円・負債総額2,500万円・現預金4,500万円の場合、基準資産額は5,500万円で、必要な6,000万円に500万円不足します。金銭増資なら500万円です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは許可申請の目安を出す計算機で、許可の可否を保証しません。最終的な判断は管轄の都道府県労働局 需給調整事業部（課・室）が行います。</li>
+      <li>確認できていない点は「要確認」として橙色で表示します。要確認が絡む間は、基準を満たしても緑の「確定」にはしません。例：個人事業主の私的負債の扱い（U3）、事業所数の数え方（U4）、紹介事業所の新設時の基準額（U5）、更新期限の日付の数え方（U2）、期限後の扱い（U8）。</li>
+      <li>負債の7分の1の要件について、教育訓練への投資による緩和は公式資料で確認できなかったため、反映していません（U1）。</li>
+      <li>小規模派遣元事業主の暫定措置は、更新のみ・対象者限定です。新規許可では使えません。</li>
+      <li>増資や債務免除を判定に反映できるのは、公認会計士または監査法人の監査証明を受けた中間・月次決算などで確認できる場合です。合意された手続は更新申請のみで、新設時は監査証明のみ可として扱います（U6）。</li>
+      <li>債務免除益やDESの税務は、税理士に確認してください（U9）。</li>
+      <li>手数料・登録免許税は、労働局資料や旧版の要領にもとづく設定値です。最新の紹介の手数料は要領の最新版で確認してください（U11）。登録免許税は新規許可だけにかかります。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>派遣の許可の資産要件はいくらですか？</h3>
+    <p>基準資産額2,000万円×事業所数以上、基準資産額が負債総額の7分の1以上、現金・預金1,500万円×事業所数以上の3つです。事業所が3つなら、基準資産額6,000万円・現預金4,500万円が目安です。</p>
+    <h3>新規と更新で資産要件は変わりますか？</h3>
+    <p>派遣は新規も更新も同じ3要件です。紹介は新規で基準資産額500万円×事業所数と現預金の要件があり、更新では基準資産額350万円×事業所数のみになります。</p>
+    <h3>現預金が足りない時は借入でもよいですか？</h3>
+    <p>借入は現預金を増やせますが、基準資産額は変わらず、負債が増えて7分の1の要件が厳しくなります。ツールは借入の上限を出し、借りても足りるかを表示します。基準資産額の不足は借入では解消しません。</p>
+    <h3>更新の申請はいつまでにすればよいですか？</h3>
+    <p>許可の有効期間の満了日の3か月前までとされています。ツールは満了日の3か月前の同日（その日がない月は月末）を表示します。数え方は確認できていないため、前日までに出す日も併記します。余裕をもって提出し、日付は管轄労働局に確認してください。</p>
+    <h3>出典</h3>
+    <p>労働者派遣法第10条、同法施行規則第5条、厚生労働省「労働者派遣事業関係業務取扱要領（令和7年1月）」「職業紹介事業の業務運営要領」、大阪・大分・東京・山梨・長崎・富山・神奈川・福井各労働局の資料を参照しています。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   金額はすべて円の整数。小数の誤差が出ないよう、整数だけで計算する。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var MAN = 10000;
+  var MAX_YEN = 10000000000000; /* 10兆円 */
+  var MAX_SITES = 99;
+  var CONTACT = "管轄の都道府県労働局 需給調整事業部（課・室）";
+
+  /* 設定値（手数料・登録免許税。U11：最新版は要確認）。円の整数で持つ */
+  var FEES = {
+    H: { newBase: 120000, newAdd: 55000, renew: 55000, src: "長崎労働局 派遣手引き・山梨労働局（令和7年）" },
+    S: { newBase: 50000, newAdd: 18000, renew: 18000, src: "職業紹介事業の業務運営要領（平成26年4月版）・神奈川労働局・福井労働局" },
+    tax: 90000,
+    taxSrc: "派遣事業関係業務取扱要領 第3の1(4)イ・紹介の要領（許可1件。新規のみ）"
+  };
+
+  /* 要確認事項の一覧（id → 見出し・本文・出典） */
+  var NOTES = {
+    U1: { title: "負債の7分の1の緩和", text: "教育訓練投資による負債7分の1要件の緩和は、公式資料で確認できず、このツールでは反映していません。", src: "派遣事業関係業務取扱要領 p.66〜67 ほか" },
+    U2: { title: "更新申請期限の数え方", text: "「満了日の三月前まで」の数え方（応当日か、その前日か）は、要領・局資料に計算例がなく確認できませんでした。応当日（該当日がない月は月末）と、安全側の前日を表示しています。余裕をもって提出し、日付は管轄労働局に確認してください。", src: "派遣法施行規則第5条・紹介の要領 p.49" },
+    U3: { title: "個人事業主の私的負債", text: "個人事業主の住宅ローンなど私的な負債を負債総額に含めるかは、明記を確認できていません。安全側で私的負債も含めて入力しています。", src: "紹介の要領 p.27〜28・兵庫労働局資料" },
+    U4: { title: "事業所数の数え方", text: "通常の要件は「労働者派遣事業を行う事業所の数」で判定します（派遣事業関係業務取扱要領 p.66）。一方、大分労働局の資料は「事業所数には、他の業務を営む事業所、雇用保険事業所非該当施設を含む」としています。暫定措置の「1事業所」判定は全事業所で数えます。全事業所で数えた場合の参考値を併記します。", src: "派遣事業関係業務取扱要領 p.66／大分労働局資料" },
+    U5: { title: "紹介事業所の新設時の基準額", text: "新設時に何円で判定するか（全事業所に新規の基準か、増設分のみか）は確認できませんでした。安全側で、全事業所に新規の基準で試算しています。", src: "紹介の要領 p.20・p.43〜44・p.51" },
+    U6: { title: "新設時の合意された手続", text: "事業所の新設時に「合意された手続」を使えるかは確認できていません。新設時は、公認会計士または監査法人の監査証明を受けた決算のみ可として扱っています。", src: "大分労働局資料（更新のみと明記）" },
+    U7: { title: "現金・預金に含まれる科目", text: "CMSの預け金・短期貸付金以外に、現金・預金に含まれる科目の具体例は確認できていません。", src: "大分労働局資料・紹介の要領 p.28〜29" },
+    U8: { title: "期限後の扱い", text: "期限後は更新できない可能性。管轄労働局に確認してください。満了日を過ぎると許可の効力に関わるため、すぐに確認が必要です。", src: "派遣法第10条" },
+    U9: { title: "債務免除・DESの税務", text: "債務免除益の課税やDES（債権の株式化）の税務は、このツールでは扱いません。税理士に確認してください。", src: "" },
+    SMALL: { title: "暫定措置（小規模派遣元事業主）の該当可否", text: "暫定措置は更新のみ・対象者限定です（平成27年9月30日以降に配慮措置で許可を受けた者など）。常時雇用の派遣労働者が10人以下であること、前回2,000万円の基準で更新していないことも必要です。該当するかは管轄労働局に確認してください。", src: "大分労働局資料" }
+  };
+  function idLabel(id) { return id === "SMALL" ? "暫定措置" : id; }
+  var CONFIRM_IDS = { U3: 1, U4: 1, U5: 1, U6: 1, U8: 1, SMALL: 1 }; /* 基準を満たしても緑にしないもの */
+
+  function ceilDiv(a, b) { return -Math.floor(-a / b); } /* 正の b のみ。a は安全な整数 */
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 金額（円または万円）を円の整数にする。小数は文字列のまま整数演算で扱う */
+  function parseMoney(s, unit) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (t.charAt(0) === "-") return { ok: false, error: "マイナスの金額は使えません。", fix: "0以上の数で入力してください。" };
+    if (!/^\d+(\.\d+)?$/.test(t)) return { ok: false, error: "数として読み取れません。", fix: "数字だけで入力してください（例：20000000）。「億」「万」などの文字は入れません。" };
+    var parts = t.split("."), ip = parts[0].replace(/^0+(?=\d)/, ""), fp = parts[1] || "";
+    var yen;
+    if (unit === "man") {
+      if (fp.length > 4) return { ok: false, error: "万円単位では小数第4位（1円）までです。", fix: "小数第4位までで入力してください（例：2000.5）。" };
+      if (ip.length > 10) return { ok: false, error: "大きすぎます。", fix: "10兆円以下で入力してください。" };
+      fp = (fp + "0000").slice(0, 4);
+      yen = Number(ip) * MAN + Number(fp);
+    } else {
+      if (fp !== "") return { ok: false, error: "円では小数は使えません。", fix: "整数で入力してください（万円単位で入れる時は、単位を万円にします）。" };
+      if (ip.length > 14) return { ok: false, error: "大きすぎます。", fix: "10兆円以下で入力してください。" };
+      yen = Number(ip);
+    }
+    if (yen > MAX_YEN) return { ok: false, error: "大きすぎます。", fix: "10兆円以下で入力してください。" };
+    return { ok: true, value: yen };
+  }
+
+  /** 事業所数（0〜99の整数。空は0） */
+  function parseCount(s) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: true, value: 0, empty: true };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { ok: false, error: "数として読み取れません。", fix: "0〜" + MAX_SITES + "の整数で入力してください。" };
+    if (t.charAt(0) === "-") return { ok: false, error: "マイナスの数は使えません。", fix: "0以上の整数で入力してください。" };
+    if (t.indexOf(".") >= 0) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    var v = Number(t);
+    if (v > MAX_SITES) return { ok: false, error: "大きすぎます。", fix: MAX_SITES + " 以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /* ---------- 日付（時差に依存しない通し日数） ---------- */
+  function dim(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(y, m, d) { return y + "-" + pad2(m) + "-" + pad2(d); }
+  function serial(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function parseDate(s) {
+    var t = normalizeNumber(s).replace(/[\/.]/g, "-");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "年月日を選ぶか、2027-05-31 の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1990 || y > 2100) return { ok: false, error: "年が範囲外です。", fix: "1990〜2100年の日付を入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "1〜12月で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) return { ok: false, error: y + "年" + mo + "月は" + dim(y, mo) + "日までで、" + d + "日はありません。", fix: "存在する日付を入力してください。" };
+    return { ok: true, y: y, m: mo, d: d, serial: serial(y, mo, d), iso: iso(y, mo, d) };
+  }
+  function fromSerial(n) {
+    var dt = new Date(n * 86400000);
+    return iso(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+  }
+
+  /** 更新申請期限：満了日の3か月前の同日（なければ月末）。safeDate はその前日（安全側） */
+  function deadline(expiry) {
+    var p = parseDate(expiry);
+    if (!p.ok) return p;
+    var y = p.y, m = p.m - 3;
+    if (m < 1) { m += 12; y--; }
+    var d = Math.min(p.d, dim(y, m));
+    return { ok: true, date: iso(y, m, d), safeDate: fromSerial(serial(y, m, d) - 1), expiry: p.iso, expirySerial: p.serial, dateSerial: serial(y, m, d) };
+  }
+
+  /** 期限の状態：before（期限前）／pastDeadline（期限後）／expired（満了後）／unknown */
+  function deadlineState(expiry, today) {
+    var dl = deadline(expiry);
+    if (!dl.ok) return dl;
+    var res = { ok: true, expiry: dl.expiry, date: dl.date, safeDate: dl.safeDate, state: "unknown", daysToDeadline: null, daysToExpiry: null };
+    var td = parseDate(today);
+    if (!td.ok) return res;
+    res.daysToDeadline = dl.dateSerial - td.serial;
+    res.daysToExpiry = dl.expirySerial - td.serial;
+    if (td.serial > dl.expirySerial) res.state = "expired";
+    else if (td.serial >= dl.expirySerial || td.serial > dl.dateSerial) res.state = "pastDeadline";
+    else res.state = "before";
+    return res;
+  }
+
+  /** 手数料・登録免許税（円）。更新は登録免許税なし */
+  function fees(inp) {
+    var nH = Number(inp.nH) || 0, nS = Number(inp.nS) || 0;
+    var newH = nH > 0 && inp.modeH !== "renew", newS = nS > 0 && inp.modeS !== "renew";
+    var h = 0, s = 0;
+    if (nH > 0) h = inp.modeH === "renew" ? FEES.H.renew * nH : FEES.H.newBase + FEES.H.newAdd * (nH - 1);
+    if (nS > 0) s = inp.modeS === "renew" ? FEES.S.renew * nS : FEES.S.newBase + FEES.S.newAdd * (nS - 1);
+    var tax = ((newH ? 1 : 0) + (newS ? 1 : 0)) * FEES.tax;
+    return { H: h, S: s, tax: tax, total: h + s + tax, taxCount: (newH ? 1 : 0) + (newS ? 1 : 0) };
+  }
+
+  function uniq(a) { var o = [], i; for (i = 0; i < a.length; i++) if (o.indexOf(a[i]) < 0) o.push(a[i]); return o; }
+  function hasConfirm(flags) { for (var i = 0; i < flags.length; i++) if (CONFIRM_IDS[flags[i]]) return true; return false; }
+  var RANK = { ok: 0, "ok-confirm": 1, ng: 2 };
+
+  /** 派遣の判定 */
+  function judgeH(p, B) {
+    var nH = p.nH, L = p.L, Cc = p.C;
+    var smallIgnored = null;
+    if (p.small) {
+      if (p.modeH !== "renew") smallIgnored = "new";
+      else if (nH !== 1) smallIgnored = "sites";
+      else if (p.siteNewH) smallIgnored = "site-new";
+      else if (p.nOther > 0) smallIgnored = "other-sites";
+    }
+    var useSmall = !!p.small && smallIgnored === null;
+    var bq = (useSmall ? 1000 : 2000) * MAN * nH;
+    var cq = (useSmall ? 800 : 1500) * MAN * nH;
+    var okB = B >= bq, ok7 = 7 * B >= L, okC = Cc >= cq;
+    var sB = Math.max(0, bq - B), s7 = Math.max(0, ceilDiv(L - 7 * B, 7)), sC = Math.max(0, cq - Cc);
+    var capital = Math.max(sB, s7, sC);
+    var borrowMax = 7 * B - L;
+    var need7 = ceilDiv(L, 7); /* B ≧ L/7 ⇔ B ≧ ⌈L/7⌉（整数） */
+    var borrow, borrowNeed = 0, borrowShort = 0;
+    if (sB === 0 && ok7 && sC === 0) borrow = "none";
+    else if (sB > 0) borrow = "cannot-B";
+    else if (!ok7) borrow = "cannot-ratio";
+    else if (sC <= borrowMax) { borrow = "ok"; borrowNeed = sC; }
+    else { borrow = "short"; borrowShort = sC - borrowMax; }
+    var forgive = Math.max(sB, Math.max(0, ceilDiv(L - 7 * B, 8)));
+    var officerShort = Math.max(0, forgive - p.loanOfficer);
+    var forgiveFeasible = forgive > 0 && sC === 0 && officerShort === 0 && forgive <= L;
+    var nMax = (B > 0 && ok7) ? Math.min(Math.floor(B / (2000 * MAN)), Math.floor(Cc / (1500 * MAN))) : 0;
+    var ok = okB && ok7 && okC;
+    var flags = [];
+    if (p.entity === "individual") flags.push("U3");
+    if (p.nOther > 0) flags.push("U4");
+    if (useSmall) flags.push("SMALL");
+    if (p.basis === "agreed" && p.siteNewH) flags.push("U6");
+    if (!ok7) flags.push("U1");
+    var refAll = null;
+    if (p.nOther > 0) {
+      var n = nH + p.nOther, rbq = 2000 * MAN * n, rcq = 1500 * MAN * n;
+      refAll = { n: n, bq: rbq, cq: rcq, okB: B >= rbq, okC: Cc >= rcq, sB: Math.max(0, rbq - B), sC: Math.max(0, rcq - Cc) };
+    }
+    var status = !ok ? "ng" : (hasConfirm(flags) ? "ok-confirm" : "ok");
+    return {
+      n: nH, mode: p.modeH, useSmall: useSmall, smallIgnored: smallIgnored,
+      bq: bq, cq: cq, need7: need7, okB: okB, ok7: ok7, okC: okC, ok: ok,
+      sB: sB, s7: s7, sC: sC, capital: capital,
+      borrowMax: borrowMax, borrow: borrow, borrowNeed: borrowNeed, borrowShort: borrowShort,
+      forgive: forgive, forgiveFeasible: forgiveFeasible, forgiveOfficerShort: officerShort, forgiveLeavesCash: sC,
+      nMax: nMax, refAll: refAll, flags: flags, status: status
+    };
+  }
+
+  /** 紹介の判定 */
+  function judgeS(p, B, H) {
+    var nS = p.nS, Cc = p.C;
+    var mode = (p.modeS === "new" || p.siteNewS) ? "new" : "renew";
+    var bq, cq = null, okB, okC = null, sB, sC = null, capital, borrow = "none", borrowNeed = 0;
+    if (mode === "new") {
+      bq = 500 * MAN * nS; cq = 150 * MAN + 60 * MAN * (nS - 1);
+      okC = Cc >= cq; sC = Math.max(0, cq - Cc);
+    } else {
+      bq = 350 * MAN * nS;
+    }
+    okB = B >= bq; sB = Math.max(0, bq - B);
+    capital = Math.max(sB, sC || 0);
+    if (mode === "new") {
+      if (sB > 0) borrow = "cannot-B";
+      else if (sC > 0) { borrow = "ok"; borrowNeed = sC; }
+    } else if (sB > 0) borrow = "cannot-B";
+    var ok = okB && (okC === null ? true : okC);
+    var nMaxNew = Math.min(Math.floor(Math.max(0, B) / (500 * MAN)), Cc >= 150 * MAN ? Math.floor((Cc - 150 * MAN) / (60 * MAN)) + 1 : 0);
+    var nMaxRenew = Math.floor(Math.max(0, B) / (350 * MAN));
+    var flags = [];
+    if (p.entity === "individual") flags.push("U3");
+    if (p.siteNewS) flags.push("U5");
+    if (p.basis === "agreed" && p.siteNewS) flags.push("U6");
+    var reviewSkipped = !!(H && H.ok);
+    var status;
+    if (reviewSkipped) status = "skipped";
+    else status = !ok ? "ng" : (hasConfirm(flags) ? "ok-confirm" : "ok");
+    return {
+      n: nS, mode: mode, modeInput: p.modeS, bq: bq, cq: cq, okB: okB, okC: okC, ok: ok, sB: sB, sC: sC,
+      capital: capital, borrow: borrow, borrowNeed: borrowNeed, forgive: sB, forgiveLeavesCash: sC || 0,
+      nMaxNew: nMaxNew, nMaxRenew: nMaxRenew,
+      reviewSkipped: reviewSkipped, skipConfirm: reviewSkipped && H.status === "ok-confirm",
+      flags: flags, status: status
+    };
+  }
+
+  /** 判定の本体。入力は文字列（数値も可） */
+  function judge(inp) {
+    inp = inp || {};
+    var unit = inp.unit === "man" ? "man" : "yen";
+    var errors = [];
+    function pm(key, label) {
+      var r = parseMoney(inp[key], unit);
+      if (r.empty) return null;
+      if (!r.ok) { errors.push({ field: key, error: label + "：" + r.error, fix: r.fix }); return undefined; }
+      return r.value;
+    }
+    function pc(key, label) {
+      var r = parseCount(inp[key]);
+      if (!r.ok) { errors.push({ field: key, error: label + "：" + r.error, fix: r.fix }); return undefined; }
+      return r.value;
+    }
+    var A = pm("A", "資産総額"), L = pm("L", "負債総額"), D = pm("D", "繰延資産"), G = pm("G", "営業権"), Cc = pm("C", "現金・預金");
+    var lo = pm("loanOfficer", "役員借入金");
+    var nH = pc("nH", "派遣事業所の数"), nOther = pc("nOther", "派遣以外の事業所の数"), nS = pc("nS", "紹介事業所の数");
+    var modeH = inp.modeH === "renew" ? "renew" : "new", modeS = inp.modeS === "renew" ? "renew" : "new";
+    var basis = inp.basis === "audit" || inp.basis === "agreed" ? inp.basis : "annual";
+    var entity = inp.entity === "individual" ? "individual" : "corp";
+    var expH = null, expS = null;
+    if (nH > 0 && modeH === "renew" && String(inp.expiryH == null ? "" : inp.expiryH).trim() !== "") {
+      expH = parseDate(inp.expiryH);
+      if (!expH.ok) errors.push({ field: "expiryH", error: "派遣許可の満了日：" + expH.error, fix: expH.fix });
+    }
+    if (nS > 0 && modeS === "renew" && String(inp.expiryS == null ? "" : inp.expiryS).trim() !== "") {
+      expS = parseDate(inp.expiryS);
+      if (!expS.ok) errors.push({ field: "expiryS", error: "紹介許可の満了日：" + expS.error, fix: expS.fix });
+    }
+    if (A != null && D != null && G != null && (D || 0) + (G || 0) > A) {
+      errors.push({ field: "D", error: "繰延資産と営業権の合計が資産総額を超えています。", fix: "資産総額（繰延資産・営業権を含む総額）より小さくなるよう入れ直してください。" });
+    }
+    if (A != null && Cc != null && Cc > A) {
+      errors.push({ field: "C", error: "現金・預金が資産総額を超えています。", fix: "現金・預金は資産総額に含まれるので、資産総額以下で入力してください。" });
+    }
+    if (L != null && lo != null && lo > L) {
+      errors.push({ field: "loanOfficer", error: "役員借入金が負債総額を超えています。", fix: "役員借入金は負債総額に含まれるので、負債総額以下で入力してください。" });
+    }
+    if (basis === "agreed" && ((nH > 0 && modeH === "new") || (nS > 0 && modeS === "new"))) {
+      errors.push({ field: "basis", error: "合意された手続を使った決算は、更新申請のみです。", fix: "新規許可では、公認会計士または監査法人の監査証明を受けた決算、または直近の事業年度の決算を選んでください。" });
+    }
+    if (errors.length) return { ok: false, errors: errors, error: errors[0].error, fix: errors[0].fix, field: errors[0].field };
+
+    var siteNewH = !!inp.siteNewH, siteNewS = !!inp.siteNewS;
+    var effNew = (nS > 0) && (modeS === "new" || siteNewS);
+    var needC = nH > 0 || effNew;
+    if (A == null || L == null || (needC && Cc == null)) return { ok: false, empty: true };
+    if (Cc == null) Cc = 0;
+    D = D || 0; G = G || 0; lo = lo || 0;
+    var B = A - D - G - L;
+    var p = { A: A, L: L, C: Cc, nH: nH, nOther: nOther, nS: nS, modeH: modeH, modeS: modeS, small: !!inp.small, siteNewH: siteNewH, siteNewS: siteNewS, loanOfficer: lo, basis: basis, entity: entity };
+    var H = nH > 0 ? judgeH(p, B) : null;
+    var S = nS > 0 ? judgeS(p, B, H) : null;
+
+    var deadlines = { H: null, S: null }, flags = [];
+    if (expH) { deadlines.H = deadlineState(expH.iso, inp.today); }
+    if (expS) { deadlines.S = deadlineState(expS.iso, inp.today); }
+    ["H", "S"].forEach(function (k) {
+      var d = deadlines[k];
+      if (!d) return;
+      flags.push("U2");
+      if (d.state === "pastDeadline" || d.state === "expired") flags.push("U8");
+    });
+    /* 期限後・満了後（U8）は更新できない可能性があるため、資産要件を満たしても緑にしない */
+    [["H", H], ["S", S]].forEach(function (x) {
+      var d = deadlines[x[0]], lic = x[1];
+      if (!d || !lic || !(d.state === "pastDeadline" || d.state === "expired")) return;
+      lic.flags.push("U8");
+      if (lic.status === "ok") lic.status = "ok-confirm";
+      if (lic.reviewSkipped) lic.skipConfirm = true;
+    });
+    if (S && S.reviewSkipped && H && H.status === "ok-confirm") S.skipConfirm = true;
+    /* 核心（U3・U4・U5・U6・U8・暫定措置）が絡むか。不足（ng）でも通過した要件を確定表示しないために使う */
+    if (H) H.core = hasConfirm(H.flags);
+    if (S) S.core = hasConfirm(S.flags);
+    /* 紹介の審査が省かれる場合：派遣側・紹介側のどちらかに核心・要確認があれば、省略表示にも要確認を付ける */
+    if (S && S.reviewSkipped) {
+      var skH = !!(H && H.status === "ok-confirm");
+      var skS = !!S.core;
+      S.skipSide = skH && skS ? "both" : (skH ? "H" : (skS ? "S" : ""));
+      if (S.core || skH) S.skipConfirm = true;
+      if (S.skipConfirm && !S.skipSide) S.skipSide = skH ? "H" : "S";
+    }
+    if (H) flags = flags.concat(H.flags);
+    if (S) flags = flags.concat(S.flags);
+    flags = uniq(flags);
+
+    var status = "none";
+    if (H) status = H.status;
+    if (S && S.status !== "skipped" && (status === "none" || RANK[S.status] > RANK[status])) status = S.status;
+    if (S && S.status === "skipped" && S.skipConfirm && status === "ok") status = "ok-confirm";
+    var feeIn = { nH: nH, modeH: modeH, nS: nS, modeS: modeS };
+    return {
+      ok: true, B: B, A: A, L: L, C: Cc, D: D, G: G, loanOfficer: lo, entity: entity, basis: basis,
+      nH: nH, nOther: nOther, nS: nS, modeH: modeH, modeS: modeS, siteNewH: siteNewH, siteNewS: siteNewS,
+      H: H, S: S, noTarget: !H && !S, deadlines: deadlines, fees: fees(feeIn), flags: flags, status: status
+    };
+  }
+
+  /* ---------- 表示用の整形 ---------- */
+  function comma(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function formatYen(n) { return (n < 0 ? "−" : "") + comma(Math.abs(n)) + "円"; }
+  function formatMan(n) {
+    var a = Math.abs(n), s = n < 0 ? "−" : "";
+    var oku = Math.floor(a / 100000000), man = Math.floor((a % 100000000) / MAN), yen = a % MAN, out = "";
+    if (oku) out += comma(oku) + "億";
+    if (man) out += comma(man) + "万";
+    if (yen || !out) out += comma(yen);
+    return s + out + "円";
+  }
+  function formatBoth(n) { return Math.abs(n) >= MAN ? formatMan(n) + "（" + formatYen(n) + "）" : formatYen(n); }
+  function jpDate(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return m ? m[1] + "年" + (+m[2]) + "月" + (+m[3]) + "日" : s; }
+
+  /** コピー用の文章。要確認が絡む間は断定せず、要確認・確認先・内訳を入れる */
+  function copyText(r) {
+    if (!r || !r.ok) return "";
+    var L = [], i;
+    L.push("【労働者派遣・有料職業紹介 許可の資産要件（目安）】");
+    L.push("基準資産額：" + formatBoth(r.B) + "（資産総額−繰延資産−営業権−負債総額）");
+    function req(name, need, cur, shortv, passed, confirm) {
+      var mark = passed ? (confirm ? "見込み（要確認）" : "可") : "不足 " + formatBoth(shortv);
+      L.push("  ・" + name + "：必要 " + formatBoth(need) + "／現在 " + formatBoth(cur) + "／" + mark);
+    }
+    function head(name, st, skipped, skipConfirm) {
+      var w = st === "ok" ? "要件を満たしています" : (st === "ok-confirm" ? "基準上は満たす見込みですが、要確認事項があります" : "不足があります");
+      if (skipped) w = "資産審査は原則不要です（派遣の要件を満たすため）" + (skipConfirm ? "。ただし要確認事項があります（確認先：" + CONTACT + "）" : "");
+      L.push(name + "：" + w);
+    }
+    var H = r.H, S = r.S, c;
+    if (H) {
+      head("派遣（" + (H.mode === "renew" ? "更新" : "新規") + "・" + H.n + "事業所" + (H.useSmall ? "・暫定措置の基準" : "") + "）", H.status);
+      c = !!H.core;
+      req("基準資産額", H.bq, r.B, H.sB, H.okB, c);
+      req("負債の7分の1", H.need7, r.B, H.s7, H.ok7, c);
+      req("現金・預金", H.cq, r.C, H.sC, H.okC, c);
+      if (!H.ok) {
+        L.push("  対処法：金銭増資 " + formatBoth(H.capital) + "／債務免除・DES " + formatBoth(H.forgive) + (H.sC > 0 ? "（現預金の不足 " + formatBoth(H.sC) + " は残る）" : "") +
+          "／借入上限 " + (H.borrowMax >= 0 ? formatBoth(H.borrowMax) : "なし（7分の1が不足）"));
+      }
+      L.push("  事業所数の上限（通常基準）：" + H.nMax);
+      if (H.refAll) {
+        L.push("  参考（U4）：全事業所（" + H.refAll.n + "）で数えた場合：必要な基準資産額 " + formatBoth(H.refAll.bq) + "（" + (H.refAll.okB ? "満たす" : "不足 " + formatBoth(H.refAll.sB)) + "）／必要な現預金 " + formatBoth(H.refAll.cq) + "（" + (H.refAll.okC ? "満たす" : "不足 " + formatBoth(H.refAll.sC)) + "）。派遣事業所数だけの結果と食い違う場合は管轄労働局に確認");
+      }
+    }
+    if (S) {
+      head("紹介（" + (S.mode === "renew" ? "更新" : "新規") + "・" + S.n + "事業所）", S.status, S.status === "skipped", S.skipConfirm);
+      c = !!S.core || !!S.skipConfirm;
+      req("基準資産額", S.bq, r.B, S.sB, S.okB, c);
+      if (S.cq !== null) req("現金・預金", S.cq, r.C, S.sC, S.okC, c);
+      if (S.status === "ng") L.push("  対処法：金銭増資 " + formatBoth(S.capital));
+    }
+    if (r.noTarget) L.push("派遣・紹介の事業所数が0のため、判定は行っていません。");
+    ["H", "S"].forEach(function (k) {
+      var d = r.deadlines[k];
+      if (!d) return;
+      var line = (k === "H" ? "派遣" : "紹介") + "の更新申請期限：" + d.date + "（応当日。安全側の前日は " + d.safeDate + "）／満了日 " + d.expiry + "。要確認（U2）";
+      if (d.state === "pastDeadline" || d.state === "expired") line += "。" + NOTES.U8.text.split("。")[0] + "（U8）";
+      L.push(line);
+    });
+    var cf = r.flags;
+    if (cf.length) {
+      L.push("【要確認】確認先：" + CONTACT);
+      for (i = 0; i < cf.length; i++) L.push("  " + idLabel(cf[i]) + " " + NOTES[cf[i]].title + "：" + NOTES[cf[i]].text);
+    }
+    L.push("※ 申請の目安です。許可の可否は労働局が判断します。");
+    return L.join("\n");
+  }
+
+  return {
+    MAN: MAN, FEES: FEES, NOTES: NOTES, CONTACT: CONTACT, normalizeNumber: normalizeNumber,
+    parseMoney: parseMoney, parseCount: parseCount, parseDate: parseDate, deadline: deadline, deadlineState: deadlineState,
+    fees: fees, judge: judge, copyText: copyText, formatYen: formatYen, formatMan: formatMan, formatBoth: formatBoth, jpDate: jpDate, idLabel: idLabel
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "worker-dispatch-employment-placement-asset-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXTS = ["entity", "unit", "A", "L", "D", "G", "C", "loanOfficer", "basis", "nH", "nOther", "modeH", "nS", "modeS", "expiryH", "expiryS"];
+  var CHECKS = ["small", "siteNewH", "siteNewS"];
+  var MONEY = ["A", "L", "D", "G", "C", "loanOfficer"];
+  var ERR_FIELDS = ["A", "L", "D", "G", "C", "loanOfficer", "nH", "nOther", "nS", "expiryH", "expiryS", "basis"];
+  var lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+  }
+
+  function save() {
+    try {
+      var o = {};
+      TEXTS.forEach(function (id) { o[id] = $(id).value; });
+      CHECKS.forEach(function (id) { o[id] = $(id).checked; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      TEXTS.forEach(function (id) { if (typeof v[id] === "string") $(id).value = v[id]; });
+      CHECKS.forEach(function (id) { if (typeof v[id] === "boolean") $(id).checked = v[id]; });
+    } catch (e) {}
+  }
+
+  function readInput() {
+    var o = { today: todayStr() };
+    TEXTS.forEach(function (id) { o[id] = $(id).value; });
+    CHECKS.forEach(function (id) { o[id] = $(id).checked; });
+    var nH = C.parseCount(o.nH), nS = C.parseCount(o.nS);
+    var showSmall = o.modeH === "renew" && nH.ok && nH.value === 1;
+    var showExpH = o.modeH === "renew" && nH.ok && nH.value > 0;
+    var showExpS = o.modeS === "renew" && nS.ok && nS.value > 0;
+    $("small-wrap").hidden = !showSmall;
+    $("expiryH-wrap").hidden = !showExpH;
+    $("expiryS-wrap").hidden = !showExpS;
+    if (!showSmall) o.small = false;
+    if (!showExpH) o.expiryH = "";
+    if (!showExpS) o.expiryS = "";
+    return o;
+  }
+
+  function showErrors(r) {
+    var by = {};
+    if (r && r.errors) r.errors.forEach(function (e) { if (!by[e.field]) by[e.field] = e; });
+    ERR_FIELDS.forEach(function (f) {
+      var el = $(f + "-err"), inp = $(f), e = by[f];
+      el.textContent = e ? e.error + e.fix : "";
+      el.hidden = !e;
+      if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+  }
+
+  function showHints(o) {
+    MONEY.forEach(function (id) {
+      var el = $(id + "-hint");
+      var r = C.parseMoney(o[id], o.unit);
+      var base = el.getAttribute("data-base");
+      if (base === null) { base = el.textContent; el.setAttribute("data-base", base); }
+      el.textContent = "";
+      if (r.ok) {
+        var s = document.createElement("span");
+        s.className = "fmt";
+        s.textContent = "＝ " + C.formatBoth(r.value);
+        el.appendChild(s);
+      } else if (base) {
+        el.textContent = base;
+      }
+    });
+  }
+
+  /* ---------- 結果の組み立て ---------- */
+  function chip(kind) {
+    var lab = { ok: "満たす", confirm: "満たす見込み（要確認）", ng: "不足", ref: "参考" }[kind];
+    return '<span class="chip ' + kind + '">' + lab + "</span>";
+  }
+  function stKind(status) { return status === "ok" ? "ok" : (status === "ok-confirm" ? "confirm" : (status === "skipped" ? "ref" : "ng")); }
+  function val(n) {
+    return Math.abs(n) >= C.MAN ? C.formatMan(n) + "<small>" + C.formatYen(n) + "</small>" : C.formatYen(n);
+  }
+  function reqBlock(title, need, cur, shortv, passed, kind, note) {
+    var k = passed ? (kind === "ref" ? "ref" : (kind === "confirm" ? "confirm" : "ok")) : (kind === "ref" ? "ref" : "ng");
+    return '<div class="req ' + k + '"><div class="hd"><span class="ttl">' + esc(title) + "</span>" + chip(k) + "</div>" +
+      '<dl class="kv"><div><dt>必要額</dt><dd>' + val(need) + '</dd></div><div><dt>現在額</dt><dd class="cur">' + val(cur) +
+      '</dd></div><div><dt>不足額</dt><dd class="' + (shortv > 0 ? "short" : "") + '">' + (shortv > 0 ? val(shortv) : "なし") + "</dd></div></dl>" +
+      (note ? '<p class="note">' + note + "</p>" : "") + "</div>";
+  }
+
+  function licHtml(name, st, msg) {
+    var k = stKind(st);
+    return '<div class="lic ' + k + '"><span class="name">' + esc(name) + "</span>" + chip(k) + '<span class="msg">' + msg + "</span></div>";
+  }
+
+  function render(r) {
+    var h = [], H = r.H, S = r.S, i;
+    /* 概要 */
+    h.push('<div class="sumline"><span class="lbl">基準資産額</span><span class="big">' + val(r.B) + "</span></div>");
+    h.push('<p class="note">資産総額 ' + esc(C.formatYen(r.A)) + " − 繰延資産・営業権 " + esc(C.formatYen(r.D + r.G)) + " − 負債総額 " + esc(C.formatYen(r.L)) + "</p>");
+    if (r.noTarget) {
+      h.push('<div class="lic ref"><span class="msg">派遣または紹介の事業所数を入れると、要件を判定します。</span></div>');
+    }
+    if (H) {
+      var hm;
+      if (H.status === "ok") hm = "3要件を満たしています（入力どおりなら）。";
+      else if (H.status === "ok-confirm") hm = "基準上は3要件を満たす見込みです。要確認事項があるため確定ではありません。";
+      else hm = "不足があります。" + (H.sB ? "基準資産額 " + C.formatMan(H.sB) + "、" : "") + (H.s7 ? "7分の1の要件 " + C.formatMan(H.s7) + "、" : "") + (H.sC ? "現預金 " + C.formatMan(H.sC) + "、" : "");
+      hm = hm.replace(/、$/, "不足。");
+      h.push(licHtml("派遣（" + (H.mode === "renew" ? "更新" : "新規") + "・" + H.n + "事業所）", H.status, hm));
+    }
+    if (S) {
+      var sm;
+      if (S.status === "skipped") sm = "派遣の要件を満たすため、紹介の資産審査は原則不要です。" + (S.skipConfirm ? "（" + (S.skipSide === "both" ? "派遣側・紹介側の両方に" : S.skipSide === "S" ? "紹介側に" : "派遣側に") + "要確認事項があります）" : "");
+      else if (S.status === "ok") sm = "要件を満たしています（入力どおりなら）。";
+      else if (S.status === "ok-confirm") sm = "基準上は満たす見込みです。要確認事項があるため確定ではありません。";
+      else sm = "不足があります。" + (S.sB ? "基準資産額 " + C.formatMan(S.sB) + " " : "") + (S.sC ? "現預金 " + C.formatMan(S.sC) : "") + "不足。";
+      h.push(licHtml("紹介（" + (S.mode === "renew" ? "更新" : "新規") + "・" + S.n + "事業所" + (r.siteNewS ? "・新設は新規基準で試算" : "") + "）", S.status, sm));
+    }
+    if (r.flags.length) {
+      var ids = r.flags.filter(function (f) { return f !== "U1"; });
+      if (ids.length) h.push('<p class="confirm-line"><b>要確認：</b>' + esc(ids.map(C.idLabel).join("・")) + "。内容は下の「要確認事項」に書きました。確認先は" + esc(C.CONTACT) + "です。</p>");
+    }
+    h.push('<button type="button" class="copy" id="copy">結果をコピー</button>');
+
+    /* 判定表 */
+    h.push('<h3>要件ごとの判定</h3>');
+    if (H) {
+      var hk = H.core ? "confirm" : "ok";
+      h.push('<p class="note"><b>派遣</b>' + (H.useSmall ? "（暫定措置の基準：基準資産額1,000万円・現預金800万円）" : "") + "</p>");
+      h.push(reqBlock("基準資産額（" + (H.useSmall ? "1,000" : "2,000") + "万円×" + H.n + "）", H.bq, r.B, H.sB, H.okB, hk));
+      h.push(reqBlock("基準資産額が負債総額の7分の1以上", H.need7, r.B, H.s7, H.ok7, hk,
+        "負債総額 " + esc(C.formatYen(r.L)) + " ÷ 7 を切り上げた額が必要額です。<br>注（U1）：教育訓練投資による緩和は公式資料で確認できず、反映していません。"));
+      h.push(reqBlock("自己名義の現金・預金（" + (H.useSmall ? "800" : "1,500") + "万円×" + H.n + "）", H.cq, r.C, H.sC, H.okC, hk));
+      if (H.smallIgnored) {
+        var why = { "new": "新規許可には暫定措置は適用されないため、通常の基準で判定しました。", sites: "暫定措置は派遣事業所が1つの場合のみのため、通常の基準で判定しました。", "site-new": "事業所を新設する場合は暫定措置を使えない扱い（安全側）のため、通常の基準で判定しました。", "other-sites": "他の業務の事業所も含めると事業所が2つ以上になるため、暫定措置は使えない扱い（安全側）で、通常の基準で判定しました（U4）。" }[H.smallIgnored];
+        h.push('<p class="note">' + why + "</p>");
+      }
+      if (H.refAll) {
+        h.push('<div class="req ref"><div class="hd"><span class="ttl">参考（U4）：全事業所（' + H.refAll.n + "）で数えた場合</span>" + chip("ref") + "</div>" +
+          '<p class="note">必要な基準資産額 ' + esc(C.formatMan(H.refAll.bq)) + "（" + (H.refAll.okB ? "満たす" : "不足 " + esc(C.formatMan(H.refAll.sB))) + "）／必要な現預金 " + esc(C.formatMan(H.refAll.cq)) + "（" + (H.refAll.okC ? "満たす" : "不足 " + esc(C.formatMan(H.refAll.sC))) + "）。派遣事業所数だけで数えた上の結果と食い違う場合は、管轄労働局に確認してください。</p></div>");
+      }
+    }
+    if (S) {
+      var sk = S.status === "skipped" ? "ref" : (S.core ? "confirm" : "ok");
+      h.push('<p class="note"><b>紹介</b>' + (S.status === "skipped" ? "（参考計算。派遣の要件を満たすため審査は原則不要）" : "") + "</p>");
+      h.push(reqBlock("基準資産額（" + (S.mode === "renew" ? "350" : "500") + "万円×" + S.n + "）", S.bq, r.B, S.sB, S.okB, sk));
+      if (S.cq !== null) {
+        h.push(reqBlock("現金・預金（150万円＋60万円×" + (S.n - 1) + "）", S.cq, r.C, S.sC, S.okC, sk));
+      } else {
+        h.push('<div class="req ref"><div class="hd"><span class="ttl">現金・預金（事業資金）</span>' + chip("ref") + '</div><p class="note">紹介の更新では、現預金の要件は適用されません（対象外）。</p></div>');
+      }
+      if (S.flags.indexOf("U5") >= 0) h.push('<p class="note warn">U5：事業所の新設時は、全事業所に新規の基準で試算しています（要確認）。</p>');
+    }
+    if (H && S && S.status !== "skipped") h.push('<p class="note">派遣の要件を満たしていないため、紹介は紹介の要件で確認しています。</p>');
+
+    /* 対処法 */
+    var needAct = (H && !H.ok) || (S && S.status === "ng");
+    if (needAct) {
+      h.push("<h3>足りない時の対処法（逆算）</h3>");
+      if (H && !H.ok) h.push(actHtml("派遣", H, r));
+      if (S && S.status === "ng") h.push(actHtmlS(S, r));
+      h.push('<p class="note">増資等を判定に反映できるのは、公認会計士または監査法人の監査証明を受けた中間・月次決算などで確認できる場合です（更新のみ合意された手続も可）。債務免除益・DESの税務は税理士に確認してください（U9）。</p>');
+    }
+
+    /* 事業所数の上限 */
+    if (H || S) {
+      h.push("<h3>持てる事業所数の上限</h3><table class=\"tbl\"><thead><tr><th>区分</th><th>上限</th><th>算出</th></tr></thead><tbody>");
+      if (H) h.push("<tr><td>派遣</td><td class=\"r\"><b>" + H.nMax + "</b></td><td>基準資産額÷2,000万円と現預金÷1,500万円の小さい方（7分の1を満たす時。通常基準）</td></tr>");
+      if (S) {
+        h.push("<tr><td>紹介（新規）</td><td class=\"r\"><b>" + S.nMaxNew + "</b></td><td>基準資産額÷500万円と、（現預金−150万円）÷60万円＋1の小さい方</td></tr>");
+        h.push("<tr><td>紹介（更新）</td><td class=\"r\"><b>" + S.nMaxRenew + "</b></td><td>基準資産額÷350万円</td></tr>");
+      }
+      h.push("</tbody></table>");
+      if (H && S) h.push('<p class="note">両方同時の上限は計算していません（派遣の要件を満たせば紹介の資産審査は原則不要のため）。</p>');
+    }
+
+    /* 期限・費用 */
+    if (H || S) {
+      h.push("<h3>更新期限と費用</h3>");
+      var any = false;
+      ["H", "S"].forEach(function (k) {
+        var d = r.deadlines[k];
+        if (!d) return;
+        any = true;
+        var nm = k === "H" ? "派遣" : "紹介";
+        var line = '<p class="dl-line"><b>' + nm + "の更新申請期限：" + esc(C.jpDate(d.date)) + "</b>（満了日 " + esc(C.jpDate(d.expiry)) + " の3か月前の同日。該当日がなければ月末）<br>安全側の前日：" + esc(C.jpDate(d.safeDate));
+        if (d.state === "before") line += "（今日から期限まであと" + d.daysToDeadline + "日）";
+        line += "</p>";
+        if (d.state === "pastDeadline" || d.state === "expired") {
+          line += '<p class="confirm-line"><b>U8 要確認：</b>' + esc(d.state === "expired" ? "満了日を過ぎています。" : "期限を過ぎています。") + esc(C.NOTES.U8.text) + "</p>";
+        }
+        h.push(line);
+      });
+      if (any) h.push('<p class="note warn">U2：日付の数え方は確認できていません。余裕をもって提出し、日付は管轄労働局に確認してください。</p>');
+      var f = r.fees;
+      h.push('<table class="tbl"><thead><tr><th>項目</th><th>金額</th></tr></thead><tbody>');
+      if (H) h.push("<tr><td>派遣の" + (H.mode === "renew" ? "更新" : "許可") + "手数料</td><td class=\"r\">" + esc(C.formatYen(f.H)) + "</td></tr>");
+      if (S) h.push("<tr><td>紹介の" + (r.modeS === "renew" ? "更新" : "許可") + "手数料</td><td class=\"r\">" + esc(C.formatYen(f.S)) + "</td></tr>");
+      h.push("<tr><td>登録免許税（新規許可のみ・許可1件9万円）</td><td class=\"r\">" + esc(C.formatYen(f.tax)) + "</td></tr>");
+      h.push("<tr><td><b>合計</b></td><td class=\"r\"><b>" + esc(C.formatYen(f.total)) + "</b></td></tr></tbody></table>");
+      h.push('<p class="note">手数料の金額は労働局資料・要領（' + esc(C.FEES.H.src) + "／" + esc(C.FEES.S.src) + "）にもとづく設定値です。紹介の最新版の金額は要領で確認してください（U11）。根拠条文の番号は確認できていないため、金額のみ表示しています（U10）。</p>");
+    }
+
+    /* 要確認事項 */
+    var items = r.flags.slice();
+    if (r.C !== undefined && (H || (S && S.cq !== null))) items.push("U7");
+    if (needAct && items.indexOf("U9") < 0) items.push("U9");
+    h.push("<h3>要確認事項と確認先</h3>");
+    h.push('<p class="note">確認先：' + esc(C.CONTACT) + "。橙色は要確認、灰色は注記です。</p>");
+    if (items.length) {
+      h.push('<ul class="nlist">');
+      items.forEach(function (id) {
+        var n = C.NOTES[id];
+        if (!n) {
+          h.push('<li class="gray"><b>U7 現金・預金に含まれる科目</b>：CMSの預け金・短期貸付金以外に、現金・預金に含まれる科目の具体例は確認できていません。管轄労働局に確認してください。</li>');
+          return;
+        }
+        var gray = id === "U1" || id === "U9";
+        h.push("<li" + (gray ? ' class="gray"' : "") + "><b>" + esc(C.idLabel(id)) + " " + esc(n.title) + "</b>：" + esc(n.text) + (n.src ? "（出典：" + esc(n.src) + "）" : "") + "</li>");
+      });
+      h.push("</ul>");
+    }
+    return h.join("");
+  }
+
+  function actHtml(name, H, r) {
+    var out = ['<p class="note"><b>' + name + "</b></p>", '<div class="acts">'];
+    out.push('<div class="act"><div class="ttl">金銭増資</div><div class="num">' + val(H.capital) + "</div><p>基準資産額・現預金・7分の1の全部に効きます。内訳の最大値：基準資産額 " + esc(C.formatMan(H.sB)) + "／7分の1 " + esc(C.formatMan(H.s7)) + "／現預金 " + esc(C.formatMan(H.sC)) + "。</p></div>");
+    var bt, bn = "", tag = "";
+    if (H.borrow === "none") { bt = "不要"; bn = "現預金の不足はありません。"; }
+    else if (H.borrow === "ok") { bt = val(H.borrowNeed); bn = "現預金の不足分を借りれば足ります（借入上限 " + esc(C.formatMan(H.borrowMax)) + "）。基準資産額は変わらず、負債が増えます。"; tag = "借入で足りる"; }
+    else if (H.borrow === "short") { bt = "足りない"; bn = "借入上限は " + esc(C.formatMan(H.borrowMax)) + "。現預金の不足 " + esc(C.formatMan(H.sC)) + " には " + esc(C.formatMan(H.borrowShort)) + " 足りません。借りすぎると7分の1の要件を割ります。"; tag = "借入だけでは不可"; }
+    else if (H.borrow === "cannot-B") { bt = "不可"; bn = "基準資産額の不足は借入では解消しません（借入は資産と負債が同時に増え、基準資産額は変わらないため）。"; tag = "借入では解消しない"; }
+    else { bt = "不可"; bn = "負債の7分の1が既に不足しています。借入は負債を増やし、さらに悪化させます。"; tag = "借入不可"; }
+    out.push('<div class="act"><div class="ttl">借入</div><div class="num">' + bt + "</div>" + (tag ? '<span class="tag">' + tag + "</span>" : "") + "<p>" + bn + "</p></div>");
+    var ft = H.forgive > 0 ? val(H.forgive) : "不要", fn = "";
+    if (H.forgive > 0) {
+      fn = "役員借入金の債務免除・DESの額です（基準資産額が増え、負債が減ります）。";
+      if (H.forgiveLeavesCash > 0) fn += "現預金の不足 " + esc(C.formatMan(H.forgiveLeavesCash)) + " は別に残ります。";
+      if (r.loanOfficer === 0) fn += "役員借入金の残高を入力すると、足りるかを判定します。";
+      else if (H.forgiveOfficerShort > 0) fn += "役員借入金 " + esc(C.formatMan(r.loanOfficer)) + " に対し、" + esc(C.formatMan(H.forgiveOfficerShort)) + " 足りません。";
+      else fn += "役員借入金の範囲内です。";
+    }
+    out.push('<div class="act"><div class="ttl">債務免除・DES</div><div class="num">' + ft + "</div><p>" + fn + "</p></div>");
+    out.push("</div>");
+    return out.join("");
+  }
+
+  function actHtmlS(S, r) {
+    var out = ['<p class="note"><b>紹介</b></p>', '<div class="acts">'];
+    out.push('<div class="act"><div class="ttl">金銭増資</div><div class="num">' + val(S.capital) + "</div><p>基準資産額 " + esc(C.formatMan(S.sB)) + "／現預金 " + esc(C.formatMan(S.sC || 0)) + " の大きい方です。</p></div>");
+    var bt = S.borrow === "ok" ? val(S.borrowNeed) : (S.borrow === "cannot-B" ? "不可" : "不要");
+    var bn = S.borrow === "ok" ? "現預金の不足分を借りれば足ります（紹介には負債の7分の1の要件はありません）。" : (S.borrow === "cannot-B" ? "基準資産額の不足は借入では解消しません。" : "");
+    out.push('<div class="act"><div class="ttl">借入</div><div class="num">' + bt + "</div><p>" + bn + "</p></div>");
+    var ft = S.forgive > 0 ? val(S.forgive) : "不要";
+    var fn = S.forgive > 0 ? "基準資産額の不足分です。" + (S.forgiveLeavesCash > 0 ? "現預金の不足 " + esc(C.formatMan(S.forgiveLeavesCash)) + " は別に残ります。" : "") : "";
+    out.push('<div class="act"><div class="ttl">債務免除・DES</div><div class="num">' + ft + "</div><p>" + fn + "</p></div>");
+    out.push("</div>");
+    return out.join("");
+  }
+
+  function run() {
+    var o = readInput();
+    showHints(o);
+    var r = C.judge(o);
+    showErrors(r);
+    var card = $("out-card");
+    if (r.ok) {
+      $("out").innerHTML = render(r);
+      lastText = C.copyText(r);
+      card.hidden = false;
+    } else {
+      $("out").innerHTML = "";
+      lastText = "";
+      card.hidden = true;
+    }
+    save();
+  }
+
+  $("out").addEventListener("click", function (ev) {
+    var btn = ev.target.closest ? ev.target.closest("#copy") : null;
+    if (!btn) return;
+    var text = lastText;
+    function done() {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  TEXTS.concat(CHECKS).forEach(function (id) {
+    $(id).addEventListener("input", run);
+    $(id).addEventListener("change", run);
+  });
+  load();
+  run();
+})();
+</script>
+</body>
+</html>
