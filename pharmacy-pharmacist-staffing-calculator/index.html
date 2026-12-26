@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>薬局の薬剤師員数計算｜処方箋40枚・週勤務時間・不在時間（無料）</title>
+<meta name="description" content="薬局の処方箋枚数・薬剤師の週勤務時間・開店時間から、必要員数（40枚で1人）、週勤務時間、不在時間の上限、OTC要件を同時に判定。あと何枚で増員か、週あと何時間不足かも逆算します。">
+<link rel="canonical" href="https://nhonyx.com/pharmacy-pharmacist-staffing-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="薬局 薬剤師人員体制判定計算（処方箋40枚の員数・週勤務時間・不在時間）">
+<meta property="og:description" content="薬局の処方箋枚数・薬剤師の週勤務時間・開店時間から、必要員数、週勤務時間、不在時間の上限、OTC要件を同時に判定。あと何枚で増員か、週あと何時間不足かも逆算します。">
+<meta property="og:url" content="https://nhonyx.com/pharmacy-pharmacist-staffing-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --ok-line: #7cc08f;
+    --warn: #8a4600; --warn-bg: #fff4e5; --warn-line: #f0a02c;
+    --gray-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #16301f; --ok-line: #2f6b43;
+      --warn: #fdba74; --warn-bg: #3a2a12; --warn-line: #a1650f;
+      --gray-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+  @media (min-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .group { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+  .group > legend { font-size: 17px; font-weight: 700; padding: 0 0 8px; width: 100%; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+  .field { margin-bottom: 12px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .unit { flex: 0 0 auto; color: var(--sub); font-size: 14px; min-width: 2.2em; }
+  input[type="text"] {
+    width: 100%; min-width: 0; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="text"]:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .check input { width: 24px; height: 24px; flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--accent); }
+  .nest { margin-left: 8px; padding-left: 14px; border-left: 3px solid var(--line); }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+  .staff-row { margin-bottom: 8px; }
+  .staff-row .row { gap: 6px; }
+  .staff-row .name { flex: 0 0 4.6em; font-size: 14px; font-weight: 600; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn { white-space: nowrap; }
+  .btn.small { padding: 6px 12px; border-color: var(--line); color: var(--sub); flex: 0 0 auto; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .two { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+  @media (min-width: 560px) and (max-width: 899px) { .two { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1100px) { .two { grid-template-columns: 1fr 1fr; } }
+  /* 結果 */
+  .results { display: block; }
+  .placeholder { color: var(--sub); text-align: center; padding: 28px 8px; }
+  .banner { border-radius: 12px; padding: 14px 16px; border: 2px solid var(--line); background: var(--gray-bg); margin-bottom: 12px; }
+  .banner p { margin: 6px 0 0; font-size: 15px; }
+  .banner.st-ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .banner.st-ng, .banner.st-confirm { background: var(--warn-bg); border-color: var(--warn-line); }
+  .badge { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 12px; border-radius: 999px; border: 1px solid currentColor; }
+  .st-ok .badge { color: var(--ok); }
+  .st-ng .badge, .st-confirm .badge { color: var(--warn); }
+  .st-none .badge, .st-pending .badge { color: var(--sub); }
+  .item { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .item.st-ok { border-left-color: var(--ok-line); }
+  .item.st-ng, .item.st-confirm { border-left-color: var(--warn-line); }
+  .item h3 { font-size: 16px; margin: 0 0 6px; line-height: 1.4; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .item p { margin: 6px 0; font-size: 15px; }
+  .big { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+  .big .box { flex: 1 1 130px; background: var(--accent-weak); border-radius: 10px; padding: 8px 12px; }
+  .big .box small { display: block; font-size: 13px; color: var(--sub); line-height: 1.4; }
+  .big .box b { font-size: 26px; line-height: 1.3; color: var(--accent); overflow-wrap: anywhere; }
+  .big .box b span { font-size: 15px; font-weight: 600; margin-left: 2px; }
+  .mlist { margin: 8px 0; font-size: 14.5px; }
+  .mlist .mr { padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .mlist .mr:first-child { border-top: 1px solid var(--line); }
+  .mlist .mn { display: block; font-weight: 600; font-size: 13.5px; color: var(--sub); }
+  .mlist .mv { display: block; }
+  .mlist .mv b { color: var(--accent); }
+  .calc { color: var(--accent); font-weight: 700; }
+  .warnbox { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--text); border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 14.5px; }
+  .warnbox b { color: var(--warn); }
+  .refbox { background: var(--gray-bg); border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 14px; color: var(--sub); }
+  .refbox ul, .warnbox ul { margin: 4px 0 0; padding-left: 20px; }
+  .refbox b { color: var(--text); }
+  .copyrow { display: flex; justify-content: flex-end; margin: 4px 0 12px; }
+  .text { margin: 28px 0 32px; max-width: 760px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; font-size: 14.5px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .big .box b { font-size: 24px; }
+    .text table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>薬局 薬剤師人員体制判定計算</h1>
+  <p class="lead">処方箋40枚で何人？ 前年の処方箋数と薬剤師の週勤務時間を入れると、必要員数・週勤務時間・不在時間の上限・OTC要件を同時に判定し、あと何枚で増員か、週あと何時間不足かまで計算します。</p>
+
+  <div class="layout">
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">入力</h2>
+
+    <fieldset class="group">
+      <legend>① 前年の処方箋数</legend>
+      <label class="check" for="in-est"><input type="checkbox" id="in-est"><span>開設から3か月未満／前年に業務期間がない（見込みで入力）</span></label>
+      <div id="rx-actual">
+        <div class="field">
+          <label for="in-o">その他の診療科の処方箋（前年の合計）</label>
+          <div class="row"><input id="in-o" type="text" inputmode="numeric" autocomplete="off" placeholder="例：12000" aria-describedby="err-o"><span class="unit">枚</span></div>
+          <p class="err" id="err-o" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="in-e">眼科・耳鼻咽喉科・歯科の処方箋（前年の合計）</label>
+          <div class="row"><input id="in-e" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0（空欄は0）" aria-describedby="err-e"><span class="unit">枚</span></div>
+          <p class="hint">この3科は3分の2に換算して数えます。</p>
+          <p class="err" id="err-e" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="in-d">前年に薬局として業務を行った日数</label>
+          <div class="row"><input id="in-d" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300" aria-describedby="err-d"><span class="unit">日</span></div>
+          <p class="hint">調剤をしなかった日も、薬局として開けた日は数えます。</p>
+          <p class="err" id="err-d" role="alert" hidden></p>
+        </div>
+      </div>
+      <div id="rx-est" hidden>
+        <div class="field">
+          <label for="in-p">見込みの1日平均処方箋数</label>
+          <div class="row"><input id="in-p" type="text" inputmode="decimal" autocomplete="off" placeholder="例：45" aria-describedby="err-p"><span class="unit">枚/日</span></div>
+          <p class="hint">推定の方法は自治体の判断です。結果は「要確認」で表示します。</p>
+          <p class="err" id="err-p" role="alert" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>② 調剤に従事する薬剤師</legend>
+      <div class="field">
+        <label for="in-S">薬局で定める1週間の勤務時間（就業規則の常勤の時間）</label>
+        <div class="row"><input id="in-S" type="text" inputmode="decimal" autocomplete="off" placeholder="空欄＝32時間として計算" aria-describedby="err-S"><span class="unit">時間</span></div>
+        <p class="hint">32時間未満の場合や、定めがない場合は32時間で計算します。</p>
+        <p class="err" id="err-S" role="alert" hidden></p>
+      </div>
+      <p class="lab">薬剤師ごとの週の勤務時間（特定販売のみに従事する時間は除く）</p>
+      <div id="staff-list"></div>
+      <button type="button" class="btn small" id="add-staff">＋ 薬剤師を追加</button>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>③ 開店時間と不在時間</legend>
+      <div class="two">
+        <div class="field">
+          <label for="in-W">開店時間の1週間の合計</label>
+          <div class="row"><input id="in-W" type="text" inputmode="decimal" autocomplete="off" placeholder="例：55" aria-describedby="err-W"><span class="unit">時間</span></div>
+          <p class="err" id="err-W" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="in-D">1日の開店時間</label>
+          <div class="row"><input id="in-D" type="text" inputmode="decimal" autocomplete="off" placeholder="例：9" aria-describedby="err-D"><span class="unit">時間</span></div>
+          <p class="err" id="err-D" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="in-A">その日の薬剤師の不在時間（想定）</label>
+        <div class="row"><input id="in-A" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2（なしは0）" aria-describedby="err-A"><span class="unit">時間</span></div>
+        <p class="hint">在宅対応など「やむを得ず一時的」な不在のみ。休憩は含みません。</p>
+        <p class="err" id="err-A" role="alert" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>④ 要指導・一般用医薬品（OTC）の販売体制</legend>
+      <label class="check" for="in-otc10"><input type="checkbox" id="in-otc10"><span>要指導医薬品・一般用医薬品を販売する</span></label>
+      <div id="otc10-box" class="nest" hidden>
+        <div class="two">
+          <div class="field">
+            <label for="in-Wg">販売する開店時間の週合計</label>
+            <div class="row"><input id="in-Wg" type="text" inputmode="decimal" autocomplete="off" placeholder="例：72" aria-describedby="err-Wg"><span class="unit">時間</span></div>
+            <p class="err" id="err-Wg" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="in-Pg">情報提供場所の数（全体）</label>
+            <div class="row"><input id="in-Pg" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2" aria-describedby="err-Pg"><span class="unit">か所</span></div>
+            <p class="err" id="err-Pg" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="in-Hp">販売に従事する薬剤師の週の時間（合計）</label>
+            <div class="row"><input id="in-Hp" type="text" inputmode="decimal" autocomplete="off" placeholder="例：32" aria-describedby="err-Hp"><span class="unit">時間</span></div>
+            <p class="err" id="err-Hp" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="in-Hr">販売に従事する登録販売者の週の時間（合計）</label>
+            <div class="row"><input id="in-Hr" type="text" inputmode="decimal" autocomplete="off" placeholder="例：138（なしは0）" aria-describedby="err-Hr"><span class="unit">時間</span></div>
+            <p class="err" id="err-Hr" role="alert" hidden></p>
+          </div>
+        </div>
+        <label class="check" for="in-otc11"><input type="checkbox" id="in-otc11"><span>要指導医薬品・第1類医薬品も販売する</span></label>
+        <div id="otc11-box" class="nest" hidden>
+          <div class="two">
+            <div class="field">
+              <label for="in-W1">要指導・第1類を販売する開店時間の週合計</label>
+              <div class="row"><input id="in-W1" type="text" inputmode="decimal" autocomplete="off" placeholder="例：32" aria-describedby="err-W1"><span class="unit">時間</span></div>
+              <p class="err" id="err-W1" role="alert" hidden></p>
+            </div>
+            <div class="field">
+              <label for="in-P1">うち要指導・第1類の情報提供場所の数</label>
+              <div class="row"><input id="in-P1" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1" aria-describedby="err-P1"><span class="unit">か所</span></div>
+              <p class="err" id="err-P1" role="alert" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="in-Hp1">要指導・第1類の販売に従事する薬剤師の週の時間（合計）</label>
+            <div class="row"><input id="in-Hp1" type="text" inputmode="decimal" autocomplete="off" placeholder="例：32" aria-describedby="err-Hp1"><span class="unit">時間</span></div>
+            <p class="hint">第11号は薬剤師だけで数えます（登録販売者は含めません）。</p>
+            <p class="err" id="err-Hp1" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="results" id="results" aria-live="polite" aria-label="判定結果"></section>
+  </div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>上から順に入力すると、入力した項目だけ自動で判定します（計算ボタンは不要です）。入っていない項目は「入力待ち」と表示します。</p>
+    <ol>
+      <li>前年の処方箋数（その他／眼科・耳鼻咽喉科・歯科）と、前年に業務を行った日数を入れます。開設して3か月未満の場合は、チェックを入れて見込みの1日平均を入れます。</li>
+      <li>薬剤師ごとの週の勤務時間を入れます。薬局で定める常勤の時間（就業規則）がわかれば入れます。</li>
+      <li>開店時間の週合計・1日の開店時間・不在時間を入れると、週勤務時間と不在時間の上限も判定します。</li>
+      <li>OTCを販売する薬局は、④を入れると第10号・第11号も判定します。「結果をコピー」で内容を貼り付けられます。</li>
+    </ol>
+    <p>例：前年12,000枚・300日なら1日平均40枚で必要員数は1人、12,001枚なら2人です。薬剤師が週40・24・32時間（定める時間は40時間）なら、常勤換算は2.4人です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>根拠は「薬局並びに店舗販売業及び配置販売業の業務を行う体制を定める省令」（昭和39年厚生省令第3号）第1条第1項です。このツールは数値で判定できる第2号・第6号・第7号・第10号・第11号を扱います。</p>
+    <ul>
+      <li><b>必要員数（第2号）</b>：1日平均処方箋数 ÷ 40 を切り上げた人数（最低1人）。1日平均は、前年の（その他＋眼科・耳鼻咽喉科・歯科×2/3）を前年に業務を行った日数で割ります。</li>
+      <li><b>常勤換算</b>：1人あたり min(1, 週勤務時間 ÷ max(定める時間, 32))。国の通知（平成11年2月16日付 医薬企第16号）の考え方です。合計は小数第1位まで（第2位以下は切り捨て）で表示し、判定は端数を切らずに行います。</li>
+      <li><b>週勤務時間（第6号）</b>：薬剤師の週勤務時間の合計 ≧ 開店時間の週合計（常勤換算と違い、1人1.0の上限はありません）。</li>
+      <li><b>不在時間（第7号）</b>：1日の不在時間の上限は「4時間」と「1日の開店時間の2分の1」の短いほう。ちょうどは適合です。</li>
+      <li><b>OTC（第10号・第11号）</b>：（薬剤師＋登録販売者の週時間）÷ 情報提供場所の数 ≧ 販売する開店時間の週合計。第11号は薬剤師だけの時間を要指導・第1類の場所の数で割ります。</li>
+    </ul>
+    <p>計算例：1日平均80.1枚なら 80.1÷40=2.0025 で必要3人です。現員が2.4人なら不足は0.6人で、定める時間が40時間なら非常勤の追加は週24時間（0.6×40）です。週あたりの開店が55時間で薬剤師の合計が54.9時間なら、あと0.1時間不足です。</p>
+    <p>「あと何枚」は、現員の整数部（2.4人なら2人）が受け持てる1日平均40枚×人数を超える枚数から逆算します（前年の取扱枚数ベース）。不足中・見込み入力・常勤換算が1未満のときは表示しません。</p>
+    <p>出典：<a href="https://laws.e-gov.go.jp/law/339M50000100003">e-Gov法令検索 体制省令</a>（令和8年5月1日施行の改正まで確認）、国の事務連絡「薬局薬剤師の員数の算出方法について（例示）」、豊橋市・鹿児島県・千葉県の公開資料。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは目安です。許可申請・体制確認の最終判断は、薬局を管轄する保健所（保健所設置市・特別区は市区の窓口）が行います。結果は必ず管轄の保健所に確認してください。</p>
+    <ul>
+      <li><b>常勤換算の数え方は自治体で異なります</b>（要確認）。国の方式は分母が max(定める時間, 32)、鹿児島県の様式は常に32時間（32時間以上は1人）です。豊橋市の記載例には、定める30時間を全て勤務する人を1と数える例があり、国の通知（32時間以上で常勤）と食い違います。このツールは両方を並べ、判定が分かれたときは少ないほう（国の方式）で不足と表示して「要確認」にします。</li>
+      <li><b>見込みで推定する場合</b>（要確認）：前年の業務期間がないか3か月未満の薬局は「推定による」とされていますが、具体的な推定方法と、いつ実績に切り替えるかは自治体の判断です。</li>
+      <li><b>研修中の登録販売者</b>（要確認）：第10号の時間に算入できるかは条文に区別がなく、自治体の判断です。</li>
+      <li><b>取扱処方箋数の届出・手数料</b>（要確認）：東京都は「前年の1日平均が40枚を超え、業務期間が3か月以上の薬局」が毎年3月31日までに届出、許可申請の手数料は新規34,100円・更新12,700円（都保健所所管の例）ですが、要否・期限・金額は自治体ごとに異なります。</li>
+      <li>旧規定「要指導・一般用を販売する開店時間が全体の2分の1以上」（ほか2つ）は、令和3年8月1日施行の改正で削除されたため判定しません。</li>
+      <li>第1号（開店時間中の常時勤務）・第3号〜第5号・第8号・第9号・指針や研修などは数字だけでは判定できないため、シフト表や手順書で確認してください。休憩のための外出は不在時間に当たりません。</li>
+      <li>参考：国の通知番号は、原本の表題が「医薬企第16号」、同じ資料内の事務連絡では「第17号」と書かれています。鹿児島県様式の端数は小数第2位切り捨てです。管理者が派遣でないことの根拠通知（医薬発第1331号）は福岡市の基準で確認し、原本は確認できていません。一部の自治体の手引きは確認できていません。</li>
+      <li>特定販売のみに従事する時間、調剤に従事しない薬剤師の時間は入れません。週の勤務時間は「通常の勤務体制の1週間あたり」で、一時的な休暇は除きます。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>処方箋40枚で薬剤師は何人必要ですか？</h3>
+    <p>1日平均40枚までは1人、40枚を超えると2人、80枚を超えると3人です（40枚ちょうどは1人）。前年の総枚数を前年に業務を行った日数で割って判定します。</p>
+    <h3>眼科・耳鼻咽喉科・歯科の処方箋はどう数えますか？</h3>
+    <p>この3科の処方箋は枚数に3分の2を掛けて数えます。たとえば眼科だけで1日60枚なら、換算して40枚です。</p>
+    <h3>常勤換算は自治体によって違いますか？</h3>
+    <p>違いが出ることがあります。国の方式と鹿児島県の様式で数が変わるときは、このツールが両方を表示します。そのうえで判定が分かれたときは、安全側の国の方式で不足と表示して「要確認」とします。管轄の保健所に確認してください。</p>
+    <h3>薬剤師の不在時間は何時間までですか？</h3>
+    <p>1日あたり、4時間と「その日の開店時間の2分の1」のうち短いほうまでです。9時間開ける日は4時間、6時間なら3時間が上限です。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   時間は 0.01 時間単位の整数、常勤換算は「分子（整数）÷分母（整数）」で扱う（浮動小数の誤差なし）。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function bad(error, fix) { return { err: { error: error, fix: fix } }; }
+  function fmtNum(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 }); }
+
+  /** kind:"int"（整数）／"dec"（小数第2位まで。0.01単位の整数を返す）。opt: gt0, min, max（返す単位で）, maxText */
+  function parseVal(raw, label, opt) {
+    var t = norm(raw);
+    if (t === "") return { empty: true };
+    if (t.charAt(0) === "-") return bad(label + "がマイナスです。", "0以上の数で入力してください。");
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) return bad(label + "を数として読み取れません。", "半角の数字で入力してください（例：40）。");
+    var parts = t.split(".");
+    var ip = parts[0] || "0", fp = parts[1] || "";
+    if (ip.replace(/^0+/, "").length > 9) return bad(label + "が大きすぎます。", (opt.maxText || fmtNum(opt.max)) + "以下で入力してください。");
+    var v;
+    if (opt.kind === "int") {
+      if (/[1-9]/.test(fp)) return bad(label + "に小数は使えません。", "整数で入力してください（例：300）。");
+      v = Number(ip);
+    } else {
+      if (fp.length > 2 && /[1-9]/.test(fp.slice(2))) return bad(label + "は小数第2位までしか使えません。", "小数第2位までで入力してください（例：31.99）。");
+      v = Number(ip) * 100 + Number((fp + "00").slice(0, 2));
+    }
+    if (opt.gt0 && v <= 0) return bad(label + "が0です。", "0より大きい数で入力してください。");
+    if (opt.min !== undefined && v < opt.min) return bad(label + "が小さすぎます。", fmtNum(opt.min) + "以上で入力してください。");
+    if (opt.max !== undefined && v > opt.max) return bad(label + "が大きすぎます。", (opt.maxText || fmtNum(opt.max)) + "以下で入力してください。");
+    return { v: v };
+  }
+
+  /** num/den（非負の整数）を小数 digits 桁で切り捨てた文字列。割り切れないときは末尾に「…」 */
+  function fracText(num, den, digits) {
+    var scale = Math.pow(10, digits);
+    var q = Math.floor(num * scale / den);
+    var exact = q * den === num * scale;
+    var s = (q / scale).toFixed(digits);
+    if (s.indexOf(".") >= 0) s = s.replace(/\.?0+$/, "");
+    return s + (exact ? "" : "…");
+  }
+
+  function fteObj(N, denC) {
+    var floor10 = Math.floor(N * 10 / denC);
+    return {
+      N: N, denC: denC, denH: denC / 100, sum: N / denC, floor: Math.floor(N / denC),
+      sumText: (floor10 / 10).toFixed(1), exactText: fracText(N, denC, 4)
+    };
+  }
+
+  var REMOVED_TEXT = "旧規定（要指導・第1類・一般用を販売する開店時間の「2分の1以上」など3つ）は、令和3年8月1日施行の改正（薬生発0701第15号）で削除済みのため、判定しません。";
+
+  function calc(inp) {
+    inp = inp || {};
+    var errs = [], anyIn = false;
+    function get(key, raw, label, opt) {
+      var r = parseVal(raw, label, opt);
+      if (r.empty) return null;
+      anyIn = true;
+      if (r.err) { errs.push({ field: key, error: r.err.error, fix: r.err.fix }); return null; }
+      return r.v;
+    }
+    var est = !!inp.estimated;
+    var o = null, e = null, d = null, pc = null;
+    if (est) {
+      pc = get("p", inp.p, "見込みの1日平均", { kind: "dec", max: 10000000, maxText: "100,000" });
+    } else {
+      o = get("o", inp.o, "その他の処方箋数", { kind: "int", max: 99999999 });
+      e = get("e", inp.e, "眼科・耳鼻咽喉科・歯科の処方箋数", { kind: "int", max: 99999999 });
+      d = get("d", inp.d, "業務を行った日数", { kind: "int", min: 1, max: 366 });
+    }
+    var Sc = get("S", inp.S, "定める週勤務時間", { kind: "dec", gt0: true, max: 16800, maxText: "168" });
+    var hs = [], rows = inp.staff || [];
+    for (var i = 0; i < rows.length; i++) {
+      var hv = get("h" + i, rows[i], "薬剤師" + (i + 1) + "の週勤務時間", { kind: "dec", max: 16800, maxText: "168" });
+      if (hv !== null) hs.push(hv);
+    }
+    var Wc = get("W", inp.W, "開店時間の週合計", { kind: "dec", gt0: true, max: 16800, maxText: "168" });
+    var Dc = get("D", inp.D, "1日の開店時間", { kind: "dec", gt0: true, max: 2400, maxText: "24" });
+    var Ac = get("A", inp.A, "不在時間", { kind: "dec", max: 2400, maxText: "24" });
+    if (Dc !== null && Ac !== null && Ac > Dc) {
+      errs.push({ field: "A", error: "不在時間が開店時間を超えています。", fix: "不在時間を1日の開店時間以下で入力してください。" });
+    }
+    var Wg = null, Pg = null, Hp = null, Hr = null, W1 = null, P1 = null, Hp1 = null;
+    var o10 = !!inp.otc10, o11 = !!inp.otc10 && !!inp.otc11;
+    if (o10) {
+      Wg = get("Wg", inp.Wg, "販売する開店時間の週合計", { kind: "dec", gt0: true, max: 16800, maxText: "168" });
+      Pg = get("Pg", inp.Pg, "情報提供場所の数", { kind: "int", min: 1, max: 99 });
+      Hp = get("Hp", inp.Hp, "薬剤師のOTC販売時間", { kind: "dec", max: 1000000, maxText: "10,000" });
+      Hr = get("Hr", inp.Hr, "登録販売者のOTC販売時間", { kind: "dec", max: 1000000, maxText: "10,000" });
+    }
+    if (o11) {
+      W1 = get("W1", inp.W1, "要指導・第1類を販売する開店時間の週合計", { kind: "dec", gt0: true, max: 16800, maxText: "168" });
+      P1 = get("P1", inp.P1, "要指導・第1類の情報提供場所の数", { kind: "int", min: 1, max: 99 });
+      Hp1 = get("Hp1", inp.Hp1, "要指導・第1類に従事する薬剤師の時間", { kind: "dec", max: 1000000, maxText: "10,000" });
+      if (o10 && Pg !== null && P1 !== null && P1 > Pg) {
+        errs.push({ field: "P1", error: "要指導・第1類の場所の数が、全体の場所の数より多くなっています。", fix: "全体（" + Pg + "か所）以下で入力してください。" });
+      }
+    }
+    if (errs.length) return { ok: false, errors: errs, error: errs[0].error, fix: errs[0].fix };
+    if (!anyIn) return { ok: false, empty: true };
+
+    var r = { ok: true };
+
+    /* ---- 必要員数（第2号） ---- */
+    var rx = { state: "none", estimated: est, req: null };
+    var num = 0;
+    if (est) {
+      if (pc !== null) {
+        rx.state = "ready";
+        rx.req = Math.max(1, Math.floor((pc + 3999) / 4000));
+        rx.avgText = fracText(pc, 100, 2);
+        rx.over40 = pc > 4000;
+        rx.pc = pc;
+      }
+    } else if (o !== null || e !== null || d !== null) {
+      if ((o === null && e === null) || d === null) {
+        rx.state = "pending";
+        rx.reason = d === null ? "前年に業務を行った日数を入れてください。" : "前年の処方箋数を入れてください。";
+      } else {
+        num = 3 * (o || 0) + 2 * (e || 0);
+        var den = 120 * d;
+        rx.state = "ready";
+        rx.req = Math.max(1, Math.floor((num + den - 1) / den));
+        rx.avgText = fracText(num, 3 * d, 3);
+        rx.over40 = num > den;
+      }
+    }
+    r.rx = rx;
+
+    /* ---- 常勤換算 ---- */
+    var fte = { state: "none", count: hs.length };
+    if (hs.length) {
+      var denNat = Math.max(Sc || 3200, 3200);
+      var Nn = 0, Nk = 0, Nt = 0;
+      for (var j = 0; j < hs.length; j++) {
+        Nn += Math.min(hs[j], denNat);
+        Nk += Math.min(hs[j], 3200);
+        Nt += (Sc !== null && Sc < 3200 && hs[j] >= Sc) ? 3200 : Math.min(hs[j], 3200);
+      }
+      fte.state = "ready";
+      fte.nat = fteObj(Nn, denNat);
+      fte.kag = fteObj(Nk, 3200);
+      fte.toyo = (Sc !== null && Sc < 3200 && Nt > Nn) ? fteObj(Nt, 3200) : null;
+    }
+    r.fte = fte;
+
+    /* ---- 員数の判定 ---- */
+    var head = { state: "none", status: "none" };
+    if (rx.state === "ready" && fte.state === "ready") {
+      var nat = fte.nat, kag = fte.kag, toyo = fte.toyo;
+      var natOk = nat.N >= rx.req * nat.denC;
+      var kagOk = kag.N >= rx.req * kag.denC;
+      var toyoOk = !!toyo && toyo.N >= rx.req * toyo.denC;
+      var split = !natOk && (kagOk || toyoOk);
+      var shortC = Math.max(0, rx.req * nat.denC - nat.N);
+      head = {
+        state: "ready", req: rx.req, estimated: est,
+        natOk: natOk, kagOk: kagOk, toyoOk: toyoOk, split: split,
+        status: natOk ? (est ? "confirm" : "ok") : (split ? "confirm" : "ng"),
+        shortPersons: shortC / nat.denC, addHours: shortC / 100, addPersonsMin: Math.ceil(shortC / nat.denC)
+      };
+    } else if (rx.state === "pending" || fte.state === "ready" || rx.state === "ready") {
+      head.state = "pending";
+    }
+    r.head = head;
+
+    /* ---- あと何枚（安全側＝国方式の現員で） ---- */
+    var more = { state: "none" };
+    if (head.state === "ready") {
+      if (est) more = { state: "hidden", reason: "見込み（推定）で入力しているため、あと何枚は出しません。" };
+      else if (!head.natOk) more = { state: "hidden", reason: "現員が不足しているため、あと何枚ではなく不足を表示しています。" };
+      else {
+        var k = fte.nat.floor;
+        var slack = 120 * k * d - num;
+        more = {
+          state: "ready", k: k, capDaily: 40 * k,
+          other: Math.floor(slack / 3) + 1, ent: Math.floor(slack / 2) + 1,
+          marginDaily: fracText(slack, 3 * d, 2)
+        };
+      }
+    }
+    r.more = more;
+
+    /* ---- 第6号 ---- */
+    var w6 = { state: "none", status: "none" };
+    if (Wc !== null) {
+      if (!hs.length) w6.state = "pending";
+      else {
+        var sumC = 0;
+        for (var a = 0; a < hs.length; a++) sumC += hs[a];
+        w6 = {
+          state: "ready", status: sumC >= Wc ? "ok" : "ng", sumH: sumC / 100, W: Wc / 100,
+          shortH: Math.max(0, Wc - sumC) / 100, surplusH: Math.max(0, sumC - Wc) / 100
+        };
+      }
+    }
+    r.w6 = w6;
+
+    /* ---- 第7号 ---- */
+    var a7 = { state: "none", status: "none" };
+    if (Dc !== null) {
+      var lim2 = Math.min(800, Dc); /* 上限×200 */
+      a7 = { state: "pending", status: "none", limitH: lim2 / 200, D: Dc / 100 };
+      if (Ac !== null) {
+        a7.state = "ready"; a7.A = Ac / 100;
+        a7.status = 2 * Ac <= lim2 ? "ok" : "ng";
+        a7.overH = Math.max(0, 2 * Ac - lim2) / 200;
+      }
+    } else if (Ac !== null) {
+      a7 = { state: "pending", status: "none" };
+    }
+    r.a7 = a7;
+
+    /* ---- 第10号・第11号 ---- */
+    var otc10 = { state: "none", status: "none" };
+    if (o10) {
+      if (Wg !== null && Pg !== null && (Hp !== null || Hr !== null)) {
+        var hc = (Hp || 0) + (Hr || 0);
+        otc10 = {
+          state: "ready", status: hc >= Wg * Pg ? "ok" : "ng", perPlace: hc / Pg / 100, need: Wg / 100, Pg: Pg,
+          total: hc / 100, shortH: Math.max(0, Wg * Pg - hc) / 100, hasR: (Hr || 0) > 0
+        };
+        if (otc10.status === "ok" && otc10.hasR) otc10.status = "confirm";
+      } else otc10 = { state: "pending", status: "none" };
+    }
+    r.otc10 = otc10;
+    var otc11 = { state: "none", status: "none" };
+    if (o11) {
+      if (W1 !== null && P1 !== null && Hp1 !== null) {
+        otc11 = {
+          state: "ready", status: Hp1 >= W1 * P1 ? "ok" : "ng", perPlace: Hp1 / P1 / 100, need: W1 / 100, P1: P1,
+          total: Hp1 / 100, shortH: Math.max(0, W1 * P1 - Hp1) / 100
+        };
+      } else otc11 = { state: "pending", status: "none" };
+    }
+    r.otc11 = otc11;
+
+    /* ---- 一人薬剤師 ---- */
+    var solo = { active: hs.length === 1 };
+    if (solo.active) {
+      solo.avgOk = rx.state === "ready" ? (est ? rx.pc <= 4000 : num <= 120 * d) : null;
+      solo.hoursOk = Wc !== null ? hs[0] >= Wc : null;
+      solo.breakNote = true;
+    }
+    r.solo = solo;
+
+    /* ---- 全体 ---- */
+    var items = [head, w6, a7, otc10, otc11], ng = false, conf = false, anyReady = false;
+    if (est && rx.state === "ready") { conf = true; anyReady = true; }
+    for (var q = 0; q < items.length; q++) {
+      if (items[q].state === "ready") {
+        anyReady = true;
+        if (items[q].status === "ng") ng = true;
+        if (items[q].status === "confirm") conf = true;
+      }
+    }
+    var reasons = [];
+    if (head.split) reasons.push("常勤換算の数え方（国の方式／鹿児島県様式など）で判定が分かれます。安全側の国の方式では不足です。管轄の保健所に確認してください。");
+    if (est && rx.state === "ready") reasons.push("前年の実績がなく見込みで推定しています（推定の方法は自治体の判断）。管轄の保健所に確認してください。");
+    if (otc10.state === "ready" && otc10.hasR) reasons.push("第10号は登録販売者の時間を含みます（研修中の登録販売者を算入できるかは自治体の判断）。管轄の保健所に確認してください。");
+    var overall;
+    if (!anyReady) overall = { status: "none", text: "入力を続けると判定が出ます。" };
+    else if (ng) overall = { status: "ng", text: "基準に足りない項目があります。" + reasons.join("") };
+    else if (conf) overall = { status: "confirm", text: "要確認の項目があります。" + reasons.join("") };
+    else overall = { status: "ok", text: "入力した項目は、数値の上では基準を満たす見込みです（目安）。最終判断は管轄の保健所に確認してください。" };
+    r.overall = overall;
+    r.removedRule = { judged: false, text: REMOVED_TEXT };
+    if (anyReady || rx.state === "ready" || fte.state === "ready") r.copy = copyText(r);
+    return r;
+  }
+
+  var ST = { ok: "満たす見込み", ng: "不足", confirm: "要確認" };
+
+  function copyText(r) {
+    var L = ["【薬局 薬剤師人員体制の確認（目安）】", "総合：" + r.overall.text];
+    if (r.rx.state === "ready") {
+      L.push("必要員数：" + r.rx.req + "人（1日平均 " + r.rx.avgText + "枚" + (r.rx.estimated ? "・見込みによる推定／要確認" : "") + "）");
+    }
+    if (r.fte.state === "ready") {
+      var f = r.fte;
+      var s = "常勤換算：国方式 " + f.nat.sumText + "人（分母" + f.nat.denH + "時間）／鹿児島県様式 " + f.kag.sumText + "人（分母32時間）";
+      if (f.toyo) s += "／豊橋市記載例の数え方 " + f.toyo.sumText + "人";
+      L.push(s);
+    }
+    var h = r.head;
+    if (h.state === "ready") {
+      if (h.status === "ng") L.push("員数（第2号）：不足 " + fmtNum(h.shortPersons) + "人分（新たに加えるなら週" + fmtNum(h.addHours) + "時間・最少" + h.addPersonsMin + "人の追加）");
+      else if (h.status === "confirm") {
+        var why = h.split ? "方式で判定が分かれます。国方式では不足 " + fmtNum(h.shortPersons) + "人分（追加は週" + fmtNum(h.addHours) + "時間）、鹿児島県様式などでは必要員数以上。安全側の国方式を採用" : "見込みによる推定のため断定できません";
+        L.push("員数（第2号）：要確認（" + why + "）。管轄の保健所に確認してください。");
+      } else L.push("員数（第2号）：国方式・鹿児島県様式のどちらでも必要員数以上の見込み");
+    }
+    if (r.more.state === "ready") L.push("あと何枚：前年の年間枚数があと" + fmtNum(r.more.other) + "枚（その他）／" + fmtNum(r.more.ent) + "枚（眼科・耳鼻咽喉科・歯科）増えると必要員数が" + (r.more.k + 1) + "人以上になります");
+    if (r.w6.state === "ready") L.push("週勤務時間（第6号）：合計" + fmtNum(r.w6.sumH) + "時間／開店" + fmtNum(r.w6.W) + "時間 → " + (r.w6.status === "ok" ? "満たす見込み" : "不足（あと" + fmtNum(r.w6.shortH) + "時間）"));
+    if (r.a7.state === "ready") L.push("不在時間（第7号）：想定" + fmtNum(r.a7.A) + "時間／上限" + fmtNum(r.a7.limitH) + "時間 → " + (r.a7.status === "ok" ? "上限以内" : "超過（" + fmtNum(r.a7.overH) + "時間）"));
+    if (r.otc10.state === "ready") L.push("OTC（第10号）：1か所あたり" + fmtNum(r.otc10.perPlace) + "時間／必要" + fmtNum(r.otc10.need) + "時間 → " + (r.otc10.status === "ok" ? "満たす見込み" : r.otc10.status === "confirm" ? "満たす見込み（要確認）" : "不足（週" + fmtNum(r.otc10.shortH) + "時間分）") + (r.otc10.hasR ? "（登録販売者の時間を含む。研修中の扱いは要確認。管轄の保健所に確認してください）" : ""));
+    if (r.otc11.state === "ready") L.push("OTC（第11号）：1か所あたり" + fmtNum(r.otc11.perPlace) + "時間／必要" + fmtNum(r.otc11.need) + "時間 → " + (r.otc11.status === "ok" ? "満たす見込み" : "不足（週" + fmtNum(r.otc11.shortH) + "時間分）"));
+    L.push("※常勤換算の数え方は自治体で異なります。最終判断は管轄の保健所に確認してください。");
+    L.push("（体制省令 第1条第1項。nhonyx.com の計算結果）");
+    return L.join("\n");
+  }
+
+  return { norm: norm, parseVal: parseVal, fmtNum: fmtNum, fracText: fracText, calc: calc, copyText: copyText, ST: ST };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc, F = C.fmtNum;
+  var STORE = "pharmacy-pharmacist-staffing-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var KEYS = ["o", "e", "d", "p", "S", "W", "D", "A", "Wg", "Pg", "Hp", "Hr", "W1", "P1", "Hp1"];
+  var staffList = $("staff-list"), resEl = $("results"), staffSeq = 0, lastCopy = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ---------- 薬剤師の行 ---------- */
+  function addStaff(value) {
+    var id = staffSeq++;
+    var row = document.createElement("div");
+    row.className = "staff-row";
+    row.innerHTML =
+      '<div class="row"><span class="name"></span>' +
+      '<input id="in-h' + id + '" type="text" inputmode="decimal" autocomplete="off" placeholder="例：40" aria-label="薬剤師の週勤務時間">' +
+      '<span class="unit">時間</span>' +
+      '<button type="button" class="btn small" aria-label="この行を削除">削除</button></div>' +
+      '<p class="err" role="alert" hidden></p>';
+    staffList.appendChild(row);
+    var inp = row.querySelector("input");
+    inp.value = value || "";
+    inp.addEventListener("input", render);
+    row.querySelector("button").addEventListener("click", function () {
+      if (staffList.children.length > 1) { staffList.removeChild(row); } else { inp.value = ""; }
+      renumber(); render();
+    });
+    renumber();
+    return inp;
+  }
+  function renumber() {
+    var rows = staffList.children;
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].querySelector(".name").textContent = "薬剤師" + (i + 1);
+      rows[i].querySelector("input").setAttribute("aria-label", "薬剤師" + (i + 1) + "の週勤務時間");
+      rows[i].querySelector("button").setAttribute("aria-label", "薬剤師" + (i + 1) + "の行を削除");
+    }
+  }
+  function staffValues() {
+    var v = [], inputs = staffList.querySelectorAll("input");
+    for (var i = 0; i < inputs.length; i++) v.push(inputs[i].value);
+    return v;
+  }
+
+  /* ---------- 入力の読み取り・保存 ---------- */
+  function readInput() {
+    var x = { estimated: $("in-est").checked, otc10: $("in-otc10").checked, otc11: $("in-otc11").checked, staff: staffValues() };
+    KEYS.forEach(function (k) { x[k] = $("in-" + k).value; });
+    return x;
+  }
+  function save(x) { try { localStorage.setItem(STORE, JSON.stringify(x)); } catch (e) {} }
+  function load() {
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+    if (v && typeof v === "object") {
+      KEYS.forEach(function (k) { if (typeof v[k] === "string") $("in-" + k).value = v[k]; });
+      $("in-est").checked = !!v.estimated; $("in-otc10").checked = !!v.otc10; $("in-otc11").checked = !!v.otc11;
+      if (Array.isArray(v.staff) && v.staff.length) v.staff.slice(0, 30).forEach(function (s) { addStaff(typeof s === "string" ? s : ""); });
+    }
+    if (!staffList.children.length) { addStaff(""); addStaff(""); }
+  }
+
+  function showVis(x) {
+    $("rx-actual").hidden = x.estimated;
+    $("rx-est").hidden = !x.estimated;
+    $("otc10-box").hidden = !x.otc10;
+    $("otc11-box").hidden = !(x.otc10 && x.otc11);
+  }
+
+  /* ---------- エラー（赤字は入力エラーだけ） ---------- */
+  function showErrors(r) {
+    var map = {};
+    if (r && r.errors) r.errors.forEach(function (er) { if (!map[er.field]) map[er.field] = er; });
+    KEYS.forEach(function (k) {
+      var el = $("err-" + k), inp = $("in-" + k), er = map[k];
+      el.textContent = er ? er.error + er.fix : "";
+      el.hidden = !er;
+      if (er) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+    var rows = staffList.children;
+    for (var i = 0; i < rows.length; i++) {
+      var er2 = map["h" + i], el2 = rows[i].querySelector(".err"), in2 = rows[i].querySelector("input");
+      el2.textContent = er2 ? er2.error + er2.fix : "";
+      el2.hidden = !er2;
+      if (er2) in2.setAttribute("aria-invalid", "true"); else in2.removeAttribute("aria-invalid");
+    }
+  }
+
+  /* ---------- 結果の描画 ---------- */
+  function badge(st) { return '<span class="badge">' + (C.ST[st] || "") + "</span>"; }
+  function box(label, val, unit) { return '<div class="box"><small>' + label + "</small><b>" + val + (unit ? "<span>" + unit + "</span>" : "") + "</b></div>"; }
+
+  function headHtml(r) {
+    var h = r.head, rx = r.rx, f = r.fte, m = r.more, s = "";
+    var st = h.state === "ready" ? h.status : "none";
+    s += '<div class="item st-' + st + '"><h3>① 薬剤師の員数（第2号）' + (st !== "none" ? badge(st) : "") + "</h3>";
+    var bx = "";
+    if (rx.state === "ready") bx += box("必要員数" + (rx.estimated ? "（推定・要確認）" : ""), rx.req, "人") + box("1日平均（換算後）", rx.avgText, "枚");
+    if (f.state === "ready") bx += box("現員（常勤換算・国の方式）", f.nat.sumText, "人");
+    if (bx) s += '<div class="big">' + bx + "</div>";
+    if (rx.state === "pending") s += '<p class="refbox">' + esc(rx.reason) + "</p>";
+    if (rx.state === "none") s += '<p class="refbox">前年の処方箋数と業務日数を入れると、必要員数が出ます。</p>';
+    if (f.state === "none") s += '<p class="refbox">薬剤師の週勤務時間を入れると、常勤換算が出ます。</p>';
+    if (f.state === "ready") {
+      var judge = function (ok) { return rx.state === "ready" ? (ok ? "必要員数を満たす" : "不足") : "判定は入力待ち"; };
+      var line = function (name, o, denText, ok) {
+        var ex = (o.exactText !== String(Number(o.sumText))) ? "（正確には" + o.exactText + "）" : "";
+        return '<div class="mr"><span class="mn">' + name + '</span><span class="mv"><b>' + o.sumText + "人</b>" + ex + "　分母：" + denText + "　→ " + judge(ok) + "</span></div>";
+      };
+      s += '<div class="mlist">' + line("国の方式（既定・判定に使用）", f.nat, f.nat.denH + "時間", h.natOk) + line("鹿児島県様式（参考）", f.kag, "32時間", h.kagOk);
+      if (f.toyo) s += line("豊橋市記載例の数え方（参考）", f.toyo, "32時間（定める時間を全て勤務する人は1）", h.toyoOk);
+      s += "</div>";
+    }
+    if (h.state === "ready") {
+      if (h.split) {
+        s += '<div class="warnbox"><b>要確認：</b>国の方式では不足（' + F(h.shortPersons) + "人分）ですが、" + (h.kagOk ? "鹿児島県様式" : "豊橋市の数え方") + "では必要員数を満たします。数え方は自治体で異なるため、<b>安全側として国の方式で不足と表示</b>しています。<b>管轄の保健所に確認してください。</b></div>";
+      }
+      if (rx.estimated) s += '<div class="warnbox"><b>要確認：</b>前年の実績がなく見込みで推定しています。推定の方法と実績への切替時期は自治体の判断です。<b>管轄の保健所に確認してください。</b></div>';
+      if (!h.natOk) {
+        s += '<p class="calc">国の方式で不足：' + F(h.shortPersons) + "人分。新たに加えるなら週" + F(h.addHours) + "時間分（最少" + h.addPersonsMin + "人。1人あたり週" + f.nat.denH + "時間まで数えられます）。</p>";
+        s += '<p class="hint">追加した時間は、週勤務時間（第6号）の合計にも加わります。</p>';
+      } else if (!rx.estimated) {
+        s += "<p>国の方式・鹿児島県様式のどちらでも必要員数以上です。</p>";
+      }
+      if (m.state === "ready") {
+        s += '<p class="calc">あと何枚：前年の年間枚数があと ' + F(m.other) + " 枚（その他）／" + F(m.ent) + " 枚（眼科・耳鼻咽喉科・歯科）増えると、必要員数が " + (m.k + 1) + " 人になります。</p>";
+        s += '<p class="hint">現員の整数部は' + m.k + "人で、1日平均" + m.capDaily + "枚まで対応できます（" + (m.marginDaily === "0" ? "今は上限ちょうどで、余裕はありません" : "1日平均であと" + m.marginDaily + "枚の余裕") + "）。</p>";
+      } else if (m.state === "hidden") s += '<p class="hint">' + esc(m.reason) + "</p>";
+    }
+    return s + "</div>";
+  }
+
+  function simpleItem(title, o, bodyFn, id) {
+    var st = o.state === "ready" ? o.status : "none";
+    var s = '<div' + (id ? ' id="' + id + '"' : "") + ' class="item st-' + st + '"><h3>' + title + (st !== "none" ? badge(st) : "") + "</h3>";
+    return s + bodyFn() + "</div>";
+  }
+
+  function render() {
+    var x = readInput();
+    showVis(x);
+    save(x);
+    var r = C.calc(x);
+    showErrors(r);
+    var copyBtn = $("copy");
+    if (!r.ok) {
+      lastCopy = "";
+      resEl.innerHTML = '<div class="card"><p class="placeholder">' + (r.empty ? "入力すると、ここに結果が出ます。" : "赤字の入力を直すと、結果が出ます。") + "</p></div>";
+      return;
+    }
+    lastCopy = r.copy || "";
+    var s = '<div class="card">';
+    var ov = r.overall;
+    if (ov.status === "none") {
+      s += '<div class="banner st-none"><p>入力を続けると判定が出ます。入っていない項目は「入力待ち」と表示します。</p></div>';
+    } else {
+      s += '<div class="banner st-' + ov.status + '"><span class="badge" id="ov-badge">' + (ov.status === "ok" ? "満たす見込み" : ov.status === "ng" ? "不足あり" : "要確認") + "</span><p>" + esc(ov.text) + "</p></div>";
+    }
+    s += '<div class="copyrow"><button type="button" class="btn" id="copy"' + (lastCopy ? "" : " disabled") + ">結果をコピー</button></div>";
+    s += headHtml(r);
+
+    s += simpleItem("② 週勤務時間（第6号）", r.w6, function () {
+      var w = r.w6;
+      if (w.state === "none") return '<p class="refbox">開店時間の週合計と薬剤師の週勤務時間を入れると判定します。</p>';
+      if (w.state === "pending") return '<p class="refbox">薬剤師の週勤務時間を入れてください。</p>';
+      return '<p class="calc">薬剤師の合計 ' + F(w.sumH) + " 時間 ／ 開店 " + F(w.W) + " 時間</p>" +
+        (w.status === "ok" ? "<p>開店時間の合計以上です（余り " + F(w.surplusH) + " 時間）。</p>" : "<p>あと " + F(w.shortH) + " 時間不足です（週の合計）。</p>") +
+        '<p class="hint">この合計は1人1.0の上限なしの生の時間です。第1号（常時勤務）の穴は別に確認します。</p>';
+    });
+    s += simpleItem("③ 不在時間の上限（第7号）", r.a7, function () {
+      var a = r.a7;
+      if (a.state === "none") return '<p class="refbox">1日の開店時間と想定する不在時間を入れると判定します。</p>';
+      var t = '<p class="calc">上限 ' + F(a.limitH) + " 時間（4時間と開店時間の半分の短いほう）</p>";
+      if (a.state === "pending") return t + '<p class="refbox">想定する不在時間を入れてください（なしは0）。</p>';
+      return t + "<p>想定 " + F(a.A) + " 時間 → " + (a.status === "ok" ? "上限以内です。" : F(a.overH) + " 時間超過です。") + '</p><p class="hint">不在が「やむを得ず・一時的」に当たるか、事前届出・掲示・閉鎖の運用は保健所の確認事項です。</p>';
+    }, "item-a7");
+    if (x.otc10) {
+      s += simpleItem("④ OTCの販売体制（第10号）", r.otc10, function () {
+        var o = r.otc10;
+        if (o.state !== "ready") return '<p class="refbox">販売する開店時間・場所の数・従事時間を入れると判定します。</p>';
+        return '<p class="calc">1か所あたり ' + F(o.perPlace) + " 時間 ／ 必要 " + F(o.need) + " 時間（合計" + F(o.total) + "時間÷" + o.Pg + "か所）</p>" +
+          (o.status !== "ng" ? "<p>数値の上では満たす見込みです。</p>" : "<p>週あと " + F(o.shortH) + " 時間分（薬剤師または登録販売者の従事時間）が不足です。</p>") +
+          (o.hasR ? '<div class="warnbox"><b>要確認：</b>登録販売者の時間を含みます。研修中の登録販売者を算入できるかは自治体の判断です。管轄の保健所に確認してください。</div>' : "");
+      });
+    }
+    if (x.otc10 && x.otc11) {
+      s += simpleItem("⑤ 要指導・第1類（第11号）", r.otc11, function () {
+        var o = r.otc11;
+        if (o.state !== "ready") return '<p class="refbox">販売する開店時間・場所の数・薬剤師の従事時間を入れると判定します。</p>';
+        return '<p class="calc">1か所あたり ' + F(o.perPlace) + " 時間 ／ 必要 " + F(o.need) + " 時間（薬剤師のみ " + F(o.total) + "時間÷" + o.P1 + "か所）</p>" +
+          (o.status === "ok" ? "<p>満たす見込みです。</p>" : "<p>週あと " + F(o.shortH) + " 時間分（薬剤師の従事時間）が不足です。</p>");
+      });
+    }
+    if (r.solo.active) {
+      var so = r.solo, yn = function (v) { return v === null ? "入力待ち" : v ? "○" : "×"; };
+      s += '<div id="item-solo" class="item st-' + (so.avgOk === false || so.hoursOk === false ? "ng" : "none") + '"><h3>一人薬剤師の場合</h3><ul>' +
+        "<li>1日平均40枚以下（員数）：" + yn(so.avgOk) + "</li>" +
+        "<li>週勤務時間が開店時間以上（第6号）：" + yn(so.hoursOk) + "</li>" +
+        "<li>開店時間中の常時勤務（第1号）：<b>要確認</b>（昼休みなどで抜けるときは閉局が必要。休憩は不在時間にできません）</li></ul></div>";
+    }
+    s += '<div class="refbox"><b>数値では判定できない項目（灰色＝参考）</b><ul>' +
+      "<li>第1号：開店時間中、薬剤師が常時勤務（シフト表に穴がないか）</li>" +
+      "<li>第3号・第4号：OTC販売時間中の常時勤務　第5号：相談体制</li>" +
+      "<li>第8号・第9号：不在時間中の連絡体制・近隣薬局の紹介など　第12〜14号：指針・研修・手順書</li>" +
+      "<li>管理薬剤師：常勤（定める時間の全て・週32時間以上）・派遣でない・他所で薬事の実務をしていない</li></ul></div>";
+    s += '<div class="warnbox"><b>確認が必要なこと（確認先：管轄の保健所）</b><ul>' +
+      "<li>常勤換算の数え方（国／鹿児島県様式／豊橋市の記載例で異なる）</li>" +
+      "<li>見込みによる推定の方法と、実績への切替時期</li>" +
+      "<li>研修中の登録販売者の時間の算入</li>" +
+      "<li>取扱処方箋数届の要否・期限、許可申請の手数料（自治体ごと）</li></ul></div>";
+    s += '<p class="hint">' + esc(r.removedRule.text) + "</p></div>";
+    resEl.innerHTML = s;
+    var cb = $("copy");
+    if (cb) cb.addEventListener("click", copyNow);
+  }
+
+  function copyNow() {
+    var text = lastCopy, btn = $("copy");
+    if (!text) return;
+    function done() {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { var b = $("copy"); if (b) b.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  KEYS.forEach(function (k) { $("in-" + k).addEventListener("input", render); });
+  ["in-est", "in-otc10", "in-otc11"].forEach(function (id) { $(id).addEventListener("change", render); });
+  $("add-staff").addEventListener("click", function () {
+    var inp = addStaff("");
+    render();
+    inp.focus();
+  });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
