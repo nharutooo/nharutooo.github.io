@@ -1,0 +1,884 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>旅行業登録の基準資産額・営業保証金を計算｜協会加入比較</title>
+<meta name="description" content="旅行業登録の基準資産額・営業保証金・弁済業務保証金分担金を種別と取引額から計算。協会加入と非加入の比較、不足額（増資額）、最低資本金の目安、管理者の人数まで一画面で確認できます。">
+<link rel="canonical" href="https://nhonyx.com/travel-agency-registration-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="旅行業登録 基準資産・営業保証金判定計算">
+<meta property="og:description" content="旅行業登録の基準資産額・営業保証金・弁済業務保証金分担金を種別と取引額から計算。協会加入と非加入の比較、不足額（増資額）、最低資本金の目安、管理者の人数まで一画面で確認できます。">
+<meta property="og:url" content="https://nhonyx.com/travel-agency-registration-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe;
+    --ok: #1b6b34; --ok-bg: #e6f4ea; --ok-line: #8cc79e;
+    --warn: #7a4300; --warn-bg: #fff1dc; --warn-line: #e8a848;
+    --gray-bg: #eef0f3; --b-warn-text: #3a2400;
+    --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40;
+      --ok: #81c995; --ok-bg: #1c3324; --ok-line: #3d7a52;
+      --warn: #f6c07a; --warn-bg: #3a2a12; --warn-line: #8a6226;
+      --gray-bg: #2a2f35; --b-warn-text: #fff1dc;
+      --err: #f28b82; --err-bg: #3b1f1e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+  .card > h2 { font-size: 18px; margin: 0 0 12px; line-height: 1.4; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  .field.wide { grid-column: 1 / -1; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; margin: 0 0 8px; }
+  .check input { width: 24px; height: 24px; margin: 0; flex: none; }
+  .office { display: grid; grid-template-columns: 1fr 1.4fr 48px; gap: 8px; align-items: start; margin-bottom: 10px; }
+  .office .err { grid-column: 1 / -1; margin-top: 0; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.icon { padding: 0; width: 48px; min-height: 48px; border-radius: 10px; border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .sub-label { font-size: 14px; color: var(--sub); margin: 0 0 4px; font-weight: 400; }
+
+  #results h2 { font-size: 20px; margin: 4px 0 12px; }
+  #results h3 { font-size: 17px; margin: 20px 0 8px; }
+  .placeholder { color: var(--sub); margin: 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cols.one { grid-template-columns: 1fr; }
+  .rcard { border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--card); min-width: 0; }
+  .rcard.s-ok { border-color: var(--ok-line); background: var(--ok-bg); }
+  .rcard.s-short, .rcard.s-check { border-color: var(--warn-line); background: var(--warn-bg); }
+  .rcard.s-pending { background: var(--gray-bg); }
+  .rcard h4 { margin: 0 0 6px; font-size: 16px; }
+  .kv { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; margin: 2px 0; font-size: 15px; }
+  .kv b { font-size: 15px; }
+  .big { color: var(--accent); font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .sub { color: var(--sub); font-size: 14px; }
+  .badge { display: inline-block; font-size: 14px; font-weight: 700; line-height: 1.5; border-radius: 8px; padding: 3px 12px; margin: 6px 0; }
+  .b-ok { background: var(--ok); color: var(--card); }
+  .b-warn { background: var(--warn-line); color: var(--b-warn-text); }
+  .b-gray { background: var(--sub); color: var(--card); }
+  .short { color: var(--warn); font-weight: 700; font-size: 17px; margin: 4px 0; }
+  .alt { border-top: 1px dashed var(--warn-line); margin-top: 8px; padding-top: 8px; font-size: 14px; }
+  .notice { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--text); border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
+  .notice b.tag { color: var(--warn); }
+  .notice p { margin: 4px 0; }
+  .ref { border: 1px solid var(--line); background: var(--gray-bg); border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
+  .ref p { margin: 4px 0; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.t th, table.t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t td.n { text-align: right; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .mrow { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin: 8px 0; }
+  .bigwarn { color: var(--warn); font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .flagline { font-weight: 700; color: var(--accent); margin: 8px 0; }
+
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 600px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid, .cols { grid-template-columns: 1fr; }
+    .office { grid-template-columns: 1fr 48px; }
+    .office .o-emp { grid-column: 1; grid-row: 1; }
+    .office .o-del { grid-column: 2; grid-row: 1; }
+    .office .o-scope { grid-column: 1 / -1; grid-row: 2; }
+    .big, .bigwarn { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>旅行業登録 基準資産・営業保証金判定計算</h1>
+  <p class="lead">登録の種別と取引額、貸借対照表の数字を入れると、営業保証金・分担金、基準資産額の合否と不足額、協会加入と非加入の違い、管理者の人数までまとめて確認できます（目安）。</p>
+
+  <section class="card" aria-labelledby="h-kind">
+    <h2 id="h-kind">1. 登録の種類</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="kind">区分</label>
+        <select id="kind">
+          <option value="travel">旅行業者（第1種〜地域限定）</option>
+          <option value="agent">旅行業者代理業</option>
+          <option value="arranger">旅行サービス手配業</option>
+        </select>
+      </div>
+      <div class="field" id="f-type">
+        <label for="type">種別</label>
+        <select id="type">
+          <option value="1">第1種旅行業</option>
+          <option value="2">第2種旅行業</option>
+          <option value="3" selected>第3種旅行業</option>
+          <option value="local">地域限定旅行業</option>
+        </select>
+      </div>
+      <div class="field" id="f-ptype" hidden>
+        <label for="ptype">所属する旅行業者の種別</label>
+        <select id="ptype">
+          <option value="1">第1種旅行業</option>
+          <option value="2">第2種旅行業</option>
+          <option value="3" selected>第3種旅行業</option>
+          <option value="local">地域限定旅行業</option>
+        </select>
+        <p class="hint">管理者の兼務特例の判定に使います。</p>
+      </div>
+      <div class="field" id="f-mode">
+        <label for="mode">手続</label>
+        <select id="mode">
+          <option value="new" selected>新規登録（取引額は見込額）</option>
+          <option value="renew">更新・変更登録（取引額は前事業年度の実績）</option>
+        </select>
+      </div>
+      <div class="field" id="f-person">
+        <label for="person">申請者</label>
+        <select id="person">
+          <option value="corp" selected>法人（貸借対照表）</option>
+          <option value="indiv">個人（財産に関する調書）</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-amount" aria-labelledby="h-amount">
+    <h2 id="h-amount">2. 取引額と協会加入</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="total">取引額（円）</label>
+        <input id="total" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100,000,000" aria-describedby="total-hint total-err">
+        <p class="hint" id="total-hint">旅行者から受け取る旅行代金の全額（手数料収入ではありません）。新規は年間の見込額。</p>
+        <p class="err" id="total-err" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-overseas">
+        <label for="overseas">うち海外募集型企画旅行の取引額（円・第1種のみ）</label>
+        <input id="overseas" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空欄" aria-describedby="overseas-hint overseas-err">
+        <p class="hint" id="overseas-hint">8億円以上で営業保証金に別表第二の加算があります。</p>
+        <p class="err" id="overseas-err" role="alert" hidden></p>
+      </div>
+      <div class="field wide" id="f-period">
+        <label class="check" for="odd"><input id="odd" type="checkbox">前事業年度が1年（365日）ではない</label>
+        <div id="f-days" hidden>
+          <label for="days">前事業年度の日数（1〜365）</label>
+          <input id="days" type="text" inputmode="numeric" autocomplete="off" placeholder="例：181" aria-describedby="days-hint days-err">
+          <p class="hint" id="days-hint">取引額×365÷日数に換算して区分を判定します（海外募集型にも同じ換算）。</p>
+          <p class="err" id="days-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field wide">
+        <label for="assoc">旅行業協会（JATA・ANTA）</label>
+        <select id="assoc">
+          <option value="both" selected>加入と非加入を比較する</option>
+          <option value="non">加入しない（営業保証金を供託）</option>
+          <option value="member">加入する（分担金を納付）</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-balance" aria-labelledby="h-bal">
+    <h2 id="h-bal">3. 貸借対照表の数字（円）</h2>
+    <p class="hint" style="margin-top:-6px">空欄のままでも保証金は出ます。資産総額を入れると基準資産額を判定します。</p>
+    <div class="grid" style="margin-top:12px">
+      <div class="field">
+        <label for="assets">資産総額</label>
+        <input id="assets" type="text" inputmode="numeric" autocomplete="off" placeholder="例：28,000,000" aria-describedby="assets-err">
+        <p class="err" id="assets-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="liabilities">負債総額</label>
+        <input id="liabilities" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空欄（0）" aria-describedby="liabilities-err">
+        <p class="err" id="liabilities-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="deferred">うち繰延資産（創立費・開業費など）</label>
+        <input id="deferred" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空欄（0）" aria-describedby="deferred-err">
+        <p class="err" id="deferred-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="goodwill">うち営業権（のれん）</label>
+        <input id="goodwill" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空欄（0）" aria-describedby="goodwill-err">
+        <p class="err" id="goodwill-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="bad">うち回収不能債権（控除する額）</label>
+        <input id="bad" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ 0 と入力" aria-describedby="bad-hint bad-err">
+        <p class="hint" id="bad-hint">回収の見込みがない貸付金・売掛金など。期間では自動判定しません。0と入力すると「なし」として扱います。</p>
+        <p class="err" id="bad-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="adjust">評価増減（＋は増・−は減）</label>
+        <input id="adjust" type="text" inputmode="text" autocomplete="off" placeholder="なければ空欄（0）" aria-describedby="adjust-err">
+        <p class="err" id="adjust-err" role="alert" hidden></p>
+      </div>
+      <p class="err wide" id="assetsSum-err" role="alert" hidden style="grid-column:1/-1;margin-top:-6px"></p>
+    </div>
+  </section>
+
+  <section class="card" id="sec-office" aria-labelledby="h-off">
+    <h2 id="h-off">4. 営業所（管理者の人数）</h2>
+    <div id="offices"></div>
+    <button type="button" class="btn" id="add-office">営業所を追加</button>
+    <div class="grid" id="kenmu-fields" style="margin-top:14px" hidden>
+      <div class="field">
+        <label for="distance">営業所間の距離の合計（km）</label>
+        <input id="distance" type="text" inputmode="decimal" autocomplete="off" placeholder="例：35.5" aria-describedby="distance-hint distance-err">
+        <p class="hint" id="distance-hint">兼務特例の判定用。小数第1位まで。</p>
+        <p class="err" id="distance-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="kenmuAmount">兼務を考える営業所の取引額合計（円）</label>
+        <input id="kenmuAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄なら上の取引額" aria-describedby="kenmuAmount-err">
+        <p class="err" id="kenmuAmount-err" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="results" aria-labelledby="h-res" aria-live="polite">
+    <h2 id="h-res">判定結果（目安）</h2>
+    <div id="res-body"><p class="placeholder">取引額を入力すると結果が出ます。</p></div>
+    <div class="row-actions"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 区分と種別を選びます。新規か更新・変更かも選んでください。</p>
+    <p>2. 取引額（新規は年間の見込額、更新・変更は前事業年度の実績）を円で入れます。第1種は海外募集型企画旅行の取引額も入れます。前事業年度が1年でない場合は日数を入れると年換算します。</p>
+    <p>3. 貸借対照表の資産総額・負債総額と、繰延資産・営業権・回収不能債権を入れると、基準資産額の合否と不足額が出ます。回収不能債権がなければ「0」と入力してください。</p>
+    <p>4. 営業所ごとの従業員数と取扱範囲を入れると、旅行業務取扱管理者の人数と必要な資格が出ます。</p>
+    <p>入力例：第3種・取引額1億円・資産500万円・負債0 → 協会に加入しない場合は基準資産額200万円で100万円不足、加入する場合は440万円で基準を満たします。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>旅行業の登録には、基準資産額が種別ごとの必要額以上であることが求められます（旅行業法施行規則第3条）。必要額は第1種3,000万円、第2種700万円、第3種300万円、地域限定100万円です。</p>
+    <p>基準資産額は「資産総額 − 繰延資産・営業権 − 回収不能債権等 ± 評価増減 − 負債総額 − 営業保証金（協会に加入する場合は弁済業務保証金分担金）」で求めます（同第4条）。必要額に足りない分が、増資や債務免除で埋める額の目安です。</p>
+    <p>営業保証金は取引額に応じて別表第一のスライド表で決まり、下限ちょうどは上の区分に入ります。第1種は海外募集型企画旅行の取引額が8億円以上のとき、別表第二の加算があります。分担金は営業保証金の5分の1が目安です。</p>
+    <p>計算例：第3種・取引額1億円の営業保証金は300万円、分担金は60万円です。資産500万円・負債0なら、非加入は500万−300万＝200万円（必要額300万円に100万円不足）、加入は500万−60万＝440万円で必要額を満たします。</p>
+    <p>新設法人の最低資本金の目安は、必要額に保証額を足した額です（資産がすべて現預金で負債・繰延資産がない前提）。</p>
+
+    <h2>注意点</h2>
+    <p>結果は公開されている法令・資料に基づく目安であり、登録の可否を保証するものではありません。実際の判断は登録行政庁（第1種は観光庁、それ以外は主たる営業所のある都道府県）が行います。</p>
+    <p>回収不能債権の範囲は期間で自動判定せず、入力した額を控除します。第1種で別表第二の加算がある場合の分担金、従業員10人以上の営業所の管理者数、登録後14日の扱いは、資料により表現が分かれるため両方を表示しています。</p>
+    <p>取引額が2兆円以上、または別表第二の対象が2,100億円以上の場合は、金額を出さず確認先を案内します。都道府県の手数料、協会の入会金・入会手続の期間、増資や債務免除に必要な書類、個人の資産の裏付けはこのツールでは扱いません。旅行相談・渡航手続代行の種別ごとの可否も登録行政庁に確認してください。</p>
+
+    <h2>よくある質問</h2>
+    <h3>旅行業の基準資産額はいくら必要ですか？</h3>
+    <p>第1種3,000万円、第2種700万円、第3種300万円、地域限定100万円です。ただし、営業保証金（または分担金）を差し引いた後の額で判定するため、実際に必要な資産はそれより多くなります。</p>
+    <h3>協会に加入すると何が変わりますか？</h3>
+    <p>営業保証金を供託する代わりに、その5分の1の分担金を納めます。基準資産額から差し引く額が小さくなるため、非加入では不足でも加入すると基準を満たすことがあります。入会金・年会費などは協会ごとに異なるため、このツールでは扱いません。</p>
+    <h3>基準資産額が足りないときはどうすればよいですか？</h3>
+    <p>増資や債務免除などで資産を増やす、保証額が小さい区分に入るよう取引額の見込みを見直す、協会に加入する、種別を下げるといった方法があります。結果欄の不足額が増資額の目安です。必要書類は登録行政庁に確認してください。</p>
+    <h3>旅行業務取扱管理者は何人必要ですか？</h3>
+    <p>営業所ごとに1人以上です。従業員10人以上の営業所は、2人以上を求める資料もあるため、このツールでは安全側として2人以上を表示し、確認先を案内します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   金額はすべて円の整数。万円表示は表示用のみ。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var M = 10000, OKU = 100000000, MAXV = 10000000000000;
+  var TYPE_IDX = { "1": 1, "2": 2, "3": 3, "local": 4 };
+  var TYPE_NAME = { "1": "第1種旅行業", "2": "第2種旅行業", "3": "第3種旅行業", "local": "地域限定旅行業" };
+  var REQ = { "1": 30000000, "2": 7000000, "3": 3000000, "local": 1000000 };
+  var LOWER = { "1": ["2", "3", "local"], "2": ["3", "local"], "3": ["local"], "local": [] };
+  var SCOPE_NOTE = {
+    "2": "海外の募集型企画旅行は実施できません（国内の募集型・受注型・手配旅行は可）。",
+    "3": "海外の募集型企画旅行は実施できず、国内の募集型企画旅行も拠点区域内に限られます（受注型・手配旅行は可）。",
+    "local": "海外の募集型企画旅行は実施できません。募集型・受注型企画旅行と手配旅行は拠点区域内に限られます。"
+  };
+  /* 規則別表第一（営業保証金）。[下限(円), 第1種, 第2種, 第3種, 地域限定] 値の単位は万円 */
+  var T1 = [
+    [0, 7000, 1100, 300, 15], [400 * M, 7000, 1100, 300, 100], [5000 * M, 7000, 1100, 300, 300],
+    [2 * OKU, 7000, 1100, 450, 450], [4 * OKU, 7000, 1100, 750, 750], [7 * OKU, 7000, 1300, 900, 900],
+    [10 * OKU, 7000, 1400, 1000, 1000], [15 * OKU, 7000, 1500, 1100, 1100], [20 * OKU, 7000, 1600, 1200, 1200],
+    [30 * OKU, 7000, 1800, 1300, 1300], [40 * OKU, 7000, 1900, 1400, 1400], [50 * OKU, 7000, 2300, 1600, 1600],
+    [60 * OKU, 7000, 2700, 1900, 1900], [70 * OKU, 8000, 3000, 2200, 2200], [80 * OKU, 10000, 3800, 2700, 2700],
+    [150 * OKU, 12000, 4600, 3200, 3200], [300 * OKU, 13000, 4800, 3400, 3400], [500 * OKU, 14000, 5300, 3800, 3800],
+    [700 * OKU, 15000, 5500, 4000, 4000], [1000 * OKU, 16000, 6000, 4300, 4300], [1500 * OKU, 18000, 6600, 4700, 4700],
+    [2000 * OKU, 20000, 7600, 5400, 5400], [3000 * OKU, 25000, 9200, 6600, 6600], [4000 * OKU, 30000, 11000, 7900, 7900],
+    [5000 * OKU, 35000, 13000, 9300, 9300], [10000 * OKU, 45000, 17000, 12000, 12000]
+  ];
+  /* 規則別表第二（第1種の海外募集型加算）。[下限(円), 加算(万円)] */
+  var T2 = [
+    [0, 0], [8 * OKU, 900], [9 * OKU, 1100], [15 * OKU, 1300], [35 * OKU, 1500], [55 * OKU, 1600], [75 * OKU, 1700],
+    [110 * OKU, 1800], [160 * OKU, 2000], [220 * OKU, 2200], [330 * OKU, 2800], [440 * OKU, 3400], [550 * OKU, 3900],
+    [1000 * OKU, 5000]
+  ];
+  var LIMIT1 = 20000 * OKU; /* 2兆円以上は「1兆円につき」加算。要確認 */
+  var LIMIT2 = 2100 * OKU;  /* 別表第二 2,100億円以上は「1,000億円につき」加算。要確認 */
+
+  var NOTES = {
+    badDebt: {
+      title: "回収不能債権の扱い",
+      text: "「1年以上未回収」のような期間の基準は公式資料で確認できないため、期間では自動判定していません。回収の見込みがない債権の額を、入力した金額のまま控除しています。",
+      confirm: "どこまでを回収不能とみなすかは登録行政庁に確認してください。"
+    },
+    share1: {
+      title: "第1種・別表第二の加算がある場合の分担金",
+      text: "営業保証金に別表第二の加算がある第1種で、分担金に加算分の5分の1を含めるかは、公式の分担金表（別表第一相当）だけでは確認できません。安全側（加算を含めた合計÷5）と、別表第一のみの両方を表示しています。",
+      confirm: "所属予定の旅行業協会（JATA・ANTA）の弁済業務規約を確認してください。"
+    },
+    mgr10: {
+      title: "従業員10人以上の営業所の管理者",
+      text: "旅行業法施行要領は「1人では管理・監督が十分にできない場合に2人以上」と条件付きで、広島県の資料は「10人以上の営業所は2人以上」と一律に書いています。法令本文に人数の基準はありません。このツールは安全側として2人以上を表示します。",
+      confirm: "登録行政庁に確認してください。"
+    }
+  };
+
+  function deadlineNotes() {
+    return {
+      law: "登録の通知を受けた日から14日以内に営業保証金の供託の届出がないとき、登録行政庁は7日以上の期間を定めて催告でき、その期間内にも届出がなければ登録を取り消すことができます（法第7条第4項・第5項）。ここでの14日は催告の起点で、供託そのものの法定期限とは条文上は読めません。届出をするまでは事業を開始できません（同第2項・第3項）。",
+      municipal: "一方、東京都などの資料は「登録から14日以内に営業保証金を供託（または協会に加入）する」と案内しています。",
+      confirm: "実際の期限と手続は、登録行政庁（第1種は観光庁、それ以外は主たる営業所のある都道府県）に確認してください。協会に加入する場合の入会手続・入会金は協会（JATA・ANTA）に確認してください。"
+    };
+  }
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 円の整数を読む。空 {empty}／失敗 {error,fix}／成功 {value} */
+  function parseYen(s, label, signed) {
+    var t = normalize(s);
+    if (t === "") return { empty: true };
+    if (!/^-?\d+$/.test(t)) {
+      if (/^-?(\d+\.\d*|\.\d+)$/.test(t)) return { error: label + "に円未満の小数は使えません。", fix: "円単位の整数で入力してください。" };
+      return { error: label + "を数として読み取れません。", fix: "半角の数字で入力してください（例：10,000,000）。" };
+    }
+    var v = Number(t);
+    if (v === 0) v = 0;
+    if (v < 0 && !signed) return { error: label + "に負の数は使えません。", fix: "0以上の金額で入力してください。" };
+    if (Math.abs(v) > MAXV) return { error: label + "が大きすぎます。", fix: "10兆円以下で入力してください。" };
+    return { value: v };
+  }
+  function parseCount(s, label, max) {
+    var t = normalize(s);
+    if (t === "") return { empty: true };
+    if (!/^\d+$/.test(t)) return { error: label + "は0以上の整数で入力してください。", fix: "半角の数字で入力してください（例：5）。" };
+    var v = Number(t);
+    if (v > max) return { error: label + "が大きすぎます。", fix: max + " 以下で入力してください。" };
+    return { value: v };
+  }
+
+  function lookup(table, amount, days) {
+    for (var i = table.length - 1; i >= 0; i--) if (amount * 365 >= table[i][0] * days) return table[i];
+    return table[0];
+  }
+
+  /** 営業保証金・分担金（取引額から）。年換算は整数比較 */
+  function guarantee(input) {
+    var errors = {}, type = String(input.type);
+    if (!TYPE_IDX[type]) errors.type = { error: "種別が正しくありません。", fix: "種別を選び直してください。" };
+    var tot = parseYen(input.total, "取引額");
+    if (tot.empty) return { ok: false, empty: true };
+    if (tot.error) errors.total = tot;
+    var ov = { value: 0 };
+    if (type === "1") {
+      ov = parseYen(input.overseas, "海外募集型の取引額");
+      if (ov.empty) ov = { value: 0 };
+      if (ov.error) errors.overseas = ov;
+    }
+    var days = 365, dp = parseCount(input.days, "前事業年度の日数", 365);
+    if (dp.error) errors.days = dp;
+    else if (!dp.empty) {
+      if (dp.value < 1) errors.days = { error: "前事業年度の日数は1日以上です。", fix: "1〜365の整数で入力してください。" };
+      else days = dp.value;
+    }
+    if (!errors.total && !errors.overseas && type === "1" && ov.value > tot.value)
+      errors.overseas = { error: "海外募集型の取引額が総取引額を超えています。", fix: "海外募集型は総取引額の内数です。総取引額以下の金額に直してください。" };
+    for (var k in errors) return { ok: false, errors: errors };
+
+    var total = tot.value, overseas = ov.value;
+    var r = { ok: true, type: type, total: total, overseas: overseas, days: days,
+      annualTotal: total * 365 / days, annualOverseas: overseas * 365 / days, unsupported: false };
+    var reason = null;
+    if (total * 365 >= LIMIT1 * days) reason = "取引額（年換算後）が2兆円以上です。別表第一は2兆円以上を「1兆円につき」で加算しますが、算定方法を公式資料で確認できないため金額を出しません。登録行政庁（第1種は観光庁）に確認してください。";
+    else if (type === "1" && overseas * 365 >= LIMIT2 * days) reason = "海外募集型の取引額（年換算後）が2,100億円以上です。別表第二は「1,000億円につき」で加算しますが、算定方法を公式資料で確認できないため金額を出しません。観光庁に確認してください。";
+    if (reason) {
+      r.unsupported = true; r.unsupportedReason = reason;
+      r.base = null; r.add = null; r.deposit = null;
+      r.share = { safe: null, tableOnly: null, flag: type === "1" && overseas > 0 };
+      return r;
+    }
+    var base = lookup(T1, total, days)[TYPE_IDX[type]] * M;
+    var add = type === "1" ? lookup(T2, overseas, days)[1] * M : 0;
+    r.base = base; r.add = add; r.deposit = base + add;
+    r.share = { safe: (base + add) / 5, tableOnly: base / 5, flag: type === "1" && add > 0 };
+    return r;
+  }
+
+  var SCOPE_QUAL = { overseas: ["総合"], domestic: ["総合", "国内"], area: ["総合", "国内", "地域限定"] };
+  var SCOPE_LABEL = { overseas: "海外旅行を扱う", domestic: "国内旅行のみ", area: "拠点区域内の国内旅行のみ" };
+
+  /** 管理者（営業所ごと）と兼務特例 */
+  function managers(input) {
+    var errors = {}, list = [], offices = input.offices || [];
+    offices.forEach(function (o, i) {
+      var p = parseCount(o.employees, "従業員数", 100000);
+      if (p.error) errors["office" + i + ".employees"] = p;
+      var emp = p.value || 0, scope = SCOPE_QUAL[o.scope] ? o.scope : "domestic", large = emp >= 10;
+      list.push({ index: i, employees: emp, scope: scope, legalMin: 1, safeMin: large ? 2 : 1, large: large,
+        qualification: SCOPE_QUAL[scope], qualLabel: SCOPE_QUAL[scope].join("・") });
+    });
+    var tenths = null, ds = normalize(input.distance);
+    if (ds !== "") {
+      if (/^-/.test(ds)) errors.distance = { error: "距離に負の数は使えません。", fix: "0以上のkmで入力してください。" };
+      else if (/^\d+\.\d{2,}$/.test(ds)) errors.distance = { error: "距離は小数第1位までです。", fix: "例：35.5 のように入力してください。" };
+      else if (!/^\d+(\.\d)?$/.test(ds) || Number(ds) > 99999) errors.distance = { error: "距離を数として読み取れません。", fix: "半角の数字で入力してください（例：35.5）。" };
+      else { var pp = ds.split("."); tenths = Number(pp[0]) * 10 + (pp[1] ? Number(pp[1]) : 0); }
+    }
+    var amount = null, ka = parseYen(input.kenmuAmount, "取引額合計");
+    if (ka.error) errors.kenmuAmount = ka;
+    else if (!ka.empty) amount = ka.value;
+    else { var tp = parseYen(input.total, "取引額"); if (tp.value !== undefined) amount = tp.value; }
+    for (var k in errors) return { ok: false, errors: errors };
+
+    var localLike = input.kind === "travel" ? input.type === "local" : input.kind === "agent" ? input.ptype === "local" : false;
+    var c2 = tenths === null ? null : tenths <= 400, c3 = amount === null ? null : amount <= OKU;
+    var reasons = [];
+    if (!localLike) reasons.push("地域限定旅行業務の登録（代理業は所属旅行業者が地域限定）でないため、兼務特例は使えません。");
+    if (c2 === false) reasons.push("営業所間の距離の合計が40.0kmを超えています。");
+    if (c3 === false) reasons.push("取引額の合計が1億円を超えています。");
+    var possible = (!localLike || c2 === false || c3 === false) ? false : (c2 === null || c3 === null) ? null : true;
+    var applicable = list.length >= 2, anyLarge = list.some(function (o) { return o.large; });
+    var sumLegal = list.length, sumSafe = list.reduce(function (a, o) { return a + o.safeMin; }, 0);
+    if (applicable && possible === true) { sumLegal = 1; sumSafe = anyLarge ? 2 : 1; }
+    return { ok: true, offices: list, anyLarge: anyLarge,
+      kenmu: { applicable: applicable, possible: applicable ? possible : false, reasons: applicable ? reasons : [] },
+      totalLegal: sumLegal, totalSafe: sumSafe };
+  }
+
+  function column(g, bal, req, member, badUncertain) {
+    var gv = member ? g.share.safe : g.deposit;
+    var c = { guarantee: gv, base: null, pass: null, shortfall: null, status: "pending" };
+    if (member) { c.guaranteeAlt = g.share.tableOnly; c.flag = g.share.flag; c.baseAlt = null; c.passAlt = null; c.shortfallAlt = null; }
+    if (g.unsupported) { c.status = "check"; return c; }
+    if (!bal) return c;
+    var pre = bal.assets - bal.deferred - bal.goodwill - bal.bad + bal.adjust - bal.liabilities;
+    c.base = pre - gv; c.pass = c.base >= req; c.shortfall = Math.max(0, req - c.base);
+    var unsure = badUncertain || (member && g.share.flag);
+    c.status = !c.pass ? "short" : unsure ? "check" : "ok";
+    if (member) {
+      c.baseAlt = pre - g.share.tableOnly; c.passAlt = c.baseAlt >= req; c.shortfallAlt = Math.max(0, req - c.baseAlt);
+    }
+    return c;
+  }
+
+  function parseBalance(input, errors) {
+    var defs = [["assets", "資産総額"], ["deferred", "繰延資産"], ["goodwill", "営業権"], ["bad", "回収不能債権"], ["liabilities", "負債総額"], ["adjust", "評価増減"]];
+    var out = {}, bad = false;
+    defs.forEach(function (d) {
+      var p = parseYen(input[d[0]], d[1], d[0] === "adjust");
+      if (p.error) { errors[d[0]] = p; bad = true; }
+      out[d[0]] = p.value === undefined ? null : p.value;
+    });
+    out.badEntered = normalize(input.bad) !== "";
+    if (bad) return null;
+    if (out.assets !== null && (out.deferred || 0) + (out.goodwill || 0) + (out.bad || 0) > out.assets)
+      errors.assetsSum = { error: "繰延資産・営業権・回収不能債権の合計が資産総額を超えています。", fix: "これらは資産総額の内数です。資産総額か各金額を見直してください。" };
+    if (out.assets === null) return { given: false };
+    return { given: true, assets: out.assets, deferred: out.deferred || 0, goodwill: out.goodwill || 0, bad: out.bad || 0,
+      adjust: out.adjust || 0, liabilities: out.liabilities || 0, badEntered: out.badEntered };
+  }
+
+  /** 全体の判定 */
+  function judge(input) {
+    var kind = input.kind || "travel", errors = {}, res = { ok: true, kind: kind, flags: [], guarantee: null, columns: null, lower: [], newCap: null, managers: null, requirement: null, deadline: null, diff: null };
+    var g = null, bal = null;
+    if (kind === "travel") {
+      var gi = { type: input.type, total: input.total, overseas: input.overseas, days: input.mode === "new" ? "" : input.days };
+      g = guarantee(gi);
+      if (g.empty) return { ok: false, empty: true };
+      if (!g.ok) for (var k in g.errors) errors[k] = g.errors[k];
+      var pb = parseBalance(input, errors);
+      bal = pb && pb.given ? pb : null;
+      if (pb && !pb.given) bal = null;
+    } else if (kind === "agent") {
+      res.requirement = { noAssetRequirement: true, text: "旅行業者代理業には、基準資産額・営業保証金の要件はありません（財産的基礎を求めるのは「旅行業を営もうとする者」です）。取引額は所属旅行業者の取引額に算入されます。管理者の選任は必要です。", confirm: "詳細は登録行政庁に確認してください。" };
+    } else {
+      res.requirement = { noAssetRequirement: true, text: "旅行サービス手配業には、基準資産額・営業保証金の要件はありません。旅行サービス手配業務取扱管理者の選任が別に必要です。人数・資格はこのツールでは判定しません。", confirm: "登録行政庁に確認してください。" };
+    }
+    var mg = null;
+    if (kind !== "arranger" && (input.offices || []).length > 0) {
+      mg = managers({ kind: kind, type: input.type, ptype: input.ptype, offices: input.offices, distance: input.distance, kenmuAmount: input.kenmuAmount, total: kind === "travel" ? input.total : "" });
+      if (!mg.ok) for (var k2 in mg.errors) errors[k2] = mg.errors[k2];
+    }
+    for (var e in errors) return { ok: false, errors: errors };
+    res.managers = mg;
+    if (kind !== "travel") return res;
+
+    var type = String(input.type), req = REQ[type];
+    var badUncertain = bal ? !(bal.badEntered && bal.bad === 0) : false;
+    res.guarantee = g; res.required = req; res.balanceGiven = !!bal;
+    res.columns = { non: column(g, bal, req, false, badUncertain), member: column(g, bal, req, true, badUncertain) };
+    if (bal && badUncertain) res.flags.push("badDebt");
+    if (g.share.flag && !g.unsupported) res.flags.push("share1");
+    if (!g.unsupported) res.diff = g.deposit - g.share.safe;
+    LOWER[type].forEach(function (lt) {
+      var g2 = guarantee({ type: lt, total: input.total, overseas: "", days: input.mode === "new" ? "" : input.days });
+      res.lower.push({ type: lt, name: TYPE_NAME[lt], required: REQ[lt], guarantee: g2, scopeNote: SCOPE_NOTE[lt],
+        columns: { non: column(g2, bal, REQ[lt], false, badUncertain), member: column(g2, bal, REQ[lt], true, badUncertain) } });
+    });
+    if (input.mode === "new" && !g.unsupported)
+      res.newCap = { required: req, non: req + g.deposit, member: req + g.share.safe, memberTableOnly: req + g.share.tableOnly };
+    res.deadline = deadlineNotes();
+    return res;
+  }
+
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function formatYen(n) { return n === null || n === undefined ? "—" : (n < 0 ? "-" : "") + group(Math.abs(n)) + "円"; }
+  function formatMan(n) {
+    if (n === null || n === undefined) return "—";
+    var sign = n < 0 ? "-" : "", a = Math.abs(n);
+    var oku = Math.floor(a / OKU), rest = a - oku * OKU;
+    var ip = Math.floor(rest / M), fp = String(rest % M);
+    while (fp.length < 4) fp = "0" + fp;
+    fp = fp.replace(/0+$/, "");
+    var man = group(ip) + (fp ? "." + fp : "");
+    if (oku > 0) return sign + group(oku) + "億" + (rest > 0 ? man + "万円" : "円");
+    return sign + man + "万円";
+  }
+
+  /** 比較サマリー行（加入側が要確認のときは断定しない） */
+  function compareSummary(r) {
+    var n = r.columns.non, m = r.columns.member;
+    if (n.pass === null || m.pass === null || n.pass === m.pass) return null;
+    if (!m.pass) return "控除額の違いで、加入すると不足になります。";
+    return "控除額の違いで、非加入では不足でも、加入すると基準資産額を" + (m.status === "check" ? "満たす見込みです（要確認）。" : "満たします。");
+  }
+  /** 新設法人の最低資本金：コピー文（核心2のときは安全側と別表第一のみの両方） */
+  function newCapCopyText(r, flag) {
+    return "新設法人の最低資本金の目安：加入しない " + formatYen(r.newCap.non) + "／加入する " +
+      (flag ? "（安全側）" + formatYen(r.newCap.member) + "／別表第一のみの場合 " + formatYen(r.newCap.memberTableOnly) : formatYen(r.newCap.member));
+  }
+  return { judge: judge, compareSummary: compareSummary, newCapCopyText: newCapCopyText, guarantee: guarantee, managers: managers, deadlineNotes: deadlineNotes, notes: NOTES,
+    formatYen: formatYen, formatMan: formatMan, normalize: normalize, TYPE_NAME: TYPE_NAME, REQ: REQ, SCOPE_LABEL: SCOPE_LABEL };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "travel-agency-registration-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var FIELDS = ["kind", "type", "ptype", "mode", "person", "total", "overseas", "days", "assoc", "assets", "liabilities", "deferred", "goodwill", "bad", "adjust", "distance", "kenmuAmount"];
+  var ERR_IDS = ["total", "overseas", "days", "assets", "liabilities", "deferred", "goodwill", "bad", "adjust", "distance", "kenmuAmount"];
+  var offices = [{ employees: "", scope: "domestic" }];
+  var lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(n) { return n === null ? "—" : C.formatYen(n); }
+  function yenMan(n) { return n === null ? "—" : C.formatYen(n) + "（" + C.formatMan(n) + "）"; }
+
+  function collect() {
+    var o = {};
+    FIELDS.forEach(function (f) { o[f] = $(f).value; });
+    o.odd = $("odd").checked;
+    if (!o.odd) o.days = "";
+    o.offices = offices.map(function (x) { return { employees: x.employees, scope: x.scope }; });
+    return o;
+  }
+
+  function save() {
+    try {
+      var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; });
+      o.odd = $("odd").checked; o.offices = offices;
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      FIELDS.forEach(function (f) {
+        if (typeof v[f] !== "string") return;
+        var el = $(f);
+        if (el.tagName === "SELECT") { var ok = Array.prototype.some.call(el.options, function (op) { return op.value === v[f]; }); if (!ok) return; }
+        el.value = v[f];
+      });
+      $("odd").checked = !!v.odd;
+      if (Array.isArray(v.offices) && v.offices.length > 0 && v.offices.length <= 20)
+        offices = v.offices.map(function (x) { return { employees: String(x.employees || ""), scope: ["overseas", "domestic", "area"].indexOf(x.scope) >= 0 ? x.scope : "domestic" }; });
+    } catch (e) {}
+  }
+
+  function renderOffices() {
+    var h = "";
+    offices.forEach(function (o, i) {
+      h += '<div class="office"><div class="o-emp"><label class="sub-label" for="emp-' + i + '">営業所' + (i + 1) + '：従業員数（人）</label>' +
+        '<input type="text" id="emp-' + i + '" inputmode="numeric" autocomplete="off" placeholder="例：5" value="' + esc(o.employees) + '" aria-describedby="oerr-' + i + '"></div>' +
+        '<div class="o-scope"><label class="sub-label" for="scope-' + i + '">取扱範囲</label><select id="scope-' + i + '">' +
+        ["overseas", "domestic", "area"].map(function (s) { return '<option value="' + s + '"' + (o.scope === s ? " selected" : "") + ">" + C.SCOPE_LABEL[s] + "</option>"; }).join("") +
+        '</select></div><div class="o-del"><span class="sub-label" aria-hidden="true">&nbsp;</span>' +
+        '<button type="button" class="btn icon" data-del="' + i + '" aria-label="営業所' + (i + 1) + 'を削除"' + (offices.length < 2 ? " disabled" : "") + ">✕</button></div>" +
+        '<p class="err" id="oerr-' + i + '" role="alert" hidden></p></div>';
+    });
+    $("offices").innerHTML = h;
+    offices.forEach(function (o, i) {
+      $("emp-" + i).addEventListener("input", function () { o.employees = this.value; render(); });
+      $("scope-" + i).addEventListener("change", function () { o.scope = this.value; render(); });
+    });
+    Array.prototype.forEach.call($("offices").querySelectorAll("[data-del]"), function (b) {
+      b.addEventListener("click", function () { offices.splice(Number(b.getAttribute("data-del")), 1); renderOffices(); render(); });
+    });
+  }
+
+  function visibility(o) {
+    var travel = o.kind === "travel", agent = o.kind === "agent";
+    $("f-type").hidden = !travel; $("f-mode").hidden = !travel; $("f-person").hidden = !travel;
+    $("f-ptype").hidden = !agent;
+    $("sec-amount").hidden = !travel; $("sec-balance").hidden = !travel;
+    $("f-overseas").hidden = !(travel && o.type === "1");
+    $("f-period").hidden = !(travel && o.mode === "renew");
+    $("f-days").hidden = !(travel && o.mode === "renew" && o.odd);
+    $("sec-office").hidden = o.kind === "arranger";
+    $("kenmu-fields").hidden = !(o.kind !== "arranger" && offices.length >= 2);
+  }
+
+  function clearErrors() {
+    ERR_IDS.concat(["assetsSum"]).forEach(function (k) { var e = $(k + "-err"); e.hidden = true; e.textContent = ""; if ($(k)) $(k).removeAttribute("aria-invalid"); });
+    offices.forEach(function (o, i) { var e = $("oerr-" + i); if (e) { e.hidden = true; e.textContent = ""; $("emp-" + i).removeAttribute("aria-invalid"); } });
+  }
+  function showErrors(errs) {
+    for (var k in errs) {
+      var m = /^office(\d+)\.employees$/.exec(k), el, inp;
+      if (m) { el = $("oerr-" + m[1]); inp = $("emp-" + m[1]); }
+      else { el = $(k + "-err"); inp = $(k); }
+      if (!el) continue;
+      el.textContent = errs[k].error + errs[k].fix; el.hidden = false;
+      if (inp) inp.setAttribute("aria-invalid", "true");
+    }
+  }
+
+  /* ---------- 結果の組み立て ---------- */
+  function verdict(c) {
+    if (c.status === "pending") return { cls: "b-gray", text: "貸借対照表を入力すると判定します" };
+    if (c.status === "short") return { cls: "b-warn", text: "不足あり" };
+    if (c.status === "check") return { cls: "b-warn", text: c.pass === null ? "要確認" : "基準を満たす見込み（要確認）" };
+    return { cls: "b-ok", text: "要件を満たします（入力値による試算）" };
+  }
+  function kv(l, v, cls) { return '<div class="kv"><span>' + l + '</span><span class="' + (cls || "") + '">' + v + "</span></div>"; }
+
+  function colCard(title, c, member, req) {
+    var v = verdict(c), h = '<div class="rcard s-' + c.status + '"><h4>' + title + "</h4>";
+    var gl = member ? "弁済業務保証金分担金" + (c.flag ? "（安全側）" : "") : "営業保証金";
+    if (c.guarantee === null) h += kv(gl, "要確認", "bigwarn");
+    else { h += kv(gl, yen(c.guarantee), "big"); h += '<div class="sub">' + C.formatMan(c.guarantee) + "</div>"; }
+    if (member && c.flag && c.guaranteeAlt !== null) h += kv("別表第一のみの場合", "<b>" + yen(c.guaranteeAlt) + "</b>", "sub");
+    if (c.base !== null) {
+      h += kv("基準資産額", yen(c.base), "big") + kv("必要額", yen(req));
+      h += '<span class="badge ' + v.cls + '">' + v.text + "</span>";
+      if (!c.pass) h += '<div class="short">不足 ' + yen(c.shortfall) + "（増資・債務免除などで必要な額の目安）</div>";
+      if (member && c.flag) {
+        h += '<div class="alt">別表第一のみで見ると：基準資産額 ' + yen(c.baseAlt) + "／" + (c.passAlt ? "必要額以上" : "不足 " + yen(c.shortfallAlt)) + "</div>";
+      }
+    } else h += '<span class="badge ' + v.cls + '">' + v.text + "</span>";
+    return h + "</div>";
+  }
+
+  function notice(id, n) {
+    return '<div class="notice"' + (id ? ' id="' + id + '"' : "") + '><p><b class="tag">要確認</b>｜<b>' + esc(n.title) + "</b></p><p>" + esc(n.text) + "</p><p>確認先：" + esc(n.confirm) + "</p></div>";
+  }
+
+  function lowerLine(name, c) {
+    var v = verdict(c);
+    if (c.base === null) return name + "：" + (c.guarantee === null ? "要確認" : "保証額 " + yen(c.guarantee));
+    return name + "：基準資産額 " + yen(c.base) + "（" + (c.pass ? "必要額以上" : "不足 " + yen(c.shortfall)) + (c.status === "check" ? "・要確認" : "") + "）";
+  }
+
+  function managersHtml(m) {
+    var h = '<h3 id="managers">旅行業務取扱管理者</h3>';
+    m.offices.forEach(function (o) {
+      h += '<div class="mrow"><div class="kv"><b>営業所' + (o.index + 1) + "（" + o.employees + "人）</b><span>" +
+        (o.large ? "法令上の最低 1人／安全側 2人以上（要確認）" : "1人以上") + '</span></div><div class="sub">選任できる資格：' + o.qualLabel + "のいずれかの合格者</div></div>";
+    });
+    if (m.anyLarge) h += notice("", C.notes.mgr10);
+    h += '<p class="flagline">必要人数の合計：法令上の最低 ' + m.totalLegal + "人／安全側 " + m.totalSafe + "人</p>";
+    if (m.kenmu.applicable) {
+      var k = m.kenmu, t;
+      if (k.possible === true) t = "兼務特例の条件（地域限定・距離合計40.0km以下・取引額合計1億円以下）を満たすため、複数の営業所を1人で兼ねられます。";
+      else if (k.possible === null) t = "兼務特例（地域限定・距離合計40.0km以下・取引額合計1億円以下）の判定には、距離の合計と取引額が必要です。";
+      else t = "兼務特例は使えません。営業所ごとに1人以上が必要です。" + k.reasons.join("");
+      h += '<div class="ref"><p><b>兼務特例：</b>' + esc(t) + "</p></div>";
+    }
+    return h;
+  }
+
+  function build(r, o) {
+    var h = "", txt = [];
+    var assoc = o.assoc;
+    if (r.requirement) {
+      h += '<div class="ref"><p><b>' + (o.kind === "agent" ? "旅行業者代理業" : "旅行サービス手配業") + "：</b>" + esc(r.requirement.text) + "</p><p>確認先：" + esc(r.requirement.confirm) + "</p></div>";
+      txt.push((o.kind === "agent" ? "旅行業者代理業" : "旅行サービス手配業") + "：" + r.requirement.text);
+    } else {
+      var g = r.guarantee, tname = C.TYPE_NAME[o.type];
+      h += '<p class="sub" style="margin:0 0 8px">' + tname + "／取引額 " + yen(g.total) + (g.days !== 365 ? "（年換算 約" + yen(Math.round(g.annualTotal)) + "）" : "") + "</p>";
+      txt.push(tname + "／取引額 " + yen(g.total) + (g.days !== 365 ? "（年換算 約" + yen(Math.round(g.annualTotal)) + "）" : ""));
+      if (g.unsupported) h += '<div class="notice"><p><b class="tag">要確認</b>｜' + esc(g.unsupportedReason) + "</p></div>";
+      var two = assoc === "both";
+      h += '<div class="cols' + (two ? "" : " one") + '">';
+      if (assoc !== "member") h += colCard("協会に加入しない", r.columns.non, false, r.required);
+      if (assoc !== "non") h += colCard("協会に加入する", r.columns.member, true, r.required);
+      h += "</div>";
+      [["non", "協会に加入しない（営業保証金）"], ["member", "協会に加入する（分担金）"]].forEach(function (p) {
+        if ((p[0] === "non" && assoc === "member") || (p[0] === "member" && assoc === "non")) return;
+        var c = r.columns[p[0]], line = p[1] + "：" + (c.guarantee === null ? "要確認" : yen(c.guarantee));
+        if (c.base !== null) line += "／基準資産額 " + yen(c.base) + "（必要額 " + yen(r.required) + "）→ " + (c.pass ? "必要額以上" : "不足 " + yen(c.shortfall)) + (c.status === "check" ? "（要確認）" : "");
+        if (p[0] === "member" && c.flag) line += "／別表第一のみの場合の分担金 " + yen(c.guaranteeAlt);
+        txt.push(line);
+      });
+      if (two && r.diff !== null) {
+        h += '<p class="flagline">協会に加入すると保証額が ' + yen(r.diff) + " 小さくなります（切替差額）。</p>";
+        txt.push("切替差額：" + yen(r.diff));
+        var cs = C.compareSummary(r);
+        if (cs) { h += '<p class="flagline">' + cs + "</p>"; txt.push(cs); }
+      }
+      if (r.flags.indexOf("badDebt") >= 0) { h += notice("n-baddebt", C.notes.badDebt); txt.push("※要確認：回収不能債権の扱い（確認先：登録行政庁）"); }
+      if (r.flags.indexOf("share1") >= 0 && assoc !== "non") { h += notice("n-share1", C.notes.share1); txt.push("※要確認：第1種・別表第二加算時の分担金（確認先：JATA・ANTA）"); }
+      /* 保証額の内訳 */
+      if (!g.unsupported) {
+        h += '<h3>保証額の内訳</h3><div class="scroll"><table class="t"><tbody>';
+        h += "<tr><th>取引額（入力）</th><td class=\"n\">" + yen(g.total) + "</td></tr>";
+        if (g.days !== 365) h += "<tr><th>年換算（×365÷" + g.days + "日）</th><td class=\"n\">約" + yen(Math.round(g.annualTotal)) + "</td></tr>";
+        h += "<tr><th>別表第一の額（営業保証金）</th><td class=\"n\">" + yenMan(g.base) + "</td></tr>";
+        if (o.type === "1") h += "<tr><th>別表第二の加算（海外募集型" + yen(g.overseas) + "）</th><td class=\"n\">" + yenMan(g.add) + "</td></tr>";
+        h += "<tr><th>営業保証金</th><td class=\"n\"><b>" + yenMan(g.deposit) + "</b></td></tr>";
+        h += "<tr><th>分担金" + (g.share.flag ? "（安全側）" : "") + "</th><td class=\"n\"><b>" + yenMan(g.share.safe) + "</b></td></tr>";
+        if (g.share.flag) h += "<tr><th>分担金（別表第一のみ）</th><td class=\"n\">" + yenMan(g.share.tableOnly) + "</td></tr>";
+        h += "</tbody></table></div>";
+      }
+      /* 種別を下げた場合 */
+      var anyShort = (assoc !== "member" && r.columns.non.status === "short") || (assoc !== "non" && r.columns.member.status === "short");
+      if (r.balanceGiven && anyShort && r.lower.length) {
+        h += '<h3 id="sec-lower">種別を下げた場合</h3><div class="ref">';
+        txt.push("種別を下げた場合：");
+        r.lower.forEach(function (l) {
+          h += "<p><b>" + l.name + "</b>（必要額 " + yen(l.required) + "）<br>";
+          var ls = [];
+          if (assoc !== "member") ls.push(lowerLine("加入しない", l.columns.non));
+          if (assoc !== "non") ls.push(lowerLine("加入する", l.columns.member));
+          h += ls.map(esc).join("<br>") + '<br><span class="sub">業務範囲：' + esc(l.scopeNote) + "</span></p>";
+          txt.push(" " + l.name + "：" + ls.join("／") + "（" + l.scopeNote + "）");
+        });
+        h += "</div>";
+      }
+      /* 新設法人 */
+      if (r.newCap) {
+        h += '<h3 id="sec-newcap">新設法人の最低資本金の目安</h3><div class="ref"><p>協会に加入しない：<b>' + yenMan(r.newCap.non) + "</b>（必要額 " + yen(r.newCap.required) + " ＋ 営業保証金）</p><p>協会に加入する：<b>" +
+          yenMan(r.newCap.member) + "</b>（必要額 ＋ 分担金）" + (g.share.flag ? "／別表第一のみの場合 " + yenMan(r.newCap.memberTableOnly) : "") +
+          '</p><p class="sub">資産がすべて現預金・負債0・繰延資産0の前提の目安です。公式に「最低資本金」の定めはありません。設立費用を繰延資産に計上する場合などは、これより多く必要です。</p></div>';
+        txt.push(C.newCapCopyText(r, g.share.flag));
+      }
+      /* 14日 */
+      var d = r.deadline;
+      h += '<h3 id="sec-deadline">登録後の供託・届出の期限</h3><div class="notice" id="n-deadline"><p><b class="tag">要確認</b>｜' + esc(d.law) + "</p><p>" + esc(d.municipal) + "</p><p>確認先：" + esc(d.confirm) + "</p></div>";
+      txt.push("※要確認：登録後の供託・届出の期限（法第7条第4項の14日は催告の起点。自治体資料は14日以内の供託と案内。確認先：登録行政庁）");
+    }
+    if (r.managers) {
+      h += managersHtml(r.managers);
+      txt.push("管理者の必要人数：法令上の最低 " + r.managers.totalLegal + "人／安全側 " + r.managers.totalSafe + "人" + (r.managers.anyLarge ? "（10人以上の営業所は要確認。確認先：登録行政庁）" : ""));
+    }
+    lastText = "【旅行業登録 基準資産・営業保証金の判定（目安）】\n" + txt.join("\n") + "\n※法令・公開資料に基づく目安です。実際の判断は登録行政庁が行います。\nhttps://nhonyx.com/travel-agency-registration-calculator/";
+    return h;
+  }
+
+  function render() {
+    var o = collect();
+    visibility(o);
+    clearErrors();
+    var r = C.judge(o), body = $("res-body"), copy = $("copy");
+    if (!r.ok) {
+      if (r.empty) body.innerHTML = '<p class="placeholder">取引額を入力すると結果が出ます。</p>';
+      else { showErrors(r.errors); body.innerHTML = '<p class="placeholder">入力欄の赤字を直すと、結果が出ます。</p>'; }
+      copy.disabled = true; lastText = "";
+    } else {
+      body.innerHTML = build(r, o);
+      copy.disabled = false;
+    }
+    save();
+  }
+
+  $("copy").addEventListener("click", function () {
+    var btn = $("copy"), text = lastText;
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+  $("add-office").addEventListener("click", function () {
+    if (offices.length >= 20) return;
+    offices.push({ employees: "", scope: "domestic" }); renderOffices(); render();
+  });
+  FIELDS.forEach(function (f) { $(f).addEventListener($(f).tagName === "SELECT" ? "change" : "input", render); });
+  $("odd").addEventListener("change", render);
+
+  load();
+  renderOffices();
+  render();
+})();
+</script>
+</body>
+</html>
