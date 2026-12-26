@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>放課後児童クラブ 人員配置・面積・補助金計算｜単位分割比較（無料）</title>
+<meta name="description" content="放課後児童クラブ（学童）の児童数から、必要な支援の単位数・支援員と補助員の人数・専用区画の面積・国の補助基準額を一画面で判定。単位を分けた場合の比較もできます。">
+<link rel="canonical" href="https://nhonyx.com/after-school-childrens-club-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="放課後児童クラブ 人員配置・面積・補助金基本額計算">
+<meta property="og:description" content="放課後児童クラブ（学童）の児童数から、必要な支援の単位数・支援員と補助員の人数・専用区画の面積・国の補助基準額を一画面で判定。単位を分けた場合の比較もできます。">
+<meta property="og:url" content="https://nhonyx.com/after-school-childrens-club-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #146c2e; --ok-bg: #e6f4ea; --warn: #8a4b00; --warn-bg: #fff1d6; --warn-line: #e8a33d;
+    --ref: #4a5260; --ref-bg: #eceff3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #17301f; --warn: #fdc769; --warn-bg: #3a2b10; --warn-line: #a8741c;
+      --ref: #b3bac4; --ref-bg: #2a2f36;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .notice { background: var(--ref-bg); color: var(--ref); border-radius: 10px; padding: 10px 14px; font-size: 14px; margin: 0 0 14px; line-height: 1.6; }
+  fieldset { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
+  legend { font-size: 18px; font-weight: 700; padding: 0 0 8px; margin-bottom: 4px; width: 100%; border-bottom: 2px solid var(--accent-weak); }
+  .field { margin-bottom: 14px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px 12px; }
+  label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 55%, calc(100% - 18px) 55%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 15px; margin: 0 0 8px; }
+  .check input { width: 24px; height: 24px; flex: none; }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .sub { font-size: 14px; color: var(--sub); }
+  .unit-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .unit-box h3 { font-size: 15px; margin: 0 0 8px; }
+  .row4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px 10px; }
+  .row4 label { font-size: 13px; font-weight: 600; margin: 0 0 2px; }
+  .row4 input { font-size: 17px; padding: 8px 10px; min-height: 46px; }
+  details { margin: 0 0 14px; }
+  summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+  .mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
+  .mgrid label { font-size: 13px; margin: 0; }
+  .mgrid input { font-size: 16px; padding: 6px 8px; min-height: 44px; }
+  /* 結果 */
+  .verdict { border-radius: 12px; padding: 14px 16px; margin: 0 0 14px; font-weight: 700; font-size: 17px; line-height: 1.5; border-left: 8px solid transparent; }
+  .v-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .v-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+  .v-info { background: var(--accent-weak); color: var(--accent); border-color: var(--accent); }
+  .v-ref { background: var(--ref-bg); color: var(--ref); border-color: var(--sub); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { border-radius: 12px; padding: 12px 14px; border: 1px solid var(--line); }
+  .kpi .k { font-size: 13px; color: var(--sub); }
+  .kpi .n { font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .kpi .d { font-size: 13px; margin-top: 2px; line-height: 1.5; }
+  .kpi.ok { background: var(--ok-bg); } .kpi.ok .n { color: var(--ok); }
+  .kpi.warn { background: var(--warn-bg); } .kpi.warn .n { color: var(--warn); }
+  .kpi.ref { background: var(--ref-bg); }
+  h3.rh { font-size: 17px; margin: 22px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .tag { display: inline-block; white-space: nowrap; font-size: 12.5px; font-weight: 700; padding: 1px 9px; border-radius: 999px; margin-right: 6px; vertical-align: 1px; line-height: 1.6; }
+  .t-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .t-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .t-info { background: var(--accent-weak); color: var(--accent); border: 1px solid var(--accent); }
+  .t-ref { background: var(--ref-bg); color: var(--ref); border: 1px solid var(--sub); }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 6px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; min-width: 520px; }
+  th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; line-height: 1.55; }
+  th { background: var(--ref-bg); font-weight: 700; white-space: nowrap; }
+  td.num { text-align: right; white-space: nowrap; }
+  td.nw { white-space: nowrap; }
+  tr.rec td { background: var(--accent-weak); }
+  .flag { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; padding: 10px 12px; margin: 8px 0; font-size: 14.5px; line-height: 1.6; }
+  .flag b { color: var(--warn); }
+  .result-actions { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 16px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 22px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #results th { white-space: normal; }
+  #results table { min-width: 0; }
+  #results td.nw, #results td.num { white-space: nowrap; }
+  .row.lt .field { display: flex; flex-direction: column; justify-content: space-between; }
+  @media (max-width: 480px) {
+    #adv .row, #adv .row .row { grid-template-columns: 1fr; }
+    #results table { min-width: 520px; }
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .kpi .n { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>放課後児童クラブ 人員配置・面積・補助金基本額計算</h1>
+  <p class="lead">児童数・面積・職員数・開所日数を入れると、必要な支援の単位数、支援員・補助員の不足、専用区画の面積、国の補助基準額、単位を分けた場合の比較が一画面で分かります。</p>
+  <p class="notice" id="disclaimer">国基準（省令・交付要綱）による目安です。実際の適否や金額は、市区町村の条例・補助要綱で上乗せ・別扱いがあり得ます。表示する金額は「国の補助基準額（1支援の単位当たり年額）」で、事業者の受取額ではありません。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">入力</h2>
+
+    <fieldset>
+      <legend>① 児童の数</legend>
+      <div class="row">
+        <div class="field">
+          <label for="daily">毎日利用の児童（人）</label>
+          <input id="daily" data-k="daily" type="text" inputmode="numeric" autocomplete="off" placeholder="例：40">
+        </div>
+        <div class="field">
+          <label for="openDays">週の開所日数</label>
+          <select id="openDays" data-k="openDays">
+            <option value="1">週1日</option><option value="2">週2日</option><option value="3">週3日</option>
+            <option value="4">週4日</option><option value="5" selected>週5日</option><option value="6">週6日</option><option value="7">週7日</option>
+          </select>
+        </div>
+      </div>
+      <p class="sub" style="margin:0 0 4px">一時的に利用する児童（週の利用日数ごとの人数）</p>
+      <div class="row4" id="temps"></div>
+      <p class="hint">登録児童数ではなく「毎日利用＋一時利用の平均」で数えます。一時利用は 人数×利用日数÷開所日数 を、利用日数のグループごとに1人未満切り上げて足します。定員は判定に使いません。</p>
+      <p class="sub" style="margin:8px 0 0" id="kidsNow" aria-live="polite"></p>
+      <details>
+        <summary>補助金用に、毎月初日の児童数（12か月分）を入れる</summary>
+        <p class="hint">交付金では「毎月初日の児童の数の年間平均（1人未満切り上げ）」を使います。12か月分すべて入れると、補助金の児童数だけこちらで計算します（人員・面積は上の児童数）。</p>
+        <div class="mgrid" id="months12"></div>
+      </details>
+      <p class="err" data-errgroup="kids" role="alert" hidden></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>② 専用区画の面積</legend>
+      <div class="field">
+        <label for="area">専用区画の面積（㎡）</label>
+        <input id="area" data-k="area" type="text" inputmode="decimal" autocomplete="off" placeholder="例：66.00">
+        <p class="hint">遊び・生活の場と静養の機能をもつ区画の面積です。事務室・便所は含めません。小数第2位まで入力できます。</p>
+      </div>
+      <p class="err" data-errgroup="area" role="alert" hidden></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>③ 支援の単位と職員</legend>
+      <div class="field" style="max-width:320px">
+        <label for="units">現在の支援の単位数</label>
+        <select id="units" data-k="units">
+          <option value="auto" selected>自動（推奨の単位数）</option>
+          <option value="1">1単位</option><option value="2">2単位</option><option value="3">3単位</option><option value="4">4単位</option>
+          <option value="5">5単位</option><option value="6">6単位</option><option value="7">7単位</option><option value="8">8単位</option>
+        </select>
+        <p class="hint">児童は単位の間で均等に分けたものとして計算します（端数は前の単位へ）。</p>
+      </div>
+      <div id="staffRows"></div>
+      <p class="hint">研修修了者＝都道府県知事等の研修を修了した放課後児童支援員。研修修了予定者＝基礎資格があり、研修計画があり、従事から2年以内に修了予定の人。<b>研修計画のない基礎資格者は「補助員」に入れてください。</b>「うち常勤の支援員」は、開所する日・時間のすべてを年間を通じて専ら従事する人です。</p>
+      <div class="field" id="bylawWrap" style="max-width:420px" hidden>
+        <label for="bylaw">市町村の条例は、修了予定者を支援員として認めていますか</label>
+        <select id="bylaw" data-k="bylaw">
+          <option value="unknown" selected>分からない（全パターンを表示）</option>
+          <option value="nintei">認めている（経過措置を延長している等）</option>
+          <option value="kokuki">国基準どおり（認めていない）</option>
+        </select>
+      </div>
+      <p class="err" data-errgroup="staff" role="alert" hidden></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>④ 開所日数・時間</legend>
+      <div class="row">
+        <div class="field">
+          <label for="days">年間の開所日数（日）</label>
+          <input id="days" data-k="days" type="text" inputmode="numeric" autocomplete="off" placeholder="例：290">
+        </div>
+        <div class="field">
+          <label for="months">事業の実施月数</label>
+          <input id="months" data-k="months" type="text" inputmode="numeric" autocomplete="off" placeholder="12（空なら12）">
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="use8h" data-k="use8h" checked> 休業日は1日8時間以上開所している（開所日数加算に必要）</label>
+      <div class="row lt">
+        <div class="field">
+          <label>平日18時半を超える時間の年間平均</label>
+          <div class="row" style="grid-template-columns:1fr 1fr">
+            <input id="wkH" data-k="wkH" type="text" inputmode="numeric" autocomplete="off" placeholder="時間" aria-label="平日の長時間開所 時間">
+            <input id="wkM" data-k="wkM" type="text" inputmode="numeric" autocomplete="off" placeholder="分" aria-label="平日の長時間開所 分">
+          </div>
+        </div>
+        <div class="field">
+          <label>長期休暇等の1日8時間を超える時間の年間平均</label>
+          <div class="row" style="grid-template-columns:1fr 1fr">
+            <input id="vacH" data-k="vacH" type="text" inputmode="numeric" autocomplete="off" placeholder="時間" aria-label="長期休暇等の長時間開所 時間">
+            <input id="vacM" data-k="vacM" type="text" inputmode="numeric" autocomplete="off" placeholder="分" aria-label="長期休暇等の長時間開所 分">
+          </div>
+        </div>
+      </div>
+      <p class="hint">長時間開所加算がなければ空のままで構いません。平均時間は1分未満を切り捨て、時間は小数第3位を切り捨てて計算します（例：1時間10分→1.16時間）。開所日数は、運営規程どおりに開所した日だけ数えます。</p>
+      <p class="err" data-errgroup="days" role="alert" hidden></p>
+    </fieldset>
+
+    <details id="adv">
+      <summary>詳細設定（兼務・市区町村の上乗せ・基準額の上書き）</summary>
+      <div class="row" style="margin-top:8px">
+        <div class="field">
+          <label for="concurrent">同一敷地内の他施設との兼務</label>
+          <select id="concurrent" data-k="concurrent">
+            <option value="none" selected>兼務なし</option>
+            <option value="hojo">補助員が兼務している</option>
+            <option value="shienin">支援員（1人を除く）が兼務している</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="shien1mode">支援員1名だけの単位の実態</label>
+          <select id="shien1mode" data-k="shien1mode">
+            <option value="normal" selected>通常は1名のみ（③）</option>
+            <option value="under20">20人未満の時間帯だけ1名（②）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="compareCat">分割比較に使う補助金区分</label>
+          <select id="compareCat" data-k="compareCat">
+            <option value="auto" selected>現在の配置から自動</option>
+            <option value="1">区分①</option><option value="2">区分②</option><option value="3">区分③</option><option value="4">区分④</option><option value="5">区分⑤</option>
+          </select>
+        </div>
+      </div>
+      <p class="sub" style="margin:4px 0">市区町村の条例による上乗せ（空なら国基準：1単位おおむね40人・職員2人・うち支援員1人）</p>
+      <div class="row">
+        <div class="field"><label for="cap">1単位の上限人数</label><input id="cap" data-k="cap" type="text" inputmode="numeric" autocomplete="off" placeholder="40"></div>
+        <div class="field"><label for="minStaff">単位ごとの最低職員数</label><input id="minStaff" data-k="minStaff" type="text" inputmode="numeric" autocomplete="off" placeholder="2"></div>
+        <div class="field"><label for="minQual">単位ごとの最低支援員数</label><input id="minQual" data-k="minQual" type="text" inputmode="numeric" autocomplete="off" placeholder="1"></div>
+      </div>
+      <div class="field" style="max-width:360px">
+        <label for="baseOverride">基本額を手入力で上書き（円／1支援の単位）</label>
+        <input id="baseOverride" data-k="baseOverride" type="text" inputmode="numeric" autocomplete="off" placeholder="空なら令和8年度の基準額">
+        <p class="hint">年度が変わって基準額が改定された時などに使います。全単位に同じ額を当てます。</p>
+      </div>
+      <p class="err" data-errgroup="adv" role="alert" hidden></p>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading" class="visually-hidden">判定結果</h2>
+    <div id="results" aria-live="polite"><p class="verdict v-ref">児童数を入れると、判定結果がここに出ます。</p></div>
+    <div class="result-actions">
+      <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+      <span class="sub" id="copyMsg" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「毎日利用する児童」と、週の利用日数が決まっている一時利用の児童を入れます。自動で「児童の数」に換算されます。</li>
+      <li>専用区画の面積、支援の単位ごとの職員（研修修了者・修了予定者・補助員・常勤の支援員）、年間の開所日数を入れます。</li>
+      <li>結果に、必要な単位数、職員の不足、面積の不足、補助金の区分と基本額、単位を分けた場合の比較表が出ます。</li>
+    </ol>
+    <p>例：毎日利用40人、面積66.00㎡、常勤の支援員2人、開所250日なら、1単位・職員2人以上（うち支援員1人以上）・必要面積66.00㎡で、区分①の基本額は7,495,000円（国の基準額）です。</p>
+
+    <h2>計算の仕組み</h2>
+    <ul>
+      <li><b>支援の単位と人員</b>：放課後児童健全育成事業の設備及び運営に関する基準（省令）第10条により、支援の単位ごとに職員2人以上、うち放課後児童支援員1人以上（1人を除き補助員で代えられる）です。1単位の児童は「おおむね40人以下」なので、41人以上は2単位を推奨表示します。</li>
+      <li><b>児童の数</b>：毎日利用する児童に、一時利用の児童の平均（人数×週の利用日数÷週の開所日数を、利用日数のグループごとに切り上げ）を足します。補助金は毎月初日の児童の数の年間平均（切り上げ）です。</li>
+      <li><b>面積</b>：省令第9条により、児童1人につきおおむね1.65㎡以上。0.01㎡単位の整数で計算します。受入可能な人数は面積÷1.65の切り捨てで、あくまで目安です。</li>
+      <li><b>開所日数</b>：原則年250日以上。交付金は250日以上が通常の基準額、200〜249日は特例分、200日未満は国の補助基準額の対象外として表示します。</li>
+      <li><b>補助金の基本額</b>：子ども・子育て支援交付金の交付要綱（令和8年6月25日改正）の特定分①〜⑤の式を使います。配置区分は、①常勤の支援員2名以上、②支援員と補助員を基準どおり配置、③支援員1名のみ、④補助員のみ2名以上、⑤補助員1名のみで、単位ごとに判定します。児童数の区分は1〜19人、20〜35人、36〜45人（定額）、46〜70人（1人増えるごとに減額）、71人以上（定額）です。</li>
+      <li><b>加算</b>：開所日数加算（250日を超える日数×単価）と長時間開所加算（平日・長期休暇等）を計算します。処遇改善等の事業は要件が多いため計算せず、確認項目として表示します。</li>
+    </ul>
+    <p>計算例：①で児童35人は 7,495,000−(36−35)×26,000＝7,469,000円。児童70人を1単位にすると7,495,000−25×96,000＝5,095,000円ですが、35人ずつ2単位に分けると7,469,000×2＝14,938,000円です（職員は4人以上、うち支援員2人以上が必要）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>省令は市区町村が条例を定める際に参酌する基準で、実際の基準は条例で決まります。条例で人数・資格・面積が国より厳しい、または別扱いになることがあります。確認先は、事業所の所在地の市区町村の放課後児童クラブ担当課です。</li>
+      <li><b>研修修了予定者</b>は、交付金の区分判定では条件付きで支援員に数えますが、省令・条例上の有資格者には数えません。市町村の条例の扱いで結果が変わるため、条件別に並べて表示します。</li>
+      <li>「おおむね40人」の幅は国の基準に数値がなく、41人以上は要確認と表示します。46〜49人については、36〜45人の基準額を維持できる特例の要件を市区町村に確認する必要があるため、逓減した額と維持した額を両方表示します。</li>
+      <li>長時間開所加算の円未満の端数処理は市区町村の扱いで変わる場合があるため、要確認とします。</li>
+      <li>金額は国の補助基準額で、国・都道府県・市町村の負担や市町村の要綱による調整後の額ではありません。事業者が実際に受け取る額とは限りません。基準額は年度ごとに改定されます。</li>
+      <li>入力した内容はお使いの端末のブラウザの中だけで計算します。このツールは法的な判断や補助金の交付を保証するものではありません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>放課後児童クラブの支援員は、1つの支援の単位に何人必要ですか。</h3>
+    <p>国の省令では、支援の単位ごとに2人以上で、そのうち1人以上は放課後児童支援員（有資格者）です。もう1人は補助員で代えられます。市区町村によっては、児童数が多い単位で増員を求める条例や運用があるため、詳細設定で上乗せを入力して確かめてください。</p>
+    <h3>学童の面積は1人あたり何㎡必要ですか。</h3>
+    <p>専用区画は児童1人につきおおむね1.65㎡以上です。40人なら66.00㎡で、65.99㎡だと0.01㎡不足と表示します。事務室や便所は面積に含めません。</p>
+    <h3>児童数が41人以上のときは、支援の単位を分けなければいけませんか。</h3>
+    <p>1単位は「おおむね40人以下」とされていますが、何人まで許されるかの数値は国の基準にありません。このツールは41人以上を「2単位を推奨・要確認」と表示し、分割した場合の基本額と必要職員数を比較表で示します。</p>
+    <h3>開所日数が250日に満たないと、補助金はどうなりますか。</h3>
+    <p>200〜249日は特例分の基準額、200日未満は国の補助基準額の対象外です。250日を超える日数には開所日数加算が付きます（1日8時間以上開所する場合）。</p>
+    <h3>この金額は、そのまま事業者の収入になりますか。</h3>
+    <p>いいえ。表示する金額は国が示す1支援の単位当たりの基準額です。実際の補助・委託の額は市区町村の要綱で決まります。</p>
+
+    <h2>出典</h2>
+    <p>放課後児童健全育成事業の設備及び運営に関する基準（第1・9・10・14・18条）、児童福祉法第34条の8・第34条の8の2、子ども・子育て支援交付金の交付について（交付要綱 令和8年6月25日改正）、こども家庭庁「放課後児童健全育成事業の『児童の数』の具体的な算出方法の例」・同Q&amp;A。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var AREA_CENTI = 165;            // 1.65㎡を0.01㎡単位の整数で扱う
+  var DEF_CAP = 40, DEF_STAFF = 2, DEF_QUAL = 1;
+  var FY_LABEL = "令和8年度（交付要綱 令和8年6月25日改正）";
+  var WHO = "事業所所在地の市区町村 放課後児童クラブ担当課";
+  var DISCLAIMER = "国基準（省令・交付要綱）による目安です。実際の適否や金額は、市区町村の条例・補助要綱で上乗せ・別扱いがあり得ます。";
+  var GRANT_LABEL = "国の補助基準額（1支援の単位当たり年額）";
+
+  // 区分①〜⑤の表（交付要綱 令和8年6月25日改正）。a:1〜19人 b:20〜35人 c:36〜45人 d:46〜70人 e:71人以上
+  var TABLE = {
+    1: { a: [5107000, 28000], b: [7495000, 26000], c: 7495000, d: [7495000, 96000], e: 4997000, sp: { over20: 5229000, under20: 3704000 }, dayAdd: 31000, wkHr: 804000, vacHr: 362000 },
+    2: { a: [3028000, 28000], b: [5416000, 26000], c: 5416000, d: [5416000, 96000], e: 2917000, sp: { over20: 3580000, under20: 2054000 }, dayAdd: 23000, wkHr: 495000, vacHr: 223000 },
+    3: { a: [2734000, 28000], b: [4564000, 25000], c: 4564000, d: [4564000, 81000], e: 2464000, sp: { over20: 2865000, under20: 1971000 }, dayAdd: 19000, wkHr: 336000, vacHr: 152000 },
+    4: { a: [2027000, 30000], b: [4746000, 27000], c: 4746000, d: [4746000, 84000], e: 2565000, sp: { over20: 2899000, under20: 1159000 }, dayAdd: 21000, wkHr: 394000, vacHr: 178000 },
+    5: { a: [1868000, 30000], b: [3757000, 27000], c: 3757000, d: [3757000, 65000], e: 2056000, sp: { over20: 2072000, under20: 1159000 }, dayAdd: 17000, wkHr: 211000, vacHr: 95000 }
+  };
+  var CAT_NAME = { 1: "①", 2: "②", 3: "③", 4: "④", 5: "⑤" };
+
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fmt(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function yen(v) { return fmt(v) + "円"; }
+
+  /** 整数を読む。空→null、誤り→undefined（errsに理由と直し方を積む） */
+  function rd(errs, field, label, raw, min, max) {
+    var t = norm(raw);
+    if (t === "") return null;
+    if (/^-/.test(t)) { errs.push({ field: field, error: label + "にマイナスは使えません。", fix: min + "以上の整数で入力してください。" }); return undefined; }
+    if (!/^\d+$/.test(t)) { errs.push({ field: field, error: label + "を整数として読み取れません。", fix: "半角の整数で入力してください（例：" + Math.max(min, 1) + "）。" }); return undefined; }
+    var v = Number(t);
+    if (v < min || v > max) { errs.push({ field: field, error: label + "は" + fmt(min) + "〜" + fmt(max) + "の範囲で入力してください。", fix: "入力した値は" + fmt(t) + "です。" }); return undefined; }
+    return v;
+  }
+
+  /** 面積（㎡）を0.01㎡単位の整数にする */
+  function parseArea(s) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    if (/^-/.test(t)) return { ok: false, error: "面積にマイナスは使えません。", fix: "0以上の数で入力してください（例：66.00）。" };
+    var m = /^(\d+)(?:\.(\d{0,2}))?$/.exec(t);
+    if (!m) {
+      if (/^\d+\.\d{3,}$/.test(t)) return { ok: false, error: "面積は小数第2位までしか入力できません。", fix: "例：65.99 のように小数第2位までにしてください。" };
+      return { ok: false, error: "面積を数として読み取れません。", fix: "半角の数字で入力してください（例：66.00）。" };
+    }
+    var centi = Number(m[1]) * 100 + Number(((m[2] || "") + "00").slice(0, 2));
+    if (centi > 5000000) return { ok: false, error: "面積が大きすぎます。", fix: "50,000㎡以下で入力してください。" };
+    return { ok: true, centi: centi };
+  }
+
+  /** 児童の数：毎日利用＋一時利用（グループごとに 人数×日数÷開所日数 を切り上げ） */
+  function kidsCount(daily, groups, openDays) {
+    var n = daily;
+    (groups || []).forEach(function (g) { n += Math.floor((g.count * g.days + openDays - 1) / openDays); });
+    return n;
+  }
+  /** 12か月の児童数の年間平均（1人未満切り上げ） */
+  function annualAverage(m) {
+    var s = 0; m.forEach(function (x) { s += x; });
+    return Math.floor((s + 11) / 12);
+  }
+  function requiredUnits(n, cap) {
+    cap = cap || DEF_CAP;
+    if (n <= 0) return 0;
+    return Math.floor((n + cap - 1) / cap);
+  }
+  function splitKids(n, units) {
+    var base = Math.floor(n / units), r = n % units, out = [];
+    for (var i = 0; i < units; i++) out.push(base + (i < r ? 1 : 0));
+    return out;
+  }
+
+  /** 1単位の人員判定（省令第10条）。修了予定者は国基準では有資格者に数えない（条例が認める時だけ数える） */
+  function staffUnit(row, opt) {
+    opt = opt || {};
+    var needTotal = opt.minStaff || DEF_STAFF;
+    var needQual = opt.minQual == null ? DEF_QUAL : opt.minQual;
+    var cert = row.cert || 0, planned = row.planned || 0, hojo = row.hojo || 0;
+    var qual = cert + (opt.bylaw === "nintei" ? planned : 0);
+    var total = cert + planned + hojo;
+    var lackQual = Math.max(0, needQual - qual);
+    var lackTotal = Math.max(0, needTotal - total);
+    return { needTotal: needTotal, needQual: needQual, qual: qual, total: total,
+      qualWithPlanned: cert + planned, lackQual: lackQual, lackTotal: lackTotal, ok: lackQual === 0 && lackTotal === 0 };
+  }
+
+  /** 兼務例外（省令第10条第5項）：利用者20人未満で、最低1人の支援員は専任 */
+  function concurrent(n, mode, cert) {
+    if (mode !== "hojo" && mode !== "shienin") return "na";
+    if (n >= 20) return "ng";
+    if (mode === "hojo") return cert >= 1 ? "maybe" : "ng";
+    return cert >= 2 ? "maybe" : "ng";
+  }
+
+  function areaCheck(n, centi) {
+    var need = n * AREA_CENTI;
+    return { needM2: need / 100, lackM2: Math.max(0, need - centi) / 100, capacity: Math.floor(centi / AREA_CENTI), ok: centi >= need };
+  }
+
+  /** 補助金の区分（1単位の配置で判定）。修了予定者は研修計画ありとして支援員に数える */
+  function grantCategory(row, bylaw, opt) {
+    var cert = row.cert || 0, pl = row.planned || 0, h = row.hojo || 0, j = row.jokin || 0;
+    if (bylaw === "kokuki" && cert === 0 && pl > 0) return { excluded: true, cat: null };
+    var s = cert + pl;
+    if (j >= 2) return { cat: 1 };
+    if (s >= 1 && s + h >= 2) return { cat: 2 };
+    if (s === 1 && h === 0) return { cat: opt && opt.shien1mode === "under20" ? 2 : 3 };
+    if (s === 0 && h >= 2) return { cat: 4 };
+    if (s === 0 && h === 1) return { cat: 5 };
+    return { cat: null };
+  }
+
+  /** 基本額（1単位・円）。200日未満・児童0人は null */
+  function baseAmount(k, n, days) {
+    var t = TABLE[k];
+    if (!t || n <= 0 || days == null || days < 200) return null;
+    if (days <= 249) return n >= 20 ? t.sp.over20 : t.sp.under20;
+    if (n <= 19) return t.a[0] - (19 - n) * t.a[1];
+    if (n <= 35) return t.b[0] - (36 - n) * t.b[1];
+    if (n <= 45) return t.c;
+    if (n <= 70) return t.d[0] - (n - 45) * t.d[1];
+    return t.e;
+  }
+  /** 46〜49人で36〜45人の額を維持した場合の額（要件は市区町村に要確認） */
+  function holdAmount(k, n, days) {
+    if (days != null && days >= 250 && n >= 46 && n <= 49) return baseAmount(k, 45, days);
+    return baseAmount(k, n, days);
+  }
+
+  /** 平均時間（分）→ 100分の1時間（小数第3位切り捨て）。70分→116（1.16時間） */
+  function avgHundredths(min) { return Math.floor(min * 100 / 60); }
+
+  /** 加算。wk/vac は 100分の1時間単位。円未満は切り捨て（端数処理は要確認＝U9） */
+  function additions(k, days, o) {
+    var t = TABLE[k], r = { day: 0, wk: 0, vac: 0, total: 0 };
+    if (!t || days == null || days < 200) return r;
+    if (days >= 250 && o.use8h) r.day = (days - 250) * t.dayAdd;
+    r.wk = Math.floor((o.wk || 0) * t.wkHr / 100);
+    if (days >= 250) r.vac = Math.floor((o.vac || 0) * t.vacHr / 100);
+    r.total = r.day + r.wk + r.vac;
+    return r;
+  }
+
+  /** 単位の分け方の比較 */
+  function compareSplits(n, k, days, opt) {
+    opt = opt || {};
+    var cap = opt.cap || DEF_CAP, minStaff = opt.minStaff || DEF_STAFF;
+    var minQual = opt.minQual == null ? DEF_QUAL : opt.minQual, maxUnits = opt.maxUnits || 4;
+    var rows = [], found = false;
+    for (var u = 1; u <= maxUnits; u++) {
+      var parts = splitKids(n, u), base = 0, hold = 0, nul = false;
+      parts.forEach(function (x) {
+        var b = baseAmount(k, x, days), h = holdAmount(k, x, days);
+        if (b == null) nul = true; else { base += b; hold += h; }
+      });
+      var over = parts.some(function (x) { return x > cap; });
+      var rec = false;
+      if (!over && !found && n > 0) { rec = true; found = true; }
+      rows.push({ units: u, parts: parts, needStaff: u * minStaff, needQual: u * minQual,
+        base: nul ? null : base, baseHold: nul ? null : hold, overCap: over, recommended: rec });
+    }
+    return rows;
+  }
+
+  /** 児童数と単位数だけを先に決める（画面が職員の入力欄の数を決めるために使う） */
+  function prep(inp, errs) {
+    var open = rd(errs, "openDays", "週の開所日数", inp.openDays, 1, 7);
+    if (open == null) open = 5;
+    var daily = rd(errs, "daily", "毎日利用の児童数", inp.daily, 0, 2000);
+    var groups = [];
+    (inp.temp || []).forEach(function (g, i) {
+      var c = rd(errs, "temp" + i + "count", "一時利用の人数", g.count, 0, 2000);
+      if (c == null || c === 0) return;
+      var d = rd(errs, "temp" + i + "days", "一時利用の週の利用日数", g.days, 1, 7);
+      if (d == null) { errs.push({ field: "temp" + i + "days", error: "一時利用の人数を入れた行は、週の利用日数が必要です。", fix: "1〜7の日数を選んでください。" }); return; }
+      if (d > open) { errs.push({ field: "temp" + i + "days", error: "週の利用日数（" + d + "日）が週の開所日数（" + open + "日）を超えています。", fix: "開所日数以下の日数にしてください。" }); return; }
+      groups.push({ count: c, days: d });
+    });
+    var cap = rd(errs, "cap", "1単位の上限人数", inp.cap, 1, 2000);
+    var sel = norm(inp.units);
+    var selN = null;
+    if (sel !== "" && sel !== "auto") selN = rd(errs, "units", "支援の単位数", sel, 1, 8);
+    var kids = (daily == null || open == null) ? 0 : kidsCount(daily, groups, open);
+    var capV = cap == null ? DEF_CAP : cap;
+    var rec = requiredUnits(kids, capV);
+    return { daily: daily, groups: groups, open: open, cap: cap, capV: capV, kidsRules: kids, rec: rec,
+      unitCount: selN != null ? selN : Math.max(1, rec) };
+  }
+
+  function resolveUnits(inp) {
+    var p = prep(inp || {}, []);
+    return { kidsRules: p.kidsRules, unitCount: p.unitCount || 1, rec: p.rec };
+  }
+
+  function calc(inp) {
+    inp = inp || {};
+    if (norm(inp.daily) === "") return { ok: false, empty: true };
+    var errs = [];
+    var p = prep(inp, errs);
+    var minStaff = rd(errs, "minStaff", "単位ごとの最低職員数", inp.minStaff, 1, 20);
+    var minQual = rd(errs, "minQual", "単位ごとの最低支援員数", inp.minQual, 0, 20);
+    if (minStaff != null && minQual != null && minQual > minStaff) errs.push({ field: "minQual", error: "最低支援員数が最低職員数を超えています。", fix: "最低職員数以下にしてください。" });
+    var area = parseArea(inp.area);
+    if (!area.ok && !area.empty) errs.push({ field: "area", error: area.error, fix: area.fix });
+    var days = rd(errs, "days", "年間の開所日数", inp.days, 0, 365);
+    var months = rd(errs, "months", "事業の実施月数", inp.months, 1, 12);
+    if (months == null) months = 12;
+    var override = rd(errs, "baseOverride", "基本額の上書き", inp.baseOverride, 0, 1000000000);
+
+    // 月別の児童数
+    var mArr = inp.monthly || [], mFilled = 0, monthlyAvg = null;
+    mArr.forEach(function (x) { if (norm(x) !== "") mFilled++; });
+    if (mFilled > 0) {
+      if (mArr.length !== 12 || mFilled !== 12) errs.push({ field: "monthly", error: "毎月初日の児童数は、12か月分すべて入れるか、すべて空にしてください。", fix: "入っていない月があります（" + mFilled + "か月分）。" });
+      else {
+        var mv = [];
+        mArr.forEach(function (x, i) { var v = rd(errs, "monthly" + i, (i + 1) + "か月目の児童数", x, 0, 2000); mv.push(v == null ? 0 : v); });
+        monthlyAvg = annualAverage(mv);
+      }
+    }
+    // 長時間開所
+    function hrs(hf, mf, label) {
+      var h = rd(errs, hf, label + "の時間", inp[hf], 0, 24), m = rd(errs, mf, label + "の分", inp[mf], 0, 59);
+      h = h == null ? 0 : h; m = m == null ? 0 : m;
+      if (h * 60 + m > 1440) { errs.push({ field: hf, error: label + "が24時間を超えています。", fix: "24時間以内で入力してください。" }); return 0; }
+      return avgHundredths(h * 60 + m);
+    }
+    var wk = hrs("wkH", "wkM", "平日の長時間開所の平均");
+    var vac = hrs("vacH", "vacM", "長期休暇等の長時間開所の平均");
+
+    // 職員（単位ごと）
+    var rows = [], anyStaff = false;
+    for (var i = 0; i < p.unitCount; i++) {
+      var s = (inp.staff && inp.staff[i]) || {};
+      var touched = ["cert", "planned", "hojo", "jokin"].some(function (f) { return norm(s[f]) !== ""; });
+      if (touched) anyStaff = true;
+      var f = function (key, label) { var v = rd(errs, "st" + i + key, "単位" + (i + 1) + "の" + label, s[key], 0, 99); return v == null ? 0 : v; };
+      var row = { cert: f("cert", "研修修了者"), planned: f("planned", "研修修了予定者"), hojo: f("hojo", "補助員"), jokin: f("jokin", "常勤の支援員") };
+      if (row.jokin > row.cert + row.planned) errs.push({ field: "st" + i + "jokin", error: "単位" + (i + 1) + "の常勤の支援員（" + row.jokin + "人）が、修了者＋修了予定者（" + (row.cert + row.planned) + "人）を超えています。", fix: "常勤の支援員は修了者・修了予定者の内数で入力してください。" });
+      rows.push(row);
+    }
+    if (errs.length) return { ok: false, errors: errs };
+
+    var bylaw = inp.bylaw === "nintei" || inp.bylaw === "kokuki" ? inp.bylaw : "unknown";
+    var capV = p.capV, mS = minStaff || DEF_STAFF, mQ = minQual == null ? DEF_QUAL : minQual;
+    var kidsRules = p.kidsRules, kidsGrant = monthlyAvg != null ? monthlyAvg : kidsRules;
+    var unitCount = p.unitCount;
+    var unitKids = splitKids(kidsRules, unitCount), unitKidsGrant = splitKids(kidsGrant, unitCount);
+    var use8h = inp.use8h !== false;
+
+    var flags = [], flagInfo = [];
+    function flag(id, title, why) { if (flags.indexOf(id) < 0) { flags.push(id); flagInfo.push({ id: id, title: title, why: why, who: WHO }); } }
+
+    // 単位数
+    var anyOver = unitKids.some(function (x) { return x > capV; });
+    if (anyOver) flag("U1", "1単位の児童数（おおむね" + capV + "人以下）", "現在の単位の人数が" + capV + "人を超えます。「おおむね」の許容幅は国の基準に数値がなく、条例の経過措置もあり得るため断定できません。" + capV + "人を超える場合は" + Math.max(2, p.rec) + "単位への分割を推奨表示します。");
+    if (inp.cap != null && norm(inp.cap) !== "" || norm(inp.minStaff) !== "" || norm(inp.minQual) !== "") flag("U8", "市区町村の上乗せ（入力値を反映）", "入力した上限人数・最低職員数・最低支援員数は、あなたが確認した条例等の値として計算に使っています。内容が条例と合っているかは市区町村で確認してください。");
+
+    var staffOpt = { minStaff: mS, minQual: mQ, bylaw: bylaw };
+    var staff = null;
+    var plannedAny = rows.some(function (r) { return r.planned > 0; });
+    if (anyStaff) {
+      var us = rows.map(function (r, i) { var u = staffUnit(r, staffOpt); u.index = i; u.kids = unitKids[i]; u.planned = r.planned; u.cert = r.cert; u.hojo = r.hojo; return u; });
+      staff = { units: us, lackQualTotal: 0, lackTotalTotal: 0, ok: true };
+      us.forEach(function (u) { staff.lackQualTotal += u.lackQual; staff.lackTotalTotal += u.lackTotal; if (!u.ok) staff.ok = false; });
+    }
+    if (plannedAny) flag("U12", "研修修了予定者の扱い", "研修修了予定者を支援員に数えるのは交付金上の扱いです。省令・条例上の有資格者は研修修了者（条例が経過措置を延長している場合はその者）で、市町村の条例で結果が変わります。公式資料でも期間が食い違います（交付金は従事から2年以内に修了予定、横浜市の条例案は1年以内）。「省令・条例上の有資格者数」と「交付金上の支援員数」を分けて表示しています。");
+
+    // 面積
+    var areaR = area.ok ? areaCheck(kidsRules, area.centi) : null;
+
+    // 兼務
+    var certTotal = 0; rows.forEach(function (r) { certTotal += r.cert + (bylaw === "nintei" ? r.planned : 0); });
+    var conc = concurrent(kidsRules, inp.concurrent, anyStaff ? certTotal : 99);
+    if (conc === "maybe") flag("CONC", "同一敷地内の他施設との兼務（省令第10条第5項）", "兼務は利用者20人未満で、支援に支障がない場合の例外です。最低1人の支援員は専任であることが必要です。支援に支障がないかの判断は市区町村が行います。");
+
+    // 補助金
+    var grant = null, branches = null;
+    var addOpt = { use8h: use8h, wk: wk, vac: vac };
+    if (days != null) {
+      grant = { label: GRANT_LABEL, fy: FY_LABEL, units: [], total: null, totalHold: null, hasHold: false, excluded: false, zero: false, partial: false };
+      if (kidsGrant === 0) grant.zero = true;
+      else if (days < 200) grant.excluded = true;
+      else if (anyStaff) {
+        var tot = 0, totHold = 0, cnt = 0, exc = 0;
+        rows.forEach(function (r, i) {
+          var n = unitKidsGrant[i];
+          var gc = grantCategory(r, bylaw, { shien1mode: inp.shien1mode });
+          var u = { index: i, n: n, cat: gc.cat, excluded: !!gc.excluded, base: null, baseHold: null, add: { day: 0, wk: 0, vac: 0, total: 0 }, total: null, totalHold: null };
+          if (gc.excluded) { exc++; }
+          else if (gc.cat == null) { u.noCat = true; exc++; }
+          else {
+            var base = override != null ? override : baseAmount(gc.cat, n, days);
+            var hold = override != null ? override : holdAmount(gc.cat, n, days);
+            if (n <= 0) { base = null; hold = null; }
+            if (base != null) {
+              base = Math.floor(base * months / 12); hold = Math.floor(hold * months / 12);
+              u.base = base; u.baseHold = hold;
+              u.add = additions(gc.cat, days, addOpt);
+              u.total = base + u.add.total; u.totalHold = hold + u.add.total;
+              tot += u.total; totHold += u.totalHold; cnt++;
+              if (hold !== base) grant.hasHold = true;
+              if (n >= 46 && n <= 49 && days >= 250 && override == null) flag("U5", "46〜49人での基準額の維持（36〜45人の額）", "46〜49人の支援の単位は、別に定める要件を満たせば36〜45人の基準額を維持できます。確定した要件は確認できていないため、逓減した額と維持した額を両方表示しています。");
+            }
+          }
+          grant.units.push(u);
+        });
+        if (cnt > 0) { grant.total = tot; grant.totalHold = totHold; }
+        grant.partial = exc > 0 && cnt > 0;
+        if (cnt > 0 && (wk > 0 || vac > 0)) flag("U9", "長時間開所加算の円未満の端数処理", "平均時間数は1分未満切り捨て・小数第3位切り捨てで計算しています。加算額の円未満の端数の扱いは確認できていないため、このツールは切り捨てで計算しています。");
+        if (override != null) flag("U10", "基準額の手入力上書き（年度・改定）", "基本額を手入力の値に置き換えています。基準額は年度ごとに改定されます。表の既定は" + FY_LABEL + "です。");
+        // 修了予定者がいる単位（全単位）の条件別分岐
+        var pis = []; rows.forEach(function (r, i) { if (r.planned > 0) pis.push(i); });
+        if (pis.length) {
+          var mkU = function (i, variant) {
+            var r0 = rows[i], n0 = unitKidsGrant[i], row = r0, byl = variant === "kokuki" ? "kokuki" : "nintei";
+            if (variant === "nintei-noplan") row = { cert: r0.cert, planned: 0, hojo: r0.hojo + r0.planned, jokin: Math.min(r0.jokin, r0.cert) };
+            var g = grantCategory(row, byl, { shien1mode: inp.shien1mode });
+            var b = null;
+            if (!g.excluded && g.cat != null && n0 > 0) { b = baseAmount(g.cat, n0, days); if (b != null) b = Math.floor(b * months / 12); }
+            return { unit: i + 1, cat: g.cat, excluded: !!g.excluded, base: b };
+          };
+          var mk = function (key, label) {
+            var us = pis.map(function (i) { return mkU(i, key); });
+            var tot = 0, nul = false;
+            us.forEach(function (u) { if (u.base == null) nul = true; else tot += u.base; });
+            return { key: key, label: label, units: us, unit: us[0].unit, cat: us[0].cat, excluded: us[0].excluded, base: nul ? null : tot };
+          };
+          branches = [
+            mk("nintei-plan", "条例が認め、研修計画あり（2年以内に修了予定）"),
+            mk("nintei-noplan", "条例が認めるが、研修計画なし（基礎資格者は補助員扱い・類推のため要確認）"),
+            mk("kokuki", "条例が国基準どおり（修了予定者は支援員に数えない）")
+          ];
+        }
+      }
+    }
+
+    // 分割比較
+    var compare = null;
+    if (days != null && kidsGrant > 0) {
+      var cSel = norm(inp.compareCat), ck = null;
+      if (/^[1-5]$/.test(cSel)) ck = Number(cSel);
+      else if (grant && grant.units.length && grant.units[0].cat) ck = grant.units[0].cat;
+      if (ck) {
+        var maxU = Math.min(8, Math.max(4, p.rec + 1));
+        compare = compareSplits(kidsGrant, ck, days, { cap: capV, minStaff: mS, minQual: mQ, maxUnits: maxU });
+        var curStaff = 0, curQual = 0;
+        rows.forEach(function (r) { curStaff += r.cert + r.planned + r.hojo; curQual += r.cert + (bylaw === "nintei" ? r.planned : 0); });
+        compare.forEach(function (c) {
+          c.addStaff = anyStaff ? Math.max(0, c.needStaff - curStaff) : null;
+          c.addQual = anyStaff ? Math.max(0, c.needQual - curQual) : null;
+          c.cat = ck;
+        });
+      }
+    }
+
+    var short = (staff && !staff.ok) || (areaR && !areaR.ok);
+    var level = flags.length ? "confirm" : (short ? "short" : ((staff || areaR) ? "ok" : "pending"));
+
+    var res = { ok: true, kidsRules: kidsRules, kidsGrant: kidsGrant, monthlyUsed: monthlyAvg != null, cap: capV, minStaff: mS, minQual: mQ,
+      units: p.rec, unitCount: unitCount, unitKids: unitKids, unitKidsGrant: unitKidsGrant,
+      area: areaR, staff: staff, grant: grant, branches: branches, compare: compare, concurrent: conc,
+      days: days, flags: flags, flagInfo: flagInfo, level: level, bylaw: bylaw, disclaimer: DISCLAIMER, fy: FY_LABEL };
+    res.summaryText = buildSummary(res);
+    return res;
+  }
+
+  function buildSummary(r) {
+    var L = [];
+    L.push("【放課後児童クラブ 国基準による目安】※市区町村の条例・補助要綱で異なる場合があります");
+    L.push("児童の数：" + r.kidsRules + "人（毎日利用＋一時利用の換算）／推奨の支援の単位：" + r.units + "単位／現在：" + r.unitCount + "単位");
+    if (r.staff) {
+      var s = r.staff;
+      L.push("人員（省令第10条・単位ごとに職員" + r.minStaff + "人以上、うち支援員" + r.minQual + "人以上）：" +
+        (s.ok ? (r.flags.indexOf("U12") >= 0 ? (r.bylaw === "nintei" ? "条例の経過措置（修了予定者を有資格者に数える）で数えると人数は足りています。国基準を満たしているとは断定できません（要確認）" : "修了予定者の扱いにより変わります。国基準の充足は断定できません（要確認）") : (r.flags.length ? "人数は足りています（他に要確認の点あり）" : "国基準の人数を満たしています")) : "不足あり（支援員 " + s.lackQualTotal + "人・職員合計 " + s.lackTotalTotal + "人）"));
+      if (r.flags.indexOf("U12") >= 0) {
+        s.units.forEach(function (u) {
+          if (u.planned > 0) L.push("　単位" + (u.index + 1) + "：省令・条例上の有資格者 " + u.qual + "人（修了者" + u.cert + "人" + (r.bylaw === "nintei" ? "＋条例が認める修了予定者" + u.planned + "人" : "。修了予定者" + u.planned + "人は含めない") + "）／交付金上の支援員 " + u.qualWithPlanned + "人（修了者＋修了予定者）");
+        });
+      }
+    }
+    if (r.area) L.push("面積：必要 " + r.area.needM2.toFixed(2) + "㎡／" + (r.area.ok ? (r.flags.length ? "面積は足りています（他に要確認の点あり）" : "国基準を満たしています") : "不足 " + r.area.lackM2.toFixed(2) + "㎡") + "／受入可能の目安 " + r.area.capacity + "人");
+    if (r.grant) {
+      var g = r.grant;
+      if (g.zero) L.push("補助金：児童数0人のため基本額は出しません");
+      else if (g.excluded) L.push("補助金：年間開所日数" + r.days + "日は国庫補助の対象外（200日未満）");
+      else if (g.total != null) {
+        var line = "補助金（" + g.label + "、" + g.fy + "。事業者の受取額ではありません）：基本額＋加算 " + yen(g.total);
+        if (g.hasHold) line += "（逓減額）／36〜45人の額を維持した場合 " + yen(g.totalHold) + "（維持の要件は市区町村に要確認）";
+        L.push(line);
+      }
+    }
+    if (r.flags.length) {
+      L.push("要確認：" + r.flagInfo.map(function (f) { return f.title; }).join("、") + "（確認先：" + WHO + "）");
+      if (r.flags.indexOf("U12") >= 0) L.push("研修修了予定者は、省令・条例上の有資格者と交付金上の支援員で数え方が異なります。条例の扱いを要確認（確認先：" + WHO + "）。");
+      if (r.branches) {
+        L.push("条件別の基本額（修了予定者がいる単位" + r.branches[0].units.map(function (u) { return u.unit; }).join("・") + "の合計）：");
+        r.branches.forEach(function (b) {
+          L.push("　・" + b.label + "：" + (b.base == null ? "金額は出しません（対象外または未確定）" : yen(b.base)) + (b.units.length > 1 ? "（" + b.units.map(function (u) { return "単位" + u.unit + (u.excluded ? "対象外" : "区分" + CAT_NAME[u.cat]); }).join("、") + "）" : (b.excluded ? "（対象外）" : "（区分" + CAT_NAME[b.cat] + "）")));
+        });
+      }
+    }
+    return L.join("\n");
+  }
+
+  return { norm: norm, fmt: fmt, yen: yen, parseArea: parseArea, kidsCount: kidsCount, annualAverage: annualAverage,
+    requiredUnits: requiredUnits, splitKids: splitKids, staffUnit: staffUnit, concurrent: concurrent, areaCheck: areaCheck,
+    grantCategory: grantCategory, baseAmount: baseAmount, holdAmount: holdAmount, avgHundredths: avgHundredths,
+    additions: additions, compareSplits: compareSplits, resolveUnits: resolveUnits, calc: calc,
+    CAT_NAME: CAT_NAME, FY_LABEL: FY_LABEL, WHO: WHO };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "after-school-childrens-club-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var resultsEl = $("results"), copyBtn = $("copy"), copyMsg = $("copyMsg");
+  var lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* 動的な入力欄 */
+  (function build() {
+    var h = "";
+    for (var i = 0; i < 3; i++) {
+      h += '<div class="field"><label for="temp' + i + 'count">一時利用 人数（人）</label><input id="temp' + i + 'count" data-k="temp' + i + 'count" type="text" inputmode="numeric" autocomplete="off" placeholder="例：8"></div>' +
+        '<div class="field"><label for="temp' + i + 'days">週の利用日数</label><select id="temp' + i + 'days" data-k="temp' + i + 'days"><option value="">選ぶ</option>' +
+        [1, 2, 3, 4, 5, 6, 7].map(function (d) { return '<option value="' + d + '">週' + d + '日</option>'; }).join("") + '</select></div>';
+    }
+    $("temps").innerHTML = h;
+    $("temps").style.gridTemplateColumns = "repeat(auto-fit, minmax(150px, 1fr))";
+    var m = "";
+    for (var j = 0; j < 12; j++) m += '<div><label for="monthly' + j + '">' + (j + 1) + 'か月目</label><input id="monthly' + j + '" data-k="monthly' + j + '" type="text" inputmode="numeric" autocomplete="off"></div>';
+    $("months12").innerHTML = m;
+  })();
+
+  var vals = {};
+  function collect() {
+    var o = {};
+    Array.prototype.forEach.call(document.querySelectorAll("[data-k]"), function (el) { o[el.getAttribute("data-k")] = el.type === "checkbox" ? el.checked : el.value; });
+    return o;
+  }
+  function staffRows(n) {
+    var cur = document.querySelectorAll("#staffRows .unit-box").length;
+    if (cur === n) return;
+    var keep = collect(), h = "";
+    for (var i = 0; i < n; i++) {
+      h += '<div class="unit-box"><h3>' + (n > 1 ? "単位" + (i + 1) + "の職員（人）" : "職員（人）") + '</h3><div class="row4">' +
+        [["cert", "研修修了者"], ["planned", "研修修了予定者"], ["hojo", "補助員"], ["jokin", "うち常勤の支援員"]].map(function (f) {
+          return '<div><label for="st' + i + f[0] + '">' + f[1] + '</label><input id="st' + i + f[0] + '" data-k="st' + i + f[0] + '" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></div>';
+        }).join("") + '</div></div>';
+    }
+    $("staffRows").innerHTML = h;
+    Object.keys(keep).forEach(function (k) { var el = document.querySelector('[data-k="' + k + '"]'); if (el && /^st\d/.test(k)) el.value = keep[k]; });
+  }
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(collect())); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      var n = Number(v.units) || 0;
+      var counts = Object.keys(v).filter(function (k) { return /^st\d/.test(k); }).map(function (k) { return Number(k.charAt(2)) + 1; });
+      staffRows(Math.max.apply(null, [1].concat(counts)));
+      Object.keys(v).forEach(function (k) {
+        var el = document.querySelector('[data-k="' + k + '"]');
+        if (!el) return;
+        if (el.type === "checkbox") el.checked = !!v[k]; else if (typeof v[k] === "string") el.value = v[k];
+      });
+    } catch (e) {}
+  }
+
+  function gather() {
+    var v = collect(), o = { temp: [], monthly: [], staff: [] };
+    ["daily", "openDays", "area", "units", "bylaw", "concurrent", "shien1mode", "compareCat", "days", "months", "wkH", "wkM", "vacH", "vacM", "cap", "minStaff", "minQual", "baseOverride", "use8h"].forEach(function (k) { o[k] = v[k]; });
+    for (var i = 0; i < 3; i++) o.temp.push({ count: v["temp" + i + "count"], days: v["temp" + i + "days"] });
+    for (var j = 0; j < 12; j++) o.monthly.push(v["monthly" + j]);
+    var n = document.querySelectorAll("#staffRows .unit-box").length;
+    for (var s = 0; s < n; s++) o.staff.push({ cert: v["st" + s + "cert"], planned: v["st" + s + "planned"], hojo: v["st" + s + "hojo"], jokin: v["st" + s + "jokin"] });
+    return o;
+  }
+
+  var GROUP = function (f) {
+    if (/^(daily|openDays|temp|monthly)/.test(f)) return "kids";
+    if (f === "area") return "area";
+    if (/^(units|st\d)/.test(f)) return "staff";
+    if (/^(days|months|wk|vac)/.test(f)) return "days";
+    return "adv";
+  };
+  function showErrors(errors) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-errgroup]"), function (e) { e.textContent = ""; e.hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll("[aria-invalid]"), function (e) { e.removeAttribute("aria-invalid"); });
+    (errors || []).forEach(function (er) {
+      var box = document.querySelector('[data-errgroup="' + GROUP(er.field) + '"]');
+      if (box) { box.textContent += (box.textContent ? " " : "") + er.error + er.fix; box.hidden = false; }
+      var el = document.querySelector('[data-k="' + er.field + '"]');
+      if (el) el.setAttribute("aria-invalid", "true");
+      if (er.field === "monthly") Array.prototype.forEach.call(document.querySelectorAll("#months12 input"), function (x) { x.setAttribute("aria-invalid", "true"); });
+    });
+  }
+
+  function tag(cls, t) { return '<span class="tag ' + cls + '">' + t + "</span>"; }
+  function catName(c) { return c ? "区分" + C.CAT_NAME[c] : "区分なし"; }
+
+  function render() {
+    var v0 = collect();
+    var inp0 = gather();
+    var ru = C.resolveUnits(inp0);
+    staffRows(ru.unitCount);
+    var inp = gather();
+    var planned = 0;
+    for (var q = 0; q < ru.unitCount; q++) { var pv = Number(C.norm(v0["st" + q + "planned"])); if (pv > 0) planned += pv; }
+    $("bylawWrap").hidden = !(planned > 0);
+    var r = C.calc(inp);
+    showErrors(r.errors);
+    save();
+    if (!r.ok) {
+      if (r.empty) resultsEl.innerHTML = '<p class="verdict v-ref">児童数を入れると、判定結果がここに出ます。</p>';
+      else resultsEl.innerHTML = '<p class="verdict v-ref">入力に直すところがあります。赤字の案内を確認してください。</p>';
+      $("kidsNow").textContent = "";
+      lastText = ""; copyBtn.disabled = true; return;
+    }
+    $("kidsNow").textContent = "換算後の児童の数：" + r.kidsRules + "人" + (r.monthlyUsed ? "（補助金用：月別の年間平均 " + r.kidsGrant + "人）" : "");
+    var h = "";
+
+    // 総合の判定
+    var vcls, vtxt;
+    if (r.level === "confirm") { vcls = "v-warn"; vtxt = tag("t-warn", "要確認") + "国基準の目安では次の点を市区町村に確認してください：" + r.flagInfo.map(function (f) { return esc(f.title); }).join("、") + ((r.staff && !r.staff.ok) || (r.area && !r.area.ok) ? "。あわせて、国基準で職員または面積の不足があります。" : ""); }
+    else if (r.level === "short") { vcls = "v-warn"; vtxt = tag("t-warn", "不足あり") + "国基準の目安で、職員または面積が足りません。"; }
+    else if (r.level === "ok") { vcls = "v-ok"; vtxt = tag("t-ok", "確定") + "国基準の目安では、入力した範囲の人員・面積を満たしています（市区町村の条例は別途確認）。"; }
+    else { vcls = "v-ref"; vtxt = tag("t-ref", "参考") + "児童数から必要な単位数を出しました。職員・面積・開所日数を入れると判定が増えます。"; }
+    h += '<p class="verdict ' + vcls + '">' + vtxt + "</p>";
+
+    // 3つのカード
+    var lackP = r.staff ? r.staff.lackTotalTotal + r.staff.lackQualTotal : null;
+    var flagged = r.flags.length > 0;
+    h += '<div class="kpis">';
+    if (r.staff) {
+      var sc = (r.staff.ok ? (flagged ? "warn" : "ok") : "warn");
+      h += '<div class="kpi ' + sc + '"><div class="k">不足人数（国基準）</div><div class="n">' + (r.staff.ok ? "不足なし" : "支援員 " + r.staff.lackQualTotal + "人／合計 " + r.staff.lackTotalTotal + "人") + '</div><div class="d">' + (flagged ? tag("t-warn", "要確認") : "") + "単位ごとに職員" + r.minStaff + "人以上・うち支援員" + r.minQual + "人以上</div></div>";
+    } else h += '<div class="kpi ref"><div class="k">不足人数</div><div class="n">—</div><div class="d">職員を入れると出ます</div></div>';
+    if (r.area) {
+      var ac = r.area.ok ? (flagged ? "ref" : "ok") : "warn";
+      h += '<div class="kpi ' + ac + '"><div class="k">面積（必要 ' + r.area.needM2.toFixed(2) + "㎡）</div><div class=\"n\">" + (r.area.ok ? "不足なし" : "不足 " + r.area.lackM2.toFixed(2) + "㎡") + '</div><div class="d">' + (r.area.ok && flagged ? tag("t-warn", "要確認") + "面積は足りていますが、他に要確認の点があります。" : "") + "受入可能の目安 " + r.area.capacity + "人（面積÷1.65㎡）</div></div>";
+    } else h += '<div class="kpi ref"><div class="k">面積</div><div class="n">—</div><div class="d">必要面積 ' + (r.kidsRules * 1.65).toFixed(2) + "㎡（面積を入れると不足を出します）</div></div>";
+    var overCap = r.unitKids.some(function (x) { return x > r.cap; });
+    h += '<div class="kpi ' + (overCap ? "warn" : "ref") + '"><div class="k">推奨の支援の単位数</div><div class="n">' + r.units + "単位</div><div class=\"d\">" + (overCap ? tag("t-warn", "要確認") + "現在の" + r.unitCount + "単位ではおおむね" + r.cap + "人を超える単位があります" : "児童" + r.kidsRules + "人・1単位おおむね" + r.cap + "人以下") + "</div></div>";
+    h += "</div>";
+
+    // 人員
+    if (r.staff) {
+      h += '<h3 class="rh">人員配置（省令第10条）</h3><div class="scroll"><table><thead><tr><th>単位</th><th>児童</th><th>職員（必要/現在）</th><th>有資格者（必要/現在）</th><th>判定</th></tr></thead><tbody>';
+      r.staff.units.forEach(function (u) {
+        var jd = u.ok ? (flagged ? tag("t-warn", "要確認") : tag("t-ok", "確定")) + "満たす" : tag("t-warn", "不足") + "支援員" + u.lackQual + "人・職員" + u.lackTotal + "人";
+        var qual = u.qual + "人" + (u.planned > 0 && r.bylaw !== "nintei" ? "（修了予定者を含めると " + u.qualWithPlanned + "人）" : "");
+        h += '<tr><td class="nw">単位' + (u.index + 1) + '</td><td class="num">' + u.kids + "人</td><td>" + u.needTotal + "人 / " + u.total + "人</td><td>" + u.needQual + "人 / " + qual + "</td><td>" + jd + "</td></tr>";
+      });
+      h += "</tbody></table></div>";
+      if (planned > 0) h += '<p class="hint">' + tag("t-warn", "要確認") + "有資格者の数：省令・条例上は研修修了者のみ（" + (r.bylaw === "nintei" ? "条例が認める前提で修了予定者を含めています" : "修了予定者は含めません") + "）。交付金上は条件付きで修了予定者も支援員に数えます。</p>";
+      if (r.concurrent !== "na") {
+        h += '<p class="hint">' + (r.concurrent === "maybe" ? tag("t-warn", "要確認") + "兼務は、利用者20人未満の例外の対象になり得ます（支援に支障がないかは市区町村が判断。最低1人の支援員は専任）。" : tag("t-ref", "対象外") + "兼務の例外は使えません（児童20人以上、または専任の支援員がいない）。") + "</p>";
+      }
+    } else if (r.concurrent !== "na") {
+      h += '<p class="hint">兼務の判定は、職員を入れると出ます。</p>';
+    }
+
+    // 補助金
+    if (r.grant) {
+      var g = r.grant;
+      h += '<h3 class="rh">補助金の基本額（' + esc(g.label) + "）</h3>";
+      h += '<p class="hint">' + esc(g.fy) + "の基準額。事業者の受取額ではありません。</p>";
+      if (g.zero) h += '<p class="verdict v-ref">' + tag("t-ref", "対象外") + "児童の数が0人のため、基本額は出しません。</p>";
+      else if (g.excluded) h += '<p class="verdict v-ref">' + tag("t-ref", "対象外") + "年間開所日数が" + r.days + "日（200日未満）のため、国の補助基準額の対象外です。</p>";
+      else if (!r.staff) h += '<p class="hint">職員を入れると、補助金の区分と基本額を出します。</p>';
+      else {
+        h += '<div class="scroll"><table><thead><tr><th>単位</th><th>児童（補助金上）</th><th>区分</th><th>基本額</th><th>加算</th><th>合計</th></tr></thead><tbody>';
+        g.units.forEach(function (u) {
+          var cn = u.excluded ? tag("t-ref", "対象外") + "（国基準どおりの条例＋修了者0人）" : (u.noCat ? tag("t-ref", "対象外") + "（職員0人）" : catName(u.cat));
+          var base = u.base == null ? "—" : C.yen(u.base) + (u.baseHold !== u.base ? "<br>" + tag("t-warn", "要確認") + "維持なら " + C.yen(u.baseHold) : "");
+          var addv = u.total == null ? "—" : C.yen(u.add.total) + (u.add.total ? '<br><span class="sub">日数' + C.fmt(u.add.day) + "／平日" + C.fmt(u.add.wk) + "／休暇" + C.fmt(u.add.vac) + "</span>" : "");
+          var tt = u.total == null ? "—" : C.yen(u.total) + (u.totalHold !== u.total ? "<br>" + tag("t-warn", "要確認") + "維持なら " + C.yen(u.totalHold) : "");
+          h += '<tr><td class="nw">単位' + (u.index + 1) + '</td><td class="num">' + u.n + "人</td><td" + (u.cat ? ' class="nw"' : "") + ">" + cn + '</td><td class="num">' + base + '</td><td class="num">' + addv + '</td><td class="num">' + tt + "</td></tr>";
+        });
+        h += "</tbody></table></div>";
+        if (g.total != null) {
+          h += '<p class="verdict ' + (flagged ? "v-warn" : "v-info") + '" style="font-size:20px">' + (flagged ? tag("t-warn", "要確認") : tag("t-info", "計算結果")) + "合計 " + C.yen(g.total) + (g.hasHold ? "（逓減額）／維持なら " + C.yen(g.totalHold) : "") + (g.partial ? "（対象外の単位を除く）" : "") + "</p>";
+        }
+      }
+      if (!g.zero && !g.excluded && r.staff && g.total != null) {
+        var nt = [];
+        if (r.flags.indexOf("U9") >= 0) nt.push("<b>切り捨て計算・要確認</b>：長時間開所加算は、平均時間を1分未満切り捨て・小数第3位切り捨て、加算額を円未満切り捨てで計算しています（端数の扱いは未確認）。");
+        if (g.hasHold) nt.push("<b>維持／逓減の両方表示・要確認</b>：46〜49人の単位は、逓減した額と36〜45人の額を維持した場合の両方を出しています（維持の要件は未確認）。");
+        if (nt.length) h += '<div class="flag">' + nt.join("<br>") + "<br>確認先：" + esc(C.WHO) + "</div>";
+      }
+      if (r.branches) {
+        var multi = r.branches[0].units.length > 1;
+        var unitNos = r.branches[0].units.map(function (u) { return u.unit; });
+        h += '<h3 class="rh" id="sec-branch">研修修了予定者がいる単位' + unitNos.join("・") + "の条件別の結果 " + tag("t-warn", "要確認") + "</h3>";
+        h += '<div class="scroll"><table><thead><tr><th>市町村の条例・研修計画</th><th>' + (multi ? "単位別の区分と基本額" : "交付金の区分") + "</th><th>" + (multi ? "基本額の合計（該当単位）" : "基本額") + "</th></tr></thead><tbody>";
+        r.branches.forEach(function (b) {
+          var mid, last = b.base == null ? "—（金額は出しません）" : C.yen(b.base);
+          if (multi) mid = b.units.map(function (u) { return "単位" + u.unit + "：" + (u.excluded ? "対象外" : catName(u.cat)) + (u.base == null ? "" : "（" + C.yen(u.base) + "）"); }).join("<br>");
+          else mid = b.excluded ? tag("t-ref", "対象外") + "事業・補助の対象外（要確認）" : catName(b.cat);
+          h += "<tr><td>" + esc(b.label) + "</td><td>" + mid + '</td><td class="num">' + last + "</td></tr>";
+        });
+        h += "</tbody></table></div>";
+        h += '<p class="hint">条例の扱いを選ぶと上の結果が1つに絞れますが、断定はできません。確認先：' + esc(C.WHO) + "。</p>";
+      }
+      h += '<p class="hint">' + tag("t-ref", "参考") + "処遇改善等事業・キャリアアップ処遇改善事業・障害児受入強化推進事業・小規模支援事業・長期休暇支援加算などは、要件が実態と市町村の実施に左右されるため計算に含めていません。</p>";
+    }
+
+    // 分割比較
+    if (r.compare) {
+      h += '<h3 class="rh" id="sec-compare">支援の単位の分割比較（' + catName(r.compare[0].cat) + "・" + r.kidsGrant + "人）</h3>";
+      h += '<div class="scroll"><table><thead><tr><th>単位数</th><th>各単位の児童</th><th>必要職員（うち支援員）</th>' + (r.staff ? "<th>追加で要る人数</th>" : "") + "<th>基本額の合計</th><th>上限（おおむね" + r.cap + "人）</th></tr></thead><tbody>";
+      r.compare.forEach(function (c) {
+        var bs = c.base == null ? "対象外" : C.yen(c.base) + (c.baseHold !== c.base ? "<br>" + tag("t-warn", "要確認") + "維持なら " + C.yen(c.baseHold) : "");
+        h += '<tr class="' + (c.recommended ? "rec" : "") + '"><td class="nw">' + c.units + "単位" + (c.recommended ? "<br>" + tag("t-info", "上限内で最少") : "") + "</td><td>" + c.parts.join("・") + "人</td><td>" + c.needStaff + "人（" + c.needQual + "人）</td>" +
+          (r.staff ? "<td>職員+" + c.addStaff + "人／支援員+" + c.addQual + "人</td>" : "") + '<td class="num">' + bs + "</td><td>" + (c.overCap ? tag("t-warn", "要確認") + "超過" : "範囲内") + "</td></tr>";
+      });
+      h += "</tbody></table></div>";
+      h += '<p class="hint">単位を増やすと基本額の合計は増えますが、職員も増えます（人件費は含みません）。表の基本額は加算を含まない国の補助基準額です。</p>';
+    }
+
+    // 要確認
+    if (r.flagInfo.length) {
+      h += '<h3 class="rh" id="sec-flags">要確認の点と確認先</h3>';
+      r.flagInfo.forEach(function (f) { h += '<div class="flag"><b>' + esc(f.title) + "</b><br>" + esc(f.why) + "<br>確認先：" + esc(f.who) + "</div>"; });
+    }
+    resultsEl.innerHTML = h;
+    lastText = r.summaryText;
+    copyBtn.disabled = false;
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() { copyMsg.textContent = "コピーしました"; setTimeout(function () { copyMsg.textContent = ""; }, 1800); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  document.addEventListener("input", function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute("data-k")) render(); });
+  document.addEventListener("change", function (e) { if (e.target && e.target.getAttribute && e.target.getAttribute("data-k")) render(); });
+  staffRows(1);
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
