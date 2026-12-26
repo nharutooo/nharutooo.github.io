@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>看護配置・夜勤72時間計算｜7対1・10対1の不足時間（無料）</title>
+<meta name="description" content="7対1・10対1・13対1・15対1の看護職員配置と看護師比率、月平均夜勤72時間を一画面で判定。様式9の数字から不足時間と患者数の上限も逆算できる無料の計算ツールです。">
+<link rel="canonical" href="https://nhonyx.com/hospital-nurse-staffing-night-shift-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="病院 看護配置・夜勤72時間判定計算">
+<meta property="og:description" content="7対1・10対1・13対1・15対1の看護職員配置と看護師比率、月平均夜勤72時間を一画面で判定。様式9の数字から不足時間と患者数の上限も逆算できる無料の計算ツールです。">
+<meta property="og:url" content="https://nhonyx.com/hospital-nurse-staffing-night-shift-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a5300; --warn-bg: #fff3d6; --none-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --warn: #fdd663; --warn-bg: #3a3017; --none-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 25px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 10px; }
+  .card h3 { font-size: 16px; margin: 18px 0 6px; }
+  .field { margin-bottom: 14px; }
+  .group-title { font-size: 15px; font-weight: 700; color: var(--accent); margin: 22px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .group-title:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select, textarea {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  textarea { font-size: 16px; min-height: 76px; resize: vertical; line-height: 1.5; }
+  /* セレクトの矢印は枠の内側。右に十分な余白を取る（PC・スマホとも同じ） */
+  .sel { position: relative; }
+  .sel select { appearance: none; -webkit-appearance: none; padding-right: 48px; text-overflow: ellipsis; }
+  .sel::after {
+    content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; margin-top: -7px;
+    border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); pointer-events: none;
+  }
+  input:focus, select:focus, textarea:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  [aria-invalid="true"] { border-color: var(--err) !important; background: var(--err-bg) !important; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tick { display: flex; gap: 10px; align-items: flex-start; font-weight: 600; min-height: 44px; cursor: pointer; }
+  .tick input { width: 24px; height: 24px; min-height: 24px; margin: 3px 0 0; flex: none; accent-color: var(--accent); }
+  .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); color: var(--card); }
+  .chip { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 12px; border-radius: 999px; line-height: 1.7; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.ng { background: var(--warn-bg); color: var(--warn); } /* 不足・超過は橙（赤は入力エラー専用） */
+  .chip.check { background: var(--warn-bg); color: var(--warn); }
+  .chip.none { background: var(--none-bg); color: var(--sub); }
+  .sum { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .sum li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-weak); }
+  .sum .k { font-weight: 700; }
+  .sum .v { color: var(--text); }
+  .sum .chip { flex: none; }
+  .big { font-size: 26px; font-weight: 700; line-height: 1.3; }
+  .note { font-size: 14px; color: var(--sub); margin: 8px 0 0; }
+  .alert { font-size: 15px; font-weight: 600; color: var(--warn); background: var(--warn-bg); border-radius: 10px; padding: 8px 12px; margin: 10px 0 0; }
+  .alert.warn { color: var(--warn); background: var(--warn-bg); }
+  .tablewrap { overflow-x: auto; margin: 6px 0; padding-bottom: 2px; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+  table.t th, table.t td { border: 1px solid var(--line); padding: 8px 10px; text-align: right; vertical-align: top; }
+  table.t th { background: var(--none-bg); font-weight: 700; text-align: center; }
+  table.t td:first-child, table.t th:first-child { text-align: left; }
+  table.t small { font-size: 12px; font-weight: 400; white-space: nowrap; }
+  .nw { white-space: nowrap; }
+  table.t .big { font-size: 20px; white-space: nowrap; }
+  table.night td.num { white-space: nowrap; }
+  table.t td.num { font-variant-numeric: tabular-nums; }
+  table.t tr.sel td { background: var(--accent-weak); }
+  table.t th.pick { background: var(--accent-weak); color: var(--accent); }
+  table.cmp { min-width: 640px; }
+  .tag { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; background: var(--accent); color: var(--card); margin-left: 6px; font-weight: 700; }
+  .tag.ref { background: var(--none-bg); color: var(--sub); }
+  .empty { color: var(--sub); text-align: center; padding: 26px 8px; margin: 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 22px; }
+  .text a { color: var(--accent); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 21px; }
+    .card { padding: 16px; }
+    .row2 { grid-template-columns: 1fr; gap: 0; }
+    .big { font-size: 23px; }
+    table.t { font-size: 14px; }
+    table.t th, table.t td { padding: 6px 7px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>看護配置・夜勤72時間 判定計算（7対1・10対1・様式9対応）</h1>
+  <p class="lead">1日平均入院患者数と看護職員の月延勤務時間を入れると、7対1・10対1・13対1・15対1の必要数と不足時間、看護師比率、患者数の上限、月平均夜勤72時間の判定がその場で出ます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading">入力</h2>
+
+    <p class="group-title">1. 入院料の区分</p>
+    <div class="field">
+      <label for="kubun">一般病棟の入院料</label>
+      <div class="sel"><select id="kubun">
+        <option value="acuteA">急性期病院A（7対1）</option>
+        <option value="acuteB">急性期病院B（10対1）</option>
+        <option value="ippan1">急性期一般1（7対1）</option>
+        <option value="ippan2_6" selected>急性期一般2〜6（10対1）</option>
+        <option value="chiiki12">地域一般1・2（13対1）</option>
+        <option value="chiiki3">地域一般3（15対1・看護師4割）</option>
+      </select></div>
+    </div>
+    <div class="field">
+      <label for="method">結果の見出しにする端数処理</label>
+      <div class="sel"><select id="method">
+        <option value="X" selected>整数切上げ（通知・安全側）</option>
+        <option value="Y">小数第1位切上げ（別紙5）</option>
+      </select></div>
+      <p class="hint">出典どうしで書き方が違うため、結果はいつも両方を並べて出します。ここで選ぶのは見出しにする方だけです。</p>
+    </div>
+
+    <p class="group-title">2. 1日平均入院患者数〔A〕</p>
+    <div class="field">
+      <label for="mode">入力のしかた</label>
+      <div class="sel"><select id="mode">
+        <option value="direct" selected>1日平均入院患者数を直接入れる</option>
+        <option value="total">延入院患者数と延日数から計算する</option>
+      </select></div>
+    </div>
+    <div class="field" id="grp-direct">
+      <label for="a">1日平均入院患者数〔A〕（人）</label>
+      <input id="a" type="text" inputmode="decimal" autocomplete="off" placeholder="例：40" aria-describedby="e-a">
+      <p class="err" id="e-a" role="alert" hidden></p>
+      <p class="hint">直近1年間（開設・増床から1年未満は直近6か月）の平均です。</p>
+    </div>
+    <div id="grp-total" hidden>
+      <div class="row2">
+        <div class="field">
+          <label for="total">延入院患者数（人日）</label>
+          <input id="total" type="text" inputmode="numeric" autocomplete="off" placeholder="例：14600" aria-describedby="e-total">
+          <p class="err" id="e-total" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="days365">延日数（日）</label>
+          <input id="days365" type="text" inputmode="numeric" autocomplete="off" placeholder="例：365" aria-describedby="e-days365">
+          <p class="err" id="e-days365" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="hint">その日の24時現在の入院患者数を毎日数えて合計した値と、その日数です。</p>
+    </div>
+
+    <p class="group-title">3. 看護職員の月延勤務時間（病棟分のみ）</p>
+    <div class="field">
+      <label for="days">勤務実績の日数</label>
+      <div class="sel"><select id="days">
+        <option value="28">28日（4週間）</option>
+        <option value="29">29日</option>
+        <option value="30" selected>30日</option>
+        <option value="31">31日</option>
+      </select></div>
+      <p class="err" id="e-days" role="alert" hidden></p>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="cn">看護師の月延勤務時間（h）</label>
+        <input id="cn" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2016" aria-describedby="e-cn">
+        <p class="err" id="e-cn" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="cp">准看護師の月延勤務時間（h）</label>
+        <input id="cp" type="text" inputmode="decimal" autocomplete="off" placeholder="例：864" aria-describedby="e-cp">
+        <p class="err" id="e-cp" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="hint">保健師・助産師は看護師に入れます。看護補助者は入れません。外来・手術室などの勤務や有給休暇の時間は含めません。</p>
+    <label class="tick" for="ict"><input id="ict" type="checkbox"> 情報通信機器等による業務効率化を届け出ている（必要数×0.9）</label>
+
+    <p class="group-title">4. 月平均夜勤時間（72時間）</p>
+    <p class="hint" style="margin-top:-4px">夜勤をした職員の「月の夜勤時間」を1人ずつ、カンマ・空白・改行で区切って入れます。同じ時間の人が複数いるときは「72×20」（72時間の人が20人）の形で入れられます。申し送りの時間を除く場合は、除いたあとの時間を入れてください。</p>
+    <div class="field" style="margin-top:10px">
+      <label for="normal">夜勤をした職員の月夜勤時間（h）</label>
+      <textarea id="normal" autocomplete="off" placeholder="例：72×8, 64×11, 40×4" aria-describedby="e-normal"></textarea>
+      <p class="err" id="e-normal" role="alert" hidden></p>
+      <p class="hint" id="hint-min">月の夜勤が16時間未満の人は自動で除きます。</p>
+    </div>
+    <div class="field" id="grp-short">
+      <label for="short">短時間正職員の月夜勤時間（h）</label>
+      <textarea id="short" autocomplete="off" placeholder="例：12, 13" aria-describedby="e-short"></textarea>
+      <p class="err" id="e-short" role="alert" hidden></p>
+      <p class="hint">短時間正職員制度の職員は、12時間以上なら算入し、12時間未満は除きます。</p>
+    </div>
+    <div class="field">
+      <label for="senjuu">夜勤専従者の月夜勤時間（h）</label>
+      <textarea id="senjuu" autocomplete="off" placeholder="例：150×2" aria-describedby="e-senjuu"></textarea>
+      <p class="err" id="e-senjuu" role="alert" hidden></p>
+      <p class="hint">夜勤専従者は、人数にも時間にも含めません（除くための欄です）。</p>
+    </div>
+    <div class="field">
+      <label for="kenmu">兼務者（当該病棟の夜勤時間／本人の月夜勤の合計）</label>
+      <textarea id="kenmu" autocomplete="off" placeholder="例：40/80" aria-describedby="e-kenmu"></textarea>
+      <p class="err" id="e-kenmu" role="alert" hidden></p>
+      <p class="hint">「当該病棟の時間/本人の合計時間」を1人ずつ入れます。40/80なら0.5人として数え、40時間を算入します。夜勤の下限（16時間・8時間）は本人の合計で見ますが、通知に細かい定めがないため要確認です。</p>
+    </div>
+
+    <div class="btns">
+      <button type="button" class="btn" id="example">例を入れる</button>
+      <button type="button" class="btn" id="clear">入力を消す</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading">結果</h2>
+    <div id="results" aria-live="polite"><p class="empty">1日平均入院患者数と勤務時間を入れると、ここに結果が出ます。</p></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>入院料の区分を選びます（急性期一般入院料2〜6なら10対1、地域一般入院料3なら15対1で看護師は4割以上）。</li>
+      <li>1日平均入院患者数〔A〕と、勤務実績の月延勤務時間（看護師・准看護師）を入れます。例：10対1、〔A〕40人、30日、看護師2,016時間・准看護師864時間なら、必要数12.0・月平均12.0で適合、看護師は8.4（70.0%）で適合です。</li>
+      <li>夜勤をした職員の月夜勤時間を入れると、除外ルールを当てはめた月平均夜勤時間が出ます。例：72時間×8人、64時間×11人、40時間×4人なら1,440時間÷23人＝62.6時間です。</li>
+      <li>不足時間、患者数の上限、7対1から15対1までの比較表、「あと何人で72時間以下になるか」を確認します。「結果をコピー」で文章にもできます。</li>
+    </ol>
+
+    <h2>計算の仕組み</h2>
+    <p>令和8年3月5日付の告示（厚生労働省告示第70号）と通知（保医発0305第7号）の別添2・別紙5・様式9にもとづく計算です（令和8年6月1日適用の内容を2026年12月時点で確認しました）。</p>
+    <ul>
+      <li><b>必要数</b>（1日看護職員配置数）＝（〔A〕÷配置区分の数）×3。1勤務帯8時間・1日3勤務帯が標準です。</li>
+      <li><b>月平均配置数</b>＝看護職員の月延勤務時間÷（日数×8）。小数第2位以下は切り捨てます。必要数がこの値以下なら適合です。</li>
+      <li><b>不足時間</b>＝必要数×日数×8−月延勤務時間。「あと何時間」を出すのはこの式です。</li>
+      <li><b>看護師比率</b>は、看護師の月平均配置数が「必要数の7割（地域一般入院料3は4割）以上」かで見ます。分母は実際の人数ではなく必要数です。</li>
+      <li><b>患者数の上限</b>は、いまの月平均配置数のまま満たせる〔A〕の最大値です。</li>
+      <li><b>月平均夜勤時間</b>＝（夜勤の延時間−除く者の時間）÷夜勤従事職員数。小数第2位以下は切り捨て、72時間以下で適合です。夜勤専従者は含めず、月の夜勤が16時間未満（地域一般は8時間未満）の人は含めません。短時間正職員は12時間以上を含めます。兼務者は、当該病棟の夜勤時間÷本人の夜勤の合計を人数として数えます。</li>
+      <li>計算例：10対1・〔A〕40人・30日なら、40÷10×3＝12.0人、2,880時間÷（30×8）＝12.0で、ちょうど適合です。2,879時間なら11.9となり、1時間不足です。</li>
+    </ul>
+
+    <h2>注意点</h2>
+    <ul>
+      <li><b>端数処理が出典で食い違う箇所は、両方を並べて出しています。</b>〔A〕の端数は通知本文が「小数点以下切上げ」、別紙5が「小数第1位まで切上げ」。必要数の端数も、別紙5は小数第1位切上げ、通知の掲示例（42人・急性期一般入院料6で13人以上）や旧様式9は整数切上げと読めます。どちらで届け出るかは、管轄の地方厚生（支）局に確認してください。</li>
+      <li>看護師の月平均配置数の端数処理は、通知に書かれていません。このツールは小数第2位以下を切り捨てて仮計算し、実数で見た結果と違うときは「要確認」にします（確認先：地方厚生（支）局）。</li>
+      <li>情報通信機器等による業務効率化を届け出ている場合の「必要数×0.9」は、端数をどの順に処理するか書かれていません。このツールは必要数を出してから0.9を掛けて小数第1位に切り上げます。結果は常に「要確認」です（確認先：地方厚生（支）局）。</li>
+      <li>72時間を超えたときの一時的変動（1割以内など）、月平均夜勤時間超過減算、夜勤時間特別入院基本料、やむを得ない事情の特例に当たるかは判定しません。79.2時間（72時間の1割）以内かは参考値で、当てはまるかは地方厚生（支）局が判断します。</li>
+      <li>平均在院日数、重症度、医療・看護必要度、常時2人以上（看護師1を含む）の夜間配置など、配置以外の施設基準は判定しません。経過措置の期限や点数の割合は変わることがあるため、届出前に最新の通知を確認してください。疑義解釈その16まで、配置数や端数の計算を直接扱う問は確認できませんでしたが、それ以降は確認していません。</li>
+      <li>医療法の人員配置標準（一般病床は患者3人に1人、外来患者30人ごとに1人を加える）は、病院全体に置く人数の標準です。診療報酬の「7対1・10対1」は各勤務帯の配置の考え方で、数字が似ていても別のものです。</li>
+      <li>「あと何人」は、増える人も同じ総夜勤時間を分け合う前提の目安です。入力した内容はブラウザの中だけで計算し、保存も送信もしません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>7対1と10対1は、何がちがいますか？</h3>
+    <p>患者何人に対して看護職員1人以上を常時置くかのちがいです。7対1は「〔A〕÷7×3」、10対1は「〔A〕÷10×3」が必要数です。急性期一般入院料1と急性期病院A一般入院料が7対1、急性期一般入院料2〜6と急性期病院B一般入院料が10対1です。どちらも看護師は必要数の7割以上が必要です。</p>
+    <h3>夜勤72時間の計算で、除く人はだれですか？</h3>
+    <p>夜勤専従者、月の夜勤が16時間未満の人（地域一般入院料では8時間未満）は含めません。短時間正職員は12時間以上なら含めます。申し送りの時間を除くかどうかは、同じ入院基本料の病棟全体で月単位で選びます。</p>
+    <h3>端数処理が2通り出るのはなぜですか？</h3>
+    <p>公的な資料のあいだで書き方が違うためです。どちらか一方で断定せず、両方の結果を並べています。結果が分かれるときは「要確認」と出るので、地方厚生（支）局に確認してください。</p>
+    <h3>看護師比率の分母は、実際の看護職員数ですか？</h3>
+    <p>いいえ。告示では「看護職員の最小必要数の7割以上が看護師」とされ、分母は必要数です。このツールもそのとおり、看護師の月平均配置数を必要数で割って比率を出します。</p>
+
+    <h2>出典</h2>
+    <ul>
+      <li>基本診療料の施設基準等の一部を改正する件（令和8年3月5日 厚生労働省告示第70号）</li>
+      <li>基本診療料の施設基準等及びその届出に関する手続きの取扱いについて（令和8年3月5日 保医発0305第7号）別添2 第2の4、別添6 別紙5、様式9</li>
+      <li>医科点数表（令和8年厚生労働省告示第69号）A100、医療法施行規則 第19条</li>
+      <li>資料の一覧：<a href="https://www.mhlw.go.jp/stf/newpage_67729.html" rel="noopener">厚生労働省 令和8年度診療報酬改定</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   値は有理数（BigInt の分数）で持ち、小数の誤差を出さない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var RULES = {
+    acuteA:   { label: "急性期病院A一般入院料", ratio: 7,  shareN: 7n, nightMin: 16, acute: true },
+    acuteB:   { label: "急性期病院B一般入院料", ratio: 10, shareN: 7n, nightMin: 16, acute: true },
+    ippan1:   { label: "急性期一般入院料1",     ratio: 7,  shareN: 7n, nightMin: 16, acute: true },
+    ippan2_6: { label: "急性期一般入院料2〜6",  ratio: 10, shareN: 7n, nightMin: 16, acute: true },
+    chiiki12: { label: "地域一般入院料1・2",    ratio: 13, shareN: 7n, nightMin: 8,  acute: false },
+    chiiki3:  { label: "地域一般入院料3",       ratio: 15, shareN: 4n, nightMin: 8,  acute: false }
+  };
+  var RATIOS = [7, 10, 13, 15];
+  var SHORT_MIN = 12; // 短時間正職員は12時間以上を算入（急性期系のみ）
+
+  /* ---------- 有理数（BigInt） ---------- */
+  function gcd(a, b) { if (a < 0n) a = -a; if (b < 0n) b = -b; while (b) { var t = a % b; a = b; b = t; } return a; }
+  function q(n, d) {
+    if (d === undefined) d = 1n;
+    if (d < 0n) { n = -n; d = -d; }
+    var g = gcd(n, d);
+    if (g > 1n) { n = n / g; d = d / g; }
+    return { n: n, d: d };
+  }
+  function add(a, b) { return q(a.n * b.d + b.n * a.d, a.d * b.d); }
+  function sub(a, b) { return q(a.n * b.d - b.n * a.d, a.d * b.d); }
+  function mul(a, b) { return q(a.n * b.n, a.d * b.d); }
+  function div(a, b) { return q(a.n * b.d, a.d * b.n); }
+  function cmp(a, b) { var l = a.n * b.d, r = b.n * a.d; return l < r ? -1 : l > r ? 1 : 0; }
+  function floorBig(x) { return x.n >= 0n ? x.n / x.d : -((-x.n + x.d - 1n) / x.d); }
+  function ceilBig(x) { return x.n >= 0n ? (x.n + x.d - 1n) / x.d : -((-x.n) / x.d); }
+  function pow10(k) { return 10n ** BigInt(k); }
+  function roundUp(x, k) { var s = pow10(k); return q(ceilBig(mul(x, q(s))), s); }
+  function roundDown(x, k) { var s = pow10(k); return q(floorBig(mul(x, q(s))), s); }
+  function num(x) { return Number(x.n) / Number(x.d); }
+  function maxQ(a, b) { return cmp(a, b) >= 0 ? a : b; }
+  var ZERO = q(0n);
+
+  /* ---------- 入力の読み取り ---------- */
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[‐-―−ー－]/g, "-");
+  }
+  function normalizeNumber(s) { return normalize(s).replace(/[\s,]/g, ""); }
+
+  /**
+   * 数を読む。o: { label, ex, integer, min, minExcl, max, maxText }
+   * 戻り値：{ empty } / { error, fix } / { ok, v(有理数) }
+   */
+  function readNum(s, o) {
+    var t = normalizeNumber(s);
+    if (t === "") return { empty: true };
+    if (t.charAt(0) === "-") return { error: o.label + "にマイナスは使えません。", fix: "0以上の数で入力してください。" };
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { error: o.label + "を数として読み取れません。", fix: "数字で入力してください（例：" + (o.ex || "40") + "）。" };
+    }
+    var parts = t.split(".");
+    var dec = (parts[1] || "").replace(/0+$/, "");
+    if (o.integer && dec !== "") return { error: o.label + "は整数で入力してください。", fix: "小数点以下のない数にしてください。" };
+    if (dec.length > 3) return { error: o.label + "の小数は3桁までです。", fix: "小数第3位までにしてください。" };
+    var v = q(BigInt((parts[0] || "0") + dec), pow10(dec.length));
+    if (o.minExcl !== undefined && cmp(v, q(BigInt(o.minExcl))) <= 0) {
+      return { error: o.label + "は" + o.minExcl + "より大きい数にしてください。", fix: o.minExcl + "より大きい数で入力してください。" };
+    }
+    if (o.min !== undefined && cmp(v, q(BigInt(o.min))) < 0) {
+      return { error: o.label + "は" + o.min + "以上にしてください。", fix: o.min + "以上の数で入力してください。" };
+    }
+    if (o.max !== undefined && cmp(v, q(BigInt(o.max))) > 0) {
+      return { error: o.label + "が大きすぎます。", fix: (o.maxText || o.max) + "以下で入力してください。" };
+    }
+    return { ok: true, v: v };
+  }
+
+  /* ---------- 配置数・看護師比率・患者数の上限 ---------- */
+
+  /** 1つの区分・1つの端数処理方式の結果 */
+  function evalMethod(Araw, ratio, shareQ, method, ict, base, Cn, C, hasHours) {
+    var k = method === "X" ? 0 : 1;
+    var baseQ = q(BigInt(base));
+    var A = roundUp(Araw, k);
+    function reqOf(a) {
+      var v = div(mul(a, q(3n)), q(BigInt(ratio)));
+      var r = roundUp(v, k);
+      if (ict) r = roundUp(mul(r, q(9n, 10n)), 1); // 0.9特例：必要数×0.9を小数第1位に切上げ（U5・要確認）
+      return r;
+    }
+    var req = reqOf(A);
+    var needHours = mul(req, baseQ);
+    var res = { A: num(A), req: num(req), needHours: num(needHours), M: null, pass: null, shortHours: null, shortPeople: null, cap: null, capRoom: null };
+    var shareEff = ict ? mul(shareQ, q(9n, 10n)) : shareQ; // 看護師比率は規定比率×0.9
+    var needNq = mul(req, shareEff);
+    var needN = roundUp(needNq, 1);
+    var nurse = { need: num(needNq), needHours: num(mul(needN, baseQ)), Mn: null, pct: null, pass: null, passExact: null, shortHours: null };
+    res.nurse = nurse;
+    res._A = A; res._req = req;
+    if (!hasHours) return res;
+
+    var M = roundDown(div(C, baseQ), 1);
+    res.M = num(M);
+    res.pass = cmp(req, M) <= 0;
+    var sh = maxQ(ZERO, sub(needHours, C));
+    res.shortHours = num(sh);
+    res.shortPeople = num(div(sh, baseQ));
+
+    // 患者数の上限：必要数が M 以下に収まる最大の〔A〕（X は整数、Y は 0.1 刻み）。必要数は A に対して減らないので二分探索
+    var scale = k === 0 ? 1n : 10n;
+    var lo = 0n, hi = 100000000n;
+    while (lo < hi) {
+      var mid = (lo + hi + 1n) / 2n;
+      if (cmp(reqOf(q(mid, scale)), M) <= 0) lo = mid; else hi = mid - 1n;
+    }
+    var cap = q(lo, scale);
+    res.cap = num(cap);
+    res.capRoom = num(sub(cap, A));
+
+    var Mn = roundDown(div(Cn, baseQ), 1);
+    nurse.Mn = num(Mn);
+    nurse.pass = cmp(Mn, needNq) >= 0;
+    nurse.passExact = cmp(div(Cn, baseQ), needNq) >= 0;
+    nurse.shortHours = num(maxQ(ZERO, sub(mul(needN, baseQ), Cn)));
+    nurse.pct = fixed(roundDown(mul(div(Mn, req), q(100n)), 1), 1);
+    return res;
+  }
+
+  function fixed(x, k) { // 非負の有理数を小数 k 桁の文字列に（切捨て）
+    var s = (x.n * pow10(k) / x.d).toString();
+    while (s.length <= k) s = "0" + s;
+    return k === 0 ? s : s.slice(0, s.length - k) + "." + s.slice(s.length - k);
+  }
+
+  function placement(inp) {
+    var rule = RULES[inp.kubun];
+    if (!rule) return { ok: false, error: "入院料の区分が選ばれていません。", fix: "区分を選んでください。", field: "kubun" };
+    var daysR = readNum(inp.days, { label: "勤務実績の日数", ex: "30", integer: true, min: 1, max: 31, maxText: "31日" });
+    if (daysR.error) { daysR.field = "days"; if (!/整数/.test(daysR.error)) { daysR.error = "勤務実績の日数は1〜31日で入力してください。"; daysR.fix = "28〜31のいずれかを選んでください。"; } return fail(daysR, "days"); }
+    var Araw, aEmpty = false;
+    if (inp.mode === "total") {
+      var tot = readNum(inp.total, { label: "延入院患者数", ex: "14600", integer: true, min: 0, max: 1000000000, maxText: "10億" });
+      if (tot.error) return fail(tot, "total");
+      var d365 = readNum(inp.days365, { label: "延日数", ex: "365", integer: true, min: 1, max: 366, maxText: "366" });
+      if (d365.error) return fail(d365, "days365");
+      if (tot.empty || d365.empty) aEmpty = true;
+      else {
+        Araw = div(tot.v, d365.v);
+        if (cmp(Araw, ZERO) <= 0) return { ok: false, error: "1日平均入院患者数は0より大きい数にしてください。", fix: "延入院患者数を1以上にしてください。", field: "total" };
+        if (cmp(Araw, q(100000n)) > 0) return { ok: false, error: "1日平均入院患者数が大きすぎます。", fix: "100000以下になるように入力してください。", field: "total" };
+      }
+    } else {
+      var a = readNum(inp.a, { label: "1日平均入院患者数〔A〕", ex: "40", minExcl: 0, max: 100000, maxText: "100000" });
+      if (a.error) return fail(a, "a");
+      if (a.empty) aEmpty = true; else Araw = a.v;
+    }
+    var cn = readNum(inp.cn, { label: "看護師の月延勤務時間", ex: "2016", min: 0, max: 1000000, maxText: "1000000" });
+    if (cn.error) return fail(cn, "cn");
+    var cp = readNum(inp.cp, { label: "准看護師の月延勤務時間", ex: "864", min: 0, max: 1000000, maxText: "1000000" });
+    if (cp.error) return fail(cp, "cp");
+    if (daysR.empty || aEmpty) return { ok: false, empty: true };
+
+    var hasHours = !(cn.empty && cp.empty);
+    var Cn = cn.empty ? ZERO : cn.v;
+    var Cp = cp.empty ? ZERO : cp.v;
+    var C = add(Cn, Cp);
+    var D = Number(daysR.v.n);
+    var base = D * 8;
+    var ict = !!inp.ict;
+
+    var rows = RATIOS.map(function (r) {
+      var shareQ = r === 15 ? q(4n, 10n) : q(7n, 10n);
+      var X = evalMethod(Araw, r, shareQ, "X", ict, base, Cn, C, hasHours);
+      var Y = evalMethod(Araw, r, shareQ, "Y", ict, base, Cn, C, hasHours);
+      var core = cmp(X._A, Y._A) !== 0 || cmp(X._req, Y._req) !== 0;
+      delete X._A; delete X._req; delete Y._A; delete Y._req;
+      var status = "none", nurseStatus = "none";
+      if (hasHours) {
+        if (!X.pass && !Y.pass && !ict) status = "ng";
+        else if (X.pass && Y.pass && !core && !ict) status = "ok";
+        else status = "check";
+        var nx = nurseSt(X.nurse), ny = nurseSt(Y.nurse);
+        nurseStatus = (nx === "ng" && ny === "ng" && !ict) ? "ng" : "check";
+      }
+      return { ratio: r, share: num(shareQ), selected: r === rule.ratio, X: X, Y: Y, coreInvolved: core, status: status, nurseStatus: nurseStatus };
+    });
+    var sel = rows.filter(function (x) { return x.selected; })[0];
+    return { ok: true, kubun: inp.kubun, rule: rule, ict: ict, days: D, base: base, noHours: !hasHours, C: num(C), Cn: num(Cn), Araw: num(Araw), rows: rows, sel: sel };
+  }
+  function nurseSt(n) {
+    if (!n.pass && !n.passExact) return "ng";
+    return "check";
+  }
+  function fail(r, field) { return { ok: false, error: r.error, fix: r.fix, field: field }; }
+
+  /* ---------- 夜勤の時間の書き方を読む ---------- */
+  function splitTokens(text) {
+    return normalize(text).split(/[,;、\s]+/).filter(function (x) { return x !== ""; });
+  }
+  /** 「72」「72×20」の並び。戻り値：{ empty } / { error, fix } / { ok, entries:[{h, count}] } */
+  function parseHours(text, label) {
+    label = label || "夜勤時間";
+    var toks = splitTokens(text);
+    if (!toks.length) return { ok: false, empty: true };
+    var entries = [];
+    for (var i = 0; i < toks.length; i++) {
+      var m = /^(\d+(?:\.\d+)?|\.\d+)(?:[x×✕*X](\d+))?$/.exec(toks[i]);
+      if (!m) return { ok: false, error: label + "の「" + toks[i] + "」を読み取れません。", fix: "1人ぶんの時間（例：72）か「時間×人数」（例：72×20）を、カンマ・空白・改行で区切って入力してください。" };
+      var parts = m[1].split(".");
+      if ((parts[1] || "").length > 3) return { ok: false, error: label + "の「" + toks[i] + "」は小数が3桁を超えています。", fix: "小数第3位までにしてください。" };
+      var h = q(BigInt((parts[0] || "0") + (parts[1] || "")), pow10((parts[1] || "").length));
+      if (cmp(h, q(744n)) > 0) return { ok: false, error: label + "の「" + toks[i] + "」は1か月（最大744時間）を超えています。", fix: "744時間以下で入力してください。" };
+      var count = m[2] === undefined ? 1 : Number(m[2]);
+      if (count < 1 || count > 9999) return { ok: false, error: label + "の「" + toks[i] + "」の人数は1〜9999にしてください。", fix: "「72×20」のように、×のあとに1〜9999の人数を書いてください。" };
+      entries.push({ h: h, count: count });
+    }
+    return { ok: true, entries: entries };
+  }
+  /** 兼務者：「当該病棟の時間/本人の合計時間」 */
+  function parseKenmu(text) {
+    var toks = splitTokens(text);
+    if (!toks.length) return { ok: false, empty: true };
+    var entries = [];
+    for (var i = 0; i < toks.length; i++) {
+      var m = /^(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/.exec(toks[i]);
+      if (!m) return { ok: false, error: "兼務者の「" + toks[i] + "」を読み取れません。", fix: "「当該病棟の夜勤時間/本人の月夜勤の合計」の形で入力してください（例：40/80）。" };
+      var w = dec(m[1]), tt = dec(m[2]);
+      if (cmp(tt, ZERO) <= 0 || cmp(tt, q(744n)) > 0) return { ok: false, error: "兼務者の「" + toks[i] + "」の合計時間は0より大きく744時間以下にしてください。", fix: "本人の月の夜勤時間の合計を入れてください。" };
+      if (cmp(w, tt) > 0) return { ok: false, error: "兼務者の「" + toks[i] + "」は、当該病棟の時間が本人の合計時間を超えています。", fix: "「当該病棟/合計」の順で、当該病棟の方を小さく入力してください。" };
+      entries.push({ w: w, t: tt });
+    }
+    return { ok: true, entries: entries };
+  }
+  function dec(s) { var p = s.split("."); return q(BigInt(p[0] + (p[1] || "")), pow10((p[1] || "").length)); }
+
+  /* ---------- 月平均夜勤時間 ---------- */
+  function night(inp) {
+    var rule = RULES[inp.kubun];
+    if (!rule) return { ok: false, error: "入院料の区分が選ばれていません。", fix: "区分を選んでください。", field: "kubun" };
+    var lists = [
+      ["normal", parseHours(inp.normal, "夜勤をした職員の時間")],
+      ["short", parseHours(inp.short, "短時間正職員の時間")],
+      ["senjuu", parseHours(inp.senjuu, "夜勤専従者の時間")],
+      ["kenmu", parseKenmu(inp.kenmu)]
+    ];
+    var i;
+    for (i = 0; i < lists.length; i++) if (lists[i][1].error) return fail(lists[i][1], lists[i][0]);
+    if (lists.every(function (l) { return l[1].empty; })) return { ok: false, empty: true };
+
+    var min = q(BigInt(rule.nightMin));
+    var T = ZERO, B = ZERO, exUnder = 0, exShort = 0, exSenjuu = 0, kenmuCount = 0, kenmuInput = 0, included = 0;
+    function eachEntry(l, fn) { if (l.ok) l.entries.forEach(fn); }
+    eachEntry(lists[0][1], function (e) {
+      if (cmp(e.h, min) < 0) exUnder += e.count;
+      else { T = add(T, mul(e.h, q(BigInt(e.count)))); B = add(B, q(BigInt(e.count))); included += e.count; }
+    });
+    eachEntry(lists[1][1], function (e) {
+      var lim = rule.acute ? q(BigInt(SHORT_MIN)) : min; // 短時間正職員は急性期系のみ12時間。地域一般では通常の人と同じ8時間
+      if (cmp(e.h, lim) < 0) { if (rule.acute) exShort += e.count; else exUnder += e.count; }
+      else { T = add(T, mul(e.h, q(BigInt(e.count)))); B = add(B, q(BigInt(e.count))); included += e.count; }
+    });
+    eachEntry(lists[2][1], function (e) { exSenjuu += e.count; });
+    eachEntry(lists[3][1], function (e) {
+      kenmuInput += 1;
+      if (cmp(e.t, min) < 0) { exUnder += 1; return; } // 兼務者の下限は本人の合計で判定（要確認）
+      T = add(T, e.w); B = add(B, div(e.w, e.t)); kenmuCount += 1;
+    });
+    if (cmp(B, ZERO) <= 0) {
+      return { ok: false, error: "月の夜勤時間が下限（" + rule.nightMin + "時間）以上の職員が0人のため、平均を出せません。", fix: "夜勤をした職員の時間を入力してください（" + rule.nightMin + "時間未満の人は自動で除かれます）。", field: "normal" };
+    }
+    var avg = roundDown(div(T, B), 1);
+    var lim72 = q(72n);
+    var pass = cmp(avg, lim72) <= 0;
+    var Bmin = floorBig(div(mul(T, q(10n)), q(721n))) + 1n; // T÷B′ < 72.1 となる最小の人数
+    var BminQ = q(Bmin);
+    var add_ = (!pass && cmp(BminQ, B) > 0) ? ceilBig(sub(BminQ, B)) : 0n;
+    return {
+      ok: true, kubun: inp.kubun, rule: rule, nightMin: rule.nightMin, T: num(T), B: num(B), avg: num(avg), pass: pass,
+      margin: pass ? num(sub(lim72, avg)) : 0, over: pass ? 0 : num(sub(avg, lim72)),
+      withinTenPct: cmp(avg, q(792n, 10n)) <= 0,
+      Bmin: Number(Bmin), addPeople: Number(add_), avgWithBmin: num(roundDown(div(T, BminQ), 1)),
+      excludedUnder: exUnder, excludedShort: exShort, excludedSenjuu: exSenjuu, kenmuCount: kenmuCount, kenmuInput: kenmuInput, includedCount: included,
+      status: pass ? (kenmuInput > 0 ? "check" : "ok") : "ng"
+    };
+  }
+
+  return { RULES: RULES, placement: placement, night: night, parseHours: parseHours, parseKenmu: parseKenmu, normalizeNumber: normalizeNumber };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  var HAS_DOC = typeof document !== "undefined";
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var IDS = ["kubun", "method", "mode", "a", "total", "days365", "days", "cn", "cp", "normal", "short", "senjuu", "kenmu"];
+  var out = HAS_DOC ? $("results") : null, lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function f1(n) { return Number(n).toFixed(1); }
+  function f0(n) { return Number(n).toLocaleString("ja-JP", { maximumFractionDigits: 3 }); }
+  function nw(t) { return '<span class="nw">' + t + "</span>"; }
+  function hours(n) { return nw(f0(n) + "時間"); }
+  var LABEL = { ok: "適合", ng: "不足", check: "要確認", none: "—" };
+  function chip(st, text) { return '<span class="chip ' + st + '">' + esc(text || LABEL[st]) + "</span>"; }
+  function passText(p) { return p === null ? "—" : p ? "適合" : "不足"; }
+  var CONFIRM = "確認先：管轄の地方厚生（支）局";
+
+  function showErr(id, r, field) {
+    var el = $("e-" + id), inp = $(id);
+    if (!el) return;
+    var bad = r && !r.ok && !r.empty && r.field === id;
+    el.textContent = bad ? r.error + (r.fix || "") : "";
+    el.hidden = !bad;
+    if (bad) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+  }
+
+  function read() {
+    var o = {};
+    IDS.forEach(function (id) { o[id] = $(id).value; });
+    o.ict = $("ict").checked;
+    return o;
+  }
+
+  /* ----- カード：配置 ----- */
+  function methodHead(m) {
+    return '<th' + (m === "X" ? " class=\"pick\"" : "") + ">整数<br>切上げ<br><small>通知・安全側</small></th><th" + (m === "Y" ? " class=\"pick\"" : "") + ">小数1位<br>切上げ<br><small>別紙5</small></th>";
+  }
+  function twoCols(x, y, fmt, fmtY) { return '<td class="num">' + fmt(x) + '</td><td class="num">' + (fmtY || fmt)(y) + "</td>"; }
+  function fi(v) { return Number.isInteger(v) ? f0(v) : f1(v); } /* 整数方式の列：整数ならそのまま、小数なら小数第1位まで */
+
+  function placementHtml(r, method) {
+    var s = r.sel, X = s.X, Y = s.Y, h = "";
+    var name = r.rule.label + "（" + s.ratio + "対1）";
+    h += '<h3>配置数：' + esc(name) + " " + chip(s.status, s.status === "ok" ? "適合" : s.status === "ng" ? "不足" : s.status === "none" ? "勤務時間を入れてください" : "要確認") + "</h3>";
+    h += '<div class="tablewrap"><table class="t"><thead><tr><th></th>' + methodHead(method) + "</tr></thead><tbody>";
+    h += "<tr><td>〔A〕（端数処理後）</td>" + twoCols(X.A, Y.A, function (v) { return nw(fi(v) + "人"); }, function (v) { return nw(f1(v) + "人"); }) + "</tr>";
+    h += "<tr><td>必要数（1日看護職員配置数）</td>" + twoCols(X.req, Y.req, function (v) { return nw(fi(v) + "人"); }, function (v) { return nw(f1(v) + "人"); }) + "</tr>";
+    h += "<tr><td>必要な月延勤務時間</td>" + twoCols(X.needHours, Y.needHours, hours) + "</tr>";
+    if (!r.noHours) {
+      h += "<tr><td>月平均1日当たり配置数</td>" + twoCols(X.M, Y.M, function (v) { return nw(f1(v) + "人"); }) + "</tr>";
+      h += "<tr><td>判定</td>" + twoCols(X.pass, Y.pass, passText) + "</tr>";
+      h += "<tr><td>不足時間（1日あたり人数換算）</td>" + twoCols(X, Y, function (m) { return m.shortHours === 0 ? "なし" : hours(m.shortHours) + "（" + nw(m.shortPeople.toFixed(3) + "人") + "）"; }) + "</tr>";
+    }
+    h += "</tbody></table></div>";
+    if (r.noHours) h += '<p class="note">看護師・准看護師の月延勤務時間を入れると、適合の判定と不足時間が出ます。</p>';
+    h += placementNotes(r, s);
+    return h;
+  }
+  function placementNotes(r, s) {
+    var h = "";
+    if (s.coreInvolved) {
+      var differ = !r.noHours && s.X.pass !== s.Y.pass;
+      h += '<p class="alert' + (differ ? "" : " warn") + '">' + (differ ? "端数処理の違いで結果が分かれます。" : "端数処理で必要数が変わります。") +
+        "出典で端数処理が食い違うため要確認です（" + CONFIRM + "）。</p>";
+    }
+    if (r.ict) h += '<p class="alert warn">情報通信機器等による効率化の届出ありは、必要数×0.9の端数処理の順序が公式に書かれていないため要確認です（' + CONFIRM + "）。</p>";
+    return h;
+  }
+
+  /* ----- カード：看護師比率 ----- */
+  function nurseHtml(r, method) {
+    if (r.noHours) return "";
+    var s = r.sel, X = s.X.nurse, Y = s.Y.nurse, h = "";
+    var pctTxt = r.sel.ratio === 15 ? "4割" : "7割";
+    h += "<h3>看護師比率（必要数の" + pctTxt + (r.ict ? "×0.9" : "") + "以上） " + chip(s.nurseStatus, s.nurseStatus === "ng" ? "不足" : "要確認") + "</h3>";
+    h += '<div class="tablewrap"><table class="t"><thead><tr><th></th>' + methodHead(method) + "</tr></thead><tbody>";
+    h += "<tr><td>必要な看護師の月平均配置数</td>" + twoCols(X.need, Y.need, function (v) { return nw(Number(v.toFixed(3)) + "人"); }) + "</tr>";
+    h += "<tr><td>必要な看護師の月延勤務時間</td>" + twoCols(X.needHours, Y.needHours, hours) + "</tr>";
+    h += "<tr><td>看護師の月平均配置数（切捨て仮置き）</td>" + twoCols(X.Mn, Y.Mn, function (v) { return nw(f1(v) + "人"); }) + "</tr>";
+    h += "<tr><td>看護師比率（必要数に対して・切捨て表示）</td>" + twoCols(X.pct, Y.pct, function (v) { return nw(v + "%"); }) + "</tr>";
+    h += "<tr><td>判定</td>" + twoCols(X.pass, Y.pass, passText) + "</tr>";
+    h += "<tr><td>不足時間</td>" + twoCols(X, Y, function (m) { return m.shortHours === 0 ? "なし" : hours(m.shortHours); }) + "</tr>";
+    h += "</tbody></table></div>";
+    var exactDiff = (X.pass !== X.passExact) || (Y.pass !== Y.passExact);
+    h += '<p class="alert warn">要確認：看護師の月平均配置数の端数処理は通知に書かれていないため、小数第2位以下を切り捨てて仮計算しています' +
+      (exactDiff ? "。切捨てなしの実数で見ると判定が変わります" : "") + "（" + CONFIRM + "）。</p>";
+    return h;
+  }
+
+  /* ----- カード：患者数の上限 ----- */
+  function capHtml(r, method) {
+    if (r.noHours) return "";
+    var s = r.sel, X = s.X, Y = s.Y;
+    function room(m, unit) {
+      var d = Math.round(m.capRoom * 10) / 10;
+      return d > 0 ? "あと" + nw(f1(d) + "人") + "まで増やせる" : d === 0 ? "差なし" : nw(f1(-d) + "人分") + "、上限を超えている";
+    }
+    var h = "<h3>患者数の上限（いまの勤務時間のまま満たせる〔A〕）</h3>";
+    h += '<div class="tablewrap"><table class="t"><thead><tr><th></th>' + methodHead(method) + "</tr></thead><tbody>";
+    h += "<tr><td>〔A〕の上限</td>" + twoCols(X.cap, Y.cap, function (v) { return nw('<b class="big">' + fi(v) + "</b>人"); }, function (v) { return nw('<b class="big">' + f1(v) + "</b>人"); }) + "</tr>";
+    h += "<tr><td>いまの〔A〕との差</td>" + twoCols(X, Y, function (m) { return room(m); }) + "</tr>";
+    h += "</tbody></table></div>";
+    h += '<p class="note">看護職員の配置数だけで見た上限です。看護師比率や他の施設基準は別に確認してください。</p>';
+    return h;
+  }
+
+  /* ----- カード：比較表 ----- */
+  function compareHtml(r) {
+    if (r.noHours) return "";
+    var h = "<h3>7対1・10対1・13対1・15対1の同時比較</h3>";
+    h += '<div class="tablewrap"><table class="t cmp"><thead><tr><th>区分</th><th>必要数<br><small>整数／小数1位</small></th><th>判定<br><small>整数／小数1位</small></th><th>不足時間<br><small>整数／小数1位</small></th><th>〔A〕の上限<br><small>整数／小数1位</small></th><th>看護師の不足<br><small>整数／小数1位</small></th></tr></thead><tbody>';
+    r.rows.forEach(function (w) {
+      var tag = w.selected ? '<span class="tag">届出区分</span>' : '<span class="tag ref">参考</span>';
+      h += "<tr" + (w.selected ? ' class="sel"' : "") + "><td>" + w.ratio + "対1" + tag + "</td>" +
+        '<td class="num">' + nw(f1(w.X.req) + "／" + f1(w.Y.req)) + "</td>" +
+        "<td>" + nw(passText(w.X.pass) + "／" + passText(w.Y.pass)) + "</td>" +
+        '<td class="num">' + nw(f0(w.X.shortHours) + "／" + f0(w.Y.shortHours) + "h") + "</td>" +
+        '<td class="num">' + nw(f1(w.X.cap) + "／" + f1(w.Y.cap) + "人") + "</td>" +
+        '<td class="num">' + nw(f0(w.X.nurse.shortHours) + "／" + f0(w.Y.nurse.shortHours) + "h") + "</td></tr>";
+    });
+    h += "</tbody></table></div>";
+    h += '<p class="note">届出区分以外の行は比較用の参考です。13対1・15対1の行は看護師比率を7割・4割で計算しています（15対1は看護師4割）。</p>';
+    return h;
+  }
+
+  /* ----- カード：72時間 ----- */
+  function nightHtml(n) {
+    var h = "<h3>月平均夜勤時間（72時間以下） " + chip(n.status, n.status === "ok" ? "適合" : n.status === "ng" ? "超過" : "要確認") + "</h3>";
+    h += '<p class="big">' + f1(n.avg) + "時間</p>";
+    h += '<div class="tablewrap"><table class="t night"><tbody>';
+    h += "<tr><td>夜勤の延時間（算入分）</td><td class=\"num\">" + hours(n.T) + "</td></tr>";
+    h += "<tr><td>夜勤従事職員数（実人員）</td><td class=\"num\">" + Number(n.B.toFixed(3)) + "人</td></tr>";
+    h += "<tr><td>月平均夜勤時間（小数第2位以下切捨て）</td><td class=\"num\">" + f1(n.avg) + "時間</td></tr>";
+    if (n.pass) h += "<tr><td>72時間までの余裕</td><td class=\"num\">" + f1(n.margin) + "時間</td></tr>";
+    else {
+      h += "<tr><td>72時間を超えた時間</td><td class=\"num\">" + f1(n.over) + "時間</td></tr>";
+      h += "<tr><td>同じ総時間で72時間以下にする人数</td><td class=\"num\">" + n.Bmin + "人以上（あと" + n.addPeople + "人・" + f1(n.avgWithBmin) + "時間）</td></tr>";
+      h += "<tr><td>（参考）72時間の1割＝79.2時間以内か</td><td class=\"num\">" + (n.withinTenPct ? "79.2時間以内" : "79.2時間を超える") + "</td></tr>";
+    }
+    h += "</tbody></table></div>";
+    var ex = [];
+    if (n.excludedSenjuu) ex.push("夜勤専従者" + n.excludedSenjuu + "人");
+    if (n.excludedUnder) ex.push(n.nightMin + "時間未満の" + n.excludedUnder + "人");
+    if (n.excludedShort) ex.push("短時間正職員で12時間未満の" + n.excludedShort + "人");
+    h += '<p class="note">除いた人：' + (ex.length ? esc(ex.join("、")) : "なし") + "。" + (n.rule.acute ? "急性期系の下限は16時間（短時間正職員は12時間）です。" : "地域一般の下限は8時間です。") + "</p>";
+    if (!n.pass) {
+      h += '<p class="alert">72時間を超えています。一時的変動（1割以内）・月平均夜勤時間超過減算・夜勤時間特別入院基本料に当たるかは判定できません。要確認です（' + CONFIRM + "）。</p>";
+      h += '<p class="note">「あと何人」は、増える人も同じ総時間を分け合う前提の目安です。</p>';
+    }
+    if (n.kenmuInput) h += '<p class="alert warn">兼務者を入力しています（下限未満で除いた場合も含む）。兼務者の夜勤の下限を本人の合計時間で判定する扱いは通知に細かい定めがなく、要確認です（' + CONFIRM + "）。</p>";
+    return h;
+  }
+
+  /* ----- まとめとコピー文 ----- */
+  function summary(r, n, method) {
+    var li = "", lines = [], needConfirm = false;
+    var mName = method === "X" ? "整数切上げ" : "小数第1位切上げ";
+    var SAFE = "安全側＝整数切上げ";
+    if (r) {
+      var s = r.sel, m = method === "X" ? s.X : s.Y;
+      var name = r.rule.label + "（" + s.ratio + "対1）";
+      var val;
+      var both = s.coreInvolved || (!r.noHours && s.X.pass !== s.Y.pass); /* 核心が絡む間は必ず両方出す */
+      function one(mm, label) {
+        if (r.noHours) return label + "：必要数 " + f1(mm.req) + "人";
+        return label + "：" + passText(mm.pass) + "（必要数" + f1(mm.req) + "人・月平均 " + f1(mm.M) + "人" + (mm.shortHours ? "・不足" + f0(mm.shortHours) + "時間" : "") + "）";
+      }
+      if (both) val = one(s.X, "整数切上げ（安全側）") + "／" + one(s.Y, "小数第1位切上げ");
+      else if (r.noHours) val = "必要数 " + f1(m.req) + "人（" + mName + "）";
+      else val = "必要数 " + f1(m.req) + "人・月平均 " + f1(m.M) + "人" + (m.shortHours ? "・不足" + f0(m.shortHours) + "時間" : "");
+      li += '<li><span class="k">配置</span>' + chip(s.status, s.status === "none" ? "—" : null) + '<span class="v">' + esc(name + "：" + val) + "</span></li>";
+      var pConfirm = s.coreInvolved || s.status === "check";
+      if (pConfirm) needConfirm = true;
+      lines.push("【配置】" + name + "：" + val + (pConfirm ? "（要確認：端数処理は出典で食い違います。" + SAFE + "／" + CONFIRM + "）" : ""));
+      if (!r.noHours) {
+        var xn = s.X.nurse, yn = s.Y.nurse, nm = method === "X" ? xn : yn;
+        function nOne(q, label) { return label + "：看護師の月平均 " + f1(q.Mn) + "人・比率 " + q.pct + "%（必要数に対して）" + (q.shortHours ? "・不足" + f0(q.shortHours) + "時間" : ""); }
+        var nvBoth = s.coreInvolved || xn.pct !== yn.pct || xn.shortHours !== yn.shortHours || xn.pass !== yn.pass;
+        var nv = nvBoth ? nOne(xn, "整数切上げ（安全側）") + "／" + nOne(yn, "小数第1位切上げ") : nOne(nm, mName).replace(/^[^：]*：/, "");
+        li += '<li><span class="k">看護師比率</span>' + chip(s.nurseStatus, s.nurseStatus === "ng" ? "不足" : "要確認") + '<span class="v">' + esc(nv) + "</span></li>";
+        lines.push("【看護師比率】" + nv + "（要確認：端数処理は通知に記載なし。" + SAFE + "／" + CONFIRM + "）");
+        needConfirm = true;
+        var cv = "〔A〕の上限 整数切上げ " + f1(s.X.cap) + "人／小数第1位切上げ " + f1(s.Y.cap) + "人";
+        li += '<li><span class="k">患者数の上限</span><span class="v">' + esc(cv) + "</span></li>";
+        lines.push("【患者数の上限】" + cv);
+      }
+      if (r.ict) { needConfirm = true; lines.push("※情報通信機器等の届出あり：必要数×0.9の端数処理は要確認（" + CONFIRM + "）"); }
+    }
+    if (n) {
+      var nv2 = "月平均 " + f1(n.avg) + "時間（延" + f0(n.T) + "時間÷" + Number(n.B.toFixed(3)) + "人）" + (n.pass ? "・72時間まで余裕" + f1(n.margin) + "時間" : "・72時間を" + f1(n.over) + "時間超過（あと" + n.addPeople + "人で72時間以下の目安）");
+      li += '<li><span class="k">夜勤72時間</span>' + chip(n.status, n.status === "ok" ? "適合" : n.status === "ng" ? "超過" : "要確認") + '<span class="v">' + esc(nv2) + "</span></li>";
+      var kConfirm = n.kenmuInput > 0;
+      if (kConfirm || !n.pass) needConfirm = true;
+      lines.push("【夜勤72時間】" + nv2 + (kConfirm ? "（要確認：兼務者の下限判定は通知に定めなし／" + CONFIRM + "）" : "") + (n.pass ? "" : "（一時的変動・減算等に当たるかは要確認／" + CONFIRM + "）"));
+    }
+    var foot = "";
+    if (needConfirm) {
+      foot = '<p class="alert">要確認を含みます。' + (r ? "端数処理が出典で食い違う箇所は整数切上げ・小数第1位切上げの両方を出しています（" + SAFE + "）。" : "") + CONFIRM + "。</p>";
+      lines.push("※要確認を含みます。" + SAFE + "。" + CONFIRM);
+    }
+    lines.push("※このツールの計算結果は目安です。届出の可否は管轄の地方厚生（支）局に確認してください。");
+    return { html: '<ul class="sum">' + li + "</ul>" + foot, text: lines.join("\n") };
+  }
+
+  if (typeof module !== "undefined") module.exports.summary = summary; /* テスト用：まとめ・コピー文 */
+
+  function render() {
+    var v = read();
+    var method = v.method;
+    var isAcute = C.RULES[v.kubun].acute;
+    $("grp-short").hidden = !isAcute;
+    $("hint-min").textContent = "月の夜勤が" + C.RULES[v.kubun].nightMin + "時間未満の人は自動で除きます。";
+    $("grp-direct").hidden = v.mode === "total";
+    $("grp-total").hidden = v.mode !== "total";
+
+    var pr = C.placement(v), nr = C.night(v);
+    ["a", "total", "days365", "days", "cn", "cp"].forEach(function (id) { showErr(id, pr); });
+    ["normal", "short", "senjuu", "kenmu"].forEach(function (id) { showErr(id, nr); });
+
+    var p = pr.ok ? pr : null, n = nr.ok ? nr : null;
+    if (!p && !n) {
+      out.innerHTML = '<p class="empty">1日平均入院患者数と勤務時間を入れると、ここに結果が出ます。</p>';
+      lastText = ""; $("copy") && ($("copy").disabled = true);
+      return;
+    }
+    var sm = summary(p, n, method);
+    var h = '<div class="btns" style="margin:0 0 10px"><button type="button" class="btn primary" id="copy">結果をコピー</button></div>' + sm.html;
+    if (p) h += placementHtml(p, method) + nurseHtml(p, method) + capHtml(p, method) + compareHtml(p);
+    if (n) h += nightHtml(n);
+    h += '<p class="note">結果は目安です。端数処理が出典で食い違う箇所・通知に定めのない箇所は「要確認」と出します。届出の可否は管轄の地方厚生（支）局に確認してください。</p>';
+    out.innerHTML = h;
+    lastText = sm.text;
+    $("copy").addEventListener("click", copyText);
+  }
+
+  function copyText() {
+    var btn = $("copy"), text = lastText;
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { if ($("copy")) $("copy").textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  if (!HAS_DOC) return;
+  IDS.forEach(function (id) { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+  $("ict").addEventListener("change", render);
+  $("example").addEventListener("click", function () {
+    $("kubun").value = "ippan2_6"; $("mode").value = "direct"; $("a").value = "40"; $("days").value = "30";
+    $("cn").value = "2016"; $("cp").value = "864"; $("ict").checked = false;
+    $("normal").value = "72×8, 64×11, 40×4"; $("short").value = ""; $("senjuu").value = ""; $("kenmu").value = "";
+    render();
+  });
+  $("clear").addEventListener("click", function () {
+    ["a", "total", "days365", "cn", "cp", "normal", "short", "senjuu", "kenmu"].forEach(function (id) { $(id).value = ""; });
+    $("ict").checked = false;
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>
