@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>貸金業登録の純資産・主任者数を計算｜不足額と更新期限</title>
+<meta name="description" content="貸金業登録の純資産5,000万円の不足額、営業所別の貸金業務取扱主任者の必要人数（50人に1人）、経験者要件、登録先（知事か財務局長か）、更新申請の期限をまとめて逆算します。">
+<link rel="canonical" href="https://nhonyx.com/moneylending-registration-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="貸金業登録 純資産・主任者配置判定計算">
+<meta property="og:description" content="貸金業登録の純資産5,000万円の不足額、営業所別の貸金業務取扱主任者の必要人数（50人に1人）、経験者要件、登録先（知事か財務局長か）、更新申請の期限をまとめて逆算します。">
+<meta property="og:url" content="https://nhonyx.com/moneylending-registration-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe;
+    --ok: #1b6b34; --ok-bg: #e6f4ea; --ok-line: #8cc79e;
+    --warn: #7a4300; --warn-bg: #fff1dc; --warn-line: #e8a848;
+    --gray-bg: #eef0f3; --b-warn-text: #3a2400;
+    --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40;
+      --ok: #81c995; --ok-bg: #1c3324; --ok-line: #3d7a52;
+      --warn: #f6c07a; --warn-bg: #3a2a12; --warn-line: #8a6226;
+      --gray-bg: #2a2f35; --b-warn-text: #fff1dc;
+      --err: #f28b82; --err-bg: #3b1f1e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+  .card > h2 { font-size: 18px; margin: 0 0 12px; line-height: 1.4; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  .field.wide { grid-column: 1 / -1; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; cursor: pointer; margin: 0 0 8px; }
+  .check input { width: 24px; height: 24px; margin: 0; flex: none; }
+  .office { display: grid; grid-template-columns: 1fr 1.4fr 48px; gap: 8px; align-items: start; margin-bottom: 10px; }
+  .office .err { grid-column: 1 / -1; margin-top: 0; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.icon { padding: 0; width: 48px; min-height: 48px; border-radius: 10px; border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .sub-label { font-size: 14px; color: var(--sub); margin: 0 0 4px; font-weight: 400; }
+
+  #results h2 { font-size: 20px; margin: 4px 0 12px; }
+  #results h3 { font-size: 17px; margin: 20px 0 8px; }
+  .placeholder { color: var(--sub); margin: 0; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cols.one { grid-template-columns: 1fr; }
+  .rcard { border: 2px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--card); min-width: 0; }
+  .rcard.s-ok { border-color: var(--ok-line); background: var(--ok-bg); }
+  .rcard.s-short, .rcard.s-check { border-color: var(--warn-line); background: var(--warn-bg); }
+  .rcard.s-pending { background: var(--gray-bg); }
+  .rcard h4 { margin: 0 0 6px; font-size: 16px; }
+  .kv { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; align-items: baseline; margin: 2px 0; font-size: 15px; }
+  .kv b { font-size: 15px; }
+  .big { color: var(--accent); font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .sub { color: var(--sub); font-size: 14px; }
+  .badge { display: inline-block; font-size: 14px; font-weight: 700; line-height: 1.5; border-radius: 8px; padding: 3px 12px; margin: 6px 0; }
+  .b-ok { background: var(--ok); color: var(--card); }
+  .b-warn { background: var(--warn-line); color: var(--b-warn-text); }
+  .b-gray { background: var(--sub); color: var(--card); }
+  .short { color: var(--warn); font-weight: 700; font-size: 17px; margin: 4px 0; }
+  .alt { border-top: 1px dashed var(--warn-line); margin-top: 8px; padding-top: 8px; font-size: 14px; }
+  .notice { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--text); border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
+  .notice b.tag { color: var(--warn); }
+  .notice p { margin: 4px 0; }
+  .ref { border: 1px solid var(--line); background: var(--gray-bg); border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; }
+  .ref p { margin: 4px 0; }
+  table.t { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.t th, table.t td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.t td.n { text-align: right; white-space: nowrap; }
+  .scroll { overflow-x: auto; }
+  .row-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .mrow { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin: 8px 0; }
+  .bigwarn { color: var(--warn); font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .flagline { font-weight: 700; color: var(--accent); margin: 8px 0; }
+
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 600px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid, .cols { grid-template-columns: 1fr; }
+    .office { grid-template-columns: 1fr 48px; }
+    .office .o-emp { grid-column: 1; grid-row: 1; }
+    .office .o-del { grid-column: 2; grid-row: 1; }
+    .office .o-scope { grid-column: 1 / -1; grid-row: 2; }
+    .big, .bigwarn { font-size: 24px; }
+  }
+</style>
+<style>
+  .office { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 4px; margin-bottom: 12px; grid-template-columns: none; }
+  .office-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+  .office .grid .field { margin-bottom: 12px; }
+  .adjrow { display: grid; grid-template-columns: 1.4fr 1fr 48px; gap: 8px; align-items: start; margin-bottom: 10px; }
+  .adjrow .err { grid-column: 1 / -1; margin-top: 0; }
+  .btn.icon { padding: 0; width: 48px; min-height: 48px; border-radius: 10px; border-color: var(--line); color: var(--sub); }
+  .check-note { font-weight: 400; font-size: 14px; color: var(--sub); }
+  .rtable { width: 100%; border-collapse: collapse; font-size: 15px; margin: 6px 0; }
+  .rtable th, .rtable td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .rtable td.n { white-space: nowrap; }
+  .mrow.rec { background: var(--accent-weak); border-color: var(--accent); }
+  .mrow .big { font-size: 22px; }
+  h1 { text-wrap: balance; }
+  .overall { text-align: left; }
+  .overall .badge { font-size: 20px; padding: 6px 18px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); min-width: 0; }
+  .kpi .l { font-size: 13px; color: var(--sub); }
+  .kpi .big, .kpi .bigwarn { font-size: 20px; }
+  .kpi.k-gray .big { color: var(--sub); }
+  .fine { font-size: 14px; color: var(--sub); }
+  .tag-core { font-size: 12px; border: 1px solid var(--warn-line); color: var(--warn); border-radius: 6px; padding: 0 6px; margin-right: 6px; font-weight: 700; }
+  @media (max-width: 700px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 600px) {
+    .adjrow { grid-template-columns: 1fr 48px; }
+    .adjrow .a-type { grid-column: 1 / -1; }
+    .adjrow .a-amt { grid-column: 1; }
+    .adjrow .a-del { grid-column: 2; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>貸金業登録 純資産・主任者配置判定計算</h1>
+  <p class="lead">純資産の数字、営業所ごとの従事者数・主任者数、経験者、満了日を入れると、純資産5,000万円の不足額、営業所別の主任者の不足人数、登録先、更新申請の期限をまとめて確認できます（目安）。</p>
+
+  <section class="card" aria-labelledby="h-na">
+    <h2 id="h-na">1. 純資産額（5,000万円の判定）</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="person">申請者</label>
+        <select id="person">
+          <option value="corp" selected>法人（貸借対照表）</option>
+          <option value="indiv">個人（財産に関する調書）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="naMode">入力のしかた</label>
+        <select id="naMode">
+          <option value="direct" selected>純資産額を直接入れる</option>
+          <option value="bs">資産と負債から求める</option>
+        </select>
+      </div>
+      <div class="field wide" id="f-direct">
+        <label for="netAssets" id="l-net">純資産の部の合計額（円・最終事業年度の貸借対照表）</label>
+        <p class="hint" style="margin:0 0 6px">債務超過ならマイナスで入力します（例：-10,000,000）。</p>
+        <input id="netAssets" type="text" inputmode="text" autocomplete="off" placeholder="例：50,000,000" aria-describedby="netAssets-err">
+        <p class="err" id="netAssets-err" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-assets" hidden>
+        <label for="assets" id="l-assets">資産の合計（円）</label>
+        <input id="assets" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300,000,000" aria-describedby="assets-err">
+        <p class="err" id="assets-err" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-liab" hidden>
+        <label for="liabilities" id="l-liab">負債の合計（円）</label>
+        <input id="liabilities" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空欄（0）" aria-describedby="liabilities-err">
+        <p class="err" id="liabilities-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="sub-label" style="margin-top:4px">最終事業年度末後の増減（あれば）</p>
+    <p class="hint" style="margin-top:0">増資（株式の払込み）など。増える・減るは種別で自動で決まるので、金額は0以上で入れてください。借入れは純資産を増やしません。</p>
+    <div id="adjs" style="margin-top:10px"></div>
+    <button type="button" class="btn" id="add-adj">増減の行を追加</button>
+    <div style="margin-top:16px">
+      <label class="check" for="rehab"><input id="rehab" type="checkbox">再生手続・更生手続の開始決定を受けている（手続中）</label>
+      <label class="check" for="nonprofit"><input id="nonprofit" type="checkbox">営利を目的としない法人で、非営利特例（規則第5条の6）の対象かもしれない</label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-off">
+    <h2 id="h-off">2. 営業所等（主任者・1年経験者・登録先）</h2>
+    <p class="hint" style="margin-top:-6px">営業所または事務所ごとに入れます。主任者は営業所ごとに数え、他の営業所と合算しません。パート・派遣も業務に従事していれば従事者に数えます。</p>
+    <div id="offices" style="margin-top:12px"></div>
+    <p class="err" id="offices-err" role="alert" hidden></p>
+    <button type="button" class="btn" id="add-office">営業所を追加</button>
+  </section>
+
+  <section class="card" aria-labelledby="h-exp3">
+    <h2 id="h-exp3">3. 3年以上の経験者</h2>
+    <div class="field" style="margin-bottom:0">
+      <label for="exp3" id="l-exp3">常務に従事する役員に、貸付けの業務を3年以上経験した人がいますか</label>
+      <select id="exp3" aria-describedby="exp3-err">
+        <option value="">選んでください</option>
+      </select>
+      <p class="err" id="exp3-err" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-date">
+    <h2 id="h-date">4. 更新期限（登録の有効期間は3年）</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="expiry">有効期間の満了日</label>
+        <input id="expiry" type="text" inputmode="text" autocomplete="off" placeholder="例：2027-05-31" aria-describedby="expiry-hint expiry-err">
+        <p class="hint" id="expiry-hint">登録通知書・登録簿の満了日を入れるのがいちばん確実です。</p>
+        <p class="err" id="expiry-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="regdate">登録日（満了日が分からないとき）</label>
+        <input id="regdate" type="text" inputmode="text" autocomplete="off" placeholder="例：2024-06-01" aria-describedby="regdate-hint regdate-err">
+        <p class="hint" id="regdate-hint">満了日が空のときだけ使い、仮の満了日を計算します。</p>
+        <p class="err" id="regdate-err" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-fut">
+    <h2 id="h-fut">5. 将来制度の参考表示（任意・現行の判定には使いません）</h2>
+    <label class="check" for="fut-on"><input id="fut-on" type="checkbox">大企業等向け貸付けのみの新しい登録制度（提言段階）を参考表示する</label>
+    <div id="fut-fields" class="grid" hidden>
+      <div class="field">
+        <label for="fut-req">純資産要件・主任者の設置（手入力）</label>
+        <select id="fut-req">
+          <option value="none" selected>課さない（提言の方向）</option>
+          <option value="keep">現行どおり課す</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="fut-years">更新の年数（1〜10・手入力）</label>
+        <input id="fut-years" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄なら5（提言の案）" aria-describedby="fut-years-err">
+        <p class="err" id="fut-years-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="hint">2026年12月15日公表の金融審議会ワーキング・グループ報告の提言段階で、未施行です。対象の基準や施行時期は示されていないため、上の判定には混ぜません。</p>
+  </section>
+
+  <section class="card" id="results" aria-labelledby="h-res" aria-live="polite">
+    <h2 id="h-res">判定結果（目安）</h2>
+    <div id="res-body"><p class="placeholder">数字を入力すると結果が出ます。</p></div>
+    <div class="row-actions"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 純資産額を入れます。最終事業年度の貸借対照表の「純資産の部の合計」をそのまま入れるか、資産と負債を入れます。最終事業年度の後に増資などがあれば、増減の行に種別と金額を入れてください。</p>
+    <p>2. 営業所等ごとに、所在の都道府県・従事者数・主任者の人数・1年以上の経験者の状況を入れます。営業所が複数あるときは「営業所を追加」で行を増やします。</p>
+    <p>3. 3年以上の経験者の状況と、登録の満了日（分からなければ登録日）を入れると、結果が自動で出ます。</p>
+    <p>入力例：純資産49,999,999円なら「×（不足1円）」、従事者51人で主任者が1人の営業所なら「必要2人・不足1人」、満了日が2027-05-31なら更新申請の基準日は2027-03-31（水）です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>貸金業の登録を受けるには、純資産額が5,000万円以上であることが必要です（貸金業法第6条第1項第14号、貸金業法施行令第3条の2）。法律は5,000万円に「満たない者」を登録拒否としているため、ちょうど5,000万円は満たし、1円足りなければ満たしません。純資産額は法人なら貸借対照表の純資産の部の合計、個人なら財産に関する調書の資産合計から負債合計を引いた額です（施行規則第5条の9）。借入れをしても資産と負債が同じだけ増えるので、純資産は増えません。</p>
+    <p>貸金業務取扱主任者は、営業所または事務所ごとに、従事者50人につき1人以上が必要です（貸金業法第12条の3、施行規則第10条の8）。必要人数は「従事者数÷50」の切り上げで、従事者が51人なら2人、100人なら2人、101人なら3人です。通常の営業所は従事者が0人でも最低1人が必要です。他の営業所の主任者として登録されている人は重ねて数えられません（施行規則第10条の7）。</p>
+    <p>経験者要件は、常務に従事する役員（個人は本人）に貸付けの業務を3年以上経験した人、営業所等ごとに1年以上経験した常勤の人がいることです（施行規則第5条の7）。登録先は、営業所等が1つの都道府県内だけなら都道府県知事、2つ以上の都道府県にあれば内閣総理大臣（実務上は財務局長）です（貸金業法第3条第1項）。</p>
+    <p>登録の有効期間は3年で、更新の申請は満了日の2か月前までです（貸金業法第3条第2項、施行規則第5条）。満了日の2か月前の同じ日を基準日とし、同じ日がない月は月末、基準日が土日・祝日・年末年始（12月29日〜1月3日）なら、翌開庁日と前開庁日を並べて示し、安全側の前開庁日を推奨します。</p>
+    <p>計算例：満了日が2027-04-30のとき、2月前の同じ日（2月30日）はないので月末の2027-02-28（日）が基準日です。休日なので、翌開庁日は2027-03-01（月）、前開庁日は2027-02-26（金）となり、前開庁日までに申請すれば安全です。</p>
+
+    <h2>注意点</h2>
+    <p>結果は公開されている法令・資料に基づく目安であり、登録の可否を保証するものではありません。判断するのは登録行政庁（1つの都道府県のみなら所在地の都道府県、2つ以上なら財務局・福岡財務支局）です。</p>
+    <p>条文に明記がない点は「要確認」と表示します。主任者と経験者を同じ人が兼ねてよいか、同じ建物内の複数の営業所で主任者を兼務できるか、更新期限が休日や応当日のない日に当たるときの扱い、満了日の数え方、期中の利益や債務免除益を純資産に加算できるか、自動契約受付機のみの営業所の主任者の人数は、このツールでは断定せず、安全側で計算して確認先を示します。</p>
+    <p>手数料は、知事登録は新規・更新とも15万円（愛知・静岡・兵庫・長野で確認）、財務局長登録は新規が登録免許税（額は財務局に確認）、更新が15万円です。納付方法は都道府県で異なります。欠格事由、社内規則、紛争解決の措置、代理店の扱い、都道府県ごとの更新受付の開始時期（兵庫県は5か月前から）は扱いません。再生手続中や非営利特例の例外は自動判定せず、足りないときに要確認と表示します。</p>
+
+    <h2>よくある質問</h2>
+    <h3>貸金業の純資産が5,000万円に1円足りないとき、登録できますか？</h3>
+    <p>法律上は「5,000万円に満たない者」が登録拒否の対象なので、1円でも足りなければ満たしません。増資（株式の払込み）などで不足額を埋める必要があります。借入れでは純資産は増えません。</p>
+    <h3>貸金業務取扱主任者は何人必要ですか？</h3>
+    <p>営業所または事務所ごとに、従事者50人につき1人以上です。従事者が50人以下なら1人、51〜100人なら2人です。会社全体の合計ではなく営業所ごとに判定し、他の営業所の主任者を重ねて数えることはできません。</p>
+    <h3>登録先は都道府県知事と財務局長のどちらですか？</h3>
+    <p>営業所等が1つの都道府県内だけなら、その都道府県知事です。2つ以上の都道府県にあれば、内閣総理大臣（財務局長）の登録になります。このツールは営業所の所在地から自動で判定します。</p>
+    <h3>更新の申請はいつまでにすればよいですか？</h3>
+    <p>有効期間の満了日の2か月前までです。基準日が休日のときの扱いは都道府県で異なる場合があるため、翌開庁日と前開庁日を並べて表示します。迷ったときは前開庁日までに、登録行政庁に確認してください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   金額はすべて円の整数。万円表示は補助で、判定には使わない。
+   日付は通し日数で計算する（時差・夏時間に頼らない）。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var CONST = {
+    MIN_NET_ASSETS: 50000000, // 施行令第3条の2
+    CHIEF_RATIO: 50,          // 施行規則第10条の8（50分の1以上）
+    VALID_YEARS: 3,           // 法第3条第2項
+    RENEW_MONTHS: 2,          // 施行規則第5条（満了日の2月前まで）
+    MAX_YEN: 10000000000000,  // 10兆円
+    MAX_PEOPLE: 100000,
+    MAX_OFFICES: 30,
+    MIN_YEAR: 2007,
+    MAX_YEAR: 2099,
+    MAX_REG_YEAR: 2096,
+    FUTURE_DEFAULT_YEARS: 5
+  };
+
+  var PREFS = ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"];
+
+  /* 最終事業年度末後の増減。符号は種別で決める（利用者に符号を任せない） */
+  var ADJ_TYPES = {
+    stock:      { sign: 1,  person: "corp",  label: "株式の払込み（増資）" },
+    dividend:   { sign: -1, person: "corp",  label: "剰余金の分配" },
+    treasury:   { sign: -1, person: "corp",  label: "自己株式の取得" },
+    mergeIn:    { sign: 1,  person: "corp",  label: "合併・会社分割等による増加" },
+    mergeOut:   { sign: -1, person: "corp",  label: "会社分割等による減少" },
+    inherit:    { sign: 1,  person: "indiv", label: "相続・遺贈・贈与による増加" },
+    inheritOut: { sign: -1, person: "indiv", label: "遺贈・贈与等による減少" },
+    other:      { sign: 1,  person: "any",   label: "その他（期中利益・債務免除益など。要確認）", unconfirmed: true }
+  };
+
+  /* ---------- 入力の読み取り ---------- */
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 円の整数を読む。空 {empty}／失敗 {error,fix}／成功 {value} */
+  function parseYen(s, label, signed) {
+    var t = normalize(s);
+    if (t === "") return { empty: true };
+    if (!/^-?\d+$/.test(t)) {
+      if (/^-?(\d+\.\d*|\.\d+)$/.test(t)) return { error: label + "に円未満の小数は使えません。", fix: "円単位の整数で入力してください。" };
+      return { error: label + "を数として読み取れません。", fix: "半角の数字で入力してください（例：50,000,000）。" };
+    }
+    var v = Number(t);
+    if (v === 0) v = 0;
+    if (v < 0 && !signed) return { error: label + "に負の数は使えません。", fix: "0以上の金額で入力してください。" };
+    if (Math.abs(v) > CONST.MAX_YEN) return { error: label + "が大きすぎます。", fix: "10兆円以下で入力してください。" };
+    return { value: v };
+  }
+  function parseCount(s, label) {
+    var t = normalize(s);
+    if (t === "") return { empty: true };
+    if (!/^\d+$/.test(t)) return { error: label + "は0以上の整数で入れてください。", fix: "小数・マイナス・文字は使えません。半角の数字で入力してください（例：30）。" };
+    var v = Number(t);
+    if (v > CONST.MAX_PEOPLE) return { error: label + "が大きすぎます。", fix: "10万人以下で入力してください。" };
+    return { value: v };
+  }
+
+  /* ---------- 日付（通し日数） ---------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function mkIso(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function split(s) { var p = s.split("-"); return [Number(p[0]), Number(p[1]), Number(p[2])]; }
+  function toDays(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function fromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp < 10 ? mp + 3 : mp - 9;
+    return mkIso(y + (m <= 2 ? 1 : 0), m, d);
+  }
+  function dayNum(s) { var p = split(s); return toDays(p[0], p[1], p[2]); }
+  function addDays(s, n) { return fromDays(dayNum(s) + n); }
+  function daysBetween(a, b) { return dayNum(b) - dayNum(a); }
+  /** n か月ずらす。同じ日がなければその月の末日 */
+  function addMonths(s, n) {
+    var p = split(s), total = p[0] * 12 + (p[1] - 1) + n;
+    var y = Math.floor(total / 12), m = total - y * 12 + 1;
+    return mkIso(y, m, Math.min(p[2], dim(y, m)));
+  }
+  function weekday(s) { return "日月火水木金土".charAt((((dayNum(s) + 4) % 7) + 7) % 7); }
+
+  /** 日付を読む。空 {empty}／失敗 {error,fix}／成功 {iso} */
+  function parseDate(s, label, minY, maxY) {
+    label = label || "日付"; minY = minY || CONST.MIN_YEAR; maxY = maxY || CONST.MAX_YEAR;
+    var t = normalize(s).replace(/-/g, "-");
+    if (t === "") return { empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { error: label + "を日付として読み取れません。", fix: "年月日の順に入力してください（例：2027-05-31）。" };
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (mo < 1 || mo > 12) return { error: label + "の月が " + mo + " になっています。", fix: "月は1〜12で入力してください（例：2027-05-31）。" };
+    if (d < 1 || d > dim(y, mo)) return { error: y + "年" + mo + "月" + d + "日は存在しません。", fix: y + "年" + mo + "月は" + dim(y, mo) + "日までです。" };
+    if (y < minY || y > maxY) return { error: label + "の年は" + minY + "〜" + maxY + "年の範囲で入力してください。", fix: "年を確かめてください（例：2027-05-31）。" };
+    return { iso: mkIso(y, mo, d) };
+  }
+
+  /* ---------- 祝日（内閣府の規則で生成。2007〜2099年） ---------- */
+  var holCache = {};
+  function nthMonday(y, m, n) {
+    var first = (((toDays(y, m, 1) + 4) % 7) + 7) % 7; // 0=日
+    var firstMon = 1 + ((1 - first + 7) % 7);
+    return firstMon + (n - 1) * 7;
+  }
+  function holidaysInYear(y) {
+    if (holCache[y]) return holCache[y].slice();
+    var set = {};
+    function add(m, d) { set[mkIso(y, m, d)] = 1; }
+    var k = y - 1980, lf = Math.floor(k / 4);
+    add(1, 1);
+    add(1, nthMonday(y, 1, 2));
+    add(2, 11);
+    if (y >= 2020) add(2, 23); else if (y <= 2018) add(12, 23);
+    add(3, Math.floor(20.8431 + 0.242194 * k - lf));
+    add(4, 29); add(5, 3); add(5, 4); add(5, 5);
+    if (y === 2020) add(7, 23); else if (y === 2021) add(7, 22); else add(7, nthMonday(y, 7, 3));
+    if (y >= 2016) { if (y === 2020) add(8, 10); else if (y === 2021) add(8, 8); else add(8, 11); }
+    add(9, nthMonday(y, 9, 3));
+    add(9, Math.floor(23.2488 + 0.242194 * k - lf));
+    if (y === 2020) add(7, 24); else if (y === 2021) add(7, 23); else add(10, nthMonday(y, 10, 2));
+    add(11, 3); add(11, 23);
+    if (y === 2019) { add(5, 1); add(10, 22); }
+    var base = Object.keys(set), snap = {};
+    base.forEach(function (h) { snap[h] = 1; });
+    // 国民の休日：前日と翌日がともに祝日の平日
+    var start = toDays(y, 1, 1), end = toDays(y, 12, 31), i;
+    for (i = start + 1; i < end; i++) {
+      var cur = fromDays(i);
+      if (!snap[cur] && snap[fromDays(i - 1)] && snap[fromDays(i + 1)] && (((i + 4) % 7) + 7) % 7 !== 0) set[cur] = 1;
+    }
+    // 振替休日：日曜の祝日の次の、祝日でない日
+    base.sort().forEach(function (h) {
+      if (weekday(h) === "日") {
+        var d = addDays(h, 1);
+        while (set[d]) d = addDays(d, 1);
+        if (d.slice(0, 4) === String(y)) set[d] = 1;
+      }
+    });
+    var list = Object.keys(set).sort();
+    holCache[y] = list;
+    return list.slice();
+  }
+  function isHoliday(s) { return holidaysInYear(Number(s.slice(0, 4))).indexOf(s) >= 0; }
+  /** 休日か。土日・祝日・年末年始（12/29〜1/3） */
+  function isClosedDay(s) {
+    var w = weekday(s), p = split(s);
+    if (w === "土" || w === "日") return { closed: true, reason: "weekend" };
+    if (isHoliday(s)) return { closed: true, reason: "holiday" };
+    if ((p[1] === 12 && p[2] >= 29) || (p[1] === 1 && p[2] <= 3)) return { closed: true, reason: "yearend" };
+    return { closed: false, reason: "" };
+  }
+  function nextOpenDay(s) { while (isClosedDay(s).closed) s = addDays(s, 1); return s; }
+  function prevOpenDay(s) { while (isClosedDay(s).closed) s = addDays(s, -1); return s; }
+
+  /* ---------- 純資産 ---------- */
+  function judgeNetAssets(input, errors) {
+    var base = null, pending = false;
+    if (input.naMode === "bs") {
+      var a = parseYen(input.assets, "資産の合計", false), l = parseYen(input.liabilities, "負債の合計", false);
+      if (a.error) errors.assets = a;
+      if (l.error) errors.liabilities = l;
+      if (a.empty) pending = true;
+      else if (!a.error && !l.error) base = a.value - (l.empty ? 0 : l.value);
+    } else {
+      var n = parseYen(input.netAssets, "純資産額", true);
+      if (n.error) errors.netAssets = n;
+      if (n.empty) pending = true;
+      else if (!n.error) base = n.value;
+    }
+    var okAdj = 0, other = 0, adj = input.adj || [], i, person = input.person === "indiv" ? "indiv" : "corp";
+    for (i = 0; i < adj.length; i++) {
+      var row = adj[i] || {}, type = String(row.type || ""), amt = parseYen(row.amount, "増減の金額", false);
+      if (type === "" && amt.empty) continue;
+      var key = "adj-" + i;
+      if (amt.error) {
+        errors[key] = amt.error.indexOf("負の数") >= 0 ? { error: "増減の金額に負の数は使えません。", fix: "金額は0以上で入れます。増える・減るは種別で決まります。" } : amt;
+        continue;
+      }
+      var def = ADJ_TYPES[type];
+      if (type === "" ) { errors[key] = { error: "増減の種別が選ばれていません。", fix: "種別を選んでください。" }; continue; }
+      if (!def) { errors[key] = { error: "増減の種別が正しくありません。", fix: "一覧から選んでください。" }; continue; }
+      if (def.person !== "any" && def.person !== person) {
+        errors[key] = { error: "この種別は" + (def.person === "corp" ? "法人" : "個人") + "用です。", fix: (person === "corp" ? "法人" : "個人") + "向けの種別を選んでください。" };
+        continue;
+      }
+      if (amt.empty) continue;
+      if (def.unconfirmed) other += amt.value; else okAdj += def.sign * amt.value;
+    }
+    if (pending || base === null) return { status: "pending", reasons: [] };
+    var safe = base + okAdj, optimistic = safe + other, MIN = CONST.MIN_NET_ASSETS;
+    var reasons = [], status;
+    if (safe >= MIN) status = "ok";
+    else {
+      if (input.rehab) reasons.push("rehab");
+      if (input.nonprofit) reasons.push("nonprofit");
+      if (optimistic >= MIN) reasons.push("u5");
+      status = reasons.length ? "check" : "ng";
+    }
+    return {
+      status: status, base: base, safe: safe, optimistic: optimistic, reasons: reasons,
+      shortfall: Math.max(0, MIN - safe), shortfallOptimistic: Math.max(0, MIN - optimistic)
+    };
+  }
+
+  /* ---------- 営業所等 ---------- */
+  function judgeOffices(input, errors) {
+    var list = input.offices || [], out = [], i;
+    if (list.length > CONST.MAX_OFFICES) errors.offices = { error: "営業所が多すぎます。", fix: CONST.MAX_OFFICES + "件以下で入力してください。" };
+    var n = Math.min(list.length, CONST.MAX_OFFICES);
+    for (i = 0; i < n; i++) {
+      var o = list[i] || {}, kind = o.kind === "auto" ? "auto" : "normal";
+      var pref = String(o.pref || "");
+      if (pref !== "" && PREFS.indexOf(pref) < 0) errors["pref-" + i] = { error: "都道府県が正しくありません。", fix: "一覧から選んでください。" };
+      var st = parseCount(o.staff, "従事者数"), ch = parseCount(o.chiefs, "主任者の人数");
+      if (st.error) errors["staff-" + i] = st;
+      if (ch.error) errors["chiefs-" + i] = ch;
+      var exp1 = String(o.exp1 || "");
+      var res = { kind: kind, pref: pref, staff: st.value === undefined ? null : st.value, chiefs: ch.value === undefined ? null : ch.value,
+        req: null, lack: 0, maxStaff: null, room: null, chiefStatus: "pending", exp1Status: "pending", status: "pending" };
+      if (!st.error && !ch.error) {
+        if (kind === "auto") {
+          res.chiefStatus = "check"; res.exp1Status = "na"; // U7：必要人数は未確認／経験者要件は対象外
+        } else {
+          if (!st.empty) {
+            res.req = st.value === 0 ? 1 : Math.floor((st.value + CONST.CHIEF_RATIO - 1) / CONST.CHIEF_RATIO);
+            if (!ch.empty) {
+              res.lack = Math.max(0, res.req - ch.value);
+              res.maxStaff = CONST.CHIEF_RATIO * ch.value;
+              res.room = Math.max(0, res.maxStaff - st.value);
+              res.chiefStatus = res.lack > 0 ? "ng" : "ok";
+            }
+          }
+          res.exp1Status = exp1 === "none" ? "ng" : exp1 === "other" ? "ok" : exp1 === "chief" ? "check" : "pending";
+        }
+        var sts = [res.chiefStatus, res.exp1Status];
+        res.status = worst(sts);
+      }
+      out.push(res);
+    }
+    return out;
+  }
+  /* ×＞要確認＞入力待ち＞○（対象外は数えない） */
+  function worst(list) {
+    var order = ["ng", "check", "pending", "ok"], i, k;
+    for (k = 0; k < order.length; k++) for (i = 0; i < list.length; i++) if (list[i] === order[k]) return order[k];
+    return "na";
+  }
+
+  function judgeAuthority(offices) {
+    var prefs = [], blank = 0;
+    offices.forEach(function (o) {
+      if (!o.pref) blank++; else if (prefs.indexOf(o.pref) < 0) prefs.push(o.pref);
+    });
+    var type = "pending";
+    if (prefs.length >= 2) type = "minister";
+    else if (prefs.length === 1 && blank === 0) type = "governor";
+    return { type: type, prefs: prefs };
+  }
+
+  /* ---------- 更新期限 ---------- */
+  function judgeDeadline(input, errors) {
+    var e = parseDate(input.expiry, "満了日", CONST.MIN_YEAR, CONST.MAX_YEAR);
+    var r = parseDate(input.regdate, "登録日", CONST.MIN_YEAR, CONST.MAX_REG_YEAR);
+    if (e.error) errors.expiry = e;
+    if (r.error) errors.regdate = r;
+    if (e.error || r.error) return { status: "pending" };
+    if (!e.empty && !r.empty && e.iso <= r.iso) {
+      errors.expiry = { error: "満了日が登録日より前（または同じ日）になっています。", fix: "満了日は登録日の約3年後です。年を確かめてください。" };
+      return { status: "pending" };
+    }
+    if (e.empty && r.empty) return { status: "pending" };
+    var exp, source, provisional;
+    if (!e.empty) { exp = e.iso; source = "input"; provisional = false; }
+    else {
+      // 仮の満了日：登録日の3年後の応当日の前日。応当日がなければその月の末日
+      var p = split(r.iso), y = p[0] + CONST.VALID_YEARS;
+      exp = p[2] <= dim(y, p[1]) ? addDays(mkIso(y, p[1], p[2]), -1) : mkIso(y, p[1], dim(y, p[1]));
+      source = "calc"; provisional = true;
+    }
+    var legal = addMonths(exp, -CONST.RENEW_MONTHS);
+    var noCorr = split(legal)[2] < split(exp)[2];
+    var cl = isClosedDay(legal);
+    var next = null, prev = null, rec = legal;
+    if (cl.closed) { next = nextOpenDay(legal); prev = prevOpenDay(legal); rec = prev; }
+    var remaining = null;
+    if (input.today) { var t = parseDate(input.today, "今日", 2000, 2200); if (t.iso) remaining = daysBetween(t.iso, rec); }
+    return {
+      status: "ok", expiry: exp, source: source, provisional: provisional, legal: legal, noCorrespondingDay: noCorr,
+      closed: cl.closed, closedReason: cl.reason, next: next, prev: prev, recommended: rec, remainingDays: remaining
+    };
+  }
+
+  /* ---------- まとめ ---------- */
+  function judge(input) {
+    input = input || {};
+    var errors = {};
+    var na = judgeNetAssets(input, errors);
+    var offices = judgeOffices(input, errors);
+    var ex3 = String(input.exp3 || "");
+    if (ex3 !== "" && ["none", "other", "chief"].indexOf(ex3) < 0) errors.exp3 = { error: "3年経験者の選択が正しくありません。", fix: "一覧から選んでください。" };
+    var exp3 = { status: ex3 === "none" ? "ng" : ex3 === "other" ? "ok" : ex3 === "chief" ? "check" : "pending" };
+    var deadline = judgeDeadline(input, errors);
+
+    var fut = { on: false };
+    var f = input.future || {};
+    if (f.on) {
+      var yrs = CONST.FUTURE_DEFAULT_YEARS, ys = normalize(f.years);
+      if (ys !== "") {
+        if (!/^\d+$/.test(ys) || Number(ys) < 1 || Number(ys) > 10) errors["future-years"] = { error: "更新の年数は1〜10の整数で入力してください。", fix: "半角の整数で入力してください（例：5）。" };
+        else yrs = Number(ys);
+      }
+      var keep = f.naReq === "keep";
+      fut = { on: true, netAssetsRequired: keep, chiefRequired: keep, years: yrs };
+    }
+
+    var hasErrors = Object.keys(errors).length > 0;
+    var normal = offices.filter(function (o) { return o.kind === "normal"; });
+    var autos = offices.filter(function (o) { return o.kind === "auto"; });
+    var chiefSts = offices.map(function (o) { return o.chiefStatus; });
+    var expSts = offices.filter(function (o) { return o.exp1Status !== "na"; }).map(function (o) { return o.exp1Status; });
+    var chiefStatus = offices.length ? worst(chiefSts) : "pending";
+    var exp1Status = expSts.length ? worst(expSts) : (offices.length ? "na" : "pending");
+    var totalLack = 0;
+    offices.forEach(function (o) { totalLack += o.lack; });
+    var authority = judgeAuthority(offices);
+
+    // U3（応当日なし・休日）・U4（登録日からの仮計算）が絡む間は、更新期限も「要確認」として総合に入れる
+    var dlStatus = (deadline.status === "ok" && (deadline.noCorrespondingDay || deadline.closed || deadline.provisional)) ? "check" : "na";
+    var overallList = [na.status, chiefStatus, exp1Status, exp3.status, dlStatus];
+    var overall = { status: hasErrors ? "pending" : worst(overallList) };
+    if (overall.status === "na") overall.status = "pending";
+
+    var checks = [];
+    if (offices.some(function (o) { return o.exp1Status === "check"; }) || exp3.status === "check") checks.push("U1");
+    if (normal.length >= 2) checks.push("U2");
+    if (deadline.status === "ok" && (deadline.noCorrespondingDay || deadline.closed)) checks.push("U3");
+    if (deadline.status === "ok" && deadline.provisional) checks.push("U4");
+    if (na.reasons.indexOf("u5") >= 0) checks.push("U5");
+    if (autos.length) checks.push("U7");
+    if (na.reasons.indexOf("rehab") >= 0) checks.push("REHAB");
+    if (na.reasons.indexOf("nonprofit") >= 0) checks.push("NONPROFIT");
+
+    return {
+      errors: errors, hasErrors: hasErrors, na: na, offices: offices, totalLack: totalLack, chiefStatus: chiefStatus, exp1Status: exp1Status,
+      exp3: exp3, authority: authority, deadline: deadline, overall: overall, checks: checks, future: fut
+    };
+  }
+
+  /* ---------- 表示用の文字 ---------- */
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function formatYen(n) { return n === null || n === undefined ? "—" : (n < 0 ? "-" : "") + group(Math.abs(n)) + "円"; }
+  /** 万円の補助表示。丸めずに、5,000万円との大小だけを言う */
+  function vsMin(n) { return n >= CONST.MIN_NET_ASSETS ? "5,000万円以上" : "5,000万円未満"; }
+  var STATUS_TEXT = { ok: "○", ng: "×", check: "要確認", pending: "入力待ち", na: "対象外" };
+  var OVERALL_TEXT = { ok: "○（目安）", ng: "×（満たない項目あり）", check: "要確認（○と言えません）", pending: "入力待ち" };
+  function dateJa(iso) { var p = split(iso); return p[0] + "年" + p[1] + "月" + p[2] + "日（" + weekday(iso) + "）"; }
+
+  var CONFIRM = "確認先：登録行政庁（1つの都道府県のみなら所在地の都道府県の貸金業担当課、2つ以上なら財務局・福岡財務支局）";
+
+  /** コピー用の文章。「確定」とは書かない */
+  function copyText(r) {
+    var L = [];
+    if (r.na.status !== "pending") {
+      var s = "純資産：" + STATUS_TEXT[r.na.status] + "（算定額 " + formatYen(r.na.safe) + "／" + vsMin(r.na.safe) + "）";
+      if (r.na.shortfall > 0) s += " 不足 " + formatYen(r.na.shortfall) + "（増資等の必要額・安全側）";
+      if (r.na.status === "check") s += " ※要確認：" + (r.na.reasons.indexOf("u5") >= 0 ? "期中利益・債務免除益の算入可否 " : "") + (r.na.reasons.indexOf("rehab") >= 0 ? "再生・更生手続の例外 " : "") + (r.na.reasons.indexOf("nonprofit") >= 0 ? "非営利特例 " : "");
+      L.push(s);
+    }
+    r.offices.forEach(function (o, i) {
+      if (o.staff === null && o.kind === "normal") return;
+      var s = "営業所" + (i + 1) + (o.pref ? "（" + o.pref + "）" : "") + "：";
+      if (o.kind === "auto") s += "自動契約受付機等のみ・主任者の必要人数は要確認";
+      else {
+        s += "従事者" + o.staff + "人・主任者の必要" + o.req + "人";
+        if (o.chiefs !== null) s += "（現在" + o.chiefs + "人・" + (o.lack > 0 ? "不足" + o.lack + "人" : "不足なし") + "）";
+        s += "・1年経験者 " + STATUS_TEXT[o.exp1Status];
+      }
+      L.push(s);
+    });
+    if (r.offices.length && r.chiefStatus !== "pending") L.push("主任者の不足合計：" + r.totalLack + "人");
+    if (r.exp3.status !== "pending") L.push("3年経験者：" + STATUS_TEXT[r.exp3.status]);
+    if (r.authority.type !== "pending") L.push("登録先：" + (r.authority.type === "minister" ? "内閣総理大臣（財務局長）" : r.authority.prefs[0] + "知事"));
+    if (r.deadline.status === "ok") {
+      var d = r.deadline;
+      var ds = "更新申請の期限（満了日 " + d.expiry + (d.provisional ? "＝登録日からの仮計算・要確認" : "") + "）：基準日 " + d.legal + "（" + weekday(d.legal) + "）";
+      if (d.noCorrespondingDay) ds += "＝2か月前の同じ日がないため月末に寄せた日（応当日なし・要確認）";
+      if (d.closed) ds += "、休日のため要確認（3方式）：基準日 " + d.legal + "／翌開庁日（兵庫県方式） " + d.next + "（" + weekday(d.next) + "）／前開庁日（推奨・安全側） " + d.recommended + "（" + weekday(d.recommended) + "）";
+      L.push(ds);
+    }
+    if (!L.length) return "";
+    var head = "貸金業登録の判定（目安）：総合 " + OVERALL_TEXT[r.overall.status];
+    var tail = "※目安です。要確認の点は、条文に明記がないため登録行政庁へ。" + CONFIRM;
+    return head + "\n" + L.join("\n") + "\n" + tail;
+  }
+
+  var api = {
+    CONST: CONST, PREFS: PREFS, ADJ_TYPES: ADJ_TYPES, STATUS_TEXT: STATUS_TEXT, OVERALL_TEXT: OVERALL_TEXT, CONFIRM: CONFIRM,
+    judge: judge, parseDate: parseDate, parseYen: parseYen, weekday: weekday, addMonths: addMonths, addDays: addDays,
+    daysBetween: daysBetween, holidaysInYear: holidaysInYear, isHoliday: isHoliday, isClosedDay: isClosedDay,
+    nextOpenDay: nextOpenDay, prevOpenDay: prevOpenDay, formatYen: formatYen, vsMin: vsMin, dateJa: dateJa, copyText: copyText
+  };
+  return api;
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "moneylending-registration-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var FIELDS = ["person", "naMode", "netAssets", "assets", "liabilities", "exp3", "expiry", "regdate", "fut-req", "fut-years"];
+  var CHECKS = ["rehab", "nonprofit", "fut-on"];
+  var KIND_LABEL = { normal: "通常の営業所・事務所", auto: "自動契約受付機・現金自動設備のみ" };
+  var EXP1_LABEL = [["", "選んでください"], ["other", "いる（主任者以外の人）"], ["chief", "いる（主任者本人だけ）"], ["none", "いない"]];
+  var adjRows = [{ type: "", amount: "" }];
+  var offices = [{ pref: "", kind: "normal", staff: "", chiefs: "", exp1: "" }];
+  var lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function todayIso() { var d = new Date(); return d.getFullYear() + "-" + (d.getMonth() < 9 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate(); }
+
+  function collect() {
+    var o = {};
+    FIELDS.forEach(function (f) { o[f] = $(f).value; });
+    o.rehab = $("rehab").checked; o.nonprofit = $("nonprofit").checked;
+    o.adj = adjRows.map(function (x) { return { type: x.type, amount: x.amount }; });
+    o.offices = offices.map(function (x) { return { pref: x.pref, kind: x.kind, staff: x.staff, chiefs: x.chiefs, exp1: x.exp1 }; });
+    o.future = { on: $("fut-on").checked, naReq: o["fut-req"], years: o["fut-years"] };
+    o.today = todayIso();
+    return o;
+  }
+
+  function save() {
+    try {
+      var o = {}; FIELDS.forEach(function (f) { o[f] = $(f).value; });
+      CHECKS.forEach(function (f) { o[f] = $(f).checked; });
+      o.adjRows = adjRows; o.offices = offices;
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      FIELDS.forEach(function (f) {
+        if (typeof v[f] !== "string") return;
+        var el = $(f);
+        if (el.tagName === "SELECT") { var ok = Array.prototype.some.call(el.options, function (op) { return op.value === v[f]; }); if (!ok) return; }
+        el.value = v[f];
+      });
+      CHECKS.forEach(function (f) { $(f).checked = !!v[f]; });
+      if (Array.isArray(v.adjRows) && v.adjRows.length > 0 && v.adjRows.length <= 12)
+        adjRows = v.adjRows.map(function (x) { return { type: String(x.type || ""), amount: String(x.amount || "") }; });
+      if (Array.isArray(v.offices) && v.offices.length > 0 && v.offices.length <= C.CONST.MAX_OFFICES)
+        offices = v.offices.map(function (x) {
+          return { pref: C.PREFS.indexOf(x.pref) >= 0 ? x.pref : "", kind: x.kind === "auto" ? "auto" : "normal", staff: String(x.staff || ""), chiefs: String(x.chiefs || ""),
+            exp1: ["other", "chief", "none"].indexOf(x.exp1) >= 0 ? x.exp1 : "" };
+        });
+    } catch (e) {}
+  }
+
+  /* ---- 入力部品 ---- */
+  function adjTypeOptions(person, cur) {
+    var h = '<option value="">種別を選んでください</option>';
+    Object.keys(C.ADJ_TYPES).forEach(function (k) {
+      var d = C.ADJ_TYPES[k];
+      if (d.person !== "any" && d.person !== person) return;
+      h += '<option value="' + k + '"' + (cur === k ? " selected" : "") + ">" + d.label + "（" + (d.sign > 0 ? "増える" : "減る") + "）</option>";
+    });
+    return h;
+  }
+  function renderAdj() {
+    var person = $("person").value, h = "";
+    adjRows.forEach(function (r, i) {
+      if (r.type && (!C.ADJ_TYPES[r.type] || (C.ADJ_TYPES[r.type].person !== "any" && C.ADJ_TYPES[r.type].person !== person))) r.type = "";
+      h += '<div class="adjrow"><div class="a-type"><label class="sub-label" for="adjt-' + i + '">増減の種別</label><select id="adjt-' + i + '">' + adjTypeOptions(person, r.type) + "</select></div>" +
+        '<div class="a-amt"><label class="sub-label" for="adj-' + i + '">金額（円・0以上）</label><input type="text" id="adj-' + i + '" inputmode="numeric" autocomplete="off" placeholder="例：20,000,000" value="' + esc(r.amount) + '" aria-describedby="adj-' + i + '-err"></div>' +
+        '<div class="a-del"><span class="sub-label" aria-hidden="true">&nbsp;</span><button type="button" class="btn icon" data-adel="' + i + '" aria-label="増減の行' + (i + 1) + 'を削除"' + (adjRows.length < 2 ? " disabled" : "") + ">✕</button></div>" +
+        '<p class="err" id="adj-' + i + '-err" role="alert" hidden></p></div>';
+    });
+    $("adjs").innerHTML = h;
+    adjRows.forEach(function (r, i) {
+      $("adjt-" + i).addEventListener("change", function () { r.type = this.value; render(); });
+      $("adj-" + i).addEventListener("input", function () { r.amount = this.value; render(); });
+    });
+    Array.prototype.forEach.call($("adjs").querySelectorAll("[data-adel]"), function (b) {
+      b.addEventListener("click", function () { adjRows.splice(Number(b.getAttribute("data-adel")), 1); renderAdj(); render(); });
+    });
+  }
+  function renderOffices() {
+    var h = "";
+    offices.forEach(function (o, i) {
+      h += '<div class="office"><div class="office-head"><span>営業所' + (i + 1) + '</span>' +
+        '<button type="button" class="btn icon" data-del="' + i + '" aria-label="営業所' + (i + 1) + 'を削除"' + (offices.length < 2 ? " disabled" : "") + ">✕</button></div><div class=\"grid\">" +
+        '<div class="field"><label for="pref-' + i + '">所在地の都道府県</label><select id="pref-' + i + '"><option value="">選んでください</option>' +
+        C.PREFS.map(function (p) { return '<option value="' + p + '"' + (o.pref === p ? " selected" : "") + ">" + p + "</option>"; }).join("") + "</select>" +
+        '<p class="err" id="pref-' + i + '-err" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="kind-' + i + '">種類</label><select id="kind-' + i + '">' +
+        ["normal", "auto"].map(function (k) { return '<option value="' + k + '"' + (o.kind === k ? " selected" : "") + ">" + KIND_LABEL[k] + "</option>"; }).join("") + "</select></div>" +
+        '<div class="field"><label for="staff-' + i + '">従事者数（人）</label><input type="text" id="staff-' + i + '" inputmode="numeric" autocomplete="off" placeholder="例：51" value="' + esc(o.staff) + '" aria-describedby="staff-' + i + '-err">' +
+        '<p class="err" id="staff-' + i + '-err" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="chiefs-' + i + '">貸金業務取扱主任者の人数（人）</label><input type="text" id="chiefs-' + i + '" inputmode="numeric" autocomplete="off" placeholder="例：1" value="' + esc(o.chiefs) + '" aria-describedby="chiefs-' + i + '-err">' +
+        '<p class="err" id="chiefs-' + i + '-err" role="alert" hidden></p></div>' +
+        '<div class="field wide" id="f-exp1-' + i + '"><label for="exp1-' + i + '">貸付けの業務に1年以上従事した常勤の人</label><select id="exp1-' + i + '">' +
+        EXP1_LABEL.map(function (p) { return '<option value="' + p[0] + '"' + (o.exp1 === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("") + "</select></div>" +
+        "</div></div>";
+    });
+    $("offices").innerHTML = h;
+    offices.forEach(function (o, i) {
+      $("pref-" + i).addEventListener("change", function () { o.pref = this.value; render(); });
+      $("kind-" + i).addEventListener("change", function () { o.kind = this.value; render(); });
+      $("staff-" + i).addEventListener("input", function () { o.staff = this.value; render(); });
+      $("chiefs-" + i).addEventListener("input", function () { o.chiefs = this.value; render(); });
+      $("exp1-" + i).addEventListener("change", function () { o.exp1 = this.value; render(); });
+    });
+    Array.prototype.forEach.call($("offices").querySelectorAll("[data-del]"), function (b) {
+      b.addEventListener("click", function () { offices.splice(Number(b.getAttribute("data-del")), 1); renderOffices(); render(); });
+    });
+  }
+  function renderExp3() {
+    var person = $("person").value, cur = $("exp3").value;
+    $("l-exp3").textContent = person === "corp" ? "常務に従事する役員に、貸付けの業務を3年以上経験した人がいますか" : "申請者本人に、貸付けの業務の3年以上の経験がありますか";
+    var opts = person === "corp"
+      ? [["", "選んでください"], ["other", "いる（主任者以外の人）"], ["chief", "いる（主任者を兼ねる人だけ）"], ["none", "いない"]]
+      : [["", "選んでください"], ["other", "ある（本人は主任者ではない）"], ["chief", "ある（本人が主任者を兼ねる）"], ["none", "ない"]];
+    $("exp3").innerHTML = opts.map(function (p) { return '<option value="' + p[0] + '"' + (cur === p[0] ? " selected" : "") + ">" + p[1] + "</option>"; }).join("");
+  }
+  function visibility(o) {
+    var bs = o.naMode === "bs";
+    $("f-direct").hidden = bs; $("f-assets").hidden = !bs; $("f-liab").hidden = !bs;
+    $("l-net").textContent = o.person === "corp" ? "純資産の部の合計額（円・最終事業年度の貸借対照表）" : "資産合計−負債合計（円・最終事業年度の財産に関する調書）";
+    $("l-assets").textContent = o.person === "corp" ? "資産の部の合計（円）" : "資産合計（円）";
+    $("l-liab").textContent = o.person === "corp" ? "負債の部の合計（円）" : "負債合計（円）";
+    $("fut-fields").hidden = !o.future.on;
+    offices.forEach(function (of, i) { $("f-exp1-" + i).hidden = of.kind === "auto"; });
+  }
+
+  /* ---- 誤入力の赤字 ---- */
+  function clearErrors() {
+    Array.prototype.forEach.call(document.querySelectorAll(".err"), function (e) { e.hidden = true; e.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("[aria-invalid]"), function (e) { e.removeAttribute("aria-invalid"); });
+  }
+  function showErrors(errs) {
+    for (var k in errs) {
+      var e = $(k + "-err");
+      if (!e) continue;
+      e.textContent = errs[k].error + errs[k].fix; e.hidden = false;
+      var inp = $(k === "future-years" ? "fut-years" : k);
+      if (inp) inp.setAttribute("aria-invalid", "true");
+    }
+  }
+
+  /* ---- 結果の組み立て ---- */
+  var CHECK_TEXT = {
+    U1: ["主任者と経験者を同じ人が兼ねてよいか", "条文・手引に明文がありません。経験者（1年・3年）が主任者本人だけの項目は「要確認」にしています。"],
+    U2: ["同じ建物内などで複数の営業所の主任者を兼務できるか", "他の営業所の主任者として登録されている人は置けない（施行規則第10条の7）ため、兼務不可として営業所ごとに数えています。例外は公式資料に見当たらず、実施機関の判断になる可能性があります。"],
+    U3: ["更新期限の基準日が休日・応当日なしのときの扱い", "法令は「満了日の2月前まで」とだけ書いています。休日や2か月前の同じ日がない場合の扱いは明記がなく、兵庫県は翌開庁日と案内しています。法令上の基準日・兵庫方式・安全側の3つを並べ、前開庁日を推奨しています。"],
+    U4: ["満了日の数え方", "登録日からの満了日は「3年後の応当日の前日（なければ月末）」とした仮計算です。登録通知書・登録簿の有効期間で満了日を確かめ、満了日を直接入力してください。"],
+    U5: ["期中の利益・債務免除益を純資産に加算できるか", "最終事業年度末後の利益や債務免除益を加算できるか明記がありません。加算しない安全側で不足額を出し、加算すれば充足する場合は要確認にしています。"],
+    U7: ["自動契約受付機・現金自動設備のみの営業所の主任者", "必要人数の扱いが明記されていないため、要確認としています。1年経験者の要件はこの営業所では対象外です。"],
+    REHAB: ["再生手続・更生手続中の例外", "開始決定を受けている間は純資産要件の例外があり得ます（施行規則第5条の5）。該当するかは自動で判定せず、不足のときは要確認にしています。"],
+    NONPROFIT: ["非営利特例（施行規則第5条の6）", "営利を目的としない法人で、純資産500万円以上・貸付利率年7.5%以下などの全要件を満たす場合の特例です。自動では判定せず、不足のときは要確認にしています。"]
+  };
+  function stCls(st) { return { ok: "s-ok", ng: "s-short", check: "s-check", pending: "s-pending", na: "s-pending" }[st]; }
+  function stBadge(st, text) {
+    var c = st === "ok" ? "b-ok" : (st === "ng" || st === "check") ? "b-warn" : "b-gray";
+    return '<span class="badge ' + c + '">' + (text || C.STATUS_TEXT[st]) + "</span>";
+  }
+  function kv(l, v, cls) { return '<div class="kv"><span>' + l + '</span><b class="' + (cls || "") + '">' + v + "</b></div>"; }
+  function notice(code) {
+    var t = CHECK_TEXT[code];
+    return '<div class="notice"><p><b class="tag">要確認</b> <b>' + t[0] + "</b></p><p>" + t[1] + "</p><p class=\"fine\">" + C.CONFIRM + "</p></div>";
+  }
+  /** 各カードの中に置く、要確認の理由と確認先 */
+  function near(code, short) {
+    var t = CHECK_TEXT[code];
+    return '<div class="notice near"' + (short ? "" : ' id="near-' + code + '"') + '><p><b class="tag">要確認</b> <b>' + t[0] + "</b></p>" + (short ? "" : "<p>" + t[1] + "</p>") + '<p class="fine">' + C.CONFIRM + "</p></div>";
+  }
+  function yen(n) { return C.formatYen(n); }
+
+  function naCard(r) {
+    var na = r.na, h;
+    if (na.status === "pending") return '<div class="rcard s-pending"><h4>純資産額（5,000万円）</h4><p class="sub">純資産額を入力すると判定します。</p></div>';
+    h = '<div class="rcard ' + stCls(na.status) + '" id="c-na"><h4>純資産額（5,000万円以上が必要）</h4>' +
+      stBadge(na.status, na.status === "ok" ? "○ 満たす（目安）" : na.status === "ng" ? "× 不足" : "要確認");
+    h += kv("算定した純資産額", yen(na.safe) + "（" + C.vsMin(na.safe) + "）", "");
+    h += kv("最低額", yen(C.CONST.MIN_NET_ASSETS), "");
+    if (na.shortfall > 0) h += '<p class="short">不足額（増資等の必要額・安全側）：' + yen(na.shortfall) + "</p>";
+    else h += kv("不足額", "0円", "");
+    if (na.reasons.indexOf("u5") >= 0) h += '<div class="alt">「その他」の増減を加算した場合の純資産額：' + yen(na.optimistic) + "（不足 " + yen(na.shortfallOptimistic) + "）</div>";
+    na.reasons.forEach(function (x) { h += near(x === "u5" ? "U5" : x === "rehab" ? "REHAB" : "NONPROFIT"); });
+    if (na.shortfall > 0) h += '<p class="sub">不足額は、増資（株式の払込み）などで埋める額の目安です。借入れでは純資産は増えません。</p>';
+    return h + "</div>";
+  }
+  function officeCard(o, i, multi) {
+    var title = "営業所" + (i + 1) + (o.pref ? "（" + esc(o.pref) + "）" : "");
+    if (o.status === "pending" && o.staff === null && o.kind === "normal")
+      return '<div class="rcard s-pending"><h4>' + title + '</h4><p class="sub">従事者数を入力すると判定します。</p></div>';
+    var h = '<div class="rcard ' + stCls(o.status) + '" id="c-office-' + i + '"><h4>' + title + (o.kind === "auto" ? "（自動契約受付機等のみ）" : "") + "</h4>";
+    if (o.kind === "auto") {
+      h += stBadge("check", "主任者の必要人数：要確認") + '<p class="sub">必要人数が明記されていません。1年経験者の要件は対象外です。</p>' + near("U7", true);
+      return h + "</div>";
+    }
+    h += stBadge(o.status, o.status === "ok" ? "○ 満たす（目安）" : o.status === "ng" ? "× 不足あり" : o.status === "check" ? "要確認" : "入力待ち");
+    h += kv("従事者数", o.staff + "人", "");
+    h += kv("必要な主任者", o.req + "人" + (o.staff === 0 ? "（0人でも最低1人）" : ""), "");
+    if (o.chiefs !== null) {
+      h += kv("現在の主任者", o.chiefs + "人", "");
+      h += o.lack > 0 ? '<p class="short">不足：' + o.lack + "人</p>" : kv("不足", "0人", "");
+      h += kv("従事者数の上限", o.maxStaff + "人（余裕 " + o.room + "人）", "");
+    } else h += '<p class="sub">主任者の人数を入力すると不足を判定します。</p>';
+    h += kv("1年以上の経験者", stBadge(o.exp1Status === "ng" ? "ng" : o.exp1Status, o.exp1Status === "ng" ? "× いない" : o.exp1Status === "check" ? "要確認（主任者本人だけ）" : o.exp1Status === "ok" ? "○" : "入力待ち"), "");
+    if (o.exp1Status === "check") h += near("U1", true);
+    if (multi) h += near("U2", true);
+    return h + "</div>";
+  }
+  function authorityCard(r) {
+    var a = r.authority;
+    if (a.type === "pending") return '<div class="rcard s-pending"><h4>登録先</h4><p class="sub">営業所の所在地を選ぶと判定します。</p></div>';
+    var h = '<div class="rcard" id="c-authority"><h4>登録先</h4>';
+    if (a.type === "governor") {
+      h += '<div class="big">' + esc(a.prefs[0]) + "知事</div>" + '<p class="sub">営業所等がすべて1つの都道府県内にあります（法第3条第1項）。</p>';
+      h += '<p class="sub">手数料：新規・更新とも15万円（愛知・静岡・兵庫・長野の公式ページで確認。納付方法は都道府県で異なります）。</p>';
+    } else {
+      h += '<div class="big">内閣総理大臣（財務局長）</div><p class="sub">営業所等が2つ以上の都道府県（' + a.prefs.map(esc).join("・") + "）にあります。窓口は主たる営業所を管轄する財務局・福岡財務支局です。</p>";
+      h += '<p class="sub">手数料：新規は登録免許税（額は財務局に確認）、更新は15万円（収入印紙）。</p>';
+    }
+    return h + "</div>";
+  }
+  function deadlineCard(r) {
+    var d = r.deadline;
+    if (d.status === "pending") return '<div class="rcard s-pending"><h4>更新申請の期限</h4><p class="sub">満了日（または登録日）を入力すると逆算します。</p></div>';
+    var uncertain = r.checks.indexOf("U3") >= 0 || r.checks.indexOf("U4") >= 0;
+    var h = '<div class="rcard ' + (uncertain ? "s-check" : "") + '" id="c-deadline"><h4>更新期限（満了日の2か月前）</h4>';
+    if (uncertain) h += stBadge("check", "要確認");
+    h += kv("満了日", C.dateJa(d.expiry) + (d.provisional ? "（仮計算）" : ""), "");
+    if (d.closed) {
+      var why = (d.noCorrespondingDay ? "2か月前の同じ日がないため月末。" : "") + (d.closedReason === "holiday" ? "祝日" : d.closedReason === "yearend" ? "年末年始" : "土日") + "のため休日";
+      h += '<div class="mrow"><div class="sub">法令上の基準日</div><div class="big">' + C.dateJa(d.legal) + '</div><div class="sub">' + why + "</div></div>" +
+        '<div class="mrow"><div class="sub">翌開庁日（兵庫県方式）</div><div class="big">' + C.dateJa(d.next) + "</div></div>" +
+        '<div class="mrow rec"><div class="sub">前開庁日（安全側・推奨）</div><div class="big">' + C.dateJa(d.prev) + '</div><div class="sub">この日までに申請すれば、どの方式でも間に合います。</div></div>';
+    } else {
+      h += '<div class="big">' + C.dateJa(d.legal) + "</div>";
+      h += '<p class="sub">更新申請の基準日（開庁日）。' + (d.noCorrespondingDay ? "2か月前の同じ日がないため月末にしています。" : "満了日の2か月前の同じ日です。") + "</p>";
+    }
+    if (d.remainingDays !== null) h += '<p class="sub">' + (d.remainingDays >= 0 ? "今日から推奨日まで あと " + d.remainingDays + " 日" : "推奨日を " + (-d.remainingDays) + " 日過ぎています。登録行政庁に早めに相談してください") + "</p>";
+    h += '<p class="sub">更新申請の受付開始時期は都道府県で異なります（兵庫県は満了日の5か月前から）。審査期間は2か月程度が目安です。</p>';
+    if (r.checks.indexOf("U4") >= 0) h += near("U4");
+    if (r.checks.indexOf("U3") >= 0) h += near("U3");
+    return h + "</div>";
+  }
+  function futureCard(r) {
+    var f = r.future;
+    if (!f.on) return "";
+    return '<div class="ref" id="c-future"><p><b>将来制度（参考・提言段階で未施行）</b></p>' +
+      "<p>大企業等向け貸付けのみを行う業者の新しい登録制度を、手入力の設定どおりに置いた場合：純資産要件・主任者の設置は" + (f.netAssetsRequired ? "課す" : "課さない") +
+      "／更新は" + f.years + "年ごと。</p><p>上の判定は現行制度（5,000万円・50人に1人・3年）のままで、この設定の影響を受けません。対象の基準や施行時期は示されていません。</p></div>";
+  }
+
+  function build(r) {
+    var o = r.overall.status, h = "";
+    var msg = { ok: "入力した範囲では、現行ルール上の要件を満たす見込みです。ただし下の確認事項があれば登録行政庁に確認してください。",
+      ng: "満たない項目があります（橙の項目）。増資や主任者の増員などで埋める必要があります。",
+      check: "「要確認」の項目があります。○と判断せず、確認先に確認してください。",
+      pending: "入力が足りない項目があります（灰色の項目）。すべて入力すると総合判定が出ます。" }[o];
+    h += '<div class="rcard overall ' + stCls(o) + '"><h4>総合判定（×＞要確認＞○の順）</h4><span class="badge ' + (o === "ok" ? "b-ok" : o === "pending" ? "b-gray" : "b-warn") + '">' + C.OVERALL_TEXT[o] + "</span><p>" + msg + "</p></div>";
+
+    var na = r.na, k1, k2, k3, k4;
+    k1 = na.status === "pending" ? '<div class="kpi k-gray"><div class="l">純資産の不足額</div><div class="big">—</div></div>'
+      : '<div class="kpi"><div class="l">純資産の不足額</div><div class="' + (na.shortfall > 0 ? "bigwarn" : "big") + '">' + yen(na.shortfall) + "</div></div>";
+    var anyChief = r.chiefStatus !== "pending";
+    k2 = !anyChief ? '<div class="kpi k-gray"><div class="l">主任者の不足人数</div><div class="big">—</div></div>'
+      : '<div class="kpi"><div class="l">主任者の不足人数</div><div class="' + (r.totalLack > 0 ? "bigwarn" : "big") + '">' + r.totalLack + "人" + (r.checks.indexOf("U7") >= 0 ? '<span class="sub">＋要確認</span>' : "") + "</div></div>";
+    k3 = r.authority.type === "pending" ? '<div class="kpi k-gray"><div class="l">登録先</div><div class="big">—</div></div>'
+      : '<div class="kpi"><div class="l">登録先</div><div class="big">' + (r.authority.type === "minister" ? "財務局長" : esc(r.authority.prefs[0]) + "知事") + "</div></div>";
+    k4 = r.deadline.status === "pending" ? '<div class="kpi k-gray"><div class="l">更新期限（推奨）</div><div class="big">—</div></div>'
+      : '<div class="kpi"><div class="l">更新期限（推奨）</div><div class="big">' + r.deadline.recommended + "</div>" + (r.checks.indexOf("U4") >= 0 ? '<span class="sub">仮計算・要確認</span>' : r.checks.indexOf("U3") >= 0 ? '<span class="sub">' + (r.deadline.closed ? "要確認（3方式）" : "要確認（月末に寄せた日）") + "</span>" : "") + "</div>";
+    h += '<div class="kpis">' + k1 + k2 + k3 + k4 + "</div>";
+
+    h += "<h3>純資産額</h3>" + '<div class="cols one">' + naCard(r) + "</div>";
+    h += '<h3 id="c-offices">営業所等ごとの主任者・経験者</h3>' + '<div class="cols">' + (function () { var multi = r.checks.indexOf("U2") >= 0; return r.offices.map(function (o, i) { return officeCard(o, i, multi && o.kind === "normal"); }).join(""); })() + "</div>";
+    if (r.offices.length === 0) h += '<p class="placeholder">営業所を入力すると判定します。</p>';
+    h += "<h3>経験者（3年）・登録先・更新期限</h3>";
+    var e3 = r.exp3.status;
+    h += '<div class="cols">' +
+      '<div class="rcard ' + stCls(e3) + '"><h4>3年以上の経験者（常務の役員・個人は本人）</h4>' +
+      (e3 === "pending" ? '<p class="sub">選ぶと判定します。</p>' : stBadge(e3, e3 === "ok" ? "○ いる（目安）" : e3 === "ng" ? "× いない" : "要確認（主任者を兼ねる人だけ）")) + (e3 === "check" ? near("U1", true) : "") + "</div>" +
+      authorityCard(r) + "</div>";
+    h += '<div class="cols one" style="margin-top:12px">' + deadlineCard(r) + "</div>";
+
+    if (r.checks.length) {
+      h += '<h3 id="c-checks">確認事項（条文に明記がない点）</h3>';
+      r.checks.forEach(function (c) { h += notice(c); });
+    }
+    h += futureCard(r);
+    return h;
+  }
+
+  function render() {
+    var o = collect();
+    visibility(o);
+    clearErrors();
+    var r = C.judge(o), body = $("res-body"), copy = $("copy");
+    showErrors(r.errors);
+    var any = r.na.status !== "pending" || r.offices.length > 0 && r.offices.some(function (x) { return x.staff !== null || x.kind === "auto"; }) ||
+      r.exp3.status !== "pending" || r.deadline.status !== "pending" || r.authority.type !== "pending";
+    if (!any) {
+      body.innerHTML = r.hasErrors ? '<p class="placeholder">入力欄の赤字を直すと、結果が出ます。</p>' : '<p class="placeholder">数字を入力すると結果が出ます。</p>';
+      copy.disabled = true; lastText = "";
+    } else {
+      body.innerHTML = (r.hasErrors ? '<p class="placeholder">入力欄に赤字があります。直すと、その項目が反映されます。</p>' : "") + build(r);
+      lastText = C.copyText(r);
+      copy.disabled = !lastText;
+    }
+    save();
+  }
+
+  $("copy").addEventListener("click", function () {
+    var btn = $("copy"), text = lastText;
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+  $("add-office").addEventListener("click", function () {
+    if (offices.length >= C.CONST.MAX_OFFICES) return;
+    offices.push({ pref: "", kind: "normal", staff: "", chiefs: "", exp1: "" }); renderOffices(); render();
+  });
+  $("add-adj").addEventListener("click", function () {
+    if (adjRows.length >= 12) return;
+    adjRows.push({ type: "", amount: "" }); renderAdj(); render();
+  });
+  FIELDS.forEach(function (f) { $(f).addEventListener($(f).tagName === "SELECT" ? "change" : "input", render); });
+  CHECKS.forEach(function (f) { $(f).addEventListener("change", render); });
+  $("person").addEventListener("change", function () { renderAdj(); renderExp3(); render(); });
+
+  load();
+  renderExp3();
+  if (typeof localStorage !== "undefined") { try { var s0 = JSON.parse(localStorage.getItem(STORE) || "null"); if (s0 && typeof s0.exp3 === "string") $("exp3").value = s0.exp3; } catch (e) {} }
+  renderAdj();
+  renderOffices();
+  render();
+})();
+</script>
+</body>
+</html>
