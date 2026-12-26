@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>一般貨物 許可の所要資金・自己資金を計算｜5両・運行管理者も判定</title>
+<meta name="description" content="一般貨物自動車運送事業の新規許可に必要な所要資金を項目別に積み上げ、自己資金の不足額を逆算します。5両・運行管理者・整備管理者・車庫距離も判定。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/general-freight-permit-funds-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="一般貨物自動車運送事業 許可 所要資金・自己資金判定計算">
+<meta property="og:description" content="一般貨物自動車運送事業の新規許可に必要な所要資金を項目別に積み上げ、自己資金の不足額を逆算します。5両・運行管理者・整備管理者・車庫距離も判定。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/general-freight-permit-funds-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --ok-line: #a8d5b5;
+    --warn: #9a4400; --warn-bg: #fff1e0; --warn-line: #f0b878;
+    --mute-bg: #eef0f3;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --ok-line: #2f5a40;
+      --warn: #ffb870; --warn-bg: #3a2a16; --warn-line: #6b4a22;
+      --mute-bg: #2a2f35;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; overflow-wrap: anywhere; }
+  .lead { color: var(--sub); margin: 0 0 16px; font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .card h3 { font-size: 16px; margin: 22px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .card.inputs h2 + h3 { border-top: 0; padding-top: 0; margin-top: 0; }
+  #out h3 { margin-top: 24px; }
+  .field { margin-bottom: 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; line-height: 1.5; }
+  .unit { font-weight: 400; color: var(--sub); font-size: 14px; margin-left: 4px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: var(--arrow); background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 400; margin: 0; cursor: pointer; }
+  .check input { width: 22px; height: 22px; min-height: 22px; margin: 3px 0 0; flex: none; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .row2 + .hint, .row3 + .hint { margin: 0 0 14px; }
+  .subnote { font-size: 14px; color: var(--sub); margin: 8px 0 12px; }
+  button.sub {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); margin: 0 0 4px;
+  }
+
+  /* 結果：青＝計算結果・強調／緑＝確定／橙＝要確認・不足／灰＝参考・対象外／赤＝入力エラーのみ */
+  .sumgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 10px; }
+  .sbox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .sbox .lbl { font-size: 13px; color: var(--sub); }
+  .sbox .val { font-size: 22px; font-weight: 700; line-height: 1.35; color: var(--accent); overflow-wrap: anywhere; }
+  .sbox .val small { font-size: 13px; font-weight: 400; color: var(--sub); }
+  .sbox.main { background: var(--accent-weak); border-color: var(--accent); }
+  .sbox.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .sbox.ok .val { color: var(--ok); }
+  .sbox.confirm, .sbox.short { background: var(--warn-bg); border-color: var(--warn-line); }
+  .sbox.confirm .val, .sbox.short .val { color: var(--warn); }
+  .chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; line-height: 1.6; border: 1px solid; white-space: nowrap; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+  .chip.confirm, .chip.short { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-line); }
+  .chip.calc { color: var(--accent); background: var(--accent-weak); border-color: var(--accent); }
+  .chip.ref { color: var(--sub); background: var(--mute-bg); border-color: var(--line); }
+  .confirm-line { color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin: 6px 0 4px;
+  }
+  .req { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .req.ok { border-color: var(--ok-line); background: var(--ok-bg); }
+  .req.confirm, .req.short { border-color: var(--warn-line); background: var(--warn-bg); }
+  .req.calc { border-color: var(--accent); background: var(--accent-weak); }
+  .req.ref { background: var(--mute-bg); }
+  .req .hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-bottom: 2px; }
+  .req .ttl { font-weight: 700; }
+  .req .main { font-size: 17px; margin: 2px 0; }
+  .req .main b { font-size: 20px; }
+  .note { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .note.warn { color: var(--warn); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .tbl .basis { display: block; font-size: 12px; color: var(--sub); line-height: 1.45; }
+  .tbl tr.total td { font-weight: 700; color: var(--accent); border-top: 2px solid var(--accent); }
+  .tbl tr.cur td { background: var(--accent-weak); }
+  .tblwrap { max-width: 100%; overflow-x: auto; }
+  .tbl td.warnv { color: var(--warn); font-weight: 600; }
+  .tbl td.okv { color: var(--ok); font-weight: 600; }
+  .nlist { margin: 0; padding: 0; list-style: none; }
+  .nlist li { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+  .nlist li b { color: var(--warn); }
+  .nlist li .who { display: block; margin-top: 2px; font-weight: 600; }
+  .nlist li.gray { border-color: var(--line); background: var(--mute-bg); }
+  .nlist li.gray b { color: var(--sub); }
+  details.more { margin: 10px 0; font-size: 14px; color: var(--sub); }
+  details.more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  details.more ul { padding-left: 1.3em; margin: 4px 0; }
+  .bar {
+    position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 6px 14px; margin: 0 0 16px; font-size: 15px; font-weight: 600;
+  }
+  .bar a { color: var(--accent); display: inline-flex; align-items: center; min-height: 44px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.3em; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .lead { font-size: 14px; line-height: 1.6; }
+    .card { padding: 16px; }
+    .row2, .row3, .sumgrid { grid-template-columns: 1fr; }
+    .sbox .val { font-size: 24px; }
+    .tbl td:first-child { min-width: 0; }
+    .cmp thead { display: none; }
+    .cmp, .cmp tbody { display: block; }
+    .cmp tr { display: block; border: 1px solid var(--line); border-radius: 10px; margin: 0 0 8px; padding: 4px 10px; }
+    .cmp tr.cur { border-color: var(--accent); }
+    .cmp td { display: flex; justify-content: space-between; gap: 12px; border-bottom: 0; padding: 4px 0; white-space: normal; text-align: right; }
+    .cmp td[data-l]::before { content: attr(data-l); color: var(--sub); font-size: 13px; text-align: left; flex: none; }
+    .cmp td:first-child { font-weight: 700; }
+    .cmp td:first-child::before { font-weight: 400; }
+    .cmp tr.cur { background: var(--accent-weak); }
+    .cmp tr.cur td { background: transparent; }
+    .cmp td.r { white-space: nowrap; }
+    .cmp td.un { display: block; }
+  }
+
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>一般貨物自動車運送事業 許可 所要資金・自己資金判定計算</h1>
+  <p class="lead">必要な自己資金（所要資金）を項目別に積み上げ、預金で足りるか・不足額を計算します。5両・運行管理者・車庫の判定も。結果は目安です。</p>
+
+  <div id="tool">
+  <section class="card inputs" aria-labelledby="in-heading">
+    <h2 id="in-heading">入力（入力すると自動で計算します）</h2>
+<h3>1. 管轄・事業の種類</h3><div class="field"><label for="bureau">管轄の地方運輸局</label><select id="bureau"><option value="">選んでください</option><option value="kanto">関東運輸局</option><option value="tohoku">東北運輸局</option><option value="chugoku">中国運輸局</option><option value="shikoku">四国運輸局</option><option value="kyushu">九州運輸局</option></select><p class="hint" id="h-bureau">営業所の所在地を管轄する局です。未選択のときは、距離を5kmなど安全側で判定します。</p></div><div class="field" id="special-wrap" hidden><label class="check" for="special"><input id="special" type="checkbox"><span id="special-label">特例地域</span></label></div><div class="field"><label for="kind">事業の種類</label><select id="kind"><option value="futsu">普通（一般の貨物）</option><option value="reikyu">霊きゅう運送</option><option value="haiki">一般廃棄物運送</option><option value="shima">島しょ（橋のない需要の少ない島）</option></select><p class="hint" id="h-kind">普通以外は5両未満でも認められる例外があります（最低台数は要確認）。</p></div>
+<h3>2. 車両（計画する両数と取得方法）</h3><div class="row3"><div class="field"><label for="nS">単車<span class="unit">（両）</span></label><input id="nS" type="text" inputmode="numeric" autocomplete="off" placeholder="例：5" aria-describedby="e-nS"><p class="err" id="e-nS" role="alert" hidden></p></div><div class="field"><label for="nT">けん引車<span class="unit">（両）</span></label><input id="nT" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" aria-describedby="e-nT"><p class="err" id="e-nT" role="alert" hidden></p></div><div class="field"><label for="nR">被けん引車<span class="unit">（両）</span></label><input id="nR" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" aria-describedby="e-nR"><p class="err" id="e-nR" role="alert" hidden></p></div></div><p class="hint">けん引車と被けん引車は、一対で1両と数えます。</p><div class="field"><label for="vMethod">車両の取得方法（この方法で所要資金を計算）</label><select id="vMethod"><option value="lump">購入（一括）</option><option value="install">購入（分割・割賦）</option><option value="lease">リース</option></select></div><p class="subnote">金額は1両あたり。3つの方法を入れておくと、下の結果で比べられます。</p><div class="row2"><div class="field"><label for="vPrice">一括：取得価格<span class="unit">（円）</span></label><input id="vPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="例：5000000" aria-describedby="e-vPrice"><p class="err" id="e-vPrice" role="alert" hidden></p></div><div class="field"><label for="vLease">リース：月額<span class="unit">（円）</span></label><input id="vLease" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100000" aria-describedby="e-vLease"><p class="err" id="e-vLease" role="alert" hidden></p></div></div><div class="row2"><div class="field"><label for="vDown">分割：頭金<span class="unit">（円）</span></label><input id="vDown" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1000000" aria-describedby="e-vDown"><p class="err" id="e-vDown" role="alert" hidden></p></div><div class="field"><label for="vInst">分割：割賦金の月額<span class="unit">（円）</span></label><input id="vInst" type="text" inputmode="numeric" autocomplete="off" placeholder="例：120000" aria-describedby="e-vInst"><p class="err" id="e-vInst" role="alert" hidden></p></div></div>
+<h3>3. 人件費（月額）</h3><div class="row2"><div class="field"><label for="exec">役員報酬<span class="unit">（円/月）</span></label><input id="exec" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300000" aria-describedby="h-exec e-exec"><p class="hint" id="h-exec">全役員の合計</p><p class="err" id="e-exec" role="alert" hidden></p></div><div class="field"><label for="salary">給与<span class="unit">（円/月）</span></label><input id="salary" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1500000" aria-describedby="h-salary e-salary"><p class="hint" id="h-salary">運転者・事務員などの合計</p><p class="err" id="e-salary" role="alert" hidden></p></div></div><div class="row2"><div class="field"><label for="allow">手当<span class="unit">（円/月）</span></label><input id="allow" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100000" aria-describedby="h-allow e-allow"><p class="hint" id="h-allow">通勤・資格手当などの合計</p><p class="err" id="e-allow" role="alert" hidden></p></div><div class="field"><label for="bonusM">賞与（1回の月数）<span class="unit">（か月）</span></label><input id="bonusM" type="text" inputmode="decimal" autocomplete="off" placeholder="例：1" aria-describedby="h-bonusM e-bonusM"><p class="hint" id="h-bonusM">給与の何か月分か</p><p class="err" id="e-bonusM" role="alert" hidden></p></div></div><div class="field"><label for="bonusN">賞与の支給回数<span class="unit">（回/年）</span></label><input id="bonusN" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2" aria-describedby="h-bonusN e-bonusN"><p class="hint" id="h-bonusN">年間の回数。半年分は回数×1/2で計算</p><p class="err" id="e-bonusN" role="alert" hidden></p></div><p class="subnote">法定福利費の事業主負担の料率（‰＝千分率）。空欄は0で計算します。</p><div class="row3"><div class="field"><label for="rateS">社会保険（健保・厚年等）<span class="unit">（‰）</span></label><input id="rateS" type="text" inputmode="decimal" autocomplete="off" placeholder="例：150" aria-describedby="h-rateS e-rateS"><p class="hint" id="h-rateS">都道府県ごと。手入力</p><p class="err" id="e-rateS" role="alert" hidden></p></div><div class="field"><label for="rateK">雇用保険<span class="unit">（‰）</span></label><input id="rateK" type="text" inputmode="decimal" autocomplete="off" placeholder="例：8.5" aria-describedby="e-rateK"><p class="err" id="e-rateK" role="alert" hidden></p></div><div class="field"><label for="rateR">労災保険<span class="unit">（‰）</span></label><input id="rateR" type="text" inputmode="decimal" autocomplete="off" placeholder="例：8.5" aria-describedby="e-rateR"><p class="err" id="e-rateR" role="alert" hidden></p></div></div><button type="button" class="sub" id="fillRates">参考値（雇用8.5‰・労災8.5‰）を入れる</button><p class="hint">参考値は例です。年度・業種区分で変わるため、実際の料率を確認して入力してください。</p>
+<h3>4. 運転資金（月額・6か月分で計算）</h3><div class="row3"><div class="field"><label for="km">月間走行距離（全車合計）<span class="unit">（km）</span></label><input id="km" type="text" inputmode="decimal" autocomplete="off" placeholder="例：15000" aria-describedby="e-km"><p class="err" id="e-km" role="alert" hidden></p></div><div class="field"><label for="kmpl">燃費<span class="unit">（km/L）</span></label><input id="kmpl" type="text" inputmode="decimal" autocomplete="off" placeholder="例：5" aria-describedby="e-kmpl"><p class="err" id="e-kmpl" role="alert" hidden></p></div><div class="field"><label for="fuelPrice">燃料の単価<span class="unit">（円/L）</span></label><input id="fuelPrice" type="text" inputmode="decimal" autocomplete="off" placeholder="例：150" aria-describedby="e-fuelPrice"><p class="err" id="e-fuelPrice" role="alert" hidden></p></div></div><div class="row3"><div class="field"><label for="repair">修繕費（1両）<span class="unit">（円/月）</span></label><input id="repair" type="text" inputmode="numeric" autocomplete="off" placeholder="例：20000" aria-describedby="e-repair"><p class="err" id="e-repair" role="alert" hidden></p></div><div class="field"><label for="tire">タイヤ・チューブ<span class="unit">（円/月）</span></label><input id="tire" type="text" inputmode="numeric" autocomplete="off" placeholder="例：30000" aria-describedby="e-tire"><p class="err" id="e-tire" role="alert" hidden></p></div><div class="field"><label for="other">その他経費<span class="unit">（円/月）</span></label><input id="other" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100000" aria-describedby="h-other e-other"><p class="hint" id="h-other">旅費・通信費・広告費など（2か月分）</p><p class="err" id="e-other" role="alert" hidden></p></div></div>
+<h3>5. 営業所・車庫と税・保険</h3><div class="field"><label for="pMethod">土地・建物（営業所・車庫）の取得方法</label><select id="pMethod"><option value="rent">賃借</option><option value="lump">購入（一括）</option><option value="install">購入（分割・割賦）</option></select></div><div class="row2"><div class="field"><label for="pRent">賃借：月額<span class="unit">（円）</span></label><input id="pRent" type="text" inputmode="numeric" autocomplete="off" placeholder="例：150000" aria-describedby="e-pRent"><p class="err" id="e-pRent" role="alert" hidden></p></div><div class="field"><label for="pDeposit">賃借：敷金等<span class="unit">（円）</span></label><input id="pDeposit" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300000" aria-describedby="e-pDeposit"><p class="err" id="e-pDeposit" role="alert" hidden></p></div></div><div class="field"><label class="check" for="pDepositOn"><input id="pDepositOn" type="checkbox" checked><span>敷金等を所要資金に算入する（要確認：公式資料が食い違っています）</span></label></div><div class="row2"><div class="field"><label for="pPrice">購入（一括）：取得価格<span class="unit">（円）</span></label><input id="pPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="" aria-describedby="e-pPrice"><p class="err" id="e-pPrice" role="alert" hidden></p></div><div class="field"><label for="pDown">購入（分割）：頭金<span class="unit">（円）</span></label><input id="pDown" type="text" inputmode="numeric" autocomplete="off" placeholder="" aria-describedby="e-pDown"><p class="err" id="e-pDown" role="alert" hidden></p></div></div><div class="field"><label for="pInst">購入（分割）：割賦金の月額<span class="unit">（円）</span></label><input id="pInst" type="text" inputmode="numeric" autocomplete="off" placeholder="" aria-describedby="e-pInst"><p class="err" id="e-pInst" role="alert" hidden></p></div><div class="row3"><div class="field"><label for="fixtures">什器・備品<span class="unit">（円）</span></label><input id="fixtures" type="text" inputmode="numeric" autocomplete="off" placeholder="例：500000" aria-describedby="h-fixtures e-fixtures"><p class="hint" id="h-fixtures">取得価格</p><p class="err" id="e-fixtures" role="alert" hidden></p></div><div class="field"><label for="tax">自動車税・重量税等<span class="unit">（円）</span></label><input id="tax" type="text" inputmode="numeric" autocomplete="off" placeholder="例：400000" aria-describedby="h-tax e-tax"><p class="hint" id="h-tax">1年分</p><p class="err" id="e-tax" role="alert" hidden></p></div><div class="field"><label for="insurance">保険料（自賠責・任意）<span class="unit">（円）</span></label><input id="insurance" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1500000" aria-describedby="h-insurance e-insurance"><p class="hint" id="h-insurance">1年分</p><p class="err" id="e-insurance" role="alert" hidden></p></div></div>
+<h3>6. 自己資金（残高証明の金額）</h3><div class="row2"><div class="field"><label for="bal1">残高証明 1回目<span class="unit">（円）</span></label><input id="bal1" type="text" inputmode="numeric" autocomplete="off" placeholder="例：50000000" aria-describedby="h-bal1 e-bal1"><p class="hint" id="h-bal1">申請日時点の預貯金</p><p class="err" id="e-bal1" role="alert" hidden></p></div><div class="field"><label for="bal2">残高証明 2回目<span class="unit">（円）</span></label><input id="bal2" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄なら仮判定" aria-describedby="h-bal2 e-bal2"><p class="hint" id="h-bal2">許可までの適宜の時点。低い方を採用</p><p class="err" id="e-bal2" role="alert" hidden></p></div></div>
+<h3>7. 車庫・施設の確認（任意）</h3><div class="field"><label for="dist">営業所と車庫の距離（直線）<span class="unit">（km）</span></label><input id="dist" type="text" inputmode="decimal" autocomplete="off" placeholder="例：8" aria-describedby="h-dist e-dist"><p class="hint" id="h-dist">併設できない場合の上限と比べます</p><p class="err" id="e-dist" role="alert" hidden></p></div><p class="subnote">車庫面積の目安（九州運輸局の手引の区分。参考値）：車両総重量の区分ごとの両数</p><div class="row2"><div class="field"><label for="c75o">7.5t超<span class="unit">（両）</span></label><input id="c75o" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2" aria-describedby="e-c75o"><p class="err" id="e-c75o" role="alert" hidden></p></div><div class="field"><label for="c75u">7.5t以下（ちょうど7.5tを含む）<span class="unit">（両）</span></label><input id="c75u" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3" aria-describedby="e-c75u"><p class="err" id="e-c75u" role="alert" hidden></p></div></div><div class="row2"><div class="field"><label for="c2l">2tロング<span class="unit">（両）</span></label><input id="c2l" type="text" inputmode="numeric" autocomplete="off" placeholder="" aria-describedby="e-c2l"><p class="err" id="e-c2l" role="alert" hidden></p></div><div class="field"><label for="c2u">2t以下<span class="unit">（両）</span></label><input id="c2u" type="text" inputmode="numeric" autocomplete="off" placeholder="" aria-describedby="e-c2u"><p class="err" id="e-c2u" role="alert" hidden></p></div></div><p class="subnote">50cm間隔で横一列に並べた場合の参考面積（公式の面積基準ではありません）</p><div class="row3"><div class="field"><label for="gW">車幅<span class="unit">（m）</span></label><input id="gW" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2.2" aria-describedby="e-gW"><p class="err" id="e-gW" role="alert" hidden></p></div><div class="field"><label for="gL">車長<span class="unit">（m）</span></label><input id="gL" type="text" inputmode="decimal" autocomplete="off" placeholder="例：8.5" aria-describedby="e-gL"><p class="err" id="e-gL" role="alert" hidden></p></div><div class="field"><label for="gN">車庫に置く台数<span class="unit">（台）</span></label><input id="gN" type="text" inputmode="numeric" autocomplete="off" placeholder="" aria-describedby="h-gN e-gN"><p class="hint" id="h-gN">空欄なら総両数</p><p class="err" id="e-gN" role="alert" hidden></p></div></div><div class="field"><label for="sleepers">同時に睡眠する人数<span class="unit">（人）</span></label><input id="sleepers" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3" aria-describedby="h-sleepers e-sleepers"><p class="hint" id="h-sleepers">睡眠施設は1人2.5㎡以上</p><p class="err" id="e-sleepers" role="alert" hidden></p></div><p class="subnote">法令試験（関東は30問・8割以上で合格）の合格点</p><div class="row2"><div class="field"><label for="examScore">正答数<span class="unit">（問）</span></label><input id="examScore" type="text" inputmode="numeric" autocomplete="off" placeholder="例：24" aria-describedby="e-examScore"><p class="err" id="e-examScore" role="alert" hidden></p></div><div class="field"><label for="examTotal">問題数<span class="unit">（問）</span></label><input id="examTotal" type="text" inputmode="numeric" autocomplete="off" placeholder="例：30" aria-describedby="e-examTotal"><p class="err" id="e-examTotal" role="alert" hidden></p></div></div><div id="exam-out" class="note" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="out-card" aria-labelledby="out-heading">
+    <h2 id="out-heading">判定結果</h2>
+    <div id="out" aria-live="polite"><p class="note">車両の両数や金額を入力すると、ここに所要資金と判定が出ます。</p></div>
+  </section>
+  <div class="bar" id="bar" hidden><span id="bar-text"></span><a href="#out-heading">結果へ</a></div>
+  </div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>管轄の地方運輸局と事業の種類を選びます（分からないときは未選択のままでも、厳しい側で計算します）。</li>
+      <li>単車・けん引車・被けん引車の両数と、車両の取得方法（一括・分割・リース）の金額を入れます。</li>
+      <li>人件費（月額）、燃料・修繕などの運転資金、営業所・車庫の費用、税・保険を入れます。入力した内容はすぐ結果に反映されます。</li>
+      <li>残高証明の金額を入れると、自己資金の余裕または不足額が出ます。2回目の残高が未入力のときは「仮判定」と表示します。</li>
+    </ol>
+    <p>例：関東で単車5両を一括500万円で購入、賃借の営業所、自己資金5,000万円とすると、所要資金は46,503,000円、差額は3,497,000円の余裕になります（そのほかの入力は下の「計算の仕組み」の例のとおり）。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>一般貨物自動車運送事業の許可は、貨物自動車運送事業法第6条の基準（輸送の安全・事業計画・経済的基礎など）で審査されます。このうち資金計画は、各地方運輸局の処理方針と細部取扱で「所要資金」の求め方が示され、申請日から許可日まで、所要資金以上の自己資金を確保し続けることが求められます。このツールは、関東・九州の細部取扱（令和7年8月1日改正）の算定方法に沿って、次のように積み上げます。</p>
+    <ul>
+      <li>人件費・燃料油脂費・修繕費・タイヤ費：6か月分（賞与は年間の半分、厚生福利費は2%、油脂費は燃料費の3%）</li>
+      <li>車両・土地建物の購入：一括なら取得価格、分割なら頭金＋割賦金1年分。リース・賃借は1年分。税・保険は1年分</li>
+      <li>什器・備品は取得価格、登録免許税は120,000円、その他経費は2か月分</li>
+      <li>円未満は切り上げて計算します（公式な記載はなく、不足側を避けるための設計上の判断です）</li>
+    </ul>
+    <p>計算例（関東・単車5両）：役員報酬30万円・給与150万円・手当10万円（月額）、賞与1か月分を年2回とすると、人件費は12,900,000円です。燃料費は月15,000km÷5km/L×150円×6か月＝2,700,000円、車両費は500万円×5両＝25,000,000円などを足して、所要資金は46,503,000円です。</p>
+    <p>運行管理者は、被けん引車を除く車両数を30で割った数（小数点以下は切り捨て）に1を足した人数以上が必要で、2人以上のときは統括運行管理者を選任します（貨物自動車運送事業輸送安全規則第18条）。整備管理者は、使用の本拠ごとに5両以上で選任が必要です（道路運送車両法施行規則第31条の3第3号）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は目安です。許可の可否や必要額は、管轄の運輸支局（輸送担当）の審査で決まります。</li>
+      <li>公式資料どうしで食い違う点（分割・リース・賃借の月数が6か月か1年か、賃借の敷金等の扱い）は、金額が大きくなる側で計算し、結果の近くに「要確認」として表示します。</li>
+      <li>営業所と車庫の距離は局により異なります（関東10km／東京特別区・横浜市・川崎市は20km、東北・中国・四国5km、九州5km／政令指定都市10km）。関東の根拠告示の本文は確認できていないため、手引の値で判定し、要確認とします。</li>
+      <li>車庫面積の目安は九州運輸局の手引の値で、ほかの局では面積基準の記載を確認できていません。50cm間隔の面積は自作の参考計算です。</li>
+      <li>預貯金以外の流動資産の算入、残高証明の口座名義、5両未満の営業所の運行管理者の免除などは、実施機関の個別の判断です。</li>
+      <li>許可の5年更新制（令和7年法律第60号）は、施行日が未発表です。法定福利費の料率は年度や業種で変わるため、手入力です。</li>
+      <li>入力した内容は端末の中だけで計算し、外部には送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>一般貨物の許可に、自己資金はいくら必要ですか？</h3>
+    <p>人件費・燃料費などの6か月分、車両や営業所の1年分の費用、登録免許税などを足した「所要資金」以上が必要です。金額は車両数や取得方法で大きく変わるため、このツールで項目別に確かめてください。</p>
+    <h3>運行管理者は何人必要ですか？</h3>
+    <p>被けん引車を除く車両数÷30（切り捨て）＋1人以上です。29両までは1人、30両で2人になり、2人以上のときは統括運行管理者を選任します。</p>
+    <h3>車両をリースや分割にすると、必要な資金は変わりますか？</h3>
+    <p>変わります。購入（一括）は取得価格の全額、分割は頭金＋割賦金1年分、リースはリース料1年分で計算するため、結果の「取得方法の比較」で3通りを見比べられます。</p>
+    <h3>この結果をそのまま申請に使えますか？</h3>
+    <p>使えません。申請の書類は様式に従って作り、不明な点は管轄の運輸支局（輸送担当）で確認してください。結果の「確認が必要な点」に、確認先も表示しています。</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません（入力値はこの端末のブラウザにだけ保存されます）。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var B = BigInt;
+  var MAXI = 9007199254740991;
+
+  /* 設定値（公式資料に基づく固定値。変わったらここだけ直す） */
+  var SETTINGS = {
+    regTax: 120000,        /* 登録免許税（円）。関東・九州の細部取扱：全額計上 */
+    fundMonths: 6,         /* 人件費・燃料油脂費・修繕費・タイヤ */
+    otherMonths: 2,        /* その他経費 */
+    yearMonths: 12,        /* 割賦・リース・賃借・税・保険 */
+    welfarePct: 2,         /* 厚生福利費 2% */
+    oilPct: 3,             /* 油脂費 燃料費の3% */
+    opDivisor: 30,         /* 運行管理者：30両ごとに1人＋1 */
+    minVehicles: 5,        /* 最低車両数／整備管理者の選任対象 */
+    pitchCm: 50,           /* 車両間隔 50cm */
+    sleepM2x10: 25,        /* 睡眠施設 1人2.5㎡（10倍の整数） */
+    examPct: 80            /* 法令試験の合格 8割 */
+  };
+
+  var BUREAUS = {
+    "": "未選択", kanto: "関東", tohoku: "東北", chugoku: "中国", shikoku: "四国", kyushu: "九州"
+  };
+  var KINDS = {
+    futsu: "普通（一般の貨物）", reikyu: "霊きゅう運送", haiki: "一般廃棄物運送", shima: "島しょ（橋のない需要の少ない島）"
+  };
+  var WHO_SHISHO = "管轄運輸支局（輸送担当）";
+
+  /* 要確認事項（核心）と注記。文言は結果の近くに出す */
+  var FLAGS = {
+    U1: { title: "関東の車庫距離の根拠", level: "core",
+      text: "関東の処理方針は「平成3年運輸省告示第340号に適合」とだけ書き、10km（東京特別区・横浜市・川崎市は20km）は関東の手引の記載です。告示の貨物欄の本文は確認できていないため、手引の値で判定しています。",
+      who: "関東運輸局 貨物課" },
+    U2: { title: "分割払い・リース・賃借の月数（6か月か1年か）", level: "core",
+      text: "関東の古い手引（2015年版）は割賦・リース・賃借を6か月分と書き、現行の細部取扱（令和7年8月1日改正）・別版の手引・九州の資料は1年分と書いています。このツールは所要資金が大きくなる1年分で計算しています（安全側）。",
+      who: WHO_SHISHO },
+    U3: { title: "例外（霊きゅう等）の最低台数", level: "core",
+      text: "霊きゅう・一般廃棄物・島しょには5両未満でも認められる例外がありますが、確認した公示には具体的な最低台数が書かれていません。台数の合否は出さず「例外・要確認」と表示しています。",
+      who: WHO_SHISHO },
+    U4: { title: "対にならないけん引車・被けん引車", level: "core",
+      text: "けん引車と被けん引車は一対で1両と数えます。対にならない車両を5両に数えるかは確認できていないため、対になった分だけを数えています（安全側）。",
+      who: WHO_SHISHO },
+    U5: { title: "整備管理者の5両に被けん引車を含むか", level: "core",
+      text: "道路運送車両法施行規則第31条の3第3号は「5両以上」としていますが、被けん引車を含むかは明記が見つかりません。含めて数え、選任が必要になる側で表示しています（安全側）。",
+      who: WHO_SHISHO },
+    U6: { title: "賃借時の敷金等を所要資金に入れるか", level: "core",
+      text: "関東の手引は「賃借料1年分＋敷金等」、細部取扱は賃借料1年分のみの記載で、公式資料が食い違っています。既定では敷金を算入しています（入力欄のチェックで外せます）。",
+      who: WHO_SHISHO },
+    U7: { title: "東北・中国・四国の所要資金の月数", level: "core",
+      text: "月数は関東・九州の細部取扱（令和7年8月1日改正）で一致しているため同じ月数で計算していますが、東北・中国・四国の細部取扱は確認できていません。",
+      who: WHO_SHISHO },
+    U11: { title: "残高証明は低い方を採用", level: "core",
+      text: "1回目と2回目の残高が違うときは、低い方を採用しています。根拠は関東の2015年版手引の「2回目の金額は1回目を超えて認められない」で、現行の細部取扱に明文は見つかりません（安全側）。",
+      who: WHO_SHISHO },
+    BUREAU: { title: "管轄運輸局が未選択", level: "core",
+      text: "局によって車庫距離などが異なります。距離は最も厳しい5km、所要資金の月数は関東・九州と同じで計算しています（安全側）。",
+      who: "管轄運輸支局" },
+    OPS: { title: "5両未満の営業所の運行管理者", level: "judge",
+      text: "単車とけん引車が5両未満の営業所は、地方運輸局長が支障なしと認めた場合に選任が不要になることがあります（個別の判断のため、人数は式どおりの1人以上で表示しています）。",
+      who: "管轄運輸支局" }
+  };
+  var FLAG_ORDER = ["U1", "U2", "U3", "U4", "U5", "U6", "U7", "U11", "BUREAU", "OPS"];
+
+  var ITEMS = [
+    { key: "personnel", label: "人件費（役員報酬・給与・手当・賞与）", basis: "（役員報酬＋給与＋手当）×6か月＋賞与（給与×月数×回数×1/2）" },
+    { key: "legal", label: "法定福利費", basis: "社保・雇用・労災の事業主負担。入力した料率の分だけ計上" },
+    { key: "welfare", label: "厚生福利費", basis: "（給与＋手当＋賞与）×2%" },
+    { key: "fuel", label: "燃料費", basis: "月間走行km÷燃費×単価×6か月" },
+    { key: "oil", label: "油脂費", basis: "燃料費×3%" },
+    { key: "repair", label: "修繕費", basis: "1両の月額×両数×6か月" },
+    { key: "tire", label: "タイヤ・チューブ費", basis: "月額×6か月" },
+    { key: "vehicle", label: "車両費", basis: "一括＝取得価格／分割＝頭金＋月額×12／リース＝月額×12（×両数）" },
+    { key: "premises", label: "土地・建物（営業所・車庫）", basis: "一括＝取得価格／分割＝頭金＋月額×12／賃借＝月額×12＋敷金" },
+    { key: "fixtures", label: "什器・備品", basis: "取得価格" },
+    { key: "tax", label: "施設賦課税（自動車税・重量税等）", basis: "1年分" },
+    { key: "insurance", label: "保険料（自賠責・任意）", basis: "1年分" },
+    { key: "regTax", label: "登録免許税", basis: "120,000円（全額計上）" },
+    { key: "other", label: "その他経費（旅費・通信費・広告費等）", basis: "月額×2か月" }
+  ];
+
+  /* ---------- 入力の読み取り ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fmt(n) { return Number(n).toLocaleString("ja-JP"); }
+  function bad(error, fix) { return { err: { error: error, fix: fix } }; }
+
+  /* kind: yen（円の整数）／int（整数）／dec（小数3桁まで。内部では1000倍の整数） */
+  var FIELDS = {
+    nS: ["int", "単車の両数", 10000], nT: ["int", "けん引車の両数", 10000], nR: ["int", "被けん引車の両数", 10000],
+    vPrice: ["yen", "車両の取得価格", 1e12], vDown: ["yen", "車両の頭金", 1e12], vInst: ["yen", "車両の割賦金（月額）", 1e12], vLease: ["yen", "車両のリース料（月額）", 1e12],
+    exec: ["yen", "役員報酬（月額）", 1e12], salary: ["yen", "給与（月額）", 1e12], allow: ["yen", "手当（月額）", 1e12],
+    bonusM: ["dec", "賞与の1回の月数", 100], bonusN: ["int", "賞与の支給回数", 12],
+    rateS: ["dec", "社会保険の料率", 1000], rateK: ["dec", "雇用保険の料率", 1000], rateR: ["dec", "労災保険の料率", 1000],
+    km: ["dec", "月間走行距離", 1e7], kmpl: ["dec", "燃費", 1000], fuelPrice: ["dec", "燃料の単価", 100000],
+    repair: ["yen", "修繕費（1両の月額）", 1e12], tire: ["yen", "タイヤ・チューブ費（月額）", 1e12], other: ["yen", "その他経費（月額）", 1e12],
+    pPrice: ["yen", "土地・建物の取得価格", 1e12], pDown: ["yen", "土地・建物の頭金", 1e12], pInst: ["yen", "土地・建物の割賦金（月額）", 1e12],
+    pRent: ["yen", "賃借料（月額）", 1e12], pDeposit: ["yen", "敷金等", 1e12],
+    fixtures: ["yen", "什器・備品", 1e12], tax: ["yen", "施設賦課税（1年分）", 1e12], insurance: ["yen", "保険料（1年分）", 1e12],
+    bal1: ["yen", "残高証明（1回目）", 1e12], bal2: ["yen", "残高証明（2回目）", 1e12],
+    dist: ["dec", "営業所と車庫の距離", 10000],
+    c75o: ["int", "7.5t超の両数", 10000], c75u: ["int", "7.5t以下の両数", 10000], c2l: ["int", "2tロングの両数", 10000], c2u: ["int", "2t以下の両数", 10000],
+    gW: ["dec", "車幅", 100], gL: ["dec", "車長", 100], gN: ["int", "車庫に置く台数", 10000],
+    sleepers: ["int", "同時に睡眠する人数", 10000]
+  };
+
+  function parseField(key, raw) {
+    var spec = FIELDS[key], kind = spec[0], name = spec[1], max = spec[2];
+    var s = norm(raw);
+    if (s === "") return { blank: true, n: 0 };
+    if (/^-\d+(\.\d+)?$/.test(s)) return bad(name + "がマイナスです。", "0以上で入力してください。");
+    if (!/^\d+(\.\d+)?$/.test(s)) return bad(name + "を数として読み取れません。", "半角の数字で入力してください" + (kind === "yen" ? "（例：5000000）。" : "（例：5）。"));
+    var hasDot = s.indexOf(".") >= 0;
+    if (kind === "yen" || kind === "int") {
+      if (hasDot) return bad(name + "に小数は使えません。", kind === "yen" ? "円単位の整数で入力してください。" : "整数で入力してください。");
+      var n = Number(s);
+      if (n > max) return bad(name + "が大きすぎます。", fmt(max) + " 以下で入力してください。");
+      return { n: n };
+    }
+    var parts = s.split(".");
+    if (parts[1] && parts[1].length > 3) return bad(name + "の小数が長すぎます。", "小数点以下は3桁までで入力してください。");
+    var v = Number(parts[0]);
+    if (v > max || (v === max && parts[1] && Number(parts[1]) > 0)) return bad(name + "が大きすぎます。", fmt(max) + " 以下で入力してください。");
+    var frac = (parts[1] || "") + "000";
+    return { n: v * 1000 + Number(frac.slice(0, 3)) };
+  }
+
+  /* ---------- 整数計算の部品（BigInt。円未満は切上げ） ---------- */
+  function cdiv(a, b) { return (a + b - 1n) / b; }
+
+  function classOfWeight(tons) {
+    var s = norm(tons);
+    if (!/^\d+(\.\d+)?$/.test(s)) return null;
+    var parts = s.split("."), scaled = Number(parts[0]) * 1000 + Number(((parts[1] || "") + "000").slice(0, 3));
+    return scaled > 7500 ? { key: "over75", m2: 38 } : { key: "under75", m2: 28 };
+  }
+
+  function exam(score, total) {
+    var a = norm(score), b = norm(total);
+    if (a === "" || b === "") return { ok: false, empty: true };
+    if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) return { ok: false, error: "正答数と問題数を数として読み取れません。", fix: "半角の整数で入力してください（例：24）。" };
+    var s = Number(a), t = Number(b);
+    if (t < 1 || t > 1000) return { ok: false, error: "問題数が範囲外です。", fix: "1〜1000 の整数で入力してください（関東は30問）。" };
+    if (s > t) return { ok: false, error: "正答数が問題数を超えています。", fix: "正答数を問題数以下にしてください。" };
+    var need = Math.ceil(t * SETTINGS.examPct / 100);
+    return { ok: true, need: need, pass: s >= need, score: s, total: t };
+  }
+
+  function distLimit(bureau, special) {
+    if (bureau === "kanto") return special ? 20 : 10;
+    if (bureau === "kyushu") return special ? 10 : 5;
+    return 5; /* 東北・中国・四国・未選択 */
+  }
+
+  /* ---------- 本体 ---------- */
+  function calc(input) {
+    input = input || {};
+    var bureau = BUREAUS.hasOwnProperty(input.bureau == null ? "" : input.bureau) ? (input.bureau || "") : "";
+    var kind = KINDS.hasOwnProperty(input.kind) ? input.kind : "futsu";
+    var vMethod = { lump: 1, install: 1, lease: 1 }[input.vMethod] ? input.vMethod : "lump";
+    var pMethod = { lump: 1, install: 1, rent: 1 }[input.pMethod] ? input.pMethod : "rent";
+    var special = input.special === true || input.special === "1" || input.special === "on";
+    var depositOn = !(input.pDepositOn === false || input.pDepositOn === "0");
+
+    var v = {}, errors = {}, filled = false, order = [];
+    Object.keys(FIELDS).forEach(function (k) {
+      var r = parseField(k, input[k]);
+      if (r.err) { errors[k] = r.err; order.push(k); return; }
+      if (!r.blank) filled = true;
+      v[k] = r;
+    });
+    if (!filled && order.length === 0) return { ok: false, empty: true };
+
+    if (!errors.kmpl && !errors.km && v.km.n > 0 && v.kmpl.n === 0) {
+      errors.kmpl = { error: "燃費が0または未入力のため、燃料費を計算できません。", fix: "燃費は1以上（例：5）を入力してください。" };
+      order.push("kmpl");
+    }
+    if (!errors.bal2 && !errors.bal1 && !v.bal2.blank && v.bal1.blank) {
+      errors.bal2 = { error: "2回目の残高だけが入力されています。", fix: "先に1回目の残高を入力してください。" };
+      order.push("bal2");
+    }
+    if (order.length) {
+      var f = errors[order[0]];
+      return { ok: false, error: f.error, fix: f.fix, errors: errors, firstField: order[0] };
+    }
+
+    var S = v.nS.n, T = v.nT.n, R = v.nR.n, nVeh = S + T + R;
+    var Y = B(v.exec.n), K = B(v.salary.n), A = B(v.allow.n);
+    var bonus = cdiv(K * B(v.bonusM.n) * B(v.bonusN.n), 2000n);
+    var base6 = (Y + K + A) * 6n + bonus;     /* 社保の基礎 */
+    var base6e = (K + A) * 6n + bonus;        /* 雇用・労災・厚生福利の基礎 */
+    var M = 1000000n;
+    var legal = cdiv(base6 * B(v.rateS.n), M) + cdiv(base6e * B(v.rateK.n), M) + cdiv(base6e * B(v.rateR.n), M);
+    var welfare = cdiv(base6e * B(SETTINGS.welfarePct), 100n);
+    var fuel = v.km.n > 0 ? cdiv(B(v.km.n) * B(v.fuelPrice.n) * 6n, B(v.kmpl.n) * 1000n) : 0n;
+    var oil = cdiv(fuel * B(SETTINGS.oilPct), 100n);
+    var repair = B(v.repair.n) * B(nVeh) * 6n;
+    var tire = B(v.tire.n) * 6n;
+
+    var vcost = {
+      lump: B(v.vPrice.n),
+      install: B(v.vDown.n) + B(v.vInst.n) * 12n,
+      lease: B(v.vLease.n) * 12n
+    };
+    var vehicleOf = function (m) { return vcost[m] * B(nVeh); };
+    var vehicle = vehicleOf(vMethod);
+    var premises = pMethod === "lump" ? B(v.pPrice.n)
+      : pMethod === "install" ? B(v.pDown.n) + B(v.pInst.n) * 12n
+      : B(v.pRent.n) * 12n + (depositOn ? B(v.pDeposit.n) : 0n);
+
+    var itemsB = {
+      personnel: (Y + K + A) * 6n + bonus, legal: legal, welfare: welfare, fuel: fuel, oil: oil, repair: repair, tire: tire,
+      vehicle: vehicle, premises: premises, fixtures: B(v.fixtures.n), tax: B(v.tax.n), insurance: B(v.insurance.n),
+      regTax: B(SETTINGS.regTax), other: B(v.other.n) * B(SETTINGS.otherMonths)
+    };
+    var totalB = 0n, items = {}, tooBig = false;
+    Object.keys(itemsB).forEach(function (k) {
+      totalB += itemsB[k];
+      if (itemsB[k] > B(MAXI)) tooBig = true;
+      items[k] = Number(itemsB[k]);
+    });
+    if (tooBig || totalB > B(MAXI)) {
+      return { ok: false, error: "金額が大きすぎて計算できません。", fix: "金額か両数を小さくしてください。", errors: { vPrice: { error: "金額が大きすぎて計算できません。", fix: "金額か両数を小さくしてください。" } }, firstField: "vPrice" };
+    }
+    var total = Number(totalB);
+
+    /* 取得方法の比較（車両費だけを差し替える） */
+    var filledM = {
+      lump: !v.vPrice.blank, install: !(v.vDown.blank && v.vInst.blank), lease: !v.vLease.blank
+    };
+    var comparison = ["lump", "install", "lease"].map(function (m) {
+      var tot = Number(totalB - vehicle + vehicleOf(m));
+      return { method: m, vehicle: Number(vehicleOf(m)), total: tot, filled: filledM[m], current: m === vMethod, diff: null };
+    });
+
+    /* 自己資金 */
+    var balance = null;
+    var b1 = v.bal1.blank ? null : v.bal1.n, b2 = v.bal2.blank ? null : v.bal2.n;
+    if (b1 !== null) {
+      var adopted = b2 === null ? b1 : Math.min(b1, b2);
+      balance = { b1: b1, b2: b2, adopted: adopted, provisional: b2 === null, diff: adopted - total };
+      balance.enough = balance.diff >= 0;
+      balance.surplus = balance.enough ? balance.diff : 0;
+      balance.shortage = balance.enough ? 0 : -balance.diff;
+      comparison.forEach(function (c) { c.diff = adopted - c.total; });
+    }
+
+    /* 要確認（核心）の判定 */
+    var fundsFlags = [];
+    var vInstUsed = (vMethod === "install" && v.vInst.n > 0) || (vMethod === "lease" && v.vLease.n > 0);
+    var pUsed = (pMethod === "install" && v.pInst.n > 0) || (pMethod === "rent" && v.pRent.n > 0);
+    if ((vInstUsed && nVeh > 0) || pUsed) fundsFlags.push("U2");
+    if (pMethod === "rent" && v.pDeposit.n > 0) fundsFlags.push("U6");
+    if (bureau === "tohoku" || bureau === "chugoku" || bureau === "shikoku") fundsFlags.push("U7");
+    if (b2 !== null && b1 !== null && b2 !== b1) fundsFlags.push("U11");
+    if (bureau === "") fundsFlags.push("BUREAU");
+
+    /* 体制 */
+    var count = S + Math.min(T, R);
+    var flags5 = [];
+    if (kind !== "futsu") flags5.push("U3");
+    if (T !== R) flags5.push("U4");
+    var judge5 = kind !== "futsu" ? "exception" : (count >= SETTINGS.minVehicles ? "ok" : "ng");
+    var ST = S + T;
+    var ops = Math.floor(ST / SETTINGS.opDivisor) + 1;
+    var opsMayExempt = ST < SETTINGS.minVehicles;
+    var maint = nVeh >= SETTINGS.minVehicles ? "need" : "noneed";
+    var maintFlags = (R > 0 && ST < SETTINGS.minVehicles && nVeh >= SETTINGS.minVehicles) ? ["U5"] : [];
+    var team = {
+      count: count, pairs: Math.min(T, R), judge5: judge5, flags5: flags5, nVeh: nVeh,
+      ops: ops, opsBase: ST, opsMayExempt: opsMayExempt, chief: ops >= 2, maint: maint, maintFlags: maintFlags
+    };
+
+    /* 車庫・睡眠 */
+    var limit = distLimit(bureau, special);
+    var distJudge = null, distFlags = [], distConfirm = false;
+    if (!v.dist.blank) {
+      distJudge = v.dist.n <= limit * 1000 ? "ok" : "ng";
+      if (bureau === "kanto") distFlags.push("U1");
+      if (bureau === "") distFlags.push("BUREAU");
+      distConfirm = distFlags.length > 0;
+    }
+    var areaGuide = v.c75o.n * 38 + v.c75u.n * 28 + v.c2l.n * 20 + v.c2u.n * 15;
+    var classCount = v.c75o.n + v.c75u.n + v.c2l.n + v.c2u.n;
+    var area50 = null;
+    if (!v.gW.blank && !v.gL.blank) {
+      var n50 = v.gN.blank ? nVeh : v.gN.n;
+      var wMm = B(n50) * B(v.gW.n) + B(n50 + 1) * B(SETTINGS.pitchCm * 10);
+      var dMm = B(v.gL.n) + 1000n;
+      var aMm2 = wMm * dMm;
+      area50 = { n: n50, widthM: Number(wMm) / 1000, depthM: Number(dMm) / 1000, areaM2: Math.ceil(Number(aMm2) / 10000) / 100 };
+    }
+    var garage = {
+      limit: limit, distJudge: distJudge, distFlags: distFlags, distConfirm: distConfirm, dist: v.dist.blank ? null : v.dist.n / 1000,
+      areaGuide: areaGuide, classCount: classCount,
+      area50: area50,
+      sleepM2: v.sleepers.n * SETTINGS.sleepM2x10 / 10, sleepers: v.sleepers.n, sleepGiven: !v.sleepers.blank
+    };
+
+    var all = {};
+    fundsFlags.concat(flags5, maintFlags, distFlags).forEach(function (f) { all[f] = 1; });
+    if (opsMayExempt) all.OPS = 1;
+    var flagList = FLAG_ORDER.filter(function (f) { return all[f]; });
+    /* 緑（確定）は、どの核心（U1〜U7・U11・管轄未選択・5両未満の運行管理者）も絡まず、残高が2回入力され、充足の時だけ */
+    if (balance) {
+      balance.confirm = flagList.length > 0;
+      balance.tone = !balance.enough ? "short" : (balance.confirm || balance.provisional ? "confirm" : "ok");
+    }
+
+    return {
+      ok: true, items: items, total: total, detail: { bonus: Number(bonus), nVeh: nVeh },
+      balance: balance, comparison: comparison, team: team, garage: garage,
+      fundsFlags: fundsFlags, flags: flagList,
+      inputs: { bureau: bureau, kind: kind, vMethod: vMethod, pMethod: pMethod, special: special, depositOn: depositOn }
+    };
+  }
+
+  /* コピー用の文。核心が絡む間は断定せず、要確認・確認先・内訳を入れる */
+  function summaryText(r) {
+    if (!r || !r.ok) return "";
+    var L = [];
+    L.push("【一般貨物自動車運送事業 許可 所要資金の試算（目安）】");
+    L.push("所要資金：" + fmt(r.total) + "円");
+    var it = r.items;
+    L.push("内訳：人件費" + fmt(it.personnel) + "／法定福利" + fmt(it.legal) + "／厚生福利" + fmt(it.welfare) + "／燃料油脂" + fmt(it.fuel + it.oil) +
+      "／修繕・タイヤ" + fmt(it.repair + it.tire) + "／車両" + fmt(it.vehicle) + "／土地建物" + fmt(it.premises) +
+      "／什器・税・保険" + fmt(it.fixtures + it.tax + it.insurance) + "／登録免許税" + fmt(it.regTax) + "／その他" + fmt(it.other) + "（円）");
+    var b = r.balance;
+    if (b) {
+      var st = b.enough ? ("余裕 " + fmt(b.surplus) + "円") : ("不足 " + fmt(b.shortage) + "円");
+      L.push("自己資金（採用）：" + fmt(b.adopted) + "円／差額：" + st + (b.provisional ? "（仮判定：2回目の残高証明が未入力）" : "") + (b.confirm ? "（要確認あり）" : ""));
+    } else {
+      L.push("自己資金：未入力");
+    }
+    var t = r.team;
+    var j5 = t.judge5 === "ok" ? (t.flags5.length ? "5両以上（要確認）" : "5両以上") : t.judge5 === "ng" ? "5両に不足" : "例外・要確認";
+    L.push("算定両数：" + t.count + "両（" + j5 + "）／運行管理者：" + t.ops + "人" + (t.chief ? "（統括運行管理者を選任）" : "") + "／整備管理者：" + (t.maint === "need" ? "選任が必要な見込み" + (t.maintFlags.length ? "（要確認）" : "") : "選任対象外の見込み"));
+    var g = r.garage;
+    if (g.distJudge) L.push("営業所と車庫の距離：" + g.dist + "km（上限" + g.limit + "km）→ " + (g.distJudge === "ok" ? "上限以内" + (g.distConfirm ? "（要確認）" : "") : "上限超え"));
+    var core = r.flags.filter(function (f) { return FLAGS[f].level === "core" || f === "OPS"; });
+    if (core.length) {
+      L.push("要確認：");
+      core.forEach(function (f) { L.push("・" + FLAGS[f].title + "（確認先：" + FLAGS[f].who + "）"); });
+    }
+    L.push("※ 目安です。許可の可否や必要額は、管轄の運輸支局で確認してください。");
+    return L.join("\n");
+  }
+
+  return {
+    calc: calc, exam: exam, classOfWeight: classOfWeight, summaryText: summaryText, distLimit: distLimit,
+    FLAGS: FLAGS, ITEMS: ITEMS, SETTINGS: SETTINGS, BUREAUS: BUREAUS, KINDS: KINDS, fmt: fmt, norm: norm, parseField: parseField
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "general-freight-permit-funds-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXT_IDS = ["nS", "nT", "nR", "vPrice", "vDown", "vInst", "vLease", "exec", "salary", "allow", "bonusM", "bonusN", "rateS", "rateK", "rateR",
+    "km", "kmpl", "fuelPrice", "repair", "tire", "other", "pPrice", "pDown", "pInst", "pRent", "pDeposit", "fixtures", "tax", "insurance",
+    "bal1", "bal2", "dist", "c75o", "c75u", "c2l", "c2u", "gW", "gL", "gN", "sleepers", "examScore", "examTotal"];
+  var SEL_IDS = ["bureau", "kind", "vMethod", "pMethod"];
+  var CHK_IDS = ["special", "pDepositOn"];
+  var lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(n) { return C.fmt(n) + "円"; }
+  function m2(n) { return (Math.round(n * 100) / 100).toLocaleString("ja-JP", { maximumFractionDigits: 2 }) + "㎡"; }
+
+  function read() {
+    var o = {};
+    TEXT_IDS.forEach(function (id) { o[id] = $(id).value; });
+    SEL_IDS.forEach(function (id) { o[id] = $(id).value; });
+    CHK_IDS.forEach(function (id) { o[id] = $(id).checked; });
+    return o;
+  }
+  function save() {
+    try {
+      var o = read();
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      TEXT_IDS.forEach(function (id) { if (typeof v[id] === "string") $(id).value = v[id]; });
+      SEL_IDS.forEach(function (id) { if (typeof v[id] === "string" && $(id).querySelector('option[value="' + v[id] + '"]')) $(id).value = v[id]; });
+      CHK_IDS.forEach(function (id) { if (typeof v[id] === "boolean") $(id).checked = v[id]; });
+    } catch (e) {}
+  }
+
+  function showErrors(r) {
+    var errs = (r && r.errors) || {};
+    TEXT_IDS.forEach(function (id) {
+      var el = $("e-" + id), inp = $(id);
+      var e = errs[id];
+      el.textContent = e ? e.error + e.fix : "";
+      el.hidden = !e;
+      if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+  }
+
+  function chip(tone, text) { return '<span class="chip ' + tone + '">' + esc(text) + "</span>"; }
+  function whoLine(flags) {
+    return flags.map(function (f) { return C.FLAGS[f].who; }).filter(function (w, i, a) { return a.indexOf(w) === i; }).join("・");
+  }
+  function flagNote(flags) {
+    if (!flags.length) return "";
+    return '<p class="note warn">要確認：' + flags.map(function (f) { return esc(C.FLAGS[f].title); }).join("／") + "（確認先：" + esc(whoLine(flags)) + "）</p>";
+  }
+
+  function renderSummary(r) {
+    var b = r.balance, h = [];
+    h.push('<div class="sumgrid">');
+    h.push('<div class="sbox main"><div class="lbl">所要資金（目安）</div><div class="val">' + yen(r.total) + "</div></div>");
+    if (b) {
+      h.push('<div class="sbox"><div class="lbl">自己資金（採用額）</div><div class="val">' + yen(b.adopted) + (b.b2 !== null && b.b2 !== b.b1 ? "<br><small>低い方を採用</small>" : "") + "</div></div>");
+      var label = b.enough ? "余裕" : "不足", cls = b.tone === "ok" ? "ok" : (b.tone === "confirm" ? "confirm" : "short");
+      var tag = b.tone === "ok" ? "充足" : (b.tone === "confirm" ? (b.provisional ? "充足（仮判定）" : "充足（要確認あり）") : "不足");
+      h.push('<div class="sbox ' + cls + '"><div class="lbl">差額（' + label + '）</div><div class="val">' + yen(b.enough ? b.surplus : b.shortage) + "<br>" + chip(cls, tag) + "</div></div>");
+    } else {
+      h.push('<div class="sbox" style="grid-column: span 2"><div class="lbl">自己資金</div><div class="val"><small>残高証明の金額を入力すると、余裕または不足額が出ます。</small></div></div>');
+    }
+    h.push("</div>");
+    if (b && b.provisional) h.push('<p class="confirm-line">仮判定：2回目の残高証明が未入力です。1回目の金額で判定しています。</p>');
+    if (b && b.b2 !== null && b.b2 !== b.b1) h.push('<p class="note">1回目 ' + yen(b.b1) + "／2回目 " + yen(b.b2) + " → 低い方を採用しています（U11）。</p>");
+    var ff = r.fundsFlags;
+    if (ff.length) h.push('<p class="confirm-line">所要資金の計算に要確認の点があります：' + ff.map(function (f) { return esc(C.FLAGS[f].title); }).join("／") + "。下の「確認が必要な点」を見てください。</p>");
+    if (b && b.confirm && !ff.length) h.push('<p class="confirm-line">体制・車庫などに要確認の点があるため、緑の確定表示にしていません：' + r.flags.map(function (f) { return esc(C.FLAGS[f].title); }).join("／") + "。下の「確認が必要な点」を見てください。</p>");
+    h.push('<button type="button" class="copy" id="copy">結果をコピー</button>');
+    return h.join("");
+  }
+
+  function renderItems(r) {
+    var h = ['<h3>項目別の積み上げ</h3><table class="tbl"><thead><tr><th>項目</th><th style="text-align:right">金額</th></tr></thead><tbody>'];
+    C.ITEMS.forEach(function (it) {
+      var basis = it.basis;
+      if (it.key === "vehicle") basis = { lump: "購入（一括）＝取得価格×" + r.detail.nVeh + "両", install: "購入（分割）＝（頭金＋月額×12）×" + r.detail.nVeh + "両", lease: "リース＝月額×12×" + r.detail.nVeh + "両" }[r.inputs.vMethod];
+      if (it.key === "premises") basis = { lump: "購入（一括）＝取得価格", install: "購入（分割）＝頭金＋月額×12", rent: "賃借＝月額×12" + (r.inputs.depositOn ? "＋敷金等" : "（敷金等は算入しない設定）") }[r.inputs.pMethod];
+      if (it.key === "personnel") basis += "（賞与 " + yen(r.detail.bonus) + "）";
+      h.push("<tr><td>" + esc(it.label) + '<span class="basis">' + esc(basis) + '</span></td><td class="r">' + yen(r.items[it.key]) + "</td></tr>");
+    });
+    h.push('<tr class="total"><td>所要資金の合計</td><td class="r">' + yen(r.total) + "</td></tr></tbody></table>");
+    return h.join("");
+  }
+
+  function renderCompare(r) {
+    var names = { lump: "購入（一括）", install: "購入（分割）", lease: "リース" };
+    var h = ['<h3>車両の取得方法の比較</h3><div class="tblwrap"><table class="tbl cmp"><thead><tr><th>方法</th><th style="text-align:right">車両費</th><th style="text-align:right">所要資金</th><th style="text-align:right">差額</th></tr></thead><tbody>'];
+    r.comparison.forEach(function (c) {
+      if (!c.filled && !c.current) {
+        h.push('<tr><td data-l="方法">' + names[c.method] + '</td><td class="r un" colspan="3" style="color:var(--sub)">金額が未入力です</td></tr>');
+        return;
+      }
+      var d = "—", cls = "";
+      if (c.diff !== null) { d = (c.diff >= 0 ? "余裕 " : "不足 ") + yen(Math.abs(c.diff)); cls = c.diff >= 0 ? "" : "warnv"; }
+      h.push('<tr class="' + (c.current ? "cur" : "") + '"><td data-l="方法">' + names[c.method] + (c.current ? "（選択中）" : "") + '</td><td class="r" data-l="車両費">' + yen(c.vehicle) + '</td><td class="r" data-l="所要資金">' + yen(c.total) + '</td><td class="r ' + cls + '" data-l="差額">' + d + "</td></tr>");
+    });
+    h.push("</tbody></table></div>");
+    h.push('<p class="note">車両費だけを入れ替えた比較です。分割・リースは1年分で計算しています（U2：要確認）。</p>');
+    return h.join("");
+  }
+
+  function card(tone, title, chipHtml, body) {
+    return '<div class="req ' + tone + '"><div class="hd"><span class="ttl">' + esc(title) + "</span>" + chipHtml + "</div>" + body + "</div>";
+  }
+
+  function renderTeam(r) {
+    var t = r.team, h = ["<h3>体制の判定（5両・運行管理者・整備管理者）</h3>"];
+    var pair = t.pairs > 0 ? "（けん引車と被けん引車の対 " + t.pairs + "組を含む）" : "";
+    var tone, tag;
+    if (t.judge5 === "exception") { tone = "confirm"; tag = "例外・要確認"; }
+    else if (t.judge5 === "ng") { tone = "short"; tag = "5両に不足"; }
+    else if (t.flags5.length) { tone = "confirm"; tag = "5両以上（要確認）"; }
+    else { tone = "ok"; tag = "5両以上"; }
+    var body = '<p class="main">算定両数 <b>' + t.count + "</b> 両" + esc(pair) + "</p>";
+    if (t.judge5 === "ng") body += '<p class="note">営業所ごと・種別ごとに5両以上が必要です。あと ' + (5 - t.count) + " 両で5両になります。</p>";
+    if (t.judge5 === "exception") body += '<p class="note">霊きゅう・一般廃棄物・島しょなどは例外があり、最低台数は確認できていません（業務を限定する条件が付くことがあります）。</p>';
+    body += flagNote(t.flags5);
+    h.push(card(tone, "最低車両数（営業所ごと・種別ごと）", chip(tone, tag), body));
+
+    body = '<p class="main"><b>' + t.ops + "</b> 人以上" + (t.chief ? "（統括運行管理者を選任）" : "") + "</p>" +
+      '<p class="note">被けん引車を除く ' + t.opsBase + " 両÷30（切り捨て）＋1 で計算しています。</p>";
+    if (t.opsMayExempt) body += flagNote(["OPS"]);
+    h.push(card(t.opsMayExempt ? "confirm" : "calc", "運行管理者", chip(t.opsMayExempt ? "confirm" : "calc", t.opsMayExempt ? "5両未満（要確認）" : "計算結果"), body));
+
+    var mt = t.maint === "need";
+    var mtone = !mt ? "ref" : (t.maintFlags.length ? "confirm" : "calc");
+    body = '<p class="main"><b>' + (mt ? "選任が必要" : "選任の対象外") + "</b></p>" +
+      '<p class="note">使用の本拠ごとに5両以上で必要です。選任したら15日以内に届出が必要です。' + (mt ? "" : "（今の合計は " + t.nVeh + " 両）") + "</p>" + flagNote(t.maintFlags);
+    h.push(card(mtone, "整備管理者", chip(mtone, mt ? (t.maintFlags.length ? "要（要確認）" : "要") : "対象外"), body));
+    return h.join("");
+  }
+
+  function renderGarage(r) {
+    var g = r.garage, h = ["<h3>営業所・車庫・施設</h3>"];
+    var bureau = r.inputs.bureau;
+    var limitNote = bureau === "" ? "管轄が未選択のため、最も厳しい5kmで判定しています。" :
+      bureau === "kanto" ? "関東の手引の値（東京特別区・横浜市・川崎市は20km、それ以外は10km）。" :
+      bureau === "kyushu" ? "九州の処理方針の値（政令指定都市は10km、それ以外は5km）。" : "処理方針の値（直線5km以内）。四国の車両間隔など、一部の本文は確認できていません。";
+    if (g.distJudge === null) {
+      h.push(card("ref", "営業所と車庫の距離", chip("ref", "未入力"), '<p class="note">距離を入力すると、上限（' + g.limit + "km）以下かを判定します。" + esc(limitNote) + "</p>"));
+    } else {
+      var tone = g.distJudge === "ng" ? "short" : (g.distConfirm ? "confirm" : "ok");
+      var tag = g.distJudge === "ng" ? "上限超え" : (g.distConfirm ? "上限以内（要確認）" : "上限以内");
+      h.push(card(tone, "営業所と車庫の距離", chip(tone, tag), '<p class="main"><b>' + g.dist + "</b> km（上限 " + g.limit + "km 以下）</p>" +
+        '<p class="note">' + esc(limitNote) + "上限ちょうどは適合として扱います。併設できる場合は距離の制限はありません。</p>" + flagNote(g.distFlags)));
+    }
+    if (g.areaGuide > 0) {
+      h.push(card("ref", "車庫面積の目安（参考値）", chip("ref", "参考"), '<p class="main"><b>' + m2(g.areaGuide) + "</b></p>" +
+        '<p class="note">九州運輸局の手引の目安（7.5t超38㎡・7.5t以下28㎡・2tロング20㎡・2t以下15㎡）×両数です。他の局では面積基準の記載を確認できていません。車庫は全車両を収容し、車両の間隔は50cm以上が必要です。実際の面積は図面で確認してください。' +
+        (g.classCount !== r.team.nVeh ? "（区分の合計 " + g.classCount + " 両と、入力した総両数 " + r.team.nVeh + " 両が違います）" : "") + "</p>"));
+    }
+    if (g.area50) {
+      h.push(card("ref", "50cm間隔の参考面積（自作の計算）", chip("ref", "参考"), '<p class="main"><b>' + m2(g.area50.areaM2) + "</b>（幅 " + g.area50.widthM + "m × 奥行 " + g.area50.depthM + "m）</p>" +
+        '<p class="note">横一列に ' + g.area50.n + " 台、車の間と両端に50cmを取り、奥行は車長＋1mとした参考計算です。公式の面積基準ではありません。</p>"));
+    }
+    if (g.sleepGiven) {
+      h.push(card("ref", "睡眠施設の広さ（参考）", chip("ref", "参考"), '<p class="main"><b>' + m2(g.sleepM2) + "</b> 以上（" + g.sleepers + "人×2.5㎡）</p>"));
+    }
+    return h.join("");
+  }
+
+  function renderFlags(r) {
+    var h = ["<h3>確認が必要な点</h3>"];
+    var core = r.flags;
+    if (core.length) {
+      h.push('<ul class="nlist">');
+      core.forEach(function (f) {
+        var F = C.FLAGS[f];
+        h.push("<li><b>" + (f === "BUREAU" || f === "OPS" ? "" : esc(f) + "：") + esc(F.title) + "</b><br>" + esc(F.text) + '<span class="who">確認先：' + esc(F.who) + "</span></li>");
+      });
+      h.push("</ul>");
+    } else {
+      h.push('<p class="note">この入力では、核心の要確認事項はありません。ただし結果は目安です。</p>');
+    }
+    h.push('<ul class="nlist">' +
+      '<li class="gray"><b>将来の制度変更（U13）：</b>許可の5年更新制（令和7年法律第60号）は、施行日が未発表です（令和10年6月までに施行予定）。施行後は更新の手続きや費用が加わる可能性があります。</li>' +
+      '<li class="gray"><b>法定福利費の料率（U8）：</b>料率は年度・都道府県・業種で変わります。料率は手入力で、入力した分だけ計上しています。</li></ul>');
+    h.push('<details class="more"><summary>その他の注意（実施機関の判断・軽微な点）</summary><ul>' +
+      "<li>預貯金以外の流動資産を自己資金に算入できるかは、運輸局長の判断です（管轄運輸支局に確認）。</li>" +
+      "<li>残高証明の口座名義（法人・個人）について、明文は確認できていません。</li>" +
+      "<li>任意保険は100両以下で対人無制限・対物200万円以上が基準です。100両を超える場合の基準は確認できていません。</li>" +
+      "<li>法令試験や処理方針は改正されることがあります。最新の公示を確認してください。</li>" +
+      "<li>四国の車両間隔50cmの本文、東北・中国・四国の標準処理期間は確認できていません。</li>" +
+      "<li>営業所面積（概ね10㎡）と車庫面積の目安は九州の資料のみで、他の局は参考値です。</li>" +
+      "<li>円未満は切り上げて計算しています（公式な記載はありません）。</li></ul></details>");
+    return h.join("");
+  }
+
+  function setBar(r) {
+    var bar = $("bar");
+    if (!r || !r.ok) { bar.hidden = true; return; }
+    var b = r.balance, s = "所要資金 " + yen(r.total);
+    if (b) s += "｜" + (b.enough ? "余裕 " + yen(b.surplus) : "不足 " + yen(b.shortage)) + (b.tone === "ok" ? "" : (b.provisional ? "（仮判定）" : (b.tone === "confirm" ? "（要確認あり）" : "")));
+    $("bar-text").textContent = s;
+    bar.hidden = false;
+  }
+
+  function copyHandler() {
+    var btn = $("copy");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var text = lastText;
+      function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  }
+
+  function updateSpecial() {
+    var b = $("bureau").value, wrap = $("special-wrap");
+    if (b === "kanto") { wrap.hidden = false; $("special-label").textContent = "営業所が東京特別区・横浜市・川崎市にある（車庫距離の上限が20km）"; }
+    else if (b === "kyushu") { wrap.hidden = false; $("special-label").textContent = "営業所が政令指定都市にある（車庫距離の上限が10km）"; }
+    else { wrap.hidden = true; }
+  }
+
+  function renderExam() {
+    var e = C.exam($("examScore").value, $("examTotal").value), out = $("exam-out");
+    if (e.empty) { out.innerHTML = ""; return; }
+    if (!e.ok) { out.innerHTML = '<span style="color:var(--err);font-weight:600">' + esc(e.error + e.fix) + "</span>"; return; }
+    out.innerHTML = e.pass ? "合格の目安：" + e.score + "/" + e.total + "問（必要 " + e.need + "問以上）→ 合格点に達しています（参考）。" : "合格の目安：" + e.score + "/" + e.total + "問（必要 " + e.need + "問以上）→ あと " + (e.need - e.score) + " 問必要です（参考）。";
+  }
+
+  function render() {
+    updateSpecial();
+    var r = C.calc(read());
+    showErrors(r);
+    var out = $("out");
+    if (r.empty) {
+      out.innerHTML = '<p class="note">車両の両数や金額を入力すると、ここに所要資金と判定が出ます。</p>';
+      lastText = ""; setBar(null);
+    } else if (!r.ok) {
+      out.innerHTML = '<p class="note">入力の赤字を直すと、結果が表示されます。</p>';
+      lastText = ""; setBar(null);
+    } else {
+      lastText = C.summaryText(r);
+      out.innerHTML = renderSummary(r) + renderFlags(r) + renderItems(r) + renderCompare(r) + renderTeam(r) + renderGarage(r);
+      copyHandler();
+      setBar(r);
+    }
+    renderExam();
+    save();
+  }
+
+  TEXT_IDS.forEach(function (id) { $(id).addEventListener("input", render); });
+  SEL_IDS.concat(CHK_IDS).forEach(function (id) { $(id).addEventListener("change", render); });
+  $("fillRates").addEventListener("click", function () { $("rateK").value = "8.5"; $("rateR").value = "8.5"; render(); });
+  load();
+  render();
+})();
+
+</script>
+</body>
+</html>
