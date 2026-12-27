@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>簡易宿所・旅館・民泊の面積判定｜不足㎡と定員を計算（無料）</title>
+<meta name="description" content="客室の面積を入れると、旅館・ホテル（7㎡/9㎡）、簡易宿所（33㎡・3.3㎡×人数）、民泊（3.3㎡/人）を同時に判定し、不足面積と定員上限を逆算します。条例値は手入力できます。">
+<link rel="canonical" href="https://nhonyx.com/hotel-minpaku-room-area-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="旅館業・簡易宿所・民泊 客室面積・定員判定計算">
+<meta property="og:description" content="客室の面積を入れると、旅館・ホテル、簡易宿所、民泊の3制度を同時に判定し、不足面積と定員上限を逆算します。条例値は手入力できます。">
+<meta property="og:url" content="https://nhonyx.com/hotel-minpaku-room-area-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #1a6b34; --ok-bg: #e6f4ea; --warn: #9a4a00; --warn-bg: #fff3e0; --ref-bg: #eceff2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3a27; --warn: #fbbf6a; --warn-bg: #3d2c14; --ref-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card > h2 { font-size: 18px; margin: 0 0 4px; line-height: 1.4; }
+  .step { display: inline-block; background: var(--accent-weak); color: var(--accent); border-radius: 999px; padding: 0 10px; margin-right: 6px; font-size: 14px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], input[type="datetime-local"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; font-size: 15px; margin: 0; }
+  .chk input { width: 22px; height: 22px; flex: none; margin: 0; }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 12px; }
+  details { margin: 8px 0 0; }
+  summary { cursor: pointer; font-weight: 600; font-size: 15px; min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+  .room { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; background: var(--card); }
+  .room-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.sub { border-color: var(--line); color: var(--sub); }
+  .results h2 { font-size: 20px; margin: 20px 0 8px; }
+  .rcard { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 14px 16px; margin: 12px 0; background: var(--card); }
+  .rcard.s-ok { border-left-color: var(--ok); }
+  .rcard.s-ng, .rcard.s-unclear { border-left-color: var(--warn); }
+  .rcard.s-pending { border-left-color: var(--sub); }
+  .rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .rhead h3 { margin: 0; font-size: 18px; line-height: 1.4; }
+  .badge { font-weight: 700; font-size: 15px; padding: 2px 12px; border-radius: 999px; white-space: nowrap; }
+  .s-ok .badge { background: var(--ok-bg); color: var(--ok); }
+  .s-ng .badge, .s-unclear .badge { background: var(--warn-bg); color: var(--warn); }
+  .s-pending .badge { background: var(--ref-bg); color: var(--sub); }
+  .kv { margin: 8px 0 0; padding: 0; }
+  .kv > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 15px; }
+  .kv dt { color: var(--sub); }
+  .kv dd { margin: 0; font-weight: 600; text-align: right; }
+  .num { color: var(--accent); font-size: 18px; font-weight: 700; }
+  .st-ok { color: var(--ok); } .st-ng, .st-unclear { color: var(--warn); } .st-na { color: var(--sub); }
+  .why { list-style: none; margin: 10px 0 0; padding: 0; }
+  .why li { background: var(--warn-bg); color: var(--text); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; line-height: 1.65; }
+  .why b { color: var(--warn); }
+  .ref { background: var(--ref-bg); border-radius: 10px; padding: 10px 12px; margin-top: 8px; font-size: 14px; color: var(--sub); line-height: 1.65; }
+  .rooms-list { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .rooms-list li { padding: 3px 0; }
+  .copyrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .stay { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0 10px; align-items: end; margin-bottom: 8px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  .tbl th, .tbl td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .tbl th { background: var(--ref-bg); }
+  .tw { overflow-x: auto; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 520px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .stay { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>旅館業・簡易宿所・民泊 客室面積・定員判定計算</h1>
+  <p class="lead">客室の面積を入れると、旅館・ホテル／簡易宿所／民泊の3制度を同時に判定し、足りない面積と泊められる人数の上限を出します。入力は端末の中だけで計算します。</p>
+
+  <section class="card" aria-labelledby="h-param">
+    <h2 id="h-param"><span class="step">1</span>条例の値（任意・初期値は空欄）</h2>
+    <p class="hint">定員1人当たりの面積などは条例で自治体ごとに違います。代表例を選ぶか、物件所在地の条例の値を入力してください。空欄なら国の基準だけで判定します。</p>
+    <div class="field">
+      <label for="preset">代表例から入れる</label>
+      <select id="preset">
+        <option value="">空欄（国の基準だけで判定）</option>
+        <option value="wakayama">和歌山県の例（定員：旅館3.3／寝台4.5／簡易2.4）</option>
+        <option value="tochigi">栃木県の例（定員3.5／4.5／簡易2、最低5㎡）</option>
+        <option value="tokyo">東京都の例（共用判定のみ）</option>
+        <option value="ota">大田区の例（簡易1.5㎡／人、最低3㎡、2層以下）</option>
+        <option value="katsushika">葛飾区の例（簡易1.5㎡／人、1人用は非共用）</option>
+        <option value="chiba">千葉県の例（簡易1.5㎡／人、最低7㎡）</option>
+      </select>
+      <p class="hint">代表例は調査時点の条例・手引の例で、最新とは限りません。京都市・那覇市は列の読み取りに不確かさがあるため、代表例に入れていません（手入力してください）。</p>
+    </div>
+    <details>
+      <summary>条例の値を1つずつ入力・変更する</summary>
+      <div class="grid2" style="margin-top:8px">
+        <div class="field"><label for="p-perRyokan">旅館・ホテル 1人当たり（㎡）</label><input type="text" id="p-perRyokan" data-p inputmode="decimal" autocomplete="off" placeholder="例：3.3"><p class="err" id="pe-perRyokan" hidden></p></div>
+        <div class="field"><label for="p-perBed">寝台客室 1人当たり（㎡）</label><input type="text" id="p-perBed" data-p inputmode="decimal" autocomplete="off" placeholder="例：4.5"><p class="err" id="pe-perBed" hidden></p></div>
+        <div class="field"><label for="p-perKani">簡易宿所 1人当たり（㎡）</label><input type="text" id="p-perKani" data-p inputmode="decimal" autocomplete="off" placeholder="例：2.4"><p class="err" id="pe-perKani" hidden></p></div>
+        <div class="field"><label for="p-perKaniBunk">簡易宿所・階層式寝台（㎡/人）</label><input type="text" id="p-perKaniBunk" data-p inputmode="decimal" autocomplete="off" placeholder="空欄なら上と同じ"><p class="err" id="pe-perKaniBunk" hidden></p></div>
+        <div class="field"><label for="p-perKaniU10">簡易宿所・10人未満の場合（㎡/人）</label><input type="text" id="p-perKaniU10" data-p inputmode="decimal" autocomplete="off" placeholder="空欄なら上と同じ"><p class="err" id="pe-perKaniU10" hidden></p></div>
+        <div class="field"><label for="p-bunkMax">階層式寝台の層数の上限</label><input type="text" id="p-bunkMax" data-p inputmode="numeric" autocomplete="off" placeholder="例：2"><p class="err" id="pe-bunkMax" hidden></p></div>
+        <div class="field"><label for="p-kaniRoomMin">簡易宿所 1客室の最低面積（㎡）</label><input type="text" id="p-kaniRoomMin" data-p inputmode="decimal" autocomplete="off" placeholder="例：3"><p class="err" id="pe-kaniRoomMin" hidden></p></div>
+        <div class="field"><label for="p-kaniRoomMinU10">1客室の最低面積・10人未満（㎡）</label><input type="text" id="p-kaniRoomMinU10" data-p inputmode="decimal" autocomplete="off" placeholder="空欄なら上と同じ"><p class="err" id="pe-kaniRoomMinU10" hidden></p></div>
+      </div>
+      <div class="field">
+        <label for="p-sharedRule">簡易宿所の「共用」の判定方式</label>
+        <select id="p-sharedRule" data-p>
+          <option value="none">判定しない</option>
+          <option value="area">非共用客室の延床が総延床の1/2未満（東京都・大田区型）</option>
+          <option value="area1">同上＋定員1人の客室は非共用（葛飾区型）</option>
+          <option value="count2plus">2人以上の客室が客室数の1/2を超える（京都市型）</option>
+        </select>
+      </div>
+      <label class="chk"><input type="checkbox" id="p-kaniExempt" data-p>1客室の最低面積は、目標10人未満なら適用しない（千葉県型）</label>
+      <label class="chk"><input type="checkbox" id="p-onePerTier" data-p>階層式寝台は1段1人として数える（葛飾区型）</label>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="h-target">
+    <h2 id="h-target"><span class="step">2</span>目標定員</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="target">泊めたい人数（人）</label>
+        <input type="text" id="target" inputmode="numeric" autocomplete="off" placeholder="例：9" aria-describedby="target-err">
+        <p class="err" id="target-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <span class="lbl">民泊の家主</span>
+        <label class="chk"><input type="checkbox" id="absent">家主が不在になる時間がある</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-rooms">
+    <h2 id="h-rooms"><span class="step">3</span>客室リスト</h2>
+    <p class="hint">面積は内法で、客室に付属する浴室・便所・洗面所を含み、床の間・押入れ・共通の廊下は含めません。小数第2位まで入力できます。</p>
+    <div id="rooms"></div>
+    <p class="err" id="rooms-err" role="alert" hidden></p>
+    <button type="button" class="btn" id="add-room">客室を追加</button>
+  </section>
+
+  <section class="card results" aria-labelledby="h-result">
+    <h2 id="h-result" style="margin-top:0">判定結果</h2>
+    <p class="hint">緑＝適合、橙＝要確認・不適合・不足、青＝計算結果、灰＝参考です。面積・定員の基準だけの目安で、許可や届出の可否を保証するものではありません。</p>
+    <div id="result" aria-live="polite"><p class="ref">客室の面積を入力すると、ここに3制度の判定が出ます。</p></div>
+    <div class="copyrow"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-days">
+    <h2 id="h-days">民泊の年間180日を数える（任意）</h2>
+    <p class="hint">宿泊の開始と終了を入れると、4月1日正午〜翌年4月1日正午の年度ごとに、宿泊させた日数（正午〜翌日正午を1日）を数えます。</p>
+    <div id="stays"></div>
+    <p class="err" id="stays-err" role="alert" hidden></p>
+    <button type="button" class="btn sub" id="add-stay">宿泊を追加</button>
+    <div id="days-result" aria-live="polite" style="margin-top:10px"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>手順は3つです。①必要なら「条例の値」で代表例を選ぶか、物件所在地の条例の値を入れます。②泊めたい人数（目標定員）を入れます。③客室ごとの床面積を入れます。入力すると、旅館・ホテル、簡易宿所、民泊の3つのカードが自動で出ます。</p>
+    <p>例：寝台を置かない8.90㎡の客室1室、目標9人なら、旅館・ホテルは「適合」（7㎡以上）、簡易宿所は延床29.70㎡が必要で「不適合」、民泊は居室合計が足りないので不足面積が出ます。結果は「結果をコピー」で文章にして貼り付けられます。</p>
+
+    <h2>計算の仕組み</h2>
+    <div class="tw"><table class="tbl">
+      <tr><th>制度</th><th>面積の基準</th><th>根拠</th></tr>
+      <tr><td>旅館・ホテル営業</td><td>1客室7㎡以上。寝台を置く客室は9㎡以上。最低客室数は廃止（1室でも可）。客室ごとに判定</td><td>旅館業法施行令1条1項1号</td></tr>
+      <tr><td>簡易宿所営業</td><td>客室の延床面積33㎡以上。申請時の宿泊者数が10人未満なら3.3㎡×宿泊者数以上。階層式寝台の上下段の間隔はおおむね1m以上</td><td>旅館業法施行令1条2項</td></tr>
+      <tr><td>住宅宿泊事業（民泊）</td><td>居室の床面積が宿泊者1人当たり3.3㎡以上。年間180日以内</td><td>厚生労働省関係住宅宿泊事業法施行規則、住宅宿泊事業法2条3項</td></tr>
+    </table></div>
+    <p>面積は0.01㎡の整数にそろえて計算するので、3.3㎡×9人＝29.70㎡のような境目で誤差が出ません。定員は「有効面積÷条例の1人当たり面積」の小数を切り捨てて足します（有効面積が空欄なら客室床面積）。簡易宿所の令上の定員は、延床が33㎡未満なら「延床÷3.3㎡」の切り捨て（最大9人）、33㎡以上なら令上の上限はありません。</p>
+    <p>計算例：簡易宿所で延床29.70㎡なら、3.3×9＝29.70なので9人で適合です。旅館・ホテルで寝台あり8.90㎡の客室は、9.00−8.90＝0.10㎡不足です。民泊で居室合計13.20㎡なら、13.20÷3.3＝4人が上限で、5人にするには3.30㎡不足です。</p>
+    <p>民泊の180日は、4月1日正午から翌年4月1日正午までが1年度で、正午から翌日正午までを1日と数えます（住宅宿泊事業法施行規則3条）。同じ日に複数の宿泊があっても1日です。</p>
+
+    <h2>条例で違う定員の代表例</h2>
+    <p>定員1人当たりの面積は国の施行令に定めがなく、条例で違います。次は調査時点で確認できた例です（最新は各自治体で確認してください）。</p>
+    <div class="tw"><table class="tbl">
+      <tr><th>自治体</th><th>旅館・ホテル</th><th>寝台客室</th><th>簡易宿所</th></tr>
+      <tr><td>和歌山県</td><td>3.3㎡/人</td><td>4.5㎡/人</td><td>2.4㎡/人</td></tr>
+      <tr><td>栃木県（有効面積）</td><td>3.5㎡/人</td><td>4.5㎡/人</td><td>2㎡/人（10人未満は3.3㎡）</td></tr>
+      <tr><td>大田区・葛飾区・千葉県（有効面積）</td><td>―</td><td>―</td><td>1.5㎡/人</td></tr>
+      <tr><td>京都市（要確認）</td><td>和式3.3㎡/人</td><td>4.5㎡/人</td><td>寝台3.0／和式2.5／階層式2.25㎡/人</td></tr>
+      <tr><td>那覇市（要確認）</td><td>3㎡/人</td><td>―</td><td>階層式寝台なし1.6㎡/人</td></tr>
+    </table></div>
+    <p>京都市・那覇市の値は、公式PDFの表の列と値の対応を確認しきれていません。使う場合は必ず自治体の最新資料で確認してください。那覇市の「簡易宿所の1客室4.9㎡」も公式資料で確認できていないため、手入力した場合は「要確認」と表示します（確認先：那覇市保健所）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは面積と定員の目安です。許可・届出の可否は、物件所在地を管轄する保健所で確認してください。</li>
+      <li>「客室床面積（面積基準用）」と「有効面積（定員用）」は別の入力です。有効面積は寝室など宿泊者が使う部分で、自治体により浴室・便所・作り付け押入れを除きます。</li>
+      <li>クローゼットを客室面積に含められるかは、国の資料に明記がありません。クローゼット面積を入れると、除外した場合と算入した場合の両方を計算し、結果が分かれたら「要確認」と表示します。</li>
+      <li>ソファベッドやカプセルなどが「寝台（9㎡）」に当たるかも、国の定義がありません。選んだ場合は両方を計算し、分かれたら「要確認」にします。</li>
+      <li>階層式寝台の間隔が1.00m未満（0.99mなど）は「おおむね1m」の判断になるため「要確認」です。</li>
+      <li>民泊の3.3㎡は、居室の面積を合計して計算しています。居室数は入力した客室数とみなし、5を超えるか家主が不在になる場合は住宅宿泊管理業者への委託が必要です。条例による区域・期間の制限は自治体ごとに違い、このツールでは判定しません。</li>
+      <li>一棟貸しをどの営業種別にするかは国の基準がなく、所在地の保健所の判断です。簡易宿所で定員が増えて10人未満の基準を超える場合の手続名も国の資料に明記がなく、保健所に確認してください。</li>
+      <li>下宿営業（1か月以上の宿泊）は施行令に面積基準がなく条例で決まります。特区民泊は一居室原則25㎡以上などの別制度で、このツールでは扱いません。</li>
+      <li>消防法の収容人員（洋式は寝台数、和式は床面積÷6㎡など）は別の上限です。浄化槽の処理対象人員も別基準です。いずれも別途確認してください。</li>
+      <li>旅館・ホテルの玄関帳場は、基準を満たす代替設備（おおむね10分程度で職員が駆けつけられる体制など）で足ります。簡易宿所・民泊に国の要件はありませんが、条例で上乗せがある例があります。</li>
+      <li>許可の申請手数料は自治体で大きく違います（例：1万円台〜3万円台）。建築基準法の適合確認（令和8年の通知）や、学校等の周囲おおむね100mの区域、欠格事由もあります。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>簡易宿所は何㎡必要ですか？</h3>
+    <p>国の基準では客室の延床面積33㎡以上です。申請時の宿泊者数が10人未満なら、3.3㎡×宿泊者数以上で足ります。10人ちょうどは「10人未満」ではないため33㎡が必要です。条例で1客室の最低面積や共用の条件が加わる自治体があります。</p>
+    <h3>旅館業の客室は7㎡と9㎡のどちらですか？</h3>
+    <p>寝台を置かない客室は7㎡以上、寝台を置く客室は9㎡以上です。布団は寝台に当たらない扱いが一般的です。ソファベッドなどは国の定義がないので、保健所に確認してください。</p>
+    <h3>民泊は何人まで泊められますか？</h3>
+    <p>居室の床面積が宿泊者1人当たり3.3㎡以上である必要があります。居室合計13.20㎡なら4人までです。台所・浴室・便所・廊下・押入れなどは居室に含めません。</p>
+    <h3>民泊の180日はいつから数えますか？</h3>
+    <p>毎年4月1日の正午から翌年4月1日の正午までが1年度で、正午から翌日の正午までを1日と数えます。このページの「年間180日を数える」に宿泊の開始・終了を入れると、年度ごとの日数が出ます。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   面積は 0.01㎡ の整数（U）で扱う。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var MAX_U = 10000000; /* 100000㎡ */
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function E(field, error, fix) { return { field: field, error: error, fix: fix }; }
+
+  /** 面積（㎡）を 0.01㎡ の整数にする。{ok:true,value:null} は空欄 */
+  function parseU(s, field, label, o) {
+    o = o || {};
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: true, value: null };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { ok: false, err: E(field, label + "が数として読み取れません。", "数字で入力してください（例：9.50）。") };
+    if (t.charAt(0) === "-") return { ok: false, err: E(field, label + "にマイナスは使えません。", (o.allowZero ? "0以上" : "0より大きい") + "の数で入力してください。") };
+    var m = /^(\d*)\.?(\d*)$/.exec(t);
+    if (m[2].length > 2) return { ok: false, err: E(field, label + "は小数第3位以降を入力できません（0.01単位）。", "小数第2位までで入力してください（例：9.00）。") };
+    if (m[1].length > 8) return { ok: false, err: E(field, label + "が大きすぎます。", "正しい値を入力してください。") };
+    var u = parseInt(m[1] || "0", 10) * 100 + parseInt((m[2] + "00").slice(0, 2), 10);
+    if (u === 0 && !o.allowZero) {
+      return { ok: false, err: E(field, label + "は0以下にできません。", o.param ? "条例の値がなければ空欄にしてください。" : "0より大きい数を入力してください。") };
+    }
+    if (u > (o.max || MAX_U)) return { ok: false, err: E(field, label + "が大きすぎます。", "正しい値を入力してください。") };
+    return { ok: true, value: u };
+  }
+
+  /** 1以上の整数 */
+  function parseInt1(s, field, label, max) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: true, value: null };
+    if (!/^-?\d+$/.test(t)) {
+      if (/^-?(\d+\.\d*|\.\d+)$/.test(t)) return { ok: false, err: E(field, label + "は小数にできません。", "整数で入力してください。") };
+      return { ok: false, err: E(field, label + "が数として読み取れません。", "整数で入力してください（例：4）。") };
+    }
+    var v = parseInt(t, 10);
+    if (v < 1) return { ok: false, err: E(field, label + "は1以上にしてください。", "1以上の整数で入力してください。") };
+    if (v > (max || 100000)) return { ok: false, err: E(field, label + "が大きすぎます。", "正しい値を入力してください。") };
+    return { ok: true, value: v };
+  }
+
+  var PARAM_AREA = { perRyokan: "旅館・ホテルの1人当たり面積", perBed: "寝台客室の1人当たり面積", perKani: "簡易宿所の1人当たり面積",
+    perKaniBunk: "階層式寝台の1人当たり面積", perKaniU10: "10人未満の1人当たり面積", kaniRoomMin: "1客室の最低面積", kaniRoomMinU10: "10人未満の1客室の最低面積" };
+
+  function parseParams(p, errs) {
+    var P = {};
+    Object.keys(PARAM_AREA).forEach(function (k) {
+      var r = parseU(p[k], "param." + k, PARAM_AREA[k], { param: true, max: 100000 });
+      if (r.ok) P[k] = r.value; else { errs.push(r.err); P[k] = null; }
+    });
+    var b = parseInt1(p.bunkMax, "param.bunkMax", "階層式寝台の層数の上限", 20);
+    if (b.ok) P.bunkMax = b.value; else { errs.push(b.err); P.bunkMax = null; }
+    P.sharedRule = ["area", "area1", "count2plus"].indexOf(p.sharedRule) >= 0 ? p.sharedRule : "none";
+    P.kaniExempt = !!p.kaniExempt;
+    P.onePerTier = !!p.onePerTier;
+    return P;
+  }
+
+  function parseRoom(r, i, errs) {
+    r = r || {};
+    var keys = ["floor", "eff", "minpaku", "closet", "cap", "gap", "layers"];
+    var blank = keys.every(function (k) { return normalizeNumber(r[k]) === ""; }) && !r.bunk;
+    if (blank) return null;
+    var pre = "room." + i + ".";
+    var n = 0, ok = true;
+    function take(res) { if (res.ok) return res.value; errs.push(res.err); ok = false; return null; }
+    var floor = take(parseU(r.floor, pre + "floor", "客室床面積"));
+    if (floor === null && ok) { errs.push(E(pre + "floor", "客室床面積が未入力です。", "客室床面積を入力するか、この客室を削除してください。")); ok = false; }
+    var eff = take(parseU(r.eff, pre + "eff", "有効面積"));
+    var minpaku = take(parseU(r.minpaku, pre + "minpaku", "民泊の居室面積"));
+    var closet = take(parseU(r.closet, pre + "closet", "クローゼット面積", { allowZero: true }));
+    if (floor !== null) {
+      if (eff !== null && eff > floor) { errs.push(E(pre + "eff", "有効面積が客室床面積より大きくなっています。", "有効面積は客室床面積以下にしてください。")); ok = false; }
+      if (minpaku !== null && minpaku > floor) { errs.push(E(pre + "minpaku", "民泊の居室面積が客室床面積より大きくなっています。", "居室面積は客室床面積以下にしてください。")); ok = false; }
+      if (closet !== null && closet >= floor) { errs.push(E(pre + "closet", "クローゼット面積が客室床面積以上になっています。", "客室床面積より小さい値にしてください。")); ok = false; }
+    }
+    var cap = take(parseInt1(r.cap, pre + "cap", "客室の定員", 10000));
+    var gap = null, layers = null;
+    if (r.bunk) {
+      gap = take(parseU(r.gap, pre + "gap", "寝台の上下の間隔（m）", { max: 1000 }));
+      layers = take(parseInt1(r.layers, pre + "layers", "階層式寝台の層数", 20));
+    }
+    n = ok ? 1 : 0;
+    if (!n) return { bad: true };
+    var kind = ["bed", "sofa", "capsule"].indexOf(r.bedKind) >= 0 ? r.bedKind : "none";
+    return { i: i, floor: floor, eff: eff, minpaku: minpaku, closet: closet || 0, bedKind: kind, shared: r.shared !== "no",
+      cap: cap, bunk: !!r.bunk, gap: gap, layers: layers };
+  }
+
+  function areaOf(r, cm) { return r.floor - (cm === "excl" ? r.closet : 0); }
+  function effOf(r, cm) { return r.eff != null ? r.eff : areaOf(r, cm); }
+  function minpOf(r, cm) { return r.minpaku != null ? r.minpaku : areaOf(r, cm); }
+  function mmax(a) { return Math.max.apply(null, a); }
+  function mmin(a) { return Math.min.apply(null, a); }
+  function mergeBool(list) {
+    var t = list.filter(function (x) { return x; }).length;
+    return t === list.length ? "ok" : t === 0 ? "ng" : "unclear";
+  }
+  function mergeItem(list) {
+    var f = list[0];
+    return list.every(function (x) { return x === f; }) ? f : "unclear";
+  }
+  function worst(items) {
+    if (items.indexOf("ng") >= 0) return "ng";
+    if (items.indexOf("unclear") >= 0) return "unclear";
+    return "ok";
+  }
+  /** 次元 dim（cm か bm）だけを変えると結果（ok）が変わる組があるか */
+  function differs(vs, dim) {
+    var other = dim === "cm" ? "bm" : "cm";
+    for (var a = 0; a < vs.length; a++) for (var b = 0; b < vs.length; b++) {
+      if (vs[a][other] === vs[b][other] && vs[a][dim] !== vs[b][dim] && vs[a].ok !== vs[b].ok) return true;
+    }
+    return false;
+  }
+
+  var REASON = {
+    closet: { text: "クローゼットを客室面積に含めてよいか、国の資料に明記がありません（押入れに準じて除外する扱いが多い）。除外した場合と算入した場合で結果が分かれています。",
+      confirm: "物件所在地を管轄する保健所（旅館業の許可窓口）に、クローゼットの面積算入の可否を確認してください。" },
+    bed: { text: "ソファベッド・カプセル等が「寝台」（9㎡）に当たるか、国の定義がありません。寝台とした場合と寝台でないとした場合で結果が分かれています。",
+      confirm: "物件所在地を管轄する保健所に、その家具が寝台に当たるか確認してください。" },
+    bunkgap: { text: "階層式寝台の上下段の間隔は「おおむね1m以上」です。1.00m未満（または未入力）の客室は、基準を満たすかどうか保健所の判断になります。",
+      confirm: "物件所在地を管轄する保健所に、その間隔で許可が出るか確認してください。" },
+    layers: { text: "階層式寝台の層数が未入力のため、層数の上限を判定できません。",
+      confirm: "該当する客室の層数を入力してください。上限そのものは物件所在地の条例で確認してください。" },
+    cap: { text: "共用の判定に客室ごとの定員が必要ですが、未入力の客室があります。",
+      confirm: "各客室の定員を入力してください。方式は物件所在地の条例・保健所で確認してください。" },
+    closetrange: { text: "クローゼットを除外した場合から算入した場合までの幅で表示しています（面積・定員の数字が幅になる理由）。国の資料にクローゼットの扱いの明記がなく、適合・不適合の結論自体は変わらなくても、数字は確定できません。",
+      confirm: "物件所在地を管轄する保健所に、クローゼットの面積算入の可否を確認してください。" },
+    bedrange: { text: "ソファベッド・カプセル等が「寝台」（9㎡）に当たるか、国の定義がありません。寝台とした場合と寝台でないとした場合で、定員の上限などの数字が幅になっています。",
+      confirm: "物件所在地を管轄する保健所に、その家具が寝台に当たるか確認してください。" },
+    naha: { text: "「簡易宿所の1客室4.9㎡」は那覇市の基準として紹介されることがありますが、公式資料で確認できていません（下宿営業の値との区別も不明）。プリセットには入れていません。",
+      confirm: "那覇市保健所に、簡易宿所の1客室の最低面積を確認してください。" }
+  };
+  function reason(code) { return { code: code, text: REASON[code].text, confirm: REASON[code].confirm }; }
+  function fmtU(u) { return (u / 100).toFixed(2); }
+  function fmtRange(a, b, unit) { return (a === b ? fmtU(a) : fmtU(a) + "〜" + fmtU(b)) + (unit || "㎡"); }
+  function fmtCap(a, b) { return a === b ? a + "人" : a + "〜" + b + "人"; }
+
+  function ryokan(rooms, P, target) {
+    var cms = rooms.some(function (r) { return r.closet > 0; }) ? ["incl", "excl"] : ["incl"];
+    var bms = rooms.some(function (r) { return r.bedKind === "sofa" || r.bedKind === "capsule"; }) ? ["strict", "lenient"] : ["strict"];
+    var vs = [], missing = [];
+    cms.forEach(function (cm) { bms.forEach(function (bm) {
+      var v = { cm: cm, bm: bm, rooms: [], short: 0, cap: 0 }, capOk = true;
+      rooms.forEach(function (r) {
+        var bed = r.bedKind === "bed" || (bm === "strict" && (r.bedKind === "sofa" || r.bedKind === "capsule"));
+        var sh = Math.max(0, (bed ? 900 : 700) - areaOf(r, cm));
+        v.rooms.push({ short: sh, ok: sh === 0 });
+        v.short += sh;
+        var per = bed ? P.perBed : P.perRyokan;
+        if (per == null) { capOk = false; var nm = bed ? "perBed" : "perRyokan"; if (missing.indexOf(nm) < 0) missing.push(nm); }
+        else v.cap += Math.floor(effOf(r, cm) / per);
+      });
+      v.capOk = capOk;
+      v.capNg = capOk && target != null && v.cap < target;
+      v.ok = v.short === 0 && !v.capNg;
+      vs.push(v);
+    }); });
+    var reasons = [];
+    if (differs(vs, "cm")) reasons.push(reason("closet"));
+    if (differs(vs, "bm")) reasons.push(reason("bed"));
+    var caps = vs.map(function (v) { return v.cap; });
+    var hasCapNow = missing.length === 0;
+    function varies(dim) {
+      for (var a = 0; a < vs.length; a++) for (var b = 0; b < vs.length; b++) {
+        var o = dim === "cm" ? "bm" : "cm";
+        if (vs[a][o] === vs[b][o] && vs[a][dim] !== vs[b][dim] && (vs[a].short !== vs[b].short || (hasCapNow && vs[a].cap !== vs[b].cap))) return true;
+      }
+      return false;
+    }
+    var cmRange = !differs(vs, "cm") && varies("cm"), bmRange = !differs(vs, "bm") && varies("bm");
+    if (cmRange) reasons.push(reason("closetrange"));
+    if (bmRange) reasons.push(reason("bedrange"));
+    var rStatus = mergeBool(vs.map(function (v) { return v.ok; }));
+    if ((bmRange || cmRange) && rStatus === "ok") rStatus = "unclear";
+    var hasCap = missing.length === 0;
+    if (hasCap && vs.some(function (v) { return v.capNg; })) {
+      reasons.push({ code: "capshort", text: "条例の値から出る定員の上限は" + fmtCap(mmin(caps), mmax(caps)) + "で、目標定員（" + target + "人）に足りません。",
+        confirm: "客室を広げる、目標定員を下げる、または条例の値が正しいかを物件所在地の保健所で確認してください。" });
+    }
+    return {
+      status: rStatus,
+      shortMin: mmin(vs.map(function (v) { return v.short; })), shortMax: mmax(vs.map(function (v) { return v.short; })),
+      rooms: rooms.map(function (r, j) {
+        var sh = vs.map(function (v) { return v.rooms[j].short; });
+        return { status: mergeBool(vs.map(function (v) { return v.rooms[j].ok; })), shortMin: mmin(sh), shortMax: mmax(sh) };
+      }),
+      capMin: hasCap ? mmin(caps) : null, capMax: hasCap ? mmax(caps) : null, capMissing: missing, reasons: reasons,
+      closetNoEffect: cms.length === 2 && !differs(vs, "cm") && !cmRange
+    };
+  }
+
+  function kani(rooms, P, target) {
+    var cms = rooms.some(function (r) { return r.closet > 0; }) ? ["incl", "excl"] : ["incl"];
+    var bunkRooms = rooms.filter(function (r) { return r.bunk; });
+    var vs = cms.map(function (cm) {
+      var total = 0;
+      rooms.forEach(function (r) { total += areaOf(r, cm); });
+      var need = target == null ? null : (target >= 10 ? 3300 : 330 * target);
+      var short = need == null ? null : Math.max(0, need - total);
+      var minReq = null;
+      if (target != null) {
+        if (target < 10) minReq = P.kaniRoomMinU10 != null ? P.kaniRoomMinU10 : (P.kaniExempt ? null : P.kaniRoomMin);
+        else minReq = P.kaniRoomMin;
+      }
+      var roomMin = minReq == null ? "na" : (rooms.every(function (r) { return areaOf(r, cm) >= minReq; }) ? "ok" : "ng");
+      if (roomMin === "ok" && minReq === 490) roomMin = "unclear";
+      var shared = "na";
+      if (P.sharedRule === "area") {
+        var non0 = 0;
+        rooms.forEach(function (r) { if (!r.shared) non0 += areaOf(r, cm); });
+        shared = 2 * non0 < total ? "ok" : "ng";
+      } else if (P.sharedRule === "area1") {
+        var nonLo = 0, nonHi = 0;
+        rooms.forEach(function (r) {
+          if (!r.shared || r.cap === 1) { nonLo += areaOf(r, cm); nonHi += areaOf(r, cm); }
+          else if (r.cap == null) nonHi += areaOf(r, cm);
+        });
+        var sLo = 2 * nonLo < total, sHi = 2 * nonHi < total;
+        shared = sLo && sHi ? "ok" : (!sLo && !sHi ? "ng" : "unclear");
+      } else if (P.sharedRule === "count2plus") {
+        if (rooms.some(function (r) { return r.cap == null; })) shared = "unclear";
+        else shared = 2 * rooms.filter(function (r) { return r.cap >= 2; }).length > rooms.length ? "ok" : "ng";
+      }
+      var capLaw = total >= 3300 ? Infinity : Math.min(9, Math.floor(total / 330));
+      var capOrd = null;
+      if (P.perKani != null) {
+        capOrd = 0;
+        rooms.forEach(function (r) {
+          var per = (r.bunk && P.perKaniBunk != null) ? P.perKaniBunk : ((target != null && target < 10 && P.perKaniU10 != null) ? P.perKaniU10 : P.perKani);
+          var c = Math.floor(effOf(r, cm) / per);
+          if (P.onePerTier && r.bunk && r.cap != null) c = Math.min(c, r.cap);
+          capOrd += c;
+        });
+      }
+      return { cm: cm, total: total, need: need, short: short, area: need == null ? "na" : (short === 0 ? "ok" : "ng"),
+        roomMin: roomMin, shared: shared, capLaw: capLaw, cap: capOrd == null ? capLaw : Math.min(capLaw, capOrd),
+        capCheck: (capOrd == null || target == null) ? "na" : (capOrd >= target ? "ok" : "ng"), capOrd: capOrd };
+    });
+    var checks = {
+      area: mergeItem(vs.map(function (v) { return v.area; })), roomMin: mergeItem(vs.map(function (v) { return v.roomMin; })),
+      shared: mergeItem(vs.map(function (v) { return v.shared; })), cap: mergeItem(vs.map(function (v) { return v.capCheck; })),
+      bunkGap: "na", layers: "na", naha: (P.kaniRoomMin === 490 || P.kaniRoomMinU10 === 490) ? "unclear" : "na"
+    };
+    if (bunkRooms.length) {
+      checks.bunkGap = bunkRooms.some(function (r) { return r.gap == null || r.gap < 100; }) ? "unclear" : "ok";
+      if (P.bunkMax != null) {
+        checks.layers = bunkRooms.some(function (r) { return r.layers != null && r.layers > P.bunkMax; }) ? "ng"
+          : (bunkRooms.some(function (r) { return r.layers == null; }) ? "unclear" : "ok");
+      }
+    }
+    var reasons = [];
+    var itemDiff = ["area", "roomMin", "shared", "capCheck"].some(function (k) { return vs.length === 2 && vs[0][k] !== vs[1][k]; });
+    if (itemDiff) reasons.push(reason("closet"));
+    else if (vs.length === 2 && (vs[0].total !== vs[1].total || vs[0].cap !== vs[1].cap)) reasons.push(reason("closetrange"));
+    if (checks.bunkGap === "unclear") reasons.push(reason("bunkgap"));
+    if (checks.layers === "unclear") reasons.push(reason("layers"));
+    if (checks.shared === "unclear") reasons.push(reason("cap"));
+    if (checks.naha === "unclear") reasons.push(reason("naha"));
+    var vals = Object.keys(checks).map(function (k) { return checks[k]; }).filter(function (x) { return x !== "na"; });
+    var caps = vs.map(function (v) { return v.cap; });
+    var laws = vs.map(function (v) { return v.capLaw; });
+    var shorts = vs.map(function (v) { return v.short; });
+    var totals = vs.map(function (v) { return v.total; });
+    return {
+      status: target == null ? "pending" : (worst(vals) === "ok" && reasons.some(function (x) { return x.code === "closetrange"; }) ? "unclear" : worst(vals)), checks: checks, reasons: reasons,
+      needTotal: vs[0].need, shortMin: target == null ? null : mmin(shorts), shortMax: target == null ? null : mmax(shorts),
+      totalMin: mmin(totals), totalMax: mmax(totals), capLawMin: mmin(laws), capLawMax: mmax(laws),
+      capMin: mmin(caps), capMax: mmax(caps), capOrdMissing: P.perKani == null,
+      roomMinReq: vs[0].roomMin === "na" ? null : (target < 10 && P.kaniRoomMinU10 != null ? P.kaniRoomMinU10 : P.kaniRoomMin)
+    };
+  }
+
+  function minpaku(rooms, target, absent) {
+    var cms = rooms.some(function (r) { return r.closet > 0; }) ? ["incl", "excl"] : ["incl"];
+    var vs = cms.map(function (cm) {
+      var a = 0;
+      rooms.forEach(function (r) { a += minpOf(r, cm); });
+      var need = target == null ? null : 330 * target;
+      return { cm: cm, bm: "x", a: a, cap: Math.floor(a / 330), need: need, short: need == null ? null : Math.max(0, need - a), ok: need == null ? true : a >= need };
+    });
+    var reasons = [];
+    if (differs(vs, "cm")) reasons.push(reason("closet"));
+    else if (vs.length === 2 && (vs[0].a !== vs[1].a)) reasons.push(reason("closetrange"));
+    return {
+      status: target == null ? "pending" : (function (m) { return m === "ok" && reasons.some(function (x) { return x.code === "closetrange"; }) ? "unclear" : m; })(mergeBool(vs.map(function (v) { return v.ok; }))), reasons: reasons,
+      needU: vs[0].need, totalMin: mmin(vs.map(function (v) { return v.a; })), totalMax: mmax(vs.map(function (v) { return v.a; })),
+      shortMin: target == null ? null : mmin(vs.map(function (v) { return v.short; })), shortMax: target == null ? null : mmax(vs.map(function (v) { return v.short; })),
+      capMin: mmin(vs.map(function (v) { return v.cap; })), capMax: mmax(vs.map(function (v) { return v.cap; })),
+      roomCount: rooms.length, consign: rooms.length > 5 || !!absent
+    };
+  }
+
+  /** 3制度の判定 */
+  function judge(inp) {
+    inp = inp || {};
+    var errs = [];
+    var P = parseParams(inp.params || {}, errs);
+    var raw = inp.rooms || [];
+    var rooms = [], badRoom = false;
+    raw.forEach(function (r, i) {
+      var x = parseRoom(r, i, errs);
+      if (x && x.bad) badRoom = true; else if (x) rooms.push(x);
+    });
+    var tgt = parseInt1(inp.target, "target", "目標定員", 10000);
+    if (!tgt.ok) errs.push(tgt.err);
+    var target = tgt.ok ? tgt.value : null;
+    if (!errs.length && rooms.length === 0) {
+      if (raw.length > 0 && target == null) return { ok: false, empty: true };
+      errs.push(E("rooms", "客室が1室も入力されていません。", "客室の床面積を1室以上入力してください。"));
+    }
+    if (errs.length) return { ok: false, errors: errs, error: errs[0].error, fix: errs[0].fix };
+    return { ok: true, target: target, ryokan: ryokan(rooms, P, target), kani: kani(rooms, P, target), minpaku: minpaku(rooms, target, inp.absent) };
+  }
+
+  var LABEL = { ok: "適合", ng: "不適合", unclear: "要確認", pending: "目標定員待ち" };
+
+  /** コピー用の文章。核心が絡む結果は「適合」と書かない */
+  function summary(res) {
+    if (!res || !res.ok) return "";
+    var L = [], R = res.ryokan, K = res.kani, M = res.minpaku;
+    var t = res.target == null ? "" : "（目標" + res.target + "人）";
+    L.push("【客室面積・定員の判定" + t + "】");
+    L.push("旅館・ホテル：" + LABEL[R.status] + (R.shortMax > 0 ? "（不足 " + fmtRange(R.shortMin, R.shortMax) + "）" : "") + (R.capMax != null ? "　定員の上限 " + fmtCap(R.capMin, R.capMax) : ""));
+    L.push("簡易宿所：" + LABEL[K.status] + (K.shortMax > 0 ? "（延床の不足 " + fmtRange(K.shortMin, K.shortMax) + "）" : "") + "　令上の定員 " + (K.capLawMax === Infinity ? "上限なし" : fmtCap(K.capLawMin, K.capLawMax)));
+    L.push("民泊：" + LABEL[M.status] + (M.shortMax > 0 ? "（居室の不足 " + fmtRange(M.shortMin, M.shortMax) + "）" : "") + "　面積からの定員 " + fmtCap(M.capMin, M.capMax));
+    var seen = {};
+    [R, K, M].forEach(function (c) { c.reasons.forEach(function (x) {
+      if (seen[x.code]) return;
+      seen[x.code] = 1;
+      L.push("※" + x.text); L.push("　確認先：" + x.confirm);
+    }); });
+    L.push("※面積・定員の目安です。許可の可否は物件所在地の保健所・条例で確認してください。");
+    return L.join("\n");
+  }
+
+  /* ---------- 民泊の年間180日 ---------- */
+  function parseDT(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.trim().replace(/\//g, "-");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})$/.exec(s);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3], h = +m[4], mi = +m[5];
+    if (y < 2000 || y > 2200 || h > 23 || mi > 59) return null;
+    var ms = Date.UTC(y, mo - 1, d, h, mi);
+    var dt = new Date(ms);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return ms / 60000;
+  }
+  /** 宿泊（開始は含み終了は含まない）の日数を、4/1正午区切りの年度ごとに数える */
+  function minpakuDays(stays) {
+    var set = {}, any = false;
+    for (var i = 0; i < (stays || []).length; i++) {
+      var st = stays[i] || {};
+      var a = String(st.start == null ? "" : st.start).trim(), b = String(st.end == null ? "" : st.end).trim();
+      if (a === "" && b === "") continue;
+      any = true;
+      var s = parseDT(a), e = parseDT(b);
+      if (s == null) return { ok: false, field: "stay." + i + ".start", error: "宿泊の開始の日付・時刻を読み取れません。", fix: "日付と時刻を 2027-05-10 15:00 の形で入力してください（存在する日付・0〜23時）。" };
+      if (e == null) return { ok: false, field: "stay." + i + ".end", error: "宿泊の終了の日付・時刻を読み取れません。", fix: "日付と時刻を 2027-05-11 10:00 の形で入力してください（存在する日付・0〜23時）。" };
+      if (e <= s) return { ok: false, field: "stay." + i + ".end", error: "終了が開始と同じか、開始より前になっています。", fix: "終了を開始より後の日時にしてください。" };
+      if (e - s > 1440 * 400) return { ok: false, field: "stay." + i + ".end", error: "1回の宿泊が長すぎます（400日まで）。", fix: "宿泊を分けて入力するか、日時を確かめてください。" };
+      var k0 = Math.floor((s - 720) / 1440), kl = Math.ceil((e - 720) / 1440) - 1;
+      for (var k = k0; k <= kl; k++) set[k] = 1;
+    }
+    if (!any) return { ok: false, empty: true };
+    var byFY = {}, total = 0;
+    Object.keys(set).forEach(function (k) {
+      var dt = new Date(+k * 86400000);
+      var fy = dt.getUTCMonth() >= 3 ? dt.getUTCFullYear() : dt.getUTCFullYear() - 1;
+      byFY[fy] = (byFY[fy] || 0) + 1;
+      total++;
+    });
+    return { ok: true, byFY: byFY, total: total };
+  }
+
+  return { normalizeNumber: normalizeNumber, judge: judge, summary: summary, minpakuDays: minpakuDays, fmtU: fmtU, fmtRange: fmtRange, fmtCap: fmtCap };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "hotel-minpaku-room-area-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var roomsEl = $("rooms"), staysEl = $("stays"), resultEl = $("result"), copyBtn = $("copy");
+  var seq = 0, lastText = "";
+  var PNUM = ["perRyokan", "perBed", "perKani", "perKaniBunk", "perKaniU10", "bunkMax", "kaniRoomMin", "kaniRoomMinU10"];
+  var PRESETS = {
+    wakayama: { perRyokan: "3.3", perBed: "4.5", perKani: "2.4" },
+    tochigi: { perRyokan: "3.5", perBed: "4.5", perKani: "2", perKaniU10: "3.3", kaniRoomMin: "5", kaniRoomMinU10: "3.3" },
+    tokyo: { sharedRule: "area" },
+    ota: { perKani: "1.5", sharedRule: "area", kaniRoomMin: "3", bunkMax: "2" },
+    katsushika: { perKani: "1.5", sharedRule: "area1", kaniRoomMin: "3", bunkMax: "2", onePerTier: true },
+    chiba: { perKani: "1.5", kaniRoomMin: "7", kaniExempt: true }
+  };
+
+  function roomHTML(n) {
+    var p = "r" + n + "-";
+    function f(key, label, ph, mode, extra) {
+      return '<div class="field"' + (extra || "") + '><label for="' + p + key + '">' + label + '</label><input type="text" id="' + p + key + '" data-f="' + key +
+        '" inputmode="' + (mode || "decimal") + '" autocomplete="off" placeholder="' + ph + '"><p class="err" data-e="' + key + '" hidden></p></div>';
+    }
+    return '<div class="room" data-room>' +
+      '<div class="room-head"><strong class="room-title">客室</strong><button type="button" class="btn sub rm" aria-label="この客室を削除">削除</button></div>' +
+      '<div class="grid2">' + f("floor", "客室床面積（㎡）", "例：9.00") +
+      '<div class="field"><label for="' + p + 'bedKind">寝台（ベッド）</label><select id="' + p + 'bedKind" data-f="bedKind">' +
+      '<option value="none">なし（布団）→ 7㎡</option><option value="bed">あり（ベッド）→ 9㎡</option>' +
+      '<option value="sofa">ソファベッド（要確認）</option><option value="capsule">カプセル等（要確認）</option></select></div></div>' +
+      '<details><summary>詳しい項目（クローゼット・有効面積・共用・階層式寝台など）</summary>' +
+      '<div class="grid2" style="margin-top:8px">' +
+      f("closet", "クローゼット面積（㎡・床面積に含む分）", "例：1.50") +
+      f("eff", "有効面積（㎡・定員用）", "空欄なら客室床面積") +
+      f("minpaku", "民泊の居室面積（㎡）", "空欄なら客室床面積") +
+      f("cap", "この客室の定員（人）", "例：2", "numeric") +
+      '<div class="field"><label for="' + p + 'shared">簡易宿所での区分</label><select id="' + p + 'shared" data-f="shared"><option value="yes">共用（相部屋・ドミトリー）</option><option value="no">非共用（個室）</option></select></div>' +
+      '</div>' +
+      '<label class="chk"><input type="checkbox" id="' + p + 'bunk" data-f="bunk">階層式寝台（二段ベッド等）がある</label>' +
+      '<div class="grid2 bunk-extra" hidden>' + f("gap", "上下段の間隔（m）", "例：1.00") + f("layers", "層数", "例：2", "numeric") + '</div>' +
+      '</details></div>';
+  }
+  function stayHTML() {
+    return '<div class="stay" data-stay><div class="field"><span class="lbl">開始（チェックイン）</span><input type="datetime-local" data-s="start" aria-label="宿泊の開始"></div>' +
+      '<div class="field"><span class="lbl">終了（チェックアウト）</span><input type="datetime-local" data-s="end" aria-label="宿泊の終了"></div>' +
+      '<div class="field"><button type="button" class="btn sub rms" aria-label="この宿泊を削除">削除</button></div></div>';
+  }
+  function q(el, k) { return el.querySelector('[data-f="' + k + '"]'); }
+  function rowEls() { return Array.prototype.slice.call(roomsEl.querySelectorAll("[data-room]")); }
+
+  function addRoom(vals) {
+    var d = document.createElement("div");
+    d.innerHTML = roomHTML(++seq);
+    var el = d.firstChild;
+    roomsEl.appendChild(el);
+    if (vals) {
+      Object.keys(vals).forEach(function (k) {
+        var c = q(el, k);
+        if (!c) return;
+        if (c.type === "checkbox") c.checked = !!vals[k]; else c.value = vals[k];
+      });
+    }
+    renumber();
+    return el;
+  }
+  function renumber() {
+    var rs = rowEls();
+    rs.forEach(function (el, i) {
+      el.querySelector(".room-title").textContent = "客室 " + (i + 1);
+      el.querySelector(".bunk-extra").hidden = !q(el, "bunk").checked;
+    });
+    rs.forEach(function (el) { el.querySelector(".rm").disabled = rs.length === 1; });
+  }
+  function readRoom(el) {
+    var o = {};
+    ["floor", "closet", "eff", "minpaku", "cap", "gap", "layers", "bedKind", "shared"].forEach(function (k) { o[k] = q(el, k).value; });
+    o.bunk = q(el, "bunk").checked;
+    return o;
+  }
+  function readParams() {
+    var p = {};
+    PNUM.forEach(function (k) { p[k] = $("p-" + k).value; });
+    p.sharedRule = $("p-sharedRule").value;
+    p.kaniExempt = $("p-kaniExempt").checked;
+    p.onePerTier = $("p-onePerTier").checked;
+    return p;
+  }
+  function setParams(p) {
+    PNUM.forEach(function (k) { $("p-" + k).value = p[k] || ""; });
+    $("p-sharedRule").value = p.sharedRule || "none";
+    $("p-kaniExempt").checked = !!p.kaniExempt;
+    $("p-onePerTier").checked = !!p.onePerTier;
+  }
+
+  function clearErrs() {
+    Array.prototype.forEach.call(document.querySelectorAll(".err"), function (e) { e.hidden = true; e.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("[aria-invalid]"), function (e) { e.removeAttribute("aria-invalid"); });
+  }
+  function showErr(errEl, input, e) {
+    if (!errEl) return;
+    errEl.textContent = e.error + e.fix;
+    errEl.hidden = false;
+    if (input) input.setAttribute("aria-invalid", "true");
+  }
+
+  var ICON = { ok: "○", ng: "×", unclear: "？", na: "―" };
+  function chk(label, st, detail) {
+    if (st === "na") return "";
+    var word = { ok: "問題なし", ng: "不適合", unclear: "要確認" }[st];
+    return "<div><dt>" + label + "</dt><dd class=\"st-" + st + "\">" + ICON[st] + " " + word + (detail ? "　" + detail : "") + "</dd></div>";
+  }
+  function kv(label, val) { return "<div><dt>" + label + "</dt><dd>" + val + "</dd></div>"; }
+  function num(s) { return '<span class="num">' + s + "</span>"; }
+  function card(title, c, body, extra) {
+    var why = c.reasons.map(function (x) {
+      return "<li><b>" + (x.code === "capshort" ? "不足：" : "要確認：") + "</b>" + x.text + "<br><b>確認先：</b>" + x.confirm + "</li>";
+    }).join("");
+    return '<article class="rcard s-' + c.status + '"><div class="rhead"><h3>' + title + '</h3><span class="badge">' +
+      { ok: "適合 ✓", ng: "不適合 ×", unclear: "要確認 ？", pending: "目標定員を入力" }[c.status] + "</span></div>" +
+      '<dl class="kv">' + body + "</dl>" + (why ? '<ul class="why">' + why + "</ul>" : "") + (extra || "") + "</article>";
+  }
+
+  function renderResult(res) {
+    var R = res.ryokan, K = res.kani, M = res.minpaku, h = "";
+    var rb = kv("面積の不足", R.shortMax === 0 ? "なし" : num(C.fmtRange(R.shortMin, R.shortMax)) + " 不足");
+    if (R.capMax != null) rb += kv("定員の上限（条例の値）", num(C.fmtCap(R.capMin, R.capMax)));
+    else rb += kv("定員の上限", "条例の値を入力すると出ます");
+    var rl = "";
+    if (R.rooms.length > 1) {
+      rl = '<ul class="rooms-list">' + R.rooms.map(function (x, j) {
+        return '<li class="st-' + x.status + '">客室' + (j + 1) + "：" + { ok: "適合", ng: "不適合", unclear: "要確認" }[x.status] + (x.shortMax > 0 ? "（不足 " + C.fmtRange(x.shortMin, x.shortMax) + "）" : "") + "</li>";
+      }).join("") + "</ul>";
+    }
+    var rn = R.closetNoEffect ? '<p class="ref">クローゼットを除外しても結果は変わりません。</p>' : "";
+    h += card("旅館・ホテル営業（客室7㎡／寝台9㎡）", R, rb, rl + rn + '<p class="ref">最低客室数はありません（1室でも可）。玄関帳場は代替設備でも可（おおむね10分程度の駆けつけ体制など）。</p>');
+
+    var kb = kv("現在の延床面積", num(C.fmtRange(K.totalMin, K.totalMax)));
+    if (K.needTotal != null) {
+      kb += kv("必要な延床面積（" + (res.target >= 10 ? "10人以上は33㎡" : "3.3㎡×" + res.target + "人") + "）", num(C.fmtU(K.needTotal) + "㎡"));
+      kb += kv("延床の不足", K.shortMax === 0 ? "なし" : num(C.fmtRange(K.shortMin, K.shortMax)) + " 不足");
+    }
+    kb += kv("令上の定員の上限", K.capLawMax === Infinity ? num("上限なし（33㎡以上）") : num(C.fmtCap(K.capLawMin, K.capLawMax)));
+    if (!K.capOrdMissing) kb += kv("条例の値を含めた定員の上限", num(C.fmtCap(K.capMin, K.capMax)));
+    else kb += kv("条例の値を含めた定員", "簡易宿所の1人当たり面積を入力すると出ます");
+    kb += chk("1客室の最低面積", K.checks.roomMin, K.roomMinReq != null ? "（" + C.fmtU(K.roomMinReq) + "㎡以上）" : "");
+    kb += chk("共用の判定", K.checks.shared);
+    kb += chk("階層式寝台の間隔（おおむね1m以上）", K.checks.bunkGap);
+    kb += chk("階層式寝台の層数", K.checks.layers);
+    kb += chk("条例の定員（目標に対して）", K.checks.cap);
+    kb += chk("那覇市の例（1客室4.9㎡）", K.checks.naha);
+    h += card("簡易宿所営業（延床33㎡／3.3㎡×人数）", K, kb,
+      '<p class="ref">一棟貸しをどの営業種別にするかは国の基準がなく、所在地の保健所の判断です。定員が増えて10人未満の基準を超える場合の手続名も保健所に確認してください。</p>');
+
+    var mb = kv("居室の面積の合計", num(C.fmtRange(M.totalMin, M.totalMax)));
+    if (M.needU != null) {
+      mb += kv("必要な居室面積（3.3㎡×" + res.target + "人）", num(C.fmtU(M.needU) + "㎡"));
+      mb += kv("居室面積の不足", M.shortMax === 0 ? "なし" : num(C.fmtRange(M.shortMin, M.shortMax)) + " 不足");
+    }
+    mb += kv("面積からの定員の上限", num(C.fmtCap(M.capMin, M.capMax)));
+    mb += kv("住宅宿泊管理業者への委託", M.consign ? '<span class="st-unclear">必要（居室' + M.roomCount + "室／家主不在の有無）</span>" : "不要（居室5室以下・家主居住）");
+    h += card("住宅宿泊事業（民泊・居室3.3㎡/人）", M, mb,
+      '<p class="ref">判定は面積・定員のみです。年間180日の上限と、条例による区域・期間の制限（自治体ごと）は別に確認が必要です。居室数は入力した客室数とみなしています。</p>');
+    resultEl.innerHTML = h;
+  }
+
+  function render() {
+    clearErrs();
+    var params = readParams();
+    var rows = rowEls();
+    var res = C.judge({ rooms: rows.map(readRoom), target: $("target").value, absent: $("absent").checked, params: params });
+    if (res.ok) {
+      renderResult(res);
+      lastText = C.summary(res);
+      copyBtn.disabled = false;
+    } else {
+      lastText = "";
+      copyBtn.disabled = true;
+      if (res.empty) {
+        resultEl.innerHTML = '<p class="ref">客室の面積を入力すると、ここに3制度の判定が出ます。</p>';
+      } else {
+        resultEl.innerHTML = '<p class="ref">入力に誤りがあります。赤字の欄を直すと判定が出ます。</p>';
+        res.errors.forEach(function (e) {
+          var m;
+          if (e.field === "target") showErr($("target-err"), $("target"), e);
+          else if (e.field === "rooms") showErr($("rooms-err"), null, e);
+          else if ((m = /^param\.(\w+)$/.exec(e.field))) {
+            var inp = $("p-" + m[1]);
+            if (inp && inp.closest("details")) inp.closest("details").open = true;
+            showErr($("pe-" + m[1]), inp, e);
+          } else if ((m = /^room\.(\d+)\.(\w+)$/.exec(e.field))) {
+            var el = rows[+m[1]];
+            if (!el) return;
+            var inp2 = q(el, m[2]);
+            var er = el.querySelector('[data-e="' + m[2] + '"]');
+            if (inp2 && inp2.closest("details") && m[2] !== "floor") inp2.closest("details").open = true;
+            showErr(er, inp2, e);
+          }
+        });
+      }
+    }
+    save();
+  }
+
+  function renderDays() {
+    var errEl = $("stays-err"), out = $("days-result");
+    errEl.hidden = true; errEl.textContent = "";
+    var stays = Array.prototype.map.call(staysEl.querySelectorAll("[data-stay]"), function (el) {
+      return { start: el.querySelector('[data-s="start"]').value, end: el.querySelector('[data-s="end"]').value };
+    });
+    var r = C.minpakuDays(stays);
+    if (r.empty) { out.innerHTML = ""; return; }
+    if (!r.ok) { errEl.textContent = r.error + r.fix; errEl.hidden = false; out.innerHTML = ""; return; }
+    var h = "";
+    Object.keys(r.byFY).sort().forEach(function (fy) {
+      var n = r.byFY[fy], over = n > 180;
+      h += '<div class="rcard s-' + (over ? "ng" : "ok") + '"><div class="rhead"><h3>' + fy + "年度（" + fy + "/4/1正午〜" + (+fy + 1) + '/4/1正午）</h3><span class="badge">' +
+        (over ? "180日を超えています" : "180日以内") + '</span></div><dl class="kv">' + kv("宿泊させた日数", num(n + "日")) +
+        kv("180日までの残り", over ? "なし（" + (n - 180) + "日超過）" : (180 - n) + "日") + "</dl></div>";
+    });
+    out.innerHTML = h;
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ params: readParams(), target: $("target").value, absent: $("absent").checked, rooms: rowEls().map(readRoom) }));
+    } catch (e) {}
+  }
+  function load() {
+    var ok = false;
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && Array.isArray(v.rooms) && v.rooms.length) {
+        setParams(v.params || {});
+        $("target").value = typeof v.target === "string" ? v.target : "";
+        $("absent").checked = !!v.absent;
+        v.rooms.forEach(function (r) { addRoom(r); });
+        ok = true;
+      }
+    } catch (e) {}
+    if (!ok) addRoom();
+  }
+
+  document.addEventListener("input", function (e) {
+    if (e.target.closest("#stays")) renderDays(); else render();
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.closest("#stays")) renderDays();
+    else {
+      if (e.target.getAttribute && e.target.getAttribute("data-f") === "bunk") renumber();
+      render();
+    }
+  });
+  roomsEl.addEventListener("click", function (e) {
+    var b = e.target.closest(".rm");
+    if (!b) return;
+    var el = b.closest("[data-room]");
+    el.parentNode.removeChild(el);
+    renumber(); render();
+  });
+  $("add-room").addEventListener("click", function () { var el = addRoom(); q(el, "floor").focus(); render(); });
+  $("preset").addEventListener("change", function () {
+    setParams(PRESETS[this.value] || {});
+    render();
+  });
+  $("add-stay").addEventListener("click", function () {
+    var d = document.createElement("div");
+    d.innerHTML = stayHTML();
+    staysEl.appendChild(d.firstChild);
+  });
+  staysEl.addEventListener("click", function (e) {
+    var b = e.target.closest(".rms");
+    if (!b) return;
+    var el = b.closest("[data-stay]");
+    el.parentNode.removeChild(el);
+    renderDays();
+  });
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    if (!text) return;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  load();
+  staysEl.innerHTML = stayHTML();
+  render();
+})();
+</script>
+</body>
+</html>
