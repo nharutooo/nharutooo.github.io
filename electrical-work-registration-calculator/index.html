@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>電気工事業登録 4区分判定｜主任電気工事士の不足・実務3年計算</title>
+<meta name="description" content="登録・通知・みなし登録・みなし通知の4区分と申請先、営業所ごとの主任電気工事士の不足、第二種の実務3年の到達日、備付器具の不足、更新・通知の期限を一画面で判定します。">
+<link rel="canonical" href="https://nhonyx.com/electrical-work-registration-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="電気工事業登録 4区分判定｜主任電気工事士の不足・実務3年計算">
+<meta property="og:description" content="登録・通知・みなし登録・みなし通知の4区分と申請先、主任電気工事士の不足、第二種の実務3年の到達日、備付器具の不足、更新・通知の期限を一画面で判定します。">
+<meta property="og:url" content="https://nhonyx.com/electrical-work-registration-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #1e7a3c; --ok-bg: #e6f4ea; --warn: #b45309; --warn-bg: #fff4e0; --gray: #5b6470; --gray-bg: #eef0f3;
+    --arrow: #5b6470;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b2e22; --warn: #fbbc6a; --warn-bg: #3a2c14; --gray: #a4acb6; --gray-bg: #2a2f35;
+      --arrow: #a4acb6;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; max-width: 760px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (min-width: 900px) { .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 10px; }
+  .card h3 { font-size: 16px; margin: 14px 0 6px; }
+  .field { margin-bottom: 12px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 16px; padding: 8px 12px; min-height: 46px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a93a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 8px;
+  }
+  input[type="date"] { padding-right: 16px; }
+  input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 8px; margin-right: 6px; }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 13.5px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .chk { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 4px; font-weight: 400; margin: 0; cursor: pointer; font-size: 15.5px; }
+  .chk input { width: 22px; height: 22px; margin: 2px 0 0; flex: 0 0 22px; accent-color: var(--accent); }
+  .chk span { flex: 1 1 auto; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 12px; }
+  @media (min-width: 560px) { .grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .sub-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; background: var(--bg); }
+  .sub-card .sub-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.small { min-height: 44px; padding: 6px 14px; font-size: 14px; }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .inputs .btn.small[data-act^="add"] { margin-top: 8px; }
+  .jump { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 15px; }
+  details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 15px; }
+  details > summary::before { content: "▸"; margin-right: 6px; color: var(--sub); }
+  details[open] > summary::before { content: "▾"; }
+  details.src { margin-top: 8px; font-size: 14px; color: var(--sub); }
+  details.src summary { font-weight: 400; color: var(--sub); }
+  details.src ul { margin: 4px 0 8px; padding-left: 20px; }
+  details.src a { color: var(--accent); word-break: break-all; }
+  .selfonly { display: none; }
+  .office[data-selfuse="1"] .selfonly { display: block; }
+  .person[data-lt="1"] .second { display: none; }
+  .person[data-lt="1"] .firstnote { display: block; }
+  .firstnote { display: none; }
+  .dqofficer { display: none; }
+  #dq-wrap[data-k="corp_officer"] .dqofficer { display: block; }
+  /* 結果：色の意味 緑=確定 橙=要確認・不足 青=計算結果 灰=参考・対象外 赤=入力エラーのみ */
+  .rcard { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--accent); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .rcard.t-ok { border-left-color: var(--ok); }
+  .rcard.t-warn { border-left-color: var(--warn); }
+  .rcard.t-gray { border-left-color: var(--gray); }
+  .rcard h2 { font-size: 17px; line-height: 1.4; margin: 0 0 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .big { font-size: 26px; font-weight: 700; line-height: 1.3; color: var(--accent); margin: 4px 0; overflow-wrap: anywhere; }
+  .big.ok { color: var(--ok); } .big.warn { color: var(--warn); } .big.gray { color: var(--gray); }
+  .badge { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 999px; line-height: 1.6; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.info { background: var(--accent-weak); color: var(--accent); }
+  .badge.gray { background: var(--gray-bg); color: var(--gray); }
+  .note { font-size: 14px; color: var(--sub); margin: 6px 0; }
+  .confirm { font-size: 14px; background: var(--warn-bg); color: var(--text); border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+  .confirm b { color: var(--warn); }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 14px; margin: 6px 0; font-size: 15px; }
+  .kv dt { color: var(--sub); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .exp { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 8px 0; }
+  .exp.active { border-color: var(--accent); background: var(--accent-weak); }
+  .exp .t { font-size: 13.5px; color: var(--sub); }
+  .exp .v { font-size: 18px; font-weight: 700; color: var(--accent); }
+  table.dl { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.dl th, table.dl td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.dl th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  table.dl td.d { white-space: nowrap; font-weight: 700; color: var(--accent); }
+  .list { margin: 4px 0; padding-left: 20px; font-size: 15px; }
+  .resultbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
+  .text { max-width: 760px; margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card, .rcard { padding: 14px; }
+    .big { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>電気工事業登録 4区分判定｜主任電気工事士の不足・実務3年計算</h1>
+  <p class="lead">工事の範囲と建設業許可から、登録・通知・みなし登録・みなし通知を判定します。営業所ごとの主任電気工事士の不足、第二種の実務3年を満たす日、備付器具の不足、更新や届出の期限もまとめて確認できます。公式で扱いが分かれる点は断定せず「要確認」と確認先を添えます。</p>
+  <a class="jump" href="#results">結果へ移動 ↓</a>
+
+  <div class="layout">
+    <div class="inputs">
+      <section class="card" aria-labelledby="h-scope">
+        <h2 id="h-scope">① 工事の範囲と建設業許可</h2>
+        <div class="field" role="radiogroup" aria-label="工事の範囲">
+          <span class="lab">行う電気工事の範囲</span>
+          <label class="chk"><input type="radio" name="scope" value="general_included" data-p="scope"><span>一般用電気工事を行う（住宅・小規模店舗など。自家用も一緒に行う場合を含む）</span></label>
+          <label class="chk"><input type="radio" name="scope" value="self_use_only" data-p="scope"><span>自家用電気工事だけを行う（ビル・工場など。500kW未満）</span></label>
+          <label class="chk"><input type="radio" name="scope" value="minor_only" data-p="scope"><span>軽微な工事だけ（コード接続・ねじ止めなど）</span></label>
+          <label class="chk"><input type="radio" name="scope" value="sales_incidental_only" data-p="scope"><span>家電販売に付随する局部的な工事だけ（200V未満）</span></label>
+          <label class="chk"><input type="radio" name="scope" value="not_electrical_work_only" data-p="scope"><span>500kW以上の需要設備・発電所・変電所の工事だけ</span></label>
+        </div>
+        <div class="field">
+          <span class="lab">次に当てはまる作業があれば選びます</span>
+          <label class="chk"><input type="checkbox" data-p="wt.aircon_install"><span>エアコンの設置・移設・撤去を請け負う</span></label>
+          <label class="chk"><input type="checkbox" data-p="wt.branch_circuit_add"><span>分岐回路の増設・分岐過電流保護器の容量変更を伴う</span></label>
+          <label class="chk"><input type="checkbox" data-p="wt.trunk"><span>幹線工事を行う</span></label>
+          <label class="chk"><input type="checkbox" data-p="wt.outdoor_wiring"><span>屋側・屋外配線を行う</span></label>
+          <label class="chk"><input type="checkbox" data-p="wt.solar"><span>太陽電池パネルの設置を行う</span></label>
+          <label class="chk"><input type="checkbox" data-p="wt.voltage200"><span>使用電圧200V以上の機械器具の工事を行う</span></label>
+          <p class="hint">選んだ作業は、販売付随・軽微のみ・500kW以上のみの選択より登録が必要な側を優先して判定します。</p>
+        </div>
+        <details class="field">
+          <summary>登録等が不要になる特例（該当する時だけ）</summary>
+          <label class="chk"><input type="checkbox" data-p="flags.selfWorkOnly"><span>自宅や自社設備だけで、他人の依頼を受けない</span></label>
+          <label class="chk"><input type="checkbox" data-p="flags.allSubcontracted"><span>請け負った工事を全部下請に出し、自分では作業しない</span></label>
+          <label class="chk"><input type="checkbox" data-p="flags.employeeOnly"><span>登録業者に雇われて従事するだけ</span></label>
+          <p class="hint">一度でも請負で自ら作業すれば登録が必要になります。</p>
+        </details>
+        <div class="field" role="radiogroup" aria-label="建設業許可">
+          <span class="lab">建設業法の許可（業種は問いません）</span>
+          <label class="chk"><input type="radio" name="permit" value="0" data-p="hasPermit"><span>許可はない</span></label>
+          <label class="chk"><input type="radio" name="permit" value="1" data-p="hasPermit"><span>許可がある（電気工事業以外の業種でも可）</span></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-office">
+        <h2 id="h-office">② 営業所</h2>
+        <p class="hint" style="margin-top:0">電気工事の作業の管理を行う営業所だけを追加します。契約や経営管理だけの本店は含めません。</p>
+        <div id="offices"></div>
+        <button type="button" class="btn small" data-act="addOffice">＋ 営業所を追加</button>
+      </section>
+
+      <section class="card" aria-labelledby="h-person">
+        <h2 id="h-person">③ 主任電気工事士の候補者</h2>
+        <div class="field">
+          <label for="baseDate">計算の基準日</label>
+          <input id="baseDate" type="date" data-p="baseDate">
+          <p class="err" data-err="baseDate" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <span class="lab">実務に数える工事の範囲（公式で食い違い）</span>
+          <label class="chk"><input type="checkbox" data-p="nationalBasis"><span>国の事務処理要領の基準で数える（500kW未満の自家用・ネオン等の特殊電気工事も算入）</span></label>
+          <p class="hint">未チェックは安全側（一般用電気工事のみ算入）。結果には両方の基準を並べて表示します。</p>
+        </div>
+        <div id="persons"></div>
+        <button type="button" class="btn small" data-act="addPerson">＋ 候補者を追加</button>
+      </section>
+
+      <section class="card" aria-labelledby="h-dates">
+        <h2 id="h-dates">④ 日付（該当するものだけ）</h2>
+        <div class="grid2">
+          <div class="field"><label for="regDate">登録日（初回）</label><input id="regDate" type="date" data-p="dates.regDate"><p class="err" data-err="dates.regDate" role="alert" hidden></p></div>
+          <div class="field"><label for="certExpiry">登録証の満了日</label><input id="certExpiry" type="date" data-p="dates.certExpiry"><p class="hint">分かれば入力（優先して使います）。</p><p class="err" data-err="dates.certExpiry" role="alert" hidden></p></div>
+          <div class="field"><label for="plannedStart">営業の開始予定日</label><input id="plannedStart" type="date" data-p="dates.plannedStart"><p class="err" data-err="dates.plannedStart" role="alert" hidden></p></div>
+          <div class="field"><label for="changeDate">登録事項の変更日</label><input id="changeDate" type="date" data-p="dates.changeDate"><p class="err" data-err="dates.changeDate" role="alert" hidden></p></div>
+          <div class="field"><label for="abolishDate">事業の廃止日</label><input id="abolishDate" type="date" data-p="dates.abolishDate"><p class="err" data-err="dates.abolishDate" role="alert" hidden></p></div>
+          <div class="field"><label for="vacancyKnown">主任が欠けたと知った日</label><input id="vacancyKnown" type="date" data-p="dates.vacancyKnown"><p class="err" data-err="dates.vacancyKnown" role="alert" hidden></p></div>
+        </div>
+        <div id="dq-wrap" data-k="">
+          <h3>欠格（法6条1項）の確認</h3>
+          <div class="field">
+            <label for="dqKind">当てはまる事情</label>
+            <select id="dqKind" data-p="dq.kind">
+              <option value="">なし・確認しない</option>
+              <option value="revocation">登録を取り消された（法28条1項）</option>
+              <option value="fine_related">電気工事業法・電気工事士法3条1〜3項・電気用品安全法28条1項の違反で罰金以上の刑</option>
+              <option value="fine_other">上記以外の法律（道路交通法など）の罰金</option>
+              <option value="corp_officer">法人が登録取消しを受けた時の元役員</option>
+            </select>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="dqDate">処分日（刑は執行を終えた日）</label><input id="dqDate" type="date" data-p="dq.date"><p class="hint">執行猶予の場合は、猶予期間が満了した日を入れます。</p></div>
+            <div class="field dqofficer"><label for="dqOfficer">役員として在任した最後の日</label><input id="dqOfficer" type="date" data-p="dq.officerLastDay"><p class="hint">退任の効力が生じた日ではなく、最後に在任していた日です。</p></div>
+            <div class="field"><label for="dqApply">申請予定日</label><input id="dqApply" type="date" data-p="dq.applyDate"></div>
+          </div>
+          <p class="err" data-err="dq" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-misc">
+        <h2 id="h-misc">⑤ 手数料・請負代金（任意）</h2>
+        <details>
+          <summary>手数料を手入力で上書きする</summary>
+          <div class="grid2">
+            <div class="field"><label for="fNew">新規登録（円）</label><input id="fNew" type="text" inputmode="numeric" autocomplete="off" data-p="fee.new" placeholder="例：22,000"></div>
+            <div class="field"><label for="fRenew">更新（円）</label><input id="fRenew" type="text" inputmode="numeric" autocomplete="off" data-p="fee.renew" placeholder="例：12,000"></div>
+            <div class="field"><label for="fChange">変更・再交付（円）</label><input id="fChange" type="text" inputmode="numeric" autocomplete="off" data-p="fee.change" placeholder="例：2,200"></div>
+            <div class="field"><label for="fNotice">通知・届出（円）</label><input id="fNotice" type="text" inputmode="numeric" autocomplete="off" data-p="fee.notice" placeholder="例：0"></div>
+          </div>
+        </details>
+        <div class="grid2" style="margin-top:8px">
+          <div class="field"><label for="cAmount">工事1件の請負代金（税込・円）</label><input id="cAmount" type="text" inputmode="numeric" autocomplete="off" data-p="contract.amount" placeholder="例：3,000,000"></div>
+          <div class="field"><label for="cSupplied">注文者支給材料の市場価格（円）</label><input id="cSupplied" type="text" inputmode="numeric" autocomplete="off" data-p="contract.supplied" placeholder="例：2,500,000"></div>
+        </div>
+        <p class="err" data-err="contract" role="alert" hidden></p>
+        <p class="hint">500万円の線（建設業許可が必要な規模か）の参考判定です。区分の判定は許可の有無で行います。</p>
+      </section>
+    </div>
+
+    <div class="outputs" id="results" tabindex="-1">
+      <div class="resultbar">
+        <button type="button" class="btn" id="copy" data-act="copy">結果をコピー</button>
+        <span class="note" id="copy-note"></span>
+      </div>
+      <div id="result-body"></div>
+      <p class="visually-hidden" id="live" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>手順は3つです。まず①で行う電気工事の範囲と建設業許可の有無を選びます。次に②で電気工事の作業を管理する営業所を追加し、都道府県・一般用や自家用の有無・手元の測定器具を選びます。最後に③で主任電気工事士の候補者を入力します。入力すると右側（スマホでは下）に結果がすぐ出ます。</p>
+    <p>例：建設業許可がなく、東京都の営業所1か所で住宅の電気工事を行う場合は「登録電気工事業者・東京都知事・主任電気工事士1名が必要」と出ます。第二種電気工事士の免状交付日と勤務期間を入れると、実務3年を満たす日と「あと何か月」が分かります。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>区分は、工事の範囲（一般用を含むか、自家用だけか）と建設業許可の有無の組み合わせで決まります。一般用を含み許可がなければ登録、自家用だけで許可がなければ通知、許可があればそれぞれみなし登録・みなし通知です。根拠は電気工事業の業務の適正化に関する法律（電気工事業法）の3条・17条の2・34条です。申請先は、営業所が1つの都道府県なら知事、複数なら経済産業大臣（1つの産業保安監督部の管轄内だけなら監督部長）です。</p>
+    <p>主任電気工事士は、一般用電気工事を行う営業所ごとに1名が必要で、兼務はできません（法19条）。第二種電気工事士は、免状の交付を受けた後に電気工事に関して3年以上の実務が必要です。このツールは、結合した期間ごとの満了月数の合計が36か月以上であること（方式A）と、日数の合計が1,096日以上であること（方式B）の両方を満たした日を到達日にします。公式に数え方の定めが見つからないため、遅い側に寄せた「ツール独自の安全側計算」です。</p>
+    <p>計算例：第二種の免状交付が2024年1月10日で、その日から登録業者に勤務し続けている場合、基準日2026年12月9日では35か月・1,065日で未到達です。到達日は2027年1月9日（あと1か月）になります。通知の期限は、開始予定日の11日前（開始が2027年4月1日なら2027年3月21日）を余裕をもった目安として表示します。</p>
+
+    <h2>注意点</h2>
+    <p>結果は目安です。登録の可否や書類の要否は、申請先の都道府県・産業保安監督部の判断が優先されます。次の点は公式資料どうしで扱いが分かれるか、公式の定めが見つからないため、断定せず要確認として表示しています。</p>
+    <ul>
+      <li>実務に数える工事の範囲（国の要領は500kW未満の自家用を含み、愛知県は一般用のみ）</li>
+      <li>経験の証明者の条件（登録業者に限るか、雇用関係が必要か）と、ネオン・特殊電気工事の期間の扱い</li>
+      <li>期間の数え方、通知の「10日前まで」の数え方、初回登録の満了日の数え方</li>
+      <li>派遣社員を主任にできるか、県ごとの手数料、更新申請の受付開始時期</li>
+    </ul>
+    <p>欠格の判定は法6条1項1〜3号を対象にし、事業停止中に廃止した場合（4号）は含みません。標識の記載事項など細かな手続は扱いません。法令は改正されることがあるため、申請前に最新の公式資料を確認してください。</p>
+
+    <h2>よくある質問</h2>
+    <h3>電気工事業の登録と通知の違いは何ですか？</h3>
+    <p>登録は一般用電気工事を行う事業者が受ける手続で、有効期間は5年です。通知は自家用電気工事だけを行う事業者が営業開始の10日前までに出す手続で、更新はありません。建設業許可を持つ場合は、登録・通知の代わりにみなし登録・みなし通知の届出になります。</p>
+    <h3>主任電気工事士の実務3年はいつ満たしますか？</h3>
+    <p>第二種電気工事士の免状交付日以降の、電気工事の実務を通算して3年以上です。交付前の期間は数えず、空白期間は加算しません。③に免状交付日と勤務期間を入力すると、到達日とあと何か月かが出ます。どこまで算入できるかは申請先の判断なので、要確認の表示を見て確認してください。</p>
+    <h3>みなし登録電気工事業者とは何ですか？</h3>
+    <p>建設業法の許可を受けた建設業者が電気工事を行う場合の扱いです。登録は不要ですが、開始の届出が必要で、一般用電気工事を行う営業所には主任電気工事士を置く必要があります。更新はありません。</p>
+    <h3>営業所に備え付ける器具は何ですか？</h3>
+    <p>一般用だけの営業所は、絶縁抵抗計・接地抵抗計・回路計の3種です。自家用電気工事を行う営業所は、これに低圧検電器・高圧検電器・継電器試験装置・絶縁耐力試験装置を加えた7種です。継電器試験装置と絶縁耐力試験装置は、必要なときに使える借用などの措置があれば足ります。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var PREFS = ["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+  var BUREAU = {};
+  function setB(name, list) { list.forEach(function (p) { BUREAU[p] = name; }); }
+  setB("北海道産業保安監督部", ["北海道"]);
+  setB("関東東北産業保安監督部", ["青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","山梨県"]);
+  setB("中部近畿産業保安監督部", ["長野県","富山県","石川県","福井県","岐阜県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県"]);
+  setB("中国四国産業保安監督部", ["鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県"]);
+  setB("九州産業保安監督部", ["福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県"]);
+  setB("内閣府沖縄総合事務局", ["沖縄県"]);
+  var TOHOKU = ["青森県","岩手県","宮城県","秋田県","山形県","福島県","新潟県"];
+  var SPLIT_PREF = { "静岡県": ["関東東北産業保安監督部", "中部近畿産業保安監督部"] };
+  var KINKI = ["福井県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県"];
+
+  var INSTR = { resist: "絶縁抵抗計", earth: "接地抵抗計", circuit: "回路計（抵抗・交流電圧）", lowv: "低圧検電器", highv: "高圧検電器", relay: "継電器試験装置", dielectric: "絶縁耐力試験装置" };
+  var INSTR3 = ["resist", "earth", "circuit"];
+  var INSTR7 = INSTR3.concat(["lowv", "highv", "relay", "dielectric"]);
+
+  var KIND_LABEL = { REGISTERED: "登録電気工事業者", NOTIFIED: "通知電気工事業者", DEEMED_REGISTERED: "みなし登録電気工事業者", DEEMED_NOTIFIED: "みなし通知電気工事業者", NONE: "登録等不要" };
+  var KIND_PROC = {
+    REGISTERED: "登録（有効期間5年・更新あり）。営業を始める前に登録を受けます。",
+    NOTIFIED: "開始通知（更新なし）。事業開始日の10日前までに通知します。",
+    DEEMED_REGISTERED: "開始の届出（更新なし）。開始後、遅滞なく届け出ます。",
+    DEEMED_NOTIFIED: "開始の通知（更新なし）。開始後、遅滞なく通知します。",
+    NONE: "電気工事業法の登録・通知・届出は不要です。"
+  };
+
+  /* ---------- 日付（通し日数。時差・夏時間に依存しない） ---------- */
+  function daysFromCivil(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400);
+    var yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function civilFromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097);
+    var doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400;
+    var doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153);
+    var d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp + (mp < 10 ? 3 : -9);
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+  function fmtDate(v) { var c = civilFromDays(v); return pad(c.y, 4) + "-" + pad(c.m, 2) + "-" + pad(c.d, 2); }
+  function addDays(v, n) { return v + n; }
+  function addMonthsClamp(v, n) {
+    var c = civilFromDays(v);
+    var total = c.y * 12 + (c.m - 1) + n;
+    var ny = Math.floor(total / 12), nm = total - ny * 12 + 1;
+    return daysFromCivil(ny, nm, Math.min(c.d, dim(ny, nm)));
+  }
+  /** n か月後の満了日（含む）。応当日があれば応当日の前日、なければその月の末日（遅い側＝安全側） */
+  function monthEndInclusive(v, n) {
+    var c = civilFromDays(v);
+    var total = c.y * 12 + (c.m - 1) + n;
+    var ny = Math.floor(total / 12), nm = total - ny * 12 + 1;
+    var last = dim(ny, nm);
+    return c.d <= last ? daysFromCivil(ny, nm, c.d) - 1 : daysFromCivil(ny, nm, last);
+  }
+  function monthsFull(s, e) {
+    if (e < s) return 0;
+    var c1 = civilFromDays(s), c2 = civilFromDays(e);
+    var m = (c2.y - c1.y) * 12 + (c2.m - c1.m) + 1;
+    while (m > 0 && monthEndInclusive(s, m) > e) m--;
+    return m;
+  }
+  function parseDate(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/^\s+|\s+$/g, "");
+    if (s === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(s);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2026-12-09 の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2200) return { ok: false, error: "年が範囲外です。", fix: "1900〜2200年の範囲で入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月は存在しません。", fix: "月は1〜12で入力してください。" };
+    var last = dim(y, mo);
+    if (d < 1 || d > last) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではありません。", fix: "2月は28日までです。日付を直してください。" };
+      return { ok: false, error: y + "年" + mo + "月は" + last + "日までです。", fix: "日付を直してください。" };
+    }
+    return { ok: true, v: daysFromCivil(y, mo, d) };
+  }
+  /** 日付欄を読む。空は {empty:true}。エラーには欄の名前を付ける */
+  function readDate(s, label) {
+    var r = parseDate(s);
+    if (r.ok || r.empty) return r;
+    return { ok: false, error: label + "：" + r.error, fix: r.fix };
+  }
+  function diffYM(from, to) {
+    var m = 0;
+    while (addMonthsClamp(from, m + 1) <= to) m++;
+    return { months: m, days: to - addMonthsClamp(from, m) };
+  }
+  function parseMoney(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/[\s,，円]/g, "");
+    if (s === "") return { ok: false, empty: true };
+    if (/^-/.test(s)) return { ok: false, error: "負の金額は使えません。", fix: "0以上の金額を半角数字で入力してください。" };
+    if (!/^\d+$/.test(s)) return { ok: false, error: "金額として読み取れません。", fix: "円の整数を半角数字で入力してください（例：3,000,000）。" };
+    var v = Number(s);
+    if (v > 1e12) return { ok: false, error: "金額が大きすぎます。", fix: "1兆円以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /* ---------- 区分判定 ---------- */
+  function uniq(a) { var o = []; a.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; }
+  var EXTRA_WORK = ["aircon_install", "branch_circuit_add", "trunk", "outdoor_wiring", "solar", "voltage200"];
+  var EXTRA_LABEL = { aircon_install: "エアコンの設置・移設・撤去", branch_circuit_add: "分岐回路の増設等", trunk: "幹線工事", outdoor_wiring: "屋側・屋外配線", solar: "太陽電池パネル設置", voltage200: "200V以上の工事" };
+
+  function authorityOf(offices) {
+    var prefs = uniq((offices || []).map(function (o) { return o.pref; }).filter(function (p) { return p; }));
+    var a = { type: "unknown", text: "要確認（電気工事の作業の管理を行う営業所がありません）", prefs: prefs, notes: [] };
+    if (prefs.length === 0) return a;
+    if (prefs.length === 1) { a.type = "governor"; a.text = prefs[0] + "知事"; return a; }
+    var split = prefs.filter(function (p) { return SPLIT_PREF[p]; });
+    var combos = [[]];
+    prefs.forEach(function (p) {
+      var opts = SPLIT_PREF[p] || [BUREAU[p] || ""];
+      var nx = [];
+      combos.forEach(function (c) { opts.forEach(function (o) { nx.push(c.concat([o])); }); });
+      combos = nx;
+    });
+    var outcomes = uniq(combos.map(function (c) {
+      var bs = uniq(c);
+      return bs.length === 1 && bs[0] && bs[0].indexOf("産業保安監督部") >= 0 ? bs[0] + "長" : "経済産業大臣";
+    }));
+    if (split.length && outcomes.length > 1) {
+      a.type = "ambiguous"; a.text = "要確認（" + outcomes.join("または") + "）";
+      a.notes.push("静岡県は市町村によって管轄の産業保安監督部が分かれます（東部・伊豆の一部は関東東北、静岡市・浜松市など中部・西部は中部近畿）。都道府県だけでは申請先を確定できず、営業所の市町村によって「" + outcomes.join("」または「") + "」のどちらかになります。確認先：産業保安監督部。");
+      return a;
+    }
+    var bureaus = uniq(prefs.map(function (p) { return SPLIT_PREF[p] ? "" : (BUREAU[p] || ""); }));
+    if (split.length) bureaus = outcomes[0] === "経済産業大臣" ? ["", ""] : [outcomes[0].slice(0, -1)];
+    if (bureaus.length === 1 && bureaus[0] && bureaus[0].indexOf("産業保安監督部") >= 0) {
+      a.type = "bureau"; a.text = bureaus[0] + "長";
+      a.notes.push("営業所がすべて1つの産業保安監督部の管轄内のため、経済産業大臣の権限が監督部長に委任される範囲です（令2条1項）。窓口は産業保安監督部に確認してください。");
+      if (prefs.some(function (p) { return TOHOKU.indexOf(p) >= 0 || KINKI.indexOf(p) >= 0; })) {
+        a.notes.push("東北支部・近畿支部の取扱い（申請の窓口）は要確認です。");
+      }
+      if (split.length) a.notes.push("静岡県は市町村で管轄が分かれますが、営業所がどちらの管轄でも結論は同じです。");
+      return a;
+    }
+    a.type = "minister"; a.text = "経済産業大臣";
+    a.notes.push("営業所が複数の産業保安監督部の管轄にまたがるため、経済産業大臣の登録等になります。");
+    return a;
+  }
+
+  function classify(input) {
+    input = input || {};
+    var wt = input.workTypes || [], flags = input.flags || {}, hasPermit = !!input.hasPermit;
+    var reasons = [], notes = [];
+    var none = function (rs) {
+      return { kind: "NONE", label: KIND_LABEL.NONE, procedure: KIND_PROC.NONE, authority: { type: "none", text: "—", prefs: [], notes: [] }, reasons: rs, notes: ["一度でも請負で自ら電気工事の作業をした場合は、登録（または通知）が必要になります。"], overridden: false };
+    };
+    if (flags.selfWorkOnly) return none(["他人の依頼を受けない自己工事のため、登録等は不要です（法2条1項の「業として」にあたりません）。"]);
+    if (flags.allSubcontracted) return none(["請け負った工事を全部下請に出し、自分では作業しない場合は、登録等は不要です。"]);
+    if (flags.employeeOnly) return none(["登録業者に雇われて従事するだけの場合は、自分では登録等が不要です（下請になる場合は登録が必要）。"]);
+    var extra = EXTRA_WORK.filter(function (w) { return wt.indexOf(w) >= 0; });
+    var sc = input.scope, overridden = false;
+    if (sc === "minor_only" || sc === "not_electrical_work_only" || sc === "sales_incidental_only") {
+      if (extra.length) {
+        sc = "general_included"; overridden = true;
+        notes.push("選んだ作業（" + extra.map(function (w) { return EXTRA_LABEL[w]; }).join("・") + "）は軽微な工事・販売付随・500kW以上のみには当たらないため、登録が必要な側で判定しています。");
+      } else if (sc === "minor_only") {
+        return none(["軽微な工事（電気工事士法施行令1条の6の類型）だけを行う場合は、電気工事にあたらず登録等は不要です。"]);
+      } else if (sc === "not_electrical_work_only") {
+        return none(["最大電力500kW以上の需要設備・発電所・変電所の工事は電気工事士法上の電気工事にあたらず、電気工事業法の登録等は不要です。"]);
+      } else {
+        return none(["家庭用電気機械器具（200V未満）の販売に付随する局部的な工事を電気工事士が行うだけなら登録等は不要です。分岐回路の増設・幹線・屋側屋外配線・太陽電池・他者からの受託工事は対象外で、登録が必要になります。"]);
+      }
+    } else if (sc === "self_use_only" && wt.indexOf("aircon_install") >= 0) {
+      sc = "general_included"; overridden = true;
+      notes.push("エアコンの設置・移設・撤去の請負は一般用電気工事にあたるため、一般用を含むとして判定しています。");
+    }
+    var kind;
+    if (sc === "self_use_only") kind = hasPermit ? "DEEMED_NOTIFIED" : "NOTIFIED";
+    else kind = hasPermit ? "DEEMED_REGISTERED" : "REGISTERED";
+    if (kind === "REGISTERED") reasons.push("一般用電気工事を含み、建設業許可がないため、登録電気工事業者です（法3条）。");
+    if (kind === "NOTIFIED") reasons.push("自家用電気工事だけで、建設業許可がないため、通知電気工事業者です（法17条の2）。");
+    if (kind === "DEEMED_REGISTERED") reasons.push("一般用電気工事を含み、建設業許可があるため、みなし登録電気工事業者です（法34条2項）。");
+    if (kind === "DEEMED_NOTIFIED") reasons.push("自家用電気工事だけで、建設業許可があるため、みなし通知電気工事業者です（法34条3項）。");
+    if (hasPermit) notes.push("みなし区分は建設業許可がある間の扱いです。許可が失効・廃止になって営業を続ける場合は、改めて登録（または通知）が必要になる可能性があります。手続の具体は申請先に確認してください。");
+    if (kind === "REGISTERED") notes.push("登録電気工事業者が建設業者になった場合、その登録は効力を失い、みなし登録の届出に切り替わります（法34条6項）。");
+    return { kind: kind, label: KIND_LABEL[kind], procedure: KIND_PROC[kind], authority: authorityOf(input.offices), reasons: reasons, notes: notes, overridden: overridden };
+  }
+
+  /* ---------- 実務3年（ツール独自の安全側計算） ---------- */
+  var NEED_MONTHS = 36, NEED_DAYS = 1096;
+  var METHOD = "ツール独自の安全側計算：方式A（結合した期間ごとの満了月数の合計が36か月以上）と方式B（日数の合計が1,096日以上）の両方を満たした日を到達日としています。";
+
+  function totalsAt(ivs, d) {
+    var a = 0, b = 0;
+    ivs.forEach(function (iv) {
+      if (iv.s > d) return;
+      var e2 = iv.ongoing ? d : Math.min(iv.e, d);
+      if (e2 < iv.s) return;
+      a += monthsFull(iv.s, e2);
+      b += e2 - iv.s + 1;
+    });
+    return { a: a, b: b };
+  }
+  function okAt(ivs, d) { var t = totalsAt(ivs, d); return t.a >= NEED_MONTHS && t.b >= NEED_DAYS; }
+
+  function experience(p, opt) {
+    opt = opt || {};
+    if (Number(p.licenseType) !== 2) return { ok: true, notNeeded: true };
+    var base = parseDate(opt.baseDate);
+    if (!base.ok) return base.empty ? { ok: false, error: "計算の基準日が未入力です。", fix: "基準日を入力してください。" } : { ok: false, error: "基準日：" + base.error, fix: base.fix };
+    var lic = readDate(p.licenseDate, "免状交付日");
+    if (lic.empty) return { ok: false, error: "第二種電気工事士の免状交付日が未入力です。", fix: "免状交付日を入力してください（実務は交付日以降だけ数えます）。" };
+    if (!lic.ok) return lic;
+    if (lic.v > base.v) return { ok: false, error: "免状交付日が基準日より後になっています。", fix: "免状交付日か基準日を直してください。" };
+    var national = !!opt.nationalBasis;
+    var role = p.role;
+    var segs = [], excluded = [];
+    var periods = p.periods || [];
+    for (var i = 0; i < periods.length; i++) {
+      var pr = periods[i], tag = "勤務期間" + (i + 1) + "：";
+      var blank = !pr.start && !pr.end && !pr.employerRegStart && !pr.employerRegEnd;
+      if (blank) continue;
+      var s0 = readDate(pr.start, tag + "開始日");
+      if (s0.empty) return { ok: false, error: tag + "開始日が未入力です。", fix: "開始日を入力してください。" };
+      if (!s0.ok) return s0;
+      var e0 = readDate(pr.end, tag + "終了日");
+      if (!e0.ok && !e0.empty) return e0;
+      var rs = readDate(pr.employerRegStart, tag + "雇用主の登録開始日");
+      if (!rs.ok && !rs.empty) return rs;
+      var re = readDate(pr.employerRegEnd, tag + "雇用主の登録終了日");
+      if (!re.ok && !re.empty) return re;
+      if (s0.v > base.v) return { ok: false, error: tag + "開始日が基準日より後になっています。", fix: "基準日以前の日付にしてください。" };
+      if (e0.ok && e0.v < s0.v) return { ok: false, error: tag + "開始日が終了日より後になっています。", fix: "開始日と終了日を入れ替えるなど、日付を直してください。" };
+      if (e0.ok && e0.v > base.v) return { ok: false, error: tag + "終了日が基準日より後（未来）になっています。", fix: "基準日以前の日付にしてください。現在も勤務中なら終了日を空にします。" };
+      var ongoing = !e0.ok;
+      var s = s0.v, e = e0.ok ? e0.v : base.v;
+      var wholeDays = e - s + 1;
+      var kindOk = pr.workKind === undefined || pr.workKind === "general" || pr.workKind === "mixed" || (national && (pr.workKind === "self_use_lt500" || pr.workKind === "neon_special"));
+      var why = null;
+      if (!kindOk) why = pr.workKind === "neon_special" ? "ネオン・特殊電気工事のため、既定（安全側）では算入しません（U3）。" : "自家用（500kW未満）のみの工事のため、既定（一般用のみ算入）では算入しません（U1）。";
+      else if (pr.employerRegistered === false) why = "雇用主が登録・届出業者でない（または不明）ため算入しません（U2）。";
+      else if (pr.isSubcontract) why = "下請・委託による工事のため算入しません（U2）。";
+      else if (pr.isEmployee === false && role !== "owner" && role !== "officer") why = "雇用関係がないため算入しません（U2）。";
+      if (why) { excluded.push({ index: i + 1, days: wholeDays, reason: why }); continue; }
+      var s1 = Math.max(s, lic.v);
+      if (rs.ok) s1 = Math.max(s1, rs.v);
+      var e1 = e;
+      if (re.ok && re.v < e1) { e1 = re.v; ongoing = false; }
+      if (e1 < s1) { excluded.push({ index: i + 1, days: wholeDays, reason: "免状交付日より前、または雇用主の登録期間外のため算入しません。" }); continue; }
+      var removed = wholeDays - (e1 - s1 + 1);
+      if (removed > 0) excluded.push({ index: i + 1, days: removed, reason: "免状交付日より前、または雇用主の登録期間外の部分（" + removed + "日）は算入しません。" });
+      segs.push({ s: s1, e: e1, ongoing: ongoing });
+    }
+    segs.sort(function (a, b) { return a.s - b.s || a.e - b.e; });
+    var ivs = [];
+    segs.forEach(function (sg) {
+      var cur = ivs[ivs.length - 1];
+      if (cur && sg.s <= cur.e + 1) {
+        if (sg.e > cur.e) { cur.e = sg.e; cur.ongoing = sg.ongoing; }
+        else if (sg.e === cur.e) cur.ongoing = cur.ongoing || sg.ongoing;
+      } else ivs.push({ s: sg.s, e: sg.e, ongoing: sg.ongoing });
+    });
+    var now = totalsAt(ivs, base.v);
+    var reached = now.a >= NEED_MONTHS && now.b >= NEED_DAYS;
+    var hasOngoing = ivs.some(function (iv) { return iv.ongoing; });
+    var reachSerial = null;
+    if (ivs.length) {
+      var lo = ivs[0].s, hi = hasOngoing ? base.v + 1500 : base.v;
+      if (okAt(ivs, hi)) {
+        while (lo < hi) { var mid = Math.floor((lo + hi) / 2); if (okAt(ivs, mid)) hi = mid; else lo = mid + 1; }
+        reachSerial = lo;
+      }
+    }
+    var res = {
+      ok: true, monthsA: now.a, daysB: now.b, reached: reached, ongoing: hasOngoing,
+      reachDate: reachSerial === null ? null : fmtDate(reachSerial),
+      remaining: null, shortfall: null, excluded: excluded, method: METHOD, basis: national ? "national" : "safe"
+    };
+    if (reachSerial !== null && reachSerial > base.v) res.remaining = diffYM(base.v, reachSerial);
+    if (reachSerial === null) res.shortfall = { months: Math.max(0, NEED_MONTHS - now.a), days: Math.max(0, NEED_DAYS - now.b) };
+    return res;
+  }
+  function experienceBoth(p, opt) {
+    opt = opt || {};
+    var s = experience(p, { baseDate: opt.baseDate, nationalBasis: false });
+    var n = experience(p, { baseDate: opt.baseDate, nationalBasis: true });
+    var differs = !!(s.ok && n.ok && !s.notNeeded && (s.reached !== n.reached || s.reachDate !== n.reachDate || s.daysB !== n.daysB));
+    return { safe: s, national: n, differs: differs };
+  }
+
+  /* ---------- 主任電気工事士 ---------- */
+  /** 括弧が必須：第一種でも欠格・監査役なら主任になれない */
+  function isQualified(p, exp) {
+    return !p.disqualified && p.role !== "auditor" && (Number(p.licenseType) === 1 || (Number(p.licenseType) === 2 && !!exp && !!exp.reached));
+  }
+  function chief(kind, offices, persons, opt) {
+    opt = opt || {};
+    offices = offices || []; persons = persons || [];
+    var specific = offices.filter(function (o) { return o.doesGeneral; });
+    var required = (kind === "REGISTERED" || kind === "DEEMED_REGISTERED") ? specific.length : 0;
+    var notes = [], upcoming = [], uncounted = [];
+    var firm = [], disp = [];
+    persons.forEach(function (p) {
+      var exp = Number(p.licenseType) === 2 ? experience(p, { baseDate: opt.baseDate, nationalBasis: opt.nationalBasis }) : null;
+      var reachedExp = exp && exp.ok ? exp : null;
+      var q = isQualified(p, reachedExp);
+      var nm = p.name || "候補者";
+      if (!q) {
+        var why = p.disqualified ? "欠格事由（法6条1項1〜4号）に該当するため主任になれません。" : p.role === "auditor" ? "法人の監査役は主任になれません。" : (exp && !exp.ok) ? "入力に誤りがあるため判定できません。" : "第二種で実務3年に未到達です。";
+        uncounted.push({ name: nm, reason: why });
+        if (Number(p.licenseType) === 2 && !p.disqualified && p.role !== "auditor" && reachedExp && reachedExp.reachDate) upcoming.push({ name: nm, date: reachedExp.reachDate });
+        return;
+      }
+      (p.role === "dispatched" ? disp : firm).push(p);
+    });
+    upcoming.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var filled = {};
+    var specIds = specific.map(function (o) { return o.id; });
+    function assign(list, tag) {
+      var got = [], rest = [];
+      list.forEach(function (p) {
+        if (p.officeId && specIds.indexOf(p.officeId) >= 0 && !filled[p.officeId]) { filled[p.officeId] = p; got.push({ officeId: p.officeId, person: p, dispatched: tag }); }
+        else rest.push(p);
+      });
+      rest.forEach(function (p) {
+        if (p.officeId) return;
+        for (var i = 0; i < specIds.length; i++) if (!filled[specIds[i]]) { filled[specIds[i]] = p; got.push({ officeId: specIds[i], person: p, dispatched: tag }); return; }
+      });
+      return got;
+    }
+    var gotFirm = assign(firm, false);
+    var gotDisp = assign(disp, true);
+    var firmN = Math.min(required, gotFirm.length), pend = Math.min(Math.max(0, required - firmN), gotDisp.length);
+    if (gotFirm.some(function (g) { return g.person.role === "owner" || g.person.role === "officer"; })) {
+      notes.push("事業主本人・法人の役員が主として従事する営業所は、別の主任電気工事士を選ばなくてよい扱いです（法19条2項）。従事する営業所の指定を確認してください。");
+    }
+    if (pend > 0) notes.push("派遣社員を主任にできるかは申請先の判断が分かれます（愛知県は継続所属を確認できれば可、国の手引きは雇用証明を求めます）。不足を0にせず、申請先に確認してください。");
+    return {
+      required: required, assigned: gotFirm.slice(0, required), pendingDispatched: pend,
+      shortage: Math.max(0, required - firmN), shortageIfDispatchOk: Math.max(0, required - firmN - pend),
+      upcoming: upcoming, uncounted: uncounted, notes: notes
+    };
+  }
+
+  /* ---------- 備付器具 ---------- */
+  function instrumentCheck(o) {
+    var req = o.doesSelfUse ? INSTR7 : INSTR3;
+    var has = o.instruments || [];
+    var missing = [], borrowed = [];
+    req.forEach(function (k) {
+      if (has.indexOf(k) >= 0) return;
+      if ((k === "relay" && o.borrowRelay) || (k === "dielectric" && o.borrowDielectric)) borrowed.push(k);
+      else missing.push(k);
+    });
+    return { required: req.slice(), missing: missing, borrowed: borrowed };
+  }
+
+  /* ---------- 期限 ---------- */
+  function oneDate(s, label, fn) {
+    var r = readDate(s, label);
+    if (!r.ok) return r;
+    return fn(r.v);
+  }
+  function noticeDeadline(s) {
+    return oneDate(s, "営業の開始予定日", function (v) {
+      return { ok: true, date: fmtDate(v - 11), legalDate: fmtDate(v - 10), rule: "開始予定日の11日前（余裕をもった目安）",
+        note: "法令上は「事業開始日の10日前まで」です。数え方の定めが見つからないため、丸10日の余裕を確保する日を表示しています。ちょうど10日前（" + fmtDate(v - 10) + "）の提出を、期限切れと断定するものではありません。" };
+    });
+  }
+  function changeDeadline(s) { return oneDate(s, "変更日", function (v) { return { ok: true, date: fmtDate(v + 30), rule: "変更の日から30日以内（法10条1項）" }; }); }
+  function abolishDeadline(s) { return oneDate(s, "廃止日", function (v) { return { ok: true, date: fmtDate(v + 30), rule: "廃止の日から30日以内（法11条）" }; }); }
+  function appointDeadline(s) { return oneDate(s, "主任が欠けたと知った日", function (v) { return { ok: true, date: fmtDate(v + 14), rule: "知った日から2週間以内に選任（法19条3項）" }; }); }
+  function initialExpiry(reg, cert) {
+    var c = readDate(cert, "登録証の満了日");
+    if (c.ok) return { ok: true, date: fmtDate(c.v), provisional: false, note: "登録証に記載された満了日です。" };
+    if (!c.empty) return c;
+    var r = readDate(reg, "登録日");
+    if (r.empty) return { ok: false, empty: true };
+    if (!r.ok) return r;
+    return { ok: true, date: fmtDate(addMonthsClamp(r.v, 60) - 1), provisional: true, note: "登録日＋5年−1日で仮に計算した早めの日付です。初回の満了日の数え方は未確認のため、登録証で確認してください。" };
+  }
+  function renewPeriod(prev) {
+    var r = readDate(prev, "従前の満了日");
+    if (!r.ok) return r;
+    var st = r.v + 1;
+    return { ok: true, start: fmtDate(st), end: fmtDate(addMonthsClamp(st, 60) - 1) };
+  }
+  function renewalGuide(exp) {
+    var r = readDate(exp, "満了日");
+    if (!r.ok) return r;
+    return { ok: true, date: fmtDate(addMonthsClamp(r.v, -1)), note: "福岡県は概ね1か月前から受付、愛知県は約1か月前までの手続を推奨しています。国の定めは見つからないため目安です。法令上の締切は満了日までです。" };
+  }
+  function disqualification(o) {
+    var d = readDate(o.date, "処分日（刑は執行終了日）");
+    if (d.empty) return { ok: false, empty: true };
+    if (!d.ok) return d;
+    var ap = readDate(o.applyDate, "申請予定日");
+    if (!ap.ok && !ap.empty) return ap;
+    var kind = o.kind;
+    if (kind === "fine_other") return { ok: true, applicable: false, disqualified: false, freeDate: null, reason: "電気工事業法・電気工事士法3条1〜3項・電気用品安全法28条1項の違反以外の罰金（道路交通法など）は、法6条1項1号の欠格事由に当たりません。" };
+    var applicable = true;
+    if (kind === "corp_officer") {
+      var ol = readDate(o.officerLastDay, "役員として在任した最後の日");
+      if (ol.empty) return { ok: false, error: "役員として在任した最後の日が未入力です。", fix: "最後に在任していた日を入力してください。" };
+      if (!ol.ok) return ol;
+      applicable = ol.v >= d.v - 30;
+    }
+    if (!applicable) return { ok: true, applicable: false, disqualified: false, freeDate: null, reason: "取消し処分の日前30日以内に役員でなかったため、法6条1項3号に当たりません。" };
+    var free = addMonthsClamp(d.v, 24) + 1;
+    return { ok: true, applicable: true, disqualified: ap.ok ? ap.v < free : false, freeDate: fmtDate(free), reason: "処分日（刑は執行終了日）の翌日から2年を経過するまでは欠格です。" };
+  }
+
+  /* ---------- 請負代金・手数料 ---------- */
+  function permitScale(amount, supplied) {
+    var a = parseMoney(amount);
+    if (a.empty) return { ok: false, empty: true };
+    if (!a.ok) return a;
+    var s = parseMoney(supplied);
+    if (!s.ok && !s.empty) return s;
+    var total = a.value + (s.ok ? s.value : 0);
+    return { ok: true, total: total, needsPermit: total >= 5000000,
+      note: "請負代金＋注文者支給材料の市場価格（運送賃を含む）を、消費税込みで見ます。500万円以上は建設業許可が必要な規模です（建設業法施行令1条の2）。分割契約は合計で判断します。区分の判定は許可の有無で行い、金額では決めません。" };
+  }
+  var FEE = {
+    "愛知県": { nw: 22000 }, "香川県": { nw: 22000, rn: 12000 }, "京都府": { nw: 22000, rn: 12000, ch: 2200, dn: 0 },
+    "福岡県": { nw: 22000, rn: 12000, ch: 2200 }, "群馬県": { nw: 22000 }, "埼玉県": { nt: 0 }
+  };
+  function fees(o) {
+    var kind = o.kind, type = o.authority && o.authority.type, pref = o.pref, ov = o.override || {};
+    var items = {};
+    if (kind === "NONE") return { items: items };
+    var big = type === "minister" || type === "bureau" || type === "ambiguous";
+    var amb = type === "ambiguous" ? "（申請先が大臣・監督部長のどちらでも同額）" : "";
+    var tbl = FEE[pref] || {};
+    function put(key, label, amount, note) {
+      var r = parseMoney(ov[key]);
+      if (r.ok) items[key] = { label: label, amount: r.value, status: "override", note: "手入力の金額です。" };
+      else items[key] = { label: label, amount: amount === undefined ? null : amount, status: amount === undefined || amount === null ? "unconfirmed" : "confirmed", note: note || "" };
+    }
+    if (kind === "REGISTERED") {
+      if (big) {
+        put("new", "新規登録", 90000, "登録免許税（経済産業省の手引き）" + amb);
+        put("renew", "更新登録", 14400, "電子申請は11,800円（施行令1条）" + amb);
+        put("change", "登録証の訂正・再交付", 2150, "電子申請は1,150円（施行令1条）" + amb);
+      } else {
+        put("new", "新規登録", tbl.nw, tbl.nw !== undefined ? "県の案内で確認した金額" : "この県の金額は未確認です");
+        put("renew", "更新登録", tbl.rn, tbl.rn !== undefined ? "県の案内で確認した金額" : "この県の金額は未確認です");
+        put("change", "登録証の訂正・再交付", tbl.ch, tbl.ch !== undefined ? "県の案内で確認した金額" : "この県の金額は未確認です");
+      }
+    } else if (kind === "NOTIFIED") {
+      put("notice", "開始通知", big ? undefined : tbl.nt, big ? "国の区分ですが金額は未確認です" : tbl.nt !== undefined ? "埼玉県の案内で無料と確認" : "この県の金額は未確認です");
+    } else {
+      var z = big ? 0 : tbl.dn;
+      put("notice", "開始の届出・通知", z, z !== undefined ? "手数料なし（経済産業省の一覧・京都府で確認）" + amb : "この県の金額は未確認です");
+    }
+    return { items: items };
+  }
+
+  /* ---------- 統合 ---------- */
+  function evaluate(input) {
+    input = input || {};
+    var errors = [];
+    var offices = input.offices || [], persons = input.persons || [], dates = input.dates || {};
+    var cl = classify(input);
+    var kind = cl.kind;
+    var base = parseDate(input.baseDate);
+    if (!base.ok) errors.push({ field: "baseDate", error: base.empty ? "計算の基準日が未入力です。" : "基準日：" + base.error, fix: base.empty ? "基準日を入力してください。" : base.fix });
+    var opt = { baseDate: input.baseDate, nationalBasis: !!input.nationalBasis };
+    var people = [];
+    persons.forEach(function (p, i) {
+      var nm = p.name || ("候補者" + (i + 1));
+      if (Number(p.licenseType) === 2 && base.ok) {
+        var b = experienceBoth(p, opt);
+        var chosen = opt.nationalBasis ? b.national : b.safe;
+        if (!chosen.ok) errors.push({ field: "persons." + i, error: nm + "：" + chosen.error, fix: chosen.fix });
+        people.push({ index: i, name: nm, role: p.role, licenseType: 2, both: b, chosen: chosen });
+      } else people.push({ index: i, name: nm, role: p.role, licenseType: Number(p.licenseType), both: null, chosen: null });
+    });
+    var ch = chief(kind, offices, persons, opt);
+    var instruments = null;
+    if (kind !== "NONE") instruments = offices.map(function (o, i) { var r = instrumentCheck(o); r.officeId = o.id; r.label = "営業所" + (i + 1) + (o.pref ? "（" + o.pref + "）" : ""); r.doesSelfUse = !!o.doesSelfUse; return r; });
+    var deadlines = [], cores = [];
+    var baseV = base.ok ? base.v : null;
+    function push(key, label, date, rule, extra) {
+      var it = { key: key, label: label, date: date, rule: rule, note: "", core: null, daysFromBase: (date && baseV !== null) ? parseDate(date).v - baseV : null };
+      if (extra) for (var k in extra) it[k] = extra[k];
+      deadlines.push(it);
+    }
+    var seenErr = {};
+    function dErr(path, r) { if (!r.ok && !r.empty && !seenErr[path]) { seenErr[path] = 1; errors.push({ field: path, error: r.error, fix: r.fix }); } }
+    [["regDate", "登録日"], ["certExpiry", "登録証の満了日"], ["plannedStart", "営業の開始予定日"], ["changeDate", "変更日"], ["abolishDate", "廃止日"], ["vacancyKnown", "主任が欠けたと知った日"]].forEach(function (x) { dErr("dates." + x[0], readDate(dates[x[0]], x[1])); });
+    function field(key, label, fn, use) {
+      var s = dates[key];
+      var r = readDate(s, label);
+      if (!r.ok) { dErr("dates." + key, r); return; }
+      var res = fn(s);
+      if (use) use(res);
+    }
+    if (kind === "NOTIFIED") field("plannedStart", "営業の開始予定日", noticeDeadline, function (r) { push("notice", "開始通知の提出期限（目安）", r.date, r.rule, { note: r.note, core: "U7" }); cores.push("U7"); });
+    if (kind === "DEEMED_NOTIFIED" || kind === "DEEMED_REGISTERED") field("plannedStart", "営業の開始予定日", function (s) { return { ok: true, date: null }; }, function () { push("deemedStart", "開始の届出・通知", null, "開始後、遅滞なく（日数の定めなし）"); });
+    if (kind !== "NONE") {
+      var late = kind.indexOf("DEEMED") === 0;
+      field("changeDate", "変更日", changeDeadline, function (r) { push("change", "変更の届出期限", late ? null : r.date, late ? "変更後、遅滞なく（日数の定めなし）" : r.rule); });
+      field("abolishDate", "廃止日", abolishDeadline, function (r) { push("abolish", "廃止の届出期限", late ? null : r.date, late ? "廃止後、遅滞なく（日数の定めなし）" : r.rule); });
+    }
+    if (kind === "REGISTERED" || kind === "DEEMED_REGISTERED") field("vacancyKnown", "主任が欠けたと知った日", appointDeadline, function (r) { push("appoint", "主任電気工事士の選任期限", r.date, r.rule); });
+    var ex = null;
+    if (kind === "REGISTERED") {
+      var rr = readDate(dates.regDate, "登録日"), cc = readDate(dates.certExpiry, "登録証の満了日");
+      if (!rr.ok && !rr.empty) dErr("dates.regDate", rr);
+      else if (!cc.ok && !cc.empty) dErr("dates.certExpiry", cc);
+      else {
+        ex = initialExpiry(dates.regDate, dates.certExpiry);
+        if (ex.ok) {
+          push("expiry", "登録の満了日（更新申請は満了日まで）", ex.date, "登録の有効期間は5年（法3条2項）", { note: ex.note, core: ex.provisional ? "U8" : null });
+          if (ex.provisional) cores.push("U8");
+          var g = renewalGuide(ex.date);
+          push("renewGuide", "更新申請の受付開始の目安", g.date, "満了日の1か月前（目安）", { note: g.note });
+          var np = renewPeriod(ex.date);
+          ex.next = np;
+        }
+      }
+    }
+    var dq = null;
+    if (input.dq && input.dq.kind) {
+      dq = disqualification(input.dq);
+      if (!dq.ok && !dq.empty) errors.push({ field: "dq", error: dq.error, fix: dq.fix });
+      else if (dq.ok && dq.applicable) push("dq", "欠格が解ける日（この日以降に申請可）", dq.freeDate, dq.reason, { warn: !!dq.disqualified });
+    }
+    deadlines.sort(function (a, b) {
+      if (a.date === null && b.date === null) return 0;
+      if (a.date === null) return 1;
+      if (b.date === null) return -1;
+      return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+    });
+    var secondN = people.filter(function (p) { return p.licenseType === 2; }).length;
+    if ((kind === "REGISTERED" || kind === "DEEMED_REGISTERED") && secondN > 0) ["U1", "U2", "U3", "U4"].forEach(function (u) { cores.push(u); });
+    var auth = cl.authority;
+    var fe = fees({ kind: kind, authority: auth, pref: auth.type === "governor" ? auth.prefs[0] : "", override: input.fee || {} });
+    var permit = input.contract ? permitScale(input.contract.amount, input.contract.supplied) : { ok: false, empty: true };
+    if (!permit.ok && !permit.empty) errors.push({ field: "contract", error: permit.error, fix: permit.fix });
+    return { errors: errors, classification: cl, chief: ch, people: people, instruments: instruments, deadlines: deadlines, expiry: ex, dq: dq, fees: fe, permit: permit, cores: uniq(cores), baseDate: input.baseDate, nationalBasis: !!input.nationalBasis };
+  }
+
+  function summaryText(ev) {
+    var cl = ev.classification, L = [];
+    L.push("【電気工事業の登録 判定（目安）】");
+    L.push("区分：" + cl.label + (cl.kind === "NONE" ? "" : "／申請先：" + cl.authority.text));
+    if (cl.kind !== "NONE") {
+      var ch = ev.chief;
+      L.push("主任電気工事士：必要" + ch.required + "名／不足" + ch.shortage + "名" + (ch.pendingDispatched ? "（派遣社員" + ch.pendingDispatched + "名は要確認）" : ""));
+      ev.people.forEach(function (p) {
+        if (!p.chosen || !p.chosen.ok) return;
+        var e = p.chosen;
+        L.push("実務3年（" + p.name + "）：" + (e.reached ? "基準日時点で到達（要確認）" : e.reachDate ? "到達見込み " + e.reachDate + "（要確認）" : "到達見込みなし（算入できる期間が不足）") + "／方式A " + e.monthsA + "か月・方式B " + e.daysB + "日（ツール独自の計算・" + (ev.nationalBasis ? "国基準（500kW未満の自家用・特殊電気も算入）" : "安全側基準（一般用電気工事のみ算入）") + "）");
+      });
+      (ev.instruments || []).forEach(function (r) {
+        L.push("器具（" + r.label + "）：" + (r.missing.length ? "不足 " + r.missing.map(function (k) { return INSTR[k]; }).join("・") : "不足なし"));
+      });
+      ev.deadlines.forEach(function (d) { L.push(d.label + "：" + (d.date || "遅滞なく") + (d.core ? "（仮・要確認 " + d.core + "：" + (d.core === "U8" ? "登録証の満了日で確認" : "数え方は申請先で確認") + "）" : "")); });
+    }
+    L.push("※公式で扱いが分かれる点・未確認の点は要確認です。申請先の都道府県または産業保安監督部に確認してください。");
+    return L.join("\n");
+  }
+
+  return {
+    PREFS: PREFS, METHOD: METHOD, BUREAU: BUREAU, INSTR: INSTR, INSTR3: INSTR3, INSTR7: INSTR7, KIND_LABEL: KIND_LABEL,
+    parseDate: parseDate, fmtDate: fmtDate, addDays: addDays, addMonthsClamp: addMonthsClamp, diffYM: diffYM, parseMoney: parseMoney,
+    classify: classify, experience: experience, experienceBoth: experienceBoth, isQualified: isQualified, chief: chief,
+    instrumentCheck: instrumentCheck, noticeDeadline: noticeDeadline, changeDeadline: changeDeadline, appointDeadline: appointDeadline,
+    initialExpiry: initialExpiry, renewPeriod: renewPeriod, renewalGuide: renewalGuide, disqualification: disqualification,
+    permitScale: permitScale, fees: fees, evaluate: evaluate, summaryText: summaryText
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "electrical-work-registration-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var uid = 0;
+  var lastEv = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function jp(s) {
+    var r = C.parseDate(s);
+    if (!r.ok) return s;
+    var m = /(\d+)-(\d+)-(\d+)/.exec(C.fmtDate(r.v));
+    return +m[1] + "年" + +m[2] + "月" + +m[3] + "日";
+  }
+  function yen(n) { return Number(n).toLocaleString("ja-JP") + "円"; }
+
+  function newOffice(pref) { return { id: "o" + (++uid), pref: pref || "", doesGeneral: true, doesSelfUse: false, instruments: {}, borrowRelay: false, borrowDielectric: false }; }
+  function newPeriod() { return { start: "", end: "", workKind: "general", employer: "registered", regStart: "", regEnd: "" }; }
+  function newPerson() { return { id: "p" + (++uid), name: "", role: "employee", licenseType: "2", licenseDate: "", officeId: "", disqualified: false, periods: [newPeriod()] }; }
+  function defaults() {
+    return {
+      scope: "general_included", wt: {}, flags: {}, hasPermit: "0", nationalBasis: false,
+      offices: [newOffice("東京都")], persons: [], baseDate: today(),
+      dates: {}, dq: { kind: "" }, fee: {}, contract: {}
+    };
+  }
+  var state = defaults();
+
+  /* ---------- 保存・読み込み ---------- */
+  function save() {
+    try { var s = JSON.parse(JSON.stringify(state)); delete s.baseDate; localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && v.offices && v.persons) {
+        v.baseDate = today();
+        state = v;
+        var mx = 0;
+        state.offices.forEach(function (o) { mx = Math.max(mx, parseInt(String(o.id).slice(1), 10) || 0); });
+        state.persons.forEach(function (p) { mx = Math.max(mx, parseInt(String(p.id).slice(1), 10) || 0); });
+        uid = mx;
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- 入力の読み書き ---------- */
+  function getPath(path) {
+    var o = state, ks = path.split(".");
+    for (var i = 0; i < ks.length; i++) { if (o == null) return undefined; o = o[ks[i]]; }
+    return o;
+  }
+  function setPath(path, val) {
+    var o = state, ks = path.split(".");
+    for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = {}; o = o[ks[i]]; }
+    o[ks[ks.length - 1]] = val;
+  }
+
+  function toInput() {
+    var wt = Object.keys(state.wt).filter(function (k) { return state.wt[k]; });
+    return {
+      scope: state.scope, workTypes: wt, flags: state.flags, hasPermit: state.hasPermit === "1",
+      nationalBasis: !!state.nationalBasis, baseDate: state.baseDate, dates: state.dates, dq: state.dq, fee: state.fee, contract: state.contract,
+      offices: state.offices.map(function (o) {
+        return { id: o.id, pref: o.pref, doesGeneral: !!o.doesGeneral, doesSelfUse: !!o.doesSelfUse, borrowRelay: !!o.borrowRelay, borrowDielectric: !!o.borrowDielectric,
+          instruments: Object.keys(o.instruments).filter(function (k) { return o.instruments[k]; }) };
+      }),
+      persons: state.persons.map(function (p) {
+        return { name: p.name, role: p.role, licenseType: Number(p.licenseType), licenseDate: p.licenseDate, officeId: p.officeId, disqualified: !!p.disqualified,
+          periods: p.periods.map(function (q) {
+            return { start: q.start, end: q.end, workKind: q.workKind, employerRegStart: q.regStart, employerRegEnd: q.regEnd,
+              employerRegistered: q.employer !== "unregistered", isSubcontract: q.employer === "subcontract", isEmployee: q.employer !== "notEmployee" };
+          }) };
+      })
+    };
+  }
+
+  /* ---------- 入力欄の描画（営業所・候補者） ---------- */
+  function opt(v, label, cur) { return '<option value="' + esc(v) + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + esc(label) + "</option>"; }
+  function chk(path, label, on, extraCls) {
+    return '<label class="chk ' + (extraCls || "") + '"><input type="checkbox" data-p="' + path + '"' + (on ? " checked" : "") + "><span>" + esc(label) + "</span></label>";
+  }
+  function renderOffices() {
+    var h = "";
+    state.offices.forEach(function (o, i) {
+      var pre = "offices." + i + ".";
+      h += '<div class="sub-card office" data-selfuse="' + (o.doesSelfUse ? 1 : 0) + '"><div class="sub-head"><span>営業所' + (i + 1) + '</span><button type="button" class="btn small plain" data-act="rmOffice" data-i="' + i + '">削除</button></div>';
+      h += '<div class="field"><label for="of-pref-' + i + '">所在地の都道府県</label><select id="of-pref-' + i + '" data-p="' + pre + 'pref"><option value="">選んでください</option>' + C.PREFS.map(function (p) { return opt(p, p, o.pref); }).join("") + "</select></div>";
+      h += chk(pre + "doesGeneral", "一般用電気工事を行う", o.doesGeneral);
+      h += chk(pre + "doesSelfUse", "自家用電気工事を行う", o.doesSelfUse);
+      h += '<span class="lab" style="margin-top:6px">備え付けている器具</span>';
+      C.INSTR3.forEach(function (k) { h += chk(pre + "instruments." + k, C.INSTR[k], o.instruments[k]); });
+      h += '<div class="selfonly">';
+      ["lowv", "highv", "relay", "dielectric"].forEach(function (k) { h += chk(pre + "instruments." + k, C.INSTR[k], o.instruments[k]); });
+      h += chk(pre + "borrowRelay", "継電器試験装置は、必要なときに使える借用などの措置がある", o.borrowRelay);
+      h += chk(pre + "borrowDielectric", "絶縁耐力試験装置は、必要なときに使える借用などの措置がある", o.borrowDielectric);
+      h += "</div></div>";
+    });
+    if (!state.offices.length) h = '<p class="hint">営業所がありません。追加してください。</p>';
+    $("offices").innerHTML = h;
+  }
+  var ROLES = [["owner", "事業主本人（個人事業主）"], ["officer", "法人の役員"], ["employee", "従業員（直接雇用）"], ["dispatched", "派遣社員"], ["auditor", "監査役（主任になれません）"]];
+  var KINDS = [["general", "一般用電気工事"], ["mixed", "一般用を含む（自家用との両方）"], ["self_use_lt500", "自家用（500kW未満）のみ"], ["neon_special", "特殊電気工事（ネオン・非常用予備発電装置）のみ"]];
+  var EMPLOYERS = [["registered", "登録・届出業者に雇用（または自社の本人・役員として施工）"], ["unregistered", "雇用主は未登録または不明"], ["subcontract", "下請・委託として施工"], ["notEmployee", "雇用関係なし（個人の請負など）"]];
+  function renderPersons() {
+    var h = "";
+    state.persons.forEach(function (p, i) {
+      var pre = "persons." + i + ".";
+      h += '<div class="sub-card person" data-lt="' + (String(p.licenseType) === "1" ? 1 : 2) + '"><div class="sub-head"><span>候補者' + (i + 1) + '</span><button type="button" class="btn small plain" data-act="rmPerson" data-i="' + i + '">削除</button></div>';
+      h += '<div class="grid2"><div class="field"><label for="pn-' + i + '">名前（メモ用）</label><input id="pn-' + i + '" type="text" autocomplete="off" data-p="' + pre + 'name" value="' + esc(p.name) + '" placeholder="例：山田"></div>';
+      h += '<div class="field"><label for="pr-' + i + '">立場</label><select id="pr-' + i + '" data-p="' + pre + 'role">' + ROLES.map(function (r) { return opt(r[0], r[1], p.role); }).join("") + "</select></div>";
+      h += '<div class="field"><label for="pl-' + i + '">電気工事士の免状</label><select id="pl-' + i + '" data-p="' + pre + 'licenseType">' + opt("1", "第一種電気工事士", p.licenseType) + opt("2", "第二種電気工事士", p.licenseType) + "</select></div>";
+      var offs = '<option value="">未指定（空いている営業所に割り当て）</option>' + state.offices.map(function (o, j) { return opt(o.id, "営業所" + (j + 1) + (o.pref ? "（" + o.pref + "）" : ""), p.officeId); }).join("");
+      h += '<div class="field"><label for="po-' + i + '">主として従事する営業所</label><select id="po-' + i + '" data-p="' + pre + 'officeId">' + offs + "</select></div></div>";
+      h += chk(pre + "disqualified", "欠格事由（法6条1項1〜4号）あり", p.disqualified);
+      h += '<p class="hint firstnote">第一種電気工事士は実務3年の計算が不要です。</p>';
+      h += '<div class="second"><div class="field"><label for="pd-' + i + '">第二種免状の交付日</label><input id="pd-' + i + '" type="date" data-p="' + pre + 'licenseDate" value="' + esc(p.licenseDate) + '"><p class="hint">実務は交付日（当日を含む）以降だけ数えます。</p></div>';
+      p.periods.forEach(function (q, j) {
+        var qp = pre + "periods." + j + ".";
+        h += '<div class="sub-card"><div class="sub-head"><span>勤務期間' + (j + 1) + '</span><button type="button" class="btn small plain" data-act="rmPeriod" data-i="' + i + '" data-j="' + j + '">削除</button></div>';
+        h += '<div class="grid2"><div class="field"><label for="qs-' + i + "-" + j + '">開始日</label><input id="qs-' + i + "-" + j + '" type="date" data-p="' + qp + 'start" value="' + esc(q.start) + '"></div>';
+        h += '<div class="field"><label for="qe-' + i + "-" + j + '">終了日</label><input id="qe-' + i + "-" + j + '" type="date" data-p="' + qp + 'end" value="' + esc(q.end) + '"><p class="hint">現在も勤務中なら空のままにします。</p></div></div>';
+        h += '<div class="field"><label for="qk-' + i + "-" + j + '">工事の種類</label><select id="qk-' + i + "-" + j + '" data-p="' + qp + 'workKind">' + KINDS.map(function (k) { return opt(k[0], k[1], q.workKind); }).join("") + "</select></div>";
+        h += '<div class="field"><label for="qm-' + i + "-" + j + '">雇用主・施工の形</label><select id="qm-' + i + "-" + j + '" data-p="' + qp + 'employer">' + EMPLOYERS.map(function (k) { return opt(k[0], k[1], q.employer); }).join("") + "</select></div>";
+        h += '<details><summary>雇用主の登録期間（分かる場合）</summary><div class="grid2"><div class="field"><label for="qa-' + i + "-" + j + '">登録（届出）の開始日</label><input id="qa-' + i + "-" + j + '" type="date" data-p="' + qp + 'regStart" value="' + esc(q.regStart) + '"></div>';
+        h += '<div class="field"><label for="qb-' + i + "-" + j + '">登録の終了日（廃止日）</label><input id="qb-' + i + "-" + j + '" type="date" data-p="' + qp + 'regEnd" value="' + esc(q.regEnd) + '"></div></div></details></div>';
+      });
+      h += '<button type="button" class="btn small" data-act="addPeriod" data-i="' + i + '">＋ 勤務期間を追加</button></div>';
+      h += '<p class="err" data-err="persons.' + i + '" role="alert" hidden></p></div>';
+    });
+    if (!state.persons.length) h = '<p class="hint" style="margin-top:0">主任にする候補者を追加すると、不足人数と実務3年の到達日が出ます。</p>';
+    $("persons").innerHTML = h;
+  }
+  /** 静的な入力欄に状態を入れる */
+  function fillStatic() {
+    Array.prototype.forEach.call(document.querySelectorAll(".inputs [data-p]"), function (el) {
+      if (el.closest("#offices") || el.closest("#persons")) return;
+      var v = getPath(el.getAttribute("data-p"));
+      if (el.type === "checkbox") el.checked = !!v;
+      else if (el.type === "radio") el.checked = String(v) === el.value;
+      else el.value = v == null ? "" : v;
+    });
+    $("dq-wrap").setAttribute("data-k", state.dq.kind || "");
+  }
+
+  /* ---------- 結果の描画 ---------- */
+  var SRC = {
+    cls: [["電気工事業の業務の適正化に関する法律（e-Gov）", "https://laws.e-gov.go.jp/law/345AC1000000096"], ["電気工事業法の登録・通知の区分表（経済産業省）", "https://www.meti.go.jp/policy/safety_security/industrial_safety/sangyo/electric/detail/koji.html"], ["同法施行令（e-Gov）", "https://laws.e-gov.go.jp/law/345CO0000000327"]],
+    chief: [["電気工事業法 19条（e-Gov）", "https://laws.e-gov.go.jp/law/345AC1000000096"], ["電気工事業法の事務処理要領（経済産業省）", "https://www.meti.go.jp/policy/safety_security/industrial_safety/sangyo/electric/files/301121jimu.pdf"], ["愛知県 電気工事業に関するよくある質問集", "https://www.pref.aichi.jp/uploaded/attachment/441802.pdf"]],
+    exp: [["経済産業省 事務処理要領 6章（実務経験）", "https://www.meti.go.jp/policy/safety_security/industrial_safety/sangyo/electric/files/301121jimu.pdf"], ["愛知県 よくある質問集（問8〜問11）", "https://www.pref.aichi.jp/uploaded/attachment/441802.pdf"], ["山梨県 電気工事業法に関するよくある質問", "https://www.pref.yamanashi.jp/shobo/hoan/denki/q_a.html"], ["埼玉県 主任電気工事士等実務経験証明書 記載例", "https://www.pref.saitama.lg.jp/documents/2674/ex_jitsumukeikenshoumei.pdf"]],
+    ins: [["電気工事業法施行規則 11条（e-Gov）", "https://laws.e-gov.go.jp/law/345M50000400103"]],
+    dl: [["電気工事業法 3条・10条・17条の2・19条（e-Gov）", "https://laws.e-gov.go.jp/law/345AC1000000096"], ["福岡県 電気工事業の登録等", "https://www.pref.fukuoka.lg.jp/contents/kouho48.html"], ["愛知県 よくある質問集（問20・問24）", "https://www.pref.aichi.jp/uploaded/attachment/441802.pdf"]],
+    fee: [["経済産業省 電気工事業の登録申請（登録免許税）", "https://www.meti.go.jp/policy/safety_security/industrial_safety/sangyo/electric/detail/tebiki_01_a.html"], ["京都府 電気工事業の登録・届出に関する手続き", "https://www.pref.kyoto.jp/shobo/koujigyo.html"], ["埼玉県 電気工事業の開始通知（手数料：無料）", "https://www.pref.saitama.lg.jp/a0403/youshiki/d-tsuuchi.html"]]
+  };
+  var openKeys = {};
+  function srcBox(key, id) {
+    return '<details class="src" data-key="' + id + '"><summary>根拠（法令・公式資料）</summary><ul>' + SRC[key].map(function (s) { return '<li><a href="' + s[1] + '" target="_blank" rel="noopener noreferrer">' + esc(s[0]) + "</a></li>"; }).join("") + "</ul></details>";
+  }
+  function badge(c, t) { return '<span class="badge ' + c + '">' + esc(t) + "</span>"; }
+  function where(ev) {
+    var a = ev.classification.authority;
+    return a.type === "unknown" || a.type === "none" || a.type === "ambiguous" ? "申請先の都道府県・産業保安監督部" : a.text + "（窓口）";
+  }
+  function confirmBox(codes, ev) {
+    var T = { U1: "実務に数える工事の範囲は、国の事務処理要領（500kW未満の自家用を含む）と愛知県（一般用のみ）で食い違います。", U2: "経験の証明者の条件（登録業者に限る・雇用関係・下請委託の扱い）は県で差があります。", U3: "ネオン・特殊電気工事の期間は、国は差を設けず、山梨県は算入不可としています。", U4: "期間の数え方（日数・年月・端数・重複）の公式の定めは見つかっていません。" };
+    var h = "";
+    codes.forEach(function (c) { h += "<div>・" + esc(c) + "：" + esc(T[c]) + "</div>"; });
+    return '<div class="confirm"><b>要確認</b>　' + (codes.length ? "" : "") + "<div>" + h + "</div><div><b>確認先：</b>" + esc(where(ev)) + "</div></div>";
+  }
+  function expRow(label, e, active, ev) {
+    if (!e || !e.ok) return "";
+    var v;
+    if (e.reached) v = "基準日時点で3年に到達（到達日 " + jp(e.reachDate) + "）";
+    else if (e.reachDate) v = "到達見込み " + jp(e.reachDate) + "（あと" + e.remaining.months + "か月" + (e.remaining.days ? e.remaining.days + "日" : "") + (e.remaining.months === 0 && !e.remaining.days ? "0日" : "") + "）";
+    else v = "このままでは到達しません（あと" + [e.shortfall.months ? e.shortfall.months + "か月" : "", e.shortfall.days ? e.shortfall.days.toLocaleString("ja-JP") + "日" : ""].filter(Boolean).join("・") + "分の実務が必要）";
+    return '<div class="exp' + (active ? " active" : "") + '"><div class="t">' + esc(label) + (active ? "（いまの判定に使用）" : "") + '</div><div class="v">' + esc(v) + '</div><div class="note" style="margin:2px 0">方式A ' + e.monthsA + "か月／方式B " + e.daysB.toLocaleString("ja-JP") + "日（基準：36か月かつ1,096日）</div></div>";
+  }
+  function renderResults(ev) {
+    var cl = ev.classification, h = "";
+    var base = ev.baseDate;
+    /* 1 区分・申請先 */
+    var none = cl.kind === "NONE";
+    h += '<section id="r-cls" class="rcard ' + (none ? "t-gray" : "t-ok") + '"><h2>区分・申請先 ' + (none ? badge("gray", "対象外") : badge("ok", "区分は判定済み")) + '</h2>';
+    h += '<div class="big ' + (none ? "gray" : "ok") + '">' + esc(cl.label) + "</div>";
+    h += '<p class="note" style="margin-top:0">' + esc(cl.procedure) + "</p>";
+    if (!none) h += '<dl class="kv"><dt>申請先</dt><dd><b>' + esc(cl.authority.text) + "</b></dd></dl>";
+    cl.reasons.forEach(function (r) { h += '<p class="note">' + esc(r) + "</p>"; });
+    cl.authority.notes.forEach(function (r) { h += '<p class="note">' + badge("warn", "要確認") + " " + esc(r) + "</p>"; });
+    cl.notes.forEach(function (r) { h += '<p class="note">' + esc(r) + "</p>"; });
+    if (cl.authority.type === "unknown") h += '<p class="note">' + badge("warn", "要確認") + " ② 営業所の都道府県を選ぶと申請先が出ます。</p>";
+    h += srcBox("cls", "cls") + "</section>";
+    if (!none) {
+      /* 2 主任 */
+      var ch = ev.chief;
+      var reqType = cl.kind === "REGISTERED" || cl.kind === "DEEMED_REGISTERED";
+      var second = ev.people.filter(function (p) { return p.licenseType === 2; });
+      var usesCore = ch.assigned.some(function (a) { return Number(a.person.licenseType) === 2; });
+      var tone = ch.shortage > 0 || ch.pendingDispatched > 0 ? "t-warn" : usesCore ? "" : !reqType ? "t-gray" : "t-ok";
+      h += '<section id="r-chief" class="rcard ' + tone + '"><h2>主任電気工事士 ' + (!reqType ? badge("gray", "設置義務なし") : ch.shortage > 0 ? badge("warn", "不足あり") : ch.pendingDispatched ? badge("warn", "要確認") : usesCore ? badge("warn", "要確認") : badge("ok", "不足なし")) + "</h2>";
+      if (!reqType) h += '<p class="note" style="margin-top:0">通知・みなし通知の事業者には、主任電気工事士の設置義務はありません（法19条1項・34条3項）。</p>';
+      else {
+        h += '<div class="big ' + (ch.shortage > 0 ? "warn" : "") + '">必要 ' + ch.required + "名／不足 " + ch.shortage + "名</div>";
+        h += '<p class="note" style="margin-top:0">一般用電気工事を行う営業所ごとに1名が必要で、兼務はできません（法19条1項）。</p>';
+        if (ch.pendingDispatched) h += '<div class="confirm"><b>要確認</b>　派遣社員' + ch.pendingDispatched + "名を主任にできれば、不足は" + ch.shortageIfDispatchOk + "名になります。派遣の扱いは申請先で分かれます。<br><b>確認先：</b>" + esc(where(ev)) + "</div>";
+        if (ch.assigned.length) h += '<ul class="list">' + ch.assigned.map(function (a) { return "<li>" + esc(a.person.name || "候補者") + "：営業所" + (ev.officeIndex[a.officeId] || "") + "に配置</li>"; }).join("") + "</ul>";
+        ch.uncounted.forEach(function (u) { h += '<p class="note">' + badge("gray", "数えていません") + " " + esc(u.name) + "：" + esc(u.reason) + "</p>"; });
+        ch.upcoming.forEach(function (u, i) { if (i < ch.shortage || true) h += '<p class="note">' + badge("info", "計算結果") + " " + esc(u.name) + "さんは " + esc(jp(u.date)) + " に実務3年へ到達する見込みです（下の実務3年を参照）。</p>"; });
+        ch.notes.forEach(function (n) { h += '<p class="note">' + esc(n) + "</p>"; });
+        if (usesCore) h += confirmBox(ev.cores, ev);
+      }
+      h += srcBox("chief", "chief") + "</section>";
+      /* 3 実務3年 */
+      if (second.length && reqType) {
+        h += '<section id="r-exp" class="rcard ' + (ev.cores.length ? "t-warn" : "") + '"><h2>第二種の実務3年 ' + badge("warn", "要確認") + " " + badge("info", "ツール独自の安全側計算") + "</h2>";
+        second.forEach(function (p) {
+          h += "<h3>" + esc(p.name) + "</h3>";
+          var b = p.both;
+          if (!p.chosen.ok) { h += '<p class="note">入力を確認してください（③の赤字を参照）。</p>'; return; }
+          var nat = ev.nationalBasis;
+          h += expRow("既定（安全側）：一般用電気工事だけを算入", b.safe, !nat, ev);
+          h += expRow("国の事務処理要領の基準：500kW未満の自家用・特殊電気も算入", b.national, nat, ev);
+          if (b.differs) h += '<p class="note">' + badge("warn", "要確認") + " 基準によって結果が変わります。どちらで数えられるかは申請先の判断です。</p>";
+          var ex = (nat ? b.national : b.safe).excluded;
+          if (ex.length) h += '<details data-key="ex' + p.index + '"><summary>算入しなかった期間（' + ex.length + "件）</summary><ul class=\"list\">" + ex.map(function (x) { return "<li>勤務期間" + x.index + "：" + esc(x.reason) + "</li>"; }).join("") + "</ul></details>";
+        });
+        h += confirmBox(ev.cores, ev);
+        h += '<p class="note">' + esc(C.METHOD) + "</p>";
+        h += '<p class="note">空白期間は加算せず、重複する期間は結合して数えます。免状交付日当日は算入します（愛知県の基準に合わせ、他の扱いは要確認）。</p>';
+        h += srcBox("exp", "exp") + "</section>";
+      }
+      /* 4 器具 */
+      var miss = ev.instruments.reduce(function (a, r) { return a + r.missing.length; }, 0);
+      h += '<section id="r-ins" class="rcard ' + (!ev.instruments.length ? "t-gray" : miss ? "t-warn" : "t-ok") + '"><h2>備付器具 ' + (!ev.instruments.length ? badge("gray", "営業所なし") : miss ? badge("warn", "不足あり") : badge("ok", "不足なし")) + "</h2>";
+      ev.instruments.forEach(function (r) {
+        h += "<h3>" + esc(r.label) + "：" + (r.doesSelfUse ? "7種が必要" : "3種が必要") + "</h3>";
+        if (r.missing.length) h += '<p class="big warn" style="font-size:17px;margin-top:0">不足 ' + r.missing.length + "種：" + esc(r.missing.map(function (k) { return C.INSTR[k]; }).join("・")) + "</p>";
+        else h += '<p class="note" style="color:var(--ok);font-weight:700">必要な器具はそろっています。</p>';
+        if (r.borrowed.length) h += '<p class="note">' + badge("gray", "借用措置で充足") + " " + esc(r.borrowed.map(function (k) { return C.INSTR[k]; }).join("・")) + "（必要なときに使える措置がある場合に認められます）</p>";
+      });
+      h += srcBox("ins", "ins") + "</section>";
+      /* 5 期限 */
+      h += '<section id="r-dl" class="rcard"><h2>期限 ' + badge("info", "計算結果") + "</h2>";
+      if (!ev.deadlines.length) h += '<p class="note" style="margin-top:0">④の日付を入力すると、期限が日付の近い順に並びます。</p>';
+      else {
+        h += '<table class="dl"><thead><tr><th>日付</th><th>内容</th></tr></thead><tbody>';
+        ev.deadlines.forEach(function (d) {
+          var rel = "";
+          if (d.daysFromBase !== null && d.daysFromBase !== undefined) rel = d.daysFromBase >= 0 ? "基準日からあと" + d.daysFromBase.toLocaleString("ja-JP") + "日" : "基準日より" + (-d.daysFromBase).toLocaleString("ja-JP") + "日前";
+          h += "<tr><td class=\"d\">" + (d.date ? esc(jp(d.date)) : "遅滞なく") + "</td><td><b>" + esc(d.label) + "</b>" + (d.core ? " " + badge("warn", "要確認 " + d.core) : "") + (d.warn ? " " + badge("warn", "申請予定日はまだ欠格") : "") + '<div class="note" style="margin:2px 0">' + esc(d.rule) + (rel ? "／" + esc(rel) : "") + "</div>" + (d.note ? '<div class="note" style="margin:2px 0">' + esc(d.note) + "</div>" : "") + "</td></tr>";
+        });
+        h += "</tbody></table>";
+        var needConf = ev.cores.filter(function (c) { return c === "U7" || c === "U8"; });
+        if (needConf.length) h += '<div class="confirm"><b>要確認</b>　数え方の公式の定めが見つからない項目です（U7：通知の10日前／U8：初回の満了日）。<br><b>確認先：</b>' + esc(where(ev)) + "</div>";
+      }
+      if (ev.expiry && ev.expiry.ok && ev.expiry.next) h += '<p class="note">更新した場合の新しい有効期間：' + esc(jp(ev.expiry.next.start)) + "〜" + esc(jp(ev.expiry.next.end)) + "（新始期は従前の満了日の翌日。応当日がない場合は早い側）</p>";
+      if (ev.dq && ev.dq.ok && !ev.dq.applicable) h += '<p class="note">' + badge("gray", "対象外") + " " + esc(ev.dq.reason) + "</p>";
+      h += '<p class="note">欠格は法6条1項1〜3号を対象にしています。変更30日・廃止30日・主任選任2週間は、初日を数えない日数で計算しています。</p>';
+      h += srcBox("dl", "dl") + "</section>";
+      /* 6 手数料 */
+      var keys = Object.keys(ev.fees.items);
+      if (keys.length) {
+        h += '<section id="r-fee" class="rcard t-gray"><h2>手数料の目安 ' + badge("gray", "参考") + "</h2><dl class=\"kv\">";
+        keys.forEach(function (k) {
+          var f = ev.fees.items[k];
+          h += "<dt>" + esc(f.label) + "</dt><dd>" + (f.amount === null ? badge("warn", "要確認") : "<b>" + esc(yen(f.amount)) + "</b>") + ' <span class="note">' + esc(f.note) + "</span></dd>";
+        });
+        h += "</dl>" + '<p class="note">都道府県ごとに異なります。確認済みの県以外は金額を出さず、⑤の手入力で上書きできます。確認先：' + esc(where(ev)) + "</p>" + srcBox("fee", "fee") + "</section>";
+      }
+    }
+    /* 7 請負代金 */
+    if (ev.permit.ok) {
+      h += '<section class="rcard t-gray"><h2>請負代金の500万円線 ' + badge("gray", "参考") + '</h2><div class="big gray">合計 ' + esc(yen(ev.permit.total)) + "（" + (ev.permit.needsPermit ? "500万円以上：建設業許可が必要な規模" : "500万円未満：許可が不要な規模") + "）</div><p class=\"note\">" + esc(ev.permit.note) + "</p></section>";
+    }
+    $("result-body").innerHTML = h;
+    Array.prototype.forEach.call($("result-body").querySelectorAll("details[data-key]"), function (d) {
+      if (openKeys[d.getAttribute("data-key")]) d.open = true;
+      d.addEventListener("toggle", function () { openKeys[d.getAttribute("data-key")] = d.open; });
+    });
+  }
+
+  /* ---------- 計算と描画 ---------- */
+  function showErrors(ev) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-err]"), function (el) { el.hidden = true; el.textContent = ""; });
+    Array.prototype.forEach.call(document.querySelectorAll("[aria-invalid]"), function (el) { el.removeAttribute("aria-invalid"); });
+    ev.errors.forEach(function (e) {
+      var el = document.querySelector('[data-err="' + e.field + '"]');
+      if (el) { el.hidden = false; el.textContent = (el.textContent ? el.textContent + " " : "") + e.error + e.fix; }
+      var inp = document.querySelector('[data-p="' + e.field + '"]');
+      if (inp) inp.setAttribute("aria-invalid", "true");
+    });
+  }
+  function recalc() {
+    var ev = C.evaluate(toInput());
+    ev.nationalBasis = !!state.nationalBasis;
+    ev.officeIndex = {};
+    state.offices.forEach(function (o, i) { ev.officeIndex[o.id] = i + 1; });
+    lastEv = ev;
+    showErrors(ev);
+    renderResults(ev);
+    $("copy").disabled = false;
+    var cl = ev.classification;
+    $("live").textContent = cl.label + (cl.kind === "NONE" ? "" : "。申請先は" + cl.authority.text + "。主任電気工事士は不足" + ev.chief.shortage + "名。");
+    save();
+  }
+
+  /* ---------- イベント ---------- */
+  function onInput(e) {
+    var el = e.target.closest ? e.target.closest("[data-p]") : null;
+    if (!el) return;
+    var path = el.getAttribute("data-p"), val;
+    if (el.type === "checkbox") val = el.checked;
+    else if (el.type === "radio") { if (!el.checked) return; val = el.value; }
+    else val = el.value;
+    setPath(path, val);
+    var oc = el.closest(".office");
+    if (oc && /doesSelfUse$/.test(path)) oc.setAttribute("data-selfuse", val ? "1" : "0");
+    var pc = el.closest(".person");
+    if (pc && /licenseType$/.test(path)) pc.setAttribute("data-lt", String(val) === "1" ? "1" : "2");
+    if (path === "dq.kind") $("dq-wrap").setAttribute("data-k", val);
+    if (/offices\.\d+\.pref$/.test(path)) renderPersons();
+    recalc();
+  }
+  function onClick(e) {
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!b) return;
+    var act = b.getAttribute("data-act"), i = parseInt(b.getAttribute("data-i"), 10), j = parseInt(b.getAttribute("data-j"), 10);
+    if (act === "addOffice") { state.offices.push(newOffice("")); renderOffices(); renderPersons(); }
+    else if (act === "rmOffice") { var id = state.offices[i].id; state.offices.splice(i, 1); state.persons.forEach(function (p) { if (p.officeId === id) p.officeId = ""; }); renderOffices(); renderPersons(); }
+    else if (act === "addPerson") { state.persons.push(newPerson()); renderPersons(); }
+    else if (act === "rmPerson") { state.persons.splice(i, 1); renderPersons(); }
+    else if (act === "addPeriod") { state.persons[i].periods.push(newPeriod()); renderPersons(); }
+    else if (act === "rmPeriod") { state.persons[i].periods.splice(j, 1); renderPersons(); }
+    else if (act === "copy") { copyText(C.summaryText(lastEv)); return; }
+    recalc();
+  }
+  function copyText(text) {
+    var note = $("copy-note");
+    function done() { note.textContent = "コピーしました"; setTimeout(function () { note.textContent = ""; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  document.addEventListener("input", onInput);
+  document.addEventListener("change", onInput);
+  document.addEventListener("click", onClick);
+  load();
+  renderOffices();
+  renderPersons();
+  fillStatic();
+  recalc();
+})();
+</script>
+</body>
+</html>
