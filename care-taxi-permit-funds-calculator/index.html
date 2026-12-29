@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>介護タクシー開業 必要自己資金・所要資金計算｜車庫2km・資格判定（無料）</title>
+<meta name="description" content="介護タクシー（福祉輸送事業限定）の許可申請に要る所要資金・当初資金・自己資金の不足額を計算。一括・割賦・リース比較、車両予算の上限、セダンの資格・車庫2km・運行管理者の判定まで一画面で確認できます。">
+<link rel="canonical" href="https://nhonyx.com/care-taxi-permit-funds-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="介護タクシー許可 所要資金・自己資金判定計算">
+<meta property="og:description" content="介護タクシー（福祉輸送事業限定）の許可申請に要る所要資金・当初資金・自己資金の不足額を計算。一括・割賦・リース比較、車両予算の上限、セダンの資格・車庫2km・運行管理者の判定まで一画面で確認できます。">
+<meta property="og:url" content="https://nhonyx.com/care-taxi-permit-funds-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --ok-line: #a8d5b5;
+    --warn: #9a4400; --warn-bg: #fff1e0; --warn-line: #f0b878;
+    --mute-bg: #eef0f3;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --ok-line: #2f5a40;
+      --warn: #ffb870; --warn-bg: #3a2a16; --warn-line: #6b4a22;
+      --mute-bg: #2a2f35;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; overflow-wrap: anywhere; }
+  .lead { color: var(--sub); margin: 0 0 16px; font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .card h3 { font-size: 16px; margin: 22px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .card.inputs h2 + h3 { border-top: 0; padding-top: 0; margin-top: 0; }
+  #out h3 { margin-top: 24px; }
+  .field { margin-bottom: 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; line-height: 1.5; }
+  .unit { font-weight: 400; color: var(--sub); font-size: 14px; margin-left: 4px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: var(--arrow); background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 400; margin: 0; cursor: pointer; }
+  .check input { width: 22px; height: 22px; min-height: 22px; margin: 3px 0 0; flex: none; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .row2 + .hint, .row3 + .hint { margin: 0 0 14px; }
+  .subnote { font-size: 14px; color: var(--sub); margin: 8px 0 12px; }
+  button.sub {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); margin: 0 0 4px;
+  }
+
+  /* 結果：青＝計算結果・強調／緑＝確定／橙＝要確認・不足／灰＝参考・対象外／赤＝入力エラーのみ */
+  .sumgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 10px; }
+  .sbox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .sbox .lbl { font-size: 13px; color: var(--sub); }
+  .sbox .val { font-size: 22px; font-weight: 700; line-height: 1.35; color: var(--accent); overflow-wrap: anywhere; }
+  .sbox .val small { font-size: 13px; font-weight: 400; color: var(--sub); }
+  .sbox.main { background: var(--accent-weak); border-color: var(--accent); }
+  .sbox.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .sbox.ok .val { color: var(--ok); }
+  .sbox.confirm, .sbox.short { background: var(--warn-bg); border-color: var(--warn-line); }
+  .sbox.confirm .val, .sbox.short .val { color: var(--warn); }
+  .chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; line-height: 1.6; border: 1px solid; white-space: nowrap; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+  .chip.confirm, .chip.short { color: var(--warn); background: var(--warn-bg); border-color: var(--warn-line); }
+  .chip.calc { color: var(--accent); background: var(--accent-weak); border-color: var(--accent); }
+  .chip.ref { color: var(--sub); background: var(--mute-bg); border-color: var(--line); }
+  .confirm-line { color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; padding: 10px 12px; font-size: 15px; margin: 8px 0; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin: 6px 0 4px;
+  }
+  .req { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .req.ok { border-color: var(--ok-line); background: var(--ok-bg); }
+  .req.confirm, .req.short { border-color: var(--warn-line); background: var(--warn-bg); }
+  .req.calc { border-color: var(--accent); background: var(--accent-weak); }
+  .req.ref { background: var(--mute-bg); }
+  .req .hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; margin-bottom: 2px; }
+  .req .ttl { font-weight: 700; }
+  .req .main { font-size: 17px; margin: 2px 0; }
+  .req .main b { font-size: 20px; }
+  .note { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .note.warn { color: var(--warn); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl td.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tbl th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .tbl .basis { display: block; font-size: 12px; color: var(--sub); line-height: 1.45; }
+  .tbl tr.total td { font-weight: 700; color: var(--accent); border-top: 2px solid var(--accent); }
+  .tbl tr.cur td { background: var(--accent-weak); }
+  .tblwrap { max-width: 100%; overflow-x: auto; }
+  .tbl td.warnv { color: var(--warn); font-weight: 600; }
+  .tbl td.okv { color: var(--ok); font-weight: 600; }
+  .nlist { margin: 0; padding: 0; list-style: none; }
+  .nlist li { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+  .nlist li b { color: var(--warn); }
+  .nlist li .who { display: block; margin-top: 2px; font-weight: 600; }
+  .nlist li.gray { border-color: var(--line); background: var(--mute-bg); }
+  .nlist li.gray b { color: var(--sub); }
+  details.more { margin: 10px 0; font-size: 14px; color: var(--sub); }
+  details.more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  details.more ul { padding-left: 1.3em; margin: 4px 0; }
+  .bar {
+    position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--accent); border-radius: 12px; padding: 6px 14px; margin: 0 0 16px; font-size: 15px; font-weight: 600;
+  }
+  .bar a { color: var(--accent); display: inline-flex; align-items: center; min-height: 44px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.3em; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .lead { font-size: 14px; line-height: 1.6; }
+    .card { padding: 16px; }
+    .row2, .row3, .sumgrid { grid-template-columns: 1fr; }
+    .sbox .val { font-size: 24px; }
+    .tbl td:first-child { min-width: 0; }
+    .cmp thead { display: none; }
+    .cmp, .cmp tbody { display: block; }
+    .cmp tr { display: block; border: 1px solid var(--line); border-radius: 10px; margin: 0 0 8px; padding: 4px 10px; }
+    .cmp tr.cur { border-color: var(--accent); }
+    .cmp td { display: flex; justify-content: space-between; gap: 12px; border-bottom: 0; padding: 4px 0; white-space: normal; text-align: right; }
+    .cmp td[data-l]::before { content: attr(data-l); color: var(--sub); font-size: 13px; text-align: left; flex: none; }
+    .cmp td:first-child { font-weight: 700; text-align: left; }
+    .cmp td:first-child::before { font-weight: 400; }
+    .cmp tr.cur { background: var(--accent-weak); }
+    .cmp tr.cur td { background: transparent; }
+    .cmp td.r { white-space: nowrap; }
+    .cmp td.r[colspan] { flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px 8px; text-align: left; white-space: normal; }
+    .cmp td.r[colspan] .chip { white-space: normal; max-width: 100%; }
+    .cmp td.un { display: block; }
+  }
+
+</style>
+<style>
+  .field.dim > label { color: var(--sub); }
+  .field.dim > label .unit::after { content: "（比較用）"; }
+  .bar { flex-wrap: nowrap; padding: 0 14px; font-size: 14px; }
+  #bar-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar a { flex: none; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 4px 0 6px; }
+  .btn2 { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  .confirm-line b { color: var(--warn); }
+  .lbl-note { font-weight: 400; color: var(--sub); font-size: 14px; }
+  .hk { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+  .hk .tbl td, .hk .tbl th { border-bottom-color: var(--warn-line); }
+  .ph { color: var(--sub); text-align: center; padding: 18px 8px; }
+  .vlist { margin: 4px 0 0; padding-left: 1.2em; font-size: 14px; color: var(--sub); }
+  #out > h3:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+  @media (max-width: 560px) { .cmp td.un { text-align: left; } .cmp td:empty { display: none; } }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>介護タクシー許可 所要資金・自己資金判定計算</h1>
+  <p class="lead">介護タクシー（福祉輸送事業限定）の許可申請に必要な所要資金・当初資金・自己資金の不足額を積み上げて計算します。一括・割賦・リースの比較、買える車両価格の上限、セダンの資格・車庫2km・運行管理者の判定も一画面で。結果は目安です。</p>
+
+  <section class="card inputs" aria-labelledby="in-heading">
+    <h2 id="in-heading">入力（入力すると自動で計算します）</h2>
+    <div class="btnrow">
+      <button type="button" class="btn2" id="sample">関東運輸局の記載例を入れる</button>
+      <button type="button" class="btn2" id="reset">入力を消す</button>
+    </div>
+
+    <h3>1. 申請先と車両の調達方法</h3>
+    <div id="sec-bureau"></div>
+    <div id="sec-vehicle"></div>
+
+    <h3>2. 営業所・車庫</h3>
+    <div id="sec-site"></div>
+
+    <h3>3. 什器・運転資金・保険料等・創業費</h3>
+    <div id="sec-common"></div>
+
+    <h3>4. 手元の自己資金</h3>
+    <div id="sec-funds"></div>
+
+    <h3>5. 資格・車庫・選任の判定項目</h3>
+    <div id="sec-judge"></div>
+  </section>
+
+  <section class="card" id="out-card" aria-labelledby="out-heading">
+    <h2 id="out-heading">結果</h2>
+    <div id="out" aria-live="polite"><p class="ph">金額を入力すると、ここに結果が出ます。</p></div>
+    <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+  </section>
+
+  <div class="bar" id="bar" hidden><span id="bar-text"></span><a href="#out-heading">結果へ</a></div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>管轄の運輸局を選び、車両の調達方法（一括・割賦・リース・すでに所有）と金額を入れます。</li>
+      <li>営業所・車庫の賃借料と敷金、什器、運転資金（月額）、保険料等、創業費を入れます。自賠責などの料率は見積書の金額を手入力します。</li>
+      <li>手元の自己資金（預貯金など）を入れると、必要自己資金・不足額・効いている基準が出ます。借入金が含まれる場合は「うち借入金」も入れてください。</li>
+      <li>5番の判定項目（車両種別・資格・車庫の距離・使用権原の年数・車両台数）を入れると、資格・車庫・使用権原・選任の判定が出ます。</li>
+    </ol>
+    <p>例：関東運輸局の手引きの記載例を入れるボタンを押すと、所要資金4,055,370円・当初資金3,315,370円・50％相当2,027,685円・必要自己資金3,315,370円が出ます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>許可の審査では、「所要資金の50％以上」かつ「事業開始当初に要する資金の100％以上」の自己資金を、申請日以降ずっと確保していることが求められます（近畿・中部・北海道の公示や、関東・東北の手引きに記載）。このツールは次のように計算します。</p>
+    <ul>
+      <li>車両費：一括購入は取得価格を所要資金・当初資金の両方に全額。割賦は所要資金に全額、当初資金は頭金＋2か月分の支払金。リースは所要資金に1年分、当初資金に2か月分。すでに所有している車両は0円（関東の手引きに記載。他局は要確認）。</li>
+      <li>土地・建物：賃借は所要資金に1年分、当初資金に2か月分＋敷金等。敷金等は既定では所要資金にも含めます（安全側）。「当初資金だけに含める」（関東手引きの記載例どおり）にも切り替えられ、扱いは運輸局で異なるため要確認です。取得は取得価格（割賦なら当初資金は頭金＋2か月分）。</li>
+      <li>什器備品・その他創業費は全額。運転資金（人件費・燃料油脂費・修繕費・その他）は2か月分。保険料等は自賠責・任意保険・重量税・自動車税が1年分、環境性能割と登録免許税30,000円は全額。</li>
+      <li>必要自己資金＝「所要資金の50％（円未満切り上げ）」と「当初資金」の大きい方。手元の自己資金が同額以上なら充足です。</li>
+      <li>一括購入の車両価格の上限は、車両以外の費用を固定して「自己資金 − 当初資金（車両以外）」と「自己資金×2 − 所要資金（車両以外）」の小さい方から逆算します。</li>
+    </ul>
+    <p>計算例（関東運輸局手引きの記載例）：車両2,200,000円（一括）、賃料は土地月10,000円・建物月80,000円、建物の敷金160,000円、什器160,000円、運転資金は2か月分で460,000円、保険料等155,370円。所要資金（敷金は当初資金のみ）は4,055,370円、当初資金は3,315,370円、50％相当は2,027,685円で、当初資金100％の基準が効きます。</p>
+    <p>運行管理者は事業用自動車5両以上の営業所で選任し、人数は「台数÷40の端数切り捨て＋1」（旅客自動車運送事業運輸規則47条の9）。整備管理者は乗車定員10人以下の事業用自動車5両で選任義務（道路運送車両法施行規則31条の3）。車庫は原則営業所に併設し、併設できない場合は直線2km以内（遠隔点呼を行う車庫を除く）です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果はあくまで目安です。国の通達（国自旅第169号）には資金基準の記載がなく、各地方運輸局の公示・手引きに基づきます。申請前に必ず管轄運輸支局で確認してください。</li>
+      <li>運輸局や資料によって取り扱いが分かれる点（使用権原の年数が1年か3年か、敷金を所要資金に入れるか、借入金を自己資金に数えられるか、残高証明の時期、運輸開始期限が1年か6か月か、北海道の資金基準）は、断定せず「要確認」で表示します。</li>
+      <li>北海道は、手引きの「所要資金合計額以上」と審査基準の「50％・100％」が食い違っているため、両方を計算して厳しい方を強調します。</li>
+      <li>リース料に保険料や税が含まれる場合は、保険料等に二重に入れないでください。</li>
+      <li>訪問介護（通院等乗降介助）の指定や運賃認可は別の手続きで、このツールでは扱いません。単位数や人員基準は厚生労働省・指定権者で確認してください。</li>
+      <li>料率や制度は変わることがあります。自賠責保険料などは記載例の金額ではなく、ご自身の見積りを入力してください。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>介護タクシーの開業に自己資金はいくら必要ですか？</h3>
+    <p>車両や営業所の条件で変わります。目安は、所要資金の50％と事業開始当初資金のうち大きい方です。関東運輸局の記載例（一括購入）では、約331万円が必要という結果になります。このツールに自分の金額を入れて確かめてください。</p>
+    <h3>借入金（融資）は自己資金に数えられますか？</h3>
+    <p>算入できるかを明記した公式資料は確認できていません。このツールは「借入金を含む場合」と「含まない場合」の両方の不足額を出し、見出しには安全側（含まない）を使います。管轄運輸支局に確認してください。</p>
+    <h3>セダン型で始めるのに資格は必要ですか？</h3>
+    <p>セダン型等の一般車両は、介護福祉士・訪問介護員・居宅介護従業者のいずれかの資格が運転者に必要です。リフトやスロープなどを備えた福祉自動車は資格がなくても可ですが、研修の修了や資格の取得に努めることとされています。いずれも普通第二種免許以上が必要です。</p>
+    <h3>車庫は営業所から何km以内ですか？</h3>
+    <p>原則は営業所に併設です。併設できない場合は営業所から直線2km以内（ちょうど2.0kmは可）です。2kmを超える車庫は、遠隔点呼を行う場合に認められることがありますが、運輸局に確認が必要です。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var MAX_YEN = 10000000000;
+  var METHODS = ["cash", "installment", "lease", "owned"];
+  var MONEY_FIELDS = ["V", "D", "M", "L", "rentLand", "rentBldg", "depLand", "depBldg", "acqPrice", "acqDown", "acqMonthly",
+    "equip", "labor", "fuel", "repair", "opOther", "jibai", "voluntary", "weightTax", "autoTax", "envTax", "regTax", "other", "F", "loan"];
+  var CONFIRM_AT = "管轄運輸支局";
+  var HOKKAIDO_AT = "北海道運輸局旅客第二課";
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function isBlank(s) { return normalize(s) === ""; }
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function yen(n) { return fmt(n) + "円"; }
+
+  /** 汎用の数の読み取り。{blank}／{error,fix}／{value} */
+  function parseNum(s, o) {
+    var t = normalize(s);
+    if (t === "") return { blank: true };
+    if (t.charAt(0) === "-") return { error: "マイナスの値は使えません。", fix: "0以上で入力してください。" };
+    if (!/^\d+(\.\d+)?$/.test(t)) return { error: "数として読み取れません。", fix: "半角か全角の数字で入力してください（例：" + o.example + "）。" };
+    var v = Number(t);
+    if (o.integer && t.indexOf(".") >= 0) return { error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (v < o.min) return { error: o.min + "未満は使えません。", fix: o.min + "以上で入力してください。" };
+    if (v > o.max) return { error: "大きすぎます。", fix: fmt(o.max) + o.unit + "以下で入力してください。" };
+    return { value: v };
+  }
+  function moneyParse(s) {
+    var t = normalize(s);
+    if (t === "") return { blank: true, value: 0 };
+    if (t.charAt(0) === "-") return { error: "マイナスの金額は使えません。", fix: "0以上の整数（円）で入力してください。" };
+    if (!/^\d+(\.\d+)?$/.test(t)) return { error: "数として読み取れません。", fix: "数字で入力してください（例：2200000）。" };
+    if (t.indexOf(".") >= 0) return { error: "小数は使えません。", fix: "円単位の整数で入力してください。" };
+    var v = Number(t);
+    if (v > MAX_YEN) return { error: "大きすぎます。", fix: "100億円（" + fmt(MAX_YEN) + "円）以下で入力してください。" };
+    return { value: v };
+  }
+
+  /* ---------- 運輸局ごとの情報 ---------- */
+  var UNK = "公式資料では確認できていません。";
+  var BUREAUS = {
+    kanto: { label: "関東運輸局", main: 1,
+      balance: "申請日直近の残高証明書（申請者名義）。申請時から処分まで確保します。",
+      exam: "福祉限定の法令試験の形式・合格基準は" + UNK, processing: "標準処理期間は2か月（福祉輸送サービスに限る事業）。" },
+    tohoku: { label: "東北運輸局", main: 3,
+      balance: "残高証明書の原本を提出。複数提出する場合は同日付のものにします。",
+      exam: "福祉限定の法令試験の形式・合格基準は" + UNK, processing: "標準処理期間は2か月（国通達）。" },
+    hokushin: { label: "北陸信越運輸局（北信越）", main: 0,
+      balance: "1回目は申請時、2回目は法令試験の合格後。基準日は運輸局が指定します。",
+      exam: "○×・語群選択・簡単な筆記。長野では30問中24問以上（80％）、自動車六法の持ち込み可。不合格は後日再試験。", processing: "標準処理期間は2か月（長野）。" },
+    chubu: { label: "中部運輸局", main: 0,
+      balance: "申請日直近（申請日より2週間以内）。申請期間中、任意の日を指定して提出を求められることがあります。",
+      exam: "申請後、毎月前半の申請は翌月中旬、後半は翌月下旬に実施。形式・合格基準は公式資料に記載がありません。", processing: "標準処理期間は2か月。" },
+    kinki: { label: "近畿運輸局", main: 1,
+      balance: "申請日時点および処分までの適宜の時点。",
+      exam: "令和8年10月1日以降の申請は、福祉限定の場合、専従役員1名に法令に関する設問へ回答させて確認します（近運自二第366号）。",
+      processing: "近畿は公示に日数の記載なし（国通達は2か月）。" },
+    chugoku: { label: "中国運輸局", main: 0, balance: "時期は" + UNK, exam: "福祉限定の法令試験の形式・合格基準は" + UNK, processing: "国通達は2か月。中国局の日数は" + UNK },
+    shikoku: { label: "四国運輸局", main: 0, balance: "時期は" + UNK,
+      exam: "筆記（○×）30問・40分。合格基準は記載なし。", processing: "標準処理期間は2か月。" },
+    kyushu: { label: "九州運輸局", main: 0, balance: "時期は" + UNK, exam: "福祉限定の法令試験の形式・合格基準は" + UNK, processing: "標準処理期間は2か月。" },
+    hokkaido: { label: "北海道運輸局", main: 1,
+      balance: "申請日および運輸局が指定する日時点。法令試験実施の際に提出します。",
+      exam: "○×・語群選択、全40問中28問以上、自動車六法の持ち込み可。申請から概ね1か月後に実施。", processing: "標準処理期間は2か月。" },
+    okinawa: { label: "沖縄総合事務局", main: 0, balance: "時期は" + UNK, exam: "福祉限定の法令試験の形式・合格基準は" + UNK, processing: "国通達は2か月。沖縄の日数は" + UNK }
+  };
+  function bureauInfo(b) {
+    var x = BUREAUS[b];
+    if (!x) {
+      return { known: false, label: "未選択", main: 0, isHokkaido: false, confirmAt: CONFIRM_AT,
+        balance: "運輸局により異なります（関東：申請日直近、中部：申請日より2週間以内、近畿：申請日時点と処分までの適宜の時点、北海道：申請日と運輸局が指定する日）。",
+        exam: "運輸局により形式・合格基準が異なります。関東・中部・九州などは" + UNK,
+        processing: "標準処理期間は国通達で2か月。近畿は公示に日数の記載なし。" };
+    }
+    return { known: true, label: x.label, main: x.main, isHokkaido: b === "hokkaido", confirmAt: b === "hokkaido" ? HOKKAIDO_AT : CONFIRM_AT,
+      balance: x.balance, exam: x.exam, processing: x.processing };
+  }
+
+  /* ---------- 所要資金・当初資金 ---------- */
+  function vmaxCalc(A0, B0, F, hk) {
+    var s1 = F - B0, s2 = 2 * F - A0;
+    var Vstd = Math.max(0, Math.min(s1, s2));
+    var by = s1 < s2 ? "当初資金100%" : (s1 > s2 ? "所要資金50%" : "両基準が同時");
+    var V = Vstd, Vt = null;
+    if (hk) {
+      var s3 = F - A0;
+      Vt = Math.max(0, s3);
+      V = Math.max(0, Math.min(s1, s2, s3));
+      if (s3 < Math.min(s1, s2)) by = "所要資金合計額以上（手引き）";
+    }
+    return { V: V, limitBy: by, Vstd: Vstd, Vtebiki: Vt };
+  }
+
+  function funds(input) {
+    input = input || {};
+    var allBlank = true, i, k;
+    for (i = 0; i < MONEY_FIELDS.length; i++) {
+      k = MONEY_FIELDS[i];
+      if (k !== "regTax" && !isBlank(input[k])) { allBlank = false; break; }
+    }
+    if (allBlank) return { ok: false, empty: true };
+
+    var method = METHODS.indexOf(input.method) >= 0 ? input.method : "cash";
+    var v = {}, errors = {}, first = null;
+    for (i = 0; i < MONEY_FIELDS.length; i++) {
+      k = MONEY_FIELDS[i];
+      var p = moneyParse(input[k]);
+      if (p.error) { errors[k] = { error: p.error, fix: p.fix }; if (!first) first = k; v[k] = 0; } else v[k] = p.value;
+    }
+    function fail(field, error, fix) { errors[field] = { error: error, fix: fix }; if (!first) first = field; }
+    {
+      if (method === "installment" && !errors.V && !errors.D && !errors.M && v.D + 2 * v.M > v.V) {
+        fail("D", "頭金＋月額2か月分が車両価格を超えています。", "頭金か月額を見直してください（頭金＋月額×2が車両価格以下になるように）。");
+      }
+      if (!errors.acqPrice && !errors.acqDown && !errors.acqMonthly && (v.acqDown > 0 || v.acqMonthly > 0) && v.acqDown + 2 * v.acqMonthly > v.acqPrice) {
+        fail("acqDown", "頭金＋月額2か月分が土地・建物の取得価格を超えています。", "取得の頭金か月額を見直してください。");
+      }
+      if (!errors.F && !errors.loan && v.loan > v.F) {
+        fail("loan", "借入金が手元の自己資金を超えています。", "借入金は自己資金の内数です。自己資金以下の額で入力してください。");
+      }
+    }
+    if (first) {
+      var order = MONEY_FIELDS.concat(["D", "acqDown", "loan"]);
+      var f0 = null;
+      for (i = 0; i < order.length; i++) { if (errors[order[i]]) { f0 = order[i]; break; } }
+      return { ok: false, error: errors[f0].error, fix: errors[f0].fix, field: f0, errors: errors };
+    }
+
+    var depIn = input.depositMode !== "initialOnly";
+    var vehA = 0, vehB = 0;
+    if (method === "cash") { vehA = v.V; vehB = v.V; }
+    else if (method === "installment") { vehA = v.V; vehB = v.D + 2 * v.M; }
+    else if (method === "lease") { vehA = 12 * v.L; vehB = 2 * v.L; }
+    var rentM = v.rentLand + v.rentBldg, dep = v.depLand + v.depBldg;
+    var acqB = (v.acqDown > 0 || v.acqMonthly > 0) ? v.acqDown + 2 * v.acqMonthly : v.acqPrice;
+    var siteA = 12 * rentM + (depIn ? dep : 0) + v.acqPrice;
+    var siteB = 2 * rentM + dep + acqB;
+    var op = 2 * (v.labor + v.fuel + v.repair + v.opOther);
+    var ins = v.jibai + v.voluntary + v.weightTax + v.autoTax + v.envTax + v.regTax;
+    var common = v.equip + op + ins + v.other;
+    var A = vehA + siteA + common, B = vehB + siteB + common;
+    var halfA = Math.ceil(A / 2);
+    var need = Math.max(halfA, B);
+    var basis = B > halfA ? "当初資金100%" : (halfA > B ? "所要資金50%" : "両基準同額");
+
+    var hasLoan = v.loan > 0;
+    var Fused = v.F - v.loan;
+    var isHk = input.bureau === "hokkaido";
+    var needTebiki = A;
+    var headNeed = isHk ? Math.max(need, needTebiki) : need;
+    var headBasis = isHk && needTebiki >= need ? "所要資金合計額以上（手引き）" : basis;
+    function shortOf(Fx) { return { F: Fx, shortfall: Math.max(0, need - Fx), shortHead: Math.max(0, headNeed - Fx) }; }
+    var cur = shortOf(Fused);
+    var hokkaido = null;
+    if (isHk) {
+      hokkaido = {
+        needStd: need, needTebiki: needTebiki,
+        shortStd: Math.max(0, need - Fused), shortTebiki: Math.max(0, needTebiki - Fused),
+        strictNeed: headNeed, strictShort: Math.max(0, headNeed - Fused),
+        strictBasis: needTebiki >= need ? "tebiki" : "std"
+      };
+    }
+    var altDeposit = null;
+    if (dep > 0) {
+      var A2 = depIn ? A - dep : A + dep;
+      var half2 = Math.ceil(A2 / 2), need2 = Math.max(half2, B);
+      altDeposit = { mode: depIn ? "initialOnly" : "include", A: A2, halfA: half2, need: need2,
+        shortfall: Math.max(0, need2 - Fused), headNeed: isHk ? Math.max(need2, A2) : need2,
+        headShort: Math.max(0, (isHk ? Math.max(need2, A2) : need2) - Fused) };
+    }
+    var A0 = A - vehA, B0 = B - vehB;
+    return {
+      ok: true, method: method, bureau: input.bureau || "", depositMode: depIn ? "include" : "initialOnly",
+      A: A, B: B, halfA: halfA, need: need, basis: basis, headBasis: headBasis,
+      F: v.F, loan: v.loan, Fused: Fused, hasLoan: hasLoan,
+      shortfall: cur.shortfall, surplus: Math.max(0, Fused - need), enough: Fused >= need,
+      headNeed: headNeed, headShort: cur.shortHead, headSurplus: Math.max(0, Fused - headNeed), headEnough: Fused >= headNeed,
+      withLoan: shortOf(v.F), withoutLoan: shortOf(Fused),
+      vehA: vehA, vehB: vehB, siteA: siteA, siteB: siteB, equip: v.equip, op: op, ins: ins, other: v.other,
+      dep: dep, rentM: rentM, A0: A0, B0: B0,
+      hokkaido: hokkaido, altDeposit: altDeposit,
+      vmax: vmaxCalc(A0, B0, Fused, isHk), vmaxWithLoan: vmaxCalc(A0, B0, v.F, isHk),
+      notes: { owned: method === "owned", rentZero: rentM === 0 && v.acqPrice === 0 && dep === 0, deposit: dep > 0, loan: hasLoan }
+    };
+  }
+
+  /* ---------- 一括・割賦・リースの比較 ---------- */
+  function compare(input) {
+    input = input || {};
+    var out = {};
+    var need = {
+      cash: !isBlank(input.V),
+      installment: !isBlank(input.V) && (!isBlank(input.D) || !isBlank(input.M)),
+      lease: !isBlank(input.L)
+    };
+    ["cash", "installment", "lease"].forEach(function (m) {
+      if (!need[m]) { out[m] = { ok: false, missing: true }; return; }
+      var o = {}, k;
+      for (k in input) o[k] = input[k];
+      o.method = m;
+      var r = funds(o);
+      if (r.empty) { out[m] = { ok: false, missing: true }; return; }
+      if (!r.ok) { out[m] = { ok: false, error: r.error, fix: r.fix, field: r.field }; return; }
+      out[m] = { ok: true, A: r.A, B: r.B, halfA: r.halfA, need: r.need, headNeed: r.headNeed, basis: r.basis, headBasis: r.headBasis,
+        shortfall: r.shortfall, headShort: r.headShort };
+    });
+    return out;
+  }
+
+  /* ---------- 資格・車庫・使用権原・選任の判定 ---------- */
+  function judgeQual(vt, q) {
+    var t2 = "運転者は普通第二種免許以上が必要です（道路交通法86条）。";
+    if (vt === "welfare") {
+      var eff = q !== "yes";
+      return { status: "ok", effort: eff, label: eff ? "可（努力義務あり）" : "可",
+        detail: "福祉自動車（リフト・スロープ・回転シート等を備えた車）は、資格がなくても可です。" + (eff ? "福祉タクシー乗務員研修の修了、介護福祉士・訪問介護員・サービス介助士のいずれかを満たすよう努めることとされています（努力義務）。" : "") + t2 };
+    }
+    if (vt === "sedan") {
+      if (q === "yes") return { status: "ok", effort: false, label: "可",
+        detail: "セダン型等の一般車両は、介護福祉士・訪問介護員・居宅介護従業者のいずれかの資格が必要で、要件を満たします。ケア輸送サービス従事者研修の経過措置（平成26年5月中旬までの修了）が根拠の場合は管轄運輸支局に確認してください。" + t2 };
+      if (q === "no") return { status: "ng", effort: false, label: "不可（資格が必要）",
+        detail: "セダン型等の一般車両は、運転者に介護福祉士・訪問介護員・居宅介護従業者のいずれかの資格が必要です。資格を取得するか、福祉自動車（リフト・スロープ等の設備車）にしてください。" + t2 };
+      return { status: "none", effort: false, label: "未入力", detail: "セダン型の場合は、介護資格の有無を選んでください。" + t2 };
+    }
+    return { status: "none", effort: false, label: "未入力", detail: "車両種別（福祉自動車かセダン型か）を選ぶと判定します。" + t2 };
+  }
+  function judgeGarage(g, d, remote) {
+    if (g === "attached") return { status: "ok", label: "可（営業所に併設）", detail: "営業所に併設する車庫は距離の条件がありません。配置する全車両を収容でき、車両と境界・車両相互の間隔が確保できることが必要です（50cm以上の基準が福祉限定に適用されるかは要確認）。" };
+    if (g !== "separate") return { status: "none", label: "未入力", detail: "車庫が営業所に併設か、別の場所かを選んでください。" };
+    var p = parseNum(d, { min: 0, max: 1000, unit: "km", example: "1.5" });
+    if (p.blank) return { status: "none", label: "未入力", detail: "営業所から車庫までの直線距離（km）を入れてください。" };
+    if (p.error) return { status: "error", label: "入力を確認", error: p.error, fix: p.fix, detail: "" };
+    if (p.value <= 2) return { status: "ok", label: "可（直線2km以内）", detail: "営業所から直線2km以内なら、併設できない場合でも可です（ちょうど2.0kmは可）。" };
+    if (remote === "yes") return { status: "confirm", label: "要確認（2km超・遠隔点呼あり）", detail: "直線2kmを超えています。遠隔点呼を行う車庫は2kmの条件から除かれるとされていますが、可とは言い切れません。遠隔点呼機器の設置が条件となるため、管轄運輸支局に確認してください。" };
+    return { status: "ng", label: "不可（2km超）", detail: "直線2kmを超えており、遠隔点呼を行わない場合は認められません。営業所に併設する、2km以内の車庫を探す、または遠隔点呼の導入を検討してください。" };
+  }
+  function judgeRights(y, bureau) {
+    var p = parseNum(y, { min: 0, max: 100, unit: "年", example: "1" });
+    if (p.blank) return { status: "none", label: "未入力", detail: "営業所・車庫の使用権原（賃貸借期間など）の年数を入れてください。", main: bureauInfo(bureau).main };
+    var main = bureauInfo(bureau).main;
+    if (p.error) return { status: "error", label: "入力を確認", error: p.error, fix: p.fix, main: main, detail: "" };
+    var s1 = p.value >= 1, s3 = p.value >= 3;
+    var st = s1 && s3 ? "ok" : (s1 ? "confirm" : "ng");
+    var label = s1 && s3 ? "どちらの基準でも可" : (s1 ? "1年基準なら可・3年基準なら不可" : "どちらの基準でも不可");
+    return { status: st, label: label, std1ok: s1, std3ok: s3, main: main, years: p.value,
+      detail: "使用権原は、1年以上とする資料（近畿・関東・北海道・中部の公示）と、3年以上とする資料（中部・東北の手引き）があり、公式どうしで食い違っています。概ね1年以上で、自動更新の契約なら1年未満でも認める場合があります。3年基準は土地・建物が対象で、車両のリースは1年です。" };
+  }
+  function judgeStaff(nStr) {
+    var p = parseNum(nStr, { min: 1, max: 9999, integer: true, unit: "両", example: "5" });
+    if (p.blank) return { status: "none", label: "未入力", detail: "事業用自動車の台数（営業所ごと）を入れてください。" };
+    if (p.error) return { status: "error", label: "入力を確認", error: p.error, fix: p.fix, detail: "" };
+    var n = p.value, req = n >= 5;
+    return { status: "calc", n: n, opRequired: req, opCount: req ? Math.floor(n / 40) + 1 : 0, maintRequired: req, note: !req,
+      label: req ? "運行管理者" + (Math.floor(n / 40) + 1) + "人・整備管理者が必要" : "選任義務なし（4両以下）",
+      detail: req
+        ? "事業用自動車5両以上の営業所では運行管理者の選任が必要で、人数は台数÷40の端数切り捨て＋1人です（運輸規則47条の9）。整備管理者は乗車定員10人以下の事業用自動車5両で選任義務があります（車両法施行規則31条の3）。選任は営業所（整備管理者は使用の本拠）ごとです。"
+        : "運行管理者・整備管理者の選任義務は5両以上です。4両以下でも、点呼や指導主任者の選任など運行管理の体制は審査されます。" };
+  }
+  function judge(input) {
+    input = input || {};
+    var gErr = judgeGarage(input.garage, input.dist, input.remote);
+    return { qual: judgeQual(input.vehicleType, input.qual), garage: gErr, rights: judgeRights(input.years, input.bureau), staff: judgeStaff(input.n) };
+  }
+
+  /* ---------- コピー用の文章 ---------- */
+  function summaryText(input) {
+    var r = funds(input);
+    if (!r.ok) return "";
+    var b = bureauInfo(r.bureau);
+    var L = [];
+    L.push("【介護タクシー許可 所要資金・自己資金の目安】（要確認の結果です）");
+    L.push("運輸局：" + b.label);
+    L.push("所要資金（A）：" + yen(r.A) + "／事業開始当初資金（B）：" + yen(r.B) + "／Aの50％相当：" + yen(r.halfA));
+    if (r.hokkaido) {
+      L.push("必要自己資金（50％・100％基準）：" + yen(r.hokkaido.needStd) + "／必要自己資金（手引きの所要資金合計額以上）：" + yen(r.hokkaido.needTebiki));
+      L.push("厳しい方：" + yen(r.hokkaido.strictNeed));
+    } else {
+      L.push("必要自己資金：" + yen(r.need) + "（効く基準：" + r.basis + "）");
+    }
+    L.push("手元の自己資金：" + yen(r.F) + (r.hasLoan ? "（うち借入金" + yen(r.loan) + "）" : ""));
+    if (r.hasLoan) {
+      L.push("不足額（借入金を含めない場合）：" + yen(r.withoutLoan.shortHead) + "／（含める場合）：" + yen(r.withLoan.shortHead));
+    } else {
+      L.push(r.headShort > 0 ? "不足額：" + yen(r.headShort) : "計算上は充足（余裕" + yen(r.headSurplus) + "）");
+    }
+    if (r.method !== "owned") L.push("一括購入の車両価格の上限：" + yen(r.vmax.V) + "（" + r.vmax.limitBy + "で決まる）");
+    var j = judge(input), items = [["乗務員資格", j.qual], ["車庫", j.garage], ["使用権原", j.rights], ["選任", j.staff]];
+    items.forEach(function (it) { if (it[1].status !== "none" && it[1].status !== "error") L.push(it[0] + "：" + it[1].label + (it[0] === "使用権原" ? "（要確認）" : "")); });
+    L.push("要確認：残高証明の時期・敷金の扱い・借入金の算入・使用権原の年数・運輸開始期限は運輸局により異なります。確認先：" + CONFIRM_AT + (r.hokkaido ? "（北海道の資金基準は" + HOKKAIDO_AT + "）" : "") + "。");
+    L.push("この結果は目安で、許可を保証するものではありません。 https://nhonyx.com/care-taxi-permit-funds-calculator/");
+    return L.join("\n");
+  }
+
+  return { normalize: normalize, fmt: fmt, yen: yen, funds: funds, compare: compare, judge: judge, bureauInfo: bureauInfo, summaryText: summaryText,
+    MONEY_FIELDS: MONEY_FIELDS, CONFIRM_AT: CONFIRM_AT, HOKKAIDO_AT: HOKKAIDO_AT };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "care-taxi-permit-funds-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var yen = C.yen;
+
+  /* ---------- 入力欄をつくる ---------- */
+  function field(id, label, o) {
+    o = o || {};
+    var unit = o.unit === undefined ? "円" : o.unit;
+    var hid = id + "-hint", eid = id + "-err";
+    return '<div class="field" id="f-' + id + '"><label for="' + id + '">' + label + (unit ? '<span class="unit">' + unit + "</span>" : "") + "</label>" +
+      '<input id="' + id + '" type="text" inputmode="' + (o.dec ? "decimal" : "numeric") + '" autocomplete="off" placeholder="' + (o.ph || "") + '"' +
+      (o.val ? ' value="' + o.val + '"' : "") + ' aria-describedby="' + (o.hint ? hid + " " : "") + eid + '">' +
+      (o.hint ? '<p class="hint" id="' + hid + '">' + o.hint + "</p>" : "") + '<p class="err" id="' + eid + '" role="alert" hidden></p></div>';
+  }
+  function sel(id, label, opts, hint) {
+    var h = "";
+    opts.forEach(function (x) { h += '<option value="' + x[0] + '">' + x[1] + "</option>"; });
+    return '<div class="field" id="f-' + id + '"><label for="' + id + '">' + label + '</label><select id="' + id + '" aria-describedby="' + (hint ? id + "-hint " : "") + id + '-err">' + h + "</select>" +
+      (hint ? '<p class="hint" id="' + id + '-hint">' + hint + "</p>" : "") + '<p class="err" id="' + id + '-err" role="alert" hidden></p></div>';
+  }
+  function row2(a, b) { return '<div class="row2">' + a + b + "</div>"; }
+
+  $("sec-bureau").innerHTML =
+    sel("bureau", "管轄の運輸局（営業所の所在地）", [["", "選んでください（未選択可）"], ["hokkaido", "北海道運輸局"], ["tohoku", "東北運輸局"], ["kanto", "関東運輸局"],
+      ["hokushin", "北陸信越運輸局（北信越）"], ["chubu", "中部運輸局"], ["kinki", "近畿運輸局"], ["chugoku", "中国運輸局"], ["shikoku", "四国運輸局"], ["kyushu", "九州運輸局"], ["okinawa", "沖縄総合事務局"]],
+      "運輸局によって、使用権原の年数・残高証明の時期などの扱いが異なります。") +
+    sel("method", "車両の調達方法", [["cash", "一括購入"], ["installment", "割賦（分割払い）"], ["lease", "リース"], ["owned", "すでに所有している車両を使う"]],
+      "選んだ方式で必要自己資金を計算します。ほかの方式も金額を入れると、比較表に並びます。");
+  $("sec-vehicle").innerHTML =
+    field("V", "車両の取得価格（税込）", { ph: "例：2,200,000", hint: "一括購入・割賦で使います。複数台なら合計額。" }) +
+    row2(field("D", "割賦の頭金", { ph: "例：200,000" }), field("M", "割賦の月額（分割支払金）", { ph: "例：40,000" })) +
+    field("L", "リースの月額", { ph: "例：45,000", hint: "リース料に保険料・税が含まれる場合は、下の保険料等に二重に入れないでください。" });
+  $("sec-site").innerHTML =
+    row2(field("rentBldg", "営業所（建物）の賃借料", { unit: "円／月", ph: "例：80,000" }), field("depBldg", "営業所の敷金・保証金等", { ph: "例：160,000" })) +
+    row2(field("rentLand", "車庫（土地）の賃借料", { unit: "円／月", ph: "例：10,000" }), field("depLand", "車庫の敷金・保証金等", { ph: "例：0" })) +
+    '<p class="hint">自己所有・自宅で賃料がない場合は、空欄か0円のままにします。</p>' +
+    sel("depositMode", "敷金等の数え方", [["include", "所要資金にも含める（安全側・既定）"], ["initialOnly", "当初資金だけに含める（関東手引きの記載例どおり）"]],
+      "敷金を所要資金に入れるかは公式資料で食い違っています。確認先：管轄運輸支局。") +
+    '<details class="more"><summary>土地・建物を購入する場合（任意）</summary>' +
+    field("acqPrice", "土地・建物の取得価格", { ph: "例：10,000,000" }) +
+    row2(field("acqDown", "取得の頭金（割賦のみ）", { ph: "例：2,000,000" }), field("acqMonthly", "取得の分割月額（割賦のみ）", { ph: "例：100,000" })) +
+    '<p class="hint">頭金・月額を入れなければ一括として、当初資金にも全額を数えます。</p></details>';
+  $("sec-common").innerHTML =
+    field("equip", "機械器具・什器備品", { ph: "例：160,000", hint: "取得価格の全額（所要資金・当初資金の両方）。" }) +
+    '<p class="subnote"><b>運転資金（月額。2か月分を数えます）</b></p>' +
+    row2(field("labor", "人件費", { unit: "円／月", ph: "例：200,000" }), field("fuel", "燃料油脂費", { unit: "円／月", ph: "例：20,000" })) +
+    row2(field("repair", "修繕費", { unit: "円／月", ph: "例：10,000" }), field("opOther", "その他（運送費・管理経費）", { unit: "円／月", ph: "例：0" })) +
+    '<p class="subnote"><b>保険料等（自賠責など1年分、環境性能割・登録免許税は全額）</b></p>' +
+    row2(field("jibai", "自賠責保険料（1年分）", { ph: "見積りの金額" }), field("voluntary", "任意保険料（1年分）", { ph: "見積りの金額" })) +
+    row2(field("weightTax", "自動車重量税（1年分）", { ph: "例：5,200" }), field("autoTax", "自動車税（1年分）", { ph: "例：7,500" })) +
+    row2(field("envTax", "環境性能割", { ph: "例：0" }), field("regTax", "登録免許税", { ph: "30,000", val: "30000", hint: "許可後に納める登録免許税は30,000円です。" })) +
+    field("other", "その他の創業費（開業費用）", { ph: "例：0", hint: "ホームページ・申請書類・研修費など、開業に要する費用の全額。" });
+  $("sec-funds").innerHTML =
+    field("F", "手元の自己資金（預貯金などの残高）", { ph: "例：4,000,000", hint: "申請日以降、常時確保できる額。借入金が含まれる場合は、その分も含めた総額を入れます。" }) +
+    field("loan", "うち借入金（融資）", { ph: "例：0", hint: "自己資金の内数です。入れると、借入金を含む場合・含まない場合の不足額を並べます。" });
+  $("sec-judge").innerHTML =
+    row2(sel("vehicleType", "車両の種類", [["", "選んでください"], ["welfare", "福祉自動車（リフト・スロープ・回転シート等あり）"], ["sedan", "セダン型等の一般車両"]]),
+      sel("qual", "運転者の介護資格", [["", "選んでください"], ["yes", "あり（介護福祉士・訪問介護員・居宅介護従業者のいずれか）"], ["no", "なし"]])) +
+    field("n", "事業用自動車の台数（営業所ごと）", { unit: "両", ph: "例：1", val: "1", dec: false }) +
+    sel("garage", "車庫の場所", [["", "選んでください"], ["attached", "営業所に併設"], ["separate", "営業所とは別の場所"]]) +
+    row2(field("dist", "営業所から車庫までの直線距離", { unit: "km", ph: "例：1.5", dec: true, hint: "別の場所の場合に入力。2.0kmちょうどは可です。" }),
+      sel("remote", "遠隔点呼を行う車庫", [["no", "行わない"], ["yes", "行う"]])) +
+    field("years", "営業所・車庫の使用権原（賃貸借期間など）", { unit: "年", ph: "例：2", dec: true, hint: "契約期間の年数。1年か3年かは運輸局で扱いが分かれます。" });
+
+  var IDS = C.MONEY_FIELDS.concat(["bureau", "method", "depositMode", "vehicleType", "qual", "n", "garage", "dist", "remote", "years"]);
+  var DEFAULTS = { method: "cash", depositMode: "include", regTax: "30000", n: "1", remote: "no" };
+
+  function read() {
+    var o = {};
+    IDS.forEach(function (id) { o[id] = $(id).value; });
+    return o;
+  }
+
+  /* ---------- 表示の部品 ---------- */
+  function chip(cls, text) { return '<span class="chip ' + cls + '">' + text + "</span>"; }
+  var CLS = { ok: "ok", ng: "short", confirm: "confirm", calc: "calc", none: "ref", error: "ref" };
+  var METHOD_LABEL = { cash: "一括購入", installment: "割賦", lease: "リース", owned: "所有済み" };
+  function req(status, title, chipText, body) {
+    var c = CLS[status] || "ref";
+    return '<div class="req ' + c + '"><div class="hd"><span class="ttl">' + title + "</span>" + chip(c, chipText) + "</div>" + body + "</div>";
+  }
+  function cline(label, text, at) {
+    return '<p class="confirm-line"><b>' + label + "</b>：" + text + (at ? "（確認先：" + at + "）" : "") + "</p>";
+  }
+  function tr(a, b, c, cls, l2, l3) {
+    var d2 = l2 ? ' data-l="' + l2 + '"' : "", d3 = l3 ? ' data-l="' + l3 + '"' : "";
+    return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + a + '</td><td class="r"' + d2 + ">" + b + '</td><td class="r"' + d3 + ">" + c + "</td></tr>";
+  }
+
+  /* ---------- 結果 ---------- */
+  function fundsHtml(r, inp) {
+    var b = C.bureauInfo(r.bureau), h = "";
+    var basisText = r.headBasis;
+    h += '<h3 id="h-funds">必要自己資金と不足額</h3><div class="sumgrid">';
+    h += '<div class="sbox main"><div class="lbl">' + (r.hokkaido ? "必要自己資金（厳しい方）" : "必要自己資金") + '</div><div class="val">' + yen(r.headNeed) + '</div><div class="lbl">効く基準：' + basisText + "</div></div>";
+    h += '<div class="sbox"><div class="lbl">手元の自己資金' + (r.hasLoan ? "（借入金を除く）" : "") + '</div><div class="val">' + yen(r.Fused) + "</div></div>";
+    if (r.headShort > 0) h += '<div class="sbox short"><div class="lbl">不足額</div><div class="val">' + yen(r.headShort) + "</div></div>";
+    else h += '<div class="sbox main"><div class="lbl">計算上は充足（余裕額）</div><div class="val">' + yen(r.headSurplus) + "</div></div>";
+    h += "</div>";
+    h += cline("要確認", "計算上の結果です。残高証明の時期は運輸局で異なります。" + (b.known ? b.label + "：" : "") + b.balance, "管轄運輸支局");
+
+    if (r.hokkaido) {
+      var k = r.hokkaido;
+      h += '<div class="hk"><b>北海道：資金基準が公式資料で食い違っています（確認先：' + C.HOKKAIDO_AT + "）</b>";
+      h += '<table class="tbl cmp"><thead><tr><th>基準</th><th>必要額</th><th>不足額</th></tr></thead><tbody>';
+      h += tr("審査基準：所要資金の50％かつ当初資金の100％" + (k.strictBasis === "std" ? " " + chip("calc", "厳しい方") : ""), yen(k.needStd), yen(k.shortStd), k.strictBasis === "std" ? "cur" : "", "必要額", "不足額");
+      h += tr("手引き：所要資金合計額以上" + (k.strictBasis === "tebiki" ? " " + chip("calc", "厳しい方") : ""), yen(k.needTebiki), yen(k.shortTebiki), k.strictBasis === "tebiki" ? "cur" : "", "必要額", "不足額");
+      h += "</tbody></table><p class=\"note\">どちらが適用されるか確認できるまで、厳しい方を基準に見てください。</p></div>";
+    }
+    if (r.hasLoan) {
+      h += '<h3 id="h-loan">借入金を自己資金に数えるか（要確認）</h3><table class="tbl cmp"><thead><tr><th>数え方</th><th>自己資金</th><th>不足額</th></tr></thead><tbody>';
+      h += tr("借入金を含める場合", yen(r.withLoan.F), r.withLoan.shortHead > 0 ? yen(r.withLoan.shortHead) : "0円", "", "自己資金", "不足額");
+      h += tr("借入金を含めない場合（見出しはこちら）", yen(r.withoutLoan.F), r.withoutLoan.shortHead > 0 ? yen(r.withoutLoan.shortHead) : "0円", "cur", "自己資金", "不足額");
+      h += "</tbody></table>" + cline("要確認", "借入金（融資）を自己資金に算入できるかは、公式資料に明記がありません", "管轄運輸支局");
+    } else {
+      h += cline("要確認", "借入金（融資）を自己資金に算入できるかは、公式資料に明記がありません。借入金がある場合は「うち借入金」欄に入れると、含む場合・含まない場合の不足額を並べます", "管轄運輸支局");
+    }
+    if (r.altDeposit) {
+      var a = r.altDeposit, now = r.depositMode === "include" ? "所要資金にも含める（安全側）" : "当初資金だけに含める";
+      var alt = a.mode === "initialOnly" ? "当初資金だけに含める（関東手引きの記載例どおり）" : "所要資金にも含める（安全側）";
+      h += cline("要確認・敷金の扱い", "今は「" + now + "」で計算しています。「" + alt + "」にすると、所要資金は" + yen(a.A) + "、必要自己資金は" + yen(a.headNeed) + "、" + (a.headShort > 0 ? "不足額は" + yen(a.headShort) : "計算上は充足") + "です。敷金を所要資金に入れるかは公式資料で食い違っています", "管轄運輸支局");
+    }
+    if (r.notes.owned) h += cline("要確認・所有済みの車両", "車両費を所要資金0円・当初資金0円として仮計算しています。関東の手引きは「既に所有している車両は取得価格から除くことができる」としていますが、他の運輸局は実施機関の判断です", "管轄運輸支局");
+    if (r.notes.rentZero) h += cline("要確認・賃料0円", "営業所・車庫の賃料・敷金・取得費がすべて0円のため、自己所有（自宅等）の前提で計算しています。自宅を営業所にする場合の福祉限定特有の制限は公式資料で確認できていません", "管轄運輸支局");
+
+    h += '<h3 id="h-break">所要資金・当初資金の内訳</h3>' + '<table class="tbl cmp"><thead><tr><th>項目</th><th>所要資金（A）</th><th>当初資金（B）</th></tr></thead><tbody>';
+    h += tr("車両費（" + METHOD_LABEL[r.method] + "）", yen(r.vehA), yen(r.vehB), "", "所要資金（A）", "当初資金（B）");
+    h += tr("営業所・車庫（賃借料・敷金・取得）", yen(r.siteA), yen(r.siteB), "", "所要資金（A）", "当初資金（B）");
+    h += tr("機械器具・什器備品", yen(r.equip), yen(r.equip), "", "所要資金（A）", "当初資金（B）");
+    h += tr("運転資金（2か月分）", yen(r.op), yen(r.op), "", "所要資金（A）", "当初資金（B）");
+    h += tr("保険料等", yen(r.ins), yen(r.ins), "", "所要資金（A）", "当初資金（B）");
+    h += tr("その他の創業費", yen(r.other), yen(r.other), "", "所要資金（A）", "当初資金（B）");
+    h += tr("合計", yen(r.A), yen(r.B), "total", "所要資金（A）", "当初資金（B）");
+    h += tr("所要資金の50％相当（円未満切り上げ）", yen(r.halfA), "", "", "所要資金（A）", "");
+    if (r.hokkaido) {
+      h += '<tr><td>必要自己資金（50％・100％基準の大きい方）</td><td class="r" colspan="2">' + yen(r.need) + "　" + chip("calc", r.basis) + "</td></tr>";
+      h += '<tr><td>手引き：所要資金合計額以上</td><td class="r" colspan="2">' + yen(r.A) + "</td></tr>";
+      h += '<tr class="cur"><td>必要自己資金（北海道は厳しい方）</td><td class="r" colspan="2">' + yen(r.headNeed) + "　" + chip("calc", r.headBasis) + "</td></tr>";
+    } else {
+      h += '<tr class="cur"><td>必要自己資金（大きい方）</td><td class="r" colspan="2">' + yen(r.need) + "　" + chip("calc", r.basis) + "</td></tr>";
+    }
+    h += "</tbody></table>";
+
+    if (r.method !== "owned") {
+      var v = r.vmax;
+      var body = '<div class="main"><b>' + yen(v.V) + "</b>（税込の取得価格）</div>";
+      body += '<p class="note">車両以外の費用（所要資金' + yen(r.A0) + "・当初資金" + yen(r.B0) + "）を固定し、手元の自己資金" + yen(r.Fused) + "から逆算しています。この価格で一括購入すると不足額は0円になり、1円でも超えると不足します。</p>";
+      if (v.V === 0) body += '<p class="note warn">車両以外の費用だけで必要自己資金が手元の自己資金を上回っています。</p>';
+      if (r.hokkaido) body += '<p class="note">北海道：審査基準（50％・100％）なら' + yen(v.Vstd) + "、手引き（所要資金合計額以上）なら" + yen(v.Vtebiki) + "。厳しい方を上限にしています。</p>";
+      if (r.hasLoan) body += '<p class="note">借入金を自己資金に含める場合の上限は' + yen(r.vmaxWithLoan.V) + "です（要確認）。</p>";
+      h += '<h3 id="h-vmax">一括購入で買える車両価格の上限</h3>' + req("calc", "上限（一括購入）", v.limitBy + "で決まる", body);
+    }
+    return h;
+  }
+
+  function compareHtml(cp, cur) {
+    var h = '<h3 id="h-cmp">一括・割賦・リースの比較</h3>';
+    var names = { cash: "一括購入", installment: "割賦", lease: "リース" };
+    var need = { cash: "車両の取得価格", installment: "車両の取得価格と頭金または月額", lease: "リースの月額" };
+    h += '<div class="tblwrap"><table class="tbl cmp"><thead><tr><th>方式</th><th>所要資金（A）</th><th>当初資金（B）</th><th>必要自己資金</th><th>不足額</th><th>効く基準</th></tr></thead><tbody>';
+    var best = null, count = 0;
+    ["cash", "installment", "lease"].forEach(function (m) {
+      var c = cp[m];
+      var cl = m === cur ? ' class="cur"' : "";
+      var nm = names[m] + (m === cur ? "（選択中）" : "");
+      if (!c.ok) {
+        h += "<tr" + cl + "><td>" + nm + '</td><td class="un" colspan="5">' + (c.missing ? need[m] + "を入れると比較できます。" : "入力を確認してください（" + c.error + "）") + "</td></tr>";
+        return;
+      }
+      count++;
+      if (!best || c.headNeed < best.need) best = { m: m, need: c.headNeed };
+      h += "<tr" + cl + "><td>" + nm + '</td><td class="r" data-l="所要資金（A）">' + yen(c.A) + '</td><td class="r" data-l="当初資金（B）">' + yen(c.B) + '</td><td class="r" data-l="必要自己資金">' + yen(c.headNeed) +
+        '</td><td class="r' + (c.headShort > 0 ? " warnv" : "") + '" data-l="不足額">' + yen(c.headShort) + '</td><td data-l="効く基準">' + c.headBasis + "</td></tr>";
+    });
+    h += "</tbody></table></div>";
+    if (count >= 2) h += '<p class="note">必要自己資金がもっとも少ない方式：' + names[best.m] + "（" + yen(best.need) + "）。月々の支払い総額や契約条件は含めていません。</p>";
+    return h;
+  }
+
+  function judgeHtml(j, bureau) {
+    var h = '<h3 id="h-judge">資格・車庫・使用権原・選任の判定</h3>', b = C.bureauInfo(bureau);
+    var q = j.qual;
+    h += req(q.status, "乗務員の資格・免許", q.label, '<p class="note">' + q.detail + "</p>");
+    var g = j.garage;
+    h += req(g.status, "車庫（営業所から直線2km）", g.label, '<p class="note">' + (g.status === "error" ? "入力欄の赤字を直してください。" : g.detail) + "</p>" +
+      '<p class="note">営業区域内であることなど、車庫・営業所の他の条件は管轄運輸支局で確認してください。</p>');
+    var r = j.rights, rb = "";
+    if (r.status === "error") rb = '<p class="note">入力欄の赤字を直してください。</p>';
+    else {
+      if (r.status !== "none") {
+        rb += '<ul class="vlist"><li>1年基準（近畿・関東・北海道・中部の公示）：<b>' + (r.std1ok ? "可" : "不可") + "</b></li><li>3年基準（中部・東北の手引き）：<b>" + (r.std3ok ? "可" : "不可") + "</b></li></ul>";
+        if (r.main) rb += '<p class="note">選択した' + b.label + "の基準は" + r.main + "年以上です。ただし他の資料では異なるため、両方を表示しています。</p>";
+        else rb += '<p class="note">' + (bureau === "chubu" ? "中部運輸局は公示が1年、手引きが3年で食い違っています。" : "運輸局を選ぶと、その局の基準を示します。") + "</p>";
+      }
+      rb += '<p class="note">' + r.detail + "</p>";
+      if (r.status !== "none") rb += '<p class="note warn">要確認（確認先：管轄運輸支局）</p>';
+    }
+    /* 使用権原の年数は公式どうしで食い違う核心。両基準で可でも緑（確定）にせず、青（計算結果）にとどめる */
+    h += req(r.status === "ok" ? "calc" : r.status, "営業所・車庫の使用権原の年数", r.label, rb);
+    var s = j.staff, sb = "";
+    if (s.status === "error") sb = '<p class="note">入力欄の赤字を直してください。</p>';
+    else if (s.status === "none") sb = '<p class="note">' + s.detail + "</p>";
+    else {
+      sb = '<div class="main">運行管理者：<b>' + (s.opRequired ? s.opCount + "人" : "選任義務なし") + "</b>／整備管理者：<b>" + (s.maintRequired ? "選任が必要" : "選任義務なし") + "</b></div>";
+      sb += '<p class="note">' + s.detail + "</p>";
+    }
+    h += req(s.status, "運行管理者・整備管理者の選任", s.label, sb);
+    return h;
+  }
+
+  function notesHtml(r) {
+    var b = C.bureauInfo(r ? r.bureau : "");
+    var h = '<h3 id="h-notes">手続き・期間と要確認事項</h3><ul class="nlist">';
+    h += '<li class="gray"><b>参考</b> 標準処理期間：' + b.processing + "原則として許可後に登録免許税30,000円を納めます（所要資金に含めて計算）。</li>";
+    h += '<li><b>要確認</b> 運輸開始期限：許可から1年以内（北信越・長野）と、許可後6か月以内（近畿〔大阪〕・四国）で、公式資料どうしが食い違っています。<span class="who">確認先：管轄運輸支局</span></li>';
+    h += '<li><b>要確認</b> 法令試験：' + b.exam + '<span class="who">確認先：管轄運輸局</span></li>';
+    h += '<li><b>要確認</b> 自宅を営業所にする場合：福祉限定特有の制限は公式資料で確認できていません。営業区域内であること、関係法令に抵触しないこと、規模・区画などの一般原則で判断されます。<span class="who">確認先：管轄運輸支局</span></li>';
+    h += '<li class="gray"><b>参考</b> 車庫の間隔：車両と境界・車両相互は50cm以上とする基準が、関東の特定旅客・貸切の審査基準にあります。福祉限定への適用は未確認です。</li>';
+    h += '<li class="gray"><b>参考</b> 申請手数料：不要とする記載は直接確認できていません。許可後の登録免許税のみ計算に入れています。</li>';
+    h += '<li class="gray"><b>対象外</b> 訪問介護（通院等乗降介助）の指定と運賃認可は別の手続きです。単位数・人員基準は厚生労働省・指定権者で確認してください。</li>';
+    return h + "</ul>";
+  }
+
+  /* ---------- 再計算 ---------- */
+  var out = $("out"), copyBtn = $("copy"), bar = $("bar"), barText = $("bar-text");
+  /* 結果を見ている間は固定バーを出さない（入力中だけ出す） */
+  var barOn = false, resultSeen = false;
+  function syncBar() { bar.hidden = !barOn || resultSeen; }
+  if (typeof IntersectionObserver !== "undefined") {
+    new IntersectionObserver(function (es) { resultSeen = es[0].isIntersecting; syncBar(); }).observe($("out-card"));
+  }
+
+  function clearErr(id) {
+    var e = $(id + "-err"), i = $(id);
+    if (e) { e.textContent = ""; e.hidden = true; }
+    if (i) i.removeAttribute("aria-invalid");
+  }
+  function setErr(id, o) {
+    var e = $(id + "-err"), i = $(id);
+    if (!e || !o) return;
+    e.textContent = o.error + o.fix;
+    e.hidden = false;
+    i.setAttribute("aria-invalid", "true");
+  }
+
+  function render() {
+    var inp = read();
+    IDS.forEach(clearErr);
+    var fr = C.funds(inp), cp = C.compare(inp), j = C.judge(inp);
+    if (!fr.ok && !fr.empty) { for (var k in fr.errors) setErr(k, fr.errors[k]); }
+    if (j.garage.status === "error") setErr("dist", j.garage);
+    if (j.rights.status === "error") setErr("years", j.rights);
+    if (j.staff.status === "error") setErr("n", j.staff);
+    ["V", "D", "M", "L"].forEach(function (id) {
+      var use = { cash: ["V"], installment: ["V", "D", "M"], lease: ["L"], owned: [] }[fr.method || (inp.method || "cash")] || [];
+      $("f-" + id).classList.toggle("dim", use.indexOf(id) < 0);
+    });
+    var h = "";
+    if (fr.ok) h += fundsHtml(fr, inp);
+    else if (fr.empty) h += '<p class="ph">金額を入力すると、必要自己資金・不足額・車両予算の上限が出ます。</p>';
+    else h += '<p class="ph">入力欄の赤字（' + fr.error + "）を直すと、結果が出ます。</p>";
+    if (fr.ok || fr.empty) h += compareHtml(cp, inp.method);
+    h += judgeHtml(j, inp.bureau);
+    h += notesHtml(fr.ok ? fr : { bureau: inp.bureau });
+    out.innerHTML = h;
+    copyBtn.disabled = !fr.ok;
+    barOn = fr.ok;
+    if (fr.ok) barText.textContent = "必要 " + yen(fr.headNeed) + "｜" + (fr.headShort > 0 ? "不足 " + yen(fr.headShort) : "計算上は充足") + "（要確認）";
+    syncBar();
+    save(inp);
+  }
+
+  function save(inp) { try { localStorage.setItem(STORE, JSON.stringify(inp)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v) IDS.forEach(function (id) { if (typeof v[id] === "string") $(id).value = v[id]; });
+    } catch (e) {}
+  }
+  function setAll(o) {
+    IDS.forEach(function (id) { $(id).value = o[id] !== undefined ? o[id] : (DEFAULTS[id] || ""); });
+    render();
+  }
+
+  $("sample").addEventListener("click", function () {
+    setAll({ bureau: "kanto", method: "cash", V: "2200000", rentLand: "10000", rentBldg: "80000", depBldg: "160000", depositMode: "initialOnly",
+      equip: "160000", labor: "200000", fuel: "20000", repair: "10000", jibai: "12670", voluntary: "100000", weightTax: "5200", autoTax: "7500", regTax: "30000", F: "4000000" });
+  });
+  $("reset").addEventListener("click", function () { setAll({}); });
+
+  copyBtn.addEventListener("click", function () {
+    var text = C.summaryText(read());
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  IDS.forEach(function (id) {
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
