@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>多子世帯 大学無償化はいつまで？学期別の対象と減免総額を計算</title>
+<meta name="description" content="子ども全員の扶養の開始・終了予定から、多子世帯の大学無償化が前期・後期のどの学期まで対象か、判定基準日、扶養人数、減免総額（授業料・入学金）を学期ごとに計算します。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/multi-child-university-tuition-waiver-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="多子世帯 大学無償化はいつまで？学期別の対象と減免総額を計算">
+<meta property="og:description" content="子ども全員の扶養の開始・終了予定から、多子世帯の大学無償化が前期・後期のどの学期まで対象か、判定基準日、扶養人数、減免総額（授業料・入学金）を学期ごとに計算します。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/multi-child-university-tuition-waiver-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #17692f; --ok-bg: #e6f4ea; --off: #5b6470; --off-bg: #eef0f2; --warn: #7a4b00; --warn-bg: #fff4d6; --warn-line: #e2b84a;
+    --stop: #c5221f; --kubun: #0b57d0; --kubun-bg: #e8f0fe;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --off: #a4acb6; --off-bg: #2a2f35; --warn: #f2c96b; --warn-bg: #3a2f14; --warn-line: #8a6d1f;
+      --stop: #f28b82; --kubun: #8ab4f8; --kubun-bg: #1d2a40;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2.step { font-size: 18px; margin: 0 0 12px; line-height: 1.4; }
+  .field { margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  select:disabled { opacity: .6; }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 6px 0; font-weight: 400; font-size: 15px; cursor: pointer; margin: 0; }
+  .check input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+  .kid { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--card); }
+  .kid.me { border-color: var(--accent); }
+  .kid-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .kid-head strong { font-size: 16px; }
+  .mini, .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .mini.del { border-color: var(--line); color: var(--sub); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  details { margin-top: 6px; }
+  summary { cursor: pointer; font-size: 15px; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+  summary::before { content: "＋"; display: inline-block; width: 1.4em; font-weight: 700; }
+  details[open] > summary::before { content: "－"; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  .inc-row { display: grid; grid-template-columns: 140px 1fr 1fr; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .inc-row .y { font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .inc-row input { font-size: 16px; }
+  .inc-cols { display: grid; grid-template-columns: 140px 1fr 1fr; gap: 8px; font-size: 13px; color: var(--sub); margin-bottom: 4px; }
+  .is-hidden { display: none !important; }
+  /* 結果 */
+  .summary { background: var(--accent-weak); border-radius: 12px; padding: 16px; }
+  .summary .cap { font-size: 14px; color: var(--sub); }
+  .summary .big { font-size: 34px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .summary .big small { font-size: 16px; font-weight: 600; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 0; }
+  .stat { background: var(--card); border-radius: 10px; padding: 10px 12px; }
+  .stat .k { font-size: 13px; color: var(--sub); line-height: 1.4; }
+  .stat .v { font-size: 17px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .stat .v.red { color: var(--stop); }
+  .copy-row { margin-top: 12px; }
+  .variants { margin: 14px 0 0; padding: 12px 14px; border: 1px dashed var(--warn-line); border-radius: 12px; background: var(--warn-bg); }
+  .variants h3 { font-size: 15px; margin: 0 0 6px; color: var(--warn); }
+  .variants ul { margin: 0; padding-left: 18px; font-size: 15px; }
+  .notes { margin-top: 14px; display: grid; gap: 10px; }
+  .note { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; padding: 12px 14px; }
+  .note.info { border-color: var(--line); background: var(--off-bg); }
+  .note h3 { font-size: 15px; margin: 0 0 4px; line-height: 1.5; }
+  .note.confirm h3 { color: var(--warn); }
+  .note p { margin: 0; font-size: 14px; line-height: 1.7; }
+  .note .where { margin-top: 4px; font-weight: 600; }
+  .tl-wrap { margin-top: 18px; }
+  .tl-wrap h3 { font-size: 17px; margin: 0 0 6px; }
+  table.tl { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .tl th { white-space: nowrap; text-align: left; font-size: 13px; color: var(--sub); border-bottom: 2px solid var(--line); padding: 6px 8px; line-height: 1.4; }
+  .tl td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; line-height: 1.5; }
+  .tl td.num, .tl th.num { text-align: right; }
+  .tl td.first, .tl td.date, .tl td.num { white-space: nowrap; }
+  .tl th, .tl td { padding-left: 6px; padding-right: 6px; }
+  .tl tr.on td:first-child { box-shadow: inset 4px 0 0 var(--ok); }
+  .tl tr.resume td:first-child { box-shadow: inset 4px 0 0 var(--ok); }
+  .tl tr.kubun td:first-child { box-shadow: inset 4px 0 0 var(--kubun); }
+  .tl tr.off td:first-child { box-shadow: inset 4px 0 0 var(--line); }
+  .tl tr.stop td { background: var(--err-bg); }
+  .tl tr.stop td:first-child { box-shadow: inset 4px 0 0 var(--stop); }
+  .tl tr.subtotal td { font-weight: 700; font-size: 14px; background: var(--off-bg); border-bottom: 2px solid var(--line); }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px; line-height: 1.6; margin: 0 4px 2px 0; }
+  .b-on { background: var(--ok-bg); color: var(--ok); }
+  .b-off { background: var(--off-bg); color: var(--off); }
+  .b-kubun { background: var(--kubun-bg); color: var(--kubun); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .b-stop { background: var(--err-bg); color: var(--stop); }
+  .small { font-size: 13px; color: var(--sub); line-height: 1.5; display: block; }
+  .reason { font-size: 13px; color: var(--sub); display: block; line-height: 1.5; margin-top: 2px; }
+  .stopmsg { color: var(--stop); font-weight: 700; font-size: 13px; display: block; }
+  .placeholder { color: var(--sub); padding: 12px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; line-height: 1.5; }
+  .text th { background: var(--off-bg); }
+  .text .scroll { overflow-x: auto; }
+  .text .scroll table { min-width: 640px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    .text .scroll th, .text .scroll td:not([colspan]) { white-space: nowrap; }
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .summary .big { font-size: 30px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat:last-child { grid-column: 1 / -1; }
+    .inc-row, .inc-cols { grid-template-columns: 1fr 1fr; }
+    .inc-row .y, .inc-cols span:first-child { grid-column: 1 / -1; }
+    table.tl thead { display: none; }
+    table.tl, .tl tbody, .tl tr, .tl td { display: block; width: 100%; }
+    .tl tr { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; padding: 8px 4px; background: var(--card); }
+    .tl tr.stop { border-color: var(--stop); border-width: 2px; }
+    .tl td { border: none; padding: 3px 10px; display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+    .tl td::before { content: attr(data-label); color: var(--sub); font-size: 13px; flex: none; text-align: left; }
+    .tl td.num, .tl th.num { text-align: right; }
+    .tl td.first { font-weight: 700; font-size: 16px; align-items: baseline; }
+    .tl td.first::before { display: none; }
+    .tl td.first .small { display: inline; font-weight: 400; }
+    .tl td.date, .tl td.first, .tl td.num { white-space: normal; }
+    .tl tr.subtotal { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 4px; }
+    .tl tr.subtotal td { width: auto; display: block; border: none; }
+    .tl tr.subtotal td::before { display: none; }
+    .tl td.wide { display: block; text-align: left; }
+    .tl td.wide::before { display: none; }
+    .tl tr.subtotal { background: var(--off-bg); border: none; }
+    .tl tr.subtotal td { background: none; }
+    .tl tr.on td:first-child, .tl tr.resume td:first-child, .tl tr.kubun td:first-child, .tl tr.off td:first-child, .tl tr.stop td:first-child { box-shadow: none; }
+    .tl tr.on { border-left: 5px solid var(--ok); }
+    .tl tr.resume { border-left: 5px solid var(--ok); }
+    .tl tr.kubun { border-left: 5px solid var(--kubun); }
+    .tl tr.off { border-left: 5px solid var(--line); }
+    .tl tr.stop { border-left: 5px solid var(--stop); }
+    .tl tr.stop td { background: none; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>多子世帯 大学無償化 学期別対象・減免総額計算</h1>
+  <p class="lead">子ども全員の扶養の予定を入れると、前期・後期ごとに「扶養は何人か・対象か・減免はいくらか・どの学期で止まるか」と、4年間の減免総額を計算します。</p>
+
+  <section class="card" aria-labelledby="s1">
+    <h2 class="step" id="s1">① 進学する本人と学校</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="entry-year">入学年度（4月入学）</label>
+        <select id="entry-year" aria-describedby="entry-year-err"></select>
+        <p class="err" id="entry-year-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="school">学校の種類</label>
+        <select id="school">
+          <option value="univ">大学</option>
+          <option value="jc">短期大学</option>
+          <option value="kosen">高等専門学校（4・5年）</option>
+          <option value="senmon">専門学校（専門課程）</option>
+          <option value="corr">通信課程（大学・短大・専門）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="owner">設置者（国公立は独法・公立大学法人を含む）</label>
+        <select id="owner" aria-describedby="owner-err">
+          <option value="private">私立</option>
+          <option value="public">国公立</option>
+        </select>
+        <p class="err" id="owner-err" role="alert" hidden></p>
+      </div>
+      <div class="field" id="course-field">
+        <label for="course">課程</label>
+        <select id="course">
+          <option value="day">昼間（昼夜開講制を含む）</option>
+          <option value="night">夜間</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="years">修業年限（年）</label>
+        <select id="years" aria-describedby="years-err">
+          <option value="1">1年</option><option value="2">2年</option><option value="3">3年</option>
+          <option value="4" selected>4年</option><option value="5">5年</option><option value="6">6年（医・歯・薬など）</option>
+        </select>
+        <p class="err" id="years-err" role="alert" hidden></p>
+      </div>
+      <div class="field is-hidden" id="kosen-field">
+        <label for="kosen-entry">高専に入る形</label>
+        <select id="kosen-entry">
+          <option value="advance">4年に進級する（入学金なし）</option>
+          <option value="transfer">4年次に編入する</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="adoption">支援の申込み時期</label>
+      <select id="adoption">
+        <option value="entry">入学時（予約・春の在学採用）</option>
+        <option value="autumn">入学年度の秋の在学採用</option>
+        <option value="later">入学後の春の在学採用</option>
+      </select>
+      <p class="hint">入学時＝予約採用または入学年度の春の在学採用。秋の在学採用は10月分から。手続きは学校ごとに異なります。申込み前の学期は対象外として数えます。</p>
+    </div>
+    <div class="field is-hidden" id="later-field">
+      <label for="later-year">申し込む年（春）</label>
+      <select id="later-year" aria-describedby="later-year-err"></select>
+      <p class="err" id="later-year-err" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s2">
+    <h2 class="step" id="s2">② 子ども全員の扶養の予定</h2>
+    <p class="hint" style="margin-top:0">本人を含め、生計を維持する人（父母）の扶養の子の人数が3人以上かどうかで判定します。きょうだい全員（大学院生や海外留学中の人も、扶養なら含めます）を入れてください。日付は空欄でかまいません（空欄＝ずっと扶養のまま）。</p>
+    <div id="children"></div>
+    <p class="err" id="children-err" role="alert" hidden></p>
+    <div class="btn-row">
+      <button type="button" class="btn" id="add-kid">きょうだいを追加</button>
+      <button type="button" class="btn" id="sample">入力例を入れる</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s3">
+    <h2 class="step" id="s3">③ そのほかの条件（任意）</h2>
+    <div class="field">
+      <label for="actual-tuition">学校の授業料（年額・円）</label>
+      <input id="actual-tuition" type="text" inputmode="numeric" autocomplete="off" placeholder="例：900000（空欄なら上限額で計算）" aria-describedby="actual-tuition-err">
+      <p class="hint">上限額より安いときは実額が減免額になります。空欄のときは上限額で計算した「上限額ベース」の総額です。</p>
+      <p class="err" id="actual-tuition-err" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label for="actual-entrance">学校の入学金（円）</label>
+      <input id="actual-entrance" type="text" inputmode="numeric" autocomplete="off" placeholder="例：280000" aria-describedby="actual-entrance-err">
+      <p class="err" id="actual-entrance-err" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label for="kubun">多子を外れたあとの所得区分（住民税非課税などの区分）</label>
+      <select id="kubun">
+        <option value="">入れない（外れた学期は0円）</option>
+        <option value="I">第Ⅰ区分（満額）</option>
+        <option value="II">第Ⅱ区分（2/3）</option>
+        <option value="III">第Ⅲ区分（1/3）</option>
+        <option value="IV">第Ⅳ区分（理工農など）</option>
+      </select>
+      <p class="hint">入れると、多子の対象でなくなった学期にも区分による減免が残る分を併記します。区分は全期間同じとして計算します。</p>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="asset">資産（本人と生計維持者の合計・万円）</label>
+        <input id="asset" type="text" inputmode="decimal" autocomplete="off" placeholder="例：3000（＝3,000万円）" aria-describedby="asset-err">
+        <p class="hint">現金・預貯金・有価証券の合計。3億円以上は対象外、5,000万円以上は給付なし。資産は全期間同じ値として計算します。</p>
+        <p class="err" id="asset-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="hs-grad">高校等を卒業した年月</label>
+        <input id="hs-grad" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2025-03" aria-describedby="hs-grad-err">
+        <p class="hint">卒業後2年を超える入学かを確かめます（高専の4年への進級は対象外）。</p>
+        <p class="err" id="hs-grad-err" role="alert" hidden></p>
+        <label class="check"><input type="checkbox" id="hs-hard">災害・傷病などやむを得ない事由があった（4年まで）</label>
+      </div>
+    </div>
+    <details id="adv">
+      <summary>詳細設定（線・上限額の入れ直し）</summary>
+      <div class="field">
+        <label for="dep-cap">生計維持者の住民税上の扶養親族の総数（人）</label>
+        <input id="dep-cap" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3（空欄なら制限なし）" aria-describedby="dep-cap-err">
+        <p class="hint">子の数と扶養親族の総数のうち小さい方で判定します。子以外（祖父母など）も含めた総数です。</p>
+        <p class="err" id="dep-cap-err" role="alert" hidden></p>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="cap-tuition">授業料の上限額を入れ直す（円）</label>
+          <input id="cap-tuition" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄なら現行の上限額" aria-describedby="cap-tuition-err">
+          <p class="err" id="cap-tuition-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="cap-entrance">入学金の上限額を入れ直す（円）</label>
+          <input id="cap-entrance" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄なら現行の上限額" aria-describedby="cap-entrance-err">
+          <p class="err" id="cap-entrance-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="hint" style="margin:0 0 8px">2027年分以降の扶養の収入の線（未発表のため、空欄なら2026年分の線で仮に判定します）</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="fl-gen-salary">19歳未満・23歳以上：給与収入の線（円）</label>
+          <input id="fl-gen-salary" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1360000" aria-describedby="fl-gen-salary-err">
+          <p class="err" id="fl-gen-salary-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="fl-gen-total">同：合計所得の線（円）</label>
+          <input id="fl-gen-total" type="text" inputmode="numeric" autocomplete="off" placeholder="例：620000" aria-describedby="fl-gen-total-err">
+          <p class="err" id="fl-gen-total-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="fl-tok-salary">19〜22歳：給与収入の線（円）</label>
+          <input id="fl-tok-salary" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1690000" aria-describedby="fl-tok-salary-err">
+          <p class="err" id="fl-tok-salary-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="fl-tok-total">同：合計所得の線（円）</label>
+          <input id="fl-tok-total" type="text" inputmode="numeric" autocomplete="off" placeholder="例：950000" aria-describedby="fl-tok-total-err">
+          <p class="err" id="fl-tok-total-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="guardian-other">生計を維持している人が父母ではない（祖父母・里親・施設入所など）</label>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="s4" aria-live="polite">
+    <h2 class="step" id="s4">結果</h2>
+    <div id="result"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. ①で本人の入学年度・学校・設置者・修業年限を選びます。2. ②で、本人を含む子ども全員の行に「扶養でなくなる予定の日」を入れます（きょうだいが就職するなら、就職する年の4月1日など）。空欄は「ずっと扶養のまま」です。3. 結果の表で、前期・後期ごとの対象と、対象外になる最初の学期、減免総額を見ます。</p>
+    <p>例：私立大学に2026年4月に入学する本人と、2027年3月に卒業して就職する第1子、下の子の3人きょうだいなら、第1子の扶養終了日に「2027-04-01」と入れます。2028年度後期（3年次後期）から対象外になり、総額は2,010,000円と表示されます（「入力例を入れる」で試せます）。</p>
+
+    <h2>計算の仕組み</h2>
+    <h3>学期ごとの判定基準日</h3>
+    <p>多子世帯の判定は、その学期が属する年度をNとして、扶養の状況を次の日の時点で見ます（施行令第2条第2項ただし書、施行規則第1条の2、地方税法第314条の2第8項）。入学した年度に関係なく同じ規則です。</p>
+    <div class="scroll"><table>
+      <tr><th>学期</th><th>月</th><th>判定基準日</th><th>例（2026年度）</th></tr>
+      <tr><td>前期</td><td>4〜9月</td><td>(N−2)年12月31日</td><td>2024年12月31日</td></tr>
+      <tr><td>後期</td><td>10〜3月</td><td>(N−1)年12月31日</td><td>2025年12月31日</td></tr>
+    </table></div>
+    <p>基準日に扶養にいなければ数えません。扶養でなくなる日が12月31日なら、その12月31日の判定には数えません（1月1日なら数えます）。そのため、第1子が就職して扶養を外れても、反映は1年ほど遅れます。</p>
+    <h3>対象になる条件</h3>
+    <p>本人が扶養の子で、基準日に扶養の子が合計3人以上（本人を含む）、本人と生計維持者の資産が3億円未満、高校等を卒業して2年以内の入学、などです。所得の制限はありません。基準日より後に生まれた・家族になった子は、申告すると次の期間に限って数えられます（JASSOの対象期間表）。前期の手続きなら「前年1月1日〜当年3月31日」、後期なら「当年1月1日〜8月31日」です。</p>
+    <h3>減免の上限額（年額・2026年度現在）</h3>
+    <div class="scroll"><table>
+      <tr><th>学校種</th><th>国公立 授業料／入学金</th><th>私立 授業料／入学金</th></tr>
+      <tr><td>大学 昼間</td><td>535,800／282,000</td><td>700,000／260,000</td></tr>
+      <tr><td>大学 夜間</td><td>267,900／141,000</td><td>360,000／140,000</td></tr>
+      <tr><td>短期大学 昼間</td><td>390,000／169,200</td><td>620,000／250,000</td></tr>
+      <tr><td>短期大学 夜間</td><td>195,000／84,600</td><td>360,000／170,000</td></tr>
+      <tr><td>高等専門学校（4・5年）</td><td>234,600／84,600</td><td>700,000／130,000</td></tr>
+      <tr><td>専門学校 昼間</td><td>166,800／70,000</td><td>590,000／160,000</td></tr>
+      <tr><td>専門学校 夜間</td><td>83,400／35,000</td><td>390,000／140,000</td></tr>
+      <tr><td>通信（大学・短大・専門）</td><td>開講なし</td><td>130,000／30,000（1回限り）</td></tr>
+    </table></div>
+    <p>授業料が上限額より安い学校は実額が減免額です。上限額を超える分は自己負担になります。</p>
+    <h3>月割と端数</h3>
+    <p>年間授業料（上限額と実額の小さい方・100円未満切り捨て）を12で割り、対象の月数を掛けます。多子を外れて所得区分の減免だけが残る学期は、さらに区分の割合（第Ⅱ区分2/3、第Ⅲ区分1/3など）を掛け、年度の合計で100円未満を切り上げます。</p>
+    <h3>入学金</h3>
+    <p>入学金の減免は、入学した月（4月）から支援の対象である場合だけです。入学年度の前期が対象外で後期（10月）から対象になる場合や、秋の在学採用の場合は、入学金は対象外です。高専の4年への進級では入学金はかからず、4年次編入のときだけ計算します。</p>
+    <h3>アルバイトなど本人・きょうだいの収入の線</h3>
+    <div class="scroll"><table>
+      <tr><th>収入の年（基準日）</th><th>反映される学期</th><th>19歳未満・23歳以上</th><th>19〜22歳（特定親族）</th></tr>
+      <tr><td>2024年（2024/12/31）</td><td>2025年度後期・2026年度前期</td><td colspan="2">給与収入103万円以下（合計所得48万円以下）。年齢の区別なし</td></tr>
+      <tr><td>2025年（2025/12/31）</td><td>2026年度後期・2027年度前期</td><td>123万円以下（合計所得58万円）</td><td>160万円以下（合計所得95万円）</td></tr>
+      <tr><td>2026年（2026/12/31）</td><td>2027年度後期・2028年度前期</td><td>136万円以下（合計所得62万円）</td><td>169万円以下（合計所得95万円）</td></tr>
+    </table></div>
+    <p>年齢は12月31日時点です。2007年1月2日〜4月1日生まれなど、早生まれの人は19歳として扱います（JASSO）。本人以外のきょうだいが特定親族として数えられるには、学校を通じた申告が必要です。本人の収入が線を超えると、本人自身が扶養の子でなくなり、本人も対象外になります。</p>
+    <h3>計算例</h3>
+    <p>私立大学昼間（授業料700,000円・入学金260,000円）、本人が2026年4月入学、第1子が2027年3月卒業・4月就職（扶養終了日2027-04-01）、もう1人は下の子とします。2026年度・2027年度（4学期）と2028年度前期が対象で、2028年度後期（基準日2027年12月31日で扶養2人）から対象外です。減免は 700,000円×2年＋350,000円（2028年度前期の6か月）＋入学金260,000円＝2,010,000円です。本人が2027年4月入学なら、2028年度後期（2年次後期）から対象外で、700,000円＋350,000円＋260,000円＝1,310,000円になります。</p>
+    <p>扶養が3人に戻る場合の再開、減免の区分、再開しない場合の総額は、結果の欄に併記します。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は目安です。可否と金額は在籍校の審査とJASSOの認定で決まります。申込みの手続き・締切は学校ごとに異なるため、在籍校の奨学金窓口で確認してください。</li>
+      <li>公式の説明どうしで食い違う点、手続きで変わる点、将来の数値は、断定せず「要確認」と両方の総額を示します。具体的には、基準日より後に生まれた子の申告期間（JASSOの対象期間表と文部科学省FAQの書き方）、認定済みの学生の前期の申告期間、第Ⅳ区分の割合（事務処理要領1/3と施行令1/4）、扶養が3人に戻ったときの再開、高専4年次編入の入学金、2027年分以降の収入の線と、2027年度以降の上限額です。</li>
+      <li>資産は全期間同じ値（入力した金額のまま）として計算します。年度ごとの増減や、所得区分の毎年の見直しは反映しません。</li>
+      <li>入学の月は4月のみ対応しています。秋入学など4月以外の入学、学業成績などの継続要件、家計急変による支援、給付奨学金の額は計算しません。</li>
+      <li>扶養に入れ忘れた場合や、生計を維持している人が父母以外の場合などの扱いは実施機関の判断になるため、在籍校・JASSOに確認してください。</li>
+      <li>入力した内容はブラウザの中だけで計算し、外部に送信しません。</li>
+    </ul>
+    <p>出典：<a href="https://www.mext.go.jp/a_menu/koutou/hutankeigen/index.htm" rel="noopener">文部科学省 高等教育の修学支援新制度</a>、<a href="https://www.jasso.go.jp/shogakukin/about/kyufu/kakei/r7tashikakudai/index.html" rel="noopener">JASSO 多子世帯支援</a>、<a href="https://www.jasso.go.jp/shogakukin/about/kyufu/kakei/r7tashikakudai/__icsFiles/afieldfile/2026/03/26/r8_taisyoukikan.pdf" rel="noopener">JASSO 対象期間表</a>、<a href="https://www.mext.go.jp/content/20260904-mxt_gakushi01-100001505_6.pdf" rel="noopener">文部科学省 多子世帯FAQ</a>、e-Gov法令検索（大学等における修学の支援に関する法律・同施行令・同施行規則、地方税法）。</p>
+
+    <h2>よくある質問</h2>
+    <h3>多子世帯の大学無償化は、いつまで対象ですか？</h3>
+    <p>修業年限の終わりまでが上限ですが、扶養の子が3人未満になると、その基準日を使う学期から対象外になります。前期は2年前、後期は前年の12月31日の扶養で決まるため、上の子が就職してから1年ほど遅れて外れます。このツールの結果表で、止まる学期を確認できます。</p>
+    <h3>第1子が就職したら、次の子はすぐ対象外になりますか？</h3>
+    <p>すぐではありません。就職した年の12月31日に扶養を外れていれば、その翌年度の後期（10月分）から扶養2人として判定されます。たとえば2027年4月に就職した場合、基準日が2027年12月31日の学期、つまり2028年度後期から対象外になります。</p>
+    <h3>扶養が3人に戻ったら、また対象になりますか？</h3>
+    <p>法令（施行規則第18条）では、人数が3人未満になると認定の効力が停止し、10月の適格認定で3人以上に戻れば解除される定めです。ただし手続きは学校ごとに異なる可能性があるため、このツールは再開する場合としない場合の両方の総額を示します。在籍校で確認してください。</p>
+    <h3>所得制限はありますか？</h3>
+    <p>多子世帯の授業料等減免には所得制限がありません。ただし資産が3億円以上の場合は対象外です（5,000万円以上では給付奨学金は受けられません）。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var DAY = 86400000;
+  /* 上限額（円・年額）[授業料, 入学金]。施行令第2条の表。将来の改定は画面の「詳細設定」で上書きできる */
+  var CAPS = {
+    univ: { day: { public: [535800, 282000], private: [700000, 260000] }, night: { public: [267900, 141000], private: [360000, 140000] } },
+    jc: { day: { public: [390000, 169200], private: [620000, 250000] }, night: { public: [195000, 84600], private: [360000, 170000] } },
+    kosen: { day: { public: [234600, 84600], private: [700000, 130000] } },
+    senmon: { day: { public: [166800, 70000], private: [590000, 160000] }, night: { public: [83400, 35000], private: [390000, 140000] } },
+    corr: { day: { private: [130000, 30000] } }
+  };
+  var MIN_YEAR = 2025, MAX_YEAR = 2040;
+  var KUBUN_LABEL = { I: "第Ⅰ区分", II: "第Ⅱ区分", III: "第Ⅲ区分", IV: "第Ⅳ区分" };
+
+  function nfkc(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s;
+  }
+  function clean(s) { return nfkc(s).replace(/[\s,]/g, "").replace(/円$/, ""); }
+  function dn(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / DAY); }
+  function fmt(v) { return Number(v).toLocaleString("ja-JP"); }
+
+  /** 日付を読む。{empty} / {bad, fix} / {y,m,d,dn} */
+  function parseDate(s) {
+    var t = nfkc(s).replace(/\s/g, "");
+    if (t === "") return { empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t);
+    if (!m) return { bad: "日付の形が読み取れません。", fix: "2008-04-02 や 2008/4/2 の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2100) return { bad: "年が範囲外です。", fix: "1900〜2100年の範囲で入力してください。" };
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (mo < 1 || mo > 12 || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+      return { bad: y + "年" + mo + "月" + d + "日は存在しません。", fix: "その月の日数を確かめて入力してください。" };
+    }
+    return { y: y, m: mo, d: d, dn: dn(y, mo, d) };
+  }
+  /** 円の整数を読む。{empty} / {bad, fix} / {value} */
+  function parseYen(s) {
+    var t = clean(s);
+    if (t === "") return { empty: true };
+    if (!/^\d+$/.test(t)) return { bad: "金額として読み取れません。", fix: "0以上の整数（円）で入力してください。" };
+    var v = Number(t);
+    if (v > 1e10) return { bad: "大きすぎます。", fix: "100億円以下で入力してください。" };
+    return { value: v };
+  }
+
+  /** 12/31時点の年齢（年齢計算法：誕生日の前日に加齢）。早生まれ（その年に18歳で1/2〜4/1生まれ）は19歳扱い（JASSO） */
+  function ageAt(b, Y) {
+    var a = Y - b.y + (b.m === 1 && b.d === 1 ? 1 : 0);
+    if (b.y === Y - 18 && ((b.m === 1 && b.d >= 2) || b.m === 2 || b.m === 3 || (b.m === 4 && b.d === 1))) a = 19;
+    return a;
+  }
+
+  /** 収入の線（給与収入／合計所得）。2024年分＝FAQ問3-10（令和8年9月更新）、2027年分以降は未発表で2026年分を仮に使う */
+  function lineFor(P, Y) {
+    if (Y <= 2024) return { gen: { salary: 1030000, total: 480000 }, tok: null, old: Y < 2024 };
+    if (Y === 2025) return { gen: { salary: 1230000, total: 580000 }, tok: { salary: 1600000, total: 950000 } };
+    if (Y === 2026) return { gen: { salary: 1360000, total: 620000 }, tok: { salary: 1690000, total: 950000 } };
+    var f = P.future || {};
+    return {
+      gen: { salary: f.genSalary != null ? f.genSalary : 1360000, total: f.genTotal != null ? f.genTotal : 620000 },
+      tok: { salary: f.tokSalary != null ? f.tokSalary : 1690000, total: f.tokTotal != null ? f.tokTotal : 950000 },
+      future: true
+    };
+  }
+  function within(line, inc) {
+    if (inc.total !== null) return inc.total <= line.total;
+    if (inc.salary !== null) return inc.salary <= line.salary;
+    return true;
+  }
+
+  /** 1人が、基準日 Y/12/31 の扶養に数えられるか */
+  function kidCounted(P, kid, Y, win, res) {
+    var bd = dn(Y, 12, 31);
+    var es = kid.effStart;
+    if (es !== null && es > bd) {
+      if (!kid.declareBirth) return { c: false, why: "noDeclare" };
+      if (es >= win[0] && es <= win[1]) return { c: true };
+      return { c: false, why: "outWindow" };
+    }
+    if (kid.end !== null && kid.end <= bd) return { c: false, why: "ended" };
+    var inc = kid.inc[Y];
+    if (!inc || (inc.salary === null && inc.total === null)) return { c: true };
+    var L = lineFor(P, Y);
+    if (L.future) res.future = true;
+    if (L.old) res.old = true;
+    if (within(L.gen, inc)) return { c: true };
+    var age = ageAt(kid.birth, Y);
+    if (L.tok && age >= 19 && age <= 22 && within(L.tok, inc)) {
+      if (kid.self || kid.declareSpecific) return { c: true };
+      return { c: false, why: "needDeclareSpecific" };
+    }
+    return { c: false, why: "income" };
+  }
+
+  function evalTerm(P, t, win) {
+    var res = { n: 0, selfOk: true, excl: [], future: false, old: false };
+    var n = 0;
+    for (var i = 0; i < P.kids.length; i++) {
+      var k = P.kids[i];
+      var r = kidCounted(P, k, t.baseYear, win, res);
+      if (r.c) n++;
+      else res.excl.push({ i: i, label: k.label, why: r.why, self: !!k.self });
+      if (k.self) { res.selfOk = r.c; }
+    }
+    if (P.depCap !== null) n = Math.min(n, P.depCap);
+    res.n = n;
+    res.on = res.selfOk && n >= 3;
+    return res;
+  }
+
+  /** 申告できる期間（日番号）。main＝使う期間、alt＝別の出典・読み方の期間 */
+  function windows(t, opt) {
+    var N = t.year;
+    if (t.half === "後期") return { main: [dn(N, 1, 1), dn(N, 8, 31)], alt: null };
+    var a0 = dn(N - 1, 1, 1);
+    if (t.first) {
+      var jasso = [a0, dn(N, 3, 31)], faq = [a0, dn(N - 1, 3, 31)];
+      return opt.faq ? { main: faq, alt: jasso, kind: "newbornWindow" } : { main: jasso, alt: faq, kind: "newbornWindow" };
+    }
+    var safe = [a0, dn(N - 1, 8, 31)], len = [a0, dn(N, 3, 31)];
+    return opt.lenient ? { main: len, alt: safe, kind: "procedure" } : { main: safe, alt: len, kind: "procedure" };
+  }
+
+  function kubunFrac(P, opt) {
+    var k = P.kubun;
+    if (!k || k === "none") return null;
+    if (k === "I") return [1, 1];
+    if (k === "II") return [2, 3];
+    if (k === "III") return [1, 3];
+    return (opt.ratio4 || !(P.school === "univ" || P.school === "kosen")) ? [1, 4] : [1, 3];
+  }
+
+  function run(P, opt) {
+    opt = opt || {};
+    var terms = [], wasOn = false, stopped = false, i;
+    var frac = kubunFrac(P, opt);
+    var tuition = P.tuitionAnnual;
+    for (i = 0; i * 6 < P.months; i++) {
+      var m = i * 6;
+      var N = P.entryYear + Math.floor(m / 12);
+      var half = (m % 12 === 0) ? "前期" : "後期";
+      var t = {
+        label: N + "年度 " + half, year: N, half: half, months: Math.min(6, P.months - m),
+        grade: (Math.floor(m / 12) + 1 + P.gradeOffset) + "年次",
+        baseYear: half === "前期" ? N - 2 : N - 1, unc: [], future: false, old: false, excl: [], n: 0, reason: null, status: "off", frac: null, S: 0
+      };
+      t.base = t.baseYear + "-12-31";
+      t.first = (P.adoption === "entry" && i === 0) || (P.adoption === "later" && half === "前期" && N === P.laterYear);
+      var skip = null;
+      if (P.adoption === "autumn" && i === 0) skip = "autumn";
+      if (P.adoption === "later" && N < P.laterYear) skip = "beforeApply";
+      var ev = null;
+      if (skip) t.reason = skip;
+      else if (P.gAll) t.reason = P.gAll;
+      else {
+        var w = windows(t, opt);
+        ev = evalTerm(P, t, w.main);
+        if (w.alt) {
+          var ea = evalTerm(P, t, w.alt);
+          if (ea.on !== ev.on) t.unc.push(w.kind);
+        }
+        t.n = ev.n; t.excl = ev.excl; t.future = ev.future; t.old = ev.old;
+        if (ev.on) {
+          if (opt.noResume && stopped) { t.reason = "noResume"; }
+          else { t.status = stopped ? "resume" : "on"; wasOn = true; }
+        } else {
+          t.reason = ev.selfOk ? "count" : "self";
+          if (wasOn) stopped = true;
+        }
+      }
+      if (t.status === "off" && frac && !P.noKubun && !P.gAll && (t.reason === "count" || t.reason === "self" || t.reason === "noResume")) {
+        t.status = "kubun"; t.frac = frac;
+      }
+      if (t.status === "on" || t.status === "resume") t.S = tuition * t.months * 12;
+      else if (t.status === "kubun") t.S = tuition * t.months * frac[0] * (12 / frac[1]);
+      t.amount = Math.ceil(t.S / 144);
+      terms.push(t);
+    }
+    /* 年度ごとの合計（年度合計の100円未満を切り上げ） */
+    var years = [], map = {};
+    terms.forEach(function (x) {
+      if (!map[x.year]) { map[x.year] = { year: x.year, S: 0, months: 0 }; years.push(map[x.year]); }
+      map[x.year].S += x.S; map[x.year].months += x.months;
+    });
+    years.forEach(function (y) { y.amount = Math.ceil(y.S / 14400) * 100; });
+    var entrance = 0;
+    if (terms.length && terms[0].status === "on" && P.adoption === "entry" && !(P.school === "kosen" && P.kosenEntry === "advance")) {
+      entrance = P.actualEntrance !== null ? Math.min(P.actualEntrance, P.capEntrance) : P.capEntrance;
+    }
+    var sum = 0;
+    years.forEach(function (y) { sum += y.amount; });
+    return { terms: terms, years: years, entrance: entrance, tuitionTotal: sum, total: sum + entrance };
+  }
+
+  var NOTE_TEXT = {
+    resume: { level: "confirm", title: "扶養が3人に戻って再開する学期（要確認）", text: "扶養が2人以下になった学期は対象外（認定の効力の停止）になり、10月の適格認定で3人以上に戻ると10月分から再開する、というのが法令（施行規則第18条）の定めです。ただ、再開の手続きの実際は学校ごとに異なる可能性があるため、総額は「再開する場合」と「再開しない場合」の両方を示します。", where: "在籍校の奨学金窓口・JASSO" },
+    newbornWindow: { level: "confirm", title: "基準日より後に生まれた子の申告期間（公式の食い違い・要確認）", text: "JASSOの対象期間表では、前期の申告期間は「前年1月1日〜当年3月31日」です。一方、文部科学省のFAQ問8-2の例は「令和7年1月1日〜3月31日」と書かれ、文字どおり読むと期間の終わりが1年早くなります。このツールはJASSOの表を主に表示し、FAQの書き方の場合の総額も併記します。", where: "在籍校の奨学金窓口・JASSO" },
+    procedure: { level: "confirm", title: "認定済みの学生の前期の申告期間（手続きで変わる・要確認）", text: "すでに認定されている（停止中を含む）学生の前期は、前年10月の判定と同じ期間（前年1月1日〜8月31日）が使われると考えられますが、公式の明文は確認できていません。新規の申込みなら前年1月1日〜当年3月31日です。このツールは期間が短い安全側で判定し、前期から数える場合の総額を併記します。", where: "在籍校の奨学金窓口・JASSO" },
+    ratio4: { level: "confirm", title: "第Ⅳ区分（理工農）の割合（公式の食い違い・要確認）", text: "授業料等減免事務処理要領は大学・高専で1/3、短大・専門・通信で1/4としていますが、施行令第2条第1項第2号ニは一律1/4です。そのため両方の総額を示します。", where: "在籍校の奨学金窓口" },
+    kosenTransfer: { level: "confirm", title: "高専4年次編入の入学金（要確認）", text: "高専（本科）の入学金の減免は、4年次編入を受け入れる場合などに限られます（事務処理要領）。4年への進級では入学金はかかりません。編入で実入学金が空欄のときは、上限額で仮に計算しています。", where: "在籍校の奨学金窓口" },
+    future: { level: "confirm", title: "2027年分以降の収入の線は仮の値（要確認）", text: "2027年分以降の扶養の収入の線は発表されていないため、2026年分の線で仮に判定しています（上限額も2026年度現在の額です）。発表されたら「詳細設定」で線や上限額を入れ直して確かめてください。", where: "JASSO・文部科学省の最新のFAQ" },
+    futureCap: { level: "confirm", title: "2027年度以降の上限額は仮の値（要確認）", text: "計算する期間に2027年度以降が含まれます。2027年度以降の減免の上限額は未発表のため、2026年度現在の額で仮に計算しています。改定されると総額が変わります。発表されたら「詳細設定」で上限額を入れ直して確かめてください。", where: "在籍校の奨学金窓口・JASSO・文部科学省の最新の案内" },
+    old: { level: "confirm", title: "2023年分以前の収入の線（要確認）", text: "2023年分以前の線は確認できていないため、2024年分の線（給与収入103万円）を仮に使っています。", where: "在籍校の奨学金窓口・JASSO" },
+    asset5: { level: "info", title: "資産が5,000万円以上3億円未満の場合", text: "多子世帯の授業料等減免は受けられますが、給付奨学金は支給されません。多子を外れた後の所得区分による減免も受けられません。", where: "" },
+    asset3: { level: "info", title: "資産が3億円以上の場合", text: "多子世帯の授業料等減免の対象外です（本人と生計維持者の現金・預貯金・有価証券の合計）。", where: "" },
+    twoyear: { level: "confirm", title: "高校卒業から2年を超えた入学", text: "高校等を初めて卒業した日の属する年度の翌年度末から入学日まで2年を超えると対象外です。災害・傷病などやむを得ない事由があるときは4年までです。", where: "在籍校の奨学金窓口" },
+    guardianOther: { level: "confirm", title: "生計を維持している人が父母以外の場合（要確認）", text: "父母がいれば父母が生計維持者ですが、父母がいない場合や里親委託・施設入所などの場合は本人（主に他の人の収入で生計を維持しているときはその人）になります。細かな扱いは公式の説明で確認してください。このツールの判定は父母が生計維持者である前提です。", where: "在籍校の奨学金窓口・JASSO" },
+    autumn: { level: "info", title: "秋の在学採用は10月分から", text: "入学年度の前期の授業料と入学金は支援の対象になりません。", where: "" },
+    later: { level: "info", title: "入学後の春の申込みは申込み年度の前期から", text: "それより前の学期と入学金は支援の対象になりません。", where: "" },
+    kubunAssumed: { level: "info", title: "所得区分は全期間同じとして計算", text: "区分は毎年10月に見直されますが、このツールは入力した区分が全期間続くものとして、多子を外れた学期の減免を計算しています。入学金は多子の対象のときだけ計算します。", where: "" }
+  };
+
+  function simulate(input) {
+    input = input || {};
+    var errs = [];
+    function err(field, error, fix) { errs.push({ field: field, error: error, fix: fix }); }
+    var ey = clean(input.entryYear);
+    if (ey === "") return { ok: false, empty: true };
+    var entryYear = null;
+    if (!/^\d{4}$/.test(ey) || +ey < MIN_YEAR || +ey > MAX_YEAR) err("entryYear", "入学年度は" + MIN_YEAR + "〜" + MAX_YEAR + "の範囲で入力してください。", "4月に入学する年を西暦で入力してください（例：2026）。");
+    else entryYear = +ey;
+
+    var school = input.school || "univ", owner = input.owner || "private", course = input.course || "day";
+    if (!CAPS[school]) err("school", "学校の種類が選べていません。", "一覧から選んでください。");
+    if (owner !== "public" && owner !== "private") err("owner", "設置者が選べていません。", "国公立か私立を選んでください。");
+    if (CAPS[school] && school !== "corr") {
+      if (course !== "day" && course !== "night") err("course", "課程が選べていません。", "昼間か夜間を選んでください。");
+      else if (!CAPS[school][course]) err("course", "この学校種に夜間の課程はありません。", "昼間を選んでください。");
+    }
+    if (school === "corr" && owner === "public") err("owner", "通信課程の減免は私立のみです。", "設置者を私立にしてください。");
+
+    var months = null, yrs = clean(input.years), mos = clean(input.months);
+    if (yrs !== "") {
+      if (!/^\d+$/.test(yrs) || +yrs < 1 || +yrs > 6) err("years", "修業年限は1〜6年の範囲で選んでください。", "一覧から選んでください。");
+      else months = +yrs * 12;
+    } else if (mos !== "") {
+      if (!/^\d+$/.test(mos) || +mos < 6 || +mos > 72) err("years", "修業年限の月数は6〜72か月の範囲で入力してください。", "月数を整数で入力してください。");
+      else months = +mos;
+    } else err("years", "修業年限が入力されていません。", "1〜6年から選んでください。");
+
+    var adoption = input.adoption || "entry", laterYear = null;
+    if (adoption !== "entry" && adoption !== "autumn" && adoption !== "later") err("adoption", "申込み時期が選べていません。", "一覧から選んでください。");
+    if (adoption === "later") {
+      var ly = clean(input.laterYear);
+      if (!/^\d{4}$/.test(ly) || (entryYear !== null && (+ly <= entryYear || +ly > entryYear + 6))) err("laterYear", "入学後に申し込む年は、入学年度より後の年にしてください。", "入学年度の翌年以降の西暦を選んでください。");
+      else laterYear = +ly;
+    }
+    var kosenEntry = input.kosenEntry === "transfer" ? "transfer" : "advance";
+
+    function optYen(key, label) {
+      var r = parseYen(input[key]);
+      if (r.bad) { err(key, label + "：" + r.bad, r.fix); return null; }
+      return r.empty ? null : r.value;
+    }
+    var actualTuition = optYen("actualTuition", "実際の授業料");
+    var actualEntrance = optYen("actualEntrance", "実際の入学金");
+    var capT = optYen("capTuition", "授業料の上限額");
+    var capE = optYen("capEntrance", "入学金の上限額");
+    var future = {};
+    [["genSalary", "fl-gen-salary", "一般の線（給与収入）"], ["genTotal", "fl-gen-total", "一般の線（合計所得）"], ["tokSalary", "fl-tok-salary", "19〜22歳の線（給与収入）"], ["tokTotal", "fl-tok-total", "19〜22歳の線（合計所得）"]].forEach(function (a) {
+      var r = parseYen((input.futureLines || {})[a[0]]);
+      if (r.bad) err("futureLines." + a[0], a[2] + "：" + r.bad, r.fix);
+      else if (!r.empty) future[a[0]] = r.value;
+    });
+
+    var kubun = clean(input.kubun);
+    if (kubun !== "" && kubun !== "none" && !KUBUN_LABEL[kubun]) err("kubun", "所得区分が選べていません。", "一覧から選んでください。");
+
+    var assetYen = 0, at = clean(input.assetMan);
+    if (at !== "") {
+      if (!/^\d+(\.\d+)?$/.test(at) || Number(at) > 1e7) err("assetMan", "資産は0以上の数（万円）で入力してください。", "例：3000（＝3,000万円）。");
+      else assetYen = Math.round(Number(at) * 10000);
+    }
+
+    var gAll = null, twoyear = false;
+    var hg = nfkc(input.hsGrad).replace(/\s/g, "");
+    if (hg !== "") {
+      var hm = /^(\d{4})[-\/.年](\d{1,2})月?$/.exec(hg);
+      if (!hm || +hm[2] < 1 || +hm[2] > 12) err("hsGrad", "高校卒業の年月が読み取れません。", "2024-03 の形（年-月）で入力してください。");
+      else if (entryYear !== null && !(school === "kosen" && kosenEntry === "advance")) {
+        var fy = +hm[2] >= 4 ? +hm[1] : +hm[1] - 1;
+        var limit = input.hsHardship ? fy + 5 : fy + 3;
+        if (entryYear > limit) twoyear = true;
+      }
+    }
+    var depCap = null;
+    var dc = clean(input.depCap);
+    if (dc !== "") {
+      if (!/^\d+$/.test(dc) || +dc > 30) err("depCap", "扶養親族の人数は0〜30の整数で入力してください。", "住民税上の扶養親族の総数を入れてください。");
+      else depCap = +dc;
+    }
+
+    /* 子ども */
+    var kids = [], selfCount = 0, sibNo = 0;
+    var ch = input.children;
+    if (!ch || !ch.length) err("children", "子どもの行がありません。", "本人の行を入れてください。");
+    else if (ch.length > 12) err("children", "子どもの行が多すぎます。", "12人以内にしてください。");
+    else ch.forEach(function (c, i) {
+      var k = { self: !!c.self, declareBirth: !!c.declareBirth, declareSpecific: !!c.declareSpecific, inc: {}, effStart: null, end: null, birth: null };
+      if (k.self) selfCount++;
+      k.label = k.self ? "本人" : "きょうだい" + (++sibNo);
+      var b = parseDate(c.birth), s = parseDate(c.start), e = parseDate(c.end);
+      if (b.bad) err("children." + i + ".birth", k.label + "の生年月日：" + b.bad, b.fix); else if (!b.empty) k.birth = b;
+      if (s.bad) err("children." + i + ".start", k.label + "の扶養に入った日：" + s.bad, s.fix);
+      if (e.bad) err("children." + i + ".end", k.label + "の扶養でなくなる日：" + e.bad, e.fix); else if (!e.empty) k.end = e.dn;
+      k.effStart = !s.empty && !s.bad ? s.dn : (k.birth ? k.birth.dn : null);
+      if (k.end !== null && k.effStart !== null && k.end <= k.effStart) err("children." + i + ".end", k.label + "の扶養でなくなる日は、扶養に入った日（または生まれた日）より後にしてください。", "日付を確かめてください。");
+      var anyInc = false;
+      var incs = c.incomes || {};
+      Object.keys(incs).forEach(function (y) {
+        var sal = parseYen((incs[y] || {}).salary), tot = parseYen((incs[y] || {}).total);
+        if (sal.bad) err("children." + i + ".inc", k.label + "の" + y + "年の給与収入：" + sal.bad, sal.fix);
+        if (tot.bad) err("children." + i + ".inc", k.label + "の" + y + "年の合計所得：" + tot.bad, tot.fix);
+        var rec = { salary: sal.value !== undefined ? sal.value : null, total: tot.value !== undefined ? tot.value : null };
+        if (rec.salary !== null || rec.total !== null) { anyInc = true; k.inc[y] = rec; }
+      });
+      if (anyInc && !k.birth) err("children." + i + ".birth", k.label + "：収入を入れる子どもには生年月日が必要です。", "年齢で収入の線が変わるため、生年月日を入力してください。");
+      kids.push(k);
+    });
+    if (ch && ch.length && ch.length <= 12 && selfCount !== 1) err("children", "本人の行は1つだけにしてください。", "大学等に進学する本人の行を1つだけにしてください。");
+    if (errs.length) return { ok: false, errors: errs };
+
+    var capRow = CAPS[school][school === "corr" ? "day" : course][school === "corr" ? "private" : owner];
+    var capTuition = capT !== null ? capT : capRow[0];
+    var capEntrance = capE !== null ? capE : capRow[1];
+    var tuitionAnnual = Math.floor((actualTuition !== null ? Math.min(actualTuition, capTuition) : capTuition) / 100) * 100;
+    if (assetYen >= 300000000) gAll = "asset";
+    else if (twoyear) gAll = "twoyear";
+    var P = {
+      entryYear: entryYear, months: months, school: school, adoption: adoption, laterYear: laterYear, kosenEntry: kosenEntry,
+      kids: kids, depCap: depCap, future: future, kubun: kubun, noKubun: assetYen >= 50000000,
+      tuitionAnnual: tuitionAnnual, capEntrance: capEntrance, actualEntrance: actualEntrance, gAll: gAll,
+      gradeOffset: school === "kosen" ? 3 : 0
+    };
+    var main = run(P, {});
+    var terms = main.terms;
+    var onCount = 0, lastOn = null, stop = null, hasResume = false, hasNew = false, hasProc = false, hasFuture = false, hasFutureCap = false, hasOld = false, hasKubunIV = false;
+    var seenOn = false;
+    terms.forEach(function (x) {
+      var isOn = x.status === "on" || x.status === "resume";
+      if (isOn) { onCount++; lastOn = x; seenOn = true; }
+      else if (seenOn && !stop) stop = { label: x.label, reason: x.reason, term: x };
+      if (x.status === "resume") hasResume = true;
+      if (x.unc.indexOf("newbornWindow") >= 0) hasNew = true;
+      if (x.unc.indexOf("procedure") >= 0) hasProc = true;
+      if (x.future) hasFuture = true;
+      if (x.year >= 2027) hasFutureCap = true;
+      if (x.old) hasOld = true;
+      if (x.status === "kubun" && kubun === "IV" && (school === "univ" || school === "kosen")) hasKubunIV = true;
+    });
+    var variants = [];
+    function addVariant(key, label, opt) {
+      var v = run(P, opt);
+      if (v.total !== main.total) variants.push({ key: key, label: label, total: v.total, diff: v.total - main.total });
+    }
+    if (hasResume) addVariant("noResume", "再開しない場合の総額", { noResume: true });
+    if (hasNew) addVariant("newbornWindow", "FAQの書き方（申告期間が1年早く終わる読み方）の場合の総額", { faq: true });
+    if (hasProc) addVariant("procedure", "認定済みでも前期から数えられる場合の総額", { lenient: true });
+    if (hasKubunIV) addVariant("ratio4", "第Ⅳ区分を施行令どおり1/4で計算した場合の総額", { ratio4: true });
+
+    var notes = [];
+    function note(code) { var n = NOTE_TEXT[code]; notes.push({ code: code, level: n.level, title: n.title, text: n.text, where: n.where }); }
+    if (hasResume) note("resume");
+    if (hasNew) note("newbornWindow");
+    if (hasProc) note("procedure");
+    if (hasKubunIV) note("ratio4");
+    if (school === "kosen" && kosenEntry === "transfer") note("kosenTransfer");
+    if (hasFuture) note("future");
+    else if (hasFutureCap && capT === null && capE === null) note("futureCap");
+    if (hasOld) note("old");
+    if (assetYen >= 300000000) note("asset3");
+    else if (assetYen >= 50000000) note("asset5");
+    if (twoyear) note("twoyear");
+    if (input.guardianOther) note("guardianOther");
+    if (adoption === "autumn") note("autumn");
+    if (adoption === "later") note("later");
+    if (kubun && kubun !== "none") note("kubunAssumed");
+
+    var premises = [];
+    if (hasFutureCap && capT === null && capE === null) premises.push("2027年度以降の上限額は2026年度現在の額で仮計算");
+    if (assetYen > 0) premises.push("資産は全期間同じ値として計算");
+    if (hasResume) premises.push("扶養が3人に戻ったら10月分から再開する前提");
+    if (hasNew) premises.push("申告期間はJASSOの対象期間表のとおり");
+    if (hasProc) premises.push("認定済みの前期は前年1〜8月に生まれた子までを数える安全側");
+    if (hasKubunIV) premises.push("第Ⅳ区分は事務処理要領の割合（大学・高専1/3）");
+    var out = {
+      ok: true, premises: premises, terms: terms, years: main.years, entrance: main.entrance, total: main.total, tuitionTotal: main.tuitionTotal,
+      tuitionAnnual: tuitionAnnual, capTuition: capTuition, capEntrance: capEntrance,
+      basis: actualTuition !== null ? "actual" : "cap", onCount: onCount, lastOn: lastOn, stop: stop,
+      variants: variants, notes: notes, kubun: kubun, school: school, months: months
+    };
+    if (actualTuition !== null || actualEntrance !== null) {
+      out.annual = {
+        tuitionCover: tuitionAnnual,
+        tuitionSelfPay: actualTuition !== null ? Math.max(0, Math.floor(actualTuition / 100) * 100 - tuitionAnnual) : null,
+        entranceCover: main.entrance,
+        entranceSelfPay: actualEntrance !== null ? Math.max(0, actualEntrance - main.entrance) : null
+      };
+    }
+    return out;
+  }
+
+  var REASON = {
+    autumn: "秋の在学採用は10月分からのため",
+    beforeApply: "入学後の申込みより前のため",
+    asset: "資産が3億円以上のため",
+    twoyear: "高校卒業から2年を超えているため",
+    self: "本人が扶養親族等でなくなるため",
+    noResume: "再開しない場合の仮定のため"
+  };
+  var WHY = { ended: "扶養が終了", income: "収入が線を超える", needDeclareSpecific: "特定親族の申告が必要", noDeclare: "基準日より後の扶養で申告がない", outWindow: "申告できる期間の外" };
+  function reasonText(t) {
+    if (!t) return "";
+    if (t.reason === "count") return "扶養の子が" + t.n + "人（3人未満）のため";
+    return REASON[t.reason] || "";
+  }
+
+  function summaryText(r) {
+    if (!r || !r.ok) return "";
+    var L = [];
+    L.push("多子世帯 大学無償化 減免総額の目安（nhonyx.com）");
+    L.push("減免総額：" + fmt(r.total) + "円（" + (r.basis === "actual" ? "実額ベース" : "上限額ベース") + "。授業料" + fmt(r.tuitionTotal) + "円＋入学金" + fmt(r.entrance) + "円）");
+    L.push("多子の対象：" + r.onCount + "学期／" + r.terms.length + "学期" + (r.lastOn ? "（最後に対象：" + r.lastOn.label + "）" : ""));
+    if (r.stop) L.push("止まる学期：" + r.stop.label + "（" + (reasonText(r.stop.term) || "") + "）");
+    else if (r.lastOn) L.push("止まる学期：なし（修業年限の最後まで対象）");
+    else L.push("止まる学期：対象になる学期がありません");
+    if (r.premises && r.premises.length) L.push("前提：" + r.premises.join("／"));
+    r.variants.forEach(function (v) { L.push("・" + v.label + "：" + fmt(v.total) + "円"); });
+    var cf = r.notes.filter(function (n) { return n.level === "confirm"; });
+    if (cf.length) L.push("要確認：" + cf.map(function (n) { return n.title.replace(/（.*$/, ""); }).join("、") + "（確認先：在籍校・JASSO）");
+    L.push("※目安です。最終的な可否・金額は在籍校・JASSOで確認してください。");
+    return L.join("\n");
+  }
+
+  function baseYears(entryYear, months) {
+    var ys = [];
+    for (var m = 0; m < months; m += 6) {
+      var N = entryYear + Math.floor(m / 12);
+      var y = (m % 12 === 0) ? N - 2 : N - 1;
+      if (ys.indexOf(y) < 0) ys.push(y);
+    }
+    return ys;
+  }
+
+  return { simulate: simulate, summaryText: summaryText, reasonText: reasonText, baseYears: baseYears, WHY: WHY, KUBUN_LABEL: KUBUN_LABEL, CAPS: CAPS, formatNumber: fmt };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = C.formatNumber;
+  var DEFAULT_YEARS = { univ: "4", jc: "2", kosen: "2", senmon: "2", corr: "4" };
+
+  var state = { children: [{ self: true }, {}, {}] };
+  state.children.forEach(function (c) { c.incomes = {}; });
+
+  function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;"); }
+
+  /* ---- 静的な欄の準備 ---- */
+  var entrySel = $("entry-year");
+  for (var y = 2025; y <= 2040; y++) {
+    var o = document.createElement("option");
+    o.value = String(y); o.textContent = y + "年度（" + y + "年4月入学）";
+    if (y === 2026) o.selected = true;
+    entrySel.appendChild(o);
+  }
+  function fillLaterYears() {
+    var e = +entrySel.value || 2026, sel = $("later-year"), cur = sel.value;
+    sel.innerHTML = "";
+    for (var k = e + 1; k <= e + 5; k++) {
+      var op = document.createElement("option");
+      op.value = String(k); op.textContent = k + "年の春";
+      sel.appendChild(op);
+    }
+    if (cur && +cur > e && +cur <= e + 5) sel.value = cur; else sel.value = String(e + 1);
+  }
+
+  function syncVisibility() {
+    var school = $("school").value;
+    $("course-field").classList.toggle("is-hidden", school === "corr" || school === "kosen");
+    $("kosen-field").classList.toggle("is-hidden", school !== "kosen");
+    $("later-field").classList.toggle("is-hidden", $("adoption").value !== "later");
+    if (school === "corr") { $("owner").value = "private"; $("owner").disabled = true; } else $("owner").disabled = false;
+  }
+
+  /* ---- 子どもの行 ---- */
+  function incRowsHTML(i, c) {
+    var e = +entrySel.value, months = (+$("years").value || 4) * 12;
+    var ys = C.baseYears(e, months).sort();
+    if (!ys.length) return "";
+    var h = '<div class="inc-cols"><span>収入の年</span><span>給与収入（円）</span><span>合計所得（円）</span></div>';
+    ys.forEach(function (yr) {
+      var v = (c.incomes && c.incomes[yr]) || {};
+      h += '<div class="inc-row"><span class="y">' + yr + '年' + (yr >= 2027 ? '（仮の線）' : '') + '</span>' +
+        '<input type="text" inputmode="numeric" autocomplete="off" id="c' + i + '-inc-' + yr + '-salary" data-i="' + i + '" data-f="inc" data-y="' + yr + '" data-k="salary" placeholder="給与収入" value="' + esc(v.salary) + '" aria-label="' + yr + '年の給与収入">' +
+        '<input type="text" inputmode="numeric" autocomplete="off" id="c' + i + '-inc-' + yr + '-total" data-i="' + i + '" data-f="inc" data-y="' + yr + '" data-k="total" placeholder="合計所得" value="' + esc(v.total) + '" aria-label="' + yr + '年の合計所得"></div>';
+    });
+    return h;
+  }
+  function buildChildren() {
+    var h = "", sib = 0;
+    state.children.forEach(function (c, i) {
+      var name = c.self ? "本人（進学する人）" : "きょうだい" + (++sib);
+      h += '<div class="kid' + (c.self ? " me" : "") + '"><div class="kid-head"><strong>' + name + '</strong>' +
+        (c.self ? "" : '<button type="button" class="mini del" data-act="remove" data-i="' + i + '">この行を消す</button>') + '</div>' +
+        '<div class="grid2">' +
+        '<div class="field"><label for="c' + i + '-birth">生年月日' + (c.self ? "" : "（任意）") + '</label><input type="text" inputmode="numeric" autocomplete="off" id="c' + i + '-birth" data-i="' + i + '" data-f="birth" value="' + esc(c.birth) + '" placeholder="例：2008-04-02" aria-describedby="c' + i + '-birth-err"><p class="err" id="c' + i + '-birth-err" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="c' + i + '-start">扶養に入った日（任意）</label><input type="text" inputmode="numeric" autocomplete="off" id="c' + i + '-start" data-i="' + i + '" data-f="start" value="' + esc(c.start) + '" placeholder="空欄＝生まれた時から" aria-describedby="c' + i + '-start-err"><p class="err" id="c' + i + '-start-err" role="alert" hidden></p></div>' +
+        '</div>' +
+        '<div class="field"><label for="c' + i + '-end">扶養でなくなる最初の日（任意）</label><input type="text" inputmode="numeric" autocomplete="off" id="c' + i + '-end" data-i="' + i + '" data-f="end" value="' + esc(c.end) + '" placeholder="例：2027-04-01" aria-describedby="c' + i + '-end-hint c' + i + '-end-err">' +
+        '<p class="hint" id="c' + i + '-end-hint">就職する年の4月1日など。その年の収入が線を超えるなら、その年の1月1日を入れます。12月31日を入れると、その12月31日の判定には数えません。</p><p class="err" id="c' + i + '-end-err" role="alert" hidden></p></div>' +
+        (c.self ? "" :
+          '<label class="check"><input type="checkbox" id="c' + i + '-decl-birth" data-i="' + i + '" data-f="declareBirth"' + (c.declareBirth ? " checked" : "") + '>基準日より後に生まれた・家族になった子として申告する</label>' +
+          '<label class="check"><input type="checkbox" id="c' + i + '-decl-spec" data-i="' + i + '" data-f="declareSpecific"' + (c.declareSpecific ? " checked" : "") + '>19〜22歳の特定親族として申告する</label>') +
+        '<details data-i="' + i + '"' + (c.incOpen ? " open" : "") + '><summary>アルバイトなどの収入（任意・年ごと）</summary>' +
+        '<p class="hint" style="margin-top:0">収入を入れた年だけ、その年の12月31日の判定に使います。給与収入か合計所得のどちらかを入れてください（空欄の年は線以内として数えます）。収入を入れるときは生年月日も入れてください。</p>' +
+        incRowsHTML(i, c) + '<p class="err" id="c' + i + '-inc-err" role="alert" hidden></p></details>' +
+        '</div>';
+    });
+    $("children").innerHTML = h;
+  }
+
+  /* ---- 入力の収集 ---- */
+  function collect() {
+    var school = $("school").value;
+    return {
+      entryYear: entrySel.value, school: school, owner: $("owner").value,
+      course: (school === "corr" || school === "kosen") ? "day" : $("course").value,
+      years: $("years").value, adoption: $("adoption").value, laterYear: $("later-year").value, kosenEntry: $("kosen-entry").value,
+      actualTuition: $("actual-tuition").value, actualEntrance: $("actual-entrance").value, kubun: $("kubun").value,
+      assetMan: $("asset").value, hsGrad: $("hs-grad").value, hsHardship: $("hs-hard").checked,
+      depCap: $("dep-cap").value, capTuition: $("cap-tuition").value, capEntrance: $("cap-entrance").value,
+      futureLines: { genSalary: $("fl-gen-salary").value, genTotal: $("fl-gen-total").value, tokSalary: $("fl-tok-salary").value, tokTotal: $("fl-tok-total").value },
+      guardianOther: $("guardian-other").checked, children: state.children
+    };
+  }
+  var FIELD_ID = { entryYear: "entry-year", owner: "owner", years: "years", laterYear: "later-year", actualTuition: "actual-tuition", actualEntrance: "actual-entrance", assetMan: "asset", hsGrad: "hs-grad", depCap: "dep-cap", capTuition: "cap-tuition", capEntrance: "cap-entrance", children: "children", "futureLines.genSalary": "fl-gen-salary", "futureLines.genTotal": "fl-gen-total", "futureLines.tokSalary": "fl-tok-salary", "futureLines.tokTotal": "fl-tok-total" };
+
+  function showErrors(errors) {
+    var i, els = document.querySelectorAll(".err");
+    for (i = 0; i < els.length; i++) { els[i].textContent = ""; els[i].hidden = true; }
+    var inv = document.querySelectorAll("[aria-invalid]");
+    for (i = 0; i < inv.length; i++) inv[i].removeAttribute("aria-invalid");
+    (errors || []).forEach(function (e) {
+      var id = FIELD_ID[e.field], m;
+      if (!id && (m = /^children\.(\d+)\.(birth|start|end|inc)$/.exec(e.field))) id = "c" + m[1] + "-" + m[2];
+      var el = id && $(id + "-err");
+      if (!el) el = $("children-err");
+      el.textContent = (el.textContent ? el.textContent + " " : "") + e.error + e.fix;
+      el.hidden = false;
+      var inp = id && $(id);
+      if (inp && inp.tagName !== "DIV") inp.setAttribute("aria-invalid", "true");
+    });
+  }
+
+  /* ---- 結果 ---- */
+  var lastText = "";
+  function money(v) { return fmt(v) + "円"; }
+  function termRow(t, stopLabel) {
+    var isStop = stopLabel === t.label;
+    var cls = t.status + (isStop ? " stop" : "");
+    var dateTxt = t.baseYear + "年12月31日";
+    var period = t.half === "前期" ? "4〜9月" : "10〜3月";
+    var badges = "";
+    if (t.status === "on") badges += '<span class="badge b-on">対象</span>';
+    else if (t.status === "resume") badges += '<span class="badge b-on">対象（再開）</span><span class="badge b-warn">再開は要確認</span>';
+    else if (t.status === "kubun") badges += '<span class="badge b-kubun">多子は対象外・区分で減免 ' + t.frac[0] + "/" + t.frac[1] + '</span>';
+    else badges += '<span class="badge b-off">対象外</span>';
+    if (t.unc.indexOf("newbornWindow") >= 0) badges += '<span class="badge b-warn">申告期間の食い違い・要確認</span>';
+    if (t.unc.indexOf("procedure") >= 0) badges += '<span class="badge b-warn">手続きで変わる・要確認</span>';
+    if (t.future) badges += '<span class="badge b-warn">仮の線で判定</span>';
+    if (t.old) badges += '<span class="badge b-warn">線は仮</span>';
+    var detail = "";
+    if (t.status !== "on" && t.status !== "resume") {
+      var why = C.reasonText(t);
+      if (why) detail += '<span class="reason">' + esc(why) + "</span>";
+      if ((t.reason === "count" || t.reason === "self") && t.excl.length) {
+        detail += '<span class="reason">数えなかった人：' + t.excl.map(function (x) { return esc(x.label) + "（" + esc(C.WHY[x.why] || "") + "）"; }).join("、") + "</span>";
+      }
+    }
+    var stopMsg = isStop ? '<span class="stopmsg">ここから多子の対象外になります</span>' : "";
+    var n = (t.reason === "autumn" || t.reason === "beforeApply" || t.reason === "asset" || t.reason === "twoyear") ? "—" : t.n + "人";
+    var amt = (t.status === "on" || t.status === "resume" || t.status === "kubun") ? money(t.amount) : "—";
+    return '<tr class="' + cls + '"><td class="first" data-label="学期">' + esc(t.label) + '<span class="small">' + t.grade + "・" + period + "</span></td>" +
+      '<td class="date" data-label="判定基準日">' + dateTxt + "</td>" +
+      '<td class="num" data-label="扶養の子の人数">' + n + "</td>" +
+      '<td class="wide">' + badges + stopMsg + detail + "</td>" +
+      '<td class="num" data-label="減免額（授業料）">' + amt + "</td></tr>";
+  }
+  function timelineHTML(r) {
+    var rows = "", yi = 0;
+    var stopLabel = r.stop ? r.stop.label : null;
+    r.terms.forEach(function (t, i) {
+      rows += termRow(t, stopLabel);
+      var next = r.terms[i + 1];
+      if (!next || next.year !== t.year) {
+        var yr = r.years[yi++];
+        rows += '<tr class="subtotal"><td class="wide" colspan="4">' + yr.year + "年度の合計</td><td class=\"num\" data-label=\"年度合計\">" + money(yr.amount) + "</td></tr>";
+      }
+    });
+    return '<div class="tl-wrap"><h3>学期ごとの判定と減免額</h3><p class="hint" style="margin:0 0 8px">学期ごとの減免額は月割です。年度の合計で100円未満を切り上げます。</p><table class="tl"><thead><tr><th>学期</th><th>判定基準日</th><th class="num">扶養の子</th><th>判定</th><th class="num">減免額</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+  }
+  function renderResult(r) {
+    var box = $("result");
+    if (!r.ok) {
+      lastText = "";
+      box.innerHTML = '<p class="placeholder">' + (r.empty ? "入学年度を選ぶと、結果がここに出ます。" : "入力に直すところがあります。上の赤字を確かめてください。") + "</p>";
+      return;
+    }
+    lastText = C.summaryText(r);
+    var h = '<div class="summary"><div class="cap">減免総額の目安（' + (r.basis === "actual" ? "実額ベース" : "上限額ベース") + '）</div>' +
+      '<div class="big" id="total">' + fmt(r.total) + '<small>円</small></div>' +
+      '<div class="cap">授業料 ' + money(r.tuitionTotal) + "＋入学金 " + money(r.entrance) + (r.entrance === 0 ? "（入学金は対象外）" : "") + "</div>" +
+      (r.premises.length ? '<div class="cap">この総額の前提：' + r.premises.map(esc).join("／") + (r.variants.length ? "（下の「前提が変わる場合」も確認）" : "") + "</div>" : "") +
+      '<div class="stats">' +
+      '<div class="stat"><div class="k">多子の対象（全' + r.terms.length + '学期中）</div><div class="v">' + r.onCount + "学期</div></div>" +
+      '<div class="stat"><div class="k">最後に対象の学期</div><div class="v">' + (r.lastOn ? esc(r.lastOn.label) : "なし") + "</div></div>" +
+      '<div class="stat"><div class="k">止まる学期</div><div class="v' + (r.stop ? " red" : "") + '">' + (r.stop ? esc(r.stop.label) : (r.lastOn ? "なし（最後まで対象）" : "—")) + "</div></div></div>" +
+      '<div class="copy-row"><button type="button" class="btn" id="copy">結果をコピー</button></div></div>';
+    if (r.annual) {
+      var a = r.annual, parts = [];
+      if (a.tuitionSelfPay !== null) parts.push("授業料の自己負担（年額）" + money(a.tuitionSelfPay));
+      if (a.entranceSelfPay !== null) parts.push("入学金の自己負担 " + money(a.entranceSelfPay));
+      if (parts.length) h += '<p class="hint">' + parts.join("、") + "（多子の対象の年度・上限額との差）</p>";
+    }
+    if (r.variants.length) {
+      h += '<div class="variants"><h3>前提が変わる場合の総額（要確認）</h3><ul>' + r.variants.map(function (v) {
+        return "<li>" + esc(v.label) + "：<b>" + money(v.total) + "</b>（" + (v.diff > 0 ? "＋" : "−") + fmt(Math.abs(v.diff)) + "円）</li>";
+      }).join("") + "</ul></div>";
+    }
+    h += timelineHTML(r);
+    if (r.notes.length) {
+      h += '<div class="notes">' + r.notes.map(function (n) {
+        return '<div class="note ' + n.level + '"><h3>' + (n.level === "confirm" ? "【要確認】" : "") + esc(n.title.replace("（要確認）", "").replace("・要確認", "")) + "</h3><p>" + esc(n.text) + "</p>" + (n.where ? '<p class="where">確認先：' + esc(n.where) + "</p>" : "") + "</div>";
+      }).join("") + "</div>";
+    }
+    box.innerHTML = h;
+  }
+  function render() {
+    var r = C.simulate(collect());
+    showErrors(r.ok ? [] : r.errors);
+    renderResult(r);
+  }
+
+  /* ---- イベント ---- */
+  function onChild(e) {
+    var el = e.target, f = el.getAttribute && el.getAttribute("data-f");
+    if (!f) return;
+    var c = state.children[+el.getAttribute("data-i")];
+    if (!c) return;
+    if (f === "inc") {
+      var yr = el.getAttribute("data-y"), k = el.getAttribute("data-k");
+      c.incomes[yr] = c.incomes[yr] || {};
+      c.incomes[yr][k] = el.value;
+    } else if (el.type === "checkbox") c[f] = el.checked;
+    else c[f] = el.value;
+    render();
+  }
+  $("children").addEventListener("input", onChild);
+  $("children").addEventListener("change", onChild);
+  $("children").addEventListener("toggle", function (e) {
+    var d = e.target, i = d.getAttribute && d.getAttribute("data-i");
+    if (i !== null && state.children[+i]) state.children[+i].incOpen = d.open;
+  }, true);
+  $("children").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!b || b.getAttribute("data-act") !== "remove") return;
+    state.children.splice(+b.getAttribute("data-i"), 1);
+    buildChildren(); render();
+  });
+  $("add-kid").addEventListener("click", function () {
+    if (state.children.length >= 12) return;
+    state.children.push({ incomes: {} });
+    buildChildren(); render();
+  });
+  $("sample").addEventListener("click", function () {
+    entrySel.value = "2026"; $("school").value = "univ"; $("owner").value = "private"; $("years").value = "4"; $("adoption").value = "entry";
+    state.children = [{ self: true, incomes: {} }, { end: "2027-04-01", incomes: {} }, { incomes: {} }];
+    fillLaterYears(); syncVisibility(); buildChildren(); render();
+  });
+  function structural() { fillLaterYears(); syncVisibility(); buildChildren(); render(); }
+  entrySel.addEventListener("change", structural);
+  $("years").addEventListener("change", structural);
+  $("school").addEventListener("change", function () {
+    $("years").value = DEFAULT_YEARS[$("school").value] || "4";
+    structural();
+  });
+  ["owner", "course", "kosen-entry", "later-year", "kubun"].forEach(function (id) { $(id).addEventListener("change", render); $(id).addEventListener("input", render); });
+  $("adoption").addEventListener("change", function () { syncVisibility(); render(); });
+  ["actual-tuition", "actual-entrance", "asset", "hs-grad", "dep-cap", "cap-tuition", "cap-entrance", "fl-gen-salary", "fl-gen-total", "fl-tok-salary", "fl-tok-total"].forEach(function (id) { $(id).addEventListener("input", render); });
+  ["hs-hard", "guardian-other"].forEach(function (id) { $(id).addEventListener("change", render); });
+
+  $("result").addEventListener("click", function (e) {
+    var b = e.target;
+    if (!b || b.id !== "copy") return;
+    var text = lastText;
+    function done() { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  fillLaterYears(); syncVisibility(); buildChildren(); render();
+})();
+</script>
+</body>
+</html>
