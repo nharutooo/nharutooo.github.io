@@ -1,0 +1,1078 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>派遣 抵触日計算｜事業所・個人の3年と空白3か月（無料）</title>
+<meta name="description" content="派遣の抵触日を事業所単位・個人単位の両方で計算。空白3か月、派遣会社や部署の変更、延長と意見聴取の期限、60歳・無期などの対象外も一画面で判定。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/dispatch-conflict-date-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="派遣 抵触日計算｜事業所・個人の3年と空白3か月">
+<meta property="og:description" content="派遣の抵触日を事業所単位・個人単位の両方で計算。空白3か月、派遣会社や部署の変更、延長と意見聴取の期限、60歳・無期などの対象外も一画面で判定。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/dispatch-conflict-date-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --ok-line: #a8d5b5;
+    --warn: #8a4500; --warn-bg: #fff4e0; --warn-line: #e8a33d;
+    --gray-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --ok-line: #2f5a41;
+      --warn: #ffc47a; --warn-bg: #3a2a12; --warn-line: #8a6420;
+      --gray-bg: #2a2f36;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 4px; }
+  .card .desc { color: var(--sub); font-size: 14px; margin: 0 0 12px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  label .opt { font-weight: 400; color: var(--sub); font-size: 13px; }
+  input, select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; font-size: 16px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+  .grid3.wide { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 12px; }
+  .rowcard { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 2px; margin-bottom: 12px; background: var(--card); }
+  .rowhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.mini { border-color: var(--line); color: var(--sub); padding: 6px 12px; font-size: 14px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .extrow { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 10px; margin-bottom: 8px; }
+  .extrow .nm { font-weight: 600; font-size: 15px; flex: 1 1 100%; }
+  .extrow .num { width: 84px; }
+  .extrow .unit { min-height: 48px; display: inline-flex; align-items: center; font-size: 15px; }
+  .extrow .errwrap { flex: 1 1 100%; }
+  .out { margin-bottom: 14px; }
+  .hero { border-radius: var(--radius); padding: 18px 20px; background: var(--accent-weak); border: 1px solid var(--line); margin-bottom: 12px; }
+  .hero .lab { font-size: 14px; color: var(--sub); }
+  .hero .big { font-size: 34px; font-weight: 700; line-height: 1.3; margin: 2px 0; }
+  .hero .sub { font-size: 16px; }
+  .hero.ok { background: var(--ok-bg); border-color: var(--ok-line); }
+  .hero.ok .big { color: var(--ok); font-size: 24px; }
+  .hero.gray { background: var(--gray-bg); }
+  .hero.gray .big { font-size: 22px; }
+  .nw { white-space: nowrap; }
+  .tone-warn { color: var(--warn); font-weight: 600; }
+  .copyrow { margin-top: 10px; }
+  .flag { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .flag h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; color: var(--warn); }
+  .flag p { margin: 4px 0; font-size: 15px; }
+  .flag .conf { font-size: 14px; color: var(--sub); }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 0 8px; border-radius: 999px; background: var(--warn-line); color: #231500; margin-right: 6px; line-height: 1.6; vertical-align: 1px; }
+  .badge.ok { background: var(--ok-line); color: #0b2a14; }
+  .badge.blue { background: var(--accent-weak); color: var(--accent); border: 1px solid var(--accent); }
+  .badge.gray { background: var(--gray-bg); color: var(--sub); border: 1px solid var(--line); }
+  .units { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .unitcard { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--card); }
+  .unitcard h3 { margin: 0 0 2px; font-size: 16px; }
+  .unitcard .cap { font-size: 13px; color: var(--sub); margin: 0 0 6px; }
+  .kv { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 4px 0; border-top: 1px solid var(--line); }
+  .kv:first-of-type { border-top: 0; }
+  .kv > span { color: var(--sub); font-size: 14px; }
+  .kv > b { font-weight: 700; color: var(--accent); }
+  .kv > b.plain { color: var(--text); font-weight: 600; }
+  .section { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .section h3 { margin: 0 0 6px; font-size: 16px; }
+  .section ul { margin: 4px 0; padding-left: 20px; }
+  .section li { margin: 4px 0; font-size: 15px; }
+  .section p { margin: 4px 0; font-size: 15px; }
+  .sims { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .sim { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .sim.switched { border-color: var(--accent); background: var(--accent-weak); }
+  .sim h4 { margin: 0 0 2px; font-size: 15px; }
+  .sim p { margin: 4px 0 0; font-size: 14px; }
+  .graybox { background: var(--gray-bg); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; }
+  .graybox h3 { margin: 0 0 4px; font-size: 15px; color: var(--sub); }
+  .graybox li, .graybox p { font-size: 14px; color: var(--sub); margin: 4px 0; }
+  .graybox ul { margin: 4px 0; padding-left: 20px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--gray-bg); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .hero { padding: 14px; }
+    .hero .big { font-size: 26px; }
+    .hero.ok .big { font-size: 20px; }
+    .units { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr; }
+    .sims { grid-template-columns: 1fr; }
+    .text table { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>派遣 抵触日計算</h1>
+  <p class="lead">派遣先の事業所単位と、派遣労働者の個人単位。2つの抵触日を、就業履歴（更新・空白・派遣会社や部署の変更）から計算します。延長した場合の比べ方や、意見聴取の期限も出ます。</p>
+
+  <div id="app">
+  <section class="card" aria-labelledby="h-basic">
+    <h2 id="h-basic">1. 基準日と対象者</h2>
+    <p class="desc">「今日あと何日か」を数える日と、対象外（無期雇用・60歳以上）の確認に使います。</p>
+    <div class="grid3 wide">
+      <div class="field">
+        <label for="base">基準日</label>
+        <input id="base" data-f="base" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026-12-24" aria-describedby="e-base">
+        <p class="err" data-e="base" id="e-base" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="emp">雇用の種類</label>
+        <select id="emp">
+          <option value="fixed">有期雇用（期間の定めあり）</option>
+          <option value="permanent">無期雇用（期間の定めなし）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="birth">生年月日 <span class="opt">（任意・60歳の確認用）</span></label>
+        <input id="birth" data-f="birth" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1966-06-01" aria-describedby="e-birth">
+        <p class="err" data-e="birth" id="e-birth" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-biz">
+    <h2 id="h-biz">2. 事業所単位（派遣先の事業所ごと）</h2>
+    <p class="desc">事業所への派遣の受入れを最初に始めた日から数えます。意見聴取をすれば3年を限り延長できます。</p>
+    <div class="grid3">
+      <div class="field">
+        <label for="bizMode">入力する日付</label>
+        <select id="bizMode">
+          <option value="start">受入開始日（延長の履歴も入れる）</option>
+          <option value="notice">派遣先から通知された抵触日</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="bizDate" id="bizDateLabel">事業所の受入開始日</label>
+        <input id="bizDate" data-f="bizDate" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2024-10-01" aria-describedby="e-bizDate">
+        <p class="err" data-e="bizDate" id="e-bizDate" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="hint" id="bizHint">事業所全体で派遣の受入れが3か月を超えて途切れた場合は、途切れた後に受入れを始め直した日を入れてください。</p>
+    <div id="extBox">
+      <p class="hint" style="margin-bottom:6px">すでに意見聴取をして延長した場合は、1回ごとに延長した期間を入れてください（1回あたり3年以内。月だけでも入力できます）。</p>
+      <div id="exts"></div>
+      <button type="button" class="btn" id="addExt">延長を1回追加する</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-rows">
+    <h2 id="h-rows">3. 個人単位（就業履歴）</h2>
+    <p class="desc">契約ごとに1行。更新で続く契約も、空いた期間も、派遣会社や部署が変わった場合も、そのまま並べてください。同じ課・グループには同じ名前を入れます。</p>
+    <div id="rows"></div>
+    <button type="button" class="btn" id="addRow">就業履歴を1行追加する</button>
+    <p class="hint">組織単位（課・グループなど）は、名前ではなく実態（業務の関連性と、業務の配分・労務管理の権限を持つ人）で決まります。同じ実態なら同じ名前で入力してください。</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-sim">
+    <h2 id="h-sim">4. 延長の比べ方（任意）</h2>
+    <p class="desc">事業所単位を延長した場合の抵触日は、結果の中に1年・2年・3年で並べます。ほかの月数を比べたいときだけ入れてください。</p>
+    <div class="grid3">
+      <div class="field">
+        <label for="sim">任意の延長月数 <span class="opt">（1〜36）</span></label>
+        <input id="sim" data-f="sim" type="text" inputmode="numeric" autocomplete="off" placeholder="例：18" aria-describedby="e-sim">
+        <p class="err" data-e="sim" id="e-sim" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="out" aria-labelledby="h-out">
+    <h2 id="h-out" class="visually-hidden">計算結果</h2>
+    <div id="out" aria-live="polite"></div>
+  </section>
+  </div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 基準日（既定は今日）を確かめます。無期雇用の人は「雇用の種類」を無期雇用に、60歳以上かどうかも見たいときは生年月日を入れます。</p>
+    <p>2. 事業所単位に、派遣の受入開始日を入れます。意見聴取をして延長済みなら、延長した年数・月数を1回ずつ足します。派遣元から通知された抵触日だけが分かる場合は、日付の種類を切り替えてその日を入れてください。</p>
+    <p>3. 個人単位に、就業履歴を契約ごとに1行ずつ入れます。契約終了日が空の行は「今も就業中」の扱いです。最終就業日は、契約終了日と実際の最後の就業日が違うときだけ入れます。派遣会社の名前は参考で、通算には影響しません。</p>
+    <p>4. 結果に、最後に派遣できる日（早い方の抵触日の前日）、事業所・個人それぞれの抵触日、履歴の判定、意見聴取の期限、延長した場合の比べ方が出ます。「結果をコピー」で文章にして貼り付けられます。</p>
+    <p>例：事業所の受入開始日が2024年10月1日、個人の就業が2025年6月1日からなら、事業所の抵触日は2027年10月1日、個人の抵触日は2028年6月1日です。早い方は事業所なので、最後に派遣できる日は2027年9月30日です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>派遣の期間制限は2本立てです。事業所単位（労働者派遣法40条の2）は、同じ事業所で派遣を受け入れられる期間が3年までで、過半数労働組合などへの意見聴取をすれば、3年を限って延長できます。個人単位（同法40条の3・35条の3）は、同じ組織単位（課・グループなど）で同じ派遣労働者を受け入れられる期間が3年までで、延長はできません。</p>
+    <p>抵触日は、起算日の3年後の応当日です。最後に派遣できる日は、その前日です。2つの抵触日のうち早い方の前日までしか派遣できません。</p>
+    <table>
+      <tr><th>起算日</th><td><span class="nw">2025年4月1日</span></td></tr>
+      <tr><th>抵触日</th><td><span class="nw">2028年4月1日</span></td></tr>
+      <tr><th>最後に派遣できる日</th><td><span class="nw">2028年3月31日</span></td></tr>
+    </table>
+    <p>空白（クーリング）は、民法143条の暦による計算で判定します。前の契約が終わった日の翌日から3か月が空白の限度です。3月31日に終わって7月1日に再開する場合は、空白がちょうど3か月なので続いているものとして通算します。7月2日の再開は3か月を超えるので、数え直しです。個人単位は同じ組織単位の中で見るため、派遣会社が変わっても空白が3か月以内なら通算し、組織単位が変われば数え直します（事業所単位は変わりません）。</p>
+    <p>延長した場合の新しい抵触日は、元の抵触日に延長期間を足した応当日です。意見聴取は、受入開始日（延長済みなら元の抵触日）から抵触日の1か月前の日までに行い、異議が出たときの説明は抵触日の前日までに行います。</p>
+    <p>対象外は、無期雇用、60歳以上、有期プロジェクト業務、日数限定業務（1か月の業務日数が10日以下で、通常の労働者の所定労働日数の半分以下）、産前産後・育児休業等の代替、介護休業等の代替です（法40条の2第1項各号）。対象外の期間は起算に数えず、空白と同じに扱います。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは目安です。次の点は、法律や厚生労働省の資料に日付の細かい例が見つからないため、断定せずに「要確認」として表示します。確認先は都道府県労働局（需給調整事業部〔室〕）です。</p>
+    <p>・起算日や延長の結果、応当日がない日付（2月29日起算など）：民法の当てはめ（A案）と安全側（B案）を並べ、判定はB案で出します。・60歳に到達する前後の扱い：到達前の期間は通算し、到達日以後は対象外として計算します。・対象外から対象に切り替わる場合：対象になった最初の日で起算します。・空白がちょうど3か月などの境目。・契約終了日と最終就業日で判定が分かれる場合：継続として計算します。・抵触日の1か月前の日がない場合：前月末日を期限にします。</p>
+    <p>事業所や組織単位に当たるかどうかは、名称ではなく実態で判断されます。事業所単位の抵触日は派遣先から派遣元への通知（法26条）、個人単位を含めた抵触日は派遣元から本人への明示（法34条）が必要です。期間制限に違反すると、労働契約申込みみなし（法40条の6）や勧告・公表の対象になることがあります。離職後1年以内の人を派遣で受け入れることの禁止や、雇用安定措置（法30条）は別の制度です。制度は改正されることがあるため、最新の内容を確認してください。入力した内容は端末のブラウザの中だけで計算し、外部には送信しません。</p>
+
+    <h2>よくある質問</h2>
+    <h3>抵触日とは何ですか。</h3>
+    <p>派遣の期間制限（原則3年）に抵触することになる最初の日です。起算日の3年後の応当日で、その前日が最後に派遣できる日です。</p>
+    <h3>空白が3か月あれば、数え直しになりますか。</h3>
+    <p>空白が3か月を超えると数え直しです。ちょうど3か月までは続いているものとして通算します。ただし、期間制限をリセットする目的で意図的に空白を置いて受け入れ直すことは、法の趣旨に反するとされています。</p>
+    <h3>部署異動をすると、個人単位はリセットされますか。</h3>
+    <p>組織単位（課・グループなど）が変われば、個人単位は新しい組織単位の就業開始日から数え直します。ただし事業所単位の抵触日は変わらず、事業所の抵触日が先に来る場合は、その前日までしか派遣できません。</p>
+    <h3>事業所単位と個人単位は、どちらが先ですか。</h3>
+    <p>早い方が先です。事業所単位は意見聴取で延長できますが、個人単位は延長できないため、延長すると個人単位が先に来る（早い方が入れ替わる）ことがあります。結果の「延長の比べ方」で確かめられます。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* 設定値（制度の数値。改正があったらここだけ差し替える） */
+  var CONFIG = { years: 3, coolingMonths: 3, daysLimit: 10, daysRatio: 0.5, opinionMonthsBefore: 1, extMaxMonths: 36, minYear: 1990, maxYear: 2100, birthMinYear: 1900 };
+  var CONFIRM = "確認先：都道府県労働局（需給調整事業部〔室〕）";
+  var MS = 86400000;
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+
+  /* ---------- 日付（通し日数で扱う） ---------- */
+  function ymdToDay(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / MS); }
+  function dayToYmd(n) { var dt = new Date(n * MS); return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() }; }
+  function dim(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+  function iso(n) { if (n == null) return null; var p = dayToYmd(n); return pad(p.y, 4) + "-" + pad(p.m, 2) + "-" + pad(p.d, 2); }
+  function jaS(n) { var p = dayToYmd(n); return p.y + "年" + p.m + "月" + p.d + "日"; }
+  function ja(n) { return jaS(n) + "（" + WD[new Date(n * MS).getUTCDay()] + "）"; }
+
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/\s+/g, " ").replace(/^ | $/g, "");
+  }
+
+  /** 日付を読み取る。{empty} / {error, fix} / {day} */
+  function pdate(val, minY, maxY) {
+    var s = norm(val);
+    if (s === "") return { empty: true };
+    var m = /^(\d{4}) ?[-\/.年 ] ?(\d{1,2}) ?[-\/.月 ] ?(\d{1,2}) ?日?$/.exec(s) || /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if (!m) return { error: "日付として読み取れません。", fix: "例：2025-04-01 または 2025/4/1 の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) return { error: "存在しない日付です。", fix: "月と日を確かめてください（例：2月は28日か29日まで）。" };
+    if (y < minY || y > maxY) return { error: minY + "年〜" + maxY + "年の範囲外です。", fix: minY + "年〜" + maxY + "年の日付で入力してください。" };
+    return { day: ymdToDay(y, mo, d) };
+  }
+  function parseDate(s, minY, maxY) {
+    var r = pdate(s, minY || 1900, maxY || 2100);
+    if (r.empty) return { ok: false, empty: true };
+    if (r.error) return { ok: false, error: r.error, fix: r.fix };
+    return { ok: true, day: r.day, iso: iso(r.day) };
+  }
+
+  /** 月数を足した「応当日」。応当日がなければ exists:false と月末日 */
+  function addMonthsRaw(n, months) {
+    var p = dayToYmd(n), tot = p.y * 12 + (p.m - 1) + months;
+    var y = Math.floor(tot / 12), m = tot - y * 12 + 1, last = dim(y, m);
+    return { exists: p.d <= last, day: ymdToDay(y, m, Math.min(p.d, last)), monthEnd: ymdToDay(y, m, last) };
+  }
+  /** 抵触日（起算日＋月数の応当日）。応当日がなければ b＝月末日（安全側）、a＝月末日の翌日（民法143条2項の当てはめ） */
+  function conflictOf(n, months) {
+    var r = addMonthsRaw(n, months);
+    if (r.exists) return { b: r.day, a: r.day, amb: false };
+    return { b: r.monthEnd, a: r.monthEnd + 1, amb: true };
+  }
+  /** 抵触日の1か月前の日。応当日がなければ前月末日（安全側） */
+  function oneMonthBefore(n) {
+    var r = addMonthsRaw(n, -CONFIG.opinionMonthsBefore);
+    return r.exists ? { day: r.day, amb: false } : { day: r.monthEnd, amb: true };
+  }
+  /** 空白が3か月を超えないか。空白は prevEnd の翌日から数える */
+  function continues(prevEnd, nextStart) {
+    var r = addMonthsRaw(prevEnd + 1, CONFIG.coolingMonths);
+    var limit = r.exists ? r.day : r.monthEnd + 1;
+    var diff = nextStart - limit;
+    var boundary = diff === 0 || diff === 1 || (!r.exists && diff >= -1 && diff <= 2);
+    return { cont: nextStart <= limit, limit: limit, boundary: boundary, noDate: !r.exists };
+  }
+
+  /* ---------- 数字 ---------- */
+  function pint(val) {
+    var s = norm(val).replace(/,/g, "");
+    if (s === "") return { empty: true };
+    if (/^-/.test(s)) return { error: "マイナスの数は使えません。", fix: "0以上の整数で入力してください。" };
+    if (/^\d+\.\d*$/.test(s)) return { error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (!/^\d+$/.test(s)) return { error: "数字として読み取れません。", fix: "半角か全角の数字で入力してください。" };
+    return { value: parseInt(s, 10) };
+  }
+  function pnum(val) {
+    var s = norm(val).replace(/,/g, "");
+    if (s === "") return { empty: true };
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return { error: "数字として読み取れません。", fix: "数字で入力してください（例：10）。" };
+    return { value: parseFloat(s) };
+  }
+
+  /** 日数限定業務の判定：月の業務日数が10日以下、かつ所定労働日数の半分以下 */
+  function judgeDaysLimit(days, regular) {
+    var within = days <= CONFIG.daysLimit + 1e-9;
+    var half = days <= regular * CONFIG.daysRatio + 1e-9;
+    return { exempt: within && half, withinDays: within, withinHalf: half };
+  }
+
+  var REASONS = {
+    permanent: { name: "無期雇用派遣労働者", law: "法40条の2第1項1号" },
+    age60: { name: "60歳以上", law: "法40条の2第1項2号・施行規則32条の4" },
+    project: { name: "有期プロジェクト業務", law: "法40条の2第1項3号イ" },
+    days: { name: "日数限定業務", law: "法40条の2第1項3号ロ" },
+    maternity: { name: "産前産後・育児休業等の代替", law: "法40条の2第1項4号" },
+    care: { name: "介護休業等の代替", law: "法40条の2第1項5号" }
+  };
+  function reasonText(k) { return REASONS[k].name + "（" + REASONS[k].law + "）"; }
+  var KINDS = { normal: 1, project: 1, projectUnknown: 1, days: 1, maternity: 1, care: 1 };
+  var ORDER = ["feb29", "oneMonth", "age60", "switch", "gap", "workday", "projectUnknown"];
+
+  function unitLabel(u) { return u === "" ? "（名称なし）" : u; }
+
+  /* ---------- 本体 ---------- */
+  function calc(input) {
+    input = input || {};
+    var biz = input.business || {};
+    var mode = biz.mode === "notice" ? "notice" : "start";
+    var bizRaw = mode === "notice" ? biz.notice : biz.start;
+    var rowsIn = input.rows || [];
+    var rows = [];
+    rowsIn.forEach(function (r, i) {
+      r = r || {};
+      if (norm(r.start) === "" && norm(r.end) === "" && norm(r.lastWork) === "") return;
+      rows.push({ i: i, r: r });
+    });
+    var anyInput = norm(bizRaw) !== "" || rows.length > 0 || !!input.permanent || norm(input.birth) !== "";
+    if (!anyInput) return { ok: false, empty: true };
+
+    var errs = [];
+    function err(field, e) { errs.push({ field: field, error: e.error, fix: e.fix }); }
+    var MINY = CONFIG.minYear, MAXY = CONFIG.maxYear;
+
+    /* 基準日 */
+    var base = null;
+    var b = pdate(input.base, MINY, MAXY);
+    if (b.empty) err("base", { error: "基準日が入力されていません。", fix: "今日の日付などを入力してください（例：2026-12-24）。" });
+    else if (b.error) err("base", b);
+    else base = b.day;
+
+    /* 生年月日 */
+    var birth = null;
+    var bd = pdate(input.birth, CONFIG.birthMinYear, MAXY);
+    if (bd.error) err("birth", bd);
+    else if (bd.day != null) {
+      if (base != null && bd.day > base) err("birth", { error: "生年月日が基準日より後です。", fix: "生年月日を確かめてください。" });
+      else birth = bd.day;
+    }
+
+    /* 事業所 */
+    var bizDay = null;
+    var bs = pdate(bizRaw, MINY, MAXY);
+    if (bs.error) err("bizDate", bs);
+    else if (bs.day != null) bizDay = bs.day;
+
+    var exts = [];
+    if (mode === "start") {
+      (biz.extensions || []).forEach(function (x, i) {
+        x = x || {};
+        var yv = pint(x.years), mv = pint(x.months);
+        if (yv.empty && mv.empty) return;
+        var bad = yv.error ? yv : (mv.error ? mv : null);
+        if (bad) { err("ext:" + i, bad); return; }
+        var total = (yv.value || 0) * 12 + (mv.value || 0);
+        if (total < 1) { err("ext:" + i, { error: "0か月は延長になりません。", fix: "延長した期間を1か月以上で入力してください。" }); return; }
+        if (total > CONFIG.extMaxMonths) { err("ext:" + i, { error: "延長は3年を限りとされています（法40条の2第3項）。", fix: "1回の延長は3年（36か月）以内で入力してください。" }); return; }
+        exts.push({ months: total, i: i });
+      });
+    }
+
+    /* 任意の延長月数 */
+    var simCustom = null;
+    var sv = pint(input.simMonths);
+    if (sv.error) err("sim", sv);
+    else if (sv.value != null) {
+      if (sv.value < 1 || sv.value > CONFIG.extMaxMonths) err("sim", { error: "延長は1〜36か月の範囲で入力してください。", fix: "1〜36の整数で入力してください。" });
+      else simCustom = sv.value;
+    }
+
+    /* 就業履歴の行 */
+    var prs = [];
+    rows.forEach(function (x) {
+      var i = x.i, r = x.r, bad = false, f = "row:" + i + ":";
+      var s = pdate(r.start, MINY, MAXY), e = pdate(r.end, MINY, MAXY), w = pdate(r.lastWork, MINY, MAXY);
+      if (s.empty) { err(f + "start", { error: "開始日が入力されていません。", fix: "就業を始めた日を入力してください（例：2025-04-01）。" }); bad = true; }
+      else if (s.error) { err(f + "start", s); bad = true; }
+      if (e.error) { err(f + "end", e); bad = true; }
+      if (w.error) { err(f + "lastWork", w); bad = true; }
+      if (!bad && e.day != null && e.day < s.day) { err(f + "end", { error: "契約終了日が開始日より前です。", fix: "契約終了日を開始日と同じ日か、それより後にしてください。" }); bad = true; }
+      if (!bad && w.day != null && (w.day < s.day || (e.day != null && w.day > e.day))) { err(f + "lastWork", { error: "最終就業日が就業期間（開始日〜契約終了日）の外です。", fix: "開始日から契約終了日までの間の日付にしてください。" }); bad = true; }
+      var kind = KINDS[r.kind] ? r.kind : "normal";
+      var days = null, regular = null;
+      if (kind === "days") {
+        var dv = pnum(r.days), rv = pnum(r.regularDays);
+        if (dv.empty) { err(f + "days", { error: "業務日数が入力されていません。", fix: "月の業務日数を入力してください（例：8）。" }); bad = true; }
+        else if (dv.error) { err(f + "days", dv); bad = true; }
+        else if (dv.value <= 0) { err(f + "days", { error: "業務日数は0より大きい数にしてください。", fix: "月の業務日数を入力してください（例：8）。" }); bad = true; }
+        else if (dv.value > 31) { err(f + "days", { error: "業務日数が31日を超えています。", fix: "1か月に行われる業務の日数を入力してください。" }); bad = true; }
+        if (rv.empty) { err(f + "regular", { error: "所定労働日数が入力されていません。", fix: "通常の労働者の月の所定労働日数を入力してください（例：20）。" }); bad = true; }
+        else if (rv.error) { err(f + "regular", rv); bad = true; }
+        else if (rv.value <= 0 || rv.value > 31) { err(f + "regular", { error: "所定労働日数は0より大きく31以下にしてください。", fix: "通常の労働者の月の所定労働日数を入力してください（例：20）。" }); bad = true; }
+        if (!bad && dv.value > rv.value) { err(f + "days", { error: "業務日数が所定労働日数より多くなっています。", fix: "業務日数は所定労働日数以下にしてください。" }); bad = true; }
+        if (!bad) { days = dv.value; regular = rv.value; }
+      }
+      if (bad) return;
+      prs.push({ i: i, start: s.day, end: e.day == null ? null : e.day, lastWork: (e.day == null || w.day == null) ? null : w.day, unit: norm(r.unit), agency: norm(r.agency), kind: kind, days: days, regular: regular });
+    });
+
+    /* 同じ組織単位での並びの整合 */
+    var byUnit = {};
+    prs.forEach(function (p) { (byUnit[p.unit] = byUnit[p.unit] || []).push(p); });
+    Object.keys(byUnit).forEach(function (u) {
+      var L = byUnit[u].slice().sort(function (a, c) { return a.start - c.start || a.i - c.i; });
+      for (var k = 1; k < L.length; k++) {
+        var p = L[k - 1], q = L[k];
+        if (p.end == null) err("row:" + p.i + ":end", { error: "契約終了日が空の行（就業中）の後に、同じ組織単位の行があります。", fix: "この行の契約終了日を入れてください。" });
+        else if (q.start <= p.end) err("row:" + q.i + ":start", { error: "同じ組織単位で、履歴" + (p.i + 1) + "と履歴" + (q.i + 1) + "の期間が重なっています。", fix: "開始日・契約終了日を確かめてください。" });
+      }
+    });
+
+    if (errs.length) return { ok: false, errors: errs, error: errs[0].error, fix: errs[0].fix };
+
+    /* ---------- 個人単位 ---------- */
+    var flags = {}, notes = [], history = [];
+    function addFlag(key, title, line, withConfirm) {
+      if (!flags[key]) flags[key] = { key: key, level: "warn", title: title, lines: [], confirm: withConfirm === false ? "" : CONFIRM };
+      flags[key].lines.push(line);
+    }
+    function addNote(key, text, tone) { notes.push({ key: key, text: text, tone: tone || "gray" }); }
+
+    var R = null; /* 60歳到達日（60歳の誕生日の前日） */
+    if (birth != null) {
+      var bp = dayToYmd(birth), br = addMonthsRaw(birth, 60 * 12);
+      R = (br.exists ? br.day : br.monthEnd + 1) - 1;
+      if (bp.y < 0) R = null;
+    }
+
+    var permanent = !!input.permanent;
+    var pieces = [];
+    var spans = false;
+    var upcomingAge = false;
+    var sorted = prs.slice().sort(function (a, c) { return a.start - c.start || a.i - c.i; });
+    sorted.forEach(function (r) {
+      var cat = { excluded: false, reason: null };
+      if (permanent) cat = { excluded: true, reason: "permanent" };
+      else if (r.kind === "project") cat = { excluded: true, reason: "project" };
+      else if (r.kind === "maternity") cat = { excluded: true, reason: "maternity" };
+      else if (r.kind === "care") cat = { excluded: true, reason: "care" };
+      else if (r.kind === "days") {
+        var j = judgeDaysLimit(r.days, r.regular);
+        if (j.exempt) cat = { excluded: true, reason: "days" };
+        else addNote("daysNotMet", "履歴" + (r.i + 1) + "の日数限定業務は、月" + r.days + "日・所定" + r.regular + "日で、「月10日以下かつ所定労働日数の半分以下」を満たさないため、通常の対象として計算しています。", "warn");
+      } else if (r.kind === "projectUnknown") {
+        addFlag("projectUnknown", "有期プロジェクト業務の終期が未定です（要確認）", "履歴" + (r.i + 1) + "：有期プロジェクト業務は、事業の終期が明確であることが対象外の条件です。終期が決まっていないため、対象外とせず通常の対象として計算しています。");
+      }
+      var base0 = { unit: r.unit, agency: r.agency, rowIdx: r.i };
+      if (cat.excluded) { pieces.push(Object.assign({ start: r.start, end: r.end, lastWork: null, excluded: true, reason: cat.reason }, base0)); return; }
+      if (R != null && r.start >= R) { pieces.push(Object.assign({ start: r.start, end: r.end, lastWork: null, excluded: true, reason: "age60" }, base0)); return; }
+      var crosses = R != null && (r.end == null || r.end >= R);
+      if (crosses && R <= base) {
+        spans = true;
+        pieces.push(Object.assign({ start: r.start, end: R - 1, lastWork: null, excluded: false, reason: null }, base0));
+        pieces.push(Object.assign({ start: R, end: r.end, lastWork: null, excluded: true, reason: "age60" }, base0));
+        return;
+      }
+      if (crosses) upcomingAge = true;
+      pieces.push(Object.assign({ start: r.start, end: r.end, lastWork: r.lastWork, excluded: false, reason: null }, base0));
+    });
+
+    var person = { status: "none", unit: null, start: null, conflict: null, conflictA: null, ambiguous: false, lastDay: null, lastDayA: null, age60Day: iso(R), reason: null, reasonText: null, stability: null, eligibleBefore: null };
+    var tP = null; /* {b,a,amb} */
+    var eligible = pieces.filter(function (p) { return !p.excluded; });
+
+    function judge(prev, next) {
+      var c = continues(prev.end, next.start);
+      var o = { cont: c.cont, contractCont: c.cont, workCont: null, differ: false, limit: c.limit, boundary: c.boundary, noDate: c.noDate, exact: next.start === c.limit, over1: next.start === c.limit + 1 };
+      if (prev.lastWork != null && prev.lastWork !== prev.end) {
+        var w = continues(prev.lastWork, next.start);
+        o.workCont = w.cont; o.workLimit = w.limit;
+        if (w.cont !== c.cont) o.differ = true;
+        o.cont = c.cont || w.cont;
+        if (w.boundary) o.boundary = true;
+      }
+      return o;
+    }
+    function gapLine(p, q, j) {
+      var gs = p.end + 1, ge = q.start - 1;
+      var head = ge < gs ? "空白なし（" + jaS(p.end) + "の翌日から再開）" : "空白 " + jaS(gs) + "〜" + jaS(ge);
+      var s = head + (j.exact ? "（ちょうど3か月）" : (j.over1 ? "（3か月と1日）" : "")) + "。再開が" + jaS(j.limit) + "までなら3か月以内で継続です。";
+      if (j.workCont !== null) s += "契約終了日（" + jaS(p.end) + "）を基準にすると" + (j.contractCont ? "継続" : "数え直し") + "、最終就業日（" + jaS(p.lastWork) + "）を基準にすると" + (j.workCont ? "継続" : "数え直し") + "です。";
+      s += j.cont ? "→ 継続（通算）。" : "→ 3か月を超えるため数え直し。";
+      if (j.cont && p.agency !== q.agency) s += "派遣会社が変わっても、同じ組織単位なら通算します。";
+      return s;
+    }
+    function chainFrom(anchor) {
+      var U = eligible.filter(function (p) { return p.unit === anchor.unit; }).sort(function (a, c) { return a.start - c.start; });
+      var idx = U.indexOf(anchor), startIdx = idx, trans = [], broke = false;
+      for (var k = idx; k >= 1; k--) {
+        var j = judge(U[k - 1], U[k]);
+        trans.push({ p: U[k - 1], q: U[k], j: j });
+        if (j.cont) startIdx = k - 1; else { broke = true; break; }
+      }
+      return { start: U[startIdx], trans: trans, broke: broke };
+    }
+
+    var latest = null;
+    pieces.forEach(function (p) { if (!latest || p.start >= latest.start) latest = p; });
+    var anchor = null, chain = null;
+    if (latest) {
+      if (!latest.excluded) anchor = latest;
+      else if (latest.reason === "age60" && spans) {
+        for (var q0 = pieces.length - 1; q0 >= 0; q0--) if (!pieces[q0].excluded) { anchor = pieces[q0]; break; }
+      }
+    }
+    if (anchor) chain = chainFrom(anchor);
+
+    if (latest && latest.excluded) {
+      person.status = "exempt"; person.reason = latest.reason; person.reasonText = reasonText(latest.reason);
+    } else if (!latest) {
+      if (permanent) { person.status = "exempt"; person.reason = "permanent"; person.reasonText = reasonText("permanent"); }
+      else if (R != null && R <= base) { person.status = "exempt"; person.reason = "age60"; person.reasonText = reasonText("age60"); }
+    } else {
+      person.status = "limit";
+    }
+
+    if (chain) {
+      var S = chain.start;
+      var cp = conflictOf(S.start, CONFIG.years * 12);
+      if (person.status === "limit") {
+        tP = cp;
+        person.unit = anchor.unit; person.start = iso(S.start);
+        person.conflict = iso(cp.b); person.conflictA = iso(cp.a); person.ambiguous = cp.amb;
+        person.lastDay = iso(cp.b - 1); person.lastDayA = iso(cp.a - 1);
+        person.stability = { effort: iso(conflictOf(S.start, 12).b), duty: iso(cp.b) };
+      } else {
+        person.eligibleBefore = { start: iso(S.start), end: iso(anchor.end) };
+      }
+      /* 判定の要確認 */
+      chain.trans.forEach(function (t) {
+        var line = gapLine(t.p, t.q, t.j);
+        if (t.j.boundary) addFlag("gap", "空白3か月の境目です（要確認）", line + "公式資料に日付の数え方の例が見当たらないため、民法143条（暦による計算）で判定しています。");
+        if (t.j.differ) addFlag("workday", "契約終了日と最終就業日で判定が分かれます（要確認）", "契約終了日（" + jaS(t.p.end) + "）を基準にすると" + (t.j.contractCont ? "継続" : "数え直し") + "、最終就業日（" + jaS(t.p.lastWork) + "）を基準にすると" + (t.j.workCont ? "継続" : "数え直し") + "となり、判定が分かれます。事業所単位は契約の始期・終期、個人単位は「就業の日」を基準とする説明があるためです。安全側（継続）で計算しています。");
+        history.push({ at: t.q.start, kind: "gap", text: gapLine(t.p, t.q, t.j), cont: t.j.cont, contractCont: t.j.contractCont, workCont: t.j.workCont, boundary: t.j.boundary });
+      });
+      if (chain.broke) addNote("reset", "空白が3か月を超えたため、個人単位は" + jaS(S.start) + "から数え直しています。ただし、意見聴取の手続を避けるなど、期間制限をリセットする目的で3か月を超える空白を置いて受け入れ直すことは、法の趣旨に反するとされています。", "warn");
+      /* 対象外 → 対象 */
+      var swX = null;
+      pieces.forEach(function (x) {
+        if (x.excluded && x.unit === S.unit && x.reason !== "age60" && x.reason !== "permanent" && x.end != null && x.end < S.start && continues(x.end, S.start).cont) { if (!swX || x.end > swX.end) swX = x; }
+      });
+      if (swX) addFlag("switch", "対象外の期間から対象に切り替わっています（要確認）", REASONS[swX.reason].name + "の期間（" + jaS(swX.start) + "〜" + jaS(swX.end) + "）の後、" + jaS(S.start) + "から通常の対象に切り替わっています。切替え時の起算に明文の定めが見当たらないため、対象になった最初の日（" + jaS(S.start) + "）を起算日にしています（安全側）。");
+    }
+
+    /* 60歳 */
+    if (spans && R != null) {
+      addFlag("age60", "60歳の到達前後をまたいでいます（要確認）", "就業期間が60歳到達日（" + jaS(R) + "）をまたいでいます。到達日以後は期間制限の対象外として扱い、到達前の期間" + (person.eligibleBefore ? "（" + jaS(chain.start.start) + "〜" + jaS(R - 1) + "）" : "") + "は通算する安全側の扱いにしています。到達の前後の扱いに明文の定めが見当たらないためです。");
+    }
+    if (upcomingAge && R != null && person.status === "limit" && tP && R <= tP.b) {
+      addFlag("age60", "抵触日の前に60歳に到達します（要確認）", "60歳到達日は" + jaS(R) + "で、個人単位の抵触日（" + jaS(tP.b) + "）より前です。到達日以後は対象外になる可能性がありますが、到達の前後の扱いに明文の定めが見当たらないため、この画面では抵触日をそのまま表示しています。");
+    }
+
+    /* 履歴の補足（組織単位の変更・対象外） */
+    var ordered = pieces.slice().sort(function (a, c) { return a.start - c.start; });
+    for (var oi = 0; oi < ordered.length; oi++) {
+      var pp = ordered[oi];
+      if (pp.excluded) {
+        var span = jaS(pp.start) + "〜" + (pp.end == null ? "" : jaS(pp.end));
+        var why = pp.reason === "age60" ? "60歳以上（到達日" + (R != null ? jaS(R) : "") + "以後）" : REASONS[pp.reason].name;
+        history.push({ at: pp.start, kind: "excluded", text: span + "：" + why + "のため期間制限の対象外です。起算には数えず、空白と同じに扱います。" });
+      }
+      if (oi > 0 && ordered[oi - 1].unit !== pp.unit) {
+        history.push({ at: pp.start, kind: "unit", text: unitLabel(ordered[oi - 1].unit) + "から" + unitLabel(pp.unit) + "へ：組織単位が変わったため、個人単位は" + unitLabel(pp.unit) + "の就業から数え直します（事業所単位は変わりません）。" });
+      }
+    }
+    history.sort(function (a, c) { return a.at - c.at; });
+
+    if (rows.length) addNote("unitNote", "組織単位・事業所単位は、名称ではなく実態（業務の関連性、業務配分と労務管理の権限、場所的な独立性など）で判断されます。名称が変わっただけの場合の扱いに明文の定めが見当たらないため、この画面では入力された組織単位名をそのまま使っています。同じ実態なら同じ名前で入力してください。");
+
+    /* 事業所との整合 */
+    if (mode === "start" && bizDay != null && person.status === "limit" && person.start != null) {
+      var ps = parseDate(person.start).day;
+      if (ps < bizDay) return fail([{ field: "bizDate", error: "個人の起算日（" + jaS(ps) + "）が、事業所の受入開始日より前になっています。", fix: "個人の就業は事業所の受入れの一部です。事業所の受入開始日を、個人の起算日と同じ日か、それより前の日にしてください。" }]);
+    }
+    function fail(list) { return { ok: false, errors: list, error: list[0].error, fix: list[0].fix }; }
+
+    /* ---------- 事業所単位 ---------- */
+    var business = null, cur = null;
+    if (bizDay != null) {
+      var exOut = [];
+      var prevB = null;
+      if (mode === "notice") {
+        cur = { b: bizDay, a: bizDay, amb: false };
+      } else {
+        var c0 = conflictOf(bizDay, CONFIG.years * 12);
+        cur = { b: c0.b, a: c0.a, amb: c0.amb };
+        exts.forEach(function (x) {
+          var nb = conflictOf(cur.b, x.months), na = conflictOf(cur.a, x.months);
+          prevB = cur.b;
+          exOut.push({ months: x.months, from: iso(cur.b), to: iso(nb.b), toA: iso(na.a) });
+          cur = { b: nb.b, a: na.a, amb: cur.amb || nb.amb || na.amb };
+        });
+      }
+      var om = oneMonthBefore(cur.b);
+      var rec = conflictOf(cur.b, CONFIG.years * 12);
+      business = {
+        mode: mode, start: mode === "start" ? iso(bizDay) : null,
+        conflict: iso(cur.b), conflictA: iso(cur.a), ambiguous: cur.amb,
+        lastDay: iso(cur.b - 1), lastDayA: iso(cur.a - 1),
+        exts: exOut,
+        opinionStart: mode === "start" ? iso(prevB != null ? prevB : bizDay) : null,
+        opinionEnd: iso(om.day), opinionEndAmbiguous: om.amb,
+        objectionDeadline: iso(cur.b - 1),
+        recordUntil: iso(rec.b - 1),
+        opinionPassed: base > om.day
+      };
+      if (om.amb) addFlag("oneMonth", "抵触日の1か月前の日がありません（要確認）", "事業所単位の抵触日（" + jaS(cur.b) + "）の1か月前の同じ日付がないため、前月末日（" + jaS(om.day) + "）を意見聴取の期限にしています（安全側）。この場合の期限に明文の定めが見当たらないためです。");
+      if (cur.amb) addFlag("feb29", "応当日がない日付があります（要確認）", feb29Line("事業所単位", cur.b, cur.a));
+    }
+    function feb29Line(label, b, a) {
+      return label + "：3年後・延長後の同じ日付がありません。民法143条2項ただし書の当てはめ（A案）では抵触日は" + jaS(a) + "（最後の日は" + jaS(a - 1) + "）、安全側（B案）では抵触日は" + jaS(b) + "（最後の日は" + jaS(b - 1) + "）です。派遣法に明文の取扱いが見当たらないため、この画面の判定・残り日数はB案で計算しています。";
+    }
+    if (tP && tP.amb) addFlag("feb29", "応当日がない日付があります（要確認）", feb29Line("個人単位", tP.b, tP.a));
+
+    /* ---------- まとめ ---------- */
+    var summary = { lastDay: null, lastDayA: null, earlier: null, remaining: null, over: false };
+    var personHas = person.status === "limit" && tP;
+    if (person.status === "exempt" && !personHas) {
+      summary.earlier = "exempt";
+    } else if (personHas && business) {
+      summary.earlier = cur.b < tP.b ? "business" : (cur.b > tP.b ? "person" : "same");
+    } else if (business) summary.earlier = "businessOnly";
+    else if (personHas) summary.earlier = "personOnly";
+    if (summary.earlier && summary.earlier !== "exempt") {
+      var mb = Math.min(business ? cur.b : Infinity, personHas ? tP.b : Infinity);
+      var ma = Math.min(business ? cur.a : Infinity, personHas ? tP.a : Infinity);
+      summary.lastDay = iso(mb - 1); summary.lastDayA = iso(ma - 1);
+      summary.remaining = (mb - 1) - base; summary.over = summary.remaining < 0;
+    }
+
+    /* ---------- 延長シミュレーション ---------- */
+    var sim = [];
+    if (business) {
+      var curLast = summary.lastDay ? parseDate(summary.lastDay).day : (cur.b - 1);
+      var list = [12, 24, 36];
+      if (simCustom != null && list.indexOf(simCustom) < 0) list.push(simCustom);
+      list.forEach(function (m) {
+        var nb = conflictOf(cur.b, m), na = conflictOf(cur.a, m);
+        var e;
+        if (personHas) e = nb.b < tP.b ? "business" : (nb.b > tP.b ? "person" : "same"); else e = "businessOnly";
+        var mb2 = Math.min(nb.b, personHas ? tP.b : Infinity), ma2 = Math.min(na.a, personHas ? tP.a : Infinity);
+        var before = summary.earlier;
+        var o = {
+          months: m, label: m % 12 === 0 ? (m / 12) + "年" : m + "か月",
+          businessConflict: iso(nb.b), businessConflictA: iso(na.a), ambiguous: nb.amb || na.amb,
+          personConflict: personHas ? iso(tP.b) : null, earlier: e,
+          lastDay: iso(mb2 - 1), lastDayA: iso(ma2 - 1), remaining: (mb2 - 1) - base,
+          gainDays: (mb2 - 1) - curLast,
+          switched: personHas && before !== "same" && before !== e
+        };
+        sim.push(o);
+        if (o.ambiguous) addFlag("feb29", "応当日がない日付があります（要確認）", feb29Line("延長シミュレーション（" + o.label + "）", nb.b, na.a));
+      });
+    }
+
+    /* ---------- 注意喚起 ---------- */
+    addNote("personNoExt", "個人単位の期間制限（法40条の3・35条の3）は、事業所単位と違い、意見聴取をしても延長できません。事業所単位を延長しても、個人単位の抵触日は変わりません。");
+    addNote("notify", "派遣先は労働者派遣契約を結ぶ前に、事業所単位の抵触日を派遣元へ通知します（法26条4項・5項）。延長したときは、延長後の抵触日を派遣元へ速やかに通知します（法40条の2第7項）。派遣元は派遣労働者に、事業所・個人の2つの抵触日を明示し、延長の通知を受けたら再明示します（法34条）。");
+    addNote("penalty", "期間制限に違反して派遣を受け入れると、労働契約申込みみなし（法40条の6）の対象になるおそれがあり、勧告・公表（法49条の2）の対象にもなります。派遣元の期間制限違反には罰則があります。");
+    addNote("stable", "雇用安定措置（法30条）：同じ組織単位に継続して1年以上従事する見込みの特定有期雇用派遣労働者には努力義務、3年見込みの場合は義務です。");
+    addNote("leave1y", "離職後1年以内の派遣の禁止：派遣先を離職した人を、離職日から1年以内に派遣労働者として受け入れることは禁止されています（法40条の9・35条の5。60歳以上の定年退職者は例外）。この計算には含めていません。");
+
+    var flagList = ORDER.filter(function (k) { return flags[k]; }).map(function (k) {
+      var f = flags[k];
+      return { key: f.key, level: f.level, title: f.title, body: f.lines.join(" "), confirm: f.confirm };
+    });
+
+    return { ok: true, base: iso(base), business: business, person: person, summary: summary, sim: sim, flags: flagList, history: history.map(function (h) { return Object.assign({}, h, { at: iso(h.at) }); }), notes: notes };
+  }
+
+  /* ---------- コピー文 ---------- */
+  function jaIso(s) { var p = parseDate(s); return p.ok ? ja(p.day) : ""; }
+  function jaIsoS(s) { var p = parseDate(s); return p.ok ? jaS(p.day) : ""; }
+  var EARLIER = { business: "事業所単位の抵触日が先に来ます", person: "個人単位の抵触日が先に来ます", same: "2つの抵触日は同じ日です", businessOnly: "事業所単位のみ（個人の就業履歴は未入力）", personOnly: "個人単位のみ（事業所の日付は未入力）", exempt: "対象外のため最後の日はありません" };
+  function remainingText(s) {
+    if (s.remaining == null) return "";
+    if (s.remaining < 0) return "最後の日から" + (-s.remaining) + "日過ぎています";
+    if (s.remaining === 0) return "最後の日は基準日です";
+    return "あと" + s.remaining + "日";
+  }
+  function copyText(r) {
+    if (!r || !r.ok) return "";
+    var L = [];
+    L.push("派遣 抵触日の計算結果（基準日：" + jaIsoS(r.base) + "）");
+    var s = r.summary;
+    if (s.lastDay) {
+      L.push("■ 最後に派遣できる日：" + jaIsoS(s.lastDay) + "（基準日 " + jaIsoS(r.base) + " から数えて、" + remainingText(s) + "）");
+      if (s.lastDayA !== s.lastDay) L.push("　※応当日がない日付のため、A案では" + jaIsoS(s.lastDayA) + "（この日付は安全側のB案）");
+      L.push("■ " + EARLIER[s.earlier]);
+    } else if (s.earlier === "exempt") {
+      L.push(r.flags.length ? "■ 個人単位：対象外として計算しています（要確認）。" + r.person.reasonText + "。" : "■ 個人単位：" + r.person.reasonText + "のため期間制限の対象外です。");
+    }
+    if (r.business) {
+      var b = r.business;
+      L.push("■ 事業所単位（延長可）：抵触日 " + jaIsoS(b.conflict) + "／最後の日 " + jaIsoS(b.lastDay) + (b.ambiguous ? "／A案の抵触日 " + jaIsoS(b.conflictA) : ""));
+      L.push("　意見聴取期間：" + (b.opinionStart ? jaIsoS(b.opinionStart) : "受入開始日（または前回の抵触日）") + "〜" + jaIsoS(b.opinionEnd) + "／異議説明期限：" + jaIsoS(b.objectionDeadline));
+    }
+    var p = r.person;
+    if (p.status === "limit") L.push("■ 個人単位（延長不可）：" + unitLabel(p.unit) + "／起算日 " + jaIsoS(p.start) + "／抵触日 " + jaIsoS(p.conflict) + "／最後の日 " + jaIsoS(p.lastDay) + (p.ambiguous ? "／A案の抵触日 " + jaIsoS(p.conflictA) : ""));
+    else if (p.status === "exempt" && s.earlier !== "exempt") L.push("■ 個人単位：" + p.reasonText);
+    if (r.sim.length) {
+      L.push("■ 延長した場合（事業所単位）");
+      r.sim.forEach(function (x) { L.push("　" + x.label + "：事業所の抵触日 " + jaIsoS(x.businessConflict) + "／最後の日 " + jaIsoS(x.lastDay) + (x.switched ? "（早い方が入れ替わる）" : "")); });
+    }
+    if (r.flags.length) {
+      L.push("■ 要確認（断定できない点）");
+      r.flags.forEach(function (f) { L.push("・" + f.title + "　" + f.body + "　" + f.confirm); });
+    }
+    L.push("※目安です。最終的な判断は派遣元・派遣先の担当部署や都道府県労働局でご確認ください。");
+    L.push("https://nhonyx.com/dispatch-conflict-date-calculator/");
+    return L.join("\n");
+  }
+
+  return { CONFIG: CONFIG, CONFIRM: CONFIRM, calc: calc, parseDate: parseDate, judgeDaysLimit: judgeDaysLimit, copyText: copyText, jaIso: jaIso, EARLIER: EARLIER, remainingText: remainingText, unitLabel: unitLabel };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "dispatch-conflict-date-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var KIND_OPTS = [
+    ["normal", "通常（期間制限の対象）"],
+    ["project", "有期プロジェクト（終期が明確）"],
+    ["projectUnknown", "有期プロジェクト（終期未定）"],
+    ["days", "日数限定業務（月10日以下）"],
+    ["maternity", "産休・育休等の代替"],
+    ["care", "介護休業等の代替"]
+  ];
+  var last = null;
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function nwText(s) { return esc(s).replace(/(\d{4}年)?\d{1,2}月\d{1,2}日/g, '<span class="nw">$&</span>'); }
+  function dt(iso) { return '<span class="nw">' + esc(C.jaIso(iso)) + "</span>"; }
+  function todayStr() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+
+  /* ----- 入力欄の組み立て ----- */
+  function fieldHtml(id, label, f, value, ph, opt) {
+    return '<div class="field"><label for="' + id + '">' + label + (opt ? ' <span class="opt">' + opt + "</span>" : "") + '</label>' +
+      '<input id="' + id + '" data-f="' + f + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + esc(ph) + '" value="' + esc(value) + '" aria-describedby="' + id + '-e">' +
+      '<p class="err" data-e="' + f + '" id="' + id + '-e" role="alert" hidden></p></div>';
+  }
+  function textHtml(id, label, value, ph, opt) {
+    return '<div class="field"><label for="' + id + '">' + label + (opt ? ' <span class="opt">' + opt + "</span>" : "") + '</label>' +
+      '<input id="' + id + '" type="text" autocomplete="off" placeholder="' + esc(ph) + '" value="' + esc(value) + '"></div>';
+  }
+  function rowHtml(i, d) {
+    var p = "r" + i + "-", kind = d.kind || "normal";
+    var opts = KIND_OPTS.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === kind ? " selected" : "") + ">" + o[1] + "</option>"; }).join("");
+    return '<div class="rowcard" data-row="' + i + '">' +
+      '<div class="rowhead"><strong>履歴 ' + (i + 1) + '</strong><button type="button" class="btn mini" data-del-row="' + i + '">この行を削除</button></div>' +
+      '<div class="grid3">' +
+      fieldHtml(p + "start", "開始日", "row:" + i + ":start", d.start || "", "例：2025-04-01") +
+      fieldHtml(p + "end", "契約終了日", "row:" + i + ":end", d.end || "", "空なら就業中", "（就業中なら空）") +
+      fieldHtml(p + "lw", "最終就業日", "row:" + i + ":lastWork", d.lastWork || "", "例：2026-03-20", "（任意）") +
+      "</div>" +
+      '<div class="grid3 wide">' +
+      textHtml(p + "unit", "組織単位名（課・グループなど）", d.unit || "", "例：総務課") +
+      textHtml(p + "agency", "派遣会社名", d.agency || "", "例：A社", "（任意）") +
+      '<div class="field"><label for="' + p + 'kind">区分</label><select id="' + p + 'kind" data-kind="' + i + '">' + opts + "</select></div>" +
+      "</div>" +
+      '<div class="grid3" data-days="' + i + '"' + (kind === "days" ? "" : " hidden") + ">" +
+      fieldHtml(p + "days", "1か月の業務日数", "row:" + i + ":days", d.days || "", "例：8") +
+      fieldHtml(p + "reg", "通常の労働者の月の所定労働日数", "row:" + i + ":regular", d.regularDays || "", "例：20") +
+      "</div></div>";
+  }
+  function extHtml(i, d) {
+    var p = "x" + i + "-";
+    return '<div class="extrow" data-ext="' + i + '"><span class="nm">延長 ' + (i + 1) + '回目</span>' +
+      '<input class="num" id="' + p + 'y" data-f="ext:' + i + '" type="text" inputmode="numeric" autocomplete="off" aria-label="延長 ' + (i + 1) + '回目の年数" value="' + esc(d.years || "") + '"><span class="unit">年</span>' +
+      '<input class="num" id="' + p + 'm" data-f="ext:' + i + '" type="text" inputmode="numeric" autocomplete="off" aria-label="延長 ' + (i + 1) + '回目の月数" value="' + esc(d.months || "") + '"><span class="unit">か月</span>' +
+      '<button type="button" class="btn mini" data-del-ext="' + i + '">削除</button>' +
+      '<div class="errwrap"><p class="err" data-e="ext:' + i + '" role="alert" hidden></p></div></div>';
+  }
+
+  var rowsBox = $("rows"), extsBox = $("exts");
+
+  function collect() {
+    var rows = [], exts = [];
+    Array.prototype.forEach.call(rowsBox.querySelectorAll(".rowcard"), function (el) {
+      var i = el.getAttribute("data-row"), p = "r" + i + "-";
+      rows.push({ start: $(p + "start").value, end: $(p + "end").value, lastWork: $(p + "lw").value, unit: $(p + "unit").value, agency: $(p + "agency").value, kind: $(p + "kind").value, days: $(p + "days").value, regularDays: $(p + "reg").value });
+    });
+    Array.prototype.forEach.call(extsBox.querySelectorAll(".extrow"), function (el) {
+      var i = el.getAttribute("data-ext");
+      exts.push({ years: $("x" + i + "-y").value, months: $("x" + i + "-m").value });
+    });
+    var mode = $("bizMode").value;
+    return {
+      base: $("base").value, permanent: $("emp").value === "permanent", birth: $("birth").value,
+      business: { mode: mode, start: mode === "start" ? $("bizDate").value : "", notice: mode === "notice" ? $("bizDate").value : "", extensions: exts },
+      rows: rows, simMonths: $("sim").value
+    };
+  }
+  function buildRows(list) { rowsBox.innerHTML = list.map(function (d, i) { return rowHtml(i, d); }).join(""); }
+  function buildExts(list) { extsBox.innerHTML = list.map(function (d, i) { return extHtml(i, d); }).join(""); }
+  function syncMode() {
+    var notice = $("bizMode").value === "notice";
+    $("extBox").hidden = notice;
+    $("bizDateLabel").textContent = notice ? "派遣先から通知された抵触日" : "事業所の受入開始日";
+    $("bizDate").placeholder = notice ? "例：2027-10-01" : "例：2024-10-01";
+    $("bizHint").textContent = notice ? "派遣元に通知された事業所単位の抵触日（延長済みなら延長後の日）を入れてください。" : "事業所全体で派遣の受入れが3か月を超えて途切れた場合は、途切れた後に受入れを始め直した日を入れてください。";
+  }
+
+  function save() {
+    try {
+      var v = collect(); delete v.base;
+      v.emp = $("emp").value;
+      localStorage.setItem(STORE, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function load() {
+    var v = null;
+    try { v = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+    var rows = [{}], exts = [];
+    if (v && typeof v === "object") {
+      if (Array.isArray(v.rows) && v.rows.length) rows = v.rows.slice(0, 30);
+      if (v.business && Array.isArray(v.business.extensions)) exts = v.business.extensions.slice(0, 10);
+      if (v.business && v.business.mode === "notice") { $("bizMode").value = "notice"; $("bizDate").value = v.business.notice || ""; }
+      else if (v.business) $("bizDate").value = v.business.start || "";
+      if (v.emp === "permanent") $("emp").value = "permanent";
+      if (typeof v.birth === "string") $("birth").value = v.birth;
+      if (typeof v.simMonths === "string") $("sim").value = v.simMonths;
+    }
+    $("base").value = todayStr();
+    buildRows(rows); buildExts(exts); syncMode();
+  }
+
+  /* ----- エラー表示 ----- */
+  function showErrors(errors) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-e]"), function (el) { el.textContent = ""; el.hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-f]"), function (el) { el.removeAttribute("aria-invalid"); });
+    (errors || []).forEach(function (e) {
+      var msg = document.querySelector('[data-e="' + e.field + '"]');
+      if (msg && msg.hidden) { msg.textContent = e.error + e.fix; msg.hidden = false; }
+      Array.prototype.forEach.call(document.querySelectorAll('[data-f="' + e.field + '"]'), function (el) { el.setAttribute("aria-invalid", "true"); });
+    });
+  }
+
+  /* ----- 結果の組み立て ----- */
+  function kv(label, value, plain) { return '<div class="kv"><span>' + label + "</span><b" + (plain ? ' class="plain"' : "") + ">" + value + "</b></div>"; }
+  function heroHtml(r) {
+    var s = r.summary, h = "";
+    if (s.lastDay) {
+      var rem = C.remainingText(s);
+      h += '<div class="hero"><div class="lab">最後に派遣できる日（早い方の抵触日の前日）</div>' +
+        '<div class="big">' + dt(s.lastDay) + "</div>" +
+        '<div class="sub' + (s.over ? " tone-warn" : "") + '">' + esc(rem) + "</div><div class=\"sub\"><span class=\"nw\">基準日：" + esc(C.jaIso(r.base)) + "</span></div>" +
+        '<div class="sub">' + esc(C.EARLIER[s.earlier]) + "</div>";
+      if (s.lastDayA !== s.lastDay) h += '<div class="sub tone-warn">応当日がない日付のため、A案では最後の日が ' + dt(s.lastDayA) + "。上の日付は安全側（B案）です。</div>";
+      h += '<div class="copyrow"><button type="button" class="btn" data-copy="1" id="copyBtn">結果をコピー</button></div></div>';
+    } else if (s.earlier === "exempt") {
+      var chk = r.flags.length > 0;
+      h += '<div class="hero ' + (chk ? "gray" : "ok") + '"><div class="lab">個人単位の判定</div><div class="big">' + (chk ? "対象外として計算しています（要確認）" : "期間制限の対象外です") + "</div>" +
+        '<div class="sub">' + esc(r.person.reasonText) + "</div>" +
+        (r.business ? '<div class="sub">事業所単位の抵触日は、ほかの派遣労働者の受入れに関わります（下を参照）。</div>' : "") +
+        '<div class="copyrow"><button type="button" class="btn" data-copy="1" id="copyBtn">結果をコピー</button></div></div>';
+    } else {
+      h += '<div class="hero gray"><div class="lab">結果</div><div class="sub">事業所の日付か、就業履歴（開始日）を入れると、最後に派遣できる日が出ます。</div></div>';
+    }
+    return h;
+  }
+  function flagsHtml(r) {
+    return r.flags.map(function (f) {
+      return '<div class="flag"><h3><span class="badge">要確認</span>' + esc(f.title.replace(/（要確認）$/, "")) + "</h3><p>" + nwText(f.body) + '</p><p class="conf">' + nwText(f.confirm) + "</p></div>";
+    }).join("");
+  }
+  function unitsHtml(r) {
+    var h = '<div class="units">', b = r.business, p = r.person;
+    if (b) {
+      h += '<div class="unitcard"><h3>事業所単位（延長できる）</h3><p class="cap">派遣先の事業所ごと。意見聴取で3年を限り延長できます。</p>';
+      if (b.start) h += kv("受入開始日", dt(b.start), true);
+      b.exts.forEach(function (x, i) { h += kv("延長" + (i + 1) + "回目（" + (x.months % 12 === 0 ? x.months / 12 + "年" : x.months + "か月") + "）", dt(x.to), true); });
+      h += kv("抵触日" + (b.ambiguous ? "（B案）" : ""), dt(b.conflict)) + kv("最後に派遣できる日", dt(b.lastDay));
+      if (b.ambiguous) h += kv("A案の抵触日", dt(b.conflictA), true);
+      h += "</div>";
+    }
+    h += '<div class="unitcard"><h3>個人単位（延長できない）</h3><p class="cap">同じ組織単位で、同じ派遣労働者。</p>';
+    if (p.status === "limit") {
+      h += kv("組織単位", esc(C.unitLabel(p.unit)), true) + kv("起算日", dt(p.start), true) + kv("抵触日" + (p.ambiguous ? "（B案）" : ""), dt(p.conflict)) + kv("最後に派遣できる日", dt(p.lastDay));
+      if (p.ambiguous) h += kv("A案の抵触日", dt(p.conflictA), true);
+    } else if (p.status === "exempt") {
+      h += '<p><span class="badge ' + (r.flags.length ? "gray" : "ok") + '">' + (r.flags.length ? "対象外（要確認）" : "対象外") + "</span>" + nwText(p.reasonText) + "</p>";
+      if (p.eligibleBefore) h += "<p>到達前の通算期間：" + dt(p.eligibleBefore.start) + "〜" + dt(p.eligibleBefore.end) + "</p>";
+    } else h += '<p class="hint">就業履歴の開始日を入れると、個人単位の抵触日が出ます。</p>';
+    if (p.age60Day) h += kv("60歳到達日", dt(p.age60Day), true);
+    h += "</div></div>";
+    return h;
+  }
+  function historyHtml(r) {
+    if (!r.history.length) return "";
+    var li = r.history.map(function (x) {
+      var tag = x.kind === "gap" ? (x.cont ? '<span class="badge ' + (x.boundary ? "" : "ok") + '">継続</span>' : '<span class="badge ' + (x.boundary ? "" : "blue") + '">数え直し</span>') : (x.kind === "unit" ? '<span class="badge blue">組織単位</span>' : '<span class="badge gray">対象外</span>');
+      return "<li>" + tag + nwText(x.text) + "</li>";
+    }).join("");
+    var h = '<div class="section"><h3>履歴の判定</h3><ul>' + li + "</ul>";
+    r.notes.filter(function (n) { return n.key === "reset" || n.key === "daysNotMet"; }).forEach(function (n) { h += '<p class="tone-warn">' + nwText(n.text) + "</p>"; });
+    return h + "</div>";
+  }
+  function procHtml(r) {
+    var b = r.business;
+    if (!b) return "";
+    var h = '<div class="section"><h3>延長の手続（事業所単位）</h3><ul>';
+    h += "<li>意見聴取の期間：" + (b.opinionStart ? dt(b.opinionStart) : "受入開始日（延長済みなら前回の抵触日）") + "〜" + dt(b.opinionEnd) + "（抵触日の1か月前の日まで）</li>";
+    h += "<li>異議が出たときの説明の期限：" + dt(b.objectionDeadline) + "（抵触日の前日まで）</li>";
+    h += "<li>意見聴取と説明の記録は、抵触日から3年間（" + dt(b.recordUntil) + "まで）保存し、周知します。意見聴取をしないと延長できません。</li>";
+    h += "<li>延長したら、延長後の抵触日を派遣元へ速やかに通知します。</li></ul>";
+    if (b.opinionPassed) h += '<p class="tone-warn">基準日は意見聴取の期限を過ぎています。まだ意見聴取をしていない場合は、延長できません。</p>';
+    if (r.summary.earlier === "person") h += '<p class="tone-warn">個人単位の抵触日が先に来るため、事業所単位を延長しても、最後に派遣できる日は延びません。</p>';
+    return h + "</div>";
+  }
+  function simHtml(r) {
+    if (!r.sim.length) return "";
+    var h = '<div class="section"><h3>延長した場合の比べ方（事業所単位）</h3><p class="hint">意見聴取をして延長した場合の抵触日です。個人単位は延長できません。</p><div class="sims">';
+    r.sim.forEach(function (x) {
+      h += '<div class="sim' + (x.switched ? " switched" : "") + '"><h4>' + esc(x.label) + "延長</h4>" +
+        kv("事業所の抵触日" + (x.ambiguous ? "（B案）" : ""), dt(x.businessConflict), true) +
+        (x.personConflict ? kv("個人の抵触日", dt(x.personConflict), true) : "") +
+        kv("最後に派遣できる日", dt(x.lastDay));
+      if (x.ambiguous) h += kv("A案の最後の日", dt(x.lastDayA), true);
+      var msg;
+      if (x.switched) msg = '<span class="badge blue">入れ替わり</span>早い方が個人単位になります。';
+      else msg = esc(C.EARLIER[x.earlier] === C.EARLIER.businessOnly ? "" : (x.earlier === "business" ? "早い方は事業所単位のままです。" : (x.earlier === "person" ? "早い方は個人単位のままです。" : "")));
+      msg += x.gainDays > 0 ? "最後の日が" + x.gainDays + "日延びます。" : "最後に派遣できる日は変わりません。";
+      h += "<p>" + msg + "</p></div>";
+    });
+    return h + "</div></div>";
+  }
+  function grayHtml(r) {
+    var h = '<div class="graybox"><h3>参考・注意</h3><ul>';
+    if (r.person.stability) h += "<li>雇用安定措置の目安（法定の期限ではありません）：就業開始から1年（努力義務の目安）は " + dt(r.person.stability.effort) + "、3年見込み（義務の目安）は " + dt(r.person.stability.duty) + "。</li>";
+    r.notes.filter(function (n) { return n.key !== "reset" && n.key !== "daysNotMet" && n.key !== "stable"; }).forEach(function (n) { h += "<li>" + nwText(n.text) + "</li>"; });
+    h += "<li>" + nwText(r.notes.filter(function (n) { return n.key === "stable"; })[0].text) + "</li>";
+    return h + "</ul></div>";
+  }
+
+  function render() {
+    var input = collect();
+    var r = C.calc(input);
+    var out = $("out");
+    last = r.ok ? r : null;
+    showErrors(r.ok ? [] : r.errors);
+    if (r.ok) {
+      out.innerHTML = heroHtml(r) + flagsHtml(r) + unitsHtml(r) + historyHtml(r) + procHtml(r) + simHtml(r) + grayHtml(r);
+    } else if (r.empty) {
+      out.innerHTML = '<div class="hero gray"><div class="lab">結果</div><div class="sub">事業所の受入開始日か、就業履歴の開始日を入れると、ここに結果が出ます。</div></div>';
+    } else {
+      out.innerHTML = '<div class="hero gray"><div class="lab">結果</div><div class="sub">赤字の入力を直すと、結果が出ます。</div></div>';
+    }
+    save();
+  }
+
+  function copy(text, btn) {
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  var app = $("app");
+  app.addEventListener("input", function () { render(); });
+  app.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.id === "bizMode") syncMode();
+    if (t.getAttribute && t.getAttribute("data-kind") !== null) {
+      var box = rowsBox.querySelector('[data-days="' + t.getAttribute("data-kind") + '"]');
+      if (box) box.hidden = t.value !== "days";
+    }
+    render();
+  });
+  app.addEventListener("click", function (e) {
+    var t = e.target;
+    if (!t.closest) return;
+    var btn = t.closest("button");
+    if (!btn) return;
+    var cur = collect();
+    if (btn.id === "addRow") { cur.rows.push({}); buildRows(cur.rows); render(); var n = rowsBox.querySelectorAll(".rowcard").length - 1; var el = $("r" + n + "-start"); if (el) el.focus(); }
+    else if (btn.id === "addExt") { cur.business.extensions.push({}); buildExts(cur.business.extensions); render(); var m = extsBox.querySelectorAll(".extrow").length - 1; var el2 = $("x" + m + "-y"); if (el2) el2.focus(); }
+    else if (btn.hasAttribute("data-del-row")) { cur.rows.splice(+btn.getAttribute("data-del-row"), 1); if (!cur.rows.length) cur.rows.push({}); buildRows(cur.rows); render(); }
+    else if (btn.hasAttribute("data-del-ext")) { cur.business.extensions.splice(+btn.getAttribute("data-del-ext"), 1); buildExts(cur.business.extensions); render(); }
+    else if (btn.hasAttribute("data-copy") && last) copy(C.copyText(last), btn);
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
