@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>景品表示法の景品上限を計算｜懸賞・総付の判定（無料）</title>
+<meta name="description" content="景品表示法の景品上限を企画の型から判定。一般懸賞・共同懸賞・総付景品・オープン懸賞の類型、取引価額、最高額・総額、賞品の超過、必要売上の逆算まで無料で計算できます。">
+<link rel="canonical" href="https://nhonyx.com/premiums-act-prize-limit-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="景品表示法 景品上限・類型判定計算">
+<meta property="og:description" content="景品表示法の景品上限を企画の型から判定。一般懸賞・共同懸賞・総付景品・オープン懸賞の類型、取引価額、最高額・総額、賞品の超過、必要売上の逆算まで無料で計算できます。">
+<meta property="og:url" content="https://nhonyx.com/premiums-act-prize-limit-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #8a5300; --warn-bg: #fff4e0; --warn-line: #f0c36d; --ok: #1e6b34; --ok-bg: #e6f4ea;
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f6c76b; --warn-bg: #3a2d14; --warn-line: #6b5420; --ok: #81c995; --ok-bg: #1b3524;
+      --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+  .card h2.step { font-size: 17px; margin: 0 0 12px; line-height: 1.4; }
+  .step-no { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 14px; margin-right: 8px; }
+  .field { margin-bottom: 14px; }
+  .field[hidden], [hidden] { display: none !important; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    appearance: none; -webkit-appearance: none; background-image: var(--chev); background-repeat: no-repeat;
+    background-position: right 18px center; background-size: 14px 9px; padding-right: 48px; text-overflow: ellipsis;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .checks { display: grid; gap: 2px; margin: 4px 0 12px; }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 400; margin: 0; cursor: pointer; line-height: 1.5; }
+  .check input { width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 22px; accent-color: var(--accent); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .prize-row { display: grid; grid-template-columns: 1fr 110px 44px; gap: 8px; margin-bottom: 8px; align-items: end; }
+  .prize-row label { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .iconbtn, .addbtn {
+    font: inherit; font-size: 15px; min-height: 44px; border-radius: 10px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  .iconbtn { width: 44px; padding: 0; }
+  .addbtn { padding: 8px 16px; color: var(--accent); border-color: var(--accent); }
+  details.more { margin: 8px 0 0; }
+  details.more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; }
+  .sub-card { border-left: 3px solid var(--line); padding-left: 12px; margin: 4px 0 14px; }
+  .result-card { background: var(--card); border: 2px solid var(--accent); border-radius: var(--radius); padding: 20px; }
+  .result-card.empty { border-color: var(--line); color: var(--sub); }
+  .result-card h2.step { font-size: 17px; margin: 0 0 12px; line-height: 1.4; color: var(--text); }
+  .result-card p { margin: 6px 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .badge { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; line-height: 1.5; background: var(--accent-weak); color: var(--accent); border: 1px solid var(--accent); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+  .badge.bad { background: var(--err-bg); color: var(--err); border-color: var(--err); }
+  .badge.good { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .kind { font-size: 22px; font-weight: 700; line-height: 1.4; margin: 0 0 8px; }
+  .kv { margin: 10px 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: 16px; }
+  .kv dt { color: var(--sub); }
+  .kv dd { margin: 0; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+  .kv dd.bad { color: var(--err); }
+  .src { display: block; font-weight: 400; font-size: 13px; color: var(--sub); text-align: right; }
+  .box { border-radius: 12px; padding: 12px 14px; margin: 12px 0; background: var(--accent-weak); font-size: 15px; }
+  .box.bad { background: var(--err-bg); color: var(--err); }
+  .box .big { font-size: 22px; font-weight: 700; line-height: 1.4; }
+  .confirm { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; margin: 10px 0; }
+  .confirm > summary { cursor: pointer; padding: 10px 14px; min-height: 44px; font-weight: 700; color: var(--warn); list-style: none; display: flex; align-items: center; gap: 8px; }
+  .confirm > summary::-webkit-details-marker { display: none; }
+  .confirm > summary::before { content: "▸"; display: inline-block; }
+  .confirm[open] > summary::before { content: "▾"; }
+  .confirm .body { padding: 0 14px 12px; font-size: 15px; }
+  .confirm .who { display: block; margin-top: 6px; font-weight: 700; }
+  .notes { font-size: 14px; color: var(--sub); margin: 10px 0 0; padding-left: 20px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin-top: 8px;
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 10px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--accent-weak); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    select { font-size: 17px; }
+    .card, .result-card { padding: 16px; }
+    .kind { font-size: 20px; }
+    .prize-row { grid-template-columns: 1fr 88px 44px; }
+    .row2 { grid-template-columns: 1fr; }
+    .kv { grid-template-columns: 1fr; }
+    .kv dd, .src { text-align: left; }
+    .kv dt { margin-top: 10px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>景品表示法 景品上限・類型判定計算</h1>
+  <p class="lead">プレゼント企画・キャンペーンの型を選ぶと、一般懸賞・共同懸賞・総付景品・オープン懸賞のどれに当たるか、景品の最高額・総額の上限、賞品の超過、あと何本・必要な売上までを一画面で確かめられます。あいまいな点は断定せず「要確認」と確認先を出します。</p>
+
+  <section class="card" aria-labelledby="h-plan">
+    <h2 class="step" id="h-plan"><span class="step-no">1</span>企画の型</h2>
+    <div class="field">
+      <label for="plan">どんな企画ですか</label>
+      <select id="plan">
+        <option value="">選んでください</option>
+        <option value="purchase">購入者向け（購入が条件）</option>
+        <option value="visit">来店者向け（購入は不要）</option>
+        <option value="pickup">SNS応募・店頭で受け取り</option>
+        <option value="sns-follow">SNSフォロー・いいねで応募</option>
+        <option value="sns-repost">リポストで応募</option>
+        <option value="sns-boost">SNS投稿・確率優遇あり</option>
+        <option value="open">ウェブ・はがきで誰でも応募</option>
+        <option value="joint">共同抽選（商店街・地域）</option>
+        <option value="survey">アンケート・モニター謝礼</option>
+        <option value="referral">紹介者への謝礼</option>
+        <option value="discount">値引・割戻し・値引券</option>
+        <option value="choice">景品か現金かを選ぶ</option>
+        <option value="card">カード合わせ</option>
+      </select>
+      <p class="hint" id="plan-hint">実際の企画にいちばん近いものを選びます。</p>
+    </div>
+    <div class="field" id="f-method" hidden>
+      <label for="method">景品の渡し方</label>
+      <select id="method">
+        <option value="lottery">抽選・くじ・クイズで決める</option>
+        <option value="all">全員にもれなく</option>
+        <option value="first">先着</option>
+        <option value="varied">もれなく・価額の異なる景品</option>
+      </select>
+    </div>
+    <div class="checks" id="g-checks">
+      <label class="check" id="f-uncertain" hidden><input type="checkbox" id="uncertain">申込みの時点では、景品を受けられるか分からない</label>
+      <label class="check" id="f-referrerBuyersOnly" hidden><input type="checkbox" id="referrerBuyersOnly">紹介者を自社の購入者に限っている</label>
+      <label class="check" id="f-useRestricted" hidden><input type="checkbox" id="useRestricted">割り戻した金銭の使い道を制限している（旅行費用に充てるなど）</label>
+      <label class="check" id="f-buyHelps" hidden><input type="checkbox" id="buyHelps">購入すると応募しやすくなる・当選確率が上がる・解答のヒントが分かる</label>
+      <label class="check" id="f-likelyBuy" hidden><input type="checkbox" id="likelyBuy">購入につながる蓋然性が高い事情がある（無料会員登録・アプリのダウンロードなど）</label>
+      <label class="check" id="f-noVisit" hidden><input type="checkbox" id="noVisit">来店は不要（郵送・オンラインで完結する）</label>
+      <label class="check" id="f-noPurchase" hidden><input type="checkbox" id="noPurchase">購入しなくても応募・受取ができる</label>
+    </div>
+    <p class="err" id="e-checks" role="alert" hidden></p>
+    <details class="more">
+      <summary>相手方・業種を指定する（任意）</summary>
+      <div class="field">
+        <label for="recipient">景品の提供先</label>
+        <select id="recipient"><option value="consumer">一般消費者</option><option value="business">事業者（小売店など）</option></select>
+      </div>
+      <div class="field">
+        <label for="industry">業種</label>
+        <select id="industry">
+          <option value="general">一般（下の業種以外）</option>
+          <option value="notice-newspaper">新聞業（業種別告示）</option>
+          <option value="notice-magazine">雑誌業（業種別告示）</option>
+          <option value="notice-realestate">不動産業（業種別告示）</option>
+          <option value="notice-medical-drug">医療用医薬品業（業種別告示）</option>
+          <option value="notice-medical-device">医療機器業（業種別告示）</option>
+          <option value="notice-lab">衛生検査所業（業種別告示）</option>
+          <option value="code">規約のある業種（銀行・旅行など）</option>
+        </select>
+        <p class="hint">業種別告示のある業種は、一般の数値で判定せず保留にします。</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="c-price" aria-labelledby="h-price" hidden>
+    <h2 class="step" id="h-price"><span class="step-no">2</span>取引価額</h2>
+    <div class="field">
+      <label for="priceBasis">取引価額の決め方</label>
+      <select id="priceBasis">
+        <option value="threshold">購入額の条件あり（○円以上）</option>
+        <option value="min">対象商品の最低価格から決める</option>
+        <option value="any">額は問わない・来店のみ</option>
+      </select>
+      <p class="hint" id="price-hint">税込の金額で入力します。景品を受けるために必要な取引のうち、最も低い金額が取引価額です。</p>
+    </div>
+    <div class="field" id="f-threshold"><label for="threshold">購入額の条件（円・税込）</label><input id="threshold" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3000"></div>
+    <div class="field" id="f-prices"><label for="prices">対象商品・サービスの価格（円・複数は / で区切る）</label><input id="prices" type="text" autocomplete="off" placeholder="例：1000/5000"></div>
+    <div id="g-any">
+      <div class="field"><label for="specificPrice">特定の商品に限定して来店を促す場合の、その商品の価額（円・任意）</label><input id="specificPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="例：800"></div>
+      <div class="field"><label for="belowPrice">対象商品の最低価格が明らかに100円未満の場合の価格（円・任意）</label><input id="belowPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="例：50"></div>
+      <label class="check"><input type="checkbox" id="useNormalMin">店舗で通常行われる取引の最低価格が100円を超えるので、その価格を使う</label>
+      <div class="field" id="f-normalMin"><label for="normalMin">通常行われる取引の最低価格（円）</label><input id="normalMin" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3000"><p class="hint">両方入力した場合は、上限が小さくなる側（100円未満の価格）を使います。</p></div>
+    </div>
+  </section>
+
+  <section class="card" id="c-kyodo" aria-labelledby="h-kyodo" hidden>
+    <h2 class="step" id="h-kyodo"><span class="step-no">3</span>共同懸賞の要件</h2>
+    <div class="field">
+      <label for="kyodoType">共同する範囲</label>
+      <select id="kyodoType">
+        <option value="area">地域の小売・サービス業者</option>
+        <option value="shotengai">一つの商店街</option>
+        <option value="industry">地域の同業者（同じ種類の事業）</option>
+      </select>
+    </div>
+    <div id="g-shotengai">
+      <div class="row2">
+        <div class="field"><label for="times">年間の実施回数（回）</label><input id="times" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3"></div>
+        <div class="field"><label for="days">年間の通算日数（日）</label><input id="days" type="text" inputmode="numeric" autocomplete="off" placeholder="例：70"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="kumiai">商店街振興組合が主催している</label>
+      <div class="field" id="f-stores"><label for="stores">商店街の店舗数</label><input id="stores" type="text" inputmode="numeric" autocomplete="off" placeholder="例：30"></div>
+    </div>
+    <div id="g-area">
+      <div class="row2">
+        <div class="field"><label for="partN">共同する事業者数</label><input id="partN" type="text" inputmode="numeric" autocomplete="off" placeholder="例：6"></div>
+        <div class="field"><label for="totalN">その地域（業種）の事業者数</label><input id="totalN" type="text" inputmode="numeric" autocomplete="off" placeholder="例：10"></div>
+      </div>
+      <div class="field"><label for="excludedN">うち、通常は共同懸賞に参加しない事業者数（任意）</label><input id="excludedN" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0"><p class="hint">不動産業者・新聞販売店などは母数から除きます。</p></div>
+      <label class="check"><input type="checkbox" id="narrowArea">地域が市町村（東京都は特別区または市町村）より狭い</label>
+    </div>
+    <label class="check"><input type="checkbox" id="onlineMall">オンラインショッピングモールの出店者どうしの共同である</label>
+    <label class="check"><input type="checkbox" id="restricts">参加資格を売上や加入団体などで限定している</label>
+    <details class="more">
+      <summary>一般懸賞を同時に実施する（任意）</summary>
+      <div class="field"><label for="concurrentIppanPrize">同じ取引で実施する一般懸賞の景品の最高額（円）</label><input id="concurrentIppanPrize" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100000"></div>
+      <div class="field"><label for="concurrentIppanTotal">その店の一般懸賞の景品総額（円）</label><input id="concurrentIppanTotal" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100000"></div>
+      <label class="check"><input type="checkbox" id="q97Premise">同一期間・同一の取引を条件とし、重複して当選することを制限していない</label>
+    </details>
+    <p class="err" id="e-kyodo" role="alert" hidden></p>
+  </section>
+
+  <section class="card" id="c-prizes" aria-labelledby="h-prizes" hidden>
+    <h2 class="step" id="h-prizes"><span class="step-no" id="prize-no">4</span>賞品リストと売上予定総額</h2>
+    <div id="prize-rows"></div>
+    <p class="err" id="e-prizes" role="alert" hidden></p>
+    <button type="button" class="addbtn" id="add-row">賞品の行を追加</button>
+    <div id="g-lottery">
+      <div class="row2" style="margin-top:14px">
+        <div class="field"><label for="zannenValue">残念賞の金額（円）</label><input id="zannenValue" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100"></div>
+        <div class="field"><label for="zannenCount">残念賞の本数</label><input id="zannenCount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：50"></div>
+      </div>
+      <div class="field"><label for="sales">売上予定総額（円・懸賞の実施期間中の対象商品）</label><input id="sales" type="text" inputmode="numeric" autocomplete="off" placeholder="例：5000000"></div>
+      <div class="field"><label for="salesBasis">算定の根拠（メモ）</label><input id="salesBasis" type="text" autocomplete="off" placeholder="例：前年同期の売上実績×見込み"><p class="hint">根拠のない金額は認められません。前年実績などから合理的に算定してください。</p></div>
+      <div class="field"><label for="addPrice">追加したい賞品の単価（円・あと何本かを知りたいとき）</label><input id="addPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="例：60000"></div>
+      <details class="more">
+        <summary>そのほかの条件（任意）</summary>
+        <div class="field"><label for="otherTotal">同じ取引に付随する、同じ種類の他企画の景品総額（円）</label><input id="otherTotal" type="text" inputmode="numeric" autocomplete="off" placeholder="例：30000"><p class="hint">同じ取引に付随する景品は、別企画でも合算します。</p></div>
+        <div class="field"><label for="chances">1回の取引で得られる獲得機会の回数</label><input id="chances" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1"></div>
+      </details>
+    </div>
+    <details class="more" id="g-ov">
+      <summary>総付景品の上限を手入力で試す（改正の仮計算）</summary>
+      <div class="row2">
+        <div class="field"><label for="ovFloor">下限額（円）</label><input id="ovFloor" type="text" inputmode="numeric" autocomplete="off" placeholder="現行200"></div>
+        <div class="field"><label for="ovRatePct">取引価額に対する上限率（％）</label><input id="ovRatePct" type="text" inputmode="numeric" autocomplete="off" placeholder="現行20"></div>
+      </div>
+      <p class="hint">現行は下限200円・取引価額の20％（2/10）です。見直しは検討中で、新しい数値は未発表です。入力すると「仮計算」と表示します。</p>
+    </details>
+  </section>
+
+  <section class="result-card empty" id="result-card" aria-live="polite" aria-labelledby="h-result">
+    <h2 class="step" id="h-result">判定結果</h2>
+    <div id="result"><p>企画の型を選ぶと、ここに判定が出ます。</p></div>
+    <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 「企画の型」から、実際の企画にいちばん近いものを選びます。購入者向けの抽選なら「購入者向け」を選び、「景品の渡し方」で抽選・全員・先着を指定します。</p>
+    <p>2. 取引価額を入れます。「3,000円以上購入」なら3,000円、購入額を問わない来店者向けなら原則100円です。税込の金額で入力してください。</p>
+    <p>3. 賞品の金額と本数、残念賞、売上予定総額を入れると、最高額・総額の超過、あと何本追加できるか、必要な売上予定総額が出ます。たとえば取引3,000円・売上予定500万円・6万円の賞品2本なら、最高額60,000円・総額100,000円に対して合計120,000円で、20,000円の超過です。</p>
+    <p>4. 結果の下の「要確認」は、このツールでは決めきれない点です。理由と確認先を読み、必要なら消費者庁や都道府県の担当窓口に確認してください。「結果をコピー」で、要確認を含めた文面を保存できます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>景品類の上限は、企画の型ごとに告示で決まっています。数値は消費者庁「景品規制の概要」と告示・運用基準・Q&amp;Aにもとづきます。</p>
+    <table>
+      <tr><th>類型</th><th>最高額</th><th>総額</th></tr>
+      <tr><td>一般懸賞</td><td>取引価額の20倍（10万円まで）</td><td>売上予定総額の2％</td></tr>
+      <tr><td>共同懸賞</td><td>30万円</td><td>売上予定総額の3％</td></tr>
+      <tr><td>総付景品</td><td>取引価額の2/10（200円未満なら200円）</td><td>規制なし</td></tr>
+      <tr><td>オープン懸賞</td><td>上限なし（2006年4月に撤廃）</td><td>なし</td></tr>
+    </table>
+    <p>取引価額は、景品を受けるために必要な取引のうち最も低い金額です。対象商品が複数あるときは平均ではなく最も安いものを使い、購入額を問わない場合や来店のみの場合は原則100円とします。懸賞は、くじなどの偶然性や、クイズ・コンテストの優劣で相手や価額を決める方法です。購入や来店を条件とせず応募できる抽選は、オープン懸賞として景品規制の対象外になるのが原則です。</p>
+    <p>計算例：必要な売上予定総額は、景品の合計を2％（共同懸賞は3％）で割って求めます。景品の合計が120,000円の一般懸賞なら、120,000÷2％＝6,000,000円です。1円未満の端数は記載がないため、上限は切り捨て、必要売上は切り上げの安全側で表示します。</p>
+
+    <h2>注意点</h2>
+    <p>この結果は目安であり、個別の企画が適法かを断定するものではありません。次の点は、実施機関（消費者庁・都道府県）の判断になるため、このツールでは「要確認」としています。</p>
+    <ul>
+      <li>購入につながる蓋然性があるか（取引に付随するか）。リポストで応募する企画の扱いは、公式のQ&amp;Aに記載がありません。</li>
+      <li>共同懸賞の「相当多数」のうち、通常参加する者の大部分を満たすか。狭い地域や30店舗未満の商店街の扱い。商店街の「年3回・70日」の数え方。</li>
+      <li>総付景品が「正常な商慣習に照らして適当な限度」に収まるか。アンケート謝礼が仕事の報酬として相応か。</li>
+      <li>非売品の景品の価額、売上予定総額の合理性。</li>
+      <li>新聞・雑誌・不動産・医療用医薬品・医療機器・衛生検査所の各業種には業種別告示があり、一般の数値より優先されます。公正競争規約のある業種は、さらに厳しい制限がある場合があります。</li>
+      <li>総付景品の上限は引上げが検討されていますが、2026年12月時点で告示は未改正です。手入力で試した結果は「仮計算」です。</li>
+    </ul>
+    <p>確認先は、消費者庁 表示対策課、各都道府県の景品表示法の担当窓口、各業種の公正取引協議会です。カード合わせは、金額にかかわらず全面的に禁止されています。SNSで投稿を依頼する場合は、景品規制とは別に、広告であることを示すなどの表示の規制にも注意してください。</p>
+
+    <h2>よくある質問</h2>
+    <h3>総付景品の上限はいくらですか？</h3>
+    <p>取引価額が1,000円未満なら200円、1,000円以上なら取引価額の2/10です。たとえば3,000円の購入に対して600円までです。ただし、上限内でも正常な商慣習に照らして適当な限度を超えてはいけません。</p>
+    <h3>SNSのフォロー＋いいねで応募するプレゼントは規制されますか？</h3>
+    <p>購入につながる事情がなければ、景品規制の対象外（オープン懸賞）になる可能性があります。購入で当選確率が上がる企画は一般懸賞、当選者が店頭で受け取る企画は来店者への総付景品として扱われます。リポスト応募は公式の記載がないため、このツールでは要確認です。</p>
+    <h3>懸賞の賞品の総額はどう決まりますか？</h3>
+    <p>一般懸賞は懸賞の実施期間中の売上予定総額の2％、共同懸賞は3％が総額の上限です。残念賞も価額に差があれば総額に含めます。</p>
+    <h3>共同懸賞にするにはどんな条件が必要ですか？</h3>
+    <p>一定の地域・一つの商店街・一定の地域の同業者の相当多数が共同することが必要です。商店街は年3回・年間通算70日以内の限度があります。条件を満たさない場合は、一般懸賞の上限になります。オンラインモールの出店者どうしは共同懸賞にできません。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+var Calc = (function () {
+  "use strict";
+
+  /* 設定値（将来の改正に備えて1か所にまとめる） */
+  var CFG = {
+    SOUZUKE_FLOOR: 200, SOUZUKE_RATE_PCT: 20,
+    IPPAN_MULT: 20, IPPAN_CAP: 100000, IPPAN_TOTAL_PCT: 2,
+    KYODO_CAP: 300000, KYODO_TOTAL_PCT: 3,
+    SHOTENGAI_MAX_TIMES: 3, SHOTENGAI_MAX_DAYS: 70, SHOTENGAI_MIN_STORES: 30,
+    BASE_PRICE: 100, MAXV: 1000000000000
+  };
+  var CAA = "消費者庁 表示対策課";
+  var CAA_PREF = "消費者庁・都道府県の景品表示法担当";
+  var NOTICE_CONTACT = "各業種別告示、各公正取引協議会、消費者庁 表示対策課";
+
+  var PLANS = ["purchase", "visit", "pickup", "sns-follow", "sns-repost", "sns-boost", "open", "joint", "survey", "referral", "discount", "choice", "card"];
+  var VISIT_PLANS = ["visit", "pickup"];
+  var NOTICE_INDUSTRIES = ["notice-newspaper", "notice-magazine", "notice-realestate", "notice-medical-drug", "notice-medical-device", "notice-lab"];
+  var NOTICE_LABELS = {
+    "notice-newspaper": "新聞業", "notice-magazine": "雑誌業", "notice-realestate": "不動産業（一般消費者向け）",
+    "notice-medical-drug": "医療用医薬品業", "notice-medical-device": "医療機器業", "notice-lab": "衛生検査所業"
+  };
+  var KIND_LABELS = {
+    ippan: "一般懸賞", kyodo: "共同懸賞", souzuke: "総付景品", open: "オープン懸賞の可能性（規制対象外の可能性）",
+    notPremium: "景品類でない可能性", notApplicable: "対象外の可能性（事業者向けのもれなく提供）",
+    unknown: "要確認（判定できません）", banned: "禁止（カード合わせ）"
+  };
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/円/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function formatNumber(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 }); }
+  function yen(v) { return formatNumber(v) + "円"; }
+  function bool(v) { return v === true || v === "true" || v === 1 || v === "1"; }
+  function str(v) { return v == null ? "" : String(v); }
+
+  function fail(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+  /** 正の整数を読む。戻り: {empty} / {err} / {v} */
+  function pint(s, label, field, min) {
+    var t = normalize(s);
+    if (t === "") return { empty: true };
+    min = min === undefined ? 1 : min;
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { err: fail(field, label + "が数として読み取れません。", "半角の整数で入力してください（例：3000）。") };
+    var v = Number(t);
+    if (Math.floor(v) !== v) return { err: fail(field, label + "に小数は使えません。", "整数で入力してください。") };
+    if (v < min) return { err: fail(field, label + "は" + formatNumber(min) + "以上で入力してください。", min === 0 ? "負の数は使えません。" : (v === 0 ? "0は使えません。未入力にするか、1以上の整数にしてください。" : "負の数は使えません。1以上の整数にしてください。")) };
+    if (v > CFG.MAXV) return { err: fail(field, label + "が大きすぎます。", formatNumber(CFG.MAXV) + " 以下で入力してください。") };
+    return { v: v };
+  }
+
+  function addConfirm(list, key, text, contact) {
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return;
+    list.push({ key: key, text: text, contact: contact });
+  }
+
+  /* ---------- 上限の式 ---------- */
+  function souzukeCap(P, floor, pct) {
+    var raw = P * pct; /* 取引価額×率（%）。÷100 が円 */
+    var v = Math.floor(raw / 100);
+    var frac = raw % 100 !== 0;
+    return { max: Math.max(floor, v), rounded: frac && raw > floor * 100 };
+  }
+  function ippanMax(P) { return Math.min(P * CFG.IPPAN_MULT, CFG.IPPAN_CAP); }
+  function totalCap(S, pct) {
+    var raw = S * pct;
+    return { total: Math.floor(raw / 100), rounded: raw % 100 !== 0 };
+  }
+
+  /* ---------- 取引価額の決定 ---------- */
+  function decidePrice(plan, inp, confirms) {
+    var basis = str(inp.priceBasis);
+    if (!basis) basis = VISIT_PLANS.indexOf(plan) >= 0 ? "any" : "";
+    if (!basis) return { shortage: "取引価額の決め方が選ばれていません。", fix: "「取引価額の決め方」を選んでください。" };
+    if (basis === "threshold") {
+      var th = pint(inp.threshold, "購入額の条件", "threshold");
+      if (th.err) return { error: th.err };
+      if (th.empty) return { shortage: "購入額の条件が未入力です。", fix: "「○円以上購入」の金額を入力してください。" };
+      return { value: th.v, basisText: "購入額に応じて提供する場合は、その購入額", ref: "総付運用1(1)・Q&A Q61" };
+    }
+    if (basis === "min") {
+      var parts = normalizeList(inp.prices);
+      if (!parts.length) return { shortage: "対象商品・サービスの価格が未入力です。", fix: "価格を入力してください（複数ある場合は / で区切ります）。" };
+      var min = Infinity;
+      for (var i = 0; i < parts.length; i++) {
+        var pr = pint(parts[i], "対象商品の価格", "prices");
+        if (pr.err) return { error: pr.err };
+        if (pr.empty) continue;
+        if (pr.v < min) min = pr.v;
+      }
+      if (min === Infinity) return { shortage: "対象商品・サービスの価格が未入力です。", fix: "価格を入力してください。" };
+      return { value: min, basisText: "景品を受けるために必要な取引のうち最低の金額（複数あれば最も安いもの。平均は使えません）", ref: "Q&A Q59・Q64・Q65" };
+    }
+    /* any：額不問・来店のみ */
+    var sp = pint(inp.specificPrice, "限定する商品の価額", "specificPrice");
+    if (sp.err) return { error: sp.err };
+    var bl = pint(inp.belowPrice, "対象商品の最低価格", "belowPrice");
+    if (bl.err) return { error: bl.err };
+    if (!bl.empty && bl.v >= CFG.BASE_PRICE) return { error: fail("belowPrice", "「100円未満」の価格には100円以上を入れられません。", "明らかに100円未満の場合だけ、その価格（1〜99円）を入力してください。") };
+    var nm = pint(inp.normalMin, "通常行われる取引の最低価格", "normalMin");
+    if (nm.err) return { error: nm.err };
+    var useNm = bool(inp.useNormalMin);
+    if (useNm && (nm.empty || nm.v <= CFG.BASE_PRICE)) return { error: fail("normalMin", "通常行われる取引の最低価格は、100円を超える場合だけ採用できます。", "101円以上の金額を入力するか、チェックを外してください。") };
+    if (!sp.empty) return { value: sp.v, basisText: "特定の商品に限定して来店を促す場合は、その商品の価額", ref: "総付運用1(3)・Q&A Q111" };
+    var value = CFG.BASE_PRICE, text = "購入額を問わない・来店のみの場合は原則100円", ref = "総付運用1(2)(3)・Q&A Q63・Q72";
+    if (!bl.empty && useNm) {
+      value = bl.v;
+      text = "「明らかに100円未満の価格」と「通常取引の最低価格」が同時に入力されたため、上限が小さくなる側（100円未満の価格）を採用";
+      ref = "総付運用1(2)・Q&A Q63";
+      addConfirm(confirms, "price-priority", "2つの取引価額の考え方が同時に入力されています。上限が小さくなる安全側を採用しました。どちらが当たるかは事実関係で変わります。", CAA);
+    } else if (!bl.empty) {
+      value = bl.v; text = "対象商品の最低価格が明らかに100円未満の場合は、その価格"; ref = "総付運用1(2)・Q&A Q63";
+    } else if (useNm) {
+      value = nm.v; text = "店舗で通常行われる取引の最低価格が100円を超えるため、その価格を採用（本業の最低価格。自動販売機の飲料などは含めません）"; ref = "総付運用1(3)・Q&A Q72・Q73・Q111";
+      addConfirm(confirms, "normal-min", "「通常行われる取引の最低価格」を採用しています。その価格が実態に合うかは実施機関の判断です。", CAA_PREF);
+    }
+    return { value: value, basisText: text, ref: ref };
+  }
+  function normalizeList(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.split(/[\/、;；\n\r]+|\s+/).filter(function (x) { return x !== ""; });
+  }
+
+  /* ---------- 賞品リスト ---------- */
+  function readPrizes(inp) {
+    var rows = Array.isArray(inp.prizes) ? inp.prizes : [];
+    var items = [];
+    for (var i = 0; i < rows.length; i++) {
+      var vv = pint(rows[i] && rows[i].value, "賞品の金額", "prizes");
+      var cc = pint(rows[i] && rows[i].count, "賞品の本数", "prizes");
+      if (vv.err) return { err: vv.err };
+      if (cc.err) return { err: cc.err };
+      if (vv.empty && cc.empty) continue;
+      if (vv.empty || cc.empty) return { err: fail("prizes", "賞品の行で、金額と本数のどちらかが空です。", "金額と本数を両方入力するか、その行を空にしてください。") };
+      items.push({ index: items.length, value: vv.v, count: cc.v });
+    }
+    var z = inp.zannen || {};
+    var zv = pint(z.value, "残念賞の金額", "zannen"), zc = pint(z.count, "残念賞の本数", "zannen");
+    if (zv.err) return { err: zv.err };
+    if (zc.err) return { err: zc.err };
+    var zannen = null;
+    if (!(zv.empty && zc.empty)) {
+      if (zv.empty || zc.empty) return { err: fail("zannen", "残念賞の金額と本数のどちらかが空です。", "両方入力するか、両方空にしてください。") };
+      zannen = { value: zv.v, count: zc.v };
+    }
+    return { items: items, zannen: zannen };
+  }
+
+  /* ---------- 共同懸賞の要件 ---------- */
+  function kyodoCheck(inp) {
+    var type = str(inp.kyodoType) || "area";
+    var res = { status: "ok", ng: [], confirms: [], mall: false };
+    if (bool(inp.onlineMall)) { res.status = "ng"; res.mall = true; res.ng.push("オンラインショッピングモールの出店者どうしでは共同懸賞にできません（Q&A Q108）。"); return res; }
+    if (bool(inp.restricts)) { res.status = "ng"; res.ng.push("参加資格を限定するなど、他の事業者の参加を不当に制限しています（懸賞運用12・Q&A Q99）。"); }
+    if (type === "shotengai") {
+      var tm = pint(inp.times, "年間の実施回数", "times"); if (tm.err) return { error: tm.err };
+      var dy = pint(inp.days, "年間の通算日数", "days"); if (dy.err) return { error: dy.err };
+      if (tm.empty || dy.empty) return { shortage: "商店街の実施回数・通算日数が未入力です。", fix: "年間の回数と通算日数を入力してください。" };
+      if (tm.v > CFG.SHOTENGAI_MAX_TIMES) { res.status = "ng"; res.ng.push("年" + tm.v + "回は、年3回の限度を超えています（懸賞告示4項2号）。"); }
+      if (dy.v > CFG.SHOTENGAI_MAX_DAYS) { res.status = "ng"; res.ng.push("通算" + dy.v + "日は、年間70日以内の限度を超えています（懸賞告示4項2号）。"); }
+      addConfirm(res.confirms, "shotengai-count", "「年3回・通算70日」の数え方（暦年か事業年度か）と、「中元・年末等の時期」の範囲は、告示・運用基準・Q&Aに記載がありません。入力された回数・日数をそのまま比べています。", CAA_PREF);
+      if (!bool(inp.kumiai)) {
+        var st = pint(inp.stores, "商店街の店舗数", "stores"); if (st.err) return { error: st.err };
+        if (st.empty) return { shortage: "商店街の店舗数が未入力です。", fix: "商店街振興組合主催でない場合は、近接して商店街を形成している店舗数を入力してください。" };
+        if (st.v < CFG.SHOTENGAI_MIN_STORES) addConfirm(res.confirms, "small-shotengai", "店舗数が30未満です。30店舗未満でも一律に「一の商店街」と認められないわけではなく、個別に判断されます（Q&A Q104）。", CAA_PREF);
+        addConfirm(res.confirms, "majority", "「相当多数」（その商店街の該当事業者の過半数、かつ通常共同懸賞に参加する者の大部分）のうち、「大部分」は実施機関の判断です（懸賞運用10・Q&A Q103）。", CAA_PREF);
+      }
+      return res;
+    }
+    /* 地域・業種 */
+    var pn = pint(inp.partN, "共同する事業者数", "partN"); if (pn.err) return { error: pn.err };
+    var tn = pint(inp.totalN, "その地域（業種）の事業者数", "totalN"); if (tn.err) return { error: tn.err };
+    var ex = pint(inp.excludedN, "通常参加しない事業者数", "excludedN", 0); if (ex.err) return { error: ex.err };
+    if (pn.empty || tn.empty) return { shortage: "共同する事業者数・母数が未入力です。", fix: "共同する事業者数と、その地域（業種）の事業者数を入力してください。" };
+    var pop = tn.v - (ex.empty ? 0 : ex.v);
+    if (pop < 1) return { error: fail("excludedN", "母数から除く事業者数が多すぎます。", "除く数は、事業者数より小さい数にしてください。") };
+    if (pn.v > pop) return { error: fail("partN", "共同する事業者数が母数を超えています。", "母数（不動産業者・新聞販売店など通常参加しない事業者を除いた数）以下にしてください。") };
+    if (!(2 * pn.v > pop)) { res.status = "ng"; res.ng.push("共同する事業者が母数の過半数に届きません（" + pn.v + "／" + pop + "）。過半数は半分を超える必要があり、ちょうど50%は含みません。"); }
+    if (bool(inp.narrowArea)) addConfirm(res.confirms, "narrow", "一定の地域が市町村（東京都は特別区または市町村）より狭い区域です。業種や競争状況から個別に判断されます（懸賞運用8・Q&A Q101）。", CAA_PREF);
+    addConfirm(res.confirms, "majority", "「相当多数」のうち、「通常共同懸賞に参加する者の大部分」を満たすかは実施機関の判断です。ここでは過半数の数値だけ確認しています（懸賞運用10・Q&A Q103）。", CAA_PREF);
+    return res;
+  }
+
+  /* ---------- 判定の本体 ---------- */
+  function evaluate(inp) {
+    inp = inp || {};
+    var plan = str(inp.plan);
+    if (!plan) return { ok: false, empty: true };
+    if (PLANS.indexOf(plan) < 0) return fail("plan", "企画の型が分かりません。", "一覧から選び直してください。");
+    var method = str(inp.method) || "lottery";
+    var confirms = [], notes = [];
+    var industry = str(inp.industry) || "general";
+    var isNotice = NOTICE_INDUSTRIES.indexOf(industry) >= 0;
+    var recipient = str(inp.recipient) || "consumer";
+
+    /* 矛盾入力 */
+    if (bool(inp.noVisit) && VISIT_PLANS.indexOf(plan) >= 0) return fail("noVisit", "「来店不要」と、来店・店頭受取を条件とする企画の型が両立しません。", "来店不要のチェックを外すか、企画の型を郵送・オンライン完結のものに変えてください。");
+    if (bool(inp.noPurchase) && (plan === "purchase" || plan === "joint" || plan === "choice")) return fail("noPurchase", "「購入しなくても応募・受取できる」と、購入を条件とする企画の型が両立しません。", "チェックを外すか、企画の型を購入不要のもの（来店者・SNS・ウェブ応募）に変えてください。");
+    if (bool(inp.noPurchase) && bool(inp.buyHelps)) return fail("buyHelps", "「購入しなくても応募できる」と「購入すると応募しやすくなる」が両立しません。", "実際の応募の仕組みに合わせて、どちらかを外してください。");
+
+    if (plan === "card") return { ok: true, kind: "banned", kindLabel: KIND_LABELS.banned, numeric: "none", price: null, caps: null, confirms: [], notes: [{ key: "card", text: "カード合わせは、最高額・総額にかかわらず全面的に禁止されています（懸賞告示5項）。" }], provisional: false };
+
+    /* 取引付随性と懸賞かどうか */
+    var kind, tie = "yes", lottery;
+    if (plan === "referral") {
+      if (!bool(inp.referrerBuyersOnly)) {
+        addConfirm(confirms, "referral", "購入者を紹介した人への謝礼は、紹介者を限定しなければ景品類でない可能性があります。紹介者を自社の購入者に限る場合は総付景品になります（指定運用4(7)・Q&A Q31）。", CAA_PREF);
+        return { ok: true, kind: "notPremium", kindLabel: KIND_LABELS.notPremium, numeric: "none", price: null, caps: null, confirms: confirms, notes: notes, provisional: false };
+      }
+      lottery = false;
+    } else if (plan === "discount") {
+      if (method === "lottery" || method === "varied") lottery = true;
+      else if (bool(inp.useRestricted)) lottery = false;
+      else {
+        addConfirm(confirms, "normal-practice", "代金の値引き・割戻しは、正常な商慣習に照らして値引と認められれば景品類に当たりません。抽選・使途の制限・景品との選択制があると値引にならず景品類になります（指定運用6(3)(4)）。", CAA_PREF);
+        return { ok: true, kind: "notPremium", kindLabel: KIND_LABELS.notPremium, numeric: "none", price: null, caps: null, confirms: confirms, notes: notes, provisional: false };
+      }
+    } else if (plan === "sns-follow" || plan === "open" || plan === "sns-repost") {
+      if (bool(inp.buyHelps)) { tie = "yes"; lottery = true; }
+      else if (plan === "sns-repost") tie = "unknown";
+      else if (bool(inp.likelyBuy)) tie = "unknown";
+      else tie = "none";
+      if (tie !== "yes") lottery = true;
+    } else if (plan === "pickup" || plan === "choice") lottery = false;
+    else if (plan === "joint" || plan === "sns-boost") lottery = true;
+    else if (method === "lottery" || method === "varied") lottery = true;
+    else if (method === "first" && bool(inp.uncertain)) lottery = true;
+    else lottery = false;
+
+    if (tie === "none") {
+      addConfirm(confirms, "tie", "購入や来店を条件としない応募は、通常は景品規制の対象外（オープン懸賞）です。ただし、購入につながる蓋然性が高い事情（無料会員登録・アプリDLなど）があれば取引に付随するとされる場合があり、個別の判断になります（Q&A Q15〜Q19・ネット懸賞の取扱い）。", CAA_PREF);
+      return { ok: true, kind: "open", kindLabel: KIND_LABELS.open, numeric: "none", price: null, caps: null, confirms: confirms, notes: [{ key: "open", text: "オープン懸賞の上限額は平成18年（2006年）4月に撤廃されています。" }, stealth()], provisional: false };
+    }
+    if (tie === "unknown") {
+      if (plan === "sns-repost") addConfirm(confirms, "repost", "リポスト（リツイート・シェア）で応募する企画は、消費者庁のQ&Aに記載がなく、オープン懸賞かどうかを断定できません。購入につながる事情や取引との関係で結論が変わります。", CAA_PREF);
+      else addConfirm(confirms, "tie", "購入につながる蓋然性が高い事情があると、取引に付随する景品類とされる場合があります。購入額・来店の条件をそろえて、実施機関に確認してください（Q&A Q15〜Q19）。", CAA_PREF);
+      return { ok: true, kind: "unknown", kindLabel: KIND_LABELS.unknown, numeric: "none", price: null, caps: null, confirms: confirms, notes: [stealth()], provisional: false };
+    }
+
+    if (recipient === "business" && !lottery && !(industry === "notice-medical-drug" || industry === "notice-medical-device" || industry === "notice-lab")) {
+      addConfirm(confirms, "btob", "事業者へのもれなく提供（総付）は、原則として総付景品の規制の対象外です。医療用医薬品業・医療機器業・衛生検査所業は業種別告示で対象になります。懸賞は相手が事業者でも対象です（Q&A Q56）。", CAA_PREF);
+      return { ok: true, kind: "notApplicable", kindLabel: KIND_LABELS.notApplicable, numeric: "none", price: null, caps: null, confirms: confirms, notes: notes, provisional: false };
+    }
+
+    /* 類型の決定 */
+    var kyodo = null;
+    if (plan === "joint") {
+      kyodo = kyodoCheck(inp);
+      if (kyodo.error) return kyodo.error;
+      if (kyodo.shortage) return { ok: false, shortage: true, error: kyodo.shortage, fix: kyodo.fix };
+      kind = kyodo.status === "ng" ? "ippan" : "kyodo";
+    } else kind = lottery ? "ippan" : "souzuke";
+    var kyodoNg = kyodo ? kyodo.status === "ng" : false;
+
+    /* 取引価額（共同で要件内なら不要） */
+    var price = null;
+    if (kind !== "kyodo") {
+      var pr = decidePrice(plan, inp, confirms);
+      if (pr.error) return pr.error;
+      if (pr.shortage) return { ok: false, shortage: true, error: pr.shortage, fix: pr.fix };
+      price = pr;
+    } else if (str(inp.priceBasis) || normalize(inp.threshold) || normalize(inp.prices)) {
+      var pr2 = decidePrice(plan, inp, confirms);
+      if (pr2.error) return pr2.error;
+      if (!pr2.shortage) price = pr2;
+    }
+
+    /* 売上予定総額 */
+    var sales = pint(inp.sales, "売上予定総額", "sales");
+    if (sales.err) return sales.err;
+    var salesV = sales.empty ? null : sales.v;
+    if (salesV !== null && !normalize(inp.salesBasis)) addConfirm(confirms, "sales-basis", "売上予定総額の算定根拠が未入力です。根拠のない金額は認められず、前年実績などから合理的に算定する必要があります（懸賞運用7・Q&A Q90・Q91）。算定根拠を記録しておいてください。", CAA_PREF);
+
+    /* 賞品 */
+    var pz = readPrizes(inp);
+    if (pz.err) return pz.err;
+    var chances = pint(inp.chances, "1回の取引での獲得機会の回数", "chances");
+    if (chances.err) return chances.err;
+    var addP = pint(inp.addPrice, "追加したい賞品の単価", "addPrice");
+    if (addP.err) return addP.err;
+    var other = pint(inp.otherTotal, "同一取引の他企画の景品総額", "otherTotal", 0);
+    if (other.err) return other.err;
+    var otherV = other.empty ? 0 : other.v;
+    var conPrize = pint(inp.concurrentIppanPrize, "同時実施する一般懸賞の最高額", "concurrentIppanPrize", 0);
+    if (conPrize.err) return conPrize.err;
+    var conTotal = pint(inp.concurrentIppanTotal, "その店の一般懸賞の景品総額", "concurrentIppanTotal", 0);
+    if (conTotal.err) return conTotal.err;
+
+    /* 将来値の上書き（総付） */
+    var ovF = pint(inp.ovFloor, "総付の下限額（手入力）", "ovFloor"); if (ovF.err) return ovF.err;
+    var ovR = pint(inp.ovRatePct, "総付の上限率（手入力）", "ovRatePct"); if (ovR.err) return ovR.err;
+    var floor = ovF.empty ? CFG.SOUZUKE_FLOOR : ovF.v, pct = ovR.empty ? CFG.SOUZUKE_RATE_PCT : ovR.v;
+    var provisional = false;
+
+    var out = { ok: true, kind: kind, kindLabel: KIND_LABELS[kind], kyodoNg: kyodoNg, kyodoNgReasons: kyodo ? kyodo.ng : [], price: price, confirms: confirms, notes: notes, provisional: false, altKyodo: null, parallel: null, concurrent: null };
+    if (kind === "ippan" && plan === "joint") out.kindLabel = "一般懸賞（共同懸賞の要件を満たさないため）";
+    if (kyodo) for (var ci = 0; ci < kyodo.confirms.length; ci++) confirms.push(kyodo.confirms[ci]);
+
+    /* 業種別告示：数値を判定に使わず保留 */
+    if (isNotice && kind !== "open") {
+      out.numeric = "hold"; out.caps = null; out.requiredSales = null; out.holdIndustry = NOTICE_LABELS[industry];
+      addConfirm(confirms, "industry-notice", NOTICE_LABELS[industry] + "には業種別告示があり、一般の告示より優先されます。具体の上限はこのツールでは判定できないため、保留にしています（Q&A Q110）。各業種別告示を確認してください。", NOTICE_CONTACT);
+      return out;
+    }
+    if (industry === "code") addConfirm(confirms, "industry-code", "この業種には景品に関する公正競争規約があり、一般の告示の数値より厳しい制限がある可能性があります。数値は一般の告示にもとづく参考値です（総付運用5）。", NOTICE_CONTACT);
+
+    var caps, rounded = false;
+    if (kind === "souzuke") {
+      var sc = souzukeCap(price.value, floor, pct);
+      caps = { max: sc.max, total: null };
+      rounded = sc.rounded;
+      if (!ovF.empty || !ovR.empty) {
+        if (floor !== CFG.SOUZUKE_FLOOR || pct !== CFG.SOUZUKE_RATE_PCT) {
+          provisional = true;
+          addConfirm(confirms, "provisional", "総付景品の上限を手入力の値（下限" + yen(floor) + "・" + pct + "%）で仮計算しています。現行の告示は下限200円・取引価額の2/10で、見直しは検討中で新しい数値と施行日は未発表です。", "消費者庁の告示ページ");
+        }
+      }
+      addConfirm(confirms, "normal-practice", "総付景品は、上限の範囲内でも「正常な商慣習に照らして適当な限度」を超えると認められません。その判断は実施機関が行います（総付告示1項）。", CAA_PREF);
+      notes.push({ key: "future-souzuke", text: "総付景品の上限額の引上げは規制改革実施計画（令和8年7月閣議決定）で検討事項になっています。2026年12月時点で告示は未改正で、新しい数値・施行日は未発表です。" });
+      out.parallel = { ippanMax: ippanMax(price.value) };
+      if (plan === "survey") addConfirm(confirms, "survey-reward", "アンケート・モニターの謝礼は、仕事の報酬として相応な額なら景品類ではありません。誰でもすぐ答えられるアンケートへの高額な謝礼は景品類になります。その判断は実施機関が行います（指定運用5(3)・Q&A Q52・Q53）。", CAA_PREF);
+      if (plan === "pickup") notes.push({ key: "pickup", text: "抽選で当選者を決めても、当選者が店頭で受け取る企画は来店者への総付景品として扱われます（Q&A Q20）。" });
+      if (plan === "choice") notes.push({ key: "choice", text: "景品と現金の選択制は総付景品として扱い、選べる金額のどれも上限内である必要があります（Q&A Q48）。" });
+    } else if (kind === "ippan") {
+      var im = ippanMax(price.value);
+      var tc = salesV === null ? null : totalCap(salesV, CFG.IPPAN_TOTAL_PCT);
+      caps = { max: im, total: tc ? tc.total : null };
+      if (tc && tc.rounded) rounded = true;
+      out.parallel = { souzukeMax: souzukeCap(price.value, CFG.SOUZUKE_FLOOR, CFG.SOUZUKE_RATE_PCT).max };
+      if (kyodoNg && !kyodo.mall) {
+        var kt = salesV === null ? null : totalCap(salesV, CFG.KYODO_TOTAL_PCT);
+        out.altKyodo = { max: CFG.KYODO_CAP, total: kt ? kt.total : null };
+        if (kt && kt.rounded) rounded = true;
+      }
+    } else {
+      /* 共同 */
+      var kmax = CFG.KYODO_CAP, kt2 = salesV === null ? null : totalCap(salesV, CFG.KYODO_TOTAL_PCT);
+      var ktotal = kt2 ? kt2.total : null;
+      if (kt2 && kt2.rounded) rounded = true;
+      if (!conPrize.empty || !conTotal.empty) {
+        var cp = conPrize.empty ? 0 : conPrize.v, ctot = conTotal.empty ? 0 : conTotal.v;
+        kmax = Math.max(0, CFG.KYODO_CAP - cp);
+        if (ktotal !== null) ktotal = Math.max(0, ktotal - ctot);
+        out.concurrent = { ippanMax: price ? ippanMax(price.value) : null, kyodoMax: kmax, ippanPrize: cp, ippanTotal: ctot };
+        if (!bool(inp.q97Premise)) addConfirm(confirms, "q97", "共同と一般を同時に実施する場合の差し引きは、同一期間・同一の取引を条件とし、重複して当選することを制限しない場合の考え方です。前提が異なる場合は適用できるか確認が必要です。", CAA_PREF);
+        notes.push({ key: "q97-ippan", text: "共同と一般を同時に実施する場合、一般懸賞側は、その店の売上予定総額の2%以内かを別に確認してください（Q&A Q97）。" });
+      }
+      caps = { max: kmax, total: ktotal };
+    }
+
+    out.provisional = provisional;
+    if (rounded) addConfirm(confirms, "rounding", "1円未満の端数の扱いは、告示・運用基準・Q&Aに記載がありません。上限・総額は切り捨て、必要売上は切り上げの安全側で表示しています。", CAA);
+    out.caps = caps;
+
+    /* 賞品の判定 */
+    var items = pz.items, zannen = pz.zannen;
+    var sum = otherV, maxPrize = 0, itemsOver = [], i;
+    for (i = 0; i < items.length; i++) {
+      sum += items[i].value * items[i].count;
+      if (items[i].value > maxPrize) maxPrize = items[i].value;
+      if (items[i].value > caps.max) itemsOver.push({ index: items[i].index, over: items[i].value - caps.max });
+    }
+    if (zannen) {
+      sum += zannen.value * zannen.count;
+      if (zannen.value > maxPrize) maxPrize = zannen.value;
+      if (zannen.value > caps.max) itemsOver.push({ index: "zannen", over: zannen.value - caps.max });
+    }
+    out.itemsOver = itemsOver; out.sum = sum; out.hasPrizes = items.length > 0 || !!zannen;
+    var chancesV = chances.empty ? 1 : chances.v;
+    out.multiOver = 0;
+    if (kind !== "souzuke" && chancesV > 1 && maxPrize > 0 && maxPrize * chancesV > caps.max) out.multiOver = maxPrize * chancesV - caps.max;
+    if (kind === "souzuke" && chancesV > 1) out.multiOver = 0;
+    out.totalOver = 0; out.remainingYen = null; out.remainingCount = null; out.requiredSales = null;
+    if (kind !== "souzuke") {
+      if (caps.total !== null) {
+        out.totalOver = Math.max(0, sum - caps.total);
+        out.remainingYen = caps.total - sum;
+        if (!addP.empty) out.remainingCount = addP.v > caps.max ? 0 : Math.max(0, Math.floor((caps.total - sum) / addP.v));
+      }
+      if (sum > 0) {
+        var pctReq = kind === "kyodo" ? CFG.KYODO_TOTAL_PCT : CFG.IPPAN_TOTAL_PCT;
+        var base = sum + (out.concurrent ? out.concurrent.ippanTotal : 0);
+        out.requiredSales = Math.ceil(base * 100 / pctReq);
+        if ((base * 100) % pctReq !== 0) addConfirm(confirms, "rounding", "1円未満の端数の扱いは、告示・運用基準・Q&Aに記載がありません。上限・総額は切り捨て、必要売上は切り上げの安全側で表示しています。", CAA);
+      }
+    }
+    if (!out.hasPrizes) out.numeric = "capsOnly";
+    else if (itemsOver.length || out.totalOver > 0 || out.multiOver > 0) out.numeric = "over";
+    else if (kind !== "souzuke" && caps.total === null) out.numeric = "partial";
+    else out.numeric = "within";
+    return out;
+  }
+
+  function stealth() { return { key: "stealth", text: "SNSで投稿を依頼する場合は、景品規制とは別に、広告であることを示すなど表示の規制（ステルスマーケティング）への注意が必要です。" }; }
+
+  /* ---------- コピー文 ---------- */
+  function copyText(r) {
+    if (!r || !r.ok) return "";
+    var L = ["【景品表示法 景品上限・類型判定の目安】", "判定：" + r.kindLabel];
+    if (r.kind === "banned") L.push("カード合わせは、最高額・総額にかかわらず全面的に禁止されています。");
+    if (r.price) L.push("取引価額：" + yen(r.price.value) + "（" + r.price.basisText + "）");
+    if (r.numeric === "hold") L.push("上限額：保留（" + r.holdIndustry + "は業種別告示が優先されるため、一般の数値では判定しません）");
+    else if (r.caps) {
+      L.push("景品の最高額：" + yen(r.caps.max) + (r.kind === "ippan" && r.kyodoNg ? "（共同懸賞の要件を満たさないため一般懸賞の上限）" : ""));
+      if (r.caps.total !== null) L.push("景品の総額の上限：" + yen(r.caps.total));
+      else if (r.kind !== "souzuke") L.push("景品の総額の上限：売上予定総額が未入力のため未計算");
+      else L.push("景品の総額の上限：総付景品には総額の規制はありません");
+    }
+    if (r.altKyodo) L.push("（参考）共同懸賞の要件を満たす場合：最高額" + yen(r.altKyodo.max) + (r.altKyodo.total !== null ? "・総額" + yen(r.altKyodo.total) : ""));
+    if (r.hasPrizes && r.caps) {
+      L.push("景品の合計：" + yen(r.sum));
+      if (r.itemsOver.length) L.push("最高額の超過：" + r.itemsOver.length + "件（超過額は1個あたり）");
+      if (r.totalOver > 0) L.push("総額の超過：" + yen(r.totalOver));
+      if (r.multiOver > 0) L.push("複数回の獲得機会で制限額を超える可能性：" + yen(r.multiOver));
+      if (r.numeric === "within") L.push("数値上は上限内です（ほかの要確認事項は下記）。");
+      if (r.numeric === "partial") L.push("総額は未判定です（売上予定総額が未入力）。");
+    }
+    if (r.requiredSales !== null && r.requiredSales !== undefined) L.push("必要な売上予定総額：" + yen(r.requiredSales) + "以上");
+    if (r.remainingYen !== null && r.remainingYen !== undefined) L.push("総額の残り：" + (r.remainingYen < 0 ? "−" + yen(-r.remainingYen) + "（超過）" : yen(r.remainingYen)) + (r.remainingCount !== null ? "／追加できる本数：" + r.remainingCount + "本" : ""));
+    if (r.confirms && r.confirms.length) {
+      L.push("");
+      L.push("【要確認】");
+      for (var i = 0; i < r.confirms.length; i++) L.push("・" + r.confirms[i].text + "（確認先：" + r.confirms[i].contact + "）");
+    }
+    for (var j = 0; j < (r.notes || []).length; j++) L.push("※" + r.notes[j].text);
+    L.push("");
+    L.push("この結果は目安です。個別の企画が適法かを断定するものではありません。最終的な判断は、消費者庁・都道府県の景品表示法担当に確認してください。");
+    return L.join("\n");
+  }
+
+  return { CFG: CFG, normalize: normalize, formatNumber: formatNumber, evaluate: evaluate, copyText: copyText, KIND_LABELS: KIND_LABELS, NOTICE_LABELS: NOTICE_LABELS };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "premiums-act-prize-limit-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXT_IDS = ["threshold", "prices", "specificPrice", "belowPrice", "normalMin", "times", "days", "stores", "partN", "totalN", "excludedN", "concurrentIppanPrize", "concurrentIppanTotal", "zannenValue", "zannenCount", "sales", "salesBasis", "addPrice", "otherTotal", "chances", "ovFloor", "ovRatePct"];
+  var CHECK_IDS = ["uncertain", "referrerBuyersOnly", "useRestricted", "buyHelps", "likelyBuy", "noVisit", "noPurchase", "useNormalMin", "kumiai", "narrowArea", "onlineMall", "restricts", "q97Premise"];
+  var SELECT_IDS = ["plan", "method", "recipient", "industry", "priceBasis", "kyodoType"];
+  var TITLES = {
+    rounding: "1円未満の端数の扱い", repost: "リポスト応募の扱い", tie: "購入につながる蓋然性", majority: "相当多数（通常参加者の大部分）",
+    narrow: "狭い地域", "small-shotengai": "30店舗未満の商店街", "shotengai-count": "年3回・70日の数え方", "normal-practice": "正常な商慣習の限度",
+    "survey-reward": "アンケート謝礼の相応性", "industry-notice": "業種別告示が優先", "industry-code": "公正競争規約の確認", provisional: "仮計算（未施行の値）",
+    "normal-min": "通常取引の最低価格の採用", "price-priority": "取引価額の考え方が重なっている", "sales-basis": "売上予定総額の算定根拠", q97: "共同と一般の同時実施の前提",
+    btob: "事業者向けの提供", referral: "紹介者への謝礼"
+  };
+  var PLAN_DESC = {
+    purchase: "購入が応募・受取の条件になっている企画です。抽選・全員・先着は下で選びます。",
+    visit: "購入は不要で、来店が条件の企画です（来店者全員・来店者抽選）。",
+    pickup: "SNSなどで応募し、当選者が店頭で受け取る企画です。来店者への総付景品として扱われます。",
+    "sns-follow": "フォロー・いいね・ハッシュタグ投稿で応募し、景品は郵送する企画です。",
+    "sns-repost": "リポスト（リツイート・シェア）で応募する企画です。公式のQ&Aに記載がなく、要確認になります。",
+    "sns-boost": "SNS投稿で応募でき、商品画像や使用感の投稿で当選確率が上がる企画です。",
+    open: "購入・来店とは無関係に、ウェブやはがきで誰でも応募できる抽選です。",
+    joint: "商店街・地域・同業者が共同で行う抽選です。共同懸賞の要件も判定します。",
+    survey: "アンケートやモニターへの謝礼です。抽選で差をつける場合は懸賞になります。",
+    referral: "購入者を紹介した人への謝礼です。",
+    discount: "代金の値引き・割戻し・値引券です。抽選や使途の制限があると景品類になります。",
+    choice: "景品か現金（キャッシュバック）かを選べる企画です。総付景品として扱います。",
+    card: "異なる絵柄やアイテムをそろえると景品を出す企画です。全面禁止です。"
+  };
+  var lastResult = null, lastText = "";
+
+  /* ---- 賞品の行 ---- */
+  function addRow(v, c) {
+    var n = $("prize-rows").children.length + 1;
+    var row = document.createElement("div");
+    row.className = "prize-row";
+    row.innerHTML = '<div><label>賞品' + n + 'の金額（円）</label><input type="text" inputmode="numeric" autocomplete="off" class="pv" placeholder="例：60000" aria-label="賞品' + n + 'の金額（円）"></div>' +
+      '<div><label>本数</label><input type="text" inputmode="numeric" autocomplete="off" class="pc" placeholder="例：2" aria-label="賞品' + n + 'の本数"></div>' +
+      '<button type="button" class="iconbtn" aria-label="この行を削除">×</button>';
+    if (v) row.querySelector(".pv").value = v;
+    if (c) row.querySelector(".pc").value = c;
+    row.querySelector("button").addEventListener("click", function () {
+      if ($("prize-rows").children.length > 1) { $("prize-rows").removeChild(row); renumber(); render(); }
+      else { row.querySelector(".pv").value = ""; row.querySelector(".pc").value = ""; render(); }
+    });
+    $("prize-rows").appendChild(row);
+  }
+  function renumber() {
+    var rows = $("prize-rows").children;
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].querySelector("label").textContent = "賞品" + (i + 1) + "の金額（円）";
+      rows[i].querySelector(".pv").setAttribute("aria-label", "賞品" + (i + 1) + "の金額（円）");
+      rows[i].querySelectorAll("input")[1].setAttribute("aria-label", "賞品" + (i + 1) + "の本数");
+    }
+  }
+
+  /* ---- 画面の入力 → 計算の入力 ---- */
+  function hiddenEl(e) { return !!(e && e.closest("[hidden]")); }
+  function val(id) { var e = $(id); return e && !hiddenEl(e) ? e.value : ""; }
+  function chk(id) { var e = $(id); return !!(e && !hiddenEl(e) && e.checked); }
+  function gather() {
+    var o = {};
+    SELECT_IDS.forEach(function (id) { o[id] = val(id); });
+    TEXT_IDS.forEach(function (id) { o[id] = val(id); });
+    CHECK_IDS.forEach(function (id) { o[id] = chk(id); });
+    o.prizes = [];
+    var rows = $("prize-rows").children;
+    if (!hiddenEl($("c-prizes"))) for (var i = 0; i < rows.length; i++) o.prizes.push({ value: rows[i].querySelector(".pv").value, count: rows[i].querySelector(".pc").value });
+    o.zannen = { value: val("zannenValue"), count: val("zannenCount") };
+    return o;
+  }
+
+  /* ---- 表示の切り替え ---- */
+  function isSouzukePlan(plan, method, uncertain) {
+    if (plan === "pickup" || plan === "choice" || plan === "referral") return true;
+    if (plan === "purchase" || plan === "visit" || plan === "survey" || plan === "discount") {
+      if (method === "all") return true;
+      if (method === "first" && !uncertain) return true;
+    }
+    return false;
+  }
+  function show(id, on) { var e = $(id); if (e) e.hidden = !on; }
+  function layout() {
+    var plan = $("plan").value, method = $("method").value;
+    $("plan-hint").textContent = PLAN_DESC[plan] || "実際の企画にいちばん近いものを選びます。";
+    var hasMethod = ["purchase", "visit", "survey", "discount"].indexOf(plan) >= 0;
+    show("f-method", hasMethod);
+    show("f-uncertain", hasMethod && method === "first");
+    show("f-referrerBuyersOnly", plan === "referral");
+    show("f-useRestricted", plan === "discount");
+    show("f-buyHelps", plan === "sns-follow" || plan === "sns-repost" || plan === "open");
+    show("f-likelyBuy", plan === "sns-follow" || plan === "open");
+    show("f-noVisit", !!plan && plan !== "card");
+    show("f-noPurchase", !!plan && plan !== "card");
+    var openLike = plan === "sns-follow" || plan === "sns-repost" || plan === "open";
+    var priceNeeded = !!plan && plan !== "card" && !(openLike && !$("buyHelps").checked) &&
+      !(plan === "referral" && !$("referrerBuyersOnly").checked) &&
+      !(plan === "discount" && method !== "lottery" && method !== "varied" && !$("useRestricted").checked);
+    show("c-price", priceNeeded);
+    var basis = $("priceBasis").value;
+    show("f-threshold", basis === "threshold");
+    show("f-prices", basis === "min");
+    show("g-any", basis === "any");
+    show("f-normalMin", $("useNormalMin").checked);
+    $("price-hint").textContent = plan === "joint" ? "共同懸賞の要件を満たす場合は取引価額を使いません。要件を満たさず一般懸賞になる場合の計算に使います。" : "税込の金額で入力します。景品を受けるために必要な取引のうち、最も低い金額が取引価額です。";
+    var joint = plan === "joint";
+    show("c-kyodo", joint);
+    var kt = $("kyodoType").value;
+    show("g-shotengai", joint && kt === "shotengai");
+    show("g-area", joint && kt !== "shotengai");
+    show("f-stores", joint && kt === "shotengai" && !$("kumiai").checked);
+    var prizesNeeded = priceNeeded || joint;
+    show("c-prizes", prizesNeeded);
+    var souzuke = isSouzukePlan(plan, method, $("uncertain").checked);
+    show("g-lottery", !souzuke);
+    show("g-ov", souzuke);
+    $("prize-no").textContent = joint ? "4" : "3";
+    $("c-price").querySelector(".step-no").textContent = "2";
+  }
+
+  /* ---- 結果の表示 ---- */
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function y(v) { return C.formatNumber(v) + "円"; }
+  function confirmHtml(c) {
+    return '<details class="confirm" open><summary><span class="badge warn">要確認</span>' + esc(TITLES[c.key] || "確認が必要です") + '</summary><div class="body">' + esc(c.text) + '<span class="who">確認先：' + esc(c.contact) + "</span></div></details>";
+  }
+  function kv(label, value, cls, src) {
+    return "<dt>" + esc(label) + '</dt><dd class="' + (cls || "") + '">' + value + (src ? '<span class="src">' + esc(src) + "</span>" : "") + "</dd>";
+  }
+  function renderResult(r) {
+    var h = "", badges = "";
+    if (r.kind === "banned") badges += '<span class="badge bad">禁止</span>';
+    if (r.confirms.length) badges += '<span class="badge warn">要確認 ' + r.confirms.length + "件</span>";
+    if (r.provisional) badges += '<span class="badge warn">仮計算</span>';
+    if (r.numeric === "over") badges += '<span class="badge bad">上限超過あり</span>';
+    if (r.numeric === "within") badges += '<span class="badge good">数値上は上限内</span>';
+    if (r.numeric === "hold") badges += '<span class="badge warn">判定保留</span>';
+    h += '<div class="badges">' + badges + '</div><p class="kind">' + esc(r.kindLabel) + "</p>";
+    if (r.kind === "banned") h += '<div class="box bad"><span class="big">カード合わせは全面禁止です。</span><br>最高額・総額にかかわらず、景品を提供できません。</div>';
+    if (r.kind === "open") h += '<div class="box">購入や来店を条件としないので、景品規制の対象外になる可能性があります。上限額はありません（2006年4月に撤廃）。ただし下の要確認を確かめてください。</div>';
+    if (r.kind === "notPremium") h += '<div class="box">景品類に当たらない可能性があります。下の要確認を確かめてください。</div>';
+    if (r.kind === "notApplicable") h += '<div class="box">事業者へのもれなく提供は、総付景品の規制の対象外になる可能性があります。</div>';
+    if (r.kind === "unknown") h += '<div class="box">このツールでは、対象かどうかを判定できません。「対象外」「適法」とは言えません。</div>';
+    if (r.kindNgReasons) h += "";
+    if (r.kyodoNg && r.kyodoNgReasons.length) h += '<div class="box bad">共同懸賞の要件を満たしません：<br>' + r.kyodoNgReasons.map(esc).join("<br>") + "<br>一般懸賞の上限で計算しています。</div>";
+    if (r.numeric === "hold") h += '<div class="box">' + esc(r.holdIndustry) + "は業種別告示が優先されるため、一般の数値で「範囲内・超過」を判定しません。下の確認先で、各告示を確かめてください。</div>";
+    var dl = "";
+    if (r.price) dl += kv("取引価額", y(r.price.value), "", r.price.basisText + "（" + r.price.ref + "）");
+    if (r.caps) {
+      dl += kv("景品の最高額（1個あたり）", y(r.caps.max), "", r.kind === "souzuke" ? "総付告示1項" : r.kind === "kyodo" ? "懸賞告示4項" : "懸賞告示2項");
+      if (r.caps.total !== null) dl += kv("景品の総額の上限", y(r.caps.total), "", r.kind === "kyodo" ? "売上予定総額の3％" : "売上予定総額の2％");
+      else if (r.kind === "souzuke") dl += kv("景品の総額の上限", "規制なし", "", "総付景品には総額の規制がありません");
+      else dl += kv("景品の総額の上限", "未計算", "", "売上予定総額を入力すると出ます");
+    }
+    if (r.altKyodo) dl += kv("（参考）共同懸賞の要件を満たす場合", "最高額" + y(r.altKyodo.max) + (r.altKyodo.total !== null ? "・総額" + y(r.altKyodo.total) : ""));
+    if (r.concurrent) dl += kv("同時実施：一般懸賞／共同懸賞の最高額", (r.concurrent.ippanMax !== null ? y(r.concurrent.ippanMax) : "—") + "／" + y(r.concurrent.kyodoMax), "", "共同＝30万円−一般の景品額");
+    if (r.parallel && r.kind === "souzuke") dl += kv("同じ取引で一般懸賞も行う場合の最高額", y(r.parallel.ippanMax), "", "総付とは別枠で、それぞれの規制内");
+    if (r.parallel && r.kind === "ippan" && r.parallel.souzukeMax !== undefined) dl += kv("同じ取引で総付景品も行う場合の最高額", y(r.parallel.souzukeMax), "", "懸賞とは別枠で、それぞれの規制内");
+    if (dl) h += '<dl class="kv">' + dl + "</dl>";
+    if (r.caps && r.hasPrizes) {
+      var inner = "";
+      inner += kv("景品の合計", y(r.sum));
+      if (r.itemsOver.length && r.kind !== "souzuke" || r.itemsOver.length) {
+        r.itemsOver.forEach(function (o) { inner += kv(o.index === "zannen" ? "残念賞の最高額超過（1個あたり）" : "賞品" + (o.index + 1) + "の最高額超過（1個あたり）", y(o.over), "bad"); });
+      }
+      if (r.totalOver > 0) inner += kv("総額の超過", y(r.totalOver), "bad");
+      if (r.multiOver > 0) inner += kv("複数回の獲得機会で制限額を超える額", y(r.multiOver), "bad", "すべてで最高額が当たった場合（安全側）");
+      h += '<dl class="kv">' + inner + "</dl>";
+      if (r.numeric === "within") h += '<div class="box">入力した賞品は、数値の上では上限内です（ほかの要確認は下をご覧ください）。</div>';
+      if (r.numeric === "over") h += '<div class="box bad"><span class="big">上限を超えている項目があります。</span><br>賞品の金額・本数を見直すか、売上予定総額の根拠を確認してください。</div>';
+      if (r.numeric === "partial") h += '<div class="box">最高額は確認できましたが、売上予定総額が未入力のため、総額は判定していません。</div>';
+    }
+    if (r.caps && r.kind !== "souzuke" && (r.remainingYen != null || r.requiredSales != null)) {
+      var rv = "";
+      if (r.remainingYen != null) rv += kv("総額の残り", r.remainingYen < 0 ? "−" + y(-r.remainingYen) + "（超過）" : y(r.remainingYen), r.remainingYen < 0 ? "bad" : "");
+      if (r.remainingCount != null) rv += kv("あと追加できる本数", r.remainingCount + "本");
+      if (r.requiredSales != null) rv += kv("景品の合計に必要な売上予定総額", y(r.requiredSales) + "以上", "", "合計÷" + (r.kind === "kyodo" ? "3" : "2") + "％（端数は切り上げ）");
+      if (rv) h += '<p class="hint" style="margin-bottom:0"><strong>逆算</strong></p><dl class="kv">' + rv + "</dl>";
+    }
+    if (r.confirms.length) h += r.confirms.map(confirmHtml).join("");
+    if (r.notes && r.notes.length) h += '<ul class="notes">' + r.notes.map(function (n) { return "<li>" + esc(n.text) + "</li>"; }).join("") + "</ul>";
+    h += '<p class="hint">この結果は目安です。個別の企画が適法かを断定するものではありません。</p>';
+    return h;
+  }
+
+  var FIELD_MAP = { prizes: "e-prizes", zannen: "e-prizes", noVisit: "e-checks", noPurchase: "e-checks", buyHelps: "e-checks", times: "e-kyodo", days: "e-kyodo", stores: "e-kyodo", partN: "e-kyodo", totalN: "e-kyodo", excludedN: "e-kyodo" };
+  function clearErrors() {
+    document.querySelectorAll("[aria-invalid]").forEach(function (e) { e.removeAttribute("aria-invalid"); });
+    document.querySelectorAll(".err").forEach(function (e) { e.hidden = true; e.textContent = ""; });
+  }
+  function showError(r) {
+    var id = FIELD_MAP[r.field] || "e-" + r.field;
+    var el = $(id);
+    if (!el) {
+      var inp = $(r.field);
+      if (inp) {
+        el = document.createElement("p"); el.className = "err"; el.id = id; el.setAttribute("role", "alert");
+        (inp.closest(".field") || inp.parentNode).appendChild(el);
+      }
+    }
+    if (el) { el.textContent = r.error + r.fix; el.hidden = false; }
+    var target = $(r.field); if (target) target.setAttribute("aria-invalid", "true");
+    if (r.field === "prizes" || r.field === "zannen") {
+      var rows = document.querySelectorAll("#prize-rows input, #zannenValue, #zannenCount");
+      rows.forEach(function (e) { e.setAttribute("aria-invalid", "true"); });
+    }
+  }
+
+  function render() {
+    layout();
+    clearErrors();
+    var r = C.evaluate(gather());
+    var card = $("result-card"), out = $("result"), copy = $("copy");
+    lastResult = null; lastText = "";
+    if (r.ok) {
+      card.className = "result-card";
+      out.innerHTML = renderResult(r);
+      lastResult = r; lastText = C.copyText(r);
+      copy.disabled = false;
+    } else if (r.empty) {
+      card.className = "result-card empty";
+      out.innerHTML = "<p>企画の型を選ぶと、ここに判定が出ます。</p>";
+      copy.disabled = true;
+    } else if (r.shortage) {
+      card.className = "result-card empty";
+      out.innerHTML = '<p><strong>入力不足：</strong>' + esc(r.error) + esc(r.fix) + "<br>入力がそろうまで、上限内かどうかは判定しません。</p>";
+      copy.disabled = true;
+    } else {
+      card.className = "result-card empty";
+      showError(r);
+      out.innerHTML = "<p>入力に誤りがあるため、判定していません。赤字の内容を直してください。</p>";
+      copy.disabled = true;
+    }
+    save();
+  }
+
+  /* ---- 保存・復元 ---- */
+  function save() {
+    try {
+      var s = { f: {}, p: [] };
+      SELECT_IDS.concat(TEXT_IDS).forEach(function (id) { s.f[id] = $(id).value; });
+      CHECK_IDS.forEach(function (id) { s.f[id] = $(id).checked; });
+      var rows = $("prize-rows").children;
+      for (var i = 0; i < rows.length; i++) s.p.push([rows[i].querySelector(".pv").value, rows[i].querySelector(".pc").value]);
+      localStorage.setItem(STORE, JSON.stringify(s));
+    } catch (e) {}
+  }
+  function load() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(STORE) || "null"); } catch (e) {}
+    if (s && s.f) {
+      SELECT_IDS.concat(TEXT_IDS).forEach(function (id) { if (typeof s.f[id] === "string") try { $(id).value = s.f[id]; } catch (e) {} });
+      CHECK_IDS.forEach(function (id) { if (typeof s.f[id] === "boolean") $(id).checked = s.f[id]; });
+    }
+    if (s && s.p && s.p.length) s.p.forEach(function (p) { addRow(p[0], p[1]); });
+    else { addRow("", ""); addRow("", ""); }
+  }
+
+  /* ---- コピー ---- */
+  $("copy").addEventListener("click", function () {
+    var text = lastText, btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+  $("add-row").addEventListener("click", function () { addRow("", ""); render(); });
+  $("plan").addEventListener("change", function () {
+    var p = $("plan").value;
+    $("priceBasis").value = (p === "visit" || p === "pickup") ? "any" : "threshold";
+    $("method").value = p === "pickup" || p === "choice" ? "all" : "lottery";
+    render();
+  });
+  document.addEventListener("input", render);
+  document.addEventListener("change", render);
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
