@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>施工体制台帳 作成義務の判定｜下請総額5,000万円の計算（無料）</title>
+<meta name="description" content="施工体制台帳・施工体系図の作成義務を判定。一次下請契約を入力すると、対象総額と基準5,000万円（建築一式8,000万円）までの残り、公共工事の扱い、再下請負通知、保存期限が分かります。">
+<link rel="canonical" href="https://nhonyx.com/construction-system-ledger-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="施工体制台帳 作成要否判定計算">
+<meta property="og:description" content="施工体制台帳・施工体系図の作成義務を判定。一次下請契約を入力すると、対象総額と基準5,000万円（建築一式8,000万円）までの残り、公共工事の扱い、再下請負通知、保存期限が分かります。">
+<meta property="og:url" content="https://nhonyx.com/construction-system-ledger-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe;
+    --ok: #17692f; --ok-bg: #e6f4ea; --warn: #9a4a00; --warn-bg: #fff1dc; --warn-line: #f0b66a;
+    --gray: #5b6470; --gray-bg: #eef0f3;
+    --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40;
+      --ok: #81c995; --ok-bg: #16301f; --warn: #ffb866; --warn-bg: #3a2a14; --warn-line: #7a5320;
+      --gray: #a4acb6; --gray-bg: #2a2f35;
+      --err: #f28b82; --err-bg: #3b1f1e;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card h2 { font-size: 18px; margin: 0 0 12px; line-height: 1.4; }
+  .step { display: inline-block; min-width: 26px; height: 26px; line-height: 26px; text-align: center; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 14px; margin-right: 8px; }
+  .field { margin-bottom: 12px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select { appearance: none; -webkit-appearance: none; padding-right: 44px; background-image: var(--arrow); background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px; text-overflow: ellipsis; }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  [aria-invalid="true"] { border-color: var(--err) !important; background-color: var(--err-bg) !important; }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .chk { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; min-height: 44px; padding: 8px 0; cursor: pointer; margin: 0; }
+  .chk input { width: 22px; height: 22px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--accent); }
+  .row { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--bg); }
+  .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: 700; }
+  .chg { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 6px; }
+  .btn { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--card); color: var(--accent); }
+  .btn.sub { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  details { border-top: 1px solid var(--line); padding: 4px 0; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; min-height: 44px; display: list-item; line-height: 44px; }
+  details > .inner { padding: 4px 0 8px; }
+  .out-card { border: 2px solid var(--accent); }
+  .headbox { border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+  .headbox.h-blue { background: var(--accent-weak); }
+  .headbox.h-green { background: var(--ok-bg); }
+  .headbox.h-orange { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+  .headbox.h-gray { background: var(--gray-bg); }
+  .headbox .sum { font-size: 18px; font-weight: 700; line-height: 1.5; margin: 6px 0 0; overflow-wrap: anywhere; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; line-height: 1.6; white-space: nowrap; }
+  .b-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .b-gray { background: var(--gray-bg); color: var(--gray); border: 1px solid var(--line); }
+  .b-blue { background: var(--accent-weak); color: var(--accent); border: 1px solid var(--accent); }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px 0; }
+  .stat { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .stat .k { font-size: 13px; color: var(--sub); line-height: 1.4; }
+  .stat .v { font-size: 20px; font-weight: 700; color: var(--accent); white-space: nowrap; line-height: 1.4; }
+  .stat .v.date { font-size: 18px; }
+  .stat.s-warn .v { color: var(--warn); }
+  .stat.s-gray .v { color: var(--gray); }
+  .box { border-radius: 12px; padding: 12px 14px; margin: 12px 0; border: 1px solid var(--line); border-left-width: 6px; }
+  .box h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.45; }
+  .box p { margin: 4px 0; font-size: 15px; }
+  .box.o-warn { background: var(--warn-bg); border-color: var(--warn-line); border-left-color: var(--warn); }
+  .box.o-warn h3 { color: var(--warn); }
+  .box.o-blue { background: var(--accent-weak); border-left-color: var(--accent); }
+  .box.o-green { background: var(--ok-bg); border-left-color: var(--ok); }
+  .box.o-gray { background: var(--gray-bg); border-left-color: var(--gray); }
+  .box .who { font-weight: 700; }
+  .box ul { margin: 4px 0; padding-left: 20px; }
+  .box li { margin: 3px 0; font-size: 15px; }
+  .items { list-style: none; margin: 6px 0; padding: 0; }
+  .item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 8px 10px; border-radius: 8px; margin: 4px 0; border-left: 5px solid var(--line); background: var(--bg); font-size: 15px; }
+  .item .amt { margin-left: auto; font-weight: 700; white-space: nowrap; }
+  .item.c-target { border-left-color: var(--accent); }
+  .item.c-target .amt { color: var(--accent); }
+  .item.c-border { border-left-color: var(--warn); }
+  .item.c-border .amt { color: var(--warn); }
+  .item.c-excluded, .item.c-later { border-left-color: var(--gray); color: var(--gray); }
+  .tag { font-size: 13px; font-weight: 700; }
+  .small { font-size: 14px; color: var(--sub); }
+  .nw { white-space: nowrap; }
+  .copyrow { margin-top: 12px; }
+  .empty { color: var(--sub); }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--gray-bg); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 520px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .headbox .sum { font-size: 17px; }
+    .stat .v { font-size: 18px; }
+    .text th, .text td { padding: 5px 6px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>施工体制台帳 作成要否判定計算</h1>
+  <p class="lead">一次下請契約を並べるだけで、施工体制台帳・施工体系図の作成義務、基準（5,000万円／建築一式8,000万円）までの残りと超過、公共工事の扱い、再下請負通知、保存期限を一画面で確かめられます。</p>
+
+  <section class="card" aria-labelledby="h-cond">
+    <h2 id="h-cond"><span class="step">1</span>工事の条件</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="role">あなたの立場</label>
+        <select id="role">
+          <option value="prime">元請（発注者から直接請負）</option>
+          <option value="sub">下請（元請から請負）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="kind">工事の区分</label>
+        <select id="kind">
+          <option value="private">民間工事</option>
+          <option value="subsidy">民間工事（補助金あり）</option>
+          <option value="public">公共工事（国・自治体など）</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="field" id="w-client" hidden>
+        <label for="client">発注者の種類（公共工事）</label>
+        <select id="client">
+          <option value="国">国</option>
+          <option value="特殊法人等">特殊法人等</option>
+          <option value="地方公共団体" selected>地方公共団体</option>
+        </select>
+      </div>
+      <div class="field" id="w-license">
+        <label for="license">元請としての建設業許可</label>
+        <select id="license">
+          <option value="special">特定建設業許可あり</option>
+          <option value="general">一般建設業許可のみ</option>
+          <option value="none">許可なし</option>
+        </select>
+      </div>
+      <div class="field" id="w-kenchiku">
+        <label for="kenchiku">元請工事は建築一式工事か</label>
+        <select id="kenchiku">
+          <option value="no">いいえ（建築一式以外）</option>
+          <option value="yes">はい（建築一式工事）</option>
+          <option value="unknown">わからない</option>
+        </select>
+        <p class="hint">建築一式工事は基準が8,000万円になります。</p>
+      </div>
+      <div class="field" id="w-date">
+        <label for="date">判定日（既定は今日）</label>
+        <input id="date" type="date" min="2023-01-01" aria-describedby="date-err">
+        <p class="err" id="date-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <div id="w-kgyo" hidden><label class="chk"><input type="checkbox" id="kgyo"><span>許可業種に建築工事業を含む（特定建設業許可の線の判定に使います）</span></label></div>
+    <div id="w-jv"><label class="chk"><input type="checkbox" id="jv"><span>共同企業体（JV）で請け負っている工事</span></label></div>
+    <div class="field" id="w-ict" hidden>
+      <label for="ict">発注者のICT確認措置（CCUSなど）</label>
+      <select id="ict">
+        <option value="unknown">わからない</option>
+        <option value="yes">発注者が措置を講じている</option>
+        <option value="no">講じていない</option>
+      </select>
+      <p class="hint">措置を講じるのは発注者です。受注者がCCUSを使っているだけでは、写しの提出は不要になりません。</p>
+    </div>
+
+    <div id="w-sub" hidden>
+      <div class="field">
+        <label for="notified">元請から、作成建設業者である旨の書面通知を受けた／現場に掲示がある</label>
+        <select id="notified">
+          <option value="unknown">わからない</option>
+          <option value="yes">はい</option>
+          <option value="no">いいえ</option>
+        </select>
+      </div>
+      <label class="chk"><input type="checkbox" id="resub"><span>自分の請けた工事を、さらに他の業者へ出す（出した）</span></label>
+      <div id="w-unlic" hidden><label class="chk"><input type="checkbox" id="unlic"><span>再下請先に、建設業の許可を持たない業者がいる</span></label></div>
+    </div>
+  </section>
+
+  <section class="card" id="card-contracts" aria-labelledby="h-rows">
+    <h2 id="h-rows"><span class="step">2</span>一次下請契約（元請が注文者の契約だけ）</h2>
+    <p class="hint r-hint">二次下請以下の契約は入れません。税込額が基準です。資材納入のみ・運搬のみ・警備・調査測量・設計は「契約の中身」で選ぶと対象額から外れます。「判断が難しい契約」は、据付工事付きの機器納入・施工を伴う運搬・交通誘導警備を伴う工事などです。含む場合と含まない場合の両方を表示します。金額が空の行は無視します。</p>
+    <div id="rows"></div>
+    <button type="button" class="btn" id="add-row">＋ 契約を追加</button>
+    <details>
+      <summary>詳細設定（税率・引渡し日）</summary>
+      <div class="inner">
+        <div class="grid">
+          <div class="field">
+            <label for="rate">税抜契約の換算に使う消費税率（％）</label>
+            <input id="rate" type="text" inputmode="numeric" value="10" aria-describedby="rate-err">
+            <p class="err" id="rate-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="delivery">引渡し（予定）日</label>
+            <input id="delivery" type="date" aria-describedby="delivery-err">
+            <p class="err" id="delivery-err" role="alert" hidden></p>
+            <p class="hint">入れると、保存期限を出します。</p>
+          </div>
+          <div class="field">
+            <label for="extinguish">元請契約が先に終わった日（解除など。任意）</label>
+            <input id="extinguish" type="date" aria-describedby="extinguish-err">
+            <p class="err" id="extinguish-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label class="chk" style="margin-top:22px"><input type="checkbox" id="newhouse"><span>発注者と締結した住宅を新築する工事</span></label>
+          </div>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card out-card" aria-labelledby="h-out">
+    <h2 id="h-out"><span class="step">3</span>判定結果</h2>
+    <div id="out" aria-live="polite"></div>
+    <div class="copyrow"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>最初に「元請」か「下請」かを選びます。元請なら、工事の区分（民間・補助金あり・公共）、特定建設業の許可の有無、元請工事が建築一式工事かどうかを選び、元請が注文者になっている一次下請契約を1件ずつ入力します。入力するたびに自動で判定が出ます。計算ボタンはありません。</p>
+    <p>例：民間工事で特定建設業者の元請が、建設工事の下請を5,000万円ちょうど結んでいれば「作成義務あり（超過0円）」、4,999万円なら「作成義務なし（あと1万円）」と表示します。資材納入や警備の契約は、種類を選ぶと対象額から外れ、除外額として別に表示します。</p>
+    <p>契約を後から変更して増額した場合は、契約の下の「変更契約を追加」に日付と増減額を入れます。基準に初めて達した日（この日から遅滞なく作成する日）も表示します。結果は「結果をコピー」で文章にして、メモや社内の連絡に貼れます。</p>
+    <p>下請の立場を選ぶと、再下請負通知書が必要かどうかと、契約書の写しの金額部分を除けるかどうかを表示します。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>民間工事では、発注者から直接請け負った特定建設業者が、一次下請契約の請負代金の総額が基準以上になったとき、施工体制台帳を作成して工事現場に備え置き、施工体系図を掲げます（建設業法第24条の8、施行令第7条の4）。基準は5,000万円で、元請工事が建築一式工事なら8,000万円です。2025年2月1日の改正前は4,500万円と7,000万円でした。「以上」なのでちょうどの額も義務ありです。</p>
+    <p>総額には、元請が注文者になっている一次下請の契約だけを足します。二次下請以下は重ねません。消費税を含む額で数え、同じ下請との複数の契約も合算します。資材の納入のみ、運搬のみ、警備、調査・測量、設計の契約は含めません。元請が提供する材料の価格が契約額に含まれているときは、その分を引きます。なお、軽微な建設工事の判定では逆に、注文者が提供する材料を含めて数えます。</p>
+    <p>公共工事では、入札契約適正化法第15条により、一般建設業者でも、下請契約を締結したときは金額に関係なく作成義務があります。施工体系図は工事関係者と公衆が見やすい場所に掲げます。台帳の写しは発注者に提出しますが、発注者がICTで確認できる措置を講じている場合は不要です。</p>
+    <p>税抜で結んだ契約は、契約ごとに「税抜額×(100＋税率)÷100」の端数を切り捨てて税込にします。計算例：税抜4,550万円×110÷100＝税込5,005万円で、基準を5万円超えます。特定建設業の許可の線（5,000万円。建築工事業で建築一式なら8,000万円）以上の下請契約は、一般建設業の許可では結べません（第16条）。台帳の義務とは別に警告します。</p>
+    <p>保存期限は、引渡しの翌日から数えます（民法第140条）。帳簿と添付書類は5年（発注者と締結した新築住宅は10年）、作成建設業者の施工体系図は10年です。年単位は暦で数え、満了日は応当日の前日です。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは目安です。共同企業体（JV）の作成主体、判断が難しい契約（据付付きの機器納入など）、旧基準で作成義務が生じていた工事の改正後の扱い、減額で基準を下回った場合、建築一式工事かどうかの判断は、確認できた資料に定めがないため、断定せず「要確認」と確認先を表示します。最終判断は発注者や許可行政庁（国土交通大臣許可は地方整備局、知事許可は都道府県の建設業担当課）に確認してください。</p>
+    <p>判定日は2023年1月1日以降に対応しています。それ以前の基準、将来の制度変更、提出の様式や期限（発注者ごとに異なります）は扱いません。作成しないと監督処分の対象になりうるため、迷う場合は作成する側で見てください。入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+
+    <h2>よくある質問</h2>
+    <h3>施工体制台帳は下請がいくらから必要ですか？</h3>
+    <p>民間工事で、元請が特定建設業者の場合、一次下請契約の総額が5,000万円以上（元請工事が建築一式工事なら8,000万円以上）で必要です。公共工事は金額に関係なく、下請契約を結べば必要です。</p>
+    <h3>資材の納入や警備の契約も合計に入れますか？</h3>
+    <p>入れません。建設工事に当たらない資材納入のみ、運搬のみ、警備、調査・測量、設計は対象額から外します。ただし、据付工事が付く場合など実態の判断が難しい契約は、含む場合と含まない場合の両方を表示して要確認にします。</p>
+    <h3>一般建設業の許可でも作成義務はありますか？</h3>
+    <p>民間工事の施工体制台帳は特定建設業者が対象です。ただし、一般建設業者が5,000万円以上の下請契約を結ぶこと自体が第16条で制限されます。公共工事では、一般建設業者でも下請契約を結べば作成義務があります。</p>
+    <h3>下請として再下請負通知書は必要ですか？</h3>
+    <p>元請から作成建設業者である旨の通知を受けた（または現場に掲示がある）場合、他の業者へ工事を出したら遅滞なく通知書を出します。契約書写しの金額部分は、民間では除けますが、公共では除けません。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var NEW_FROM = "2025-02-01", MIN_DATE = "2023-01-01", MAX_DATE = "2100-12-31";
+  var MAX_AMOUNT = 999999999999;
+  var GYOSEI = "許可行政庁（国土交通大臣許可は地方整備局、知事許可は都道府県の建設業担当課）";
+  var TYPE_LABEL = {
+    construction: "建設工事", material: "資材・材料の納入のみ", transport: "運搬のみ", security: "警備",
+    survey: "調査・測量", design: "設計", border: "判断が難しい契約"
+  };
+
+  /* ---------- 入力の整え ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,、]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 円の整数を読む。signed=true なら符号つき */
+  function parseYen(s, signed) {
+    var t = norm(s).replace(/円$/, "");
+    if (t === "") return { empty: true };
+    if (/^[+-]?\d+\.\d*$|^[+-]?\.\d+$/.test(t)) return { error: "小数は使えません。", fix: "円単位の整数で入力してください。" };
+    if (!/^[+-]?\d+$/.test(t)) return { error: "数として読み取れません。", fix: "数字だけで入力してください（例：50,000,000）。" };
+    var v = Number(t);
+    if (Math.abs(v) > MAX_AMOUNT) return { error: "金額が大きすぎます。", fix: "1兆円未満で入力してください。" };
+    if (!signed && v < 1) return { error: "金額は1円以上で入力してください。", fix: "0円や負の数は入れられません。該当しない契約は行ごと削除してください。" };
+    return { ok: true, value: v };
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dim(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function mk(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+  /** 日付を YYYY-MM-DD にする。空は {empty:true} */
+  function parseDate(s) {
+    var t = norm(s).replace(/[\/.年月]/g, "-").replace(/日$/, "");
+    if (t === "") return { empty: true };
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { error: "日付として読み取れません。", fix: "2026-12-24 のように入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) {
+      return { error: y + "年" + mo + "月" + d + "日は存在しない日付です。" + (mo === 2 && d === 29 ? y + "年はうるう年ではありません。" : ""), fix: "カレンダーにある日付を入力してください。" };
+    }
+    return { ok: true, value: mk(y, mo, d) };
+  }
+  function addDays(str, n) {
+    var p = str.split("-");
+    var t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]) + n * 86400000);
+    return mk(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+  }
+  /** 保存期限：引渡し（または債権債務消滅）の翌日起算、年単位は暦（民法140・143条） */
+  function retentionEnd(dateStr, years) {
+    var p = parseDate(dateStr);
+    if (!p.ok) return null;
+    var start = addDays(p.value, 1);
+    var q = start.split("-");
+    var ty = +q[0] + years, sm = +q[1], sd = +q[2];
+    var end = sd > dim(ty, sm) ? mk(ty, sm, dim(ty, sm)) : addDays(mk(ty, sm, sd), -1);
+    return { start: start, end: end };
+  }
+
+  /* ---------- 基準 ---------- */
+  function stdAt(d) { return d >= NEW_FROM ? { n: 50000000, k: 80000000 } : { n: 45000000, k: 70000000 }; }
+  function ledgerThr(d, kc) { var s = stdAt(d); return kc ? s.k : s.n; }
+  function yen(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "円"; }
+  function man(n) { return (n / 10000).toLocaleString("en-US") + "万円"; }
+  function jdate(s) { var p = s.split("-"); return p[0] + "年" + (+p[1]) + "月" + (+p[2]) + "日"; }
+
+  /* ---------- 1契約の、ある日時点の額 ---------- */
+  function contractAt(c, asOf, rate) {
+    if (c.date && c.date > asOf) return null;
+    var base = c.amount, i;
+    for (i = 0; i < c.changes.length; i++) if (!c.changes[i].date || c.changes[i].date <= asOf) base += c.changes[i].delta;
+    var net = base - (c.cls === "excluded" ? 0 : c.supplied);
+    if (c.tax === "ex") {
+      var x = net * (100 + rate);
+      return { floor: Math.floor(x / 100), ceil: Math.ceil(x / 100), frac: x % 100 !== 0 };
+    }
+    return { floor: net, ceil: net, frac: false };
+  }
+  function totalAt(cs, asOf, rate, withBorder) {
+    var s = 0, i, a;
+    for (i = 0; i < cs.length; i++) {
+      if (cs[i].cls === "excluded" || (cs[i].cls === "border" && !withBorder)) continue;
+      a = contractAt(cs[i], asOf, rate);
+      if (a) s += a.floor;
+    }
+    return s;
+  }
+
+  /* ---------- 要確認・注記の部品 ---------- */
+  var CONF = {
+    jv: function () { return { code: "jv", title: "共同企業体（JV）の工事の場合", text: "JVで請け負った工事は、台帳の作成主体（代表者が1冊か、構成員ごとか）と下請総額の数え方が、確認できた資料では定まっていません。入力した契約をJV全体の一次下請総額として判定した結果は参考です。", who: "発注者、" + GYOSEI }; },
+    border: function (d) { return { code: "border", title: "契約の実態が判断しにくい契約があります", text: "「判断が難しい契約」を含めた場合と含めない場合の両方を表示しています。" + (d ? "含めるかどうかで判定が変わるため、どちらで扱うか確認してください。" : "今回の入力では、どちらでも判定は同じです。") + "（据付工事付きの機器納入、施工を伴う運搬、交通誘導警備を伴う工事など）", who: GYOSEI }; },
+    taxfrac: function () { return { code: "taxfrac", title: "税抜契約の換算で判定が分かれます", text: "税抜の契約を税込にするときの端数を切り捨てると基準に届かず、切り上げると届きます。このツールは契約ごとに切り捨てで計算しています。", who: "注文者・下請との契約書に記載の税込額（相手方に確認）" }; },
+    oldstd: function (v) {
+      return { code: "oldstd", title: "2025年2月1日より前の基準（4,500万円／建築一式7,000万円）が関わります", text: v === "forward" ? "判定日は基準の切替え（2025年2月1日）より前です。旧基準で作成義務が生じた工事を、施行日以降もどう扱うかは、確認できた資料に定めがありません。安全側として、作成を継続する前提で見てください。" : v === "undated" ? "締結日が未入力のため、旧基準（4,500万円／7,000万円）の時点で到達していたか判定できません。到達していた場合の施行日後の扱いは、確認できた資料に定めがありません。" : "旧基準で作成義務が生じていた工事です。2025年2月1日の改正の後にこの工事をどう扱うかは、確認できた資料に定めがありません。安全側として、作成・備置きを継続する判定にしています。", who: GYOSEI + "。公共工事は発注者にも確認" };
+    },
+    reduced: function () { return { code: "reduced", title: "減額変更で基準を下回っています", text: "いったん基準に達した後の減額で基準を下回った場合に、作成義務が消えるかは、確認できた資料に記述がありません。安全側として、作成・備置きを継続する判定にしています。", who: GYOSEI + "。公共工事は発注者にも確認" }; },
+    kenchikuUnknown: function (d, t1, t2) { return { code: "kenchikuUnknown", title: "元請工事が建築一式工事かどうか未確定です", text: man(t1) + "の基準（安全側）と" + man(t2) + "の基準（建築一式工事）の両方を表示しています。" + (d ? "基準により判定が分かれます。" : "今回の入力では、どちらの基準でも判定は同じです。") + "附帯工事を含む場合などの該当判断は、確認できた資料に基準がありません。", who: GYOSEI }; },
+    art16: function () { return { code: "art16", title: "特定建設業許可がないと、この額の下請契約は結べません", text: "一次下請契約の総額が許可の線（5,000万円。許可業種が建築工事業で元請工事が建築一式なら8,000万円）以上です（建設業法第3条・第16条、施行令第2条）。台帳の作成義務とは別の話です。8,000万円の線を使う条件（許可業種と工事の業種の対応）は、許可行政庁に確認してください。", who: GYOSEI }; },
+    publicNoPermit: function () { return { code: "publicNoPermit", title: "公共工事で建設業の許可がない場合", text: "入契法第15条の義務は「建設業者」が対象です。許可がない元請に当てはまるかは、確認できた資料に記述がなく、条文上は対象外になりうるものの定まっていません。", who: "発注者、" + GYOSEI }; }
+  };
+  function note(code, text) { return { code: code, text: text }; }
+
+  /* ---------- 判定 ---------- */
+  function judge(inp) {
+    inp = inp || {};
+    var errors = [];
+    function err(field, e) { errors.push({ field: field, error: e.error, fix: e.fix }); }
+    var role = inp.role === "sub" ? "sub" : "prime";
+    var kind = inp.kind === "public" ? "public" : inp.kind === "subsidy" ? "subsidy" : "private";
+    var isPublic = kind === "public";
+    var license = inp.license === "general" ? "general" : inp.license === "none" ? "none" : "special";
+    var kenchiku = inp.kenchiku === "yes" ? "yes" : inp.kenchiku === "unknown" ? "unknown" : "no";
+
+    var dp = parseDate(inp.date);
+    var J = "";
+    if (dp.empty) err("date", { error: "判定日を入力してください。", fix: "契約の累計を見たい日付（通常は今日）を入れてください。" });
+    else if (dp.error) err("date", dp);
+    else {
+      J = dp.value;
+      var tp = inp.today ? parseDate(inp.today) : null;
+      if (J < MIN_DATE) err("date", { error: "判定日は2023年1月1日以降にしてください。", fix: "それ以前の基準（4,000万円／6,000万円）には対応していません。2023年1月1日以降の日付を入れてください。" });
+      else if (tp && tp.ok && J > tp.value) err("date", { error: "判定日は今日以前の日付にしてください。", fix: "今日（" + jdate(tp.value) + "）以前の日付を入れてください。" });
+      else if (J > MAX_DATE) err("date", { error: "判定日が先すぎます。", fix: "2100年12月31日以前にしてください。" });
+    }
+    var rate = 10;
+    var rp = norm(inp.rate == null ? "" : inp.rate);
+    if (rp !== "") {
+      if (!/^\d+$/.test(rp) || Number(rp) > 100) { err("rate", { error: "消費税率を読み取れません。", fix: "0〜100の整数（例：10）で入力してください。" }); }
+      else rate = Number(rp);
+    }
+    var delivery = "", extinguish = "";
+    ["delivery", "extinguish"].forEach(function (k) {
+      var p = parseDate(inp[k]);
+      if (p.empty) return;
+      if (p.error) { err(k, p); return; }
+      if (p.value < "2000-01-01" || p.value > MAX_DATE) { err(k, { error: "日付が範囲外です。", fix: "2000年〜2100年の日付を入れてください。" }); return; }
+      if (k === "delivery") delivery = p.value; else extinguish = p.value;
+    });
+
+    var cs = [];
+    if (role === "prime") {
+      (inp.contracts || []).forEach(function (raw, i) {
+        var ap = parseYen(raw.amount, false);
+        if (ap.empty) return;
+        var f = "contract:" + i + ":";
+        if (ap.error) { err(f + "amount", ap); return; }
+        var type = TYPE_LABEL[raw.type] ? raw.type : "construction";
+        var cls = type === "construction" ? "target" : type === "border" ? "border" : "excluded";
+        var c = { index: i, party: String(raw.party || "").trim(), type: type, cls: cls, amount: ap.value, tax: raw.tax === "ex" ? "ex" : "in", supplied: 0, date: "", changes: [] };
+        var dd = parseDate(raw.date);
+        if (dd.error) err(f + "date", dd); else if (dd.ok) c.date = dd.value;
+        var sp = parseYen(raw.supplied, true);
+        if (sp.error) err(f + "supplied", sp);
+        else if (sp.ok) {
+          if (sp.value < 0) err(f + "supplied", { error: "元請提供材料額は0円以上にしてください。", fix: "控除する額を正の数で入力してください。" });
+          else if (cls !== "excluded") c.supplied = sp.value;
+        }
+        (raw.changes || []).forEach(function (ch, j) {
+          var cp = parseYen(ch.delta, true);
+          if (cp.empty) return;
+          var cf = f + "change:" + j;
+          if (cp.error) { err(cf, cp); return; }
+          var cd = parseDate(ch.date);
+          if (cd.error) { err(cf, cd); return; }
+          c.changes.push({ date: cd.ok ? cd.value : "", delta: cp.value, j: j });
+        });
+        // 変更を日付順に足して、途中で0円以下にならないか
+        var order = c.changes.slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+        var run = c.amount, k, bad = false;
+        for (k = 0; k < order.length; k++) {
+          run += order[k].delta;
+          if (run <= 0) { err(f + "change:" + order[k].j, { error: "変更後の契約額が0円以下になります。", fix: "増減額を見直してください（変更後の契約額は1円以上にします）。" }); bad = true; break; }
+        }
+        if (!bad && c.supplied > 0 && run < c.supplied) { err(f + "supplied", { error: "元請提供材料額が契約額を超えています。", fix: "契約額（変更後を含む）以下の金額で入力してください。" }); bad = true; }
+        if (!bad && c.supplied > c.amount) { err(f + "supplied", { error: "元請提供材料額が契約額を超えています。", fix: "契約額以下の金額で入力してください。" }); }
+        cs.push(c);
+      });
+    }
+    if (errors.length) return { ok: false, errors: errors, error: errors[0].error, fix: errors[0].fix };
+
+    var r = { ok: true, role: role, kind: kind, date: J, rate: rate, confirmCodes: [], confirms: [], notes: [], reference: !!inp.jv };
+    function addConf(o) { if (r.confirmCodes.indexOf(o.code) < 0) { r.confirmCodes.push(o.code); r.confirms.push(o); } }
+    function addNote(code, text) { r.notes.push(note(code, text)); }
+    if (inp.jv) addConf(CONF.jv());
+    if (kind === "subsidy") addNote("subsidy", "補助金を使う工事でも、発注者が民間なら民間工事として判定します。補助金の交付条件で、台帳の提出や様式を求められることがあるので、交付条件・発注者の指示を確認してください。");
+    if (isPublic) addNote("issuerRule", "提出の様式・期限・方法（工事着手までに提出、変更のたびに提出など）は発注者ごとに異なります。発注者の指示に従ってください。");
+
+    /* ---- 下請の立場 ---- */
+    if (role === "sub") {
+      var notified = inp.notified === "yes" ? "yes" : inp.notified === "no" ? "no" : "unknown";
+      var resub = !!inp.resub;
+      var s = { resub: resub, notice: "none", amountRemovable: null, toPrime: null, notifyLower: false, electronicNeedsConsent: false, confirmPrime: false, reason: "" };
+      if (!resub) { s.reason = "no-resub"; }
+      else if (isPublic) { s.notice = "required"; s.confirmPrime = notified === "no"; }
+      else if (notified === "yes") s.notice = "required";
+      else if (notified === "no") { s.notice = "none"; s.reason = "prime-not-maker"; }
+      else s.notice = "check";
+      if (s.notice === "required" || s.notice === "check") {
+        s.amountRemovable = !isPublic; s.toPrime = "direct"; s.notifyLower = true; s.electronicNeedsConsent = true;
+      }
+      r.sub = s;
+      if (resub && inp.resubUnlicensed) addNote("unlicensedSub", "再下請先が建設業の許可を持たない場合も、台帳の記載範囲には含まれるため、通知の対象として扱っています。条文の文言（「建設業を営む者」）の読み方には幅があるため、作成建設業者に確認すると確実です。");
+      r.summary = !resub ? "再下請に出していなければ、再下請負通知書は要りません。"
+        : s.notice === "required" ? "再下請負通知書が必要です（" + (isPublic ? "公共工事" : "民間工事") + "）。遅滞なく、作成建設業者（元請）へ出します。"
+        : s.notice === "check" ? "元請から書面通知・現場掲示を受けていれば、再下請負通知書が必要です。受けたかを元請に確認してください。"
+        : "元請が施工体制台帳の作成建設業者でなければ、法的な義務はありません（準拠して作成することが望ましいとされています）。";
+      r.copyText = buildCopy(r, inp);
+      return r;
+    }
+
+    /* ---- 元請 ---- */
+    var i, c;
+    var sumF = { target: 0, border: 0, excluded: 0 }, sumC = { target: 0, border: 0, excluded: 0 };
+    var nCons = 0, nBorder = 0, later = 0, anyUndated = false, anyFrac = false;
+    r.rows = [];
+    for (i = 0; i < cs.length; i++) {
+      c = cs[i];
+      var cur = contractAt(c, J, rate);
+      var full = contractAt(c, "9999-12-31", rate);
+      if (!cur) { later++; r.rows.push({ index: c.index, party: c.party, type: c.type, label: TYPE_LABEL[c.type], cls: "later", amount: full.floor, date: c.date }); continue; }
+      sumF[c.cls] += cur.floor; sumC[c.cls] += cur.ceil;
+      if (c.cls === "target") nCons++; else if (c.cls === "border") nBorder++;
+      if (!c.date) anyUndated = true;
+      if (cur.frac && c.cls !== "excluded") anyFrac = true;
+      r.rows.push({ index: c.index, party: c.party, type: c.type, label: TYPE_LABEL[c.type], cls: c.cls, amount: cur.floor, date: c.date, frac: cur.frac });
+    }
+    r.laterCount = later;
+    r.noContracts = cs.length === 0;
+    r.target = sumF.target; r.border = sumF.border; r.excluded = sumF.excluded;
+    r.judgeTotal = sumF.target + sumF.border; r.judgeTotalExcl = sumF.target;
+    var totalCeil = sumC.target + sumC.border;
+    if (nBorder > 0) addConf(CONF.border(false));
+    if (anyFrac) addNote("taxround", "税抜の契約は、契約ごとに「税抜額×(100+税率)÷100」の端数を切り捨てて税込にしています。");
+
+    var kc = kenchiku === "yes";
+    var thrList = [];
+    var privateSpecial = !isPublic && license === "special";
+
+    if (isPublic) {
+      r.thr = null;
+      r.duty = nCons + nBorder >= 1;
+      r.dutyIfBorderExcluded = nCons >= 1;
+      r.borderDiffers = nBorder > 0 && r.duty !== r.dutyIfBorderExcluded;
+      if (nBorder > 0 && r.borderDiffers) { r.confirms = r.confirms.filter(function (x) { return x.code !== "border"; }); r.confirmCodes = r.confirmCodes.filter(function (x) { return x !== "border"; }); addConf(CONF.border(true)); }
+      r.dutyKind = r.duty ? "required" : null;
+      r.publicCopy = r.duty ? (inp.ict === "yes" ? "unneeded" : inp.ict === "no" ? "required" : "check") : null;
+      r.diagramPlace = r.duty ? "workers-and-public" : null;
+      if (license === "none") addConf(CONF.publicNoPermit());
+    } else {
+      r.publicCopy = null; r.diagramPlace = null;
+      var thr = ledgerThr(J, kc);
+      r.thr = thr;
+      r.dutyIfBorderExcluded = r.judgeTotalExcl >= thr;
+      r.borderDiffers = nBorder > 0 && (r.judgeTotal >= thr) !== r.dutyIfBorderExcluded;
+      if (nBorder > 0 && r.borderDiffers) { r.confirms = r.confirms.filter(function (x) { return x.code !== "border"; }); r.confirmCodes = r.confirmCodes.filter(function (x) { return x !== "border"; }); addConf(CONF.border(true)); }
+      if (kenchiku === "unknown") {
+        r.thrAlt = ledgerThr(J, true);
+        r.dutyAlt = r.judgeTotal >= r.thrAlt;
+        addConf(CONF.kenchikuUnknown((r.judgeTotal >= thr) !== r.dutyAlt, thr, r.thrAlt));
+      }
+      if (!privateSpecial) {
+        r.duty = false; r.dutyReason = "not-special"; r.dutyKind = null;
+      } else {
+        thrList.push(thr); if (r.thrAlt) thrList.push(r.thrAlt);
+        var duty0 = r.judgeTotal >= thr;
+        r.remain = Math.max(0, thr - r.judgeTotal);
+        r.over = Math.max(0, r.judgeTotal - thr);
+        // 到達日
+        var evs = {}, hasU = false, ds;
+        for (i = 0; i < cs.length; i++) {
+          c = cs[i];
+          if (c.cls === "excluded") continue;
+          if (!c.date) hasU = true; else if (c.date <= J) evs[c.date] = 1;
+          c.changes.forEach(function (ch) { if (!ch.date) hasU = true; else if (ch.date <= J) evs[ch.date] = 1; });
+        }
+        ds = Object.keys(evs).sort();
+        if (hasU || !ds.length) ds.unshift("");
+        var reachKey = null, k;
+        for (k = 0; k < ds.length; k++) {
+          if (totalAt(cs, ds[k], rate, true) >= ledgerThr(ds[k] === "" ? J : ds[k], kc)) { reachKey = ds[k]; break; }
+        }
+        var reached = reachKey !== null;
+        r.reachDate = reached && reachKey !== "" ? reachKey : null;
+        r.reachUnknown = reached && reachKey === "";
+        r.dutyKind = duty0 ? "required" : null;
+        if (duty0 && J < NEW_FROM && r.judgeTotal < ledgerThr(NEW_FROM, kc)) addConf(CONF.oldstd("forward"));
+        if (!duty0) {
+          var oldThr = ledgerThr("2025-01-31", kc);
+          if (reached && r.reachDate && r.reachDate < NEW_FROM && J >= NEW_FROM && r.judgeTotal >= oldThr) {
+            r.dutyKind = "continue"; addConf(CONF.oldstd("reached"));
+          } else if (reached) {
+            r.dutyKind = "continue"; addConf(CONF.reduced());
+          } else if (J >= NEW_FROM && anyUndated && r.judgeTotal >= oldThr) {
+            addConf(CONF.oldstd("undated"));
+          }
+        }
+        r.duty = r.dutyKind !== null;
+      }
+    }
+
+    // 第16条の警告
+    r.warn16 = false;
+    if (license !== "special") {
+      var wthr = ledgerThr(J, kenchiku === "yes" && !!inp.kenchikuGyo);
+      r.warn16Thr = wthr;
+      thrList.push(wthr);
+      if (r.judgeTotal >= wthr) {
+        r.warn16 = true;
+        addConf(CONF.art16());
+        r.warn16Text = "一次下請契約の総額 " + yen(r.judgeTotal) + " は、特定建設業許可が必要になる線（" + man(wthr) + "）以上です。一般建設業の許可のみ（または許可なし）では、この額の下請契約は結べません（建設業法第16条）。許可業種と工事の業種の対応は、許可行政庁に確認してください。";
+      }
+    }
+    // 税抜換算の端数で判定が変わるか（切捨て／切上げ）
+    for (i = 0; i < thrList.length; i++) {
+      if ((r.judgeTotal >= thrList[i]) !== (totalCeil >= thrList[i])) { addConf(CONF.taxfrac()); break; }
+    }
+    // 付随義務・添付の金額
+    if (r.duty) {
+      r.amountRemovable = { firstTier: false, lowerTier: !isPublic };
+    }
+    // 保存期限
+    r.retention = null;
+    if (r.duty && (delivery || extinguish)) {
+      var base = delivery, ext = false;
+      if (extinguish && (!delivery || extinguish <= delivery)) { base = extinguish; ext = true; }
+      var yearsBook = inp.newHouse ? 10 : 5;
+      var book = retentionEnd(base, yearsBook);
+      var diag = delivery ? retentionEnd(delivery, 10) : { unknown: true };
+      r.retention = { book: { years: yearsBook, start: book.start, end: book.end, fromExtinguish: ext }, diagram: diag, noteRequired: !!diag.unknown };
+      addNote("retention", "保存期限は民法の期間計算（翌日起算・応当日の前日に満了）で表示しています。行政がこの数え方どおりに運用するか、「住宅を新築する建設工事」の範囲、引渡しがない場合の施工体系図の起算は、確認できた資料に明記がありません。" + (diag.unknown ? "引渡しがないため、施工体系図の10年の起算日は要確認です（許可行政庁に確認）。" : ""));
+    }
+    if (r.duty) addNote("employDoc", "添付する「雇用関係を証する書面」として認められるものの範囲は、法令に具体的な列挙がありません。発注者・許可行政庁の案内で確認してください。");
+
+    r.summary = buildSummary(r);
+    r.coreBadge = r.confirmCodes.filter(function (x) { return x !== "art16"; }).length > 0
+      ? "要確認あり（" + (r.duty ? "安全側：作成義務あり" : "計算上は作成義務なし") + "）" : null;
+    r.copyText = buildCopy(r, inp);
+    return r;
+  }
+
+  function basisLabel(r) {
+    var kc = r.thr === 80000000 || r.thr === 70000000;
+    return man(r.thr) + (kc ? "・建築一式" : "") + (r.date < NEW_FROM ? "・" + jdate(NEW_FROM) + "より前の" : "");
+  }
+  function buildSummary(r) {
+    var kindL = r.kind === "public" ? "公共工事" : r.kind === "subsidy" ? "民間・補助金あり" : "民間";
+    if (r.kind === "public") {
+      if (!r.duty) return "建設工事の下請契約がなければ、作成義務はありません（公共工事・金額不問）。";
+      return "作成義務あり（公共工事・金額不問）／建設工事の下請契約 " + (r.rows.filter(function (x) { return x.cls === "target" || x.cls === "border"; }).length) + "件、対象額 " + yen(r.judgeTotal);
+    }
+    if (r.dutyReason === "not-special") return "台帳の法的義務なし（特定建設業者が対象）／一次下請契約の対象額 " + yen(r.judgeTotal);
+    if (r.dutyKind === "continue") return "作成・備置きは継続（安全側）／対象額 " + yen(r.judgeTotal) + "（基準 " + basisLabel(r) + "）";
+    if (r.duty) return "作成義務あり（" + kindL + "・" + basisLabel(r) + "基準）／対象額 " + yen(r.judgeTotal) + (r.over > 0 ? "（超過 " + yen(r.over) + "）" : "（基準ちょうど）");
+    return "作成義務なし（" + kindL + "・" + basisLabel(r) + "基準）／対象額 " + yen(r.judgeTotal) + "（基準まであと " + yen(r.remain) + "）";
+  }
+  function buildCopy(r, inp) {
+    var L = [];
+    L.push("【施工体制台帳 作成要否の目安】判定日 " + jdate(r.date));
+    L.push(r.summary);
+    if (r.role === "prime") {
+      L.push("対象額（建設工事） " + yen(r.target) + (r.border > 0 ? "／判断が難しい契約 " + yen(r.border) : "") + "／除外（資材・運搬・警備・調査・設計） " + yen(r.excluded));
+      if (r.border > 0) L.push("判断が難しい契約を含む場合 " + yen(r.judgeTotal) + "（" + (r.duty ? "義務あり" : "義務なし") + "）／含まない場合 " + yen(r.judgeTotalExcl) + "（" + (r.dutyIfBorderExcluded ? "義務あり" : "義務なし") + "）");
+      if (r.thrAlt) L.push("建築一式の場合の基準 " + man(r.thrAlt) + "では " + (r.dutyAlt ? "義務あり" : "義務なし") + "／" + man(r.thr) + "基準（安全側）では " + (r.judgeTotal >= r.thr ? "義務あり" : "義務なし"));
+      if (r.reachDate) L.push("基準に達した日 " + jdate(r.reachDate) + "（この日から遅滞なく作成）");
+      if (r.warn16) L.push("【警告】" + r.warn16Text);
+      if (r.publicCopy) L.push("発注者への写し提出：" + (r.publicCopy === "unneeded" ? "不要（発注者のICT確認措置あり）" : r.publicCopy === "required" ? "必要" : "必要（発注者に確認）"));
+      if (r.retention) L.push("保存期限：帳簿・添付書類 " + jdate(r.retention.book.end) + "まで／施工体系図 " + (r.retention.diagram.unknown ? "要確認（引渡しがないため起算日不明）" : jdate(r.retention.diagram.end) + "まで"));
+    } else {
+      L.push("再下請負通知書：" + (r.sub.notice === "required" ? "必要" : r.sub.notice === "check" ? "要確認（元請から通知を受けたか）" : "不要（法的義務なし）") + (r.sub.amountRemovable === true ? "／契約書写しの金額部分は除いてよい" : r.sub.amountRemovable === false ? "／契約書写しの金額部分は除けない" : ""));
+    }
+    r.confirms.forEach(function (x) { L.push("【要確認】" + x.title + "：" + x.text + " 確認先：" + x.who); });
+    r.notes.forEach(function (x) { L.push("・" + x.text); });
+    L.push("※目安です。最終判断は発注者・許可行政庁に確認してください。（nhonyx.com）");
+    return L.join("\n");
+  }
+
+  return { judge: judge, retentionEnd: retentionEnd, parseYen: parseYen, parseDate: parseDate, yen: yen, man: man, jdate: jdate, stdAt: stdAt, TYPE_LABEL: TYPE_LABEL };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+</script>
+<script>
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var rowsEl = $("rows"), outEl = $("out"), copyBtn = $("copy");
+  var lastText = "";
+
+  /* 文字を安全にし、金額・日付は途中で折り返さないよう包む */
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; })
+      .replace(/(\d{4}年\d{1,2}月\d{1,2}日|\d[\d,]*(?:万)?円)/g, '<span class="nw">$1</span>');
+  }
+  function localToday() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  var TODAY = localToday();
+
+  var TYPES = [
+    ["construction", "建設工事（施工を伴う下請）"],
+    ["material", "資材・材料の納入のみ"],
+    ["transport", "運搬のみ"],
+    ["security", "警備"],
+    ["survey", "調査・測量"],
+    ["design", "設計"],
+    ["border", "判断が難しい契約"]
+  ];
+
+  function chgHtml() {
+    return '<div class="chg">' +
+      '<div class="grid">' +
+      '<div class="field"><label>変更の日付<input type="date" data-f="cdate"></label></div>' +
+      '<div class="field"><label>増減額（円。減額はマイナス）<input type="text" inputmode="text" data-f="cdelta" placeholder="例：2,000,000 または -3,000,000" autocomplete="off"></label></div>' +
+      '</div><p class="err" data-e="change" role="alert" hidden></p>' +
+      '<button type="button" class="btn sub" data-act="del-chg">この変更を削除</button></div>';
+  }
+  function rowHtml() {
+    var opts = TYPES.map(function (t) { return '<option value="' + t[0] + '">' + t[1] + "</option>"; }).join("");
+    return '<div class="row crow">' +
+      '<div class="row-head"><span class="cnum">契約 1</span><button type="button" class="btn sub" data-act="del-row">削除</button></div>' +
+      '<div class="grid">' +
+      '<div class="field"><label>相手先（メモ。任意）<input type="text" data-f="party" placeholder="例：○○工業" autocomplete="off"></label></div>' +
+      '<div class="field"><label>契約金額（円）<input type="text" inputmode="numeric" data-f="amount" placeholder="例：50,000,000" autocomplete="off"></label><p class="err" data-e="amount" role="alert" hidden></p></div>' +
+      '<div class="field"><label>金額の税<select data-f="tax"><option value="in">税込</option><option value="ex">税抜</option></select></label></div>' +
+      '<div class="field"><label>契約の中身<select data-f="type">' + opts + '</select></label></div>' +
+      '<div class="field" data-w="supplied"><label>元請提供材料額（契約額に含まれる分。任意）<input type="text" inputmode="numeric" data-f="supplied" placeholder="なければ空" autocomplete="off"></label><p class="err" data-e="supplied" role="alert" hidden></p></div>' +
+      '<div class="field"><label>締結日（任意）<input type="date" data-f="date"></label><p class="err" data-e="date" role="alert" hidden></p></div>' +
+      '</div>' +
+      '<div class="chg-list"></div>' +
+      '<button type="button" class="btn sub" data-act="add-chg">変更契約を追加</button></div>';
+  }
+  function addRow() { rowsEl.insertAdjacentHTML("beforeend", rowHtml()); renumber(); }
+  function renumber() {
+    var rs = rowsEl.querySelectorAll(".crow");
+    for (var i = 0; i < rs.length; i++) rs[i].querySelector(".cnum").textContent = "契約 " + (i + 1);
+  }
+  function fld(root, f) { return root.querySelector('[data-f="' + f + '"]'); }
+
+  function read() {
+    var s = {
+      role: $("role").value, kind: $("kind").value, client: $("client").value, jv: $("jv").checked,
+      kenchiku: $("kenchiku").value, license: $("license").value, kenchikuGyo: $("kgyo").checked,
+      date: $("date").value, today: TODAY, rate: $("rate").value, ict: $("ict").value,
+      notified: $("notified").value, resub: $("resub").checked, resubUnlicensed: $("unlic").checked,
+      delivery: $("delivery").value, extinguish: $("extinguish").value, newHouse: $("newhouse").checked, contracts: []
+    };
+    var rs = rowsEl.querySelectorAll(".crow");
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i];
+      var c = { party: fld(r, "party").value, amount: fld(r, "amount").value, tax: fld(r, "tax").value, type: fld(r, "type").value,
+        supplied: fld(r, "supplied").value, date: fld(r, "date").value, changes: [] };
+      var cg = r.querySelectorAll(".chg");
+      for (var j = 0; j < cg.length; j++) c.changes.push({ date: fld(cg[j], "cdate").value, delta: fld(cg[j], "cdelta").value });
+      s.contracts.push(c);
+    }
+    return s;
+  }
+
+  function visibility(s) {
+    var prime = s.role === "prime", pub = s.kind === "public";
+    $("w-client").hidden = !(prime && pub);
+    $("w-ict").hidden = !(prime && pub);
+    $("w-license").hidden = !prime;
+    $("w-kenchiku").hidden = !prime || (pub && s.license === "special");
+    $("w-kgyo").hidden = !prime || s.license === "special";
+    $("w-jv").hidden = !prime;
+    $("w-sub").hidden = prime;
+    $("w-unlic").hidden = prime || !s.resub;
+    $("card-contracts").hidden = !prime;
+    $("h-out").querySelector(".step").textContent = prime ? "3" : "2";
+    var rs = rowsEl.querySelectorAll(".crow");
+    for (var i = 0; i < rs.length; i++) {
+      var t = fld(rs[i], "type").value;
+      rs[i].querySelector('[data-w="supplied"]').hidden = !(t === "construction" || t === "border");
+    }
+  }
+
+  /* ---- エラー表示 ---- */
+  function clearErrors() {
+    var es = document.querySelectorAll(".err");
+    for (var i = 0; i < es.length; i++) { es[i].hidden = true; es[i].textContent = ""; }
+    var iv = document.querySelectorAll("[aria-invalid]");
+    for (i = 0; i < iv.length; i++) iv[i].removeAttribute("aria-invalid");
+  }
+  function showError(e) {
+    var m = /^contract:(\d+):(amount|date|supplied|change:(\d+))$/.exec(e.field), el, inp;
+    if (m) {
+      var row = rowsEl.querySelectorAll(".crow")[+m[1]];
+      if (!row) return;
+      if (m[3] !== undefined) {
+        var chg = row.querySelectorAll(".chg")[+m[3]];
+        if (!chg) return;
+        el = chg.querySelector('[data-e="change"]'); inp = fld(chg, "cdelta");
+      } else {
+        el = row.querySelector('[data-e="' + m[2] + '"]'); inp = fld(row, m[2]);
+      }
+    } else {
+      el = $(e.field + "-err"); inp = $(e.field);
+    }
+    if (el) { el.textContent = e.error + e.fix; el.hidden = false; }
+    if (inp) inp.setAttribute("aria-invalid", "true");
+  }
+
+  /* ---- 結果の描画 ---- */
+  function box(cls, title, body, id) { return '<div class="box ' + cls + '"' + (id ? ' id="' + id + '"' : "") + ">" + (title ? "<h3>" + title + "</h3>" : "") + body + "</div>"; }
+  function money(n) { return '<span class="nw">' + C.yen(n) + "</span>"; }
+  function stat(k, v, cls, isDate) { return '<div class="stat ' + (cls || "") + '"><div class="k">' + k + '</div><div class="v' + (isDate ? " date" : "") + '">' + v + "</div></div>"; }
+
+  function renderPrime(r) {
+    var h = "";
+    var core = r.confirmCodes.filter(function (x) { return x !== "art16"; }).length > 0;
+    var tone, badge, bcls;
+    if (r.dutyReason === "not-special") { if (r.warn16) { tone = "h-orange"; badge = "第16条の警告あり（台帳の法的義務はなし）"; bcls = "b-warn"; } else { tone = "h-gray"; badge = "台帳の法的義務なし"; bcls = "b-gray"; } }
+    else if (core) { tone = "h-orange"; badge = r.coreBadge || "要確認あり"; bcls = "b-warn"; }
+    else if (r.duty) { tone = "h-blue"; badge = "作成義務あり"; bcls = "b-blue"; }
+    else { tone = "h-green"; badge = "作成義務なし"; bcls = "b-ok"; }
+    if (r.reference) badge = "参考：" + badge;
+    h += '<div class="headbox ' + tone + '"><span class="badge ' + bcls + '">' + esc(badge) + '</span><p class="sum">' + esc(r.summary) + "</p></div>";
+
+    if (r.noContracts) {
+      h += '<p class="empty">一次下請契約の金額を入れると、対象額と基準までの残りが出ます。' + (r.kind === "public" ? "公共工事は、下請契約を結ばなければ作成義務はありません。" : "") + "</p>";
+    }
+    var st = "";
+    st += stat("対象額（建設工事" + (r.border > 0 ? "＋判断が難しい契約" : "") + "）", money(r.judgeTotal));
+    if (r.thr) {
+      st += r.dutyReason === "not-special" ? stat("特定建設業許可の線", money(r.warn16Thr), "s-gray") : stat("基準（" + (r.date < "2025-02-01" ? "旧基準" : "現行") + "）", money(r.thr), "s-gray");
+      if (r.dutyReason !== "not-special") {
+        st += r.over > 0 || r.dutyKind === "required" ? stat("基準を超えた額", money(r.over)) : stat("基準まであと", money(r.remain), "s-warn");
+      }
+    } else if (r.kind === "public") {
+      st += stat("金額基準", "なし（金額不問）", "s-gray");
+    }
+    if (r.reachDate && r.thr) st += stat("基準に達した日", C.jdate(r.reachDate), "", true);
+    else if (r.dutyKind === "required" && r.reachUnknown) st += stat("基準に達した日", "締結日が未入力", "s-gray", true);
+    if (!r.noContracts || r.thr) h += '<div class="stats">' + st + "</div>";
+
+    // 要確認
+    r.confirms.forEach(function (x) {
+      if (x.code === "art16") return;
+      h += box("o-warn", "要確認：" + esc(x.title), "<p>" + esc(x.text) + '</p><p><span class="who">確認先：</span>' + esc(x.who) + "</p>");
+    });
+    if (r.border > 0) {
+      h += box("o-warn", "判断が難しい契約の扱い（両方表示）",
+        '<p>含む場合：' + money(r.judgeTotal) + "（" + (r.duty ? "作成義務あり" : "作成義務なし") + '）</p><p>含まない場合：' + money(r.judgeTotalExcl) + "（" + (r.dutyIfBorderExcluded ? "作成義務あり" : "作成義務なし") + "）</p>");
+    }
+    if (r.thrAlt) {
+      h += box("o-warn", "建築一式かわからない場合の両方表示",
+        "<p>" + C.man(r.thr) + "の基準（安全側）：" + (r.judgeTotal >= r.thr ? "作成義務あり" : "作成義務なし") + "</p><p>建築一式の基準（" + C.man(r.thrAlt) + "）：" + (r.dutyAlt ? "作成義務あり" : "作成義務なし") + "</p>");
+    }
+    if (r.warn16) {
+      h += box("o-warn", "要確認：特定建設業許可の警告（第16条）", "<p>" + esc(r.warn16Text) + '</p><p><span class="who">確認先：</span>許可行政庁（国土交通大臣許可は地方整備局、知事許可は都道府県の建設業担当課）</p>');
+    }
+    if (r.dutyReason === "not-special") {
+      h += box("o-gray", "民間工事の台帳は特定建設業者が対象です", "<p>建設業法第24条の8の義務は、発注者から直接請け負った特定建設業者に課されます。一般建設業者・許可なしの元請には、台帳の法的な義務はありません。</p>");
+    }
+
+    // 内訳
+    if (r.rows.length) {
+      h += '<h3 style="margin:16px 0 4px;font-size:16px">合算の内訳</h3><ul class="items">';
+      r.rows.forEach(function (x) {
+        var who = x.party ? esc(x.party) : "契約 " + (x.index + 1);
+        var lab = x.cls === "later" ? "判定日より後の契約（含めない）" : x.cls === "excluded" ? x.label + "（対象外）" : x.cls === "border" ? x.label + "（両方表示）" : "建設工事（対象）";
+        h += '<li class="item c-' + x.cls + '"><span class="tag">' + esc(lab) + "</span><span>" + who + (x.frac ? "（税抜を換算）" : "") + '</span><span class="amt">' + C.yen(x.amount) + "</span></li>";
+      });
+      h += "</ul>";
+      h += '<p class="small">対象 ' + C.yen(r.target) + (r.border > 0 ? "／判断が難しい " + C.yen(r.border) : "") + "／除外 " + C.yen(r.excluded) + "（資材・運搬・警備・調査・設計）" + (r.laterCount ? "／判定日より後の契約 " + r.laterCount + "件を除く" : "") + "</p>";
+    }
+
+    // 公共
+    if (r.kind === "public" && r.duty) {
+      var pc = r.publicCopy === "unneeded" ? "不要（発注者のICT確認措置あり）" : r.publicCopy === "required" ? "必要（発注者へ提出）" : "必要になる見込み（発注者のICT確認措置の有無を発注者に確認）";
+      h += box("o-blue", "公共工事の扱い（入契法第15条）", "<ul><li>金額にかかわらず、施工体制台帳を作成し、施工体系図を掲げる</li><li>施工体系図は、工事関係者が見やすい場所と公衆が見やすい場所の両方に掲げる</li><li>台帳の写しの発注者への提出：" + esc(pc) + "</li><li>発注者から施工体制の点検を求められたときは拒めない</li></ul>");
+    }
+    // 義務のチェックリスト
+    if (r.duty) {
+      var li = [];
+      li.push(r.dutyKind === "continue" ? "施工体制台帳の作成・備置きを継続する（安全側）" : "施工体制台帳を作成し、工事現場に備え置く" + (r.reachDate ? "（" + C.jdate(r.reachDate) + "から遅滞なく）" : "（基準に達したときから遅滞なく）"));
+      li.push("下請負人へ、作成建設業者の名称と再下請負通知が必要な旨・提出先を書面で通知し、現場の見やすい場所にも掲げる");
+      li.push("施工体系図を作り、" + (r.kind === "public" ? "工事関係者と公衆が見やすい場所" : "工事現場の見やすい場所") + "に掲げる（現に施工している下請負人のみ）");
+      li.push("契約書の写しを添付する。一次下請（元請が注文者）の契約は金額を除けない" + (r.kind === "public" ? "。公共工事は二次以下も除けない" : "。民間の二次以下は金額部分を除いてよい"));
+      li.push("主任技術者・監理技術者などの資格と雇用関係を証する書面を添付する");
+      li.push(r.kind === "public" ? "発注者の求めに応じて点検に応じ、変更のたびに台帳を更新する" : "発注者の請求があれば、台帳の閲覧に応じる");
+      li.push("作成しないと、監督処分（営業停止など）の対象になりえます");
+      h += box("o-gray", "作成するときのチェックリスト", "<ul>" + li.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>");
+    }
+    // 保存期限
+    if (r.retention) {
+      var rt = r.retention;
+      h += box("o-blue", "保存期限（引渡しの翌日から数えます）",
+        "<ul><li>帳簿の添付書類（台帳の技術者・下請名・工事内容・工期などの部分）：" + rt.book.years + "年 → <b class=\"nw\">" + C.jdate(rt.book.end) + "</b>まで" + (rt.book.fromExtinguish ? "（元請契約が終わった日から起算）" : "") + "</li><li>施工体系図（作成建設業者）：10年 → " +
+        (rt.diagram.unknown ? '<b>要確認</b>（引渡しがないため起算日が決まりません。許可行政庁に確認）' : '<b class="nw">' + C.jdate(rt.diagram.end) + "</b>まで") + "</li></ul>", "box-retention");
+    }
+    r.notes.forEach(function (x) { h += box("o-gray", "", "<p>" + esc(x.text) + "</p>"); });
+    return h;
+  }
+
+  function renderSub(r) {
+    var s = r.sub;
+    var tone = s.notice === "required" ? "h-blue" : s.notice === "check" ? "h-orange" : "h-gray";
+    var badge = s.notice === "required" ? "再下請負通知書が必要" : s.notice === "check" ? "要確認：元請からの通知の有無" : "法的義務なし";
+    var bcls = s.notice === "required" ? "b-blue" : s.notice === "check" ? "b-warn" : "b-gray";
+    var h = '<div class="headbox ' + tone + '"><span class="badge ' + bcls + '">' + badge + '</span><p class="sum">' + esc(r.summary) + "</p></div>";
+    if (s.notice === "required" || s.notice === "check") {
+      var li = ["遅滞なく、作成建設業者（元請）へ直接提出する（やむを得ないときは注文者経由も可）",
+        "再下請先との契約書面の写しを添付する。金額部分は" + (s.amountRemovable ? "民間工事のため除いてよい" : "公共工事のため除けない"),
+        "自分の再下請先にも、作成建設業者の名称と再下請負通知が必要な旨・提出先を書面で通知する",
+        "契約内容に変更があれば、変更年月日を付記して再通知する",
+        "電子データで提出するには、作成建設業者の事前の承諾が必要"];
+      h += box(s.notice === "check" ? "o-warn" : "o-blue", "再下請負通知書の進め方", "<ul>" + li.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>");
+      if (s.confirmPrime) h += box("o-warn", "元請に確認", "<p>公共工事では元請が作成建設業者であるのが通常です。通知を受けていない場合は、元請に確認してください。</p>");
+    } else if (s.reason === "prime-not-maker") {
+      h += box("o-gray", "", "<p>元請が作成建設業者でなければ、再下請負通知の法的義務はありません。準拠して作成・通知することが望ましいとされています。</p>");
+    }
+    r.notes.forEach(function (x) { h += box("o-gray", "", "<p>" + esc(x.text) + "</p>"); });
+    return h;
+  }
+
+  function render() {
+    var s = read();
+    visibility(s);
+    clearErrors();
+    var r = C.judge(s);
+    if (!r.ok) {
+      r.errors.forEach(showError);
+      outEl.innerHTML = '<p class="empty">赤字の入力を直すと、判定が出ます。</p>';
+      copyBtn.disabled = true; lastText = "";
+      return;
+    }
+    outEl.innerHTML = r.role === "sub" ? renderSub(r) : renderPrime(r);
+    lastText = r.copyText;
+    copyBtn.disabled = r.role === "prime" && r.noContracts && r.kind !== "public";
+  }
+
+  /* ---- イベント ---- */
+  document.addEventListener("input", render);
+  document.addEventListener("change", render);
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!b) return;
+    var act = b.getAttribute("data-act");
+    if (act === "del-row") {
+      var rs = rowsEl.querySelectorAll(".crow");
+      if (rs.length <= 1) { var inps = rs[0].querySelectorAll("input"); for (var i = 0; i < inps.length; i++) inps[i].value = ""; rs[0].querySelector(".chg-list").innerHTML = ""; }
+      else { b.closest(".crow").remove(); renumber(); }
+    } else if (act === "add-chg") {
+      b.closest(".crow").querySelector(".chg-list").insertAdjacentHTML("beforeend", chgHtml());
+    } else if (act === "del-chg") {
+      b.closest(".chg").remove();
+    }
+    render();
+  });
+  $("add-row").addEventListener("click", function () { addRow(); render(); });
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  $("date").value = TODAY; $("date").max = TODAY;
+  addRow();
+  render();
+})();
+
+</script>
+</body>
+</html>
