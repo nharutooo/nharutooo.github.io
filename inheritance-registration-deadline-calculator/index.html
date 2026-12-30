@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>相続登記 期限計算｜複数不動産の期限と登録免許税を一括（無料）</title>
+<meta name="description" content="相続登記3年・遺産分割3年・住所等変更2年の期限を、複数の不動産まとめて早い順に表示。登録免許税0.4%と100万円以下の土地の免税判定、合計まで一画面で確認できます。">
+<link rel="canonical" href="https://nhonyx.com/inheritance-registration-deadline-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="相続登記・住所等変更登記 期限一括計算（複数不動産・登録免許税・免税判定）">
+<meta property="og:description" content="相続登記3年・遺産分割3年・住所等変更2年の期限を、複数の不動産まとめて早い順に表示。登録免許税0.4%と100万円以下の土地の免税判定、合計まで一画面で確認できます。">
+<meta property="og:url" content="https://nhonyx.com/inheritance-registration-deadline-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #8a5a00; --warn-bg: #fff4d6; --ok: #146c2e; --ok-bg: #e6f4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f0c36d; --warn-bg: #3a2f14; --ok: #81c995; --ok-bg: #1b3324;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 18px; margin: 0 0 8px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer; text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 23px) 50%, calc(100% - 17px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  .prop select, .prop input[type="text"] { background-color: var(--card); }
+  .prop select { background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%); }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  input[type="checkbox"] { width: 22px; height: 22px; margin: 0 8px 0 0; vertical-align: -5px; accent-color: var(--accent); }
+  .check { display: flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; margin: 0; cursor: pointer; }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.55; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .grid .wide { grid-column: 1 / -1; }
+  .share-row { display: flex; align-items: center; gap: 8px; }
+  .share-row span { font-weight: 600; }
+  .share-row input { flex: 1 1 0; min-width: 0; }
+  .prop { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 6px; margin-bottom: 14px; }
+  .prop > .prop-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .prop > .prop-head .no { font-weight: 700; color: var(--accent); white-space: nowrap; }
+  .prop > .prop-head input { flex: 1 1 160px; min-width: 0; }
+  .sub-h { font-size: 14px; font-weight: 700; color: var(--sub); margin: 8px 0 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+  @media (prefers-color-scheme: dark) { .btn.primary { color: #0d1117; } }
+  .btn.danger { border-color: var(--line); color: var(--sub); }
+  .btn { white-space: nowrap; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  details > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent); }
+  #taxBox > summary, .cfg > summary { list-style: none; gap: 8px; }
+  #taxBox > summary::-webkit-details-marker, .cfg > summary::-webkit-details-marker { display: none; }
+  #taxBox > summary::before, .cfg > summary::before { content: "▶"; font-size: 13px; color: var(--accent); flex: none; transition: transform .15s; }
+  #taxBox[open] > summary::before, .cfg[open] > summary::before { transform: rotate(90deg); }
+  .cfg { background: var(--bg); border-radius: 10px; padding: 0 14px; margin-top: 8px; }
+  .cfg[open] { padding-bottom: 10px; }
+  /* 結果 */
+  .res-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .res-head h2 { margin: 0; }
+  .empty { color: var(--sub); margin: 8px 0; }
+  ol.rows { list-style: none; margin: 0; padding: 0; }
+  .row { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--card); }
+  .row.overdue { border-color: var(--err); background: var(--err-bg); }
+  .row.waiting { border-left-color: var(--accent); }
+  .row.ref { border-left-color: var(--sub); }
+  .row-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+  .row .d { font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .row .wd { font-size: 16px; font-weight: 600; margin-left: 2px; }
+  .row .remain { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .row.overdue .remain, .row.overdue .d { color: var(--err); }
+  .row-main { margin: 4px 0; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--accent-weak); color: var(--accent); margin: 2px 4px 2px 0; line-height: 1.6; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.gray { background: var(--bg); color: var(--sub); border: 1px solid var(--line); }
+  .badge.red { background: var(--err-bg); color: var(--err); }
+  .jump { margin: 0 0 8px; font-size: 15px; }
+  .jump a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 600; }
+  .line { font-size: 14px; color: var(--sub); margin: 3px 0; line-height: 1.6; }
+  .flag { font-size: 14px; margin: 6px 0 0; padding: 4px 10px; border-radius: 8px; background: var(--warn-bg); color: var(--text); line-height: 1.6; }
+  .flag > summary { min-height: 40px; font-size: 14px; font-weight: 400; color: var(--text); display: list-item; cursor: pointer; padding: 6px 0; }
+  .flag b { color: var(--warn); }
+  .flag p { margin: 2px 0 8px; color: var(--sub); }
+  .done-list { list-style: none; margin: 0; padding: 0; }
+  .done-list li { font-size: 15px; padding: 8px 12px; margin-bottom: 6px; background: var(--ok-bg); border-radius: 8px; }
+  .tgroup { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .tgroup h3 { font-size: 17px; margin: 0 0 6px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+  .tgroup h3 .amt { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .trow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .trow .nm { font-weight: 600; flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+  .total { background: var(--accent-weak); border-radius: 12px; padding: 14px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; }
+  .total .amt { font-size: 28px; font-weight: 700; }
+  .notes { font-size: 14px; color: var(--sub); }
+  .notes p { margin: 6px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul { padding-left: 22px; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--card); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .grid { grid-template-columns: 1fr; }
+    select { padding-left: 10px; padding-right: 36px; background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; }
+    .row .d { font-size: 19px; }
+    .total .amt { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>相続登記・住所等変更登記 期限一括計算</h1>
+  <p class="lead">複数の不動産を物件ごとに入れると、相続登記（3年）・遺産分割後（3年）・住所氏名変更（2年）の期限を早い順に並べ、登録免許税と免税の土地の判定、合計まで一画面で出します。判断が分かれる点は「要確認」と確認先を添えます。</p>
+
+  <p class="jump"><a href="#res-heading">↓ 結果（期限の早い順）へ移動</a></p>
+  <section class="card" aria-labelledby="base-heading">
+    <h2 id="base-heading">1. 基準日と設定</h2>
+    <div class="field" style="max-width:340px">
+      <label for="baseDate">基準日（残り日数の数え始め）</label>
+      <input id="baseDate" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2026-12-25" aria-describedby="e-base">
+      <p class="hint">既定は今日です。「2026/12/25」「令和8年12月25日」でも入力できます。</p>
+      <p class="err" id="e-base" role="alert" hidden></p>
+    </div>
+    <details class="cfg" id="cfg">
+      <summary>免税などの設定（法改正があった時に手で直す）</summary>
+      <p class="hint">既定は現行法です。令和9年度税制改正大綱の内容は法律成立前の将来値なので、成立後にここを直してください。</p>
+      <div class="grid">
+        <div class="field">
+          <label for="cfgDeadline">免税の期限（この日までに受ける登記）</label>
+          <input id="cfgDeadline" type="text" inputmode="numeric" autocomplete="off" aria-describedby="e-cfg-taxDeadline">
+          <p class="err" id="e-cfg-taxDeadline" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="cfgRate">100万円以下の土地の税率</label>
+          <select id="cfgRate" aria-describedby="e-cfg-smallRate">
+            <option value="0">免税（現行）</option>
+            <option value="1">1,000分の1（大綱の案）</option>
+          </select>
+          <p class="err" id="e-cfg-smallRate" role="alert" hidden></p>
+        </div>
+        <div class="field wide">
+          <label class="check"><input type="checkbox" id="cfgBuilding">建物も免税の対象にする（大綱の案）</label>
+          <label class="check"><input type="checkbox" id="cfgWithin3y">相続開始から3年以内の登記だけを免税にする（大綱の案。物件ごとに相続開始日が必要）</label>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="props-heading">
+    <h2 id="props-heading">2. 不動産ごとの入力</h2>
+    <p class="hint">空欄の項目は計算しません。知った日だけでも期限が出ます。入力内容はこの端末のブラウザの中だけで処理し、送信しません。</p>
+    <div id="props"></div>
+    <div class="btns">
+      <button type="button" class="btn primary" id="addProp">＋物件を追加</button>
+      <button type="button" class="btn" id="example">入力例を入れる</button>
+      <button type="button" class="btn danger" id="clearAll">全部消す</button>
+    </div>
+    <div id="groupBox" hidden>
+      <div class="sub-h">申請ごとの予定日（登録免許税の免税の判定に使います）</div>
+      <div class="grid" id="groupDates"></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="res-heading" aria-live="polite">
+    <div class="res-head">
+      <h2 id="res-heading">3. 期限（早い順）</h2>
+      <button type="button" class="btn" id="copy" disabled>結果をコピー</button>
+    </div>
+    <div id="resList"><p class="empty">知った日などを入力すると、ここに期限が早い順に並びます。</p></div>
+    <div id="resDone"></div>
+  </section>
+
+  <section class="card" aria-labelledby="tax-heading">
+    <details id="taxBox" open>
+      <summary><h2 id="tax-heading" style="display:inline;font-size:18px;margin:0;color:var(--text)">4. 登録免許税（相続・相続人への遺贈 0.4%）</h2></summary>
+      <div id="resTax"><p class="empty">評価額を入れると、申請ごとの税額と免税の判定が出ます。</p></div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="note-heading">
+    <h2 id="note-heading">5. 確認が必要な点・注意</h2>
+    <div id="resNotes" class="notes"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>手順は3つです。</p>
+    <ul>
+      <li>「基準日」を確認します（既定は今日）。</li>
+      <li>不動産ごとに、相続の開始と取得を知った日、登記の状態、遺産分割や住所変更があればその日付を入れます。評価額（固定資産税評価額）を入れると登録免許税も出ます。</li>
+      <li>「3. 期限（早い順）」で、いつまでに何をするかを確認します。「入力例を入れる」を押すと、3件の例で画面を試せます。</li>
+    </ul>
+    <p>例：知った日が2023年6月10日の物件は、期限が2027年3月31日と表示されます（令和6年4月1日より前に知った場合は、同日から3年で数えるため）。知った日が2024年10月15日なら2027年10月15日です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>相続登記は、相続で不動産を取得したと知った日から3年以内（不動産登記法76条の2）、遺産分割で法定相続分を超えて取得した場合は分割の日から3年以内、住所や氏名が変わった場合は変更の日から2年以内（同76条の5）です。期間は民法140条・143条に従い、初日を数えず、3年後（2年後）の同じ月日が期限です。応当日がない2月は月末になります（例：2028年2月29日に知った場合は2031年2月28日）。</p>
+    <p>令和6年4月1日より前に知った相続、令和8年4月1日より前に起きた住所変更は、施行日から数えるため、期限はそれぞれ2027年3月31日、2028年3月31日になります。施行日当日の扱いは公式に明示がなく、表示の期限（施行日から数える読み）とは別の読みもあるため、両方を並べて「要確認」にしています。</p>
+    <p>相続人申告登記は、期間内に申し出れば相続登記の義務を果たしたものとみなされますが、権利関係は公示されません。申出より前の遺産分割で取得した分は果たせません。登記も申出もせずに分割した場合、期限は知った日から3年のまま延びません。</p>
+    <p>登録免許税は、課税標準（価額×持分を申請ごとに合算して1,000円未満切捨て、最低1,000円）に1,000分の4をかけ、100円未満を切り捨てます（最低1,000円）。例：評価額12,345,678円の土地は、課税標準12,345,000円、49,380円から49,300円です。免税（租税特別措置法84条の2の2）は、価額100万円以下の土地と、数次相続の中間登記（土地）が、令和9年3月31日までに受ける登記について対象です。持分がある場合は、価額に持分をかけた額で判定します。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は目安です。登記の可否・期限・税額の最終判断は、管轄の法務局にご確認ください。正当な理由があるかどうか、評価額がない場合の認定価額は、法務局（登記官）が判断します。</li>
+      <li>期限の末日が土日祝日や12月29日〜1月3日の場合、行政機関の休日に関する法律が適用されて翌開庁日まで申請できるかは、公式の明示が見つかっていません。表示は繰延べなしの日付で、翌開庁日を併記しています。2028年以降の春分の日・秋分の日などは、官報の公示前の予測です。</li>
+      <li>免税の「令和9年3月31日までに受ける登記」が申請日か完了日かは明示がありません。期限の30日前以降に申請する場合は要確認です。複数の土地を1つの申請にした場合の100万円判定が1筆ごとか合計かも明示がなく、このツールは筆ごとを主に表示し、免税を受けられない場合の税額を並べます。</li>
+      <li>期限を過ぎても、すぐに過料になるわけではありません。まず法務局から催告があり、正当な理由がない場合に、相続登記は10万円以下、住所等変更は5万円以下の過料の対象となる可能性があります（金額は裁判所が判断）。</li>
+      <li>令和9年度税制改正大綱（2026年12月公表）には、免税措置の延長と見直し（少額土地の税率1,000分の1、建物の追加、相続開始から3年以内の限定）が示されていますが、法律の成立前の将来値です。成立後に「免税などの設定」で更新してください。</li>
+      <li>相続人以外への遺贈の税率（2%）、死因贈与の扱い、相続放棄（知った時から3か月）・準確定申告（4か月）・相続税の申告（10か月）の期限は、このツールの計算の対象外です。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>相続登記はいつまでにすればいいですか？</h3>
+    <p>相続で不動産を取得したと知った日から3年以内です。令和6年4月1日より前に知った場合は、同日から3年で、2027年3月31日までです。不動産が複数あるときは、知った日が物件ごとに違うことがあるので、物件ごとに入力してください。</p>
+    <h3>期限に間に合わないときは？</h3>
+    <p>期限内に遺産分割がまとまらないときは、相続人申告登記を申し出ることで義務を果たしたものとみなされます。ただし、売却や抵当権の設定には相続登記が必要です。</p>
+    <h3>100万円以下の土地の登録免許税は免税ですか？</h3>
+    <p>現行法では、価額が100万円以下の土地の相続登記は、令和9年3月31日までに受ける登記について免税です。申請書に条文（租税特別措置法第84条の2の2第2項）を書く必要があります。このツールは、持分を反映した価額で筆ごとに判定します。</p>
+    <h3>住所を変えたら登記が必要ですか？</h3>
+    <p>令和8年4月1日から、所有者の住所や氏名が変わったときは、変更の日から2年以内に変更登記を申請する義務があります。施行前の変更は2028年3月31日までです。検索用情報の申出（スマート変更登記）をした国内在住の所有者は、登記官の職権登記を待つ扱いで表示します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var ENFORCE_INHERIT = "2024-04-01"; /* 相続登記の義務化の施行日（令和6年4月1日） */
+  var ENFORCE_ADDRESS = "2026-04-01"; /* 住所等変更登記の義務化の施行日（令和8年4月1日） */
+  var DEFAULT_TAX_DEADLINE = "2027-03-31"; /* 免税の期限（現行：令和9年3月31日） */
+  var PREP_DAYS = 90; /* 準備開始の目安（このツールの設定値。法令の根拠なし） */
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var MAX_YEN = 10000000000000;
+
+  /* ---------- 日付の基本（Date の時差に頼らず通し日数で計算） ---------- */
+  function pad(n, w) { n = String(n); while (n.length < (w || 2)) n = "0" + n; return n; }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return m === 2 ? (isLeap(y) ? 29 : 28) : [31, 0, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function toDays(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function fromDays(n) {
+    var dt = new Date(n * 86400000);
+    return pad(dt.getUTCFullYear(), 4) + "-" + pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate());
+  }
+  function parts(iso) { var a = iso.split("-"); return { y: +a[0], m: +a[1], d: +a[2] }; }
+  function daysOf(iso) { var p = parts(iso); return toDays(p.y, p.m, p.d); }
+  function addDays(iso, n) { return fromDays(daysOf(iso) + n); }
+  function diffDays(a, b) { return daysOf(b) - daysOf(a); }
+  function weekday(iso) { return ((daysOf(iso) + 4) % 7 + 7) % 7; } /* 0=日 … 6=土 */
+  function formatDate(iso) {
+    var p = parts(iso);
+    return p.y + "年" + p.m + "月" + p.d + "日（" + WD[weekday(iso)] + "）";
+  }
+  function formatYen(n) { return Number(n).toLocaleString("ja-JP") + "円"; }
+
+  /** 民法140条・143条：初日を数えず、n年後の応当日の前日に満了。応当日がなければその月の末日 */
+  function deadline(iso, years) {
+    var s = parts(addDays(iso, 1));
+    var ty = s.y + years;
+    if (s.m === 2 && s.d === 29 && !isLeap(ty)) return pad(ty, 4) + "-02-28";
+    return addDays(pad(ty, 4) + "-" + pad(s.m) + "-" + pad(s.d), -1);
+  }
+  /** 附則5条6項・7項：施行日より前なら施行日から数える（0時開始で初日算入）。施行日当日は別の読みも併記 */
+  function transitional(iso, years, eff) {
+    var e = parts(eff);
+    var fromEff = addDays(pad(e.y + years, 4) + "-" + pad(e.m) + "-" + pad(e.d), -1);
+    if (iso < eff) return { date: fromEff, alt: null, boundary: false, transition: true };
+    if (iso === eff) return { date: fromEff, alt: deadline(iso, years), boundary: true, transition: false };
+    return { date: deadline(iso, years), alt: null, boundary: false, transition: false };
+  }
+
+  /* ---------- 入力の読み取り ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s　]/g, "");
+  }
+  var ERAS = [
+    { key: "R", name: "令和", base: 2018, from: "2019-05-01", to: "9999-12-31" },
+    { key: "H", name: "平成", base: 1988, from: "1989-01-08", to: "2019-04-30" },
+    { key: "S", name: "昭和", base: 1925, from: "1926-12-25", to: "1989-01-07" }
+  ];
+  function eraOf(tok) {
+    for (var i = 0; i < ERAS.length; i++) if (ERAS[i].name === tok || ERAS[i].key === tok.toUpperCase()) return ERAS[i];
+    return null;
+  }
+  function badFormat() {
+    return { ok: false, error: "日付として読み取れません。", fix: "「2027-03-31」「2027/3/31」「令和9年3月31日」のように入力してください。" };
+  }
+  function parseDate(str) {
+    var s = norm(str);
+    if (s === "") return { ok: false, empty: true };
+    var y, m, d, era = null, mm;
+    if ((mm = /^(令和|平成|昭和|[RHSrhs])(元|\d{1,2})[年.\-\/](\d{1,2})[月.\-\/](\d{1,2})日?$/.exec(s))) {
+      era = eraOf(mm[1]);
+      y = era.base + (mm[2] === "元" ? 1 : +mm[2]); m = +mm[3]; d = +mm[4];
+    } else if ((mm = /^(\d{4})[\-\/.年](\d{1,2})[\-\/.月](\d{1,2})日?$/.exec(s))) {
+      y = +mm[1]; m = +mm[2]; d = +mm[3];
+    } else if ((mm = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) {
+      y = +mm[1]; m = +mm[2]; d = +mm[3];
+    } else return badFormat();
+    if (y < 1900 || y > 2200) return { ok: false, error: y + "年は範囲外です。", fix: "1900〜2200年の日付を入力してください。" };
+    if (m < 1 || m > 12) return { ok: false, error: m + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, m)) {
+      if (m === 2 && d === 29) return { ok: false, error: y + "年2月29日はありません。" + y + "年はうるう年ではありません。", fix: "2月28日までの日付を入力してください。" };
+      return { ok: false, error: y + "年" + m + "月" + d + "日はありません。", fix: y + "年" + m + "月は" + dim(y, m) + "日までです。" };
+    }
+    var iso = pad(y, 4) + "-" + pad(m) + "-" + pad(d);
+    if (era && (iso < era.from || iso > era.to)) {
+      return { ok: false, error: era.name + (mm[2] === "元" ? "元" : +mm[2]) + "年" + m + "月" + d + "日は" + era.name + "の期間外です。", fix: "元号と年を確かめるか、西暦（例：2019-04-30）で入力してください。" };
+    }
+    return { ok: true, iso: iso };
+  }
+  function parseYen(str) {
+    var s = norm(str).replace(/[,，]/g, "").replace(/円$/, "");
+    if (s === "") return { ok: false, empty: true };
+    if (/^[-−]/.test(s)) return { ok: false, error: "負の金額は使えません。", fix: "1円以上の金額で入力してください。" };
+    if (/^\d+\.\d*$/.test(s) || /^\.\d+$/.test(s)) return { ok: false, error: "小数は使えません。", fix: "円の整数で入力してください（例：5000000、500万円）。" };
+    var mm = /^(?:(\d{1,6})億)?(?:(\d{1,8})万)?(\d{1,14})?$/.exec(s);
+    if (!mm || !(mm[1] || mm[2] || mm[3])) return { ok: false, error: "金額として読み取れません。", fix: "「5,000,000」「500万円」のように数字で入力してください。" };
+    var v = (mm[1] ? +mm[1] * 100000000 : 0) + (mm[2] ? +mm[2] * 10000 : 0) + (mm[3] ? +mm[3] : 0);
+    if (v === 0) return { ok: false, error: "評価額が0円です。", fix: "1円以上で入力してください。評価額がない場合は登記官が認定する価額になるため、管轄法務局にご確認ください。" };
+    if (v > MAX_YEN) return { ok: false, error: "金額が大きすぎます。", fix: "10兆円以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function parseInt0(s) {
+    s = norm(s).replace(/,/g, "");
+    return /^\d{1,9}$/.test(s) ? +s : null;
+  }
+
+  /* ---------- 休日・祝日（国民の祝日の規則から計算。2028年以降の春分・秋分等は予測） ---------- */
+  var holCache = {};
+  function nthMonday(y, m, n) {
+    var w = weekday(pad(y, 4) + "-" + pad(m) + "-01");
+    return 1 + ((1 - w + 7) % 7) + (n - 1) * 7;
+  }
+  function nationalHolidays(y) {
+    if (holCache[y]) return holCache[y];
+    var h = {};
+    function put(m, d, name) { h[pad(y, 4) + "-" + pad(m) + "-" + pad(d)] = name; }
+    var ya = y - 1980;
+    put(1, 1, "元日");
+    put(1, nthMonday(y, 1, 2), "成人の日");
+    put(2, 11, "建国記念の日");
+    put(2, 23, "天皇誕生日");
+    put(3, Math.floor(20.8431 + 0.242194 * ya - Math.floor(ya / 4)), "春分の日");
+    put(4, 29, "昭和の日");
+    put(5, 3, "憲法記念日");
+    put(5, 4, "みどりの日");
+    put(5, 5, "こどもの日");
+    put(7, nthMonday(y, 7, 3), "海の日");
+    put(8, 11, "山の日");
+    put(9, nthMonday(y, 9, 3), "敬老の日");
+    put(9, Math.floor(23.2488 + 0.242194 * ya - Math.floor(ya / 4)), "秋分の日");
+    put(10, nthMonday(y, 10, 2), "スポーツの日");
+    put(11, 3, "文化の日");
+    put(11, 23, "勤労感謝の日");
+    var base = {}; var k;
+    for (k in h) base[k] = h[k];
+    for (k in base) { /* 日曜の祝日は、次の祝日でない日が振替休日 */
+      if (weekday(k) === 0) { var n = addDays(k, 1); while (h[n]) n = addDays(n, 1); h[n] = "振替休日"; }
+    }
+    for (k in base) { /* 祝日にはさまれた平日は国民の休日 */
+      var nx = addDays(k, 2);
+      if (base[nx] && !h[addDays(k, 1)] && weekday(addDays(k, 1)) !== 0) h[addDays(k, 1)] = "国民の休日";
+    }
+    holCache[y] = h;
+    return h;
+  }
+  function holidayName(iso) { return nationalHolidays(parts(iso).y)[iso] || null; }
+  function isYearEnd(iso) { var p = parts(iso); return (p.m === 12 && p.d >= 29) || (p.m === 1 && p.d <= 3); }
+  function isClosed(iso) { var w = weekday(iso); return w === 0 || w === 6 || isYearEnd(iso) || !!holidayName(iso); }
+  /** 休日でなければ null。休日なら { reasons, next（翌開庁日）, predicted（祝日が予測値か） } */
+  function holidayInfo(iso) {
+    if (!isClosed(iso)) return null;
+    var reasons = [], w = weekday(iso), nm = holidayName(iso);
+    if (w === 6) reasons.push("土曜日");
+    if (w === 0) reasons.push("日曜日");
+    if (nm) reasons.push(nm);
+    if (isYearEnd(iso)) reasons.push("年末年始（12月29日〜1月3日）");
+    var predicted = false, d = iso;
+    for (var i = 0; i < 20; i++) {
+      var hn = holidayName(d);
+      if (hn && !isYearEnd(d) && parts(d).y >= 2028) predicted = true;
+      if (!isClosed(d) && i > 0) break;
+      d = addDays(d, 1);
+    }
+    return { reasons: reasons, next: d, predicted: predicted };
+  }
+
+  /* ---------- 要確認の文言と確認先（内部IDは画面に出さない） ---------- */
+  var HOUMU = "管轄法務局";
+  var FLAG_INFO = {
+    "boundary-day": { order: 1, confirm: true, label: "施行日当日の扱い", who: HOUMU,
+      detail: "施行日（相続は2024年4月1日、住所等変更は2026年4月1日）当日に知った（変更があった）場合、施行日から数える読み（安全側。表示中の期限）と、知った日の翌日から数える読み（別の期限）があり、公式の明示が見つかっていません。" },
+    "holiday": { order: 2, confirm: true, label: "期限の末日が休日", who: HOUMU,
+      detail: "表示している期限は、繰延べなしの日付です。行政機関の休日に関する法律が適用されれば、翌開庁日まで申請できる場合があります。登記の期限に適用されるかの公式の明示は見つかっていません。" },
+    "predicted-holiday": { order: 3, confirm: true, label: "2028年以降の祝日は予測", who: HOUMU + "（内閣府の官報公示で祝日を確認）",
+      detail: "春分の日・秋分の日などは、官報の公示（前年2月）前のため、規則から計算した予測値です。" },
+    "late-declaration": { order: 4, confirm: true, label: "期限後の相続人申告登記", who: HOUMU,
+      detail: "条文は「期間内に」申し出た人が履行したものとみなす書き方です。期限後の申出で遅れが消えるかは公式に記載が見つかっていません。このツールは「期限を守った」とは表示しません。" },
+    "same-day": { order: 5, confirm: true, label: "分割日と申出日が同じ日", who: HOUMU,
+      detail: "申出前の分割による取得分が除かれるのは「申出の日前」の分割なので、同日は除かれないと読んで基本義務は履行済みにしています。同日の分割が「その後の分割」に当たるかは未確認のため、分割後の期限も並べています。" },
+    "mediation": { order: 6, confirm: true, label: "調停・審判での分割の日", who: "家庭裁判所（調停成立日・審判確定日の確認）・" + HOUMU,
+      detail: "調停や審判で分割した場合に、遺産分割の日が調停成立日・審判確定日のどちらになるかは、通達・Q&Aに記載が見つかっていません。入力した日付で計算しています。" },
+    "change-date": { order: 7, confirm: true, label: "変更があった日の定義", who: HOUMU,
+      detail: "登記上の「変更があった日」の定義は公式に明示がありません。住民票・戸籍に記載された変更日（転居日・婚姻日など）を入力した前提で計算しています。" },
+    "death-gift": { order: 8, confirm: true, label: "死因贈与の扱い", who: HOUMU,
+      detail: "条文上は、相続登記の義務の対象（相続・相続人への遺贈）に含まれない書き方ですが、公式の明示が見つかっていません。参考の期限として表示しています。" },
+    "exempt-timing": { order: 9, confirm: true, label: "免税の「受ける登記」の基準日", who: HOUMU,
+      detail: "免税は、期限までに「受ける登記」が対象です。申請日で見るか登記の完了日で見るかの公式の明示が見つかっていません。期限の30日前以降の申請は、完了日が期限を過ぎて免税から外れる可能性があります。" },
+    "unit-per-parcel": { order: 10, confirm: true, label: "100万円判定の単位（筆ごとか合計か）", who: HOUMU,
+      detail: "複数の土地を1つの申請にしたとき、100万円以下かどうかを1筆ごとに見るか合計で見るかの公式の明示が見つかっていません。このツールは筆ごとを主に表示し、免税を受けられない場合の税額も並べています。" },
+    "trunc-basis": { order: 11, confirm: true, label: "100万円判定の切捨て前後", who: HOUMU,
+      detail: "価額が100万円をわずかに超える場合に、1,000円未満を切り捨てた額（課税標準）で判定するかは、条文・法務局の案内に明示がありません。安全側として切捨て前の額で判定し、免税外としています。" },
+    "future-law": { order: 12, confirm: true, label: "免税期限後・税制改正予定", who: HOUMU + "・国税庁（改正法の成立後に確認）",
+      detail: "免税の期限後の申請は、現行法では課税で表示しています。令和9年度税制改正大綱には免税措置の延長と見直しが示されていますが、法律の成立前の将来値です。成立後に「免税などの設定」で更新してください。" },
+    "config-modified": { order: 12.5, confirm: true, label: "設定を変更した仮計算（現行法ではない）", who: HOUMU + "・国税庁（改正法の成立後に確認）",
+      detail: "「免税などの設定」を既定（現行法：免税期限2027年3月31日・100万円以下の土地は免税・建物は対象外・3年要件なし）から変えた試算です。法案成立前の将来値を含む仮計算で、現行法の結果ではありません。改正法の成立後に、管轄法務局・国税庁で確認してください。" },
+    "start-missing": { order: 13, confirm: true, label: "相続開始日が未入力", who: HOUMU,
+      detail: "設定で「相続開始から3年以内」を使っているため、物件ごとに相続開始日が必要です。未入力のため免税にしていません。" },
+    "appraisal": { order: 14, confirm: true, label: "課税価額（評価額）の認定", who: HOUMU,
+      detail: "課税標準は固定資産課税台帳の価格です。評価額がない場合は、登記官が認定した価額になります。" },
+    "mail": { order: 15, confirm: true, label: "郵送申請の受付日", who: HOUMU,
+      detail: "窓口は開庁時間内です。オンラインは平日17時15分以降・休日の申請が翌業務日の受付になります。郵送の到達日・受付日の扱いの公式な記載は見つかっていません。期限の直前の申請は、事前にご確認ください。" },
+    "building-not-exempt": { order: 20, confirm: false, label: "免税の対象外（建物）", who: "",
+      detail: "現行法の免税は土地だけです（建物は対象外）。" },
+    "smart-waiting": { order: 21, confirm: false, label: "職権登記待ち（正当な理由の類型）", who: "",
+      detail: "検索用情報の申出（スマート変更登記）済みで、登記官の職権登記を待つ状態として表示します。期限を過ぎても赤表示にはしません。" },
+    "overseas": { order: 22, confirm: false, label: "海外居住：検索用情報の申出の対象外", who: "",
+      detail: "国内に住所がない方は、検索用情報の申出（スマート変更登記）の対象外です。ご自身で変更登記を申請します。" }
+  };
+  var DONE_INFO = {
+    "declared-fulfilled": "相続登記の義務は、期間内の相続人申告登記により履行したものとみなされます。権利関係は公示されないため、売却や抵当権の設定には相続登記が必要です。",
+    "registered": "相続登記は済んでいます（期限の表示はありません）。",
+    "no-division-duty": "遺産分割後の登記義務はありません（法定相続分を超えて取得しないため）。",
+    "no-duty-lost": "この物件の登記義務はありません（分割で取得しないため）。",
+    "out-of-scope": "相続人以外への遺贈は、不動産登記法76条の2の相続登記の義務の対象外です。登録免許税の税率も別のため、このツールでは計算しません。"
+  };
+  var TYPE_LABEL = { inherit: "相続登記", division: "遺産分割後の登記", address: "住所・氏名の変更登記" };
+
+  /* ---------- 登録免許税（整数・分数で計算。小数を使わない） ---------- */
+  function big(n) { return BigInt(n); }
+  function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+  function addFrac(a, b) {
+    var n = a.n * b.d + b.n * a.d, d = a.d * b.d, g = gcd(n, d);
+    return g > big(0) ? { n: n / g, d: d / g } : { n: n, d: d };
+  }
+  /** rows: { num, den, rate } の配列（rate は1,000分のいくつか）。区分（税率）ごとに課税標準を1,000円未満切捨て */
+  function computeTax(rows) {
+    if (!rows.length) return { standard: 0, tax: 0 };
+    var by = {}, rates = [];
+    rows.forEach(function (r) {
+      var k = String(r.rate);
+      if (!by[k]) { by[k] = { n: big(0), d: big(1) }; rates.push(r.rate); }
+      by[k] = addFrac(by[k], { n: r.num, d: r.den });
+    });
+    var std = big(0), raw = big(0);
+    rates.forEach(function (rt) {
+      var s = by[String(rt)];
+      var st = (s.n / s.d / big(1000)) * big(1000);
+      if (st < big(1000)) st = big(1000);
+      std += st;
+      raw += st * big(rt) / big(1000);
+    });
+    var tax = (raw / big(100)) * big(100);
+    if (tax < big(1000)) tax = big(1000);
+    return { standard: Number(std), tax: Number(tax) };
+  }
+
+  /* ---------- 全体の計算 ---------- */
+  function analyze(input) {
+    input = input || {};
+    var errors = [], warnings = [], items = [], done = [], seq = 0;
+    var empty = { ok: false, empty: true, errors: [], warnings: [], items: [], done: [], groups: [], notes: [], totals: { tax: 0, taxIfNoExempt: 0 }, props: [] };
+    var b = parseDate(input.baseDate);
+    if (!b.ok) {
+      return { ok: false, empty: false, errors: [{ prop: -1, name: "基準日", field: "baseDate", error: b.empty ? "基準日が入力されていません。" : b.error, fix: b.empty ? "基準日を入力してください（例：2026-12-25）。" : b.fix }],
+        warnings: [], items: [], done: [], groups: [], notes: [], totals: { tax: 0, taxIfNoExempt: 0 }, props: [] };
+    }
+    var base = b.iso;
+
+    /* 設定（将来値の上書き） */
+    var ci = input.config || {};
+    var cfg = { taxDeadline: DEFAULT_TAX_DEADLINE, smallRate: 0, buildingIncluded: !!ci.buildingIncluded, within3y: !!ci.within3y };
+    if (ci.taxDeadline !== undefined && norm(ci.taxDeadline) !== "") {
+      var td = parseDate(ci.taxDeadline);
+      if (td.ok) cfg.taxDeadline = td.iso; else errors.push({ prop: -1, name: "設定", field: "taxDeadline", error: td.error, fix: td.fix });
+    }
+    if (ci.smallRate !== undefined && norm(ci.smallRate) !== "") {
+      var sr = parseInt0(ci.smallRate);
+      if (sr !== null && sr <= 4) cfg.smallRate = sr; else errors.push({ prop: -1, name: "設定", field: "smallRate", error: "税率が読み取れません。", fix: "0（免税）〜4（1,000分の4）の整数で指定してください。" });
+    }
+
+    cfg.modified = cfg.taxDeadline !== DEFAULT_TAX_DEADLINE || cfg.smallRate !== 0 || cfg.buildingIncluded || cfg.within3y;
+
+    var props = input.props || [];
+    var anyContent = false;
+    var taxRows = []; /* { gkey, row } */
+    var groupInput = input.groups || {};
+
+    props.forEach(function (p, i) {
+      p = p || {};
+      var name = norm(p.name) !== "" ? String(p.name).trim() : "物件" + (i + 1);
+      var cause = p.cause || "inherit", status = p.status || "none", divResult = p.divResult || "";
+      var smart = p.smart || "none";
+      var blank = norm(p.known) === "" && norm(p.declDate) === "" && norm(p.divDate) === "" && norm(p.changeDate) === "" &&
+        norm(p.value) === "" && norm(p.shareNum) === "" && norm(p.shareDen) === "" && norm(p.startDate) === "" &&
+        status === "none" && divResult === "" && !p.successive && cause === "inherit" && smart === "none" && !p.overseas;
+      if (blank) return;
+      anyContent = true;
+      function perr(field, error, fix) { errors.push({ prop: i, name: name, field: field, error: error, fix: fix }); }
+      function rdate(field, raw) {
+        var r = parseDate(raw);
+        if (r.ok) return r.iso;
+        if (!r.empty) perr(field, r.error, r.fix);
+        return null;
+      }
+      var land = p.kind !== "building";
+
+      /* 日付の読み取りと検証 */
+      var known = rdate("known", p.known);
+      if (known && known > base) { perr("known", "知った日（" + formatDate(known) + "）が基準日より後です。", "基準日以前の日付を入力するか、基準日を直してください。"); known = null; }
+      var div = rdate("divDate", p.divDate);
+      if (div && div > base) { perr("divDate", "分割成立日（" + formatDate(div) + "）が基準日より後です。", "成立済みの日付を入力するか、基準日を直してください。"); div = null; }
+      if (norm(p.divDate) !== "" && divResult === "") { perr("divResult", "分割での取得の区分が選ばれていません。", "取得した・取得しないのどれかを選んでください。"); div = null; }
+      if (norm(p.divDate) === "" && divResult !== "") { perr("divDate", "分割成立日が入力されていません。", "分割成立日を入力するか、取得の区分を「分割していない」に戻してください。"); div = null; }
+      var needDecl = status === "declared" || status === "declaredStatutory";
+      var decl = null;
+      if (needDecl) {
+        decl = rdate("declDate", p.declDate);
+        if (norm(p.declDate) === "") perr("declDate", "申出日が入力されていません。", "相続人申告登記を申し出た日を入力してください。");
+        else if (decl && decl > base) { perr("declDate", "申出日（" + formatDate(decl) + "）が基準日より後です。", "申出済みの日付を入力するか、基準日を直してください。"); decl = null; }
+        else if (decl && decl < ENFORCE_INHERIT) { perr("declDate", "相続人申告登記は2024年4月1日に始まった制度です。申出日が2024年4月1日より前になっています。", "2024年4月1日以降の申出日を入力してください。"); decl = null; }
+        else if (decl && known && decl < known) { perr("declDate", "申出日が知った日より前になっています。", "申出日は、知った日と同じかそれより後の日付にしてください。"); decl = null; }
+      }
+      var change = rdate("changeDate", p.changeDate);
+      if (change && change > base) { perr("changeDate", "変更日（" + formatDate(change) + "）が基準日より後です。", "変更済みの日付を入力するか、基準日を直してください。"); change = null; }
+      var smartBad = smart === "applied" && p.overseas;
+      if (smartBad) perr("smart", "「検索用情報の申出済み」と「海外居住」は同時に選べません。", "海外居住の方は申出の対象外です。どちらか一方にしてください。");
+
+      if (known && div && div < known) warnings.push({ prop: i, name: name, code: "div-before-known", text: "分割成立日が知った日より前です。取得を知った日との関係を確かめてください（計算は続けています）。" });
+
+      function mkItem(type, t, extra) {
+        var it = { prop: i, name: name, type: type, deadline: t.date, alt: t.alt || null, transition: !!t.transition,
+          remaining: diffDays(base, t.date), overdue: false, waiting: false, ref: false,
+          substitute: type === "inherit" ? "possible" : "no", holiday: null, altHoliday: null, flags: [], prep: addDays(t.date, -PREP_DAYS), seq: seq++ };
+        it.overdue = it.remaining < 0;
+        if (t.boundary) it.flags.push("boundary-day");
+        var h = holidayInfo(t.date);
+        if (h) { it.holiday = h; it.flags.push("holiday"); if (h.predicted) it.flags.push("predicted-holiday"); }
+        if (t.alt) {
+          var ha = holidayInfo(t.alt);
+          if (ha) { it.altHoliday = ha; if (it.flags.indexOf("holiday") < 0) it.flags.push("holiday"); if (ha.predicted && it.flags.indexOf("predicted-holiday") < 0) it.flags.push("predicted-holiday"); }
+        }
+        if (extra) for (var k in extra) it[k] = extra[k];
+        items.push(it);
+        return it;
+      }
+      function addDone(code) { done.push({ prop: i, name: name, type: "inherit", code: code }); }
+
+      /* 相続登記・分割後の登記 */
+      if (cause === "otherBequest") {
+        addDone("out-of-scope");
+      } else if (known && (!needDecl || decl)) {
+        var gift = cause === "deathGift";
+        var tb = transitional(known, 3, ENFORCE_INHERIT);
+        var addInherit = function (extra) {
+          var it = mkItem("inherit", tb, extra);
+          if (gift) { it.ref = true; it.overdue = false; it.flags.push("death-gift"); }
+          return it;
+        };
+        var addDivision = function () {
+          var it = mkItem("division", transitional(div, 3, ENFORCE_INHERIT));
+          it.flags.push("mediation");
+          if (gift) { it.ref = true; it.overdue = false; }
+          return it;
+        };
+        var gets = divResult === "exceed" || divResult === "acquire";
+        if (status === "registered") {
+          addDone("registered");
+        } else if (status === "statutory" || status === "declaredStatutory") {
+          addDone("registered");
+          if (div && divResult) { if (divResult === "exceed") addDivision(); else addDone("no-division-duty"); }
+        } else if (status === "declared") {
+          var priorDiv = div && divResult && div < decl;
+          if (priorDiv) {
+            if (gets) addInherit({ priorDivision: true }); else addDone("no-duty-lost");
+          } else {
+            if (decl <= tb.date) addDone("declared-fulfilled");
+            else { var li = addInherit({ declaredLate: true }); li.flags.push("late-declaration"); }
+            if (div && divResult) {
+              if (gets) { var di = addDivision(); if (div === decl) di.flags.push("same-day"); } else addDone("no-division-duty");
+            }
+          }
+        } else {
+          if (div && divResult === "lose") addDone("no-duty-lost");
+          else addInherit({ noExtend: !!(div && gets) });
+        }
+      }
+
+      /* 住所・氏名の変更登記 */
+      if (change && !smartBad) {
+        var ta = transitional(change, 2, ENFORCE_ADDRESS);
+        var ai = mkItem("address", ta);
+        ai.flags.push("change-date");
+        if (smart === "applied") { ai.waiting = true; ai.overdue = false; ai.flags.push("smart-waiting"); }
+        if (p.overseas) ai.flags.push("overseas");
+      }
+
+      /* 登録免許税の入力 */
+      if (cause === "otherBequest" || cause === "deathGift") return;
+      var yen = parseYen(p.value);
+      if (!yen.ok && !yen.empty) perr("value", yen.error, yen.fix);
+      var sn = norm(p.shareNum), sd = norm(p.shareDen), num = 1, den = 1, shareOk = true;
+      if (sn !== "" || sd !== "") {
+        var a = parseInt0(sn), c = parseInt0(sd);
+        if (sn === "" || sd === "") { shareOk = false; perr("share", "持分の分子と分母のどちらかが空です。", "両方入力するか、両方空にしてください（例：1 と 3 で3分の1）。"); }
+        else if (a === null || c === null) { shareOk = false; perr("share", "持分は整数で入力してください。", "分子・分母に0以上の整数を入れてください（例：1 と 3）。"); }
+        else if (c < 1 || c > 1000000) { shareOk = false; perr("share", "持分の分母が範囲外です。", "分母は1〜1,000,000の整数で入力してください。"); }
+        else if (a < 1) { shareOk = false; perr("share", "持分の分子が0です。", "分子は1以上にしてください。"); }
+        else if (a > c) { shareOk = false; perr("share", "持分の分子が分母より大きくなっています。", "分子は分母以下にしてください（例：3分の1なら 1 と 3）。"); }
+        else { num = a; den = c; }
+      }
+      var startDate = null;
+      if (cfg.within3y) startDate = rdate("startDate", p.startDate);
+      if (yen.ok && shareOk) {
+        taxRows.push({ prop: i, name: name, land: land, gkey: String(p.group || "1"), successive: !!p.successive,
+          num: big(yen.value) * big(num), den: big(den), startDate: startDate });
+      } else if (yen.empty && shareOk) {
+        taxRows.push({ prop: i, name: name, noValue: true });
+      }
+    });
+
+    if (!anyContent) return empty;
+
+    /* 申請グループごとの申請予定日 */
+    var gdates = {};
+    function groupDate(key) {
+      if (gdates[key] !== undefined) return gdates[key];
+      var raw = groupInput[key], res;
+      if (raw === undefined || norm(raw) === "") res = { date: base, assumed: true };
+      else {
+        var r = parseDate(raw);
+        if (r.ok) res = { date: r.iso, assumed: false };
+        else { errors.push({ prop: -1, name: "申請" + key, group: key, field: "applyDate", error: r.error, fix: r.fix }); res = null; }
+      }
+      gdates[key] = res;
+      return res;
+    }
+
+    var groupMap = {}, groupOrder = [];
+    var anyValue = taxRows.some(function (r) { return !r.noValue; });
+    taxRows.forEach(function (tr) {
+      if (tr.noValue) {
+        if (anyValue) warnings.push({ prop: tr.prop, name: tr.name, code: "no-value", text: "評価額が未入力のため、税額に含めていません。" });
+        return;
+      }
+      var gd = groupDate(tr.gkey);
+      if (!gd) return;
+      var apply = gd.date;
+      var near = apply >= addDays(cfg.taxDeadline, -30) && apply <= cfg.taxDeadline;
+      var timingOk = apply <= cfg.taxDeadline;
+      var eligibleType = tr.land || cfg.buildingIncluded;
+      function mkRow(reg) {
+        var floorV = Number(tr.num / tr.den);
+        return { prop: tr.prop, name: tr.name, reg: reg, land: tr.land, value: floorV, exempt: null, flags: [], num: tr.num, den: tr.den, rate: 4, ifTaxable: 0 };
+      }
+      /* 主たる登記（相続登記） */
+      var row = mkRow("main");
+      if (!eligibleType) row.flags.push("building-not-exempt");
+      else {
+        var within = tr.num <= big(1000000) * tr.den;
+        var trunc = !within && (tr.num / tr.den / big(1000)) * big(1000) <= big(1000000);
+        var term = true;
+        if (cfg.within3y) {
+          if (!tr.startDate) { term = false; row.flags.push("start-missing"); }
+          else term = apply <= deadline(tr.startDate, 3);
+        }
+        if (within && timingOk && term) {
+          row.exempt = cfg.smallRate === 0 ? "small" : "reduced";
+          if (cfg.smallRate !== 0) row.rate = cfg.smallRate;
+          if (near) row.flags.push("exempt-timing");
+        }
+        if (trunc && timingOk && term) row.flags.push("trunc-basis");
+        if (!timingOk && (within || trunc)) row.flags.push("future-law");
+      }
+      row.ifTaxable = computeTax([{ num: tr.num, den: tr.den, rate: 4 }]).tax;
+      var gk = "m" + tr.gkey;
+      if (!groupMap[gk]) { groupMap[gk] = { key: tr.gkey, label: "申請" + tr.gkey, reg: "main", applyDate: apply, assumed: gd.assumed, rows: [] }; groupOrder.push(gk); }
+      groupMap[gk].rows.push(row);
+      /* 数次相続の中間登記（別の申請として扱う） */
+      if (tr.successive) {
+        var irow = mkRow("intermediate");
+        if (!eligibleType) irow.flags.push("building-not-exempt");
+        else if (timingOk) { irow.exempt = "successive"; irow.rate = 4; if (near) irow.flags.push("exempt-timing"); }
+        else irow.flags.push("future-law");
+        irow.ifTaxable = row.ifTaxable;
+        var ik = "i" + tr.prop;
+        groupMap[ik] = { key: ik, label: "数次相続の中間登記（" + tr.name + "）", reg: "intermediate", applyDate: apply, assumed: gd.assumed, rows: [irow] };
+        groupOrder.push(ik);
+      }
+    });
+
+    var groups = [];
+    groupOrder.sort(function (x, y) {
+      var gx = groupMap[x], gy = groupMap[y];
+      if (gx.reg !== gy.reg) return gx.reg === "main" ? -1 : 1;
+      return gx.reg === "main" ? (gx.key < gy.key ? -1 : gx.key > gy.key ? 1 : 0) : 0;
+    });
+    var totals = { tax: 0, taxIfNoExempt: 0 };
+    groupOrder.forEach(function (k) {
+      var g = groupMap[k];
+      var taxable = g.rows.filter(function (r) { return r.exempt === null || r.exempt === "reduced"; });
+      var calc = computeTax(taxable.map(function (r) { return { num: r.num, den: r.den, rate: r.rate }; }));
+      var calcAll = computeTax(g.rows.map(function (r) { return { num: r.num, den: r.den, rate: 4 }; }));
+      g.members = g.rows.map(function (r) { return r.prop; });
+      g.standard = calc.standard; g.tax = taxable.length ? calc.tax : 0;
+      g.taxIfNoExempt = calcAll.tax;
+      g.flags = [];
+      g.rows.forEach(function (r) { r.flags.forEach(function (f) { if (g.flags.indexOf(f) < 0) g.flags.push(f); }); });
+      var lands = g.rows.filter(function (r) { return r.land; }).length;
+      var small = g.rows.some(function (r) { return r.exempt === "small" || r.exempt === "reduced"; });
+      if (g.reg === "main" && lands >= 2 && small) g.flags.push("unit-per-parcel");
+      var rr = g.rows.filter(function (r) { return r.exempt === "reduced"; })[0];
+      g.reducedRate = rr ? rr.rate : null;
+      if (cfg.modified) g.flags.push("config-modified");
+      g.rows.forEach(function (r) { delete r.num; delete r.den; delete r.rate; });
+      totals.tax += g.tax; totals.taxIfNoExempt += g.taxIfNoExempt;
+      groups.push(g);
+    });
+
+    items.sort(function (x, y) { return x.deadline < y.deadline ? -1 : x.deadline > y.deadline ? 1 : x.seq - y.seq; });
+    var nearest = null;
+    for (var q = 0; q < items.length; q++) if (!items[q].waiting && !items[q].ref) { nearest = items[q]; break; }
+    var notes = [];
+    if (items.length) notes.push("mail");
+    if (groups.length) notes.push("appraisal");
+    if (groups.some(function (g) { return g.flags.indexOf("future-law") >= 0; })) notes.push("future-law");
+    return { ok: true, empty: false, base: base, config: cfg, errors: errors, warnings: warnings, items: items, nearest: nearest,
+      done: done, groups: groups, totals: totals, notes: notes };
+  }
+
+  /* ---------- コピー用の文章（要確認と確認先も残す） ---------- */
+  function copyText(r) {
+    var L = [];
+    L.push("相続登記・住所等変更登記 期限一覧（基準日 " + formatDate(r.base) + "）");
+    L.push("※目安です。最終判断は管轄法務局にご確認ください。");
+    var used = {};
+    function flagLines(flags, indent) {
+      flags.slice().sort(function (a, b) { return FLAG_INFO[a].order - FLAG_INFO[b].order; }).forEach(function (f) {
+        var info = FLAG_INFO[f];
+        if (!info.confirm) { L.push(indent + "注：" + info.label); return; }
+        used[f] = true;
+        L.push(indent + "要確認：" + info.label + "（確認先：" + info.who + "）");
+      });
+    }
+    if (r.items.length) {
+      L.push(""); L.push("■ 期限（早い順）");
+      r.items.forEach(function (it, n) {
+        var rem = it.waiting ? "職権登記待ち" : it.ref ? "参考" : it.remaining > 0 ? "あと" + it.remaining + "日" : it.remaining === 0 ? "今日が期限" : "期限超過" + (-it.remaining) + "日";
+        L.push((n + 1) + ". " + it.name + "｜" + TYPE_LABEL[it.type] + "｜" + formatDate(it.deadline) + "｜" + rem);
+        if (it.alt) L.push("   別の読み：" + formatDate(it.alt));
+        if (it.holiday) L.push("   期限日は休日（" + it.holiday.reasons.join("・") + "）。繰延べなしの日付を期限として表示。休日法が適用されれば翌開庁日 " + formatDate(it.holiday.next) + " まで");
+        if (it.altHoliday) L.push("   別の読みの日も休日（" + it.altHoliday.reasons.join("・") + "）。翌開庁日 " + formatDate(it.altHoliday.next));
+        if (it.declaredLate) L.push("   相続人申告登記は期限後の申出です（期限を守ったとは扱いません）");
+        flagLines(it.flags, "   ");
+      });
+    }
+    if (r.done.length) {
+      L.push(""); L.push("■ 期限の表示がないもの");
+      r.done.forEach(function (d) { L.push("- " + d.name + "：" + DONE_INFO[d.code]); });
+    }
+    if (r.groups.length) {
+      L.push(""); L.push("■ 登録免許税");
+      r.groups.forEach(function (g) {
+        L.push(g.label + "（申請予定日 " + formatDate(g.applyDate) + (g.assumed ? "＝基準日で仮置き" : "") + "）：" + formatYen(g.tax) + "（課税標準 " + formatYen(g.standard) + "）");
+        g.rows.forEach(function (rw) {
+          var st = rw.exempt === "successive" ? "免税（数次相続の中間登記）" : rw.exempt === "small" ? (rw.land ? "免税（100万円以下の土地）" : "免税（100万円以下の建物・設定）") : rw.exempt === "reduced" ? "軽減税率（設定）" : "課税";
+          L.push("   - " + rw.name + "（" + (rw.land ? "土地" : "建物") + "）価額 " + formatYen(rw.value) + "：" + st + (rw.exempt ? "／免税を受けられない場合 " + formatYen(rw.ifTaxable) : ""));
+        });
+        flagLines(g.flags, "   ");
+        if (g.taxIfNoExempt !== g.tax) L.push("   免税を受けられない場合の税額：" + formatYen(g.taxIfNoExempt));
+      });
+      L.push("合計：" + formatYen(r.totals.tax) + (r.totals.taxIfNoExempt !== r.totals.tax ? "（免税を受けられない場合 " + formatYen(r.totals.taxIfNoExempt) + "）" : ""));
+    }
+    r.notes.forEach(function (f) { if (!used[f]) flagLines([f], ""); });
+    return L.join("\n");
+  }
+
+  return {
+    parseDate: parseDate, parseYen: parseYen, deadline: deadline, transitional: transitional, diffDays: diffDays,
+    weekday: weekday, addDays: addDays, holidayInfo: holidayInfo, formatDate: formatDate, formatYen: formatYen,
+    analyze: analyze, copyText: copyText, FLAG_INFO: FLAG_INFO, DONE_INFO: DONE_INFO, TYPE_LABEL: TYPE_LABEL, computeTax: computeTax
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "inheritance-registration-deadline-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  function blankProp() {
+    return { name: "", kind: "land", cause: "inherit", known: "", status: "none", declDate: "", divDate: "", divResult: "",
+      changeDate: "", smart: "", value: "", shareNum: "", shareDen: "", successive: false, group: "1", startDate: "" };
+  }
+  var state = { baseDate: todayIso(), config: { taxDeadline: "2027-03-31", smallRate: "0", buildingIncluded: false, within3y: false }, props: [blankProp()], groups: {} };
+  var last = null;
+
+  var OPT = {
+    kind: [["land", "土地"], ["building", "建物"]],
+    cause: [["inherit", "相続（遺産分割・遺言を含む）"], ["heirBequest", "相続人への遺贈"], ["otherBequest", "相続人以外への遺贈"], ["deathGift", "死因贈与"]],
+    status: [["none", "まだ登記していない"], ["statutory", "法定相続分で相続登記を済ませた"], ["declared", "相続人申告登記を済ませた"], ["declaredStatutory", "申告登記のあと、法定相続分で登記を済ませた"], ["registered", "分割・遺言どおりの相続登記を済ませた"]],
+    divResult: [["", "分割していない（または未定）"], ["exceed", "法定相続分を超えて取得した"], ["acquire", "取得した（法定相続分の範囲内）"], ["lose", "取得しない（他の人が取得）"]],
+    smart: [["", "していない"], ["applied", "申出済み（国内に住所がある）"], ["overseas", "海外に住んでいる（申出の対象外）"]],
+    group: [["1", "申請1"], ["2", "申請2"], ["3", "申請3"], ["4", "申請4"], ["5", "申請5"]]
+  };
+  function select(id, key, val) {
+    var h = '<select id="' + id + '" data-k="' + key + '">';
+    OPT[key].forEach(function (o) { h += '<option value="' + o[0] + '"' + (o[0] === val ? " selected" : "") + ">" + esc(o[1]) + "</option>"; });
+    return h + "</select>";
+  }
+  function textField(i, key, label, ph, hint, extra) {
+    var id = "p" + i + "-" + key;
+    return '<div class="field' + (extra || "") + '" data-f="' + key + '"><label for="' + id + '">' + label + '</label>' +
+      '<input id="' + id + '" data-k="' + key + '" type="text" inputmode="' + (key === "value" ? "numeric" : "numeric") + '" autocomplete="off" placeholder="' + esc(ph) + '" aria-describedby="e-' + id + '" value="' + esc(state.props[i][key]) + '">' +
+      (hint ? '<p class="hint">' + hint + "</p>" : "") + '<p class="err" id="e-' + id + '" role="alert" hidden></p></div>';
+  }
+  function cardHtml(i) {
+    var p = state.props[i];
+    var id = function (k) { return "p" + i + "-" + k; };
+    var h = '<div class="prop" data-i="' + i + '">';
+    h += '<div class="prop-head"><span class="no">物件' + (i + 1) + '</span><input id="' + id("name") + '" data-k="name" type="text" autocomplete="off" placeholder="物件名（任意）" aria-label="物件' + (i + 1) + 'の名前" value="' + esc(p.name) + '">' +
+      '<button type="button" class="btn danger" data-del="' + i + '" aria-label="物件' + (i + 1) + 'を削除">削除</button></div>';
+    h += '<div class="grid">';
+    h += '<div class="field"><label for="' + id("kind") + '">種類</label>' + select(id("kind"), "kind", p.kind) + "</div>";
+    h += '<div class="field"><label for="' + id("cause") + '">取得の原因</label>' + select(id("cause"), "cause", p.cause) + "</div>";
+    h += textField(i, "known", "相続の開始と取得を知った日", "例：2024-10-15", "自分のために相続が開始したことと、この不動産を取得したことを知った日です。物件ごとに違うことがあります。");
+    h += '<div class="field"><label for="' + id("status") + '">登記の状態</label>' + select(id("status"), "status", p.status) + "</div>";
+    h += textField(i, "declDate", "相続人申告登記を申し出た日", "例：2025-08-01", "", " js-decl");
+    h += "</div>";
+    h += '<div class="sub-h">遺産分割をした場合</div><div class="grid">';
+    h += textField(i, "divDate", "分割が成立した日", "例：2026-03-20", "調停・審判の場合は、成立日・確定日を入れて法務局にご確認ください。");
+    h += '<div class="field" data-f="divResult"><label for="' + id("divResult") + '">分割でこの物件を</label>' + select(id("divResult"), "divResult", p.divResult) + '<p class="err" id="e-' + id("divResult") + '" role="alert" hidden></p></div>';
+    h += "</div>";
+    h += '<div class="sub-h">住所・氏名が変わった場合（所有者として登記されている人）</div><div class="grid">';
+    h += textField(i, "changeDate", "変更があった日", "例：2025-09-01", "住民票・戸籍に記載された変更日を入れてください。");
+    h += '<div class="field" data-f="smart"><label for="' + id("smart") + '">検索用情報の申出（スマート変更登記）</label>' + select(id("smart"), "smart", p.smart) + '<p class="err" id="e-' + id("smart") + '" role="alert" hidden></p></div>';
+    h += "</div>";
+    h += '<div class="sub-h">登録免許税</div><div class="grid">';
+    h += textField(i, "value", "評価額（固定資産税評価額）", "例：5,000,000　または　500万円", "固定資産税の通知書の「評価額」です。評価額がない場合は法務局にご確認ください。");
+    h += '<div class="field" data-f="share"><label for="' + id("shareNum") + '">持分（分子／分母。空なら全部）</label><div class="share-row">' +
+      '<input id="' + id("shareNum") + '" data-k="shareNum" type="text" inputmode="numeric" autocomplete="off" placeholder="1" aria-label="持分の分子" aria-describedby="e-' + id("share") + '" value="' + esc(p.shareNum) + '"><span>／</span>' +
+      '<input id="' + id("shareDen") + '" data-k="shareDen" type="text" inputmode="numeric" autocomplete="off" placeholder="3" aria-label="持分の分母" aria-describedby="e-' + id("share") + '" value="' + esc(p.shareDen) + '"></div>' +
+      '<p class="err" id="e-' + id("share") + '" role="alert" hidden></p></div>';
+    h += '<div class="field"><label for="' + id("group") + '">同じ申請書で申請する組</label>' + select(id("group"), "group", p.group) + '<p class="hint">同じ組は1つの申請として税額を合算します。</p></div>';
+    h += '<div class="field js-start" data-f="startDate"><label for="' + id("startDate") + '">相続開始日（設定で3年要件を使う時）</label><input id="' + id("startDate") + '" data-k="startDate" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2024-06-01" aria-describedby="e-' + id("startDate") + '" value="' + esc(p.startDate) + '"><p class="err" id="e-' + id("startDate") + '" role="alert" hidden></p></div>';
+    h += '<div class="field wide"><label class="check"><input type="checkbox" id="' + id("successive") + '" data-k="successive"' + (p.successive ? " checked" : "") + '>数次相続（相続登記をする前に相続人の一人が亡くなり、中間の人の名義にする登記も同時に申請する）</label><p class="hint">中間の登記は、申請人が違うため別の申請として計算します（土地は免税の対象）。</p></div>';
+    h += "</div></div>";
+    return h;
+  }
+  function buildCards() {
+    $("props").innerHTML = state.props.map(function (_, i) { return cardHtml(i); }).join("");
+    refreshVis();
+  }
+  function refreshVis() {
+    state.props.forEach(function (p, i) {
+      var card = document.querySelector('.prop[data-i="' + i + '"]');
+      if (!card) return;
+      var d = card.querySelector(".js-decl");
+      d.hidden = !(p.status === "declared" || p.status === "declaredStatutory");
+      card.querySelector(".js-start").hidden = !state.config.within3y;
+    });
+    var used = {};
+    state.props.forEach(function (p) { used[p.group || "1"] = true; });
+    var keys = Object.keys(used).sort();
+    var anyValue = state.props.some(function (p) { return String(p.value).trim() !== ""; });
+    $("groupBox").hidden = !anyValue;
+    var h = "";
+    keys.forEach(function (k) {
+      h += '<div class="field" data-f="g' + k + '"><label for="g-' + k + '">申請' + k + 'の予定日（空なら基準日）</label><input id="g-' + k + '" data-g="' + k + '" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027-02-01" aria-describedby="e-g-' + k + '" value="' + esc(state.groups[k] || "") + '"><p class="err" id="e-g-' + k + '" role="alert" hidden></p></div>';
+    });
+    var cur = $("groupDates");
+    if (cur.getAttribute("data-keys") !== keys.join(",")) { cur.innerHTML = h; cur.setAttribute("data-keys", keys.join(",")); }
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ config: state.config, props: state.props, groups: state.groups })); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && Array.isArray(v.props) && v.props.length) {
+        state.props = v.props.slice(0, 20).map(function (p) { var b = blankProp(); for (var k in b) if (p && p[k] !== undefined) b[k] = p[k]; return b; });
+        if (v.config) for (var c in state.config) if (v.config[c] !== undefined) state.config[c] = v.config[c];
+        if (v.groups) state.groups = v.groups;
+      }
+    } catch (e) {}
+  }
+
+  function buildInput() {
+    return {
+      baseDate: state.baseDate,
+      config: { taxDeadline: state.config.taxDeadline, smallRate: state.config.smallRate, buildingIncluded: state.config.buildingIncluded, within3y: state.config.within3y },
+      props: state.props.map(function (p) {
+        var q = {}; for (var k in p) q[k] = p[k];
+        q.overseas = p.smart === "overseas"; q.smart = p.smart === "applied" ? "applied" : "none";
+        return q;
+      }),
+      groups: state.groups
+    };
+  }
+
+  /* ---------- 結果の表示 ---------- */
+  var FIELD_INPUT = { share: "shareNum" };
+  function showErrors(r) {
+    var els = document.querySelectorAll("[id^='e-']");
+    for (var i = 0; i < els.length; i++) { els[i].hidden = true; els[i].textContent = ""; }
+    var inv = document.querySelectorAll("[aria-invalid]");
+    for (var j = 0; j < inv.length; j++) inv[j].removeAttribute("aria-invalid");
+    (r.errors || []).forEach(function (e) {
+      var eid, iid;
+      if (e.prop >= 0) { eid = "e-p" + e.prop + "-" + e.field; iid = "p" + e.prop + "-" + (FIELD_INPUT[e.field] || e.field); }
+      else if (e.field === "applyDate") { eid = "e-g-" + e.group; iid = "g-" + e.group; }
+      else if (e.field === "baseDate") { eid = "e-base"; iid = "baseDate"; }
+      else if (e.field === "taxDeadline") { eid = "e-cfg-taxDeadline"; iid = "cfgDeadline"; }
+      else { eid = "e-cfg-" + e.field; iid = "cfgRate"; }
+      var el = $(eid), inp = $(iid);
+      if (el && el.hidden) { el.textContent = e.error + e.fix; el.hidden = false; }
+      if (inp) inp.setAttribute("aria-invalid", "true");
+    });
+  }
+  function flagHtml(f) {
+    var info = C.FLAG_INFO[f];
+    if (!info) return "";
+    if (!info.confirm) return '<p class="line"><b>注：</b>' + esc(info.label) + "。" + esc(info.detail) + "</p>";
+    return '<details class="flag"><summary><span><b>要確認</b> ' + esc(info.label) + "｜確認先：" + esc(info.who) + "</span></summary><p>" + esc(info.detail) + "</p></details>";
+  }
+  function sortFlags(fl) { return fl.slice().sort(function (a, b) { return C.FLAG_INFO[a].order - C.FLAG_INFO[b].order; }); }
+
+  function itemHtml(it) {
+    var cls = it.waiting ? "waiting" : it.ref ? "ref" : it.overdue ? "overdue" : "";
+    var rem = it.waiting ? "職権登記待ち" : it.ref ? "参考" : it.remaining > 0 ? "あと" + it.remaining + "日" : it.remaining === 0 ? "今日が期限" : "期限超過 " + (-it.remaining) + "日";
+    var ds = C.formatDate(it.deadline), wd = ds.slice(ds.indexOf("（"));
+    var h = '<li class="row ' + cls + '"><div class="row-top"><div><span class="d">' + esc(ds.slice(0, ds.indexOf("（"))) + '</span><span class="wd">' + esc(wd) + '</span></div><div class="remain">' + esc(rem) + "</div></div>";
+    h += '<div class="row-main"><b>' + esc(it.name) + '</b>　<span class="badge">' + esc(C.TYPE_LABEL[it.type]) + "</span>";
+    if (!it.overdue) h += it.type === "inherit" ? '<span class="badge ok">期限内なら相続人申告登記で代替：可</span>' : '<span class="badge gray">相続人申告登記で代替：不可</span>';
+    if (it.overdue) h += '<span class="badge red">期限超過</span>';
+    h += "</div>";
+    var ann = it.type === "address" ? "2026年4月1日" : "2024年4月1日", yrs = it.type === "address" ? "2年" : "3年";
+    if (it.transition) h += '<p class="line">施行日（' + ann + "）より前の事実のため、施行日から" + yrs + "で数えています。</p>";
+    if (it.alt) h += '<p class="line">別の読み：知った（変更があった）日の翌日から数えると <b>' + esc(C.formatDate(it.alt)) + "</b>。表示の期限は安全側（早い方）です。</p>";
+    if (it.holiday) {
+      h += '<p class="line">期限の日は休日（' + esc(it.holiday.reasons.join("・")) + "）です。繰延べなし＝この日が期限として表示しています。休日法が適用されれば、翌開庁日 <b>" + esc(C.formatDate(it.holiday.next)) + "</b> まで（要確認）。</p>";
+    }
+    if (it.altHoliday) h += '<p class="line">別の読みの日も休日（' + esc(it.altHoliday.reasons.join("・")) + "）。翌開庁日は " + esc(C.formatDate(it.altHoliday.next)) + "。</p>";
+    if (it.noExtend) h += '<p class="line">遺産分割をしても、期限は延びません（登記も申出もせずに分割したため、知った日から3年のままです）。分割の結果で登記すれば義務を果たせます。</p>';
+    if (it.priorDivision) h += '<p class="line">申出より前の遺産分割で取得した分は、相続人申告登記では義務を果たせません。分割の結果での相続登記が必要です。</p>';
+    if (it.declaredLate) h += '<p class="line">相続人申告登記は期限後の申出です。「期限を守った」とは表示しません。</p>';
+    if (!it.waiting && !it.ref && it.remaining >= 0) h += '<p class="line">準備開始の目安：' + esc(C.formatDate(it.prep)) + "（期限の90日前。戸籍の収集などの目安で、このツールの設定値です）</p>";
+    sortFlags(it.flags).forEach(function (f) { if (f !== "mail") h += flagHtml(f); });
+    return h + "</li>";
+  }
+
+  function taxHtml(r) {
+    if (!r.groups.length) return '<p class="empty">評価額を入れると、申請ごとの税額と免税の判定が出ます。</p>';
+    var h = "";
+    r.groups.forEach(function (g) {
+      h += '<div class="tgroup"><h3><span>' + esc(g.label) + '</span><span class="amt">' + esc(C.formatYen(g.tax)) + "</span></h3>";
+      h += '<p class="line">申請予定日：' + esc(C.formatDate(g.applyDate)) + (g.assumed ? "（未入力のため基準日で計算）" : "") + "</p>";
+      g.rows.forEach(function (rw) {
+        var badge = rw.exempt === "successive" ? '<span class="badge ok">免税：数次相続の中間登記</span>' : rw.exempt === "small" ? '<span class="badge ok">' + (rw.land ? "免税：100万円以下の土地" : "免税：100万円以下の建物（設定）") + "</span>" :
+          rw.exempt === "reduced" ? '<span class="badge warn">' + (rw.land ? "少額土地の軽減税率（設定）" : "少額建物の軽減税率（設定）") + "</span>" : rw.flags.indexOf("building-not-exempt") >= 0 ? '<span class="badge gray">免税の対象外（建物）</span>' : '<span class="badge gray">課税</span>';
+        h += '<div class="trow"><span class="nm">' + esc(rw.name) + "（" + (rw.land ? "土地" : "建物") + "）</span><span>価額 " + esc(C.formatYen(rw.value)) + "</span>" + badge + "</div>";
+        if (rw.exempt) h += '<p class="line">免税を受けられない場合、この物件だけなら ' + esc(C.formatYen(rw.ifTaxable)) + "。</p>";
+      });
+      h += '<p class="line">課税標準 ' + esc(C.formatYen(g.standard)) + "（価額×持分を合算し1,000円未満切捨て）→ 税額 " + esc(C.formatYen(g.tax)) + "（" + (g.reducedRate ? "税率：軽減対象は1,000分の" + g.reducedRate + "（設定）、その他は1,000分の4" : "税率1,000分の4") + "・100円未満切捨て・最低1,000円）</p>";
+      if (g.taxIfNoExempt !== g.tax) h += '<p class="line"><b>免税を受けられない場合の税額：' + esc(C.formatYen(g.taxIfNoExempt)) + "</b></p>";
+      sortFlags(g.flags).forEach(function (f) { if (f !== "building-not-exempt") h += flagHtml(f); });
+      h += "</div>";
+    });
+    h += '<div class="total"><span>登録免許税の合計</span><span class="amt">' + esc(C.formatYen(r.totals.tax)) + "</span></div>";
+    if (r.totals.taxIfNoExempt !== r.totals.tax) h += '<p class="line">免税を受けられない場合の合計：<b>' + esc(C.formatYen(r.totals.taxIfNoExempt)) + "</b></p>";
+    return h;
+  }
+
+  function notesHtml(r) {
+    var h = "";
+    (r.warnings || []).forEach(function (w) { h += "<p><b>" + esc(w.name) + "：</b>" + esc(w.text) + "</p>"; });
+    ["mail", "appraisal", "future-law"].forEach(function (f) {
+      if (f === "mail" || r.notes && r.notes.indexOf(f) >= 0) h += flagHtml(f);
+    });
+    h += "<p>期限を過ぎると、正当な理由がない場合に、相続登記は10万円以下、住所等変更は5万円以下の過料の対象となる可能性があります（金額は裁判所が判断）。まず法務局から催告があり、催告に応じて申請すれば裁判所への通知はされないとされています。</p>";
+    h += "<p>周辺の期限（このツールでは計算しません）：相続放棄は知った時から3か月以内、準確定申告は4か月以内、相続税の申告は10か月以内です。物件の把握には「所有不動産記録証明制度」（手数料 書面1,600円・オンライン郵送交付1,500円・オンライン窓口交付1,470円）が使えます。</p>";
+    return h;
+  }
+
+  function render(skipSave) {
+    var r = C.analyze(buildInput());
+    last = r;
+    showErrors(r);
+    var copy = $("copy");
+    if (r.empty || !r.base) {
+      $("resList").innerHTML = '<p class="empty">知った日などを入力すると、ここに期限が早い順に並びます。</p>';
+      $("resDone").innerHTML = "";
+      $("resTax").innerHTML = '<p class="empty">評価額を入れると、申請ごとの税額と免税の判定が出ます。</p>';
+      $("resNotes").innerHTML = notesHtml({ warnings: [], notes: [] });
+      copy.disabled = true;
+    } else {
+      $("resList").innerHTML = r.items.length ? '<ol class="rows">' + r.items.map(itemHtml).join("") + "</ol>" : '<p class="empty">期限が表示される入力がまだありません（日付が正しく入力されると並びます）。</p>';
+      $("resDone").innerHTML = r.done.length ? '<ul class="done-list">' + r.done.map(function (d) { return "<li><b>" + esc(d.name) + "：</b>" + esc(C.DONE_INFO[d.code]) + "</li>"; }).join("") + "</ul>" : "";
+      $("resTax").innerHTML = taxHtml(r);
+      $("resNotes").innerHTML = notesHtml(r);
+      copy.disabled = !(r.items.length || r.groups.length);
+    }
+    if (!skipSave) save();
+  }
+
+  /* ---------- イベント ---------- */
+  function onField(e) {
+    var t = e.target;
+    if (t.id === "baseDate") { state.baseDate = t.value; render(); return; }
+    if (t.id === "cfgDeadline") { state.config.taxDeadline = t.value; render(); return; }
+    if (t.id === "cfgRate") { state.config.smallRate = t.value; render(); return; }
+    if (t.id === "cfgBuilding") { state.config.buildingIncluded = t.checked; render(); return; }
+    if (t.id === "cfgWithin3y") { state.config.within3y = t.checked; refreshVis(); render(); return; }
+    var g = t.getAttribute && t.getAttribute("data-g");
+    if (g) { state.groups[g] = t.value; render(); return; }
+    var k = t.getAttribute && t.getAttribute("data-k");
+    var card = t.closest && t.closest(".prop");
+    if (!k || !card) return;
+    var i = +card.getAttribute("data-i");
+    state.props[i][k] = t.type === "checkbox" ? t.checked : t.value;
+    if (k === "status" || k === "group" || k === "value") refreshVis();
+    render();
+  }
+  $("props").addEventListener("input", onField);
+  $("props").addEventListener("change", onField);
+  $("groupDates").addEventListener("input", onField);
+  ["baseDate", "cfgDeadline"].forEach(function (id) { $(id).addEventListener("input", onField); });
+  ["cfgRate", "cfgBuilding", "cfgWithin3y"].forEach(function (id) { $(id).addEventListener("change", onField); });
+  $("props").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-del]");
+    if (!b) return;
+    var i = +b.getAttribute("data-del");
+    state.props.splice(i, 1);
+    if (!state.props.length) state.props.push(blankProp());
+    buildCards(); render();
+  });
+  $("addProp").addEventListener("click", function () {
+    if (state.props.length >= 20) return;
+    state.props.push(blankProp()); buildCards(); render();
+    var el = $("p" + (state.props.length - 1) + "-name"); if (el) el.focus();
+  });
+  $("clearAll").addEventListener("click", function () {
+    state.props = [blankProp()]; state.groups = {}; buildCards(); render();
+  });
+  $("example").addEventListener("click", function () {
+    var a = blankProp(), b = blankProp(), c = blankProp();
+    a.name = "自宅の土地"; a.known = "2023-06-10"; a.value = "12,345,678"; a.changeDate = "2025-09-01";
+    b.name = "山林（小さな土地）"; b.known = "2024-10-15"; b.value = "900,000";
+    c.name = "自宅の建物"; c.kind = "building"; c.known = "2023-06-10"; c.value = "3,200,000";
+    state.props = [a, b, c]; state.groups = { "1": "2027-02-01" };
+    buildCards(); render();
+  });
+  $("copy").addEventListener("click", function () {
+    if (!last || !last.base) return;
+    var text = C.copyText(last), btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  if (window.innerWidth <= 600) $("taxBox").open = false;
+  load();
+  $("baseDate").value = state.baseDate;
+  $("cfgDeadline").value = state.config.taxDeadline;
+  $("cfgRate").value = String(state.config.smallRate);
+  $("cfgBuilding").checked = !!state.config.buildingIncluded;
+  $("cfgWithin3y").checked = !!state.config.within3y;
+  buildCards();
+  render(true);
+})();
+</script>
+</body>
+</html>
