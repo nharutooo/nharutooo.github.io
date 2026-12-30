@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>取適法の対象判定・支払期日60日・遅延利息を計算（無料）</title>
+<meta name="description" content="取適法（旧下請法）の対象か、支払期日の60日目は何日か、月末締めの最長日数、手形・でんさいの可否、遅延利息（年14.6%）までを1画面で計算します。">
+<link rel="canonical" href="https://nhonyx.com/toriteki-act-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="取適法の対象判定・支払期日60日・遅延利息を計算">
+<meta property="og:description" content="取適法（旧下請法）の対象か、支払期日の60日目は何日か、月末締めの最長日数、手形・でんさいの可否、遅延利息（年14.6%）までを1画面で計算します。">
+<meta property="og:url" content="https://nhonyx.com/toriteki-act-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #8a5300; --warn-bg: #fff4d6; --ng: #b3261e; --ng-bg: #fdecea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b2e21; --warn: #fdd663; --warn-bg: #3a3017; --ng: #f28b82; --ng-bg: #3b1f1e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; }
+  details.step { border-top: 1px solid var(--line); padding: 4px 0; }
+  details.step:first-of-type { border-top: 0; }
+  details.step > summary {
+    list-style: none; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px;
+    font-size: 18px; font-weight: 700; padding: 6px 0;
+  }
+  details.step > summary::-webkit-details-marker { display: none; }
+  details.step > summary::after { content: "▾"; margin-left: auto; color: var(--sub); font-weight: 400; padding-right: 4px; }
+  details.step:not([open]) > summary::after { content: "▸"; }
+  .num { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 14px; flex: none; }
+  .field { margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 10px; }
+  .nw { white-space: nowrap; }
+  #sumbar span { white-space: nowrap; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 9px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1.5l6 6 6-6' fill='none' stroke='%237a838e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  input[type="text"] { padding-right: 18px; }
+  @media (max-width: 480px) { select { font-size: 16px; } }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+  .chk { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 400; cursor: pointer; font-size: 15px; margin: 0; }
+  .chk input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+  .box { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+  .box > .box-title { font-weight: 700; margin: 0 0 8px; font-size: 15px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .red-row { border: 1px dashed var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  #sumbar {
+    position: sticky; top: 0; z-index: 5; margin: 0 0 12px; padding: 8px 14px; border-radius: 12px;
+    background: var(--accent); color: var(--card); display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: baseline; font-size: 15px;
+  }
+  #sumbar b { font-size: 16px; }
+  #sumbar .k { opacity: .85; font-size: 13px; margin-right: 4px; }
+  .verdict { border-radius: 12px; padding: 14px 16px; margin: 0 0 10px; border: 2px solid var(--line); }
+  .verdict .big { font-size: 24px; font-weight: 800; line-height: 1.3; margin: 0; }
+  .verdict.in { border-color: var(--accent); background: var(--accent-weak); }
+  .verdict.out { border-color: var(--ok); background: var(--ok-bg); }
+  .verdict.maybe { border-color: var(--warn); background: var(--warn-bg); }
+  .verdict .basis { font-weight: 700; margin: 6px 0 0; font-size: 16px; }
+  .card, .field, .box, details.step { scroll-margin-top: 84px; }
+  .res-title { font-size: 18px; margin: 0 0 8px; }
+  .kv { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .kv th, .kv td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .kv th { width: 42%; color: var(--sub); font-weight: 600; }
+  .kv td b { font-size: 17px; }
+  .chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px; margin-left: 6px; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+  .chip.ng { background: var(--ng-bg); color: var(--ng); border: 1px solid var(--ng); }
+  .chip.info { background: var(--accent-weak); color: var(--accent); border: 1px solid var(--accent); }
+  .mark { font-weight: 800; font-size: 20px; margin-right: 6px; }
+  .mark.ok { color: var(--ok); } .mark.ng { color: var(--ng); } .mark.warn { color: var(--warn); }
+  ul.plain { margin: 6px 0; padding-left: 20px; }
+  ul.plain li { margin: 3px 0; }
+  .notes { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; }
+  .notes li { padding: 8px 0; border-top: 1px solid var(--line); }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: 6px; margin-right: 6px; background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+  .badge.ref { background: var(--accent-weak); color: var(--accent); border-color: var(--accent); }
+  .contact { display: block; color: var(--sub); margin-top: 2px; }
+  .contact a, .text a { color: var(--accent); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+  .two > div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .two .t { font-size: 13px; color: var(--sub); }
+  .two .v { font-size: 22px; font-weight: 800; }
+  .formula { font-size: 14px; color: var(--sub); overflow-wrap: anywhere; }
+  .bigval { font-size: 28px; font-weight: 800; margin: 4px 0; overflow-wrap: anywhere; }
+  .placeholder { color: var(--sub); margin: 0; }
+  .copyrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 12px 14px; }
+    .grid2, .red-row .grid3 { grid-template-columns: 1fr; }
+    .grid3 { grid-template-columns: 1fr 1fr 1fr; gap: 0 6px; }
+    .red-row .grid3 { gap: 0; }
+    .grid3 select { padding-left: 10px; padding-right: 32px; background-position: right 12px center; }
+    .verdict .big { font-size: 21px; }
+    .two { grid-template-columns: 1fr; }
+    .kv th { width: 38%; }
+    #sumbar { font-size: 13px; padding: 3px 12px; gap: 0 12px; border-radius: 10px; }
+    #sumbar b { font-size: 14px; }
+    #sumbar .k { font-size: 12px; margin-right: 3px; }
+    .card, .field, .box, details.step { scroll-margin-top: 56px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>取適法の対象判定・支払期日60日・遅延利息の計算</h1>
+  <p class="lead">取適法（旧下請法）の対象かどうかを、委託の種類と双方の資本金・従業員で判定し、支払期日の60日目、締め日の最長日数、手形・でんさいの可否、遅延利息（年14.6%）まで一度に確かめます。分からない欄は空のままでも、可能性を表示します。</p>
+
+  <div id="sumbar" role="status" aria-live="polite" hidden></div>
+
+  <form class="card" id="form" autocomplete="off" onsubmit="return false">
+    <h2 class="visually-hidden">入力</h2>
+
+    <details class="step" open>
+      <summary><span class="num">1</span>対象かどうか</summary>
+      <div class="field">
+        <label for="kind">委託の種類</label>
+        <select id="kind">
+          <optgroup label="物品">
+            <option value="seizou">製造委託（部品・製品）</option>
+            <option value="shuri">修理委託</option>
+            <option value="tokutei_unsou">特定運送委託（配送）</option>
+          </optgroup>
+          <optgroup label="情報成果物の作成">
+            <option value="joho_program">プログラム</option>
+            <option value="joho_other">プログラム以外（デザイン等）</option>
+          </optgroup>
+          <optgroup label="役務の提供">
+            <option value="yakumu_unso">運送</option>
+            <option value="yakumu_soko">倉庫保管</option>
+            <option value="yakumu_joho">情報処理</option>
+            <option value="yakumu_other">その他（清掃・警備・保守等）</option>
+          </optgroup>
+        </select>
+        <p class="hint" id="kind-hint"></p>
+        <label class="chk" id="w-integrated" hidden><input type="checkbox" id="integrated"><span>プログラムとそれ以外が一体不可分の取引（区分A・Bの両方で判定します）</span></label>
+        <label class="chk" id="w-newTool" hidden><input type="checkbox" id="newTool"><span>作らせる物が、金型以外の型・治具・工具である</span></label>
+        <label class="chk" id="w-ownSite" hidden><input type="checkbox" id="ownSite"><span>顧客など取引の相手方ではなく、自社の拠点間の運送である</span></label>
+      </div>
+      <div class="field">
+        <label for="orderDate">発注日</label>
+        <input type="text" id="orderDate" data-key="orderDate" inputmode="numeric" placeholder="例：2026-04-01">
+        <p class="hint">空のときは、2026年1月1日以降の発注として扱います。</p>
+        <p class="err" data-err="orderDate" role="alert" hidden></p>
+      </div>
+
+      <div class="box">
+        <p class="box-title">発注側（お金を払う側）</p>
+        <div class="field">
+          <label for="oType">立場</label>
+          <select id="oType">
+            <option value="corp">法人</option>
+            <option value="person">個人事業主</option>
+            <option value="gov">国・政府機関など</option>
+          </select>
+          <p class="hint" id="o-note" hidden></p>
+        </div>
+        <div class="grid2" id="g-o">
+          <div class="field">
+            <label for="oCap">資本金・出資総額（万円）</label>
+            <input type="text" id="oCap" data-key="oCap" inputmode="decimal" placeholder="例：30000（3億円）">
+            <p class="err" data-err="oCap" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="oEmp">常時使用する従業員（人）</label>
+            <input type="text" id="oEmp" data-key="oEmp" inputmode="numeric" placeholder="例：350">
+            <p class="err" data-err="oEmp" role="alert" hidden></p>
+          </div>
+        </div>
+        <p class="hint" id="g-o-hint">空欄＝不明。資本金は発注時点の値を入れてください（増資・減資の扱いは要確認）。資本金のない法人は固定的な財産額。従業員は賃金台帳の対象の人数です（役員・派遣・出向者の扱いは要確認）。</p>
+      </div>
+
+      <div class="box">
+        <p class="box-title">受注側（お金を受け取る側）</p>
+        <div class="field">
+          <label for="rType">立場</label>
+          <select id="rType">
+            <option value="corp">法人</option>
+            <option value="person">個人事業主・フリーランス</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="field" id="g-rCap">
+            <label for="rCap">資本金・出資総額（万円）</label>
+            <input type="text" id="rCap" data-key="rCap" inputmode="decimal" placeholder="例：1000（1,000万円）">
+            <p class="err" data-err="rCap" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="rEmp">常時使用する従業員（人）</label>
+            <input type="text" id="rEmp" data-key="rEmp" inputmode="numeric" placeholder="例：50">
+            <p class="err" data-err="rEmp" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+
+      <label class="chk"><input type="checkbox" id="parentOn"><span>発注側が親会社などの支配を受け、受けた委託の全部または相当部分を再委託している（みなし規定の確認・任意）</span></label>
+      <div class="box" id="g-parent" hidden>
+        <p class="box-title">親会社など（委託を出した側）</p>
+        <div class="grid2">
+          <div class="field">
+            <label for="parentCap">資本金（万円）</label>
+            <input type="text" id="parentCap" data-key="parentCap" inputmode="decimal" placeholder="例：50000">
+            <p class="err" data-err="parentCap" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="parentEmp">従業員（人）</label>
+            <input type="text" id="parentEmp" data-key="parentEmp" inputmode="numeric" placeholder="例：1000">
+            <p class="err" data-err="parentEmp" role="alert" hidden></p>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="step" open>
+      <summary><span class="num">2</span>支払条件</summary>
+      <div class="field">
+        <label for="receiptDate">受領日（役務は提供が終わった日）</label>
+        <input type="text" id="receiptDate" data-key="receiptDate" inputmode="numeric" placeholder="例：2026-04-10">
+        <p class="hint">検査や請求書の日ではなく、物を受け取った日（役務は終わった日）です。</p>
+        <p class="err" data-err="receiptDate" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="terms">支払期日の決め方</label>
+        <select id="terms">
+          <option value="none">決めていない</option>
+          <option value="individual">取引ごとに日付で決めている</option>
+          <option value="closing">締め日と支払日で決めている</option>
+        </select>
+        <p class="hint">「月末締め翌月末払い」などは、「締め日と支払日で決めている」を選びます。</p>
+      </div>
+      <div class="field" id="g-due" hidden>
+        <label for="dueDate">支払期日（約定）</label>
+        <input type="text" id="dueDate" data-key="dueDate" inputmode="numeric" placeholder="例：2026-06-08">
+        <p class="err" data-err="dueDate" role="alert" hidden></p>
+      </div>
+      <div id="g-closing" hidden>
+        <div class="grid3">
+          <div class="field"><label for="closeDay">締め日</label><select id="closeDay"></select><p class="err" data-err="closeDay" role="alert" hidden></p></div>
+          <div class="field"><label for="payOffset">支払月</label><select id="payOffset"></select><p class="err" data-err="payOffset" role="alert" hidden></p></div>
+          <div class="field"><label for="payDay">支払日</label><select id="payDay"></select><p class="err" data-err="payDay" role="alert" hidden></p></div>
+        </div>
+        <div id="g-svc" hidden>
+          <p class="lbl">連続して提供する役務の3つの要件（全部そろうときだけ、締切対象期間の末日から数えます）</p>
+          <label class="chk"><input type="checkbox" id="svc1"><span>期間の末日までの役務に支払うことを、受託側と協議のうえ事前に合意し、明示している</span></label>
+          <label class="chk"><input type="checkbox" id="svc2"><span>期間の代金額、または算定方式（単価が事前に決まっている場合に限る）を明示している</span></label>
+          <label class="chk"><input type="checkbox" id="svc3"><span>連続して提供される役務が同種である</span></label>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="shiftAgreed"><span>支払日が金融機関の休業日のとき翌営業日に延ばすことを、あらかじめ書面（電磁的記録を含む）で合意している</span></label>
+      <div class="field">
+        <label for="extraHolidays">追加の休業日（任意）</label>
+        <input type="text" id="extraHolidays" data-key="extraHolidays" placeholder="例：2026-12-29, 2026-12-30">
+        <p class="hint">祝日は2025〜2028年を収録しています。それ以外の年や個別の銀行の休日は、ここに入れてください。</p>
+        <p class="err" data-err="extraHolidays" role="alert" hidden></p>
+      </div>
+    </details>
+
+    <details class="step" open>
+      <summary><span class="num">3</span>支払手段</summary>
+      <div class="field">
+        <label for="method">代金の払い方</label>
+        <select id="method">
+          <option value="cash">現金・銀行振込</option>
+          <option value="tegata">手形</option>
+          <option value="denshi">電子記録債権（でんさい）</option>
+          <option value="ikkatsu">一括決済方式</option>
+        </select>
+      </div>
+      <div class="field" id="g-maturity" hidden>
+        <label for="maturity" id="maturity-label">満期日（決済日）</label>
+        <input type="text" id="maturity" data-key="maturity" inputmode="numeric" placeholder="例：2026-07-31">
+        <p class="err" data-err="maturity" role="alert" hidden></p>
+      </div>
+      <div id="g-fee" hidden>
+        <div class="field">
+          <label for="feeBearer">受取手数料・割引料などを負担するのは</label>
+          <select id="feeBearer"><option value="ordering">発注側（委託事業者）</option><option value="receiver">受注側（受託事業者）</option></select>
+        </div>
+        <label class="chk" id="w-feePaid"><input type="checkbox" id="feePaid"><span>受注側が負担する手数料相当額を、書面で合意のうえ支払期日までに別途支払う</span></label>
+      </div>
+      <div class="field">
+        <label for="transferFee">代金から差し引いた振込手数料（円・任意）</label>
+        <input type="text" id="transferFee" data-key="transferFee" inputmode="numeric" placeholder="例：880">
+        <p class="err" data-err="transferFee" role="alert" hidden></p>
+      </div>
+    </details>
+
+    <details class="step" open>
+      <summary><span class="num">4</span>遅延利息・減額利息</summary>
+      <div class="grid2">
+        <div class="field">
+          <label for="amount">未払い・支払の代金額（円）</label>
+          <input type="text" id="amount" data-key="amount" inputmode="numeric" placeholder="例：3000000">
+          <p class="err" data-err="amount" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="actualPay" id="actualPay-label">実際に払った日（払う予定日）</label>
+          <input type="text" id="actualPay" data-key="actualPay" inputmode="numeric" placeholder="例：2026-06-28">
+          <p class="err" data-err="actualPay" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="hint" id="actualPay-hint">手形のときは、満期日を支払日として利息を計算します。</p>
+      <div class="field" style="margin-top:10px">
+        <p class="lbl">減額した分があれば（任意）</p>
+        <div id="reds"></div>
+        <div class="field" id="g-transferRepaid" hidden>
+          <label for="transferRepaid">振込手数料を返した日（任意）</label>
+          <input type="text" id="transferRepaid" data-key="transferRepaid" inputmode="numeric" placeholder="例：2026-06-20">
+          <p class="err" data-err="transferRepaid" role="alert" hidden></p>
+        </div>
+        <button type="button" class="btn plain" id="addRed">＋ 減額を追加</button>
+      </div>
+    </details>
+
+    <div class="row-actions">
+      <button type="button" class="btn plain" id="example">入力例を入れる</button>
+      <button type="button" class="btn plain" id="clear">入力を消す</button>
+    </div>
+  </form>
+
+  <section id="results" aria-live="polite" aria-label="結果">
+    <div class="card" id="c-elig"></div>
+    <div class="card" id="c-notice-top" hidden></div>
+    <div class="card" id="c-pay" hidden></div>
+    <div class="card" id="c-method" hidden></div>
+    <div class="card" id="c-interest" hidden></div>
+    <div class="card" id="c-notice" hidden></div>
+    <div class="copyrow"><button type="button" class="btn" id="copy" disabled>結果をコピー</button><span class="hint" id="copy-hint"></span></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>手順は4段階です。入力すると、結果が自動で更新されます（計算ボタンはありません）。</p>
+    <ul>
+      <li>①委託の種類を選び、発注側と受注側の資本金（万円）・従業員（人）を入れます。分からない欄は空のままで構いません。</li>
+      <li>②受領日と、支払期日の決め方を入れます。「月末締め翌月末払い」なら、締め日と支払月・支払日を選びます。</li>
+      <li>③手形・でんさいなどを使うときは、満期日を入れます。④代金額と実際に払った日を入れると、遅延利息が出ます。</li>
+    </ul>
+    <p>例：資本金5億円の会社が、資本金3億円ちょうどの会社に部品の製造を委託した場合は、資本金基準（発注側3億円超、受注側3億円以下）で取適法の対象です。受領日が2026年4月10日なら、60日目は2026年6月8日です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>委託の種類は、区分A（製造・修理・特定運送・プログラム作成・運送／倉庫保管／情報処理の役務）と区分B（それ以外の情報成果物・役務）に分かれます。規模の基準は、区分Aが資本金3億円・1,000万円、区分Bが5,000万円・1,000万円です。発注側は「超」、受注側は「以下」で見るため、ちょうどの金額は発注側には当たらず、受注側には当たります。</p>
+    <p>資本金の基準に当たらないときだけ、従業員の基準（区分Aは300人、区分Bは100人）で見ます。この順番は、運用基準に書かれた考え方に沿っています。</p>
+    <p>支払期日は、受領日を1日目と数えて60日以内（受領日＋59日）に定める必要があります。例えば受領日が2026年4月10日なら、60日目は6月8日です。定めがなければ受領日が、60日を超えて定めれば60日目が、支払期日とみなされます。</p>
+    <p>月末締めのときは、締切期間の初日から2か月以内を目安に運用されます（6月分の翌月末払いは61日目、7月分は62日目）。遅延利息は「未払額×年14.6%×日数÷365」で、60日を経過した日（61日目）から支払日までの日数で計算します。例：代金300万円を、起算日の6月9日から6月28日まで両端を含めて20日分払うと、300万円×0.146×20÷365＝24,000円です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。個別の取引が違反かどうかを認定するものではありません。確認が必要な点は「要確認」と表示し、確認先を添えています。</li>
+      <li>遅延利息の日数の数え方（両端を数えるか）、365日で割るか、円未満の端数の扱いは、公式に定めが確認できていません。両端を数える値を既定にし、片端の値も併記する仮計算です。</li>
+      <li>月末締めで61・62日目に払うときや、休業日の順延で60日を超えるときに、利息が生じるかも公式に確認できていません。0円と1〜2日分の両方を表示します。</li>
+      <li>従業員に役員・派遣労働者・出向者を数えるか、資本金をいつの時点で見るか、委託の種類に当たるかは、個別の判断です。人数が境界付近のときは、両方の可能性を表示します。</li>
+      <li>取適法の対象外でも、2027年4月1日からは、独占禁止法の支払告示で、60日を超えて代金を支払わないことが問題になる場合があります（適用時期や、地位・正当な理由は要確認です）。</li>
+      <li>祝日表は2025〜2028年を収録しています。それ以外の年は、追加の休業日に入力してください。入力した内容はこの端末の中だけで処理し、外部には送りません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>取適法の対象かどうかは、資本金と従業員のどちらで見ますか。</h3>
+    <p>先に資本金で見ます。資本金の基準に当たらないときだけ、従業員の基準（区分Aは300人超、区分Bは100人超の発注側と、300人以下・100人以下の受注側）で見ます。</p>
+    <h3>月末締め翌月末払いは、60日を超えても大丈夫ですか。</h3>
+    <p>公正取引委員会のテキストは、月単位の締切制度を2か月で運用し、6月1日受領・7月31日払い（61日目）などを支払遅延として問題にしないとしています。ただし、翌々月払いなどで締切後30日以内に支払期日がない場合は遅延になります。</p>
+    <h3>遅延利息はいつから、いくらですか。</h3>
+    <p>受領日から60日を経過した日（61日目）から、支払をする日までの日数に、年14.6%を掛けて計算します。このツールは、両端を数える値を既定として、片端の値も並べて示します。</p>
+    <h3>手形やでんさいで払ってもよいですか。</h3>
+    <p>手形の交付は支払遅延に当たります。でんさいなどは、満期日が支払期日以前で、受注側が手数料を負担しない場合に使えます。満期日が支払期日より後だと、発注側が割引料を負担しても違反になります。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 設定値（年次更新が要るものはここ） ---------- */
+  var HOL = {
+    2025: "01-01 01-13 02-11 02-23 02-24 03-20 04-29 05-03 05-04 05-05 05-06 07-21 08-11 09-15 09-23 10-13 11-03 11-23 11-24",
+    2026: "01-01 01-12 02-11 02-23 03-20 04-29 05-03 05-04 05-05 05-06 07-20 08-11 09-21 09-22 09-23 10-12 11-03 11-23",
+    2027: "01-01 01-11 02-11 02-23 03-21 03-22 04-29 05-03 05-04 05-05 07-19 08-11 09-20 09-23 10-11 11-03 11-23",
+    2028: "01-01 01-10 02-11 02-23 03-20 04-29 05-03 05-04 05-05 07-17 08-11 09-18 09-22 10-09 11-03 11-23"
+  };
+  var CONFIG = {
+    LAW_START: "2026-01-01",       /* 取適法の施行日 */
+    NOTICE_START: "2027-04-01",    /* 支払告示の施行日 */
+    PAPER_NOTE_END: "2027-03-31",  /* 紙の手形・小切手の交換廃止目標（全銀協） */
+    RATE_PERMILLE: 146,            /* 遅延利息の年率 14.6%（公正取引委員会規則） */
+    HOLIDAY_YEARS: [2025, 2026, 2027, 2028],
+    HOLIDAY_UPDATED: "2026-12-30",
+    CONTACT: {
+      jftc: { name: "公正取引委員会 相談窓口", url: "https://www.jftc.go.jp/soudan/index.html" },
+      shiharai: { name: "支払告示相談窓口", url: "https://www.jftc.go.jp/dk/shiharai.html" }
+    }
+  };
+  var HSET = {};
+  Object.keys(HOL).forEach(function (y) {
+    HOL[y].split(" ").forEach(function (md) { HSET[y + "-" + md] = true; });
+  });
+
+  /* ---------- 日付（通し日数で計算。Date の時差に頼らない） ---------- */
+  function dn(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function parts(n) { var t = new Date(n * 86400000); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function iso(n) { var p = parts(n); return p.y + "-" + pad(p.m) + "-" + pad(p.d); }
+  function dim(y, m) { return parts(dn(y, m + 1, 1) - 1).d; }
+  function dow(n) { return (((n % 7) + 7) + 4) % 7; }
+  function shiftYM(y, m, k) { var t = y * 12 + (m - 1) + k; return { y: Math.floor(t / 12), m: (t % 12 + 12) % 12 + 1 }; }
+  function addMonthsN(n, k) { var p = parts(n), q = shiftYM(p.y, p.m, k); return dn(q.y, q.m, Math.min(p.d, dim(q.y, q.m))); }
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/\s/g, "");
+  }
+  function normNum(s) { return norm(s).replace(/,/g, "").replace(/[‐-―−ー－]/g, "-"); }
+  function toN(isoStr) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoStr); return dn(+m[1], +m[2], +m[3]); }
+
+  /** 日付を読み取る（2026-04-10・2026/4/10・２０２６年４月１０日・20260410） */
+  function parseDate(s) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[‐-―−ー－]/g, "-").replace(/[年月\/.]/g, "-").replace(/日/g, "");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2026-04-10 や 2026/4/10 の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 2000 || y > 2100) return { ok: false, error: "年が範囲外です（" + y + "年）。", fix: "2000年〜2100年の日付で入力してください。" };
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) {
+      return { ok: false, error: "存在しない日付です（" + y + "年" + mo + "月" + d + "日）。", fix: "月と日を確かめて、実在する日付を入力してください。" };
+    }
+    var n = dn(y, mo, d);
+    return { ok: true, n: n, iso: iso(n) };
+  }
+  function addDays(isoStr, k) { return iso(toN(isoStr) + k); }
+  function addMonths(isoStr, k) { return iso(addMonthsN(toN(isoStr), k)); }
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  function fmtDate(isoStr) {
+    if (!isoStr) return "";
+    var n = toN(isoStr), p = parts(n);
+    return p.y + "年" + p.m + "月" + p.d + "日（" + WD[dow(n)] + "）";
+  }
+
+  /* ---------- 金融機関の休業日 ---------- */
+  function holidayCovered(y) { return CONFIG.HOLIDAY_YEARS.indexOf(y) >= 0; }
+  function isHolN(n, extra) {
+    var p = parts(n), w = dow(n);
+    if (w === 0 || w === 6) return true;
+    if ((p.m === 12 && p.d === 31) || (p.m === 1 && p.d <= 3)) return true;
+    var key = p.y + "-" + pad(p.m) + "-" + pad(p.d);
+    if (HSET[key]) return true;
+    return !!(extra && extra[n]);
+  }
+  function isBankHoliday(isoStr, extraIso) {
+    var ex = {};
+    (extraIso || []).forEach(function (s) { ex[toN(s)] = true; });
+    return isHolN(toN(isoStr), ex);
+  }
+  function nextBiz(n, ex) { do { n++; } while (isHolN(n, ex)); return n; }
+  function prevBiz(n, ex) { do { n--; } while (isHolN(n, ex)); return n; }
+
+  /* ---------- 数の読み取り ---------- */
+  function parseNum(s, o) {
+    var t = normNum(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：" + (o.ex || "1000") + "）。" };
+    var v = Number(t);
+    if (v < 0) return { ok: false, error: "負の数は使えません。", fix: "0以上で入力してください。" };
+    if (o.integer && Math.floor(v) !== v) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (o.max !== undefined && v > o.max) return { ok: false, error: "大きすぎます。", fix: fmtNum(o.max) + o.unit + "以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function fmtDecimal(d) { var q = String(d).split("."); return fmtNum(Number(q[0])) + (q[1] ? "." + q[1] : ""); }
+  function fmtNum(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 4 }); }
+  function fmtCap(m) {
+    if (m >= 10000) {
+      var oku = Math.floor(m / 10000), rest = Math.round((m - oku * 10000) * 10000) / 10000;
+      return oku + "億" + (rest ? fmtNum(rest) + "万" : "") + "円";
+    }
+    return fmtNum(m) + "万円";
+  }
+
+  /* ---------- 入力の読み取りと誤りの検出 ---------- */
+  var KINDS = {
+    seizou: "A", shuri: "A", tokutei_unsou: "A", joho_program: "A", joho_other: "B",
+    yakumu_unso: "A", yakumu_soko: "A", yakumu_joho: "A", yakumu_other: "B"
+  };
+  function parseAll(inp) {
+    var errors = {}, v = {};
+    function g(k) { return inp[k] == null ? "" : inp[k]; }
+    function put(key, r, store) {
+      if (r.ok) { v[store || key] = r.empty ? null : (r.n !== undefined ? r.n : r.value); return; }
+      v[store || key] = null;
+      if (!r.empty) errors[key] = { error: r.error, fix: r.fix };
+    }
+    v.kind = KINDS[g("kind")] ? g("kind") : "seizou";
+    v.integrated = !!inp.integrated && /^(joho|yakumu)_/.test(v.kind);
+    v.newTool = !!inp.newTool && v.kind === "seizou";
+    v.ownSite = !!inp.ownSite && v.kind === "tokutei_unsou";
+    v.oType = g("oType") === "person" ? "person" : g("oType") === "gov" ? "gov" : "corp";
+    v.rType = g("rType") === "person" ? "person" : "corp";
+    put("orderDate", parseDate(g("orderDate")));
+    var cap = { integer: false, max: 100000000, unit: "万円", ex: "30000" };
+    var emp = { integer: true, max: 10000000, unit: "人", ex: "300" };
+    put("oCap", parseNum(g("oCap"), cap)); put("oEmp", parseNum(g("oEmp"), emp));
+    put("rCap", parseNum(g("rCap"), cap)); put("rEmp", parseNum(g("rEmp"), emp));
+    v.parentOn = !!inp.parentOn;
+    put("parentCap", parseNum(g("parentCap"), cap)); put("parentEmp", parseNum(g("parentEmp"), emp));
+    put("receiptDate", parseDate(g("receiptDate")));
+    v.terms = g("terms") === "individual" ? "individual" : g("terms") === "closing" ? "closing" : "none";
+    put("dueDate", parseDate(g("dueDate")));
+    var cd = g("closeDay") === "" ? 0 : normNum(g("closeDay"));
+    v.closeDay = /^\d+$/.test(String(cd)) && +cd <= 31 ? +cd : null;
+    if (v.terms === "closing" && v.closeDay === null) errors.closeDay = { error: "締め日が読み取れません。", fix: "1〜31の数字、または末日を選んでください。" };
+    var po = g("payOffset") === "" ? 1 : normNum(g("payOffset"));
+    v.payOffset = /^\d+$/.test(String(po)) && +po <= 6 ? +po : null;
+    if (v.terms === "closing" && v.payOffset === null) errors.payOffset = { error: "支払月が読み取れません。", fix: "当月〜6か月後から選んでください。" };
+    var pd = g("payDay") === "" ? 0 : normNum(g("payDay"));
+    v.payDay = /^\d+$/.test(String(pd)) && +pd <= 31 ? +pd : null;
+    if (v.terms === "closing" && v.payDay === null) errors.payDay = { error: "支払日が読み取れません。", fix: "1〜31の数字、または末日を選んでください。" };
+    v.svc3 = !!inp.svc1 && !!inp.svc2 && !!inp.svc3;
+    v.shiftAgreed = !!inp.shiftAgreed;
+    /* 追加の休業日 */
+    v.extra = {};
+    var ex = String(g("extraHolidays")).split(/[,、，\n;；]+/);
+    ex.forEach(function (s) {
+      if (norm(s) === "" || errors.extraHolidays) return;
+      var r = parseDate(s);
+      if (r.ok) v.extra[r.n] = true;
+      else errors.extraHolidays = { error: "追加の休業日「" + s.trim() + "」を日付として読み取れません。", fix: "2026-12-29 のように、カンマか改行で区切って入力してください。" };
+    });
+    v.method = /^(tegata|denshi|ikkatsu)$/.test(g("method")) ? g("method") : "cash";
+    put("maturity", parseDate(g("maturity")));
+    v.feeBearer = g("feeBearer") === "receiver" ? "receiver" : "ordering";
+    v.feePaid = !!inp.feePaid;
+    put("amount", parseNum(g("amount"), { integer: true, max: 1000000000000, unit: "円", ex: "3000000" }));
+    put("actualPay", parseDate(g("actualPay")));
+    put("transferFee", parseNum(g("transferFee"), { integer: true, max: 1000000000000, unit: "円", ex: "880" }));
+    put("transferRepaid", parseDate(g("transferRepaid")));
+    v.reductions = [];
+    (inp.reductions || []).forEach(function (row, i) {
+      row = row || {};
+      if (norm(row.amount) === "" && norm(row.date) === "" && norm(row.repaid) === "") return;
+      var a = parseNum(row.amount, { integer: true, max: 1000000000000, unit: "円", ex: "100000" });
+      var d = parseDate(row.date), rp = parseDate(row.repaid);
+      if (!a.ok) errors["reductions" + i + "amount"] = a.empty ? { error: "減額した金額を入力してください。", fix: "円の整数で入力してください。" } : { error: a.error, fix: a.fix };
+      if (!d.ok) errors["reductions" + i + "date"] = d.empty ? { error: "減額した日を入力してください。", fix: "2026-05-15 の形で入力してください。" } : { error: d.error, fix: d.fix };
+      if (!rp.ok && !rp.empty) errors["reductions" + i + "repaid"] = { error: rp.error, fix: rp.fix };
+      if (a.ok && d.ok) v.reductions.push({ amount: a.value, date: d.n, repaid: rp.ok ? rp.n : null });
+    });
+    /* 日付どうしの前後 */
+    if (v.terms === "individual" && v.dueDate != null && v.receiptDate != null && v.dueDate < v.receiptDate) {
+      errors.dueDate = { error: "支払期日が受領日より前です。", fix: "受領日以後の日付を入力してください（受領前に払う場合は期日前の支払として扱えます）。" };
+      v.dueDate = null;
+    }
+    return { errors: errors, v: v };
+  }
+
+  /* ---------- 対象判定 ---------- */
+  var SAMPLE_CAP = [0, 500, 1000, 1001, 3000, 5000, 5001, 29999, 30000, 30001, 100000];
+  function capEval(g, pCap, rType, rCap) {
+    var hi = g === "A" ? 30000 : 5000, lo = 1000, y = 0, n = 0;
+    var ps = pCap == null ? SAMPLE_CAP : [pCap];
+    var rs = rType === "person" ? [0] : (rCap == null ? SAMPLE_CAP : [rCap]);
+    ps.forEach(function (p) { rs.forEach(function (r) {
+      if ((p > hi && r <= hi) || (p > lo && p <= hi && r <= lo)) y++; else n++;
+    }); });
+    return n === 0 ? "yes" : (y === 0 ? "no" : "unk");
+  }
+  function empEval(g, pEmp, rEmp) {
+    var lim = g === "A" ? 300 : 100, y = 0, n = 0;
+    var ps = pEmp == null ? [0, lim, lim + 1] : [pEmp];
+    var rs = rEmp == null ? [0, lim, lim + 1] : [rEmp];
+    ps.forEach(function (p) { rs.forEach(function (r) { if (p > lim && r <= lim) y++; else n++; }); });
+    return n === 0 ? "yes" : (y === 0 ? "no" : "unk");
+  }
+  function groupStatus(g, o, r, rType) {
+    var cap = capEval(g, o.cap, rType, r.cap), emp = empEval(g, o.emp, r.emp);
+    var hi = g === "A" ? 30000 : 5000, num = g === "A" ? ["1", "2"] : ["3", "4"];
+    var res = { g: g, cap: cap, emp: emp, status: "maybe", basis: null, clause: "", text: "" };
+    var empClause = "法2条8項" + (g === "A" ? "5" : "6") + "号・9項" + (g === "A" ? "5" : "6") + "号";
+    var lim = g === "A" ? 300 : 100;
+    if (cap === "yes") {
+      res.status = "in"; res.basis = "capital";
+      if (o.cap == null) { res.clause = "資本金基準"; res.text = "資本金基準"; }
+      else {
+        var b = o.cap > hi ? 0 : 1;
+        res.clause = "法2条8項" + num[b] + "号・9項" + num[b] + "号";
+        res.text = "資本金基準：発注側が" + (b === 0 ? fmtCap(hi) + "超" : fmtCap(1000) + "超" + fmtCap(hi) + "以下") + " × 受注側が個人または" + (b === 0 ? fmtCap(hi) : fmtCap(1000)) + "以下の法人（" + res.clause + "）";
+      }
+    } else if (emp === "yes") {
+      res.status = "in";
+      res.basis = cap === "no" ? "employee" : "either";
+      res.clause = cap === "no" ? empClause : "資本金基準（当たらない場合は" + empClause + "）";
+      res.text = (cap === "no" ? "" : "資本金が不明のため、資本金基準に当たる場合もあります。当たらない場合は") + "従業員基準：発注側が常時使用する従業員" + lim + "人超 × 受注側が" + lim + "人以下（" + empClause + "）";
+    } else if (cap === "no" && emp === "no") res.status = "out";
+    return res;
+  }
+  function explainOut(g, o, r, rType, res, label) {
+    var out = [], hi = g === "A" ? 30000 : 5000, lo = 1000, lim = g === "A" ? 300 : 100, pre = label ? label + "：" : "";
+    if (res.cap === "no") {
+      if (o.cap != null && o.cap <= lo) out.push(pre + (o.cap === lo ? "発注側の資本金は" + fmtCap(lo) + "ちょうどです。「" + fmtCap(lo) + "超」に当たらないため、資本金基準に当たりません。" : "発注側の資本金" + fmtCap(o.cap) + "は" + fmtCap(lo) + "以下で「超」に当たらないため、資本金基準に当たりません。"));
+      else if (o.cap != null && rType !== "person" && r.cap != null) {
+        var lm = o.cap > hi ? hi : lo;
+        out.push(pre + "受注側の資本金" + fmtCap(r.cap) + "が" + fmtCap(lm) + "以下ではないため、資本金基準に当たりません。");
+      } else out.push(pre + "資本金基準に当たりません。");
+    }
+    if (res.emp === "no") {
+      if (o.emp != null && o.emp <= lim) out.push(pre + (o.emp === lim ? "発注側の従業員は" + lim + "人ちょうどです。「" + lim + "人超」に当たらないため、従業員基準に当たりません。" : "発注側の従業員" + fmtNum(o.emp) + "人は" + lim + "人以下で「超」に当たらないため、従業員基準に当たりません。"));
+      else if (r.emp != null && r.emp > lim) out.push(pre + "受注側の従業員" + fmtNum(r.emp) + "人が" + lim + "人以下ではないため、従業員基準に当たりません。");
+      else out.push(pre + "従業員基準に当たりません。");
+    }
+    return out;
+  }
+  function groupsOf(v) {
+    var base = KINDS[v.kind];
+    return v.integrated ? ["A", "B"] : [base];
+  }
+  function combine(v, o, r) {
+    var gs = groupsOf(v).map(function (g) { return groupStatus(g, o, r, v.rType); });
+    var ins = gs.filter(function (x) { return x.status === "in"; });
+    var maybes = gs.filter(function (x) { return x.status === "maybe"; });
+    var chosen = ins.length ? ins[0] : (maybes.length ? maybes[0] : gs[0]);
+    var status = ins.length ? "in" : (maybes.length ? "maybe" : "out");
+    return { gs: gs, ins: ins, maybes: maybes, chosen: chosen, status: status };
+  }
+  function near(x, lim) { return x != null && x >= lim * 0.9 && x <= lim * 1.1; }
+
+  function evalElig(v) {
+    var o = { cap: v.oCap, emp: v.oEmp }, r = { cap: v.rCap, emp: v.rEmp };
+    var e = { status: "maybe", basis: null, clause: "", basisText: "", reasons: [], group: groupsOf(v).join(""), groupHit: null,
+              preLaw: false, preLawOutOfScope: false, empAmbiguous: false, empAltStatus: null, deemed: null, outKind: null };
+    e.preLaw = v.orderDate != null && v.orderDate < toN(CONFIG.LAW_START);
+    if (v.oType === "gov") {
+      e.status = "out"; e.outKind = "gov";
+      e.reasons.push("発注側が国など（政府契約の支払遅延防止法第14条の者）の場合は、取適法の委託事業者から除かれます。");
+      return e;
+    }
+    if (v.oType === "person") {
+      e.status = "out"; e.outKind = "person";
+      e.reasons.push("取適法の委託事業者になれるのは法人だけです（法2条8項）。発注側が個人事業主の場合、取適法の対象外です。");
+      return e;
+    }
+    if (v.ownSite) {
+      e.status = "out"; e.outKind = "notType";
+      e.reasons.push("自社の拠点間の運送は、取引の相手方への運送ではないため、特定運送委託に当たりません。顧客など取引の相手方への配送なら該当することがあります。");
+      return e;
+    }
+    var c = combine(v, o, r);
+    e.status = c.status; e.basis = c.status === "in" ? c.chosen.basis : null;
+    e.clause = c.status === "in" ? c.chosen.clause : "";
+    e.basisText = c.status === "in" ? c.chosen.text : "";
+    if (c.status === "in") e.groupHit = c.ins.map(function (x) { return x.g; }).join("");
+    if (c.status === "in" && c.ins.length === 1 && c.gs.length === 2) e.basisText = "区分" + c.ins[0].g + "で対象｜" + e.basisText;
+    var multi = c.gs.length > 1;
+    c.gs.forEach(function (x) {
+      var lab = multi ? "区分" + x.g : "";
+      if (x.status === "out") e.reasons = e.reasons.concat(explainOut(x.g, o, r, v.rType, x, lab));
+      if (x.status === "maybe") {
+        if (x.emp === "unk") e.reasons.push((lab ? lab + "：" : "") + "従業員数が不明のため、資本金基準に当たらない場合でも、従業員基準で対象になる可能性があります。相手方に従業員数を確認してください。");
+        if (x.cap === "unk") e.reasons.push((lab ? lab + "：" : "") + "資本金が不明のため、資本金基準に当たる可能性があります。発注時点の資本金を確認してください。");
+        if (x.cap === "no" && x.emp === "no") e.reasons = e.reasons.concat(explainOut(x.g, o, r, v.rType, x, lab));
+      }
+    });
+    if (c.status === "in" && c.chosen.basis === "either") e.reasons.push("資本金が不明です。資本金基準に当たれば資本金基準、当たらなければ従業員基準で対象になります。");
+    /* 従業員数が境界付近のとき：数え方で結果が変わる可能性 */
+    if (c.status !== "maybe" && !(c.status === "in" && c.chosen.basis === "capital")) {
+      var seen = {}; seen[c.status] = true; var hitLim = {};
+      c.gs.forEach(function (x) {
+        if (x.cap === "yes") return;
+        var lim = x.g === "A" ? 300 : 100;
+        var po = near(o.emp, lim) ? [lim, lim + 1] : [o.emp], ro = near(r.emp, lim) ? [lim, lim + 1] : [r.emp];
+        if (po.length === 1 && ro.length === 1) return;
+        po.forEach(function (p) { ro.forEach(function (q) {
+          var gst = groupStatus(x.g, { cap: o.cap, emp: p }, { cap: r.cap, emp: q }, v.rType).status;
+          seen[gst] = true;
+          if (gst !== x.status) hitLim[x.g] = lim;
+        }); });
+      });
+      if (Object.keys(seen).length > 1) {
+        e.empAmbiguous = true;
+        e.empAltStatus = seen[c.status === "in" ? "out" : "in"] ? (c.status === "in" ? "out" : "in") : "maybe";
+        var hg = Object.keys(hitLim);
+        if (!hg.length) c.gs.forEach(function (x) { if (x.cap !== "yes") hitLim[x.g] = x.g === "A" ? 300 : 100; });
+        hg = Object.keys(hitLim).sort();
+        var limText = hg.map(function (g) { return hitLim[g] + "人" + (c.gs.length > 1 ? "（区分" + g + "）" : ""); }).join("と");
+        e.boundaryLimits = hg.map(function (g) { return hitLim[g]; });
+        e.reasons.push("従業員数が" + limText + "の境界付近です。役員・派遣労働者・出向者を数えるかどうかで、" + (e.empAltStatus === "in" ? "対象になる" : "対象外になる") + "可能性もあります（数え方は要確認）。");
+      }
+    }
+    /* 施行前の発注 */
+    if (e.preLaw && c.status !== "out") {
+      var newly = v.kind === "tokutei_unsou" || v.newTool || e.basis === "employee";
+      if (newly) {
+        e.preLawOutOfScope = true; e.status = "out"; e.basis = null; e.clause = ""; e.basisText = "";
+        e.reasons.push("施行前（2025年12月31日以前）の発注です。従業員基準だけで当たる取引・特定運送委託・金型以外の型や工具の製造委託は、新たに対象になった範囲で、施行前にした取引には新法を適用しません（改正法附則2条1項）。旧下請法の対象でもないため、対象外として扱います。");
+      }
+    }
+    /* みなし委託事業者（任意） */
+    if (v.parentOn && e.status !== "in") {
+      if (v.parentCap == null && v.parentEmp == null) e.deemed = { status: "unknown", text: "親会社等の資本金・従業員を入れると、みなし規定（法2条10項）に当たる可能性を確かめられます。" };
+      else {
+        var pc = combine(v, { cap: v.parentCap, emp: v.parentEmp }, r);
+        e.deemed = pc.status === "in" ? { status: "possible", text: "親会社等が直接発注したと仮定すると対象になります。みなし規定（法2条10項）に当たり、取適法の対象になる可能性があります（支配・相当部分の判断は要確認）。" }
+          : pc.status === "maybe" ? { status: "unknown", text: "親会社等の値だけでは判定できません。親会社等の資本金・従業員を確認してください。" }
+          : { status: "no", text: "親会社等の値で見ても、みなし規定（法2条10項）に当たる組み合わせではありません。" };
+      }
+    }
+    return e;
+  }
+
+  /* ---------- 支払期日 ---------- */
+  function closeDate(y, m, cd) { return dn(y, m, Math.min(cd === 0 ? 31 : cd, dim(y, m))); }
+  function periodOf(r, cd) {
+    var p = parts(r), e = closeDate(p.y, p.m, cd);
+    if (e < r) { var q = shiftYM(p.y, p.m, 1); e = closeDate(q.y, q.m, cd); }
+    var ep = parts(e), pv = shiftYM(ep.y, ep.m, -1);
+    return { start: closeDate(pv.y, pv.m, cd) + 1, end: e };
+  }
+  function payDateOf(periodEnd, offset, payDay) {
+    var ep = parts(periodEnd), q = shiftYM(ep.y, ep.m, offset);
+    return dn(q.y, q.m, Math.min(payDay === 0 ? 31 : payDay, dim(q.y, q.m)));
+  }
+  function limit2m(start) {
+    var p = parts(start), q = shiftYM(p.y, p.m, 2), dd = dim(q.y, q.m);
+    return p.d > dd ? dn(q.y, q.m, dd) : dn(q.y, q.m, p.d) - 1;
+  }
+
+  function evalPay(v) {
+    if (v.receiptDate == null) return null;
+    var rc = v.receiptDate, yaku = /^yakumu_/.test(v.kind);
+    var p = { terms: v.terms, over60: false, closing: null, shift: null, holidayUncoveredYear: null };
+    var legal, eff = rc, base = rc;
+    if (v.terms === "closing") {
+      if (v.closeDay == null || v.payOffset == null || v.payDay == null) return null;
+      var per = periodOf(rc, v.closeDay);
+      var three = yaku && v.svc3;
+      var pay = payDateOf(per.end, v.payOffset, v.payDay);
+      if (pay < per.end) return { error: { key: "payDay", error: "支払日が締め日より前になっています。", fix: "支払月を「翌月」にするか、支払日を締め日より後にしてください。" } };
+      base = three ? per.end : per.start;
+      eff = three ? per.end : rc;
+      var lim = limit2m(base), within = pay <= lim;
+      var scanMax = -1, scanStart = null, e0 = parts(per.end);
+      for (var k = 0; k < 12; k++) {
+        var q = shiftYM(e0.y, e0.m, k), ek = closeDate(q.y, q.m, v.closeDay);
+        var pq = shiftYM(q.y, q.m, -1), sk = closeDate(pq.y, pq.m, v.closeDay) + 1;
+        var days = payDateOf(ek, v.payOffset, v.payDay) - (three ? ek : sk) + 1;
+        if (days > scanMax) { scanMax = days; scanStart = three ? ek : sk; }
+      }
+      p.closing = { periodStart: iso(per.start), periodEnd: iso(per.end), payDate: iso(pay), worstDays: pay - base + 1, receiptDays: pay - eff + 1,
+        limit2m: iso(lim), within2m: within, basis: three ? "periodEnd" : "periodStart", scanMaxDays: scanMax, scanMaxStart: iso(scanStart) };
+      legal = within ? pay : eff + 59;
+    } else if (v.terms === "individual") {
+      if (v.dueDate == null) return null;
+      var d60 = rc + 59;
+      p.over60 = v.dueDate > d60;
+      legal = p.over60 ? d60 : v.dueDate;
+    } else legal = rc;
+    var day60 = eff + 59, start = eff + 60;
+    p.day60 = iso(day60); p.interestStart = iso(start); p.legalDue = iso(legal); p.receipt = iso(rc); p.effReceipt = iso(eff);
+    var effective = legal;
+    if (isHolN(legal, v.extra)) {
+      var sh = nextBiz(legal, v.extra), kk = sh - legal;
+      var limit = p.closing && p.closing.within2m ? limit2m(base) : day60;
+      var allowed = v.shiftAgreed && (kk <= 2 || sh <= limit);
+      p.shift = { shifted: iso(sh), k: kk, agreed: v.shiftAgreed, allowed: allowed, mustPayBy: iso(prevBiz(legal, v.extra)), limit: iso(limit) };
+      if (allowed) effective = sh;
+      if (!holidayCovered(parts(sh).y)) p.holidayUncoveredYear = parts(sh).y;
+    }
+    p.effectiveDue = iso(effective);
+    if (!holidayCovered(parts(legal).y)) p.holidayUncoveredYear = parts(legal).y;
+    p._legal = legal; p._eff = effective; p._start = start; p._day60 = day60;
+    return p;
+  }
+
+  /* ---------- 利息（整数演算。年14.6%・365日・円未満切捨ては仮置き） ---------- */
+  function interestOf(amount, days) {
+    var N = BigInt(amount) * BigInt(CONFIG.RATE_PERMILLE) * BigInt(days), D = BigInt(365000);
+    var q = N / D, rem = N % D, c = (rem * BigInt(100)) / D;
+    return { floor: Number(q), decimal: q.toString() + "." + (c < BigInt(10) ? "0" : "") + c.toString() };
+  }
+  function span(from, to) {
+    if (to == null || from == null) return { days: null, alt: null };
+    var d = to - from + 1;
+    return d > 0 ? { days: d, alt: d - 1 } : { days: 0, alt: 0 };
+  }
+  function evalInterest(v, p) {
+    if (!p || p.error) return null;
+    var out = { main: null, reductions: [], totalFloor: 0, totalAltFloor: 0 };
+    var payD = v.method === "tegata" ? v.maturity : v.actualPay;
+    if (v.amount != null && payD != null) {
+      var delayed = payD > p._eff, s = span(p._start, payD);
+      var a = interestOf(v.amount, s.days), b = interestOf(v.amount, s.alt);
+      out.main = { payDate: iso(payD), state: delayed ? "delayed" : (s.days > 0 ? "unsettled" : "none"), days: s.days, daysAlt: s.alt,
+        floor: a.floor, decimal: a.decimal, altFloor: b.floor, altDecimal: b.decimal, zeroPossible: !delayed && s.days > 0, amount: v.amount };
+      if (delayed) { out.totalFloor += a.floor; out.totalAltFloor += b.floor; }
+    }
+    var rows = v.reductions.map(function (r) { return { amount: r.amount, date: r.date, repaid: r.repaid, fee: false }; });
+    if (v.transferFee) rows.push({ amount: v.transferFee, date: v.actualPay, repaid: v.transferRepaid, fee: true });
+    rows.forEach(function (r) {
+      var o = { amount: r.amount, fee: r.fee, date: r.date == null ? null : iso(r.date), repaid: r.repaid == null ? null : iso(r.repaid), start: null,
+        days: null, daysAlt: null, floor: null, decimal: null, altFloor: null, altDecimal: null };
+      if (r.date != null) {
+        var st = Math.max(r.date, p._start);
+        o.start = iso(st);
+        if (r.repaid != null) {
+          var s2 = span(st, r.repaid), a2 = interestOf(r.amount, s2.days), b2 = interestOf(r.amount, s2.alt);
+          o.days = s2.days; o.daysAlt = s2.alt; o.floor = a2.floor; o.decimal = a2.decimal; o.altFloor = b2.floor; o.altDecimal = b2.decimal;
+          out.totalFloor += a2.floor; out.totalAltFloor += b2.floor;
+        }
+      }
+      out.reductions.push(o);
+    });
+    return out.main || out.reductions.length ? out : null;
+  }
+
+  /* ---------- 支払手段 ---------- */
+  function evalMethod(v, p) {
+    var m = { type: v.method, verdict: "ok", reasons: [], transferFeeDeduction: !!v.transferFee };
+    var preLaw = v.orderDate != null && v.orderDate < toN(CONFIG.LAW_START);
+    if (v.method === "tegata") {
+      if (preLaw) { m.verdict = "old"; m.reasons.push("施行前（2025年12月31日以前）の発注のため、新法の手形禁止（法5条1項2号）は適用されず、旧下請法の扱いになります（割引困難な手形の基準などは要確認）。"); }
+      else { m.verdict = "ng"; m.reasons.push("手形の交付は、支払遅延に当たります（法5条1項2号）。現金・振込など金銭で支払ってください。"); }
+    } else if (v.method === "denshi" || v.method === "ikkatsu") {
+      if (v.maturity == null) { m.verdict = "need"; m.reasons.push("満期日（決済日）を入力すると、使ってよいか確かめられます。"); }
+      else if (p && !p.error && v.maturity > p._legal) { m.verdict = "ng"; m.reasons.push("満期日が支払期日（" + fmtDate(p.legalDue) + "）より後です。委託事業者が割引料等を負担しても、受託側で割引が必要なら違反になります。"); }
+      else if (v.feeBearer === "receiver" && !v.feePaid) { m.verdict = "ng"; m.reasons.push("受取手数料などを受託側が負担し、別途の補填もありません。支払期日に満額相当の現金を受け取れる状態にする必要があります。"); }
+      else {
+        m.reasons.push("満期日（決済日）が支払期日以前で、受託側に手数料の負担もない場合は使えます。ただし満期日までに現金化できないときは、支払期日までに現金で支払う必要があります。");
+        if (v.feeBearer === "receiver" && v.feePaid) m.reasons.push("受託側が負担する手数料は、あらかじめ書面で合意し、支払期日までに相当額を別途支払い、その旨を書類に記録することが条件です。");
+        if (!p || p.error) m.reasons.push("支払条件（受領日など）を入れると、満期日が支払期日以前かも確かめます。");
+      }
+    }
+    if (v.transferFee) m.reasons.push("振込手数料を代金から差し引くことは、合意の有無にかかわらず減額に当たります（法5条1項3号）。");
+    return m;
+  }
+
+  /* ---------- 支払告示（2027-04-01〜。取適法の対象外のときの注意） ---------- */
+  function evalNotice(v, p, elig) {
+    var N = toN(CONFIG.NOTICE_START);
+    var kind;
+    if (v.oType === "gov") kind = "none";
+    else if (v.orderDate != null && v.orderDate >= N) kind = "in";
+    else if (p && !p.error && p._day60 >= N) kind = "both";
+    else if (v.orderDate == null && v.receiptDate == null) kind = "unknown";
+    else kind = "before";
+    var common = "ただし、受託側の取引上の地位が劣っていないと認められる場合や、期間内に支払わないことに正当な理由がある場合は対象になりません（地位の判断・正当な理由は個別判断のため要確認）。";
+    var text = {
+      none: "発注側が国など（政府契約の支払遅延防止法第14条の者）の場合は、支払告示の対象からも除かれます。",
+      in: "2027年4月1日以降の発注です。取適法の対象外でも、独占禁止法に基づく支払告示により、受領日から60日を経過してもなお代金を支払わないことが不公正な取引方法に当たる場合があります。" + common,
+      both: "2027年4月1日をまたぐ取引です。支払告示を発注日で見るか受領日で見るかは公式に確認できていません。受領日基準なら対象となる場合があり、発注日基準なら対象外です（両方の可能性があります）。" + common,
+      before: "この取引は、支払告示（2027年4月1日施行）が始まる前の取引と見られます。2027年4月1日以降に支払期日が来る取引は、適用時期の扱いが未確認のため、支払告示の対象となる場合があります。" + common,
+      unknown: "発注日・受領日を入れると、支払告示（2027年4月1日施行）の対象になり得るかを表示します。" + common
+    }[kind];
+    var recvAfter = null;
+    if (kind === "both") {
+      recvAfter = v.receiptDate != null && v.receiptDate >= N;
+      var d60 = fmtDate(p.day60), rc = v.receiptDate != null ? fmtDate(iso(v.receiptDate)) : "";
+      text = recvAfter
+        ? "発注日は2027年4月1日より前ですが、受領日（" + rc + "）は施行日以後です。支払告示を発注日で見るか受領日で見るかは公式に確認できていません。受領日基準なら対象となる場合があり、発注日基準なら対象外です（両方の可能性があります）。" + common
+        : "受領日（" + rc + "）は2027年4月1日より前で、60日目（" + d60 + "）が施行日以後です。受領日基準・発注日基準では施行前の取引ですが、60日を経過する時点（期日）が施行日以後になるため、適用時期の扱い次第で対象となる場合があります（要確認。両方の可能性があります）。" + common;
+    }
+    return { show: true, kind: kind, text: text, recvAfter: recvAfter, placement: elig && elig.status === "out" ? "result" : "reference" };
+  }
+
+  /* ---------- 注記 ---------- */
+  function buildNotes(v, r) {
+    var N = [];
+    function add(id, card, badge, text, contact) { N.push({ id: id, card: card, badge: badge, text: text, contact: contact || null }); }
+    var e = r.elig, p = r.pay && !r.pay.error ? r.pay : null, i = r.interest;
+    if (e) {
+      if (e.outKind !== "person" && e.outKind !== "gov") add("cap-time", "elig", "要確認", "資本金は、増資・減資があった場合にどの時点の値で見るかが公式に確認できていません。発注時点の資本金を入力してください。", "jftc");
+      add("type-scope", "elig", "要確認", "委託の種類に当たるか（自社で使う物か、業として行うか、規格品か、プログラムを含むか、Web制作が区分AかBか）は、最終的に個別の判断です。一体不可分の取引は、A・B両方で判定しています。", "jftc");
+      if (e.basis !== "capital" && e.outKind == null) add("emp-count", "elig", "要確認", "「常時使用する従業員」は賃金台帳の対象になる労働者の数です。役員・派遣労働者・出向者を数えるかは公式に明示がなく、要確認です。人数が境界付近のときは両方の可能性を示します。", "jftc");
+      if (e.deemed) add("deemed", "elig", "要確認", "みなし委託事業者（法2条10項）の「支配」「相当部分」には数値の基準がありません。入力は目安で、断定はできません。", "jftc");
+    }
+    if (v.orderDate != null && v.orderDate < toN(CONFIG.LAW_START)) add("preLaw", "elig", "要確認", "施行前（2025年12月31日以前）の発注です。旧下請法の扱いになるため、以下は参考計算です。施行前の発注に新法の支払期日・遅延利息の規定がどう適用されるかは公式の解説が見つかっていません。", "jftc");
+    if (v.rType === "person") add("freelance", "elig", "参考", "受注側が個人のときは、フリーランス法の対象にもなり得ます。両法に違反する行為は原則フリーランス法が優先されます。フリーランス法の遅延利息の扱いは要確認です。", "jftc");
+    if (p) {
+      if (/^yakumu_/.test(v.kind) && v.terms === "closing") add("svc3", "pay", "要確認", "連続して提供する役務で、3つの要件（期間末日までの役務に支払うことを事前に協議・合意して明示／代金額または算定方式の明示／同種の役務）が全部そろうときだけ、締切対象期間の末日に提供したものとして数えます。1つでも欠けると、安全側として期間の初日から数えます。", "jftc");
+      if (p.closing && p.closing.within2m && toN(p.closing.payDate) > p._day60) add("two-month", "pay", "要確認", "月単位の締切制度は「2か月以内」で運用され、61・62日目の支払は支払遅延として問題にしないとされています。この場合の遅延利息が生じるかは公式に確認できていないため、0円と1〜2日分の両方を示します。", "jftc");
+      if (p.shift && p.shift.agreed && toN(p.shift.shifted) >= p._start) add("shift", "pay", "要確認", "休業日で順延して60日目を超える場合の遅延利息が生じるかは公式に確認できていないため、0円と1〜2日分の両方を示します。", "jftc");
+      if (p.holidayUncoveredYear) add("holiday-year", "pay", "更新", p.holidayUncoveredYear + "年の祝日がこのツールの祝日表にありません。休業日の判定は土日と12/31〜1/3だけです。祝日は「追加の休業日」に手入力してください（祝日表は年次更新・最終更新 " + CONFIG.HOLIDAY_UPDATED + "）。", null);
+      else add("holiday-scope", "pay", "参考", "休業日は、銀行法施行令の定め（土日・祝日・12/31〜1/3）で判定しています。個別の銀行の休日は含みません。必要なら「追加の休業日」に入力してください。", null);
+    }
+    if (v.method === "tegata" || r.method.type === "tegata") add("paper-note", "method", "参考", "紙の手形・小切手の交換は、全国銀行協会の案内で2027年3月末までに廃止される予定です（今後の案内で変わることがあります）。", null);
+    if (i && (i.main || i.reductions.some(function (x) { return x.floor != null; }))) {
+      add("interest-days", "interest", "要確認", "遅延利息の日数の数え方（起算日・支払日の両端を数えるか）は、公式の算例が確認できていません。両端を数える値を既定にし、片端だけ数える値も併記します。", "jftc");
+      add("interest-round", "interest", "要確認", "利息の分母（365日固定か、うるう年は366日か）と円未満の端数処理は公式に定めが確認できていないため、「365日・円未満切捨て」の仮計算です。小数も表示します。約定の利率は別途です。", "jftc");
+    }
+    if (r.notice && r.notice.show && r.elig && r.elig.status === "out" && r.notice.kind !== "none") {
+      add("notice-status", "notice", "要確認", "支払告示の「取引上の地位が劣っていない」かどうかと「正当な理由」（受託側の責め／合理的な事前合意の条件／事前同意のうえ通常生じる損失の負担）は、総合判断で、このツールは判定しません。", "shiharai");
+      if (r.notice.kind === "both") add("notice-timing", "notice", "要確認", "支払告示の適用時期（発注日基準か受領日基準か）は未確認です。2027年4月1日をまたぐ取引は断定せず、両方の可能性を示します。", "shiharai");
+    } else if (r.notice && r.notice.show && r.notice.kind !== "none") {
+      add("notice-status", "notice", "要確認", "支払告示の「取引上の地位が劣っていない」かどうかと「正当な理由」は総合判断で、このツールは判定しません。", "shiharai");
+      if (r.notice.kind === "both") add("notice-timing", "notice", "要確認", "支払告示の適用時期（発注日基準か受領日基準か）は未確認です。", "shiharai");
+    }
+    return N;
+  }
+
+  /* ---------- まとめ ---------- */
+  function judge(input) {
+    input = input || {};
+    var pa = parseAll(input), v = pa.v, errors = pa.errors;
+    var r = { ok: true, errors: errors, elig: null, pay: null, method: null, interest: null, notice: null, notes: [] };
+    var anyElig = v.oType !== "corp" || v.rType !== "corp" || v.oCap != null || v.oEmp != null || v.rCap != null || v.rEmp != null || v.ownSite || v.parentOn;
+    if (anyElig) r.elig = evalElig(v);
+    var p = evalPay(v);
+    if (p && p.error) { errors[p.error.key] = { error: p.error.error, fix: p.error.fix }; r.pay = null; p = null; }
+    else r.pay = p;
+    if (p) {
+      Object.keys(p).forEach(function (k) { if (k.charAt(0) === "_") Object.defineProperty(p, k, { enumerable: false }); });
+    }
+    r.method = evalMethod(v, p);
+    r.interest = evalInterest(v, p);
+    r.notice = evalNotice(v, p, r.elig);
+    r.notes = buildNotes(v, r);
+    r._v = v;
+    Object.defineProperty(r, "_v", { enumerable: false });
+    return r;
+  }
+
+  /* ---------- コピー用の文章 ---------- */
+  function yen(n) { return fmtNum(n) + "円"; }
+  function summaryText(r) {
+    if (!r || (!r.elig && !r.pay && !r.interest)) return "";
+    var L = ["【取適法 判定の目安】"];
+    if (r.elig) {
+      var e = r.elig;
+      L.push("対象判定：" + (e.status === "in" ? "取適法の対象" : e.status === "out" ? "取適法の対象外" : "判定できない（可能性あり）") + (e.basisText ? "（" + e.basisText + "）" : ""));
+      e.reasons.forEach(function (s) { L.push("・" + s); });
+    }
+    if (r.pay) {
+      var p = r.pay;
+      L.push("60日目：" + fmtDate(p.day60) + "／利息の起算日（61日目）：" + fmtDate(p.interestStart) + "／法定の支払期日：" + fmtDate(p.legalDue));
+      if (p.closing) L.push("締め日の最長日数：" + p.closing.worstDays + "日目（締切期間 " + fmtDate(p.closing.periodStart) + "〜" + fmtDate(p.closing.periodEnd) + "、支払 " + fmtDate(p.closing.payDate) + "）");
+    }
+    if (r.method && r.method.type !== "cash") L.push("支払手段：" + (r.method.verdict === "ok" ? "使えます" : r.method.verdict === "ng" ? "使えません（違反）" : r.method.verdict === "old" ? "旧法の扱い（要確認）" : "満期日の入力待ち"));
+    if (r.interest && r.interest.main) {
+      var m = r.interest.main;
+      if (m.state === "unsettled") L.push("遅延利息：0円とする見方と、" + m.days + "日分" + yen(m.floor) + "（片端算入なら" + m.daysAlt + "日分" + yen(m.altFloor) + "）の両方あり（要確認）");
+      else L.push("遅延利息：" + m.days + "日分 " + yen(m.floor) + "（仮計算。片端算入なら" + m.daysAlt + "日分 " + yen(m.altFloor) + "）");
+    }
+    if (r.interest) r.interest.reductions.forEach(function (x) { if (x.floor != null) L.push((x.fee ? "振込手数料の差引 " : "減額 ") + yen(x.amount) + " の利息：" + x.days + "日分 " + yen(x.floor) + "（小数表示 " + fmtDecimal(x.decimal) + "円。片端算入なら " + yen(x.altFloor) + "）"); });
+    if (r.elig) {
+      var e2 = r.elig;
+      if (e2.preLaw && !e2.preLawOutOfScope) L.push("施行前（2025年12月31日以前）の発注：旧下請法の扱いの参考計算です。新法の規定がどう適用されるかは要確認");
+      if (e2.deemed) L.push("みなし規定（法2条10項）：" + e2.deemed.text + "（要確認）");
+    }
+    if (r.method && r.method.transferFeeDeduction) L.push("振込手数料の差引：代金から差し引くことは減額に当たり、違反です（法5条1項3号。要確認：返した日を入れると利息を計算）");
+    if (r.interest) r.interest.reductions.forEach(function (x) { if (x.floor == null && !x.fee) L.push("減額 " + yen(x.amount) + "：減額は違反に当たります（法5条1項3号）。返した日を入れると利息を計算します（要確認）"); });
+    var wantShiharai = false;
+    if (r.notice && r.notice.show && r.notice.kind !== "none" && (r.elig || r.pay)) {
+      var nk = { in: "支払告示（2027年4月1日〜）", both: "支払告示（2027年4月1日〜。適用時期が両方の可能性・要確認）", before: "支払告示（2027年4月1日〜）", unknown: "支払告示（2027年4月1日〜）" }[r.notice.kind];
+      L.push(nk + "：" + r.notice.text + "（要確認）");
+      wantShiharai = true;
+    }
+    var K = CONFIG.CONTACT;
+    L.push("※要確認の点があります。最終的な判断は確認先で確かめてください。確認先：" + K.jftc.name + "（" + K.jftc.url + "）" + (wantShiharai ? "／" + K.shiharai.name + "（" + K.shiharai.url + "）" : ""));
+    return L.join("\n");
+  }
+
+  return { CONFIG: CONFIG, parseDate: parseDate, addDays: addDays, addMonths: addMonths, isBankHoliday: isBankHoliday, fmtDate: fmtDate, fmtNum: fmtNum, fmtDecimal: fmtDecimal, fmtCap: fmtCap,
+           judge: judge, summaryText: summaryText, KINDS: KINDS };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "toriteki-act-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXTS = ["orderDate", "oCap", "oEmp", "rCap", "rEmp", "parentCap", "parentEmp", "receiptDate", "dueDate", "extraHolidays", "maturity", "transferFee", "amount", "actualPay", "transferRepaid"];
+  var SELECTS = ["kind", "oType", "rType", "terms", "closeDay", "payOffset", "payDay", "method", "feeBearer"];
+  var CHECKS = ["integrated", "newTool", "ownSite", "parentOn", "svc1", "svc2", "svc3", "shiftAgreed", "feePaid"];
+  var reds = [];
+
+  var HINTS = {
+    seizou: "当たらない例：規格品・標準品の購入（仕様を指定した加工の依頼は当たります）。自社で使う物を業として作っていない場合も要確認です。",
+    shuri: "当たる例：業として請け負う物品修理の全部・一部の委託。自社の物の修理を業として行っていない場合は当たりません。",
+    tokutei_unsou: "当たる例：家具小売りから顧客への配送。当たらない例：自社の拠点間の運送、荷積み・倉庫内作業だけの委託。",
+    joho_program: "当たる例：受託開発ソフトの一部、ゲームソフト。当たらない例：社内にシステム部門があるだけ（同種のソフトを業として作っていない）。",
+    joho_other: "当たる例：ポスターデザイン、映像、取扱説明書の内容。当たらない例：自社宣伝用のホームページ（有償で提供するコンテンツは当たります）。",
+    yakumu_unso: "当たる例：運送の一部経路の再委託。同一工場内の製造工程の一環の運送は製造委託です。",
+    yakumu_soko: "当たる例：物品の倉庫での保管の再委託。",
+    yakumu_joho: "当たる例：情報処理（データ処理など）の再委託。",
+    yakumu_other: "当たる例：ビル警備、清掃、ソフトの顧客サポートの再委託。当たらない例：自分で使う役務（労働者派遣の受入れなど）、建設工事の再請負。"
+  };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(n) { return C.fmtNum(n) + "円"; }
+  function dt(iso) { return '<span class="nw">' + esc(C.fmtDate(iso)) + "</span>"; }
+  function yh(n) { return '<span class="nw">' + esc(C.fmtNum(n)) + "円</span>"; }
+
+  function fillSelect(id, items, def) {
+    var s = $(id), h = "";
+    items.forEach(function (it) { h += '<option value="' + it[0] + '"' + (String(it[0]) === String(def) ? " selected" : "") + ">" + it[1] + "</option>"; });
+    s.innerHTML = h;
+  }
+  (function initSelects() {
+    var days = [], pays = [];
+    for (var d = 1; d <= 30; d++) { days.push([d, d + "日"]); pays.push([d, d + "日"]); }
+    days.push([0, "末日"]); pays.push([0, "末日"]);
+    fillSelect("closeDay", days, 0); fillSelect("payDay", pays, 0);
+    fillSelect("payOffset", [[0, "当月"], [1, "翌月"], [2, "翌々月"], [3, "3か月後"]], 1);
+  })();
+
+  /* ---------- フォームの読み書き ---------- */
+  function readForm() {
+    var o = {};
+    TEXTS.forEach(function (k) { o[k] = $(k).value; });
+    SELECTS.forEach(function (k) { o[k] = $(k).value; });
+    CHECKS.forEach(function (k) { o[k] = $(k).checked; });
+    o.reductions = reds.map(function (r) { return { amount: r.amount, date: r.date, repaid: r.repaid }; });
+    return o;
+  }
+  function writeForm(o) {
+    TEXTS.forEach(function (k) { $(k).value = o[k] == null ? "" : o[k]; });
+    SELECTS.forEach(function (k) { if (o[k] != null) $(k).value = o[k]; });
+    CHECKS.forEach(function (k) { $(k).checked = !!o[k]; });
+    reds = (o.reductions || []).map(function (r) { return { amount: r.amount || "", date: r.date || "", repaid: r.repaid || "" }; });
+    renderReds();
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(readForm())); } catch (e) {} }
+  function load() {
+    try { var v = JSON.parse(localStorage.getItem(STORE) || "null"); if (v && typeof v === "object") writeForm(v); } catch (e) {}
+  }
+
+  function renderReds() {
+    var h = "";
+    reds.forEach(function (r, i) {
+      h += '<div class="red-row"><div class="grid3">' +
+        '<div class="field"><label>減額した金額（円）</label><input type="text" aria-label="減額した金額（円）" inputmode="numeric" data-red="' + i + '" data-f="amount" data-key="reductions' + i + 'amount" value="' + esc(r.amount) + '" placeholder="例：100000"><p class="err" data-err="reductions' + i + 'amount" role="alert" hidden></p></div>' +
+        '<div class="field"><label>減額した日</label><input type="text" aria-label="減額した日" inputmode="numeric" data-red="' + i + '" data-f="date" data-key="reductions' + i + 'date" value="' + esc(r.date) + '" placeholder="例：2026-05-15"><p class="err" data-err="reductions' + i + 'date" role="alert" hidden></p></div>' +
+        '<div class="field"><label>返した日</label><input type="text" aria-label="返した日" inputmode="numeric" data-red="' + i + '" data-f="repaid" data-key="reductions' + i + 'repaid" value="' + esc(r.repaid) + '" placeholder="例：2026-06-18"><p class="err" data-err="reductions' + i + 'repaid" role="alert" hidden></p></div>' +
+        '</div><button type="button" class="btn plain" data-del="' + i + '">この減額を消す</button></div>';
+    });
+    $("reds").innerHTML = h;
+  }
+
+  /* ---------- 入力欄の出し入れ ---------- */
+  function vis() {
+    var kind = $("kind").value, terms = $("terms").value, method = $("method").value, oType = $("oType").value;
+    $("kind-hint").textContent = HINTS[kind] || "";
+    $("w-integrated").hidden = !/^(joho|yakumu)_/.test(kind);
+    $("w-newTool").hidden = kind !== "seizou";
+    $("w-ownSite").hidden = kind !== "tokutei_unsou";
+    $("g-o").hidden = oType !== "corp";
+    $("g-o-hint").hidden = oType !== "corp";
+    var on = $("o-note");
+    on.hidden = oType === "corp";
+    on.textContent = oType === "person" ? "個人事業主は取適法の委託事業者になりません（法人だけが対象）。2027年4月1日からの支払告示の注意を、結果に表示します。" : oType === "gov" ? "国など（政府契約の支払遅延防止法第14条の者）は、取適法の委託事業者から除かれます。支払告示の対象からも除かれます。" : "";
+    $("g-rCap").hidden = $("rType").value === "person";
+    $("g-parent").hidden = !$("parentOn").checked;
+    $("g-due").hidden = terms !== "individual";
+    $("g-closing").hidden = terms !== "closing";
+    $("g-svc").hidden = !(terms === "closing" && /^yakumu_/.test(kind));
+    $("g-maturity").hidden = method === "cash";
+    $("maturity-label").textContent = method === "tegata" ? "手形の満期日" : "満期日（決済日）";
+    $("g-fee").hidden = !(method === "denshi" || method === "ikkatsu");
+    $("w-feePaid").hidden = $("feeBearer").value !== "receiver";
+    $("g-transferRepaid").hidden = !(normalizedPos($("transferFee").value));
+    $("actualPay-label").textContent = method === "tegata" ? "実際に払った日（手形は満期日で計算）" : "実際に払った日（払う予定日）";
+    $("actualPay-hint").hidden = method !== "tegata";
+  }
+  function normalizedPos(s) { var t = C.fmtNum ? String(s).replace(/[\s,，]/g, "") : ""; return /[1-9]/.test(t); }
+
+  /* ---------- 結果の描画 ---------- */
+  function notesHtml(r, card) {
+    var list = r.notes.filter(function (n) { return n.card === card; });
+    if (!list.length) return "";
+    var h = '<ul class="notes">';
+    list.forEach(function (n) {
+      var c = n.contact ? C.CONFIG.CONTACT[n.contact] : null;
+      h += '<li><span class="badge' + (n.badge === "要確認" ? "" : " ref") + '">' + esc(n.badge) + "</span>" + esc(n.text) +
+        (c ? '<span class="contact">確認先：<a href="' + c.url + '" target="_blank" rel="noopener noreferrer">' + esc(c.name) + "</a></span>" : "") + "</li>";
+    });
+    return h + "</ul>";
+  }
+  function chip(kind, text) { return '<span class="chip ' + kind + '">' + esc(text) + "</span>"; }
+
+  function eligHtml(r) {
+    var e = r.elig;
+    if (!e) return '<h2 class="res-title">① 取適法の対象か</h2><p class="placeholder">委託の種類と、発注側・受注側の資本金・従業員を入れると、対象かどうかを判定します。分からない欄は空のままで構いません。</p>';
+    var title = e.status === "in" ? "取適法の対象です" : e.status === "out" ? "取適法の対象外です" : "対象になる可能性があります（今の入力では判定できません）";
+    var h = '<h2 class="res-title">① 取適法の対象か</h2><div class="verdict ' + e.status + '"><p class="big">' + (e.status === "in" ? "◎ " : e.status === "out" ? "－ " : "？ ") + esc(title) + "</p>";
+    if (e.basisText) h += '<p class="basis">' + esc(e.basisText) + "</p>";
+    var g = e.group === "AB" ? "区分AとBの両方で判定" : "区分" + e.group;
+    h += '<p class="hint">' + esc(g) + "（" + (e.group === "B" ? "資本金5,000万円・1,000万円／従業員100人" : e.group === "A" ? "資本金3億円・1,000万円／従業員300人" : "A：3億円・1,000万円・300人／B：5,000万円・1,000万円・100人") + "の基準）</p></div>";
+    if (e.reasons.length) { h += '<ul class="plain">'; e.reasons.forEach(function (s) { h += "<li>" + esc(s) + "</li>"; }); h += "</ul>"; }
+    if (e.preLaw && !e.preLawOutOfScope) h += "<p>" + chip("warn", "施行前の発注") + "旧下請法の扱いになるため、以下は参考計算です。</p>";
+    if (e.deemed) h += "<p>" + chip(e.deemed.status === "possible" ? "warn" : "info", "みなし規定") + esc(e.deemed.text) + "</p>";
+    return h + notesHtml(r, "elig");
+  }
+
+  function dayChip(days, within) {
+    if (days <= 60) return chip("ok", "60日以内");
+    if (within) return chip("warn", "2か月運用の範囲内");
+    return chip("ng", "60日超");
+  }
+  function payHtml(r) {
+    var p = r.pay;
+    var h = '<h2 class="res-title">② 支払期日の60日目</h2><table class="kv"><tbody>';
+    h += "<tr><th>受領日（1日目）</th><td>" + dt(p.effReceipt) + (p.effReceipt !== p.receipt ? '<br><span class="hint">連続役務の3要件がそろうため、締切期間の末日を受領日として数えます</span>' : "") + "</td></tr>";
+    h += "<tr><th>60日目（支払期日の限度）</th><td><b>" + dt(p.day60) + "</b></td></tr>";
+    h += "<tr><th>利息の起算日（61日目）</th><td>" + dt(p.interestStart) + "</td></tr>";
+    if (p.terms === "none") h += "<tr><th>支払期日</th><td>決めていない → 受領日が支払期日とみなされます（" + dt(p.legalDue) + "）" + chip("ng", "要定め") + "</td></tr>";
+    else if (p.terms === "individual") {
+      h += "<tr><th>法定の支払期日</th><td><b>" + dt(p.legalDue) + "</b>" + (p.over60 ? chip("ng", "60日超の定め") + '<br><span class="hint">60日を超えて決めても、60日目が支払期日とみなされます。</span>' : chip("ok", "60日以内")) + "</td></tr>";
+    } else {
+      var c = p.closing;
+      h += "<tr><th>締切期間</th><td>" + dt(c.periodStart) + "〜" + dt(c.periodEnd) + "</td></tr>";
+      h += "<tr><th>約定の支払日</th><td><b>" + dt(c.payDate) + "</b></td></tr>";
+      h += "<tr><th>この期間の最長日数</th><td><b>" + c.worstDays + "日目</b>" + dayChip(c.worstDays, c.within2m) +
+        (c.within2m && c.worstDays > 60 ? '<br><span class="hint">締切制度は2か月で運用され、61・62日目は支払遅延として問題にしないとされています（利息は要確認）。</span>' : "") +
+        (!c.within2m ? '<br><span class="hint">締切後30日以内に支払期日がなく、2か月運用に入りません。支払遅延になります。</span>' : "") + "</td></tr>";
+      h += "<tr><th>この条件の年間の最長</th><td>" + c.scanMaxDays + "日目（" + dt(c.scanMaxStart) + "始まりの期間）</td></tr>";
+      h += "<tr><th>法定の支払期日</th><td><b>" + dt(p.legalDue) + "</b>" + (c.within2m ? "" : '<br><span class="hint">約定の日ではなく、60日目がみなし支払期日になります。</span>') + "</td></tr>";
+    }
+    if (p.shift) {
+      var s = p.shift;
+      h += "<tr><th>休業日の順延</th><td>" + dt(p.legalDue) + "は金融機関の休業日です。" +
+        (s.allowed ? "書面合意があり、順延は" + s.k + "日（" + dt(s.shifted) + "まで）。" + (s.k <= 2 ? "2日以内" : "順延後も60日（2か月）以内") + "のため認められます。" + (s.shifted >= p.interestStart ? chip("warn", "要確認（利息）") : chip("ok", "60日以内"))
+          : (s.agreed ? "書面合意はありますが、順延が" + s.k + "日で、60日（2か月）の範囲を超えるため認められません。" : "書面での事前合意がないため、順延できません。") + "休業日の前の営業日（" + dt(s.mustPayBy) + "）までに支払う必要があります。" + chip("ng", "順延不可")) + "</td></tr>";
+    }
+    return h + "</tbody></table>" + notesHtml(r, "pay");
+  }
+
+  function methodHtml(r) {
+    var m = r.method, names = { cash: "現金・銀行振込", tegata: "手形", denshi: "電子記録債権（でんさい等）", ikkatsu: "一括決済方式" };
+    var h = '<h2 class="res-title">③ 支払手段の可否</h2>';
+    var mark = m.verdict === "ok" ? '<span class="mark ok">○</span>使えます' : m.verdict === "ng" ? '<span class="mark ng">×</span>使えません（違反）' : m.verdict === "old" ? '<span class="mark warn">△</span>旧法の扱い（要確認）' : '<span class="mark warn">△</span>満期日を入れてください';
+    h += '<p><b>' + esc(names[m.type]) + "：</b>" + mark + "</p>";
+    if (m.reasons.length) { h += '<ul class="plain">'; m.reasons.forEach(function (s) { h += "<li>" + esc(s) + "</li>"; }); h += "</ul>"; }
+    return h + notesHtml(r, "method");
+  }
+
+  function redRow(x) {
+    var label = (x.fee ? "振込手数料の差引 " : "減額 ") + yen(x.amount);
+    if (x.date == null) return "<tr><th>" + esc(label) + '</th><td><span class="hint">実際に払った日を入れると、利息の起算日が決まります。</span></td></tr>';
+    if (x.floor == null) return "<tr><th>" + esc(label) + '</th><td><span class="hint">返した日を入れると、減額の利息が出ます（起算日は' + dt(x.start) + "）。</span></td></tr>";
+    return "<tr><th>" + esc(label) + "</th><td><b>" + yh(x.floor) + "</b>（" + x.days + "日分）<br><span class=\"formula\">小数表示 <span class=\"nw\">" + esc(C.fmtDecimal(x.decimal)) + "円</span>（円未満切捨て前）。" + dt(x.start) + "から" + dt(x.repaid) + "まで。片端算入なら" + x.daysAlt + "日分 " + yh(x.altFloor) + "</span></td></tr>";
+  }
+  function interestHtml(r) {
+    var i = r.interest, h = '<h2 class="res-title">④ 遅延利息・減額利息（年14.6%）</h2>';
+    if (!i) return h + '<p class="placeholder">代金額と実際に払った日（手形は満期日）を入れると、遅延利息を計算します。</p>' + notesHtml(r, "interest");
+    var m = i.main;
+    if (m) {
+      var f = yh(m.amount) + " × 年14.6% × " + m.days + "日 ÷ 365日 ＝ " + '<span class="nw">' + esc(C.fmtDecimal(m.decimal)) + "円</span>";
+      if (m.state === "delayed") {
+        h += '<p class="hint">支払日 ' + dt(m.payDate) + "（期日に遅れています）</p>";
+        h += '<p class="bigval">' + yh(m.floor) + '<span class="chip warn">仮計算</span></p>';
+        h += '<p class="formula">' + f + "（円未満切捨て）</p>";
+        h += '<p class="formula">起算日か支払日の片方を数えない読み方では、' + m.daysAlt + "日分 " + yh(m.altFloor) + "です。</p>";
+        if (m.days === 0) h += "<p>期日には遅れていますが、利息の起算日（61日目）より前のため、利息は0円です。</p>";
+      } else if (m.state === "unsettled") {
+        h += '<p class="hint">支払日 ' + dt(m.payDate) + "（約定の範囲内ですが、60日を超えています）</p>";
+        h += '<div class="two"><div><div class="t">利息は生じないとする見方</div><div class="v">0円</div></div><div><div class="t">61日目から数える見方</div><div class="v">' + yh(m.floor) + '</div><div class="t">' + m.days + "日分（片端算入なら" + m.daysAlt + "日分 " + yh(m.altFloor) + "）</div></div></div>";
+        h += '<p class="formula">' + f + "</p><p>" + chip("warn", "要確認") + "どちらになるかは公式に確認できていません。</p>";
+      } else {
+        h += '<p class="hint">支払日 ' + dt(m.payDate) + "</p><p class=\"bigval\">0円</p><p>60日目までに支払うため、遅延利息は生じません。</p>";
+      }
+    }
+    if (i.reductions.length) {
+      h += '<table class="kv"><tbody>';
+      i.reductions.forEach(function (x) { h += redRow(x); });
+      h += "</tbody></table>";
+      h += '<p class="hint">減額の利息は、減らした日か61日目の遅い方から、返した日までです。</p>';
+    }
+    if (i.totalFloor > 0 && (i.reductions.length || (m && m.state === "delayed"))) h += "<p><b>利息の合計（仮計算）：" + yh(i.totalFloor) + "</b>（片端算入なら " + yh(i.totalAltFloor) + "）</p>";
+    return h + notesHtml(r, "interest");
+  }
+
+  function noticeHtml(r) {
+    var n = r.notice;
+    return '<h2 class="res-title">' + (n.placement === "result" ? "取適法の対象外でも：支払告示（2027年4月1日から）" : "参考：支払告示（2027年4月1日から）") + "</h2><p>" + esc(n.text) + "</p>" + notesHtml(r, "notice");
+  }
+
+  function sumbar(r) {
+    var bar = $("sumbar");
+    if (!r.elig && !r.pay && !r.interest) { bar.hidden = true; return; }
+    var h = "";
+    if (r.elig) h += '<span><span class="k">取適法</span><b>' + (r.elig.status === "in" ? "対象" : r.elig.status === "out" ? "対象外" : "可能性あり") + "</b></span>";
+    if (r.pay) h += '<span><span class="k">60日目</span><b>' + esc(C.fmtDate(r.pay.day60).replace(/^\d+年/, "")) + "</b></span>";
+    if (r.interest && r.interest.main) {
+      var m = r.interest.main;
+      h += '<span><span class="k">利息</span><b>' + (m.state === "delayed" ? yen(m.floor) + "（仮）" : m.state === "unsettled" ? "0〜" + yen(m.floor) + "（要確認）" : "0円") + "</b></span>";
+    }
+    bar.innerHTML = h; bar.hidden = false;
+  }
+
+  var lastText = "";
+  function render() {
+    vis();
+    var inp = readForm();
+    var r = C.judge(inp);
+    TEXTS.forEach(function (k) { $(k).removeAttribute("aria-invalid"); });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-err]"), function (el) {
+      var k = el.getAttribute("data-err"), er = r.errors[k], inEl = document.querySelector('[data-key="' + k + '"]');
+      el.textContent = er ? er.error + er.fix : "";
+      el.hidden = !er;
+      if (inEl) { if (er) inEl.setAttribute("aria-invalid", "true"); else inEl.removeAttribute("aria-invalid"); }
+    });
+    $("c-elig").innerHTML = eligHtml(r);
+    var showNoticeTop = r.notice && r.notice.placement === "result" && r.elig && r.elig.status === "out";
+    $("c-notice-top").hidden = !showNoticeTop;
+    if (showNoticeTop) $("c-notice-top").innerHTML = noticeHtml(r);
+    $("c-pay").hidden = !r.pay;
+    if (r.pay) $("c-pay").innerHTML = payHtml(r);
+    var showMethod = !!(r.pay || inp.method !== "cash" || r.interest);
+    $("c-method").hidden = !showMethod;
+    if (showMethod) $("c-method").innerHTML = methodHtml(r);
+    $("c-interest").hidden = !r.pay;
+    if (r.pay) $("c-interest").innerHTML = interestHtml(r);
+    var showNotice = r.notice && !showNoticeTop && r.notice.kind !== "none" && (r.elig || r.pay);
+    $("c-notice").hidden = !showNotice;
+    if (showNotice) $("c-notice").innerHTML = noticeHtml(r);
+    sumbar(r);
+    lastText = C.summaryText(r);
+    $("copy").disabled = !lastText;
+    $("copy-hint").textContent = lastText ? "" : "入力すると、結果をコピーできます。";
+    save();
+  }
+
+  /* ---------- イベント ---------- */
+  var form = $("form");
+  form.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.hasAttribute && t.hasAttribute("data-red")) reds[+t.getAttribute("data-red")][t.getAttribute("data-f")] = t.value;
+    render();
+  });
+  form.addEventListener("change", render);
+  form.addEventListener("click", function (e) {
+    var d = e.target.getAttribute && e.target.getAttribute("data-del");
+    if (d != null) { reds.splice(+d, 1); renderReds(); render(); }
+  });
+  $("addRed").addEventListener("click", function () { reds.push({ amount: "", date: "", repaid: "" }); renderReds(); render(); });
+  $("example").addEventListener("click", function () {
+    writeForm({ kind: "seizou", orderDate: "2026-03-20", oType: "corp", oCap: "50000", oEmp: "500", rType: "corp", rCap: "3000", rEmp: "30", receiptDate: "2026-04-10", terms: "individual", dueDate: "2026-06-08", closeDay: "0", payOffset: "1", payDay: "0", method: "cash", amount: "3000000", actualPay: "2026-06-28", reductions: [] });
+    render();
+  });
+  $("clear").addEventListener("click", function () { writeForm({ kind: "seizou", oType: "corp", rType: "corp", terms: "none", closeDay: "0", payOffset: "1", payDay: "0", method: "cash", feeBearer: "ordering" }); render(); });
+  $("copy").addEventListener("click", function () {
+    var btn = $("copy"), text = lastText;
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
