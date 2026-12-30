@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>盛土規制法 許可・届出の判定｜規模と期限を計算（無料）</title>
+<meta name="description" content="盛土規制法の許可・30日前届出・14日前届出が必要か、宅造・特定の2区域で盛土・切土・土石の堆積・擁壁除却の規模から判定。着手日から届出期限と境界までの余裕も出せます。">
+<link rel="canonical" href="https://nhonyx.com/embankment-regulation-permit-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="盛土規制法 許可・届出要否判定計算">
+<meta property="og:description" content="盛土規制法の許可・30日前届出・14日前届出が必要か、宅造・特定の2区域で盛土・切土・土石の堆積・擁壁除却の規模から判定。着手日から届出期限と境界までの余裕も出せます。">
+<meta property="og:url" content="https://nhonyx.com/embankment-regulation-permit-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --orange: #8a4b00; --orange-bg: #fff4e0; --orange-line: #f0c27a;
+    --gray: #4a525c; --gray-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --orange: #ffc27a; --orange-bg: #3a2a12; --orange-line: #6b4a1c;
+      --gray: #b5bcc6; --gray-bg: #2a2f36;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  details.sec { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; background: var(--card); }
+  details.sec > summary {
+    list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; padding: 8px 16px;
+    font-weight: 700; font-size: 17px; border-radius: 12px;
+  }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::after { content: "＋"; margin-left: auto; color: var(--sub); font-weight: 400; }
+  details.sec[open] > summary::after { content: "－"; }
+  details.sec > .body { padding: 4px 16px 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .field { margin-bottom: 14px; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 52px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 26px) 50%, calc(100% - 20px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .check input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .muni-note { font-size: 14px; color: var(--gray); background: var(--gray-bg); border-radius: 8px; padding: 8px 12px; margin: 8px 0 0; line-height: 1.55; }
+  .tone-blue { background: var(--accent-weak); color: var(--text); }
+  .tone-gray { background: var(--gray-bg); color: var(--text); }
+  .tone-orange { background: var(--orange-bg); color: var(--orange); }
+  .headline { border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; border-left: 6px solid var(--accent); }
+  .headline.tone-gray { border-left-color: var(--sub); }
+  .hl-label { font-size: 14px; color: var(--sub); }
+  .hl-text { font-size: 24px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .hl-text .num { color: var(--accent); }
+  .hl-caveat { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--orange); background: var(--orange-bg); border: 1px solid var(--orange-line); border-radius: 8px; padding: 2px 10px; }
+  .jump { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 15px; font-weight: 600; }
+  .sec-hint { margin: 0 0 12px !important; }
+  .set { margin-bottom: 18px; }
+  .set > h3 { font-size: 17px; margin: 0 0 8px; }
+  .item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; background: var(--card); }
+  .item-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .item-head h4 { margin: 0; font-size: 16px; }
+  .badge { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .item p { margin: 6px 0; font-size: 15px; line-height: 1.65; }
+  .item ul { margin: 6px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+  table.dl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+  table.dl th, table.dl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  table.dl th { font-weight: 600; width: 46%; color: var(--sub); }
+  table.dl tr.safe th, table.dl tr.safe td { color: var(--accent); font-weight: 700; background: var(--accent-weak); }
+  table.dl tr.ref th, table.dl tr.ref td { color: var(--gray); }
+  table.dl caption { text-align: left; font-weight: 700; padding: 4px 0; font-size: 14px; }
+  .box-orange { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; font-size: 14px; line-height: 1.65; }
+  .box-orange b { color: var(--orange); }
+  .box-orange h4 { margin: 0 0 4px; font-size: 15px; }
+  .box-orange ul { margin: 4px 0 0; padding-left: 20px; }
+  .box-orange li { margin-bottom: 6px; }
+  .box-gray { background: var(--gray-bg); color: var(--gray); border-radius: 10px; padding: 10px 14px; margin: 8px 0; font-size: 14px; line-height: 1.65; }
+  .where { display: block; font-weight: 700; margin-top: 2px; }
+  .margins { list-style: none; padding-left: 0 !important; }
+  .margins li { color: var(--sub); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .empty-msg { color: var(--sub); margin: 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--gray-bg); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .hl-text { font-size: 21px; }
+    details.sec > .body { padding: 4px 12px 10px; }
+    table.dl th { width: 42%; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>盛土規制法 許可・届出要否判定計算</h1>
+  <p class="lead">盛土・切土・土石の堆積・擁壁の除却が、宅造・特定の2区域で「許可」「30日前届出」「14日前届出」「不要」のどれかを、規模を入れるだけで判定。届出期限と境界までの余裕も出ます。<br><a class="jump" href="#result-heading">↓ 判定結果へ移動</a></p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">条件を入力する</h2>
+
+    <details class="sec" open>
+      <summary>1. 区域と自治体</summary>
+      <div class="body">
+        <div class="field">
+          <label for="zone">工事場所の区域</label>
+          <select id="zone" aria-describedby="zone-hint">
+            <option value="unknown">分からない（両方で判定）</option>
+            <option value="takuzo">宅造区域（宅地造成等工事規制）</option>
+            <option value="tokutei">特定区域（特定盛土等規制）</option>
+            <option value="outside">区域外（どちらでもない）</option>
+          </select>
+          <p class="hint" id="zone-hint">区域は自治体の区域図で確認できます。分からないときは「分からない」のまま両方の結果を見られます。</p>
+        </div>
+        <div class="field">
+          <label for="muni">自治体の設定（条例の上乗せを反映）</label>
+          <select id="muni" aria-describedby="muni-note">
+            <option value="">その他（政令値で計算）</option>
+            <option value="shizuoka">静岡県</option>
+            <option value="tochigi">栃木県</option>
+            <option value="shimane">島根県</option>
+            <option value="hyogo">兵庫県</option>
+            <option value="okinawa">沖縄県</option>
+            <option value="naha">那覇市</option>
+          </select>
+          <p class="muni-note" id="muni-note"></p>
+        </div>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary>2. 盛土・切土</summary>
+      <div class="body">
+        <p class="hint sec-hint">崖は、地表面が水平面に対して30度を超える土地です（硬い岩盤を除く）。崖ができないときは0か空欄にします。高さは m、面積は ㎡ の数字だけを入れます。</p>
+        <div class="grid">
+          <div class="field"><label for="fillCliff">盛土でできる崖の高さ（m）</label><input id="fillCliff" type="text" inputmode="decimal" autocomplete="off" placeholder="例：1.2" aria-describedby="fillCliff-err"><p class="err" id="fillCliff-err" role="alert" hidden></p></div>
+          <div class="field"><label for="cutCliff">切土でできる崖の高さ（m）</label><input id="cutCliff" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2.5" aria-describedby="cutCliff-err"><p class="err" id="cutCliff-err" role="alert" hidden></p></div>
+          <div class="field"><label for="combCliff">盛土と切土を同時にしてできる崖の高さ（m）</label><input id="combCliff" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2.1" aria-describedby="combCliff-err"><p class="err" id="combCliff-err" role="alert" hidden></p></div>
+          <div class="field"><label for="fillHeight">崖にならない盛土の高さ（m）</label><input id="fillHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2.1" aria-describedby="fillHeight-err"><p class="err" id="fillHeight-err" role="alert" hidden></p></div>
+          <div class="field"><label for="cutHeight">崖にならない切土の深さ（m）</label><input id="cutHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="例：1.5" aria-describedby="cutHeight-err"><p class="err" id="cutHeight-err" role="alert" hidden></p></div>
+          <div class="field"><label for="elevDiff">前後の地盤面の最大標高差（m）</label><input id="elevDiff" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0.8（30cm＝0.3）" aria-describedby="elevDiff-err"><p class="err" id="elevDiff-err" role="alert" hidden></p></div>
+          <div class="field"><label for="areaTotal">盛土・切土をする土地の面積（全体・㎡）</label><input id="areaTotal" type="text" inputmode="decimal" autocomplete="off" placeholder="例：800" aria-describedby="areaTotal-err"><p class="err" id="areaTotal-err" role="alert" hidden></p></div>
+          <div class="field"><label for="areaOver">標高差<span id="limitText">30cm</span>を超える部分の面積（㎡）</label><input id="areaOver" type="text" inputmode="decimal" autocomplete="off" placeholder="例：400（空欄は全体と同じ）" aria-describedby="areaOver-err"><p class="err" id="areaOver-err" role="alert" hidden></p></div>
+        </div>
+        <p class="hint sec-hint">標高差の空欄は「除外値を超える」側（安全側）で判定します。面積の数え方は自治体で異なるため、両方の方式で判定して強い方を先に出します。</p>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary>3. 土石の堆積（一時的な置場）</summary>
+      <div class="body">
+        <div class="grid">
+          <div class="field"><label for="pileHeight">堆積の最大の高さ（m）</label><input id="pileHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2.5" aria-describedby="pileHeight-err"><p class="err" id="pileHeight-err" role="alert" hidden></p></div>
+          <div class="field"><label for="pileArea">堆積の面積（㎡）</label><input id="pileArea" type="text" inputmode="decimal" autocomplete="off" placeholder="例：350" aria-describedby="pileArea-err"><p class="err" id="pileArea-err" role="alert" hidden></p></div>
+        </div>
+        <p class="hint sec-hint">高さと面積は、堆積が最大になる時点の数字です。一定期間のあとで除却する堆積が対象です。</p>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary>4. 擁壁・排水施設などの除却</summary>
+      <div class="body">
+        <div class="grid">
+          <div class="field">
+            <label for="removalType">除却する施設</label>
+            <select id="removalType">
+              <option value="">除却しない</option>
+              <option value="youheki">擁壁</option>
+              <option value="gakumen">崖面崩壊防止施設</option>
+              <option value="haisui">排水施設</option>
+              <option value="jisuberi">地滑り抑止ぐい等</option>
+            </select>
+          </div>
+          <div class="field"><label for="removalHeight">擁壁・崖面崩壊防止施設の高さ（m）</label><input id="removalHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2.5" aria-describedby="removalHeight-err"><p class="err" id="removalHeight-err" role="alert" hidden></p></div>
+        </div>
+        <div class="field"><label for="removalDate">除却工事の着手予定日（空欄なら下の着手予定日）</label><input id="removalDate" type="date" min="2023-05-26" max="2090-12-31" aria-describedby="removalDate-err"><p class="err" id="removalDate-err" role="alert" hidden></p></div>
+        <label class="check"><input type="checkbox" id="removalIncluded"><span>この除却は、すでに許可を受けた（または届出をした）工事の一部である</span></label>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary>5. 日付</summary>
+      <div class="body">
+        <div class="field"><label for="startDate">着手予定日（盛土・切土・堆積の工事）</label><input id="startDate" type="date" min="2023-05-26" max="2090-12-31" aria-describedby="startDate-err"><p class="err" id="startDate-err" role="alert" hidden></p></div>
+        <label class="check"><input type="checkbox" id="startedBefore"><span>区域が指定された時点で、すでに工事を行っていた（施行中）</span></label>
+        <div class="field"><label for="designationDate">区域指定日（公示の日）</label><input id="designationDate" type="date" min="2023-05-26" max="2090-12-31" aria-describedby="designationDate-err"><p class="err" id="designationDate-err" role="alert" hidden></p></div>
+        <div class="field"><label for="conversionDate">公共施設用地を宅地などに転用する日</label><input id="conversionDate" type="date" min="2023-05-26" max="2090-12-31" aria-describedby="conversionDate-err"><p class="err" id="conversionDate-err" role="alert" hidden></p></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>おまけ：のり面の勾配が「崖」かをチェック</summary>
+      <div class="body">
+        <div class="grid">
+          <div class="field"><label for="slopeRatio">勾配（垂直1に対する水平の長さ）</label><input id="slopeRatio" type="text" inputmode="decimal" autocomplete="off" placeholder="例：1.8（1：1.8のとき）"></div>
+          <div class="field"><label for="slopeDegree">または角度（度）</label><input id="slopeDegree" type="text" inputmode="decimal" autocomplete="off" placeholder="例：30"></div>
+        </div>
+        <p class="err" id="slope-err" role="alert" hidden></p>
+        <div id="slope-out" aria-live="polite"></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading" style="font-size:20px;margin:0 0 10px">判定結果</h2>
+    <div id="result" aria-live="polite"><p class="empty-msg">規模を入力すると、ここに結果が出ます。</p></div>
+    <div class="actions"><button type="button" class="copy" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>工事場所の区域を選びます。分からないときは「分からない」のままで、宅造区域の場合と特定区域の場合の両方が表示されます。</li>
+      <li>盛土・切土の崖の高さや面積、土石の堆積の高さと面積、擁壁などの除却の有無を入れます。数字だけを入れ、単位は付けません。</li>
+      <li>着手予定日を入れると、届出が必要な場合の期限（安全側の日付を含む）が出ます。</li>
+      <li>結果の下の「要確認」の欄を読み、管轄の窓口で最終確認をしてください。「結果をコピー」で内容を貼り付けられます。</li>
+    </ol>
+    <p>例：特定盛土等規制区域で、切土の崖が3.0m、着手予定日が2027年7月1日の場合は「着手の30日前までに届出」となり、計算上の期限は2027年6月1日（火）、中30日と読む場合と安全側は5月31日（月）です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>宅地造成及び特定盛土等規制法（盛土規制法）の法・施行令・施行規則の数値をそのまま使っています。次の順に判定します。</p>
+    <ol>
+      <li>適用除外に当たるかを先に見ます（規則8条）。面積が500㎡を超えても、高さ2m以下で標高差が30cm以下なら除外です。土石の堆積は、高さ2m超でも面積300㎡以下、または面積500㎡超でも標高差30cm以下なら除外です。</li>
+      <li>基本規模に当たるかを見ます。すべて「超える」が条件で、ちょうどの値は対象外です。</li>
+    </ol>
+    <table>
+      <tr><th>区分</th><th>条件（超える）</th></tr>
+      <tr><td>①</td><td>盛土で高さ1mの崖</td></tr>
+      <tr><td>②</td><td>切土で高さ2mの崖</td></tr>
+      <tr><td>③</td><td>盛土と切土を同時にして高さ2mの崖</td></tr>
+      <tr><td>④</td><td>崖のない盛土で高さ2m</td></tr>
+      <tr><td>⑤</td><td>盛土・切土の面積500㎡</td></tr>
+      <tr><td>⑥</td><td>堆積の高さ2m（面積300㎡超）</td></tr>
+      <tr><td>⑦</td><td>堆積の面積500㎡</td></tr>
+    </table>
+    <ol start="3">
+      <li>区域で手続きが決まります。宅地造成等工事規制区域では許可（法12条）です。特定盛土等規制区域では、大規模（盛土の崖2m超、切土の崖5m超、盛土高5m超、面積3,000㎡超、堆積は高さ5m超かつ1,500㎡超または面積3,000㎡超など）なら許可（法30条）、それ以外は着手の30日前までの届出（法27条）です。</li>
+      <li>擁壁・崖面崩壊防止施設は高さ2m超、排水施設・地滑り抑止ぐい等は高さに関係なく、除却の14日前までの届出が必要です（法21条3項・40条3項）。</li>
+    </ol>
+    <p>期限は「着手日−30日（または14日）」と、「中30日」と読む「−31日（または−15日）」の両方を出し、早い方から遡った開庁日を安全側にしています。土日・祝日・12月29日〜1月3日は閉庁日として扱います。</p>
+    <p>計算例：宅造区域で盛土の崖が1.00mなら、1mを超えないので対象外（余裕0.00m）、1.01mなら許可が必要（区分①）です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は、全国共通の政令・省令の値による目安です。静岡県・栃木県・島根県・兵庫県の設定のほかは、自治体ごとの条例を反映していません。特定区域では、条例で許可の規模が下げられている自治体があり、届出と出ても許可になる場合があります。</li>
+      <li>届出期限の数え方、期限日が閉庁日のときの扱い、面積の数え方（標高差30cm超の部分だけか、工事全体か）は、公式資料でも食い違い・未確認があります。そのため両方を表示しています。必ず管轄窓口（都道府県・指定都市・中核市の盛土規制法担当窓口）で確認してください。</li>
+      <li>区域指定は令和8年4月1日現在、129団体中127団体が指定済みで、未指定は沖縄県と那覇市です（国土交通省の資料）。以降の変化は反映していません。</li>
+      <li>擁壁の構造などの技術的基準、許可の手数料や審査期間、農地転用・林地開発・残土条例など他の法令・条例は判定しません。許可を受けずに着手すると、3年以下の拘禁刑または1,000万円以下の罰金（法人は3億円以下）の対象になります。</li>
+      <li>駐車場が盛土規制法の「宅地」に当たるかは、公式資料に明記が見つかっていません。要確認としています。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>盛土規制法で許可が必要な規模は？</h3>
+    <p>宅造区域では、盛土で高さ1m超の崖、切土で高さ2m超の崖、崖のない盛土で高さ2m超、盛土・切土の面積500㎡超、土石の堆積で高さ2m超かつ面積300㎡超、または面積500㎡超のどれかに当たると許可が必要です。特定区域では、これより大きい規模で許可、基本規模は届出になります。</p>
+    <h3>30日前の届出は、いつまでに出せばよいですか？</h3>
+    <p>着手日の30日前までです。数え方（着手日−30日か、中30日の−31日か）の公式な明記は確認できていないため、このツールは両方の日付を出し、早い方を安全側にしています。余裕を持って、管轄窓口にも確認してください。</p>
+    <h3>自分の土地が規制区域かどうかは、どうやって調べますか？</h3>
+    <p>都道府県・指定都市・中核市の区域図や公示で確認できます。国土交通省のページに窓口の一覧があります。区域指定は見直されるため、最新の公示を確認してください。</p>
+    <h3>擁壁を撤去するだけでも届出が必要ですか？</h3>
+    <p>高さ2m超の擁壁・崖面崩壊防止施設の除却は、規制区域内で着手の14日前までの届出が必要です。排水施設や地滑り抑止ぐい等は高さに関係なく対象です。許可や届出を済ませた工事の一部なら、その手続に含まれます。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var SC = 1e6; /* 比較は 10^6 倍の整数で行う（浮動小数の誤差を避ける） */
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var MIN_SER, MAX_SER;
+  var WHERE = "確認先：管轄窓口（都道府県・指定都市・中核市の盛土規制法担当窓口）";
+
+  /* ---------------- 日付（通し日数で計算） ---------------- */
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+  function ser(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function parts(n) { var dt = new Date(n * 86400000); return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate(), w: dt.getUTCDay() }; }
+  function iso(n) { var p = parts(n); return p.y + "-" + pad(p.m) + "-" + pad(p.d); }
+  function fromIso(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return ser(+m[1], +m[2], +m[3]); }
+  function dtext(n) { var p = parts(n); return p.y + "年" + p.m + "月" + p.d + "日（" + WD[p.w] + "）"; }
+  function daysIn(y, m) { return [31, (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  MIN_SER = ser(2023, 5, 26);
+  MAX_SER = ser(2090, 12, 31);
+
+  var HCACHE = {};
+  function nthMon(y, m, n) {
+    var first = ser(y, m, 1);
+    var off = (1 - parts(first).w + 7) % 7;
+    return first + off + (n - 1) * 7;
+  }
+  /** 国民の祝日（振替休日・国民の休日を含む）。2023〜2099年向け */
+  function holidaySet(y) {
+    if (HCACHE[y]) return HCACHE[y];
+    var s = {};
+    function add(m, d) { s[ser(y, m, d)] = 1; }
+    var k = 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4);
+    add(1, 1); s[nthMon(y, 1, 2)] = 1; add(2, 11); add(2, 23);
+    add(3, Math.floor(20.8431 + k)); add(4, 29); add(5, 3); add(5, 4); add(5, 5);
+    s[nthMon(y, 7, 3)] = 1; add(8, 11); s[nthMon(y, 9, 3)] = 1;
+    add(9, Math.floor(23.2488 + k)); s[nthMon(y, 10, 2)] = 1; add(11, 3); add(11, 23);
+    var d, first = ser(y, 1, 1), last = ser(y, 12, 31);
+    for (d = first + 1; d < last; d++) { /* 国民の休日：前後が祝日の平日 */
+      if (!s[d] && s[d - 1] && s[d + 1] && parts(d).w !== 0) s[d] = 1;
+    }
+    var sundays = [];
+    for (d = first; d <= last; d++) if (s[d] && parts(d).w === 0) sundays.push(d);
+    sundays.forEach(function (sd) { var e = sd + 1; while (s[e]) e++; s[e] = 1; }); /* 振替休日 */
+    HCACHE[y] = s;
+    return s;
+  }
+  function isHolidayN(n) { return !!holidaySet(parts(n).y)[n]; }
+  function closedN(n) {
+    var p = parts(n);
+    return p.w === 0 || p.w === 6 || isHolidayN(n) || (p.m === 12 && p.d >= 29) || (p.m === 1 && p.d <= 3);
+  }
+  function lastOpenN(n) { while (closedN(n)) n--; return n; }
+  function nextOpenN(n) { n++; while (closedN(n)) n++; return n; }
+  function holidays(y) {
+    var s = holidaySet(y), out = [];
+    Object.keys(s).forEach(function (k) { out.push(+k); });
+    out.sort(function (a, b) { return a - b; });
+    return out.map(iso);
+  }
+
+  function normText(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 日付の読み取り。失敗は理由と直し方つき */
+  function parseDate(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/\s/g, "");
+    if (s === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(s);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "「2027-07-01」や「2027/7/1」の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    var dim = daysIn(y, mo);
+    if (d < 1 || d > dim) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではないため、2月29日はありません。", fix: "2月は28日までです。日付を入力し直してください。" };
+      return { ok: false, error: y + "年" + mo + "月は" + dim + "日までです。", fix: "日付を入力し直してください。" };
+    }
+    var n = ser(y, mo, d);
+    if (n < MIN_SER) return { ok: false, error: "盛土規制法の施行（2023年5月26日）より前の日付です。", fix: "2023年5月26日以降の日付を入力してください。" };
+    if (n > MAX_SER) return { ok: false, error: "2090年12月31日より後の日付は扱えません。", fix: "2090年12月31日までの日付を入力してください。" };
+    return { ok: true, iso: iso(n), serial: n };
+  }
+
+  function dlInfo(n) { return { iso: iso(n), wd: WD[parts(n).w], text: dtext(n), closed: closedN(n) }; }
+
+  /** 着手日のN日前までの期限（核心1：−N日／−(N+1)日、核心2：閉庁日） */
+  function deadlineForward(startIso, N) {
+    var s = fromIso(startIso), p = s - N, st = s - N - 1, sf = lastOpenN(st);
+    var pc = closedN(p);
+    var r = {
+      direction: "before", n: N, start: startIso,
+      primary: iso(p), primaryWd: WD[parts(p).w], primaryText: dtext(p), primaryClosed: pc,
+      strict: iso(st), strictWd: WD[parts(st).w], strictText: dtext(st), strictClosed: closedN(st),
+      safe: iso(sf), safeWd: WD[parts(sf).w], safeText: dtext(sf),
+      next: null, nextWd: null, nextText: null
+    };
+    if (pc) { var nx = nextOpenN(p); r.next = iso(nx); r.nextWd = WD[parts(nx).w]; r.nextText = dtext(nx); }
+    return r;
+  }
+  /** 起点日のN日後までの期限（21日以内・14日以内） */
+  function deadlineBackward(baseIso, N) {
+    var b = fromIso(baseIso), p = b + N, sf = lastOpenN(p), pc = closedN(p);
+    var r = {
+      direction: "after", n: N, start: baseIso,
+      primary: iso(p), primaryWd: WD[parts(p).w], primaryText: dtext(p), primaryClosed: pc,
+      strict: null, strictClosed: false,
+      safe: iso(sf), safeWd: WD[parts(sf).w], safeText: dtext(sf),
+      next: null, nextWd: null, nextText: null
+    };
+    if (pc) { var nx = nextOpenN(p); r.next = iso(nx); r.nextWd = WD[parts(nx).w]; r.nextText = dtext(nx); }
+    return r;
+  }
+  /** 今日の届出で間に合う、いちばん早い着手日（安全側の期限が今日以降になる最小の日）*/
+  function earliestStart(todayIso, N) {
+    var t = fromIso(todayIso), s;
+    for (s = t; s <= t + N + 20; s++) if (lastOpenN(s - N - 1) >= t) return iso(s);
+    return iso(t + N + 20);
+  }
+
+  /* ---------------- 数の読み取り ---------------- */
+  function parseNum(s, label, max) {
+    var t = normText(s);
+    if (t === "") return { empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { error: label + "が数として読み取れません。", fix: "数字だけで入力してください（単位の m・㎡ は付けません。例：1.5）。" };
+    }
+    var v = Number(t);
+    if (v < 0) return { error: label + "が負の数です。", fix: "0 以上の数で入力してください。" };
+    if (v > max) return { error: label + "が大きすぎます。", fix: max.toLocaleString("ja-JP") + " 以下で入力してください。" };
+    return { value: v };
+  }
+  function sc(v) { return Math.round(v * SC); }
+  /** 内部の整数を表示用の数に（小数は必要な桁まで、最低 minDec 桁） */
+  function fmtS(s, minDec) {
+    var v = s / SC, str = v.toFixed(6).replace(/0+$/, "");
+    var dot = str.indexOf("."), dec = dot < 0 ? 0 : str.length - dot - 1;
+    return v.toFixed(Math.max(dec, minDec));
+  }
+  function commas(str) {
+    var p = str.split(".");
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return p.join(".");
+  }
+
+  /* ---------------- 自治体設定（核心4：条例の上乗せ） ---------------- */
+  var DEFAULT_L = { fillCliff: 2, cutCliff: 5, comb: 5, fillH: 5, area: 3000, pileH: 5, pileA: 1500, pileA2: 3000 };
+  var MUNI = {
+    "": { key: "", name: "登録なし（政令値）", registered: false, elevLimit: 0.3, largeOverride: null, lawName: "", note: "登録のない自治体は、全国共通の政令値で計算します。条例で許可の規模が下げられている・標高差の値が変えられているなど、厳しい場合があります。" },
+    shizuoka: { key: "shizuoka", name: "静岡県", registered: true, elevLimit: 0.3, largeOverride: "base", lawName: "静岡県の条例（法32条）", note: "静岡県：条例で、特定盛土等規制区域の許可の規模を宅造区域と同じ基本規模まで引き下げています（条番号・施行日は窓口で確認）。" },
+    tochigi: { key: "tochigi", name: "栃木県", registered: true, elevLimit: 0.3, largeOverride: { fillCliff: 2, cutCliff: 5, comb: 5, fillH: 5, area: 500, pileH: 5, pileA: 1500, pileA2: 500 }, lawName: "栃木県の条例（令和6年条例第40号・法32条）", note: "栃木県：条例（令和6年条例第40号、2025年4月1日施行）で、特定区域の許可の規模を、面積500㎡超・堆積は面積500㎡超（高さ条件なし）などに引き下げています。" },
+    shimane: { key: "shimane", name: "島根県", registered: true, elevLimit: 1.0, largeOverride: null, lawName: "", note: "島根県：施行細則4条で、規則8条9号・10号ロの標高差の値を30cmから1mに変えています（2025年10月1日施行）。特定区域の許可規模の引下げは確認できていません。" },
+    hyogo: { key: "hyogo", name: "兵庫県", registered: true, elevLimit: 0.3, largeOverride: null, lawName: "", note: "兵庫県：手引では中間検査の規模を下げていないとあります。許可規模の引下げや標高差の値の変更は、調べた範囲では確認できていません。" },
+    okinawa: { key: "okinawa", name: "沖縄県", registered: true, elevLimit: 0.3, largeOverride: null, lawName: "", undesignated: true, note: "沖縄県：令和8年4月1日現在、区域は未指定です（国土交通省）。指定されると区域内の工事が対象になります。最新の状況は要確認です。" },
+    naha: { key: "naha", name: "那覇市", registered: true, elevLimit: 0.3, largeOverride: null, lawName: "", undesignated: true, note: "那覇市：令和8年4月1日現在、区域は未指定です（国土交通省）。指定されると区域内の工事が対象になります。最新の状況は要確認です。" }
+  };
+  var DESIGNATION = { asOf: "2026-04-01", designated: 127, total: 129, undesignated: ["沖縄県", "那覇市"] };
+
+  var CATS = {
+    "①": "盛土で高さ1m超の崖を生ずる（令3条1号）", "②": "切土で高さ2m超の崖を生ずる（令3条2号）",
+    "③": "盛土と切土を同時にして高さ2m超の崖を生ずる（令3条3号）", "④": "崖のない盛土で高さ2m超（令3条4号）",
+    "⑤": "盛土・切土の面積が500㎡超（令3条5号）", "⑥": "土石の堆積で高さ2m超かつ面積300㎡超（令4条1号・規則8条10号イ）",
+    "⑦": "土石の堆積で面積500㎡超かつ標高差が除外値超（令4条2号・規則8条10号ロ）"
+  };
+  var LCATS = {
+    "L①": "盛土で高さ2m超の崖（令23条1号）", "L②": "切土で高さ5m超の崖（令23条2号）", "L③": "同時施工で高さ5m超の崖（令23条3号）",
+    "L④": "盛土で高さ5m超（令23条4号）", "L⑤": "面積3,000㎡超（令23条5号）", "L⑥": "堆積で高さ5m超かつ面積1,500㎡超（令25条2項1号）",
+    "L⑦": "堆積で面積3,000㎡超（令25条2項2号）"
+  };
+  function largeText(code, local) {
+    var L = local && local.largeOverride;
+    if (!L || L === "base" || (code !== "L⑤" && code !== "L⑦")) return LCATS[code] || code;
+    var n = code === "L⑤" ? L.area : L.pileA2, d = code === "L⑤" ? DEFAULT_L.area : DEFAULT_L.pileA2;
+    if (n === d) return LCATS[code];
+    return (code === "L⑦" ? "堆積で" : "") + "面積" + commas(String(n)) + "㎡超（条例）";
+  }
+  var LABEL = {
+    permit: "許可が必要（着手前）", notify30: "着手の30日前までに届出", notify14: "着手の14日前までに届出",
+    notify21: "区域指定日から21日以内に届出", notify14after: "転用日から14日以内に届出",
+    included: "本体の手続に含まれる", none: "許可・届出は不要（政令値）", pending: "入力待ち"
+  };
+  var RANK = { permit: 6, notify30: 5, notify14: 4, notify21: 4, notify14after: 3, included: 2, none: 1, pending: 0 };
+  var ZONE_NAME = { takuzo: "宅地造成等工事規制区域", tokutei: "特定盛土等規制区域" };
+  var REMOVAL_NAME = { youheki: "擁壁", gakumen: "崖面崩壊防止施設", haisui: "排水施設", jisuberi: "地滑り抑止ぐい等" };
+
+  function limitText(l) { return l < 1 ? Math.round(l * 100) + "cm" : l + "m"; }
+
+  /* ---------------- 余裕（境界までの距離） ---------------- */
+  function mEntry(key, label, unit, valS, thrS, kind, goes, isArea) {
+    var over = valS > thrS, md = isArea ? 0 : 2;
+    var e = {
+      key: key, kind: kind, label: label, unit: unit, goes: goes, over: over,
+      value: fmtS(valS, md), thr: fmtS(thrS, md),
+      remainingText: over ? null : fmtS(thrS - valS, md),
+      overText: over ? fmtS(valS - thrS, md) : null
+    };
+    var v = commas(e.value), th = commas(e.thr);
+    e.text = over
+      ? label + "：" + v + unit + "（基準の" + th + unit + "を" + commas(e.overText) + unit + "超えています → " + goes + "）"
+      : label + "：" + v + unit + "（" + th + unit + "を超えると" + goes + "／あと" + commas(e.remainingText) + unit + "）";
+    return e;
+  }
+
+  /* ---------------- 判定の本体 ---------------- */
+  function levelFor(zone, local, hit, largeCat, baseCat) {
+    if (zone === "takuzo") return { level: "permit", law: "法12条1項（宅地造成等工事規制区域の許可）", large: null };
+    if (largeCat) {
+      var cond = local.largeOverride ? "（" + local.lawName + "）" : "";
+      return { level: "permit", law: "法30条1項（特定盛土等規制区域の許可）" + cond, large: largeCat };
+    }
+    return { level: "notify30", law: "法27条1項（特定盛土等規制区域の届出）", large: null };
+  }
+
+  function earthVariant(zone, c, method) {
+    var P = c.P, local = c.local;
+    function g(k) { return P[k] ? P[k].s : 0; }
+    var fc = g("fillCliff"), cc = g("cutCliff"), cb = g("combCliff"), fh = g("fillHeight"), ch = g("cutHeight");
+    var at = g("areaTotal"), ov = P.areaOver ? P.areaOver.s : null, ed = P.elevDiff ? P.elevDiff.s : null;
+    var hmax = Math.max(fh, ch, fc, cc, cb), lim = sc(local.elevLimit);
+    var elevOverEff = (ed === null) || ed > lim || hmax > 2 * SC;
+    var area = method === "A" ? (ov !== null ? ov : (elevOverEff ? at : 0)) : (elevOverEff ? at : 0);
+    var cat = null, exempt = null;
+    if (fc > 1 * SC) cat = "①";
+    else if (cc > 2 * SC) cat = "②";
+    else if (cb > 2 * SC) cat = "③";
+    else if (fh > 2 * SC) cat = "④";
+    else if (at > 500 * SC && !elevOverEff) exempt = "r8_9";
+    else if (area > 500 * SC) cat = "⑤";
+    var v = { method: method, area: area, cat: cat, exempt: exempt, level: "none", law: "", large: null };
+    if (!cat) return v;
+    var L = local.largeOverride, lc = null;
+    if (zone === "tokutei") {
+      if (L === "base") lc = "条例（基本規模まで引下げ）";
+      else {
+        var T = L || DEFAULT_L;
+        if (fc > T.fillCliff * SC) lc = "L①";
+        else if (cc > T.cutCliff * SC) lc = "L②";
+        else if (cb > T.comb * SC) lc = "L③";
+        else if (fh > T.fillH * SC) lc = "L④";
+        else if (area > T.area * SC) lc = "L⑤";
+      }
+    }
+    var lf = levelFor(zone, local, true, lc, cat);
+    v.level = lf.level; v.law = lf.law; v.large = lf.large;
+    return v;
+  }
+
+  function pileVariant(zone, c) {
+    var P = c.P, local = c.local, H = P.pileHeight.s, A = P.pileArea.s, lim = sc(local.elevLimit);
+    var cat = null, exempt = null;
+    if (H > 2 * SC) { if (A <= 300 * SC) exempt = "r8_10i"; else cat = "⑥"; }
+    else if (A > 500 * SC) { if (H <= lim) exempt = "r8_10ro"; else cat = "⑦"; }
+    var v = { cat: cat, exempt: exempt, level: "none", law: "", large: null };
+    if (!cat) return v;
+    var L = local.largeOverride, lc = null;
+    if (zone === "tokutei") {
+      if (L === "base") lc = "条例（基本規模まで引下げ）";
+      else {
+        var T = L || DEFAULT_L;
+        if (H > T.pileH * SC && A > T.pileA * SC) lc = "L⑥";
+        else if (A > T.pileA2 * SC) lc = "L⑦";
+      }
+    }
+    var lf = levelFor(zone, local, true, lc, cat);
+    v.level = lf.level; v.law = lf.law; v.large = lf.large;
+    return v;
+  }
+
+  function attachDeadline(item, zone, c, kind) {
+    var lvl = item.level, dl = null, startIso = null;
+    if (lvl === "notify30") startIso = c.start;
+    else if (lvl === "notify14") startIso = c.removalStart || c.start;
+    else if (lvl === "notify21") startIso = c.desig;
+    else if (lvl === "notify14after") startIso = c.conv;
+    if (!startIso) { item.deadline = null; if (lvl === "notify30" || lvl === "notify14") item.needStart = true; return; }
+    var N = lvl === "notify30" ? 30 : 14;
+    if (lvl === "notify21") N = 21;
+    dl = (lvl === "notify30" || lvl === "notify14") ? deadlineForward(startIso, N) : deadlineBackward(startIso, N);
+    if (c.today) {
+      dl.today = c.today;
+      dl.overdue = dl.safe < c.today;
+      if (dl.direction === "before") dl.earliestStart = earliestStart(c.today, N);
+    }
+    item.deadline = dl;
+  }
+
+  function earthMargins(zone, c, local) {
+    var P = c.P, out = [], L = local.largeOverride, T = (L && L !== "base") ? L : DEFAULT_L;
+    var baseGoes = zone === "takuzo" ? "許可" : (L === "base" ? "許可（条例）" : "30日前届出");
+    var largeGoes = "許可（法30条）";
+    function add(key, label, valS, base, large, isArea) {
+      out.push(mEntry(key, label, isArea ? "㎡" : "m", valS, base * SC, "base", baseGoes, isArea));
+      if (zone === "tokutei" && L !== "base") out.push(mEntry(key, label, isArea ? "㎡" : "m", valS, large * SC, "large", largeGoes, isArea));
+    }
+    if (P.fillCliff) add("fillCliff", "盛土の崖の高さ", P.fillCliff.s, 1, T.fillCliff, false);
+    if (P.cutCliff) add("cutCliff", "切土の崖の高さ", P.cutCliff.s, 2, T.cutCliff, false);
+    if (P.combCliff) add("combCliff", "同時施工の崖の高さ", P.combCliff.s, 2, T.comb, false);
+    if (P.fillHeight) add("fillHeight", "盛土の高さ", P.fillHeight.s, 2, T.fillH, false);
+    if (P.areaTotal || P.areaOver) {
+      var a = Math.max(earthVariant(zone, c, "A").area, earthVariant(zone, c, "B").area);
+      add("area", "面積", a, 500, T.area, true);
+    }
+    return out;
+  }
+  function pileMargins(zone, c, local) {
+    var P = c.P, out = [], L = local.largeOverride, T = (L && L !== "base") ? L : DEFAULT_L;
+    var H = P.pileHeight.s, A = P.pileArea.s;
+    var baseGoes = zone === "takuzo" ? "許可" : (L === "base" ? "許可（条例）" : "30日前届出");
+    out.push(mEntry("pileHeight", "堆積の高さ", "m", H, 2 * SC, "base", baseGoes + "の対象（面積300㎡超のとき）", false));
+    out.push(mEntry("pileArea", "堆積の面積", "㎡", A, (H > 2 * SC ? 300 : 500) * SC, "base", baseGoes + "の対象", true));
+    if (zone === "tokutei" && L !== "base") {
+      out.push(mEntry("pileHeight", "堆積の高さ", "m", H, T.pileH * SC, "large", "許可（面積" + commas(String(T.pileA)) + "㎡超とあわせて）", false));
+      out.push(mEntry("pileArea", "堆積の面積", "㎡", A, T.pileA2 * SC, "large", "許可（法30条）", true));
+    }
+    return out;
+  }
+
+  function evalZone(zone, c) {
+    var P = c.P, local = c.local, items = [];
+    var earthPresent = ["fillCliff", "cutCliff", "combCliff", "fillHeight", "cutHeight", "areaTotal", "areaOver", "elevDiff"].some(function (k) { return P[k]; });
+    var tokuteiRisk = zone === "tokutei" && !local.largeOverride;
+
+    if (earthPresent) {
+      var vA = earthVariant(zone, c, "A"), vB = earthVariant(zone, c, "B");
+      var strong = RANK[vB.level] > RANK[vA.level] ? vB : vA, weak = strong === vA ? vB : vA;
+      var split = vA.level !== vB.level;
+      var it = {
+        id: "earth", title: "盛土・切土", level: strong.level, cat: strong.cat, exempt: strong.exempt || weak.exempt || null,
+        large: strong.large, law: strong.law, split: split, notes: [], margins: earthMargins(zone, c, local),
+        area: strong.area
+      };
+      if (!strong.cat && !it.exempt) it.reason = "基本規模（令3条①〜⑤）のどれにも当たりません。すべて「超える」が条件で、ちょうどの値は対象外です。";
+      else if (!strong.cat) it.reason = "面積は500㎡を超えますが、高さ2m以下で標高差が" + limitText(local.elevLimit) + "以下のため適用除外です（規則8条9号）。";
+      else it.reason = "区分" + strong.cat + "：" + CATS[strong.cat] + (strong.large ? "／大規模：" + largeText(strong.large, local) : "");
+      var eAreaEntered = (P.areaTotal && P.areaTotal.s > 0) || (P.areaOver && P.areaOver.s > 0);
+      if (split) {
+        it.variants = [strong, weak].map(function (v) {
+          return { method: v.method, label: v.method === "A" ? "方式A（標高差" + limitText(local.elevLimit) + "超の部分だけを数える）" : "方式B（一部でも超えれば工事全体を数える）", level: v.level, cat: v.cat, area: v.area };
+        });
+      } else {
+        it.variants = [{ method: strong.method, level: strong.level, cat: strong.cat, area: strong.area }];
+      }
+      it.areaEntered = !!eAreaEntered;
+      if (P.areaTotal && !P.elevDiff) it.notes.push("最大標高差が空欄のため、標高差が除外値（" + limitText(local.elevLimit) + "）を超えるものとして安全側で判定しています。");
+      if (P.areaTotal && !P.areaOver) it.notes.push("標高差超部分の面積が空欄のため、全体の面積と同じとして判定しています。");
+      if (tokuteiRisk && it.level === "notify30") { it.ordinanceRisk = true; it.notes.push("この自治体の条例で特定区域の許可の規模が下げられている場合は、許可になります（静岡県・栃木県などで実例あり）。"); }
+      attachDeadline(it, zone, c);
+      items.push(it);
+    }
+
+    if (P.pileHeight || P.pileArea) {
+      var pit = { id: "pile", title: "土石の堆積", notes: [] };
+      if (!P.pileHeight || !P.pileArea) { pit.level = "pending"; pit.reason = "高さと面積の両方を入れると判定します。"; }
+      else {
+        var pv = pileVariant(zone, c);
+        pit.level = pv.level; pit.cat = pv.cat; pit.exempt = pv.exempt; pit.large = pv.large; pit.law = pv.law;
+        if (pv.cat) pit.reason = "区分" + pv.cat + "：" + CATS[pv.cat] + (pv.large ? "／大規模：" + largeText(pv.large, local) : "");
+        else if (pv.exempt === "r8_10i") pit.reason = "高さは2mを超えますが、面積が300㎡以下のため適用除外です（規則8条10号イ）。";
+        else if (pv.exempt === "r8_10ro") pit.reason = "面積は500㎡を超えますが、標高差（堆積の高さ）が" + limitText(local.elevLimit) + "以下のため適用除外です（規則8条10号ロ）。";
+        else pit.reason = "堆積の基準（高さ2m超かつ300㎡超、または面積500㎡超）のどちらにも当たりません。";
+        pit.margins = pileMargins(zone, c, local);
+        if (tokuteiRisk && pit.level === "notify30") { pit.ordinanceRisk = true; pit.notes.push("この自治体の条例で特定区域の許可の規模が下げられている場合は、許可になります（静岡県・栃木県などで実例あり）。"); }
+        if (pit.level !== "pending") pit.notes.push("土石の堆積は、開発許可によるみなし許可の対象外です。");
+        attachDeadline(pit, zone, c);
+      }
+      items.push(pit);
+    }
+
+    if (c.removalType) {
+      var rt = c.removalType, rit = { id: "removal", title: REMOVAL_NAME[rt] + "の除却", notes: [], margins: [] };
+      var hgt = (rt === "youheki" || rt === "gakumen");
+      if (hgt && !P.removalHeight) { rit.level = "pending"; rit.reason = "高さを入れると判定します（2m超で届出）。"; }
+      else {
+        var hit = hgt ? P.removalHeight.s > 2 * SC : true;
+        if (hgt) rit.margins.push(mEntry("removalHeight", REMOVAL_NAME[rt] + "の高さ", "m", P.removalHeight.s, 2 * SC, "base", "14日前届出", false));
+        rit.law = (zone === "takuzo" ? "法21条3項" : "法40条3項") + "・令26条1項" + (zone === "tokutei" ? "（令34条）" : "");
+        rit.reason = hgt ? (hit ? REMOVAL_NAME[rt] + "の高さが2mを超えるため、除却の14日前までの届出が必要です。" : REMOVAL_NAME[rt] + "の高さが2m以下のため、届出は不要です（令26条1項）。")
+                         : REMOVAL_NAME[rt] + "は高さに関係なく、除却の14日前までの届出が必要です。";
+        rit.level = hit ? "notify14" : "none";
+        if (hit && c.removalIncluded) { rit.level = "included"; rit.reason = "許可を受けた（または届出をした）工事の一部の除却は、本体の手続に含まれ、別の届出は不要です（法21条3項・40条3項の括弧書き）。"; }
+        attachDeadline(rit, zone, c);
+      }
+      items.push(rit);
+    }
+
+    if (c.startedBefore) {
+      var dit = { id: "designation", title: "区域指定時に施行中の工事", notes: [] };
+      if (!c.desig) { dit.level = "pending"; dit.reason = "区域指定日を入れると期限を計算します。"; }
+      else {
+        dit.level = "notify21";
+        dit.law = zone === "takuzo" ? "法21条1項" : "法40条1項";
+        dit.reason = "区域が指定された時点ですでに行っていた工事は、指定日から21日以内に届出が必要です。";
+        attachDeadline(dit, zone, c);
+      }
+      items.push(dit);
+    }
+
+    if (c.conv) {
+      var cit = { id: "conversion", title: "公共施設用地の転用", level: "notify14after", notes: [], law: zone === "takuzo" ? "法21条4項" : "法40条4項" };
+      cit.reason = "公共施設用地を宅地などに転用したときは、転用日から14日以内の届出が必要です（許可・届出済みの人は除く）。";
+      attachDeadline(cit, zone, c);
+      items.push(cit);
+    }
+
+    var top = "pending", hits = 0;
+    items.forEach(function (i) { if (RANK[i.level] > RANK[top]) top = i.level; if (RANK[i.level] >= 3) hits++; });
+    var set = { zone: zone, zoneName: ZONE_NAME[zone], level: top, items: items, hits: hits };
+    set.others = Math.max(0, hits - 1);
+    set.label = LABEL[top] + (set.others > 0 ? "（ほか" + set.others + "件）" : "");
+    set.caveat = (top === "notify30" && items.some(function (i) { return i.ordinanceRisk; })) ? "条例で許可になる場合あり・要確認" : "";
+    set.text = set.label + (set.caveat ? "（" + set.caveat + "）" : "");
+    return set;
+  }
+
+  function judge(input) {
+    input = input || {};
+    var errors = [], P = {}, c = { P: P };
+    function N(key, label, max) {
+      var r = parseNum(input[key], label, max);
+      if (r.error) errors.push({ field: key, error: r.error, fix: r.fix });
+      else if (r.value !== undefined) P[key] = { v: r.value, s: sc(r.value) };
+    }
+    N("fillCliff", "盛土でできる崖の高さ", 200); N("cutCliff", "切土でできる崖の高さ", 200);
+    N("combCliff", "同時施工でできる崖の高さ", 200); N("fillHeight", "盛土の高さ", 200); N("cutHeight", "切土の深さ", 200);
+    N("elevDiff", "最大標高差", 200);
+    N("areaTotal", "工事全体の面積", 1e7); N("areaOver", "標高差超部分の面積", 1e7);
+    N("pileHeight", "堆積の高さ", 200); N("pileArea", "堆積の面積", 1e7);
+    N("removalHeight", "除却する施設の高さ", 200);
+    var D = {};
+    ["startDate", "removalDate", "designationDate", "conversionDate"].forEach(function (k) {
+      var r = parseDate(input[k]);
+      if (r.ok) D[k] = r.iso;
+      else if (!r.empty) errors.push({ field: k, error: r.error, fix: r.fix });
+    });
+    if (P.areaTotal && P.areaOver && P.areaOver.s > P.areaTotal.s) {
+      errors.push({ field: "areaOver", error: "標高差超部分の面積が全体の面積より大きくなっています。", fix: "全体の面積以下の数にしてください。" });
+    }
+    if (errors.length) return { ok: false, error: errors[0].error, fix: errors[0].fix, errors: errors };
+
+    var removalType = REMOVAL_NAME[input.removalType] ? input.removalType : "";
+    var startedBefore = input.startedBefore === true || input.startedBefore === "true";
+    var removalIncluded = input.removalIncluded === true || input.removalIncluded === "true";
+    var any = Object.keys(P).length > 0 || removalType || startedBefore || D.conversionDate;
+    if (!any) return { ok: false, empty: true };
+
+    var zone = (input.zone === "takuzo" || input.zone === "tokutei" || input.zone === "outside") ? input.zone : "unknown";
+    var muniKey = Object.prototype.hasOwnProperty.call(MUNI, input.muni || "") ? (input.muni || "") : "";
+    var local = MUNI[muniKey];
+    c.local = local; c.start = D.startDate || null; c.removalStart = D.removalDate || null;
+    c.desig = D.designationDate || null; c.conv = D.conversionDate || null; c.removalType = removalType;
+    c.removalIncluded = removalIncluded; c.startedBefore = startedBefore;
+    var tp = input.today ? parseDate(input.today) : null;
+    c.today = tp && tp.ok ? tp.iso : null;
+
+    var zones = zone === "unknown" ? ["takuzo", "tokutei"] : (zone === "outside" ? [] : [zone]);
+    var sets = zones.map(function (z) { return evalZone(z, c); });
+
+    var r = { ok: true, confirmed: false, zone: zone, outside: zone === "outside", sets: sets, muni: { key: local.key, name: local.name, registered: local.registered, elevLimit: local.elevLimit, note: local.note, undesignated: !!local.undesignated }, designation: DESIGNATION };
+    var forward = false, anyDeadline = false, areaCore = false;
+    sets.forEach(function (s) {
+      s.items.forEach(function (i) {
+        if (i.deadline) { anyDeadline = true; if (i.deadline.direction === "before") forward = true; }
+        if (i.id === "earth" && i.areaEntered) areaCore = true;
+      });
+    });
+
+    if (zone === "outside") {
+      r.headline = { level: "none", text: "区域外のため、盛土規制法の許可・届出は不要（区域指定を要確認）", others: 0 };
+    } else {
+      var best = sets.reduce(function (a, b) { return RANK[b.level] > RANK[a.level] ? b : a; }, sets[0]);
+      r.headline = { level: best.level, text: best.text, others: best.others };
+      if (sets.length === 2 && sets[0].level !== sets[1].level) {
+        r.headline.text = "区域により結果が異なります（宅造：" + LABEL[sets[0].level] + "／特定：" + LABEL[sets[1].level] + "）";
+        r.headline.others = 0;
+      }
+    }
+
+    var confirms = [];
+    if (zone === "outside") confirms.push({ id: "zone", title: "区域の確認", text: "区域外と選びましたが、区域指定は公示で効力が生じ、見直されます。区域指定・最新の公示（区域図）を窓口で確認してください。", where: WHERE });
+    else if (zone === "unknown") confirms.push({ id: "zone", title: "区域の確認", text: "区域が分からないため、宅造区域と特定区域の両方で判定しています。区域図・最新の公示を窓口で確認してください。", where: WHERE });
+    if (forward) confirms.push({ id: "core1", title: "届出期限の数え方", text: "「30日前まで」「14日前まで」を「着手日−N日」と数えるか、「中N日（−(N+1)日）」と数えるかは、公式資料で明記を確認できていません。両方を表示し、早い方を安全側として強調しています。", where: WHERE });
+    if (anyDeadline) confirms.push({ id: "core2", title: "期限日が閉庁日のとき", text: "期限日が土日・祝日・年末年始（12月29日〜1月3日）に当たる場合の扱いは、自治体の運用によります。直前の開庁日（安全側）と翌開庁日（参考）を両方表示しています。届出期限の数え方・閉庁日の扱いも窓口で確認してください。", where: WHERE });
+    if (zone !== "outside" && areaCore) confirms.push({ id: "core3", title: "面積の数え方", text: "工事の面積を「標高差" + limitText(local.elevLimit) + "を超える部分だけ」で数える自治体と、「一部でも超えれば工事全体」で数える自治体があり、公式資料でも食い違っています。両方で判定し、強い方を先に表示しています。", where: WHERE });
+    if (zone !== "outside") {
+      confirms.push({ id: "core4", title: "条例による上乗せ", text: "特定盛土等規制区域の許可の規模の引下げ（法32条）や、標高差30cmの値の変更は自治体ごとに異なり、全国一覧は確認できていません。登録のない自治体は政令値で計算しており、条例で厳しい場合があります。", where: WHERE });
+      confirms.push({ id: "notes", title: "ほかの注意", text: "駐車場が「宅地」に当たるかは公式資料で明記を確認できていません（要確認）。相模原市の平坦地の特例、建築基準法の擁壁の工作物確認・残土条例との重複、完了検査の申請期間、土地の保全義務は、ここでは判定していません。", where: WHERE });
+    }
+    r.confirms = confirms;
+    r.cores = confirms.filter(function (x) { return /^core\d$/.test(x.id); }).map(function (x) { return +x.id.slice(4); });
+    r.copyText = buildCopy(r, local);
+    return r;
+  }
+
+  function buildCopy(r, local) {
+    var L = ["【盛土規制法 許可・届出の判定（目安・要確認）】"];
+    L.push("区域：" + (r.zone === "outside" ? "区域外" : r.zone === "unknown" ? "不明（宅造・特定の両方で判定）" : ZONE_NAME[r.zone]) + "／自治体設定：" + local.name);
+    if (r.outside) L.push("結果：" + r.headline.text);
+    r.sets.forEach(function (s) {
+      if (r.sets.length > 1) L.push("■" + s.zoneName + "の場合：" + s.text);
+      s.items.forEach(function (i) {
+        var line = "・" + i.title + "：" + LABEL[i.level] + (i.cat ? "（区分" + i.cat + (i.large ? "・" + i.large : "") + "）" : "");
+        if (i.split) line += "（面積の数え方で結果が分かれます。強い方を表示）";
+        L.push(line);
+        if (i.deadline) {
+          var d = i.deadline;
+          if (d.direction === "before") {
+            L.push("　計算上の期限：" + d.primaryText + (d.primaryClosed ? "（閉庁日）" : "") + "／中" + d.n + "日と読む場合：" + d.strictText);
+            L.push("　安全側の期限：" + d.safeText + (d.next ? "／参考（翌開庁日）：" + d.nextText : ""));
+          } else {
+            L.push("　期限：" + d.primaryText + (d.primaryClosed ? "（閉庁日）" : "") + (d.primaryClosed ? "／安全側：" + d.safeText + "／参考（翌開庁日）：" + d.nextText : ""));
+          }
+        }
+      });
+    });
+    L.push("※政令値などによる目安です。条例・期限の数え方・閉庁日の扱いで結果が変わる場合があります。管轄窓口（都道府県・指定都市・中核市の盛土規制法担当窓口）で確認してください。");
+    return L.join("\n");
+  }
+
+  /** のり面の勾配が崖（30度超）かの判定 */
+  function slopeCheck(o) {
+    o = o || {};
+    var r = normText(o.ratio), d = normText(o.degree);
+    if (r === "" && d === "") return { ok: false, empty: true };
+    if (r !== "" && d !== "") return { ok: false, error: "勾配と角度の両方が入っています。", fix: "どちらか一方だけを入力してください。" };
+    var angle;
+    if (r !== "") {
+      if (!/^(\d+\.?\d*|\.\d+)$/.test(r) || Number(r) <= 0 || Number(r) > 1000) return { ok: false, error: "勾配の数が読み取れません。", fix: "0より大きい数字で入力してください（例：1.8）。" };
+      angle = Math.atan(1 / Number(r)) * 180 / Math.PI;
+    } else {
+      if (!/^(\d+\.?\d*|\.\d+)$/.test(d) || Number(d) <= 0 || Number(d) >= 90) return { ok: false, error: "角度が読み取れません。", fix: "0より大きく90より小さい数字で入力してください（例：30）。" };
+      angle = Number(d);
+    }
+    var cliff = Math.round(angle * 1e9) / 1e9 > 30;
+    return { ok: true, angle: angle, cliff: cliff, text: "角度は約" + (Math.round(angle * 100) / 100) + "度で、30度を" + (cliff ? "超えるため、崖に当たります（硬い岩盤を除く）。崖の高さの欄に入れてください。" : "超えないため、崖には当たりません。崖の高さの欄は0か空欄にし、盛土の高さの欄に入れてください。") };
+  }
+
+  function weekday(isoStr) { return WD[parts(fromIso(isoStr)).w]; }
+
+  return {
+    judge: judge, slopeCheck: slopeCheck, parseDate: parseDate,
+    deadlineForward: deadlineForward, deadlineBackward: deadlineBackward, earliestStart: earliestStart,
+    isHoliday: function (s) { return isHolidayN(fromIso(s)); },
+    isClosed: function (s) { return closedN(fromIso(s)); },
+    holidays: holidays, weekday: weekday,
+    lastOpenOnOrBefore: function (s) { return iso(lastOpenN(fromIso(s))); },
+    nextOpen: function (s) { return iso(nextOpenN(fromIso(s))); },
+    MUNI: MUNI, LABEL: LABEL, DESIGNATION: DESIGNATION, limitText: limitText
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "embankment-regulation-permit-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXT = ["fillCliff", "cutCliff", "combCliff", "fillHeight", "cutHeight", "elevDiff", "areaTotal", "areaOver", "pileHeight", "pileArea", "removalHeight"];
+  var DATES = ["startDate", "removalDate", "designationDate", "conversionDate"];
+  var SELECTS = ["zone", "muni", "removalType"];
+  var CHECKS = ["removalIncluded", "startedBefore"];
+  var ERR_FIELDS = TEXT.concat(DATES);
+  var lastCopy = "";
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]; }); }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  function jp(s) { return s.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, "$1年$2月$3日"); }
+  function readInput() {
+    var o = {};
+    TEXT.concat(DATES, SELECTS).forEach(function (k) { o[k] = $(k).value; });
+    CHECKS.forEach(function (k) { o[k] = $(k).checked; });
+    o.today = todayIso();
+    return o;
+  }
+  function save() {
+    try { var o = readInput(); delete o.today; localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      TEXT.concat(DATES, SELECTS).forEach(function (k) { if (typeof v[k] === "string") $(k).value = v[k]; });
+      CHECKS.forEach(function (k) { if (typeof v[k] === "boolean") $(k).checked = v[k]; });
+    } catch (e) {}
+  }
+  function tone(level) { return (level === "permit" || level.indexOf("notify") === 0) ? "tone-blue" : "tone-gray"; }
+
+  function showErrors(r) {
+    var by = {};
+    if (r && !r.ok && r.errors) r.errors.forEach(function (e) { if (!by[e.field]) by[e.field] = e; });
+    ERR_FIELDS.forEach(function (k) {
+      var el = $(k + "-err"), inp = $(k), e = by[k];
+      el.textContent = e ? e.error + e.fix : "";
+      el.hidden = !e;
+      if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+  }
+
+  function deadlineHtml(i) {
+    var d = i.deadline, h = "";
+    if (d.direction === "before") {
+      h += '<table class="dl"><caption>届出の期限（着手予定日 ' + esc(jp(d.start)) + '）</caption>';
+      h += "<tr><th>計算上の期限（着手日の" + d.n + "日前）</th><td>" + esc(d.primaryText) + (d.primaryClosed ? "　<b>閉庁日</b>" : "") + "</td></tr>";
+      h += "<tr><th>「中" + d.n + "日」と読む場合（" + (d.n + 1) + "日前）</th><td>" + esc(d.strictText) + (d.strictClosed ? "　<b>閉庁日</b>" : "") + "</td></tr>";
+      h += '<tr class="safe"><th>安全側の期限（早い方から遡った開庁日）</th><td>' + esc(d.safeText) + "</td></tr>";
+      if (d.next) h += '<tr class="ref"><th>参考：計算上の期限が閉庁日のとき、翌開庁日と読む場合</th><td>' + esc(d.nextText) + "</td></tr>";
+      h += "</table>";
+    } else {
+      h += '<table class="dl"><caption>届出の期限（起点日から' + d.n + "日以内）</caption>";
+      h += "<tr><th>期限日</th><td>" + esc(d.primaryText) + (d.primaryClosed ? "　<b>閉庁日</b>" : "") + "</td></tr>";
+      if (d.primaryClosed) {
+        h += '<tr class="safe"><th>安全側（直前の開庁日）</th><td>' + esc(d.safeText) + "</td></tr>";
+        h += '<tr class="ref"><th>参考（翌開庁日）</th><td>' + esc(d.nextText) + "</td></tr>";
+      }
+      h += "</table>";
+    }
+    if (d.overdue) {
+      h += '<div class="box-orange"><b>安全側の期限（' + esc(d.safeText) + "）は、今日より前です。</b>";
+      if (d.earliestStart) h += "今日届出する場合、着手は " + esc(jp(d.earliestStart)) + " 以降が目安です（要確認）。";
+      h += "</div>";
+    } else if (d.earliestStart && d.direction === "before") {
+      h += '<p class="hint">今日届出する場合、着手は ' + esc(jp(d.earliestStart)) + " 以降なら間に合う目安です。</p>";
+    }
+    return h;
+  }
+
+  function itemHtml(i) {
+    var h = '<article class="item"><div class="item-head"><h4>' + esc(i.title) + '</h4><span class="badge ' + tone(i.level) + '">' + esc(C.LABEL[i.level]) + "</span></div>";
+    if (i.reason) h += "<p>" + esc(i.reason) + "</p>";
+    if (i.law && (i.level === "permit" || i.level.indexOf("notify") === 0)) h += "<p>根拠：" + esc(i.law) + "</p>";
+    if (i.split && i.variants) {
+      h += '<div class="box-orange"><b>面積の数え方で結果が分かれます（要確認）</b><ul>';
+      i.variants.forEach(function (v, n) {
+        h += "<li>" + esc(v.label) + "：" + esc(C.LABEL[v.level]) + (v.cat ? "（区分" + esc(v.cat) + "）" : "") + (n === 0 ? "　←安全側" : "") + "</li>";
+      });
+      h += "</ul></div>";
+    }
+    if (i.deadline) h += deadlineHtml(i);
+    else if (i.needStart) h += '<p class="hint">着手予定日を入れると、届出の期限を計算します。</p>';
+    if (i.ordinanceRisk) h += '<div class="box-orange"><b>条例で許可になる可能性があります（要確認）。</b>この自治体の条例で特定区域の許可の規模が下げられていると、届出ではなく許可が必要です。<span class="where">確認先：管轄窓口</span></div>';
+    if (i.margins && i.margins.length) {
+      h += '<ul class="margins">';
+      i.margins.forEach(function (m) { h += "<li>" + esc(m.kind === "large" ? "大規模（許可）まで／" : "") + esc(m.text) + "</li>"; });
+      h += "</ul>";
+    }
+    if (i.notes) i.notes.forEach(function (n) { if (!/条例の可能性|条例で特定区域/.test(n)) h += '<p class="hint">' + esc(n) + "</p>"; });
+    return h + "</article>";
+  }
+
+  function render() {
+    var r = C.judge(readInput());
+    showErrors(r);
+    var box = $("result"), btn = $("copy");
+    if (!r.ok) {
+      box.innerHTML = r.empty || r.errors ? '<p class="empty-msg">' + (r.empty ? "規模を入力すると、ここに結果が出ます。" : "入力の赤字を直すと、結果が出ます。") + "</p>" : "";
+      btn.disabled = true; lastCopy = ""; save(); return;
+    }
+    var h = "";
+    if (r.sets.length === 0) {
+      h += '<div class="headline tone-gray"><div class="hl-label">区域外</div><div class="hl-text">' + esc(r.headline.text) + "</div></div>";
+    } else {
+      r.sets.forEach(function (s) {
+        h += '<section class="set"><div class="headline ' + tone(s.level) + '"><div class="hl-label">' + esc(s.zoneName) + "の場合</div><div class=\"hl-text\">" + esc(s.label) + "</div>" + (s.caveat ? '<div class="hl-caveat">' + esc(s.caveat) + "</div>" : "") + "</div>";
+        s.items.forEach(function (i) { h += itemHtml(i); });
+        h += "</section>";
+      });
+    }
+    h += '<div class="box-orange"><h4>要確認（この結果はあくまで目安です）</h4><ul>';
+    r.confirms.forEach(function (c) { h += "<li><b>" + esc(c.title) + "：</b>" + esc(c.text) + '<span class="where">' + esc(c.where) + "</span></li>"; });
+    h += "</ul></div>";
+    var m = r.muni;
+    h += '<div class="box-gray">' + esc(m.note) + "</div>";
+    h += '<div class="box-gray">区域の指定状況（令和8年4月1日現在・設定値）：129団体中127団体が指定済み、未指定は沖縄県・那覇市です。最新は国土交通省の「盛土規制法の施行状況」で確認してください。</div>';
+    box.innerHTML = h;
+    lastCopy = r.copyText;
+    btn.disabled = false;
+    save();
+  }
+
+  function renderMuni() {
+    var m = C.MUNI[$("muni").value] || C.MUNI[""];
+    $("muni-note").textContent = m.note;
+    $("limitText").textContent = C.limitText(m.elevLimit);
+  }
+
+  function renderSlope() {
+    var r = C.slopeCheck({ ratio: $("slopeRatio").value, degree: $("slopeDegree").value });
+    var err = $("slope-err"), out = $("slope-out");
+    err.hidden = !(r && !r.ok && !r.empty);
+    err.textContent = err.hidden ? "" : r.error + r.fix;
+    out.innerHTML = r.ok ? '<div class="box-gray"><b>' + (r.cliff ? "崖に当たります。" : "崖には当たりません。") + "</b> " + esc(r.text) + "</div>" : "";
+  }
+
+  $("copy").addEventListener("click", function () {
+    var text = lastCopy, b = $("copy");
+    function done() { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  TEXT.concat(DATES, SELECTS, CHECKS).forEach(function (k) {
+    $(k).addEventListener("input", render);
+    $(k).addEventListener("change", render);
+  });
+  $("muni").addEventListener("change", renderMuni);
+  ["slopeRatio", "slopeDegree"].forEach(function (k) { $(k).addEventListener("input", renderSlope); });
+  load();
+  renderMuni();
+  renderSlope();
+  render();
+})();
+</script>
+</body>
+</html>
