@@ -1,0 +1,1212 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>作業主任者 選任要否 一括判定｜31作業・高さ・台数・資格不足（無料）</title>
+<meta name="description" content="足場・プレス・ボイラーなど令6条31作業を複数選び、高さ・台数・面積を入れるだけで作業主任者の選任要否・必要資格・保有資格の不足を一括判定。曖昧な点は要確認で表示します。">
+<link rel="canonical" href="https://nhonyx.com/work-chief-appointment-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="作業主任者 選任要否 一括判定">
+<meta property="og:description" content="足場・プレス・ボイラーなど令6条31作業を複数選び、高さ・台数・面積を入れるだけで作業主任者の選任要否・必要資格・保有資格の不足を一括判定。曖昧な点は要確認で表示します。">
+<meta property="og:url" content="https://nhonyx.com/work-chief-appointment-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #7a5200; --warn-bg: #fff4d0; --warn-line: #e6c15a; --ok: #1b1f24; --need-bg: #fdecea; --need: #a31512; --none-bg: #eceff3; --none: #4a525c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f6d27a; --warn-bg: #3a2f10; --warn-line: #7a6320; --need-bg: #3b1f1e; --need: #f6a29b; --none-bg: #2a2f35; --none: #b5bdc7;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 19px; line-height: 1.4; margin: 0 0 4px; }
+  .card > .hint { margin: 0 0 12px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  input[type="checkbox"] { width: 24px; height: 24px; min-height: 24px; flex: none; margin: 0; accent-color: var(--accent); }
+  .check-row span { line-height: 24px; }
+  .check-row input { margin-top: 0; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .err[hidden] { display: none; }
+  .group { border: 1px solid var(--line); border-radius: 12px; margin: 10px 0; background: var(--bg); }
+  .group > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 6px 14px; cursor: pointer; font-weight: 700; list-style: none; }
+  .group > summary::-webkit-details-marker { display: none; }
+  .group > summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); margin-right: 6px; flex: none; }
+  .group[open] > summary::after { transform: rotate(-135deg); }
+  .group .count { font-size: 13px; font-weight: 600; color: var(--accent); margin-left: auto; white-space: nowrap; flex: none; }
+  .group > summary > span:first-child { flex: 1 1 auto; min-width: 0; }
+  .group-body { padding: 0 10px 10px; }
+  .work { border-top: 1px solid var(--line); }
+  .work:first-child { border-top: 0; }
+  .work-check { display: flex; align-items: flex-start; gap: 12px; padding: 10px 6px; min-height: 48px; margin: 0; cursor: pointer; font-weight: 400; }
+  .work-check .tt { font-weight: 700; }
+  .work-check .no { display: inline-block; min-width: 4.2em; font-size: 13px; font-weight: 700; color: var(--accent); }
+  .work-check .sb { display: block; font-size: 13px; color: var(--sub); line-height: 1.5; }
+  .work-fields { margin: 0 6px 12px 36px; padding: 12px; border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 10px 10px 0; }
+  .work-fields[hidden] { display: none; }
+  .field { margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { font-size: 15px; margin-bottom: 4px; }
+  .unit-wrap { position: relative; }
+  .unit-wrap input { padding-right: 70px; }
+  .unit { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--sub); font-size: 14px; pointer-events: none; }
+  .check-row { display: flex; align-items: flex-start; padding: 10px 0; gap: 12px; min-height: 44px; margin: 0; font-weight: 400; font-size: 15px; cursor: pointer; }
+  .brow { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; background: var(--bg); }
+  .brow-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+  .btn { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--card); color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.small { padding: 4px 12px; min-height: 36px; font-size: 14px; }
+  .status { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--accent-weak); font-size: 15px; }
+  .status a { color: var(--accent); }
+  .flags { display: grid; gap: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 14px; }
+  .chip { padding: 4px 14px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+  .badge { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: 14px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+  .b-conf { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .b-need { background: var(--need-bg); color: var(--need); border: 1px solid var(--need); }
+  .b-none { background: var(--none-bg); color: var(--none); border: 1px solid var(--line); }
+  .res-group { font-size: 16px; margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .item { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; margin: 0 0 10px; background: var(--card); }
+  .item.n-conf { border-left-color: var(--warn-line); }
+  .item.n-need { border-left-color: var(--need); }
+  .item.n-none { border-left-color: var(--line); background: var(--bg); }
+  .item h4 { margin: 0 0 4px; font-size: 16px; line-height: 1.5; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .item h4 .no { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .item p { margin: 4px 0; font-size: 15px; }
+  .item .need-line { font-weight: 700; }
+  .item ul { margin: 4px 0; padding-left: 1.3em; font-size: 15px; }
+  .item .small { font-size: 13px; color: var(--sub); line-height: 1.6; }
+  .box-conf { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--text); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: 14px; line-height: 1.6; }
+  .box-conf strong { color: var(--warn); }
+  .box-short { border: 1px solid var(--need); background: var(--need-bg); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: 14px; line-height: 1.6; }
+  .box-ok { border: 1px solid var(--line); background: var(--accent-weak); border-radius: 10px; padding: 8px 12px; margin: 6px 0; font-size: 14px; }
+  .laws { font-size: 13px; margin-top: 6px; color: var(--sub); }
+  .laws a { color: var(--accent); margin-right: 10px; display: inline-block; padding: 4px 0; }
+  .short-list { list-style: none; padding: 0; margin: 8px 0; }
+  .short-list li { border: 1px solid var(--need); background: var(--need-bg); border-radius: 10px; padding: 8px 12px; margin-bottom: 8px; font-size: 15px; }
+  .short-list li .for { display: block; font-size: 13px; color: var(--sub); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; align-items: center; }
+  .placeholder { color: var(--sub); margin: 8px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--accent-weak); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .work-fields { margin-left: 8px; }
+    .group-body { padding: 0 6px 8px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>作業主任者 選任要否 一括判定</h1>
+  <p class="lead">行う作業を選んで高さ・台数・内容積などを入れるだけで、令6条の31作業・33名称の選任要否と必要な資格、持っている資格との不足をまとめて判定します。あいまいな点は「不要」と言い切らず、要確認と確認先を表示します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading">1. 行う作業を選ぶ</h2>
+    <p class="hint">当てはまる作業にチェックすると、必要な入力欄が開きます。複数選べます。</p>
+    <div id="works"></div>
+    <p class="status" id="status" aria-live="polite">作業を選ぶと、ここに件数が出ます。</p>
+  </section>
+
+  <section class="card" aria-labelledby="held-heading">
+    <h2 id="held-heading">2. 持っている資格（任意）</h2>
+    <p class="hint">選任する予定の人が持つ免許・技能講習を選ぶと、不足している資格を出します。「保有なし」を選ぶと、必要な資格がそのまま不足として出ます。</p>
+    <details class="group" id="held-box">
+      <summary><span>保有資格を選ぶ</span><span class="count" id="held-count"></span></summary>
+      <div class="group-body" id="held-body"></div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="flag-heading">
+    <h2 id="flag-heading">3. 現場の状況（任意）</h2>
+    <p class="hint">当てはまるものにチェックすると、選任の単位などで確認が必要な点を結果に出します。</p>
+    <div class="flags" id="flags"></div>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading" id="result-sec">
+    <h2 id="result-heading">判定結果</h2>
+    <div id="result" aria-live="polite"><p class="placeholder">作業を選ぶと、ここに結果（要確認→必要→不要の順）が出ます。</p></div>
+    <div class="actions"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 行う作業にチェックを入れます（足場、型枠、プレス、ボイラーなど。複数可）。チェックすると、その作業の高さ・台数・内容積・含有率などの入力欄が開きます。</p>
+    <p>2. 数字を入れると、その場で結果が出ます。全角の数字やカンマ入りでも読み取ります。単位は入れません。</p>
+    <p>3. 選任する予定の人が持つ免許・技能講習を選ぶと、足りない資格が出ます。同じ講習で満たせる名称（地山の掘削と土止め支保工など）は1件にまとめます。</p>
+    <p>4. 結果は「要確認」「必要」「不要」の順に並びます。各カードの下に根拠の条文リンクがあります。「結果をコピー」で、確認先つきの文章を貼り付けられます。</p>
+    <p>例：足場（枠組足場）の高さ5.0m、型枠支保工、地山の掘削3m、土止め支保工を選び、保有資格に「足場の組立て等作業主任者技能講習」だけを選ぶと、4作業が必要、不足は「型枠支保工の講習」と「地山の掘削及び土止め支保工の講習」の2件と出ます。</p>
+
+    <h2>判定の仕組み</h2>
+    <p>労働安全衛生法14条は、政令で定める作業について、免許を受けた人または技能講習を修了した人から作業主任者を選ぶことを事業者に求めています。対象の作業は労働安全衛生法施行令6条に31号あり、資格と名称は労働安全衛生規則の別表第一（33名称）で定められています。</p>
+    <p>数字の境目は条文ごとに決まっています。「以上」は、足場5m、地山・採石・はい2m、鉄骨・木造の軒・コンクリート造解体5m、橋の高さ5mまたは支間30m、プレス5台、木材加工5台（自動送材車式を含めば3台）、乾燥設備の内容積1㎥・消費電力10kWなどです。「を超える」は、林業架線の出力7.5kW、有機溶剤の混合物5%、石綿0.1%で、ちょうどの値は該当しません。船内荷役は、500トン未満で揚貨装置を用いないものだけが除外されます。</p>
+    <p>ボイラーは、伝熱面積の合計（換算後）で必要な級が変わります。貫流ボイラーは1/10、火気以外の高温ガスを利用するものは1/2に換算し、令20条5号イ〜ニの小さなボイラーは合計に入れません（ボイラー則24条2項）。換算後500㎡以上は特級、25㎡以上500㎡未満は一級以上、25㎡未満は二級以上です。貫流ボイラーのみは500㎡以上でも一級以上で足ります。</p>
+    <p>換算の例：貫流ボイラー1台の伝熱面積が500㎡なら、500÷10＝50㎡で「一級以上」です。貫流が5,000㎡なら換算500㎡ですが、貫流のみなので特級は要りません。</p>
+    <p>数値は小数第2位で丸めて比べます（4.99mは5mに届かず、5.00mは届く）。ただし「を超える」の基準は丸めずに比べます。未入力や誤った入力は「不要」にせず「要確認」にします。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは法令の条文をもとにした目安です。物質が別表第三に当たるか、場所が別表第六の何号か、小型ボイラー・小型圧力容器に当たるか、特別有機溶剤等の含有率の条件などは、入力だけでは決められません。その場合は要確認と確認先（SDS、都道府県労働局、所轄労働基準監督署など）を表示します。</p>
+    <p>選任の人数は、法令に定めがありません。作業の区分ごとに選び、交替制の各直・離れた複数の場所・元請と下請の役割分担・欠員時の扱いは、公式の解釈を確認できていないため、所轄の労働基準監督署に確認してください。同じ作業を2人以上選ぶときは職務の分担を定め（安衛則17条）、選んだら氏名と行わせる事項を見やすい場所に掲示するなどして周知します（同18条）。</p>
+    <p>旧制度の講習（2006年4月1日より前の地山の掘削・土止め支保工の単独講習、旧特定化学物質等・旧四アルキル鉛等の講習）の修了者が、いまの名称をどこまで満たすかは、公式の資料で確認できていません。元の名称だけを満たす安全側の扱いにして、要確認と確認先（講習を受けた登録教習機関・都道府県労働局）を出します。</p>
+    <p>作業主任者の選任義務に違反すると、労働安全衛生法119条により六月以下の拘禁刑または五十万円以下の罰金の対象となり得ます。法人にも罰金が科され得ます（同122条）。実際の適用は個別の事情によります。</p>
+    <p>混同しやすい制度：作業者本人への特別教育、運転・操作する人の就業制限（免許・技能講習）、作業指揮者、衛生管理者・安全管理者などは、作業主任者とは別の制度です。</p>
+    <p>2027年4月1日の改正（個人事業者等の保護）では、作業場所管理事業者の措置の対象に作業主任者が必要な作業が加わりますが、個人事業者自身への選任義務の拡大は通達に記載がなく、資格の取得は望ましいとされています。一人親方のみを選んだ場合は要確認と注記を出します。</p>
+    <p>ボイラーの自動制御装置（厚生労働大臣が定めるもの）を備えたものは、最大のもの以外を合計に入れないことができますが、既定では除外せず安全側で合計します。除外する場合は、告示の装置に当たるか所轄労働基準監督署に確認してください。</p>
+
+    <h2>よくある質問</h2>
+    <h3>足場は何m以上で作業主任者が必要ですか</h3>
+    <p>枠組足場・単管足場などは高さ5m以上で必要です。つり足場（ゴンドラのつり足場を除く）と張出し足場は、高さに関係なく必要です。ゴンドラのつり足場のみの場合は対象から除かれます。</p>
+    <h3>プレスや木材加工機械は何台から必要ですか</h3>
+    <p>動力プレスは事業場に5台以上です。木材加工用機械（丸のこ盤・帯のこ盤・かんな盤・面取り盤・ルーター。携帯用を除く）も5台以上で、自動送材車式帯のこ盤を含むときは3台以上です。台数は事業場ごとに数えます。</p>
+    <h3>1人で複数の作業主任者を兼ねられますか</h3>
+    <p>法令に一律の人数や兼任の定めはありません。作業の区分ごとの選任で、同じ講習で複数の名称を満たす場合（地山の掘削と土止め支保工など）は、1つの講習で足ります。兼任できるかは作業の実態によるため、所轄の労働基準監督署に確認してください。</p>
+    <h3>一人親方は作業主任者が必要ですか</h3>
+    <p>選任義務は事業者に課されます。個人事業者自身への選任義務化は、2027年4月1日の改正でも通達に記載がなく、資格の取得は望ましいとされています。このツールでは要確認と注記を出します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 入力の整え方 ---------- */
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function parseNumber(s, opt) {
+    opt = opt || {};
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { ok: false, error: "数として読み取れません。", fix: "数字だけで入力してください（例：5.0）。単位は入れません。" };
+    }
+    var v = Number(t);
+    if (opt.integer && Math.floor(v) !== v) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (opt.min !== undefined && v < opt.min) return { ok: false, error: opt.min + " より小さい数は使えません。", fix: opt.min + " 以上で入力してください。" };
+    if (opt.max !== undefined && v > opt.max) return { ok: false, error: "大きすぎます。", fix: formatNumber(opt.max) + " 以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function formatNumber(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 }); }
+  /* 「以上」の比較は小数第2位で丸めた値で行う（4.99 は 5.00 未満、5.00 は 5.00 以上） */
+  function round2(v) { return Math.round(v * 100 + 1e-7) / 100; }
+  function ge(v, th) { return round2(v) >= th; }
+
+  /* ---------- 確認先 ---------- */
+  var WHERE_LABOR = "所轄労働基準監督署";
+  var WHERE_SDS = "SDS（安全データシート）・都道府県労働局";
+  var WHERE_OLD = "講習を受けた登録教習機関・都道府県労働局";
+  var WHERE_SMALL = "製造者の表示・所轄労働基準監督署";
+
+  /* ---------- 免許・講習（保有資格） ---------- */
+  var QUALS = {
+    KOUATSU: { label: "高圧室内作業主任者免許", type: "免許" },
+    GAS: { label: "ガス溶接作業主任者免許", type: "免許" },
+    RINGYO: { label: "林業架線作業主任者免許", type: "免許" },
+    XRAY: { label: "エックス線作業主任者免許", type: "免許" },
+    GAMMA: { label: "ガンマ線透過写真撮影作業主任者免許", type: "免許" },
+    B_SP: { label: "特級ボイラー技士免許", type: "免許" },
+    B1: { label: "一級ボイラー技士免許", type: "免許" },
+    B2: { label: "二級ボイラー技士免許", type: "免許" },
+    PV_SPECIAL: { label: "特定第一種圧力容器取扱作業主任者免許", type: "免許" },
+    B_GINO: { label: "ボイラー取扱技能講習", type: "技能講習" },
+    PV_CHEM: { label: "化学設備関係第一種圧力容器取扱作業主任者技能講習", type: "技能講習" },
+    PV_NORMAL: { label: "普通第一種圧力容器取扱作業主任者技能講習", type: "技能講習" },
+    WOOD: { label: "木材加工用機械作業主任者技能講習", type: "技能講習" },
+    PRESS: { label: "プレス機械作業主任者技能講習", type: "技能講習" },
+    DRY: { label: "乾燥設備作業主任者技能講習", type: "技能講習" },
+    CRUSHER: { label: "コンクリート破砕器作業主任者技能講習", type: "技能講習" },
+    JIYAMA: { label: "地山の掘削及び土止め支保工作業主任者技能講習", type: "技能講習" },
+    TUNNEL_EXC: { label: "ずい道等の掘削等作業主任者技能講習", type: "技能講習" },
+    TUNNEL_LINE: { label: "ずい道等の覆工作業主任者技能講習", type: "技能講習" },
+    QUARRY: { label: "採石のための掘削作業主任者技能講習", type: "技能講習" },
+    HAI: { label: "はい作業主任者技能講習", type: "技能講習" },
+    SHIP: { label: "船内荷役作業主任者技能講習", type: "技能講習" },
+    KATAWAKU: { label: "型枠支保工の組立て等作業主任者技能講習", type: "技能講習" },
+    ASHIBA: { label: "足場の組立て等作業主任者技能講習", type: "技能講習" },
+    STEEL: { label: "建築物等の鉄骨の組立て等作業主任者技能講習", type: "技能講習" },
+    STEELBRIDGE: { label: "鋼橋架設等作業主任者技能講習", type: "技能講習" },
+    WOODBLD: { label: "木造建築物の組立て等作業主任者技能講習", type: "技能講習" },
+    CONCDEMO: { label: "コンクリート造の工作物の解体等作業主任者技能講習", type: "技能講習" },
+    CONCBRIDGE: { label: "コンクリート橋架設等作業主任者技能講習", type: "技能講習" },
+    TOKKA: { label: "特定化学物質及び四アルキル鉛等作業主任者技能講習", type: "技能講習" },
+    ARC_LTD: { label: "金属アーク溶接等作業主任者限定技能講習", type: "技能講習" },
+    YUKI: { label: "有機溶剤作業主任者技能講習", type: "技能講習" },
+    SAN_H2S: { label: "酸素欠乏・硫化水素危険作業主任者技能講習", type: "技能講習" },
+    SAN: { label: "酸素欠乏危険作業主任者技能講習", type: "技能講習" },
+    LEAD: { label: "鉛作業主任者技能講習", type: "技能講習" },
+    ASB: { label: "石綿作業主任者技能講習", type: "技能講習" },
+    OLD_JIYAMA: { label: "旧「地山の掘削作業主任者技能講習」（単独の講習）", type: "旧講習" },
+    OLD_DOTOME: { label: "旧「土止め支保工作業主任者技能講習」（単独の講習）", type: "旧講習" },
+    OLD_TOKKA: { label: "旧「特定化学物質等作業主任者技能講習」", type: "旧講習" },
+    OLD_ALKYL: { label: "旧「四アルキル鉛等作業主任者技能講習」", type: "旧講習" }
+  };
+  /* 旧講習：元の名称だけを満たす扱い（安全側）＋要確認。family が同じ名称は「要確認」にする */
+  var OLD = {
+    OLD_JIYAMA: { names: ["JIYAMA"], family: "jd" },
+    OLD_DOTOME: { names: ["DOTOME"], family: "jd" },
+    OLD_TOKKA: { names: ["TOKKA"], family: "tk" },
+    OLD_ALKYL: { names: ["ALKYL"], family: "tk" }
+  };
+  var FAMILY = { JIYAMA: "jd", DOTOME: "jd", TOKKA: "tk", ARC: "tk", ALKYL: "tk" };
+
+  /* ---------- 33名称（安衛則別表第一） ---------- */
+  var NAMES = {
+    KOUATSU: { label: "高圧室内作業主任者", accept: ["KOUATSU"] },
+    GAS: { label: "ガス溶接作業主任者", accept: ["GAS"] },
+    RINGYO: { label: "林業架線作業主任者", accept: ["RINGYO"] },
+    BOILER: { label: "ボイラー取扱作業主任者", accept: ["B_SP"], variants: {
+      SP: { accept: ["B_SP"], cand: "B_SP", v: "特級ボイラー技士" },
+      L1: { accept: ["B_SP", "B1"], cand: "B1", v: "特級・一級ボイラー技士" },
+      L2: { accept: ["B_SP", "B1", "B2"], cand: "B2", v: "特級・一級・二級ボイラー技士" },
+      GINO: { accept: ["B_SP", "B1", "B2", "B_GINO"], cand: "B_GINO", v: "特級・一級・二級ボイラー技士又はボイラー取扱技能講習修了者" } } },
+    XRAY: { label: "エックス線作業主任者", accept: ["XRAY"] },
+    GAMMA: { label: "ガンマ線透過写真撮影作業主任者", accept: ["GAMMA"] },
+    WOOD: { label: "木材加工用機械作業主任者", accept: ["WOOD"] },
+    PRESS: { label: "プレス機械作業主任者", accept: ["PRESS"] },
+    DRY: { label: "乾燥設備作業主任者", accept: ["DRY"] },
+    CRUSHER: { label: "コンクリート破砕器作業主任者", accept: ["CRUSHER"] },
+    JIYAMA: { label: "地山の掘削作業主任者", accept: ["JIYAMA"] },
+    DOTOME: { label: "土止め支保工作業主任者", accept: ["JIYAMA"] },
+    TUNNEL_EXC: { label: "ずい道等の掘削等作業主任者", accept: ["TUNNEL_EXC"] },
+    TUNNEL_LINE: { label: "ずい道等の覆工作業主任者", accept: ["TUNNEL_LINE"] },
+    QUARRY: { label: "採石のための掘削作業主任者", accept: ["QUARRY"] },
+    HAI: { label: "はい作業主任者", accept: ["HAI"] },
+    SHIP: { label: "船内荷役作業主任者", accept: ["SHIP"] },
+    KATAWAKU: { label: "型枠支保工の組立て等作業主任者", accept: ["KATAWAKU"] },
+    ASHIBA: { label: "足場の組立て等作業主任者", accept: ["ASHIBA"] },
+    STEEL: { label: "建築物等の鉄骨の組立て等作業主任者", accept: ["STEEL"] },
+    STEELBRIDGE: { label: "鋼橋架設等作業主任者", accept: ["STEELBRIDGE"] },
+    WOODBLD: { label: "木造建築物の組立て等作業主任者", accept: ["WOODBLD"] },
+    CONCDEMO: { label: "コンクリート造の工作物の解体等作業主任者", accept: ["CONCDEMO"] },
+    CONCBRIDGE: { label: "コンクリート橋架設等作業主任者", accept: ["CONCBRIDGE"] },
+    PV: { label: "第一種圧力容器取扱作業主任者", accept: ["PV_CHEM"], variants: {
+      chem: { accept: ["PV_CHEM"], cand: "PV_CHEM", v: "化学設備に係るもの" },
+      non: { accept: ["B_SP", "B1", "B2", "PV_CHEM", "PV_NORMAL"], cand: "PV_NORMAL", v: "化学設備以外のもの" } } },
+    TOKKA: { label: "特定化学物質作業主任者", accept: ["TOKKA"] },
+    ARC: { label: "金属アーク溶接等作業主任者", accept: ["TOKKA", "ARC_LTD"], cand: "ARC_LTD" },
+    TOKKA_ORG: { label: "特定化学物質作業主任者（特別有機溶剤等関係）", accept: ["YUKI"] },
+    LEAD: { label: "鉛作業主任者", accept: ["LEAD"] },
+    ALKYL: { label: "四アルキル鉛等作業主任者", accept: ["TOKKA"] },
+    SAN: { label: "酸素欠乏危険作業主任者", accept: ["SAN", "SAN_H2S"], variants: {
+      std: { accept: ["SAN", "SAN_H2S"], cand: "SAN", v: "硫化水素区分以外" },
+      h2s: { accept: ["SAN_H2S"], cand: "SAN_H2S", v: "硫化水素中毒のおそれのある場所" } } },
+    YUKI: { label: "有機溶剤作業主任者", accept: ["YUKI"] },
+    ASB: { label: "石綿作業主任者", accept: ["ASB"] }
+  };
+
+  /** 名称の1件分（資格の候補つき）を作る */
+  function nm(key, variant, extraAccept) {
+    var d = NAMES[key];
+    var v = variant && d.variants ? d.variants[variant] : null;
+    var accept = (v ? v.accept : d.accept).slice();
+    if (extraAccept) accept = accept.concat(extraAccept);
+    var cand = (v && v.cand) || d.cand || accept[0];
+    return {
+      key: key,
+      label: d.label + (v ? "（" + v.v + "）" : ""),
+      accept: accept,
+      cand: cand,
+      req: accept.map(function (k) { return QUALS[k].label; }).join("、又は")
+    };
+  }
+
+  /* ---------- 結果の部品 ---------- */
+  function mk(need, reason, o) {
+    o = o || {};
+    return { need: need, reason: reason, names: o.names || [], confirms: o.confirms || [], notes: o.notes || [], grade: o.grade, converted: o.converted };
+  }
+  function C(text, where) { return { text: text, where: where }; }
+
+  function Ctx(p) { this.p = p || {}; this.errors = []; }
+  Ctx.prototype.num = function (f, opt, label) {
+    var r = parseNumber(this.p[f], opt);
+    if (r.ok) return { s: "ok", v: r.value };
+    if (r.empty) return { s: "empty" };
+    this.errors.push({ field: f, error: label + "：" + r.error, fix: r.fix });
+    return { s: "err" };
+  };
+  var HT = { min: 0, max: 100000 };
+  var CNT = { min: 0, max: 100000, integer: true };
+  function pending(what) {
+    return "「" + what + "」が未入力または入力に誤りがあるため、不要とは言えません。入力すると判定します。";
+  }
+
+  /* 高さ・軒高だけで決まる作業 */
+  function byHeight(c, field, th, what, key, lawText) {
+    var x = c.num(field, HT, what);
+    if (x.s === "ok") {
+      if (ge(x.v, th)) return mk("必要", what + "が" + th + "m以上のため、作業主任者の選任が必要です。", { names: [nm(key)] });
+      return mk("不要", what + "が" + th + "m未満のため、この作業では選任は不要です。", {});
+    }
+    return mk("要確認", pending(what), { names: [nm(key)] });
+  }
+  /* 高さ（5m以上）または支間（30m以上） */
+  function byHeightOrSpan(c, key) {
+    var h = c.num("height", HT, "高さ"), s = c.num("span", HT, "支間");
+    var hit = (h.s === "ok" && ge(h.v, 5)) || (s.s === "ok" && ge(s.v, 30));
+    if (hit) return mk("必要", "高さ5m以上、又は支間30m以上の部分があるため、作業主任者の選任が必要です。", { names: [nm(key)] });
+    if (h.s === "ok" && s.s === "ok") return mk("不要", "高さ5m未満で、支間も30m未満のため、この作業では選任は不要です。", {});
+    return mk("要確認", pending("高さと支間"), { names: [nm(key)] });
+  }
+  function always(key, reason, o) { return function () { return mk("必要", reason, Object.assign({ names: [nm(key)] }, o || {})); }; }
+
+  /* ---------- 作業ごとの判定 ---------- */
+  var J = {};
+  J["1"] = always("KOUATSU", "高圧室内作業（潜函工法その他の圧気工法で大気圧を超える作業室・シャフト内部）は、作業主任者の選任が必要です。");
+  J["2"] = always("GAS", "アセチレン溶接装置又はガス集合溶接装置を用いる溶接・溶断・加熱は、作業主任者の選任が必要です。", {
+    notes: ["ガス集合溶接装置は、容器10本以上、又は9本以下で内容積の合計が水素・溶解アセチレンは400L以上・その他は1,000L以上のもの（令1条2号）です。"] });
+  J["3"] = function (c) {
+    var a = c.num("power", HT, "原動機の定格出力"), b = c.num("dist", HT, "支間の斜距離の合計"), d = c.num("load", HT, "最大使用荷重");
+    var hit = (a.s === "ok" && a.v > 7.5) || (b.s === "ok" && ge(b.v, 350)) || (d.s === "ok" && ge(d.v, 200));
+    if (hit) return mk("必要", "定格出力7.5kWを超える、斜距離の合計350m以上、又は最大使用荷重200kg以上のため、作業主任者の選任が必要です。", { names: [nm("RINGYO")] });
+    if (a.s === "ok" && b.s === "ok" && d.s === "ok") return mk("不要", "出力7.5kW以下・斜距離の合計350m未満・最大使用荷重200kg未満のため、選任は不要です。", {});
+    return mk("要確認", pending("定格出力・斜距離の合計・最大使用荷重（3つとも）"), { names: [nm("RINGYO")] });
+  };
+  J["4"] = function (c, p) {
+    var rows = Array.isArray(p.rows) ? p.rows : [];
+    var counted = [], missing = 0, unknown = 0, smallYes = 0;
+    rows.forEach(function (r, i) {
+      if (r.small === "yes") { smallYes++; return; }
+      var a = parseNumber(r.area, { min: 0, max: 1000000 });
+      if (!a.ok) {
+        missing++;
+        if (!a.empty) c.errors.push({ field: "row" + i, error: "ボイラー" + (i + 1) + "の伝熱面積：" + a.error, fix: a.fix });
+      }
+      if (r.small !== "no") unknown++;
+      if (a.ok) counted.push({ kind: r.kind, art20: !!r.art20, area: a.value });
+    });
+    if (!rows.length) return mk("要確認", "ボイラーの種別と伝熱面積が入力されていません。1台以上入力してください。", { names: [nm("BOILER", "L2")] });
+    if (!counted.length && !missing && !unknown && smallYes) return mk("不要", "入力したボイラーはすべて小型ボイラーのため、ボイラー取扱作業主任者の選任は不要です。", {});
+    var conf = [];
+    var conv = counted.map(function (r) {
+      if (r.art20) return 0; /* 令20条5号イ〜ニは先に判定して算入しない */
+      if (r.kind === "once") return r.area / 10;
+      if (r.kind === "gas") return r.area / 2;
+      return r.area;
+    });
+    var S;
+    if (p.auto) {
+      S = conv.length ? Math.max.apply(null, conv) : 0;
+      conf.push(C("自動制御装置を備えたボイラーとして最大のもの以外を算入していません。告示の装置に当たるか要確認です。", WHERE_LABOR));
+    } else S = conv.reduce(function (a, b) { return a + b; }, 0);
+    S = round2(S);
+    var g;
+    var allArt = counted.length > 0 && counted.every(function (r) { return r.art20; });
+    var onceOnly = counted.length > 0 && counted.every(function (r) { return r.kind === "once"; });
+    if (allArt) g = "GINO";
+    else if (S >= 500) g = onceOnly ? "L1" : "SP";
+    else if (S >= 25) g = "L1";
+    else g = "L2";
+    var gl = { SP: "特級ボイラー技士", L1: "特級又は一級ボイラー技士", L2: "特級・一級・二級ボイラー技士", GINO: "特級・一級・二級ボイラー技士又はボイラー取扱技能講習の修了者" }[g];
+    var names = counted.length ? [nm("BOILER", g)] : [nm("BOILER", "L2")];
+    var base = allArt ? "令20条5号イ〜ニのボイラーのみのため、" + gl + "から選任します。" :
+      "伝熱面積の合計（換算後）は" + formatNumber(S) + "㎡のため、" + gl + "から選任します。";
+    if (unknown || missing || !counted.length) {
+      var n = [];
+      if (unknown) { conf.push(C("小型ボイラーに当たるかは令1条4号で決まります（種別・圧力・寸法）。", WHERE_SMALL)); n.push("小型ボイラーに当たるか"); }
+      if (missing) n.push("伝熱面積");
+      return mk("要確認", n.join("・") + "が未確認のため判定できません。小型でなく入力値どおりなら：" + (counted.length ? base : "伝熱面積を入力してください。"), { names: names, grade: counted.length ? g : undefined, converted: counted.length ? S : undefined, confirms: conf });
+    }
+    var notes = ["換算：貫流ボイラーは1/10、火気以外の高温ガスを加熱に利用するものは1/2、令20条5号イ〜ニのボイラーは算入しません（ボイラー則24条2項）。"];
+    if (smallYes) notes.push("小型ボイラー" + smallYes + "台は合計に算入していません。");
+    if (!p.auto) notes.push("厚生労働大臣が定める自動制御装置を備えたボイラーは、最大のもの以外を算入しないことができます（任意）。既定では除外せず、安全側で合計しています。");
+    return mk("必要", "ボイラーの取扱いは作業主任者の選任が必要です。" + base, { names: names, grade: g, converted: S, notes: notes, confirms: conf });
+  };
+  J["5"] = function (c, p) {
+    var k = p.kind;
+    if (k === "target") return mk("必要", "別表第二第1号・第3号の放射線業務（医療用・定格管電圧1,000kV以上のエックス線装置を除く）は、作業主任者の選任が必要です。", { names: [nm("XRAY")] });
+    if (k === "medical") return mk("不要", "医療用のエックス線装置を使用する業務は、令6条5号の対象から除かれています。", {});
+    if (k === "kv1000") return mk("不要", "定格管電圧1,000kV以上のエックス線装置を使用する業務は、令6条5号の対象から除かれています。", {});
+    return mk("要確認", "別表第二第1号・第3号の放射線業務に当たるか、装置の区分が確認できません。", { names: [nm("XRAY")], confirms: [C("放射線業務の該当性（別表第二）は個別に確認が必要です。", WHERE_SDS)] });
+  };
+  J["5-2"] = always("GAMMA", "ガンマ線照射装置による透過写真撮影の業務は、作業主任者の選任が必要です。");
+  J["6"] = function (c, p) {
+    var n = c.num("count", CNT, "台数");
+    if (n.s !== "ok") return mk("要確認", pending("台数"), { names: [nm("WOOD")] });
+    var auto = p.auto;
+    var note = ["対象は丸のこ盤・帯のこ盤・かんな盤・面取り盤・ルーターで、携帯用は数えません。台数は事業場ごとに数えます。"];
+    if (n.v >= 5) return mk("必要", "対象の木材加工用機械が事業場に5台以上あるため、選任が必要です。", { names: [nm("WOOD")], notes: note });
+    if (auto === "yes" && n.v >= 3) return mk("必要", "自動送材車式帯のこ盤を含み3台以上あるため、選任が必要です。", { names: [nm("WOOD")], notes: note });
+    if (n.v < 3 || auto === "no") return mk("不要", "対象の機械が5台未満（自動送材車式帯のこ盤を含む場合は3台未満）のため、選任は不要です。", { notes: note });
+    return mk("要確認", "3〜4台で、自動送材車式帯のこ盤を含むかが未入力のため判定できません。含む場合は3台以上で必要です。", { names: [nm("WOOD")], notes: note });
+  };
+  J["7"] = function (c) {
+    var n = c.num("count", CNT, "台数");
+    if (n.s !== "ok") return mk("要確認", pending("台数"), { names: [nm("PRESS")] });
+    if (n.v >= 5) return mk("必要", "動力プレスが事業場に5台以上あるため、選任が必要です。", { names: [nm("PRESS")], notes: ["台数は事業場ごとに数えます。"] });
+    return mk("不要", "動力プレスが5台未満のため、選任は不要です。", { notes: ["台数は事業場ごとに数えます。"] });
+  };
+  J["8"] = function (c, p) {
+    var hz = p.hazard;
+    if (hz === "yes") {
+      var v = c.num("volume", HT, "内容積");
+      if (v.s !== "ok") return mk("要確認", pending("内容積"), { names: [nm("DRY")] });
+      if (ge(v.v, 1)) return mk("必要", "危険物等に係る乾燥設備で内容積が1㎥以上のため、選任が必要です。", { names: [nm("DRY")] });
+      return mk("不要", "危険物等に係る乾燥設備で内容積が1㎥未満のため、選任は不要です。", {});
+    }
+    if (hz === "no") {
+      var f = [["solid", "固体燃料", 10], ["liquid", "液体燃料", 10], ["gas", "気体燃料", 1], ["power", "定格消費電力", 10]];
+      var res = f.map(function (x) { return c.num(x[0], HT, x[1]); });
+      var hit = res.some(function (r, i) { return r.s === "ok" && ge(r.v, f[i][2]); });
+      if (hit) return mk("必要", "燃料（固体10kg/h・液体10L/h・気体1㎥/h 以上）又は電力（定格消費電力10kW以上）の基準に達するため、選任が必要です。", { names: [nm("DRY")] });
+      var entered = res.some(function (r) { return r.s === "ok"; });
+      var bad = res.some(function (r) { return r.s === "err"; });
+      if (entered && !bad) return mk("不要", "燃料・電力のいずれも基準（固体10kg/h・液体10L/h・気体1㎥/h・10kW）未満のため、選任は不要です。使っていない熱源は空欄を0として扱いました。", {});
+      return mk("要確認", "熱源の消費量が未入力または誤りです。使う熱源の消費量を入力してください（使わない熱源は空欄で構いません）。", { names: [nm("DRY")] });
+    }
+    return mk("要確認", "乾燥する物が別表第一の危険物等に当たるか不明のため、判定できません。", { names: [nm("DRY")], confirms: [C("危険物等（別表第一）に当たるかは物質ごとに確認が必要です。", WHERE_SDS)] });
+  };
+  J["8-2"] = always("CRUSHER", "コンクリート破砕器を用いて行う破砕の作業は、作業主任者の選任が必要です。");
+  J["9"] = function (c, p) {
+    var k = p.kind || "normal";
+    if (k === "quarry") return mk("不要", "採石のための掘削は、地山の掘削（令6条9号）から除かれ、採石のための掘削（11号）で判定します。11号の作業も選んでください。", {});
+    if (k === "pit") return mk("不要", "ずい道及びたて坑以外の坑の掘削は、令6条9号から除かれています。", {});
+    if (k === "tunnel") return mk("要確認", "ずい道・たて坑の掘削は、10号の2（ずい道等の掘削等）の対象です。9号（地山の掘削）に当たるかは個別に確認が必要です。10号の2の判定も併せて表示しています。", { names: [nm("JIYAMA")], confirms: [C("ずい道・たて坑の掘削が9号にも当たるかは、工事の内容による確認が必要です。", WHERE_LABOR)] });
+    return byHeight(c, "height", 2, "掘削面の高さ", "JIYAMA");
+  };
+  J["10"] = always("DOTOME", "土止め支保工の切りばり・腹起こしの取付け・取り外しの作業は、高さに関係なく作業主任者の選任が必要です。");
+  J["10-2"] = function (c, p) {
+    if (p.mode === "remote") return mk("不要", "掘削用機械を用いて労働者が切羽に近接せずに行う掘削のみの場合は、対象から除かれています。", {});
+    return mk("必要", "ずい道等の掘削・ずり積み・支保工の組立て・ロックボルトの取付け・コンクリート等の吹付けの作業は、選任が必要です。", { names: [nm("TUNNEL_EXC")] });
+  };
+  J["10-3"] = always("TUNNEL_LINE", "ずい道等の覆工の作業は、作業主任者の選任が必要です。");
+  J["11"] = function (c) { return byHeight(c, "height", 2, "掘削面の高さ", "QUARRY"); };
+  J["12"] = function (c, p) {
+    if (p.bulk) return mk("不要", "ばら物（小麦・大豆・鉱石等）のはい付け・はい崩しは、対象から除かれています。", {});
+    if (p.operatorOnly) return mk("不要", "荷役機械の運転者のみで行うはい付け・はい崩しは、対象から除かれています。", {});
+    return byHeight(c, "height", 2, "はいの高さ", "HAI");
+  };
+  J["13"] = function (c, p) {
+    var t = c.num("tons", { min: 0, max: 10000000 }, "総トン数");
+    if (t.s !== "ok") return mk("要確認", pending("総トン数"), { names: [nm("SHIP")] });
+    if (ge(t.v, 500)) {
+      if (t.v < 510 && p.cabin) return mk("要確認", "総トン数500〜509トンで船員室の新設等があるため、省令で定める船に当たるか確認が必要です。", { names: [nm("SHIP")], confirms: [C("船員室の新設等で総トン数が増えた船の扱いは、船の内容による確認が必要です。", WHERE_LABOR)] });
+      return mk("必要", "総トン数500トン以上の船の荷役は、揚貨装置の有無に関係なく選任が必要です。", { names: [nm("SHIP")] });
+    }
+    if (p.lift === "yes") return mk("必要", "総トン数500トン未満でも、揚貨装置を用いる荷役は選任が必要です。", { names: [nm("SHIP")] });
+    if (p.lift === "no") return mk("不要", "総トン数500トン未満で揚貨装置を用いない荷役は、対象から除かれています。", {});
+    return mk("要確認", "揚貨装置を用いるかが未選択のため判定できません。", { names: [nm("SHIP")] });
+  };
+  J["14"] = always("KATAWAKU", "型枠支保工の組立て・解体の作業は、高さに関係なく作業主任者の選任が必要です。");
+  J["15"] = function (c, p) {
+    var k = p.kind || "normal";
+    if (k === "hanging") return mk("必要", "つり足場（ゴンドラのつり足場を除く）は、高さに関係なく選任が必要です。", { names: [nm("ASHIBA")] });
+    if (k === "overhang") return mk("必要", "張出し足場は、高さに関係なく選任が必要です。", { names: [nm("ASHIBA")] });
+    if (k === "gondola") return mk("不要", "ゴンドラのつり足場のみの場合は、令6条15号の対象から除かれています。", {});
+    return byHeight(c, "height", 5, "足場の高さ", "ASHIBA");
+  };
+  J["15-2"] = function (c) { return byHeight(c, "height", 5, "高さ", "STEEL"); };
+  J["15-3"] = function (c) { return byHeightOrSpan(c, "STEELBRIDGE"); };
+  J["15-4"] = function (c) { return byHeight(c, "height", 5, "軒の高さ", "WOODBLD"); };
+  J["15-5"] = function (c) { return byHeight(c, "height", 5, "高さ", "CONCDEMO"); };
+  J["16"] = function (c) {
+    var r = byHeightOrSpan(c, "CONCBRIDGE");
+    r.notes = ["コンクリート橋は「架設・変更」が対象で、解体は含まれません。"];
+    return r;
+  };
+  J["17"] = function (c, p) {
+    var conf = [C("小型圧力容器に当たるかは令1条6号で決まります（圧力・寸法等）。", WHERE_SMALL)];
+    if (p.small === "yes") return mk("不要", "小型圧力容器は、令6条17号の第一種圧力容器から除かれています。", {});
+    var chem = p.chem !== "no";
+    var extra = p.hydrogen ? ["PV_SPECIAL"] : null;
+    var names = [nm("PV", chem ? "chem" : "non", extra)];
+    var notes = [];
+    if (p.hydrogen) notes.push("圧縮水素等を燃料とする自動車の燃料装置用の容器は、特定第一種圧力容器取扱作業主任者免許の保有者からも選任できます（安衛則16条2項）。");
+    if (p.small !== "no") return mk("要確認", "小型圧力容器に当たるか未確認のため判定できません。", { names: names, confirms: conf, notes: notes });
+    if (p.cls !== "i" && p.cls !== "ro") return mk("要確認", "令1条5号の区分（イ／ロ〜ニ）が未選択のため、内容積の除外に当たるか判定できません。", { names: names, notes: notes });
+    var v = c.num("volume", HT, "内容積");
+    if (v.s !== "ok") return mk("要確認", pending("内容積"), { names: names, notes: notes });
+    var th = p.cls === "i" ? 5 : 1;
+    if (v.v <= th) return mk("不要", "令1条5号" + (p.cls === "i" ? "イ" : "ロ〜ニ") + "の容器で内容積が" + th + "㎥以下のため、対象から除かれています。", {});
+    var cf = [];
+    if (p.chem !== "yes" && p.chem !== "no") {
+      cf.push(C("化学設備（令別表第一の2）に係るかが未選択のため、安全側で「化学設備に係るもの」として資格を表示しています。", WHERE_LABOR));
+    }
+    return mk("必要", "第一種圧力容器の取扱いは、作業主任者の選任が必要です。", { names: names, notes: notes, confirms: cf });
+  };
+  J["18"] = function (c, p) {
+    var k = p.kind || "normal";
+    if (p.research) return mk("不要", "試験研究のための取扱いは、令6条18号の対象から除かれています。", {});
+    if (k === "org") {
+      return mk("要確認", "特別有機溶剤等の取扱いは、含有率などの細かな条件（特化則2条の2・27条）で要否が分かれるため、ここでは確定できません。有機溶剤作業主任者技能講習の修了者が選任の資格になります。", {
+        names: [nm("TOKKA_ORG")],
+        notes: ["有機溶剤作業主任者技能講習の修了者から選任します。含有率を入力しても、この区分は要確認のままです。"],
+        confirms: [C("特化則2条の2などの含有率・条件に当たるかは、物質ごとに確認が必要です。", WHERE_SDS)] });
+    }
+    if (k === "arc") return mk("必要", "金属アーク溶接等作業は、金属アーク溶接等作業主任者の選任が必要です。", { names: [nm("ARC")], notes: ["特定化学物質及び四アルキル鉛等作業主任者技能講習、又は金属アーク溶接等作業主任者限定技能講習の修了者から選任します。"] });
+    if (p.substance === "yes") return mk("必要", "別表第三の特定化学物質の製造・取扱いは、作業主任者の選任が必要です。", { names: [nm("TOKKA")], notes: ["通常の区分では、金属アーク溶接等作業主任者限定技能講習は資格になりません。"] });
+    if (p.substance === "no") return mk("不要", "取り扱う物が別表第三の特定化学物質に当たらないため、この作業では選任は不要です。", {});
+    return mk("要確認", "取り扱う物が別表第三の特定化学物質に当たるか不明のため判定できません。", { names: [nm("TOKKA")], confirms: [C("物質が別表第三に当たるかは、SDS等での確認が必要です。", WHERE_SDS)] });
+  };
+  J["19"] = function (c, p) {
+    if (p.remote) return mk("不要", "遠隔操作によって行う隔離室での業務は、対象から除かれています。", {});
+    if (p.hit === "yes") return mk("必要", "別表第四第1号〜第10号の鉛業務は、作業主任者の選任が必要です。", { names: [nm("LEAD")] });
+    if (p.hit === "no") return mk("不要", "別表第四第1号〜第10号の鉛業務に当たらないため、選任は不要です。", {});
+    return mk("要確認", "別表第四第1号〜第10号の鉛業務に当たるか不明のため判定できません。", { names: [nm("LEAD")], confirms: [C("鉛業務の該当性（別表第四）は業務の内容で確認が必要です。", WHERE_SDS)] });
+  };
+  J["20"] = function (c, p) {
+    if (p.remote) return mk("不要", "隔離室で遠隔操作によって行う業務は、対象から除かれています。", {});
+    if (p.hit === "yes") return mk("必要", "別表第五第1〜6号・第8号の四アルキル鉛等業務は、作業主任者の選任が必要です。", { names: [nm("ALKYL")], notes: ["別表第五第6号はドラム缶等の積卸しの業務に限ります。"] });
+    if (p.hit === "no") return mk("不要", "別表第五の四アルキル鉛等業務に当たらないため、選任は不要です。", {});
+    return mk("要確認", "別表第五の四アルキル鉛等業務に当たるか不明のため判定できません。", { names: [nm("ALKYL")], confirms: [C("四アルキル鉛等業務の該当性（別表第五）は業務の内容で確認が必要です。", WHERE_SDS)] });
+  };
+  J["21"] = function (c, p) {
+    if (p.place === "h2s") return mk("必要", "別表第六第3号の3・第9号・第12号（硫化水素中毒のおそれがある場所）の作業は、酸素欠乏・硫化水素危険作業主任者技能講習の修了者から選任します。", { names: [nm("SAN", "h2s")] });
+    if (p.place === "other") return mk("必要", "別表第六の酸素欠乏危険場所の作業は、作業主任者の選任が必要です。", { names: [nm("SAN", "std")] });
+    if (p.place === "no") return mk("不要", "別表第六の酸素欠乏危険場所に当たらないため、選任は不要です。", {});
+    return mk("要確認", "別表第六のどの号の場所か不明のため判定できません。硫化水素中毒のおそれのある場所（第3号の3・第9号・第12号）の可能性があり、その場合は酸素欠乏・硫化水素危険作業主任者技能講習が必要です。", {
+      names: [nm("SAN", "h2s")],
+      notes: ["場所によっては硫化水素区分（酸素欠乏・硫化水素危険作業主任者技能講習のみ）に当たります。"],
+      confirms: [C("場所が別表第六の何号か、硫化水素の大臣告示の場所かは、確認が必要です。", WHERE_SDS)] });
+  };
+  J["22"] = function (c, p) {
+    if (p.place === "outdoor") return mk("不要", "屋外のみで行う作業で、タンク内など省令で定める場所に当たらない場合は、令6条22号の対象外です。", {});
+    if (p.place !== "indoor") return mk("要確認", "作業の場所（屋内作業場・タンク等の省令で定める場所か）が未確認のため判定できません。", { names: [nm("YUKI")], confirms: [C("有機溶剤業務の場所の区分（有機則）は確認が必要です。", WHERE_LABOR)] });
+    var note = ["許容消費量以下の場合は、有機則2条により作業主任者の規定が適用されません（有機則19条1項）。許容消費量は、第一種 W=A/15、第二種 W=2A/5、第三種 W=3A/2（A は作業場の気積）です。"];
+    var hit;
+    if (p.material === "pure") hit = true;
+    else if (p.material === "mix") {
+      var r = c.num("rate", { min: 0, max: 100 }, "有機溶剤の含有率");
+      if (r.s !== "ok") return mk("要確認", pending("有機溶剤の含有率"), { names: [nm("YUKI")], notes: note });
+      hit = r.v > 5;
+      if (!hit) {
+        note.push("5%以下の混合物は対象外ですが、他の有機溶剤・特別有機溶剤等を含む場合は、合計や別の区分で判断が変わることがあります。");
+        if (p.others) return mk("要確認", "含有率は5%以下ですが、他の有機溶剤・特別有機溶剤等も含む混合物のため、合計や区分で要否が変わる可能性があります。", { names: [nm("YUKI")], notes: note, confirms: [C("他の有機溶剤・特別有機溶剤等を含む混合物は、含有率の合計や区分の確認が必要です。", WHERE_SDS)] });
+      }
+    } else return mk("要確認", "取り扱う物（有機溶剤単体か混合物か）が未選択のため判定できません。", { names: [nm("YUKI")], notes: note });
+    if (!hit) return mk("不要", "有機溶剤の含有率が重量の5%以下のため、対象外です。", { notes: note });
+    if (p.allowable) return mk("不要", "消費量が許容消費量以下とのことのため、有機則2条により作業主任者の規定が適用されません。", { notes: note });
+    return mk("必要", "屋内作業場等で、有機溶剤又は重量の5%を超えて含む混合物を取り扱うため、選任が必要です。", { names: [nm("YUKI")], notes: note });
+  };
+  J["23"] = function (c, p) {
+    if (p.purpose === "make") return mk("必要", "試験研究のための石綿等の製造、及び石綿分析用試料等の製造は、選任が必要です。", { names: [nm("ASB")] });
+    if (p.purpose === "research") return mk("不要", "試験研究のための石綿等の取扱いは、令6条23号の対象から除かれています。", {});
+    var r = c.num("rate", { min: 0, max: 100 }, "石綿の含有率");
+    if (r.s !== "ok") return mk("要確認", pending("石綿の含有率"), { names: [nm("ASB")] });
+    if (r.v > 0.1) return mk("必要", "石綿又は重量の0.1%を超えて石綿を含む物の取扱いは、選任が必要です。", { names: [nm("ASB")] });
+    return mk("不要", "石綿の含有率が重量の0.1%以下のため、選任は不要です。", {});
+  };
+
+  /* ---------- 画面の定義（作業の一覧・入力欄・根拠条文） ---------- */
+  var REI = "347CO0000000318", SOKU = "347M50002000032", BOIL = "347M50002000033", YUKIK = "347M50002000036", TOKKAK = "347M50002000039";
+  function lk(t, id, art) { return { t: t, url: "https://laws.e-gov.go.jp/law/" + id + (art ? "#Mp-At_" + art : "") }; }
+  var NUM = function (id, label, unit, hint) { return { id: id, type: "num", label: label, unit: unit, hint: hint }; };
+  var SEL = function (id, label, options, def, hint) { return { id: id, type: "select", label: label, options: options, def: def || "", hint: hint }; };
+  var CHK = function (id, label, hint) { return { id: id, type: "check", label: label, hint: hint }; };
+  var YN = function (id, label, y, n, hint) { return SEL(id, label, [["", "選んでください"], ["yes", y], ["no", n]], "", hint); };
+  var SCHEMA = {
+    "1": { group: "建設・土木", no: "1号", title: "高圧室内作業", sub: "潜函工法などの圧気工法で、大気圧を超える作業室・シャフト内の作業", fields: [] },
+    "8-2": { group: "建設・土木", no: "8号の2", title: "コンクリート破砕器による破砕", sub: "コンクリート破砕器を用いて行う破砕の作業（高さ・数の条件なし）", fields: [] },
+    "9": { group: "建設・土木", no: "9号", title: "地山の掘削", sub: "掘削面の高さ2m以上", fields: [
+      SEL("kind", "掘削の種類", [["normal", "地山の掘削（通常）"], ["tunnel", "ずい道・たて坑の掘削"], ["pit", "ずい道・たて坑以外の坑"], ["quarry", "採石のための掘削"]], "normal"),
+      NUM("height", "掘削面の高さ", "m", "2m以上で必要。ずい道・たて坑は10号の2も併せて判定、ずい道・たて坑以外の坑は9号の対象外、採石は11号で判定します。")] },
+    "10": { group: "建設・土木", no: "10号", title: "土止め支保工の切りばり・腹起こし", sub: "切りばり・腹起こしの取付け・取り外し（高さ条件なし）", fields: [] },
+    "10-2": { group: "建設・土木", no: "10号の2", title: "ずい道等の掘削等", sub: "掘削・ずり積み・支保工組立て・ロックボルト・吹付け", fields: [
+      SEL("mode", "作業の内容", [["", "未選択（必要として扱う）"], ["remote", "機械掘削で切羽に近接しない"], ["other", "それ以外"]], "", "「機械掘削で切羽に近接しない」は、掘削用機械で労働者が切羽に近接せずに行う掘削のみの場合です。ずり積み・支保工組立て・ロックボルト・吹付けを含む、または近接して行う場合は「それ以外」。")] },
+    "10-3": { group: "建設・土木", no: "10号の3", title: "ずい道等の覆工", sub: "ずい道等の覆工の作業（数値の条件なし）", fields: [] },
+    "11": { group: "建設・土木", no: "11号", title: "採石のための掘削", sub: "掘削面の高さ2m以上", fields: [NUM("height", "掘削面の高さ", "m", "2m以上で必要。")] },
+    "14": { group: "建設・土木", no: "14号", title: "型枠支保工の組立て・解体", sub: "高さ条件なし", fields: [] },
+    "15": { group: "建設・土木", no: "15号", title: "足場の組立て・解体・変更", sub: "高さ5m以上（つり足場・張出し足場は高さ不問）", fields: [
+      SEL("kind", "足場の種類", [["normal", "枠組・単管など（通常）"], ["hanging", "つり足場（ゴンドラ以外）"], ["overhang", "張出し足場"], ["gondola", "ゴンドラのつり足場のみ"]], "normal", "枠組足場・単管足場などは通常、つり足場・張出し足場以外です。"),
+      NUM("height", "足場の高さ", "m", "5m以上で必要。つり足場・張出し足場は高さに関係なく必要。")] },
+    "15-2": { group: "建設・土木", no: "15号の2", title: "建築物の骨組み・塔（金属製）の組立て等", sub: "高さ5m以上", fields: [NUM("height", "高さ", "m", "5m以上で必要。")] },
+    "15-3": { group: "建設・土木", no: "15号の3", title: "鋼橋の架設・解体・変更", sub: "高さ5m以上、又は支間30m以上の部分", fields: [NUM("height", "高さ", "m", "5m以上で必要。"), NUM("span", "支間", "m", "30m以上の部分があれば必要。")] },
+    "15-4": { group: "建設・土木", no: "15号の4", title: "木造建築物の構造部材の組立て等", sub: "軒の高さ5m以上", fields: [NUM("height", "軒の高さ", "m", "5m以上で必要。")] },
+    "15-5": { group: "建設・土木", no: "15号の5", title: "コンクリート造の工作物の解体・破壊", sub: "高さ5m以上", fields: [NUM("height", "高さ", "m", "5m以上で必要。")] },
+    "16": { group: "建設・土木", no: "16号", title: "コンクリート橋の架設・変更", sub: "高さ5m以上、又は支間30m以上の部分（解体は含まない）", fields: [NUM("height", "高さ", "m", "5m以上で必要。"), NUM("span", "支間", "m", "30m以上の部分があれば必要。")] },
+    "3": { group: "林業", no: "3号", title: "林業架線（機械集材装置・運材索道）", sub: "出力7.5kW超／斜距離の合計350m以上／最大使用荷重200kg以上のいずれか", fields: [
+      NUM("power", "原動機の定格出力", "kW", "7.5kWを超えると必要（7.5ちょうどは該当しません）。"),
+      NUM("dist", "支間の斜距離の合計", "m", "350m以上で必要。"), NUM("load", "最大使用荷重", "kg", "200kg以上で必要。")] },
+    "2": { group: "製造・機械", no: "2号", title: "ガス溶接等（アセチレン溶接装置・ガス集合溶接装置）", sub: "溶接・溶断・加熱の作業（数値の条件なし）", fields: [] },
+    "6": { group: "製造・機械", no: "6号", title: "木材加工用機械", sub: "事業場に5台以上（自動送材車式帯のこ盤を含む場合は3台以上）", fields: [
+      NUM("count", "対象の機械の台数", "台", "丸のこ盤・帯のこ盤・かんな盤・面取り盤・ルーター（携帯用は除く）。"),
+      SEL("auto", "自動送材車式帯のこ盤を含みますか", [["", "選んでください"], ["yes", "含む"], ["no", "含まない"]], "")] },
+    "7": { group: "製造・機械", no: "7号", title: "動力プレス", sub: "事業場に5台以上", fields: [NUM("count", "動力プレスの台数", "台", "5台以上で必要。")] },
+    "8": { group: "製造・機械", no: "8号", title: "乾燥設備による加熱乾燥", sub: "危険物等は内容積1㎥以上。それ以外は燃料・電力の基準以上", fields: [
+      SEL("hazard", "乾燥する物は別表第一の危険物等ですか", [["", "不明"], ["yes", "危険物等に当たる"], ["no", "当たらない"]], ""),
+      NUM("volume", "乾燥設備の内容積（危険物等の場合）", "㎥", "1㎥以上で必要。"),
+      NUM("solid", "固体燃料の消費量（危険物等でない場合）", "kg/h", "10kg/h以上で必要。使わない熱源は空欄。"),
+      NUM("liquid", "液体燃料の消費量", "L/h", "10L/h以上で必要。"),
+      NUM("gas", "気体燃料の消費量", "㎥/h", "1㎥/h以上で必要。"),
+      NUM("power", "定格消費電力", "kW", "10kW以上で必要。")] },
+    "4": { group: "ボイラー・圧力容器・放射線", no: "4号", title: "ボイラー（小型ボイラーを除く）の取扱い", sub: "伝熱面積の合計（換算後）で、必要な資格の級が変わる", fields: [{ id: "rows", type: "boilers" }] },
+    "17": { group: "ボイラー・圧力容器・放射線", no: "17号", title: "第一種圧力容器の取扱い", sub: "小型圧力容器、令1条5号イの内容積5㎥以下・ロ〜ニの内容積1㎥以下を除く", fields: [
+      SEL("small", "小型圧力容器ですか", [["", "不明"], ["yes", "小型圧力容器に当たる"], ["no", "小型圧力容器ではない"]], ""),
+      SEL("cls", "令1条5号の区分", [["", "選んでください"], ["i", "イ（5㎥以下は除く）"], ["ro", "ロ〜ニ（1㎥以下は除く）"]], ""),
+      NUM("volume", "内容積", "㎥", "イは5㎥超、ロ〜ニは1㎥超で必要。"),
+      SEL("chem", "化学設備に係る容器ですか", [["", "不明（化学設備として表示）"], ["yes", "化学設備に係る"], ["no", "化学設備以外"]], "", "不明のときは、安全側で化学設備に係るものとして資格を表示します。"),
+      CHK("hydrogen", "圧縮水素等を燃料とする自動車の燃料装置用の容器")] },
+    "5": { group: "ボイラー・圧力容器・放射線", no: "5号", title: "エックス線装置による放射線業務", sub: "別表第二第1号・第3号の放射線業務（医療用・1,000kV以上を除く）", fields: [
+      SEL("kind", "装置と業務の区分", [["", "選んでください"], ["target", "別表第二第1号・第3号の業務"], ["medical", "医療用の装置を使用"], ["kv1000", "1,000kV以上の装置を使用"], ["unknown", "不明"]], "", "医療用、または定格管電圧1,000kV以上のエックス線装置を使う業務は対象外です。")] },
+    "5-2": { group: "ボイラー・圧力容器・放射線", no: "5号の2", title: "ガンマ線照射装置による透過写真撮影", sub: "数値の条件なし", fields: [] },
+    "12": { group: "港湾・荷役", no: "12号", title: "はい付け・はい崩し", sub: "はいの高さ2m以上（ばら物・運転者のみを除く）", fields: [
+      NUM("height", "はいの高さ", "m", "2m以上で必要。"),
+      CHK("bulk", "ばら物（小麦・大豆・鉱石等）の荷のみ"), CHK("operatorOnly", "荷役機械の運転者のみで行う")] },
+    "13": { group: "港湾・荷役", no: "13号", title: "船内荷役", sub: "総トン数500トン以上、又は揚貨装置を用いるもの", fields: [
+      NUM("tons", "船の総トン数", "トン", "500トン未満で揚貨装置を用いない船は対象外。"),
+      SEL("lift", "揚貨装置を用いますか", [["", "選んでください"], ["yes", "用いる"], ["no", "用いない"]], ""),
+      CHK("cabin", "船員室の新設等で総トン数が増えた船")] },
+    "18": { group: "化学・衛生", no: "18号", title: "特定化学物質の製造・取扱い", sub: "別表第三の特定化学物質（試験研究のための取扱いを除く）", fields: [
+      SEL("kind", "区分", [["normal", "特定化学物質（通常）"], ["arc", "金属アーク溶接等"], ["org", "特別有機溶剤等"]], "normal"),
+      SEL("substance", "取り扱う物は別表第三の物ですか", [["", "不明"], ["yes", "別表第三の物に当たる"], ["no", "当たらない"]], "", "通常の区分で使います。"),
+      NUM("rate", "含有率（任意）", "%", "特別有機溶剤等では入力しても要確認のままです。"),
+      CHK("research", "試験研究のための取扱い")] },
+    "19": { group: "化学・衛生", no: "19号", title: "鉛業務", sub: "別表第四第1号〜第10号の鉛業務（遠隔操作の隔離室を除く）", fields: [
+      SEL("hit", "別表第四第1〜10号の鉛業務ですか", [["", "不明"], ["yes", "当たる"], ["no", "当たらない"]], ""), CHK("remote", "遠隔操作によって行う隔離室での業務")] },
+    "20": { group: "化学・衛生", no: "20号", title: "四アルキル鉛等業務", sub: "別表第五第1〜6号・第8号の業務（隔離室を除く）", fields: [
+      SEL("hit", "別表第五の四アルキル鉛等業務ですか", [["", "不明"], ["yes", "当たる"], ["no", "当たらない"]], ""), CHK("remote", "隔離室で遠隔操作によって行う業務")] },
+    "21": { group: "化学・衛生", no: "21号", title: "酸素欠乏危険場所での作業", sub: "別表第六の場所（硫化水素区分あり）", fields: [
+      SEL("place", "場所の区分", [["", "不明"], ["other", "別表第六の場所（通常）"], ["h2s", "第3号の3・9号・12号の場所"], ["no", "当たらない"]], "", "「第3号の3・9号・12号の場所」は硫化水素中毒のおそれがある場所で、酸素欠乏・硫化水素危険作業主任者技能講習が必要です。")] },
+    "22": { group: "化学・衛生", no: "22号", title: "有機溶剤業務", sub: "屋内作業場等で、有機溶剤又は重量5%を超える混合物", fields: [
+      SEL("place", "作業の場所", [["", "選んでください"], ["indoor", "屋内・タンク内等"], ["outdoor", "屋外のみ"], ["unknown", "不明"]], "", "「屋内・タンク内等」は、屋内作業場、またはタンク・船倉など省令で定める場所です。"),
+      SEL("material", "取り扱う物", [["", "選んでください"], ["pure", "有機溶剤（単体）"], ["mix", "有機溶剤を含む混合物"]], ""),
+      NUM("rate", "混合物の有機溶剤の含有率", "%", "重量の5%を超えると必要（5.0ちょうどは該当しません）。"),
+      CHK("others", "他の有機溶剤・特別有機溶剤等も含む混合物（5%以下の場合の確認用）"),
+      CHK("allowable", "消費量が有機則2条の許容消費量以下")] },
+    "23": { group: "化学・衛生", no: "23号", title: "石綿等の取扱い・製造", sub: "石綿又は重量0.1%を超える含有物（試験研究のための取扱いを除く）", fields: [
+      SEL("purpose", "作業の目的", [["handle", "石綿等の取扱い"], ["research", "試験研究のための取扱い"], ["make", "試験研究のための製造等"]], "handle", "「試験研究のための製造等」は、試験研究のための製造と石綿分析用試料等の製造です。"),
+      NUM("rate", "石綿の含有率", "%", "重量の0.1%を超えると必要（0.1ちょうどは該当しません）。")] }
+  };
+  var GROUPS = ["建設・土木", "林業", "製造・機械", "ボイラー・圧力容器・放射線", "港湾・荷役", "化学・衛生"];
+  var WORK_IDS = ["1", "2", "3", "4", "5", "5-2", "6", "7", "8", "8-2", "9", "10", "10-2", "10-3", "11", "12", "13", "14", "15", "15-2", "15-3", "15-4", "15-5", "16", "17", "18", "19", "20", "21", "22", "23"];
+  var LAWX = {
+    "4": [lk("ボイラー則24条", BOIL, "24"), lk("令20条", REI, "20")],
+    "17": [lk("令1条", REI, "1")], "2": [lk("令1条", REI, "1")],
+    "18": [lk("特化則27条", TOKKAK, "27")], "22": [lk("有機則19条", YUKIK, "19"), lk("有機則2条", YUKIK, "2")]
+  };
+  WORK_IDS.forEach(function (id) {
+    var s = SCHEMA[id];
+    s.id = id;
+    s.law = [lk("令6条" + s.no, REI, "6"), lk("安衛則16条・別表第一", SOKU, "16")].concat(LAWX[id] || []);
+  });
+
+  /* ---------- 全体の判定 ---------- */
+  var SOLO_NOTE = "法14条の選任義務は事業者に課されます。個人事業者・一人親方のみで労働者がいない場合、2027年4月1日以降も、個人事業者自身への選任義務化は通達に記載がありません。作業主任者の資格の取得は望ましいとされ、元請・作業場所管理事業者の連絡調整の対象になります。";
+  var HEADCOUNT = "作業主任者の人数は、法令に定めがありません。作業の区分ごとに選任し、交替制・離れた場所・元請下請の事情により選任の単位が変わるため、必要な人数は断定しません。同じ作業を2人以上選任する場合は職務の分担を定めます（安衛則17条）。";
+
+  function hasConfirmBadge(i) {
+    return i.need === "必要" && !!(i.confirms.length || (i.qual && i.qual.state === "confirm"));
+  }
+
+  function sortRank(i) {
+    if (i.need === "要確認") return 0;
+    if (i.need === "必要") return hasConfirmBadge(i) ? 1 : 2;
+    return 3;
+  }
+
+  function judge(input) {
+    input = input || {};
+    var works = input.works;
+    if (!works || typeof works !== "object") return { ok: false, empty: true };
+    var flags = input.flags || {};
+    var sel = WORK_IDS.filter(function (id) { return Object.prototype.hasOwnProperty.call(works, id) && works[id] != null; });
+    if (!sel.length) return { ok: false, empty: true };
+    var items = [];
+    function add(id, p, auto) {
+      var c = new Ctx(p);
+      var r = J[id](c, p || {});
+      r.id = id; r.no = SCHEMA[id].no; r.title = SCHEMA[id].title; r.law = SCHEMA[id].law;
+      r.errors = c.errors; r.auto = !!auto;
+      items.push(r);
+    }
+    sel.forEach(function (id) { add(id, works[id], false); });
+    var w9 = items.filter(function (i) { return i.id === "9"; })[0];
+    if (w9 && (works["9"] || {}).kind === "tunnel" && sel.indexOf("10-2") < 0) {
+      add("10-2", {}, true);
+      var a = items[items.length - 1];
+      a.reason = "（地山の掘削でずい道・たて坑を選んだため、併せて表示）" + a.reason;
+    }
+    var g = { notes: [], confirms: [], headcount: HEADCOUNT };
+    var anyConf = !!(flags.shift || flags.multiSite || flags.subcontract);
+    if (anyConf) {
+      var why = [];
+      if (flags.shift) why.push("交替制");
+      if (flags.multiSite) why.push("離れた複数の場所");
+      if (flags.subcontract) why.push("元請・下請");
+      g.confirms.push(C(why.join("・") + "がある場合、欠員時の扱いや選任の単位（直ごと・場所ごと・元請と下請の役割分担）は、公式の解釈が確認できていないため要確認です。", WHERE_LABOR));
+    }
+    if (flags.soloOnly) g.notes.push(SOLO_NOTE);
+    items.forEach(function (i) {
+      if (flags.soloOnly && i.need === "必要") {
+        i.need = "要確認";
+        i.reason = "一人親方・個人事業者のみ（労働者なし）のため、選任義務の有無は要確認です。選任義務は事業者に課されます。（作業自体は基準に達しています）" ;
+        i.confirms.push(C("個人事業者自身への選任義務化は通達に記載がなく、資格の取得は望ましいとされています。", WHERE_LABOR));
+      } else if (anyConf && i.need === "必要") {
+        i.confirms.push(g.confirms[0]);
+      } else if (anyConf && i.need === "要確認") {
+        i.confirms.push(g.confirms[0]);
+      }
+    });
+    /* 保有資格との照合 */
+    var heldMap = {};
+    (input.held || []).forEach(function (k) { heldMap[k] = true; });
+    var shortageEvaluated = !!(input.heldNone || (input.held && input.held.length));
+    var pool = [];
+    items.forEach(function (i) {
+      i.qual = { state: "na", missing: [] };
+      if (!shortageEvaluated || i.need === "不要" || !i.names.length) return;
+      var state = "ok";
+      i.names.forEach(function (n) {
+        var okReal = n.accept.some(function (k) { return heldMap[k]; });
+        if (okReal) return;
+        var oldDirect = Object.keys(OLD).filter(function (k) { return heldMap[k] && OLD[k].names.indexOf(n.key) >= 0; });
+        if (oldDirect.length) {
+          i.confirms.push(C("旧講習（" + QUALS[oldDirect[0]].label + "）の修了者は、元の名称のみを満たす扱いにしています。経過措置の範囲は個別に確認が必要です。", WHERE_OLD));
+          return;
+        }
+        var fam = FAMILY[n.key];
+        var oldFam = fam && Object.keys(OLD).some(function (k) { return heldMap[k] && OLD[k].family === fam; });
+        var st = oldFam ? "confirm" : "short";
+        if (oldFam) i.confirms.push(C("旧講習の修了者が「" + n.label + "」を満たすかは、公式の資料で確認できていません。安全側で不足として扱い、候補を表示しています。", WHERE_OLD));
+        i.qual.missing.push({ name: n, state: st });
+        if (st === "short") state = "short"; else if (state === "ok") state = "confirm";
+        pool.push({ name: n, state: st, provisional: i.need === "要確認" });
+      });
+      i.qual.state = state;
+    });
+    /* 不足資格：同じ講習は1件にまとめる（候補の中で最も多くの名称を満たすものから選ぶ） */
+    var shortages = [];
+    var left = pool.slice();
+    var cands = [];
+    pool.forEach(function (x) { if (cands.indexOf(x.name.cand) < 0) cands.push(x.name.cand); });
+    while (left.length) {
+      var best = null, bestN = -1;
+      cands.forEach(function (k) {
+        var n = left.filter(function (x) { return x.name.accept.indexOf(k) >= 0; }).length;
+        if (n > bestN) { best = k; bestN = n; }
+      });
+      if (!best || bestN <= 0) { best = left[0].name.cand; }
+      var cov = left.filter(function (x) { return x.name.accept.indexOf(best) >= 0 || x.name.cand === best; });
+      var names = [];
+      cov.forEach(function (x) { if (names.indexOf(x.name.label) < 0) names.push(x.name.label); });
+      shortages.push({
+        key: best, label: QUALS[best].label, type: QUALS[best].type, names: names,
+        confirm: cov.some(function (x) { return x.state === "confirm"; }),
+        provisional: cov.every(function (x) { return x.provisional; })
+      });
+      left = left.filter(function (x) { return cov.indexOf(x) < 0; });
+    }
+    var order = {};
+    WORK_IDS.forEach(function (id, n) { order[id] = n; });
+    items.sort(function (a, b) { return sortRank(a) - sortRank(b) || order[a.id] - order[b.id]; });
+    var counts = { need: 0, noneed: 0, confirm: 0 };
+    items.forEach(function (i) { if (i.need === "必要") counts.need++; else if (i.need === "不要") counts.noneed++; else counts.confirm++; });
+    return {
+      ok: true, items: items, shortages: shortages, shortageEvaluated: shortageEvaluated, counts: counts, global: g,
+      posting: { post18: counts.need > 0, split17: !!flags.multiPerson }
+    };
+  }
+
+  /* コピー用の文章（内部の記号は出さない） */
+  function toText(r) {
+    if (!r || !r.ok) return "";
+    var L = ["作業主任者 選任要否の判定結果（目安）"];
+    var gl = { "要確認": "【要確認】", "必要": "【必要】", "不要": "【不要】" };
+    r.global.notes.forEach(function (n) { L.push("※ " + n); });
+    r.global.confirms.forEach(function (c) { L.push("※ 要確認：" + c.text + "確認先：" + c.where); });
+    r.items.forEach(function (i) {
+      L.push("");
+      L.push(gl[i.need] + i.title + "（令6条" + i.no + "）");
+      L.push("  " + i.reason);
+      i.names.forEach(function (n) { if (i.need !== "不要") L.push("  必要な名称：" + n.label + "／資格：" + n.req); });
+      i.confirms.forEach(function (c) { L.push("  要確認：" + c.text + "確認先：" + c.where); });
+      i.notes.forEach(function (n) { L.push("  注：" + n); });
+      i.errors.forEach(function (e) { L.push("  入力エラー：" + e.error + e.fix); });
+    });
+    if (r.shortageEvaluated) {
+      L.push("");
+      if (!r.shortages.length) L.push("【不足している資格】なし");
+      else {
+        L.push("【不足している資格】（同じ講習は1件にまとめています）");
+        r.shortages.forEach(function (s) {
+          L.push("・" + s.label + "（対象：" + s.names.join("、") + "）" + (s.provisional ? "［要確認の作業に必要となる可能性］" : "") + (s.confirm ? "［旧講習の扱いは要確認。確認先：" + WHERE_OLD + "］" : ""));
+        });
+      }
+    }
+    if (r.posting.post18) L.push("", "選任したら、氏名と行わせる事項を作業場の見やすい箇所に掲示するなどして関係労働者に周知します（安衛則18条）。");
+    if (r.posting.split17) L.push("同じ作業の作業主任者を2人以上選任する場合は、それぞれの職務の分担を定めます（安衛則17条）。");
+    L.push("", r.global.headcount, "法令に基づく目安です。最終的な判断は所轄労働基準監督署・都道府県労働局にご確認ください。（nhonyx.com）");
+    return L.join("\n");
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, parseNumber: parseNumber, formatNumber: formatNumber, round2: round2,
+    judge: judge, hasConfirmBadge: hasConfirmBadge, toText: toText, NAMES: NAMES, QUALS: QUALS, SCHEMA: SCHEMA, GROUPS: GROUPS, WORK_IDS: WORK_IDS,
+    WHERE: { LABOR: WHERE_LABOR, SDS: WHERE_SDS, OLD: WHERE_OLD, SMALL: WHERE_SMALL }
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { works: {}, held: {}, heldNone: false, flags: {} };
+
+  function h(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") e.textContent = attrs[k];
+      else if (k === "class") e.className = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+
+  /* ---------- 入力欄の組み立て ---------- */
+  function fid(id, f) { return "f-" + id + "-" + f; }
+  function buildField(id, f) {
+    var p = state.works[id];
+    var wrap = h("div", { class: "field" });
+    if (f.type === "num") {
+      var inp = h("input", { type: "text", id: fid(id, f.id), inputmode: "decimal", autocomplete: "off", "aria-describedby": "err-" + id + "-" + f.id });
+      wrap.appendChild(h("label", { for: fid(id, f.id), text: f.label }));
+      wrap.appendChild(h("div", { class: "unit-wrap" }, [inp, h("span", { class: "unit", text: f.unit || "" })]));
+      if (f.hint) wrap.appendChild(h("p", { class: "hint", text: f.hint }));
+      wrap.appendChild(h("p", { class: "err", id: "err-" + id + "-" + f.id, role: "alert", hidden: "" }));
+      inp.addEventListener("input", function () { p[f.id] = inp.value; render(); });
+    } else if (f.type === "select") {
+      var sel = h("select", { id: fid(id, f.id) });
+      f.options.forEach(function (o) { sel.appendChild(h("option", { value: o[0], text: o[1] })); });
+      sel.value = f.def || "";
+      p[f.id] = sel.value;
+      wrap.appendChild(h("label", { for: fid(id, f.id), text: f.label }));
+      wrap.appendChild(sel);
+      if (f.hint) wrap.appendChild(h("p", { class: "hint", text: f.hint }));
+      sel.addEventListener("change", function () { p[f.id] = sel.value; render(); });
+    } else if (f.type === "check") {
+      var cb = h("input", { type: "checkbox", id: fid(id, f.id) });
+      p[f.id] = false;
+      wrap.appendChild(h("label", { class: "check-row", for: fid(id, f.id) }, [cb, h("span", { text: f.label })]));
+      cb.addEventListener("change", function () { p[f.id] = cb.checked; render(); });
+    } else if (f.type === "boilers") {
+      wrap.appendChild(buildBoilers(id));
+    }
+    return wrap;
+  }
+
+  function buildBoilers(id) {
+    var p = state.works[id];
+    p.rows = [{ kind: "normal", area: "", art20: false, small: "" }];
+    p.auto = false;
+    var box = h("div", { id: "boilers" });
+    var rowsBox = h("div", { id: "boiler-rows" });
+    function draw() {
+      rowsBox.textContent = "";
+      p.rows.forEach(function (r, i) {
+        var kind = h("select", { id: "b" + i + "-kind" });
+        [["normal", "通常（蒸気・温水）"], ["once", "貫流（換算 1/10）"], ["gas", "高温ガス利用（換算 1/2）"]].forEach(function (o) { kind.appendChild(h("option", { value: o[0], text: o[1] })); });
+        kind.value = r.kind;
+        var area = h("input", { type: "text", id: "b" + i + "-area", inputmode: "decimal", autocomplete: "off", "aria-describedby": "err-4-row" + i });
+        area.value = r.area;
+        var art = h("input", { type: "checkbox", id: "b" + i + "-art" });
+        art.checked = r.art20;
+        var small = h("select", { id: "b" + i + "-small" });
+        [["", "不明（要確認になります）"], ["no", "小型ボイラーではない"], ["yes", "小型ボイラーに当たる"]].forEach(function (o) { small.appendChild(h("option", { value: o[0], text: o[1] })); });
+        small.value = r.small;
+        var head = h("div", { class: "brow-head" }, [h("span", { text: "ボイラー" + (i + 1) })]);
+        if (p.rows.length > 1) {
+          var rm = h("button", { type: "button", class: "btn small", text: "削除", "aria-label": "ボイラー" + (i + 1) + "を削除" });
+          rm.addEventListener("click", function () { p.rows.splice(i, 1); draw(); render(); });
+          head.appendChild(rm);
+        }
+        var row = h("div", { class: "brow" }, [head,
+          h("div", { class: "field" }, [h("label", { for: "b" + i + "-kind", text: "種類" }), kind]),
+          h("div", { class: "field" }, [h("label", { for: "b" + i + "-area", text: "伝熱面積（この1台）" }), h("div", { class: "unit-wrap" }, [area, h("span", { class: "unit", text: "㎡" })]),
+            h("p", { class: "err", id: "err-4-row" + i, role: "alert", hidden: "" })]),
+          h("div", { class: "field" }, [h("label", { class: "check-row", for: "b" + i + "-art" }, [art, h("span", { text: "令20条5号イ〜ニの小さなボイラー" })]),
+            h("p", { class: "hint", text: "胴内径750mm以下かつ長さ1,300mm以下の蒸気、伝熱面積3㎡以下の蒸気、14㎡以下の温水、30㎡以下の貫流。合計に入れません。" })]),
+          h("div", { class: "field" }, [h("label", { for: "b" + i + "-small", text: "小型ボイラーに当たりますか（令1条4号）" }), small,
+            h("p", { class: "hint", text: "種別・圧力・寸法で決まります。製造者の表示や所轄の労働基準監督署で確認できます。" })])]);
+        kind.addEventListener("change", function () { r.kind = kind.value; render(); });
+        area.addEventListener("input", function () { r.area = area.value; render(); });
+        art.addEventListener("change", function () { r.art20 = art.checked; render(); });
+        small.addEventListener("change", function () { r.small = small.value; render(); });
+        rowsBox.appendChild(row);
+      });
+    }
+    draw();
+    var add = h("button", { type: "button", class: "btn", id: "add-boiler", text: "ボイラーを追加" });
+    add.addEventListener("click", function () { if (p.rows.length < 20) { p.rows.push({ kind: "normal", area: "", art20: false, small: "" }); draw(); render(); } });
+    var auto = h("input", { type: "checkbox", id: "boiler-auto" });
+    auto.addEventListener("change", function () { p.auto = auto.checked; render(); });
+    box.appendChild(rowsBox);
+    box.appendChild(add);
+    box.appendChild(h("div", { class: "field", style: "margin-top:10px" }, [h("label", { class: "check-row", for: "boiler-auto" }, [auto, h("span", { text: "厚生労働大臣が定める自動制御装置を備えたボイラーとして、最大のもの以外を合計に入れない（任意）" })]),
+      h("p", { class: "hint", text: "既定は除外しない（安全側）です。除外した場合は、告示の装置に当たるか要確認になります。" })]));
+    return box;
+  }
+
+  function buildWorks() {
+    var root = $("works");
+    C.GROUPS.forEach(function (g) {
+      var ids = C.WORK_IDS.filter(function (id) { return C.SCHEMA[id].group === g; });
+      var cnt = h("span", { class: "count", id: "gc-" + ids[0] });
+      var det = h("details", { class: "group", open: "" }, [h("summary", {}, [h("span", { text: g + "（" + ids.length + "作業）" }), cnt])]);
+      var body = h("div", { class: "group-body" });
+      ids.forEach(function (id) {
+        var s = C.SCHEMA[id];
+        var cb = h("input", { type: "checkbox", id: "w-" + id });
+        var fields = h("div", { class: "work-fields", id: "fields-" + id, hidden: "" });
+        var lab = h("label", { class: "work-check", for: "w-" + id }, [cb, h("span", {}, [
+          h("span", { class: "no", text: "令6条" + s.no }), h("span", { class: "tt", text: " " + s.title }), h("span", { class: "sb", text: s.sub })])]);
+        var wrap = h("div", { class: "work" }, [lab, fields]);
+        var built = false;
+        cb.addEventListener("change", function () {
+          if (cb.checked) {
+            state.works[id] = {};
+            if (!built) { built = true; }
+            fields.textContent = "";
+            s.fields.forEach(function (f) { fields.appendChild(buildField(id, f)); });
+            fields.hidden = !s.fields.length;
+          } else {
+            delete state.works[id];
+            fields.textContent = "";
+            fields.hidden = true;
+          }
+          render();
+        });
+        body.appendChild(wrap);
+      });
+      det.appendChild(body);
+      det.setAttribute("data-group", g);
+      root.appendChild(det);
+    });
+  }
+
+  function buildHeld() {
+    var body = $("held-body");
+    var none = h("input", { type: "checkbox", id: "held-none" });
+    none.addEventListener("change", function () { state.heldNone = none.checked; render(); });
+    body.appendChild(h("label", { class: "check-row", for: "held-none" }, [none, h("span", { text: "保有なし（これから取得する予定）" })]));
+    ["免許", "技能講習", "旧講習"].forEach(function (type) {
+      var title = type === "旧講習" ? "旧講習（2006年4月1日より前の講習など。扱いは要確認）" : type;
+      body.appendChild(h("h3", { text: title, style: "font-size:15px;margin:14px 0 2px" }));
+      if (type === "旧講習") body.appendChild(h("p", { class: "hint", text: "元の名称だけを満たす扱い（安全側）にします。確認先：" + C.WHERE.OLD + "。" }));
+      Object.keys(C.QUALS).filter(function (k) { return C.QUALS[k].type === type; }).forEach(function (k) {
+        var cb = h("input", { type: "checkbox", id: "h-" + k });
+        cb.addEventListener("change", function () { if (cb.checked) state.held[k] = true; else delete state.held[k]; render(); });
+        body.appendChild(h("label", { class: "check-row", for: "h-" + k }, [cb, h("span", { text: C.QUALS[k].label })]));
+      });
+    });
+  }
+
+  function buildFlags() {
+    var list = [["shift", "交替制（直ごとに作業する）"], ["multiSite", "離れた複数の場所で同じ作業をする"], ["subcontract", "元請・下請がある（役割分担を確認したい）"],
+      ["soloOnly", "一人親方・個人事業者のみ（労働者はいない）"], ["multiPerson", "同じ作業の作業主任者を2人以上選任する予定"]];
+    list.forEach(function (x) {
+      var cb = h("input", { type: "checkbox", id: "flag-" + x[0] });
+      cb.addEventListener("change", function () { state.flags[x[0]] = cb.checked; render(); });
+      $("flags").appendChild(h("label", { class: "check-row", for: "flag-" + x[0] }, [cb, h("span", { text: x[1] })]));
+    });
+  }
+
+  /* ---------- 結果の表示 ---------- */
+  var lastText = "";
+  function confBox(c) {
+    return h("div", { class: "box-conf" }, [h("strong", { text: "要確認：" }), c.text, " ", h("strong", { text: "確認先：" + c.where })]);
+  }
+  function itemEl(i, r) {
+    var cls = i.need === "要確認" ? "n-conf" : i.need === "必要" ? "n-need" : "n-none";
+    var bcls = i.need === "要確認" ? "b-conf" : i.need === "必要" ? "b-need" : "b-none";
+    var kids = [h("h4", {}, [h("span", { class: "badge " + bcls, text: i.need })].concat(Calc.hasConfirmBadge(i) ? [h("span", { class: "badge b-conf", text: "要確認" })] : [], [h("span", { text: i.title }), h("span", { class: "no", text: "令6条" + i.no })]))];
+    kids.push(h("p", { text: i.reason }));
+    if (i.need !== "不要" && i.names.length) {
+      var ul = h("ul");
+      i.names.forEach(function (n) { ul.appendChild(h("li", {}, [h("strong", { text: n.label }), "（資格：" + n.req + "）"])); });
+      kids.push(h("p", { class: "need-line", text: i.need === "必要" ? "必要な名称と資格" : "必要となる場合の名称と資格" }));
+      kids.push(ul);
+    }
+    if (i.qual && i.qual.state === "ok") kids.push(h("div", { class: "box-ok", text: i.confirms.some(function (c) { return c.where === C.WHERE.OLD; }) ? "保有資格（旧講習）で満たす扱いです。ただし要確認です。" : "保有資格で満たせます。" }));
+    if (i.qual && (i.qual.state === "short" || i.qual.state === "confirm")) {
+      kids.push(h("div", { class: "box-short", text: (i.qual.state === "short" ? "保有資格では満たせません。" : "保有資格（旧講習）で満たすかは要確認です。") + "不足：" + i.qual.missing.map(function (m) { return m.name.label; }).join("、") }));
+    }
+    i.confirms.forEach(function (c) { kids.push(confBox(c)); });
+    i.notes.forEach(function (n) { kids.push(h("p", { class: "small", text: n })); });
+    i.errors.forEach(function (e) { kids.push(h("p", { class: "err", text: e.error + e.fix })); });
+    var laws = h("p", { class: "laws" }, [h("span", { text: "根拠：" })]);
+    i.law.forEach(function (l) { laws.appendChild(h("a", { href: l.url, target: "_blank", rel: "noopener", text: l.t })); });
+    kids.push(laws);
+    return h("article", { class: "item " + cls }, kids);
+  }
+
+  function renderResult(r) {
+    var box = $("result");
+    box.textContent = "";
+    if (!r.ok) {
+      box.appendChild(h("p", { class: "placeholder", text: "作業を選ぶと、ここに結果（要確認→必要→不要の順）が出ます。" }));
+      return;
+    }
+    var cn = r.items.filter(function (i) { return i.need === "必要" && (i.confirms.length || (i.qual && i.qual.state === "confirm")); }).length;
+    var chips = h("div", { class: "chips" }, [
+      h("span", { class: "chip b-conf", text: "要確認 " + r.counts.confirm }), h("span", { class: "chip b-need", text: "必要 " + r.counts.need + (cn ? "（うち要確認つき " + cn + "）" : "") }), h("span", { class: "chip b-none", text: "不要 " + r.counts.noneed })]);
+    box.appendChild(chips);
+    r.global.notes.forEach(function (n) { box.appendChild(h("div", { class: "box-conf" }, [h("strong", { text: "一人親方・個人事業者について：" }), n])); });
+    r.global.confirms.forEach(function (c) { box.appendChild(confBox(c)); });
+    [["要確認", "要確認の作業（判定できない・確認が必要）"], ["必要", "選任が必要な作業"], ["不要", "選任が不要な作業"]].forEach(function (g) {
+      var list = r.items.filter(function (i) { return i.need === g[0]; });
+      if (!list.length) return;
+      box.appendChild(h("h3", { class: "res-group", text: g[1] + "（" + list.length + "）" }));
+      list.forEach(function (i) { box.appendChild(itemEl(i, r)); });
+    });
+    box.appendChild(h("h3", { class: "res-group", text: "不足している資格" }));
+    if (!r.shortageEvaluated) {
+      box.appendChild(h("p", { class: "hint", text: "「2. 持っている資格」を選ぶか「保有なし」を選ぶと、不足している資格を出します。" }));
+    } else if (!r.shortages.length) {
+      box.appendChild(h("div", { class: "box-ok", text: "不足している資格はありません。" }));
+    } else {
+      box.appendChild(h("p", { class: "hint", text: "同じ講習で満たせる名称は1件にまとめています。" }));
+      var ul = h("ul", { class: "short-list" });
+      r.shortages.forEach(function (s) {
+        var li = h("li", {}, [h("strong", { text: s.label }), h("span", { class: "for", text: "対象：" + s.names.join("、") + "（" + s.type + "）" })]);
+        if (s.provisional) li.appendChild(h("span", { class: "for", text: "要確認の作業が必要となった場合の参考です。" }));
+        if (s.confirm) li.appendChild(h("span", { class: "for", text: "旧講習の扱いは要確認です。確認先：" + C.WHERE.OLD }));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    var notes = h("div", { class: "box-ok" });
+    if (r.posting.post18) notes.appendChild(h("p", { class: "small", text: "選任したら、氏名と行わせる事項を作業場の見やすい箇所に掲示するなどして、関係労働者に周知します（安衛則18条）。" }));
+    if (r.posting.split17) notes.appendChild(h("p", { class: "small", text: "同じ作業の作業主任者を2人以上選任する場合は、それぞれの職務の分担を定めます（安衛則17条）。" }));
+    notes.appendChild(h("p", { class: "small", text: r.global.headcount }));
+    box.appendChild(h("h3", { class: "res-group", text: "掲示・人数の注意" }));
+    box.appendChild(notes);
+  }
+
+  function showErrors(r) {
+    var errs = document.querySelectorAll(".work-fields .err");
+    for (var k = 0; k < errs.length; k++) { errs[k].textContent = ""; errs[k].hidden = true; }
+    var inv = document.querySelectorAll(".work-fields [aria-invalid]");
+    for (var m = 0; m < inv.length; m++) inv[m].removeAttribute("aria-invalid");
+    if (!r.ok) return;
+    r.items.forEach(function (i) {
+      i.errors.forEach(function (e) {
+        var isRow = /^row\d+$/.test(e.field);
+        var errEl = $(isRow ? "err-4-" + e.field : "err-" + i.id + "-" + e.field);
+        var inEl = isRow ? $("b" + e.field.slice(3) + "-area") : $(fid(i.id, e.field));
+        if (errEl) { errEl.textContent = e.error + e.fix; errEl.hidden = false; }
+        if (inEl) inEl.setAttribute("aria-invalid", "true");
+      });
+    });
+  }
+
+  function updateCounts() {
+    C.GROUPS.forEach(function (g) {
+      var ids = C.WORK_IDS.filter(function (id) { return C.SCHEMA[id].group === g; });
+      var n = ids.filter(function (id) { return state.works[id]; }).length;
+      var el = $("gc-" + ids[0]);
+      if (el) el.textContent = n ? n + "件選択中" : "";
+    });
+    var hn = Object.keys(state.held).length;
+    $("held-count").textContent = hn ? hn + "件選択中" : (state.heldNone ? "保有なし" : "");
+  }
+
+  function render() {
+    var input = { works: state.works, held: Object.keys(state.held), heldNone: state.heldNone, flags: state.flags };
+    var r = C.judge(input);
+    showErrors(r);
+    renderResult(r);
+    updateCounts();
+    var st = $("status");
+    if (!r.ok) {
+      st.textContent = "作業を選ぶと、ここに件数が出ます。";
+      $("copy").disabled = true;
+      lastText = "";
+    } else {
+      st.textContent = "";
+      st.appendChild(document.createTextNode(r.items.length + "作業を判定：要確認 " + r.counts.confirm + "・必要 " + r.counts.need + "・不要 " + r.counts.noneed + "　"));
+      st.appendChild(h("a", { href: "#result-heading", text: "結果へ" }));
+      $("copy").disabled = false;
+      lastText = C.toText(r);
+    }
+  }
+
+  $("copy").addEventListener("click", function () {
+    var btn = $("copy");
+    var text = lastText;
+    function done() {
+      btn.textContent = "コピーしました";
+      setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  buildWorks();
+  buildHeld();
+  buildFlags();
+  render();
+})();
+</script>
+</body>
+</html>
