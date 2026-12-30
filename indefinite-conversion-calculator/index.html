@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>無期転換の通算5年・クーリング判定｜申込期間を計算</title>
+<meta name="description" content="契約の開始日・終了日を入れると、無期転換の通算年数、クーリング（空白期間）の判定、申込可能期間、無期開始日、次回更新の明示義務まで自動で計算します。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/indefinite-conversion-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="無期転換の通算5年・クーリング判定｜申込期間を計算">
+<meta property="og:description" content="契約の開始日・終了日を入れると、無期転換の通算年数、クーリング（空白期間）の判定、申込可能期間、無期開始日、次回更新の明示義務まで自動で計算します。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/indefinite-conversion-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn-bg: #fff6d6; --warn-line: #f2c94c; --warn-text: #4a3a00; --ok-bg: #e6f4ea; --ok-line: #8bc79a; --gray-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn-bg: #3a3015; --warn-line: #8a6d1a; --warn-text: #f3e3b0; --ok-bg: #16301f; --ok-line: #2e6a42; --gray-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  label .opt { font-weight: 400; color: var(--sub); font-size: 13px; }
+  input[type="date"], input[type="text"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"] { padding-right: 14px; }
+  input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 4px; margin-right: 4px; }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; font-size: 16px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 26px) 50%, calc(100% - 20px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 4px 0 0; }
+  h2.sec { font-size: 17px; margin: 16px 0 6px; }
+  .rowcard { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 8px; margin-bottom: 10px; background: var(--card); }
+  .rowhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 700; font-size: 15px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 8px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.mini { border-color: var(--line); color: var(--sub); padding: 6px 12px; font-size: 14px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  details.more { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 4px; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; display: inline-block; width: 1.2em; color: var(--sub); }
+  details[open] > summary::before { content: "▾"; }
+  details.more summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .check { display: flex; align-items: flex-start; gap: 10px; margin: 6px 0; font-weight: 400; font-size: 15px; min-height: 44px; }
+  .check input { width: 22px; height: 22px; min-height: 0; margin-top: 4px; flex: none; }
+  #out { margin-bottom: 14px; }
+  .sc { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+  .sc h3 { font-size: 17px; margin: 0 0 10px; line-height: 1.5; }
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .sbox { background: var(--accent-weak); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .sbox.hi { background: var(--ok-bg); border: 1px solid var(--ok-line); }
+  .sbox.no { background: var(--gray-bg); }
+  .sbox .k { font-size: 14px; color: var(--sub); }
+  .sbox .v { font-size: 22px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .sbox .v.big { font-size: 28px; }
+  .nw { white-space: nowrap; }
+  .sbox .s { font-size: 14px; color: var(--sub); margin-top: 2px; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 0 8px; border-radius: 999px; background: #f2c94c; color: #231500; margin-right: 6px; line-height: 1.6; vertical-align: 1px; }
+  .badge.ok { background: #8bc79a; color: #0b2a14; }
+  .badge.gray { background: var(--gray-bg); color: var(--sub); border: 1px solid var(--line); }
+  .flag { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); border-radius: 12px; padding: 10px 14px; margin-top: 12px; }
+  .flag h4 { margin: 0 0 2px; font-size: 16px; line-height: 1.5; }
+  .flag p { margin: 4px 0; font-size: 15px; }
+  .flag .conf { font-weight: 700; }
+  .both { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 6px 0; }
+  .both div { background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 15px; }
+  .both b { display: block; font-size: 13px; color: var(--sub); }
+  .info { background: var(--accent-weak); border-radius: 12px; padding: 10px 14px; margin-top: 12px; font-size: 15px; }
+  .info.next.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); }
+  .info p { margin: 4px 0; }
+  .sc details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
+  .sc summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  ul.list { list-style: none; margin: 0; padding: 0; }
+  ul.list li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  ul.list li:last-child { border-bottom: 0; }
+  ul.list li.off { color: var(--sub); background: var(--gray-bg); padding: 8px 10px; border-radius: 8px; margin: 3px 0; border-bottom: 0; }
+  ul.list .t { font-weight: 600; }
+  .rowact { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .row-notes p { margin: 4px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--gray-bg); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card, .sc { padding: 14px; }
+    .sbox .v.big { font-size: 24px; }
+    .two { gap: 0 8px; }
+    input[type="date"] { font-size: 16px; padding-left: 10px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>無期転換 通算5年・クーリング判定計算</h1>
+  <p class="lead">契約の開始日と終了日を並べるだけで、通算年数・クーリング（空白期間）の判定・申込可能期間・無期転換が始まる日・次回更新の明示義務まで一画面で確かめられます。分かれる点は断定せず、要確認として確認先を添えます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">契約を入力する</h2>
+
+    <div class="field">
+      <label for="type">使用者区分</label>
+      <select id="type">
+        <option value="normal">通常（特例なし・通算5年）</option>
+        <option value="researcher">大学等・研究開発法人の研究者・教員等（10年特例）</option>
+        <option value="first">高度専門職（第一種計画の認定あり）</option>
+        <option value="second">定年後の継続雇用（第二種計画の認定あり）</option>
+        <option value="unknown">定年後の継続雇用（認定の有無が分からない）</option>
+      </select>
+    </div>
+
+    <div id="sp-retire" hidden>
+      <div class="field">
+        <label for="retire">定年に達した日（定年退職日）</label>
+        <input id="retire" type="date" min="1950-01-01" max="2100-12-31" aria-describedby="retire-err">
+        <p class="err" id="retire-err" role="alert" hidden></p>
+        <p class="hint">この日より後に始まる契約を、定年後に引き続き雇用された期間として扱います。</p>
+      </div>
+    </div>
+    <div id="sp-first" hidden>
+      <div class="two">
+        <div class="field"><label for="projStart">プロジェクトの開始日</label><input id="projStart" type="date" min="1950-01-01" max="2100-12-31" aria-describedby="proj-err"></div>
+        <div class="field"><label for="projEnd">プロジェクトの完了予定日</label><input id="projEnd" type="date" min="1950-01-01" max="2100-12-31" aria-describedby="proj-err"></div>
+      </div>
+      <p class="err" id="proj-err" role="alert" hidden></p>
+      <div class="two">
+        <div class="field"><label for="salary">年収（万円） <span class="opt">任意</span></label><input id="salary" type="text" inputmode="decimal" autocomplete="off" placeholder="例：1200" aria-describedby="salary-err"></div>
+        <div class="field"><label for="salaryReq">年収要件の設定値（万円）</label><input id="salaryReq" type="text" inputmode="decimal" autocomplete="off" value="1075"></div>
+      </div>
+      <p class="err" id="salary-err" role="alert" hidden></p>
+      <p class="hint">年収要件は現在1,075万円以上です。基準は改正されることがあるため、変わったときはここを書き換えてください（最新は厚生労働省の資料で確認）。年収を入れると、満たさない場合に通常の5年で計算します。</p>
+    </div>
+
+    <h2 class="sec">契約の一覧</h2>
+    <p class="hint" style="margin-top:0">同じ使用者（会社・法人）との有期契約を、1本ずつ入れてください。順番は自由です。2013年4月1日より前に始まる契約は通算されません。</p>
+    <div id="rows"></div>
+    <div class="btnrow">
+      <button type="button" class="btn" id="addRow">＋ 契約を追加</button>
+      <button type="button" class="btn" id="addRenew">前の契約と同じ長さで更新を追加</button>
+      <button type="button" class="btn mini" id="sample">入力例を入れる</button>
+    </div>
+
+    <details class="more" id="more">
+      <summary>次回更新・そのほかの条件（任意）</summary>
+      <div class="two" style="margin-top:8px">
+        <div class="field"><label for="nextStart">次回更新予定の開始日</label><input id="nextStart" type="date" min="1950-01-01" max="2100-12-31" aria-describedby="next-err"></div>
+        <div class="field"><label for="nextEnd">次回更新予定の終了日</label><input id="nextEnd" type="date" min="1950-01-01" max="2100-12-31" aria-describedby="next-err"></div>
+      </div>
+      <p class="err" id="next-err" role="alert" hidden></p>
+      <p class="hint">入れると、その更新で申込権が発生するか、書面の明示が要るかが分かります。</p>
+      <label class="check"><input type="checkbox" id="capChange"><span>更新上限（通算年数・更新回数）を新設・短縮する予定がある</span></label>
+      <label class="check"><input type="checkbox" id="leave"><span>育児休業以外の休職・休業の期間を含む契約がある</span></label>
+      <label class="check"><input type="checkbox" id="multi"><span>転籍・グループ会社など、以前の別の会社の契約も入れる（契約ごとに区分を選べます）</span></label>
+    </details>
+  </section>
+
+  <section id="out" aria-live="polite"></section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>使用者区分を選びます。ふつうの会社員・パートの方は「通常」のままで使えます。</li>
+      <li>契約の開始日と終了日を1本ずつ入れます。1年契約を続けて入れるときは「前の契約と同じ長さで更新を追加」が便利です。入力の順番は自由です。</li>
+      <li>入力すると自動で、通算契約期間・空白ごとのクーリング判定・申込可能期間・無期転換が始まる日が出ます。結果は「結果をコピー」で文章にして残せます。</li>
+      <li>次の更新が決まっているときは、「次回更新・そのほかの条件」に入れてください。その更新で申込権が発生する場合は、会社が書面で明示すべき事項を警告します。</li>
+    </ol>
+    <p>例：2019年4月1日から1年契約を6回更新すると、通算は6年で、6本目の契約（2024年4月1日〜2025年3月31日）の間に申し込めます。無期転換が始まるのは2025年4月1日です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>労働契約法18条は、同じ使用者との2回以上の有期労働契約の通算が5年を「超えた」とき、労働者が申し込めば無期労働契約に転換できると定めています。ちょうど5年（60か月0日）では申込権は発生せず、5年を超える契約の初日から、その契約の満了日までが申込可能期間です。申し込むと、その契約の満了日の翌日から無期労働契約になります。</p>
+    <p>通算は「暦の月＋日数」で数えます。契約ごとに、初日から翌月の応当日の前日までを1か月とし、1か月未満の端数は契約をまたいで合算して、30日をもって1か月とします（省令・施行通達）。2013年4月1日より前に始まる契約は通算しません。</p>
+    <p>空白期間（契約と契約のあいだ）が6か月以上あると、その前の契約は通算されません（クーリング）。直前までの通算が1年未満のときは、その2分の1（1か月未満は切上げ）が基準になり、空白がその基準以上ならクーリングです。ツールは契約を日付順に並べ、空白ごとにこの判定を順に行います。</p>
+    <table>
+      <thead><tr><th>直前までの通算</th><th>クーリングになる空白</th></tr></thead>
+      <tbody>
+        <tr><td>2か月以下</td><td>1か月以上</td></tr>
+        <tr><td>2か月超〜4か月以下</td><td>2か月以上</td></tr>
+        <tr><td>4か月超〜6か月以下</td><td>3か月以上</td></tr>
+        <tr><td>6か月超〜8か月以下</td><td>4か月以上</td></tr>
+        <tr><td>8か月超〜10か月以下</td><td>5か月以上</td></tr>
+        <tr><td>10か月超（1年以上を含む）</td><td>6か月以上</td></tr>
+      </tbody>
+    </table>
+    <p>計算例：通算3年（半年契約6回）のあと3か月空いて、1年契約を3回結んだ場合。直前の通算は1年以上なので基準は6か月で、3か月の空白ではクーリングになりません。通算は3年＋3年＝6年となり、通算が5年を超える3本目の1年契約の間に申込権が発生します。</p>
+    <p>特例として、大学等・研究開発法人の研究者・教員等は通算10年、有期特措法の第一種（高度専門職）は認定されたプロジェクトの期間（上限10年）、第二種（定年後の継続雇用）は定年後の期間を通算しません。いずれも認定や対象の確認が前提です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安の計算です。法令・通達に基づいていますが、個別の契約や事情まで判断するものではありません。</li>
+      <li>「要確認」と出た点は、公的な資料で扱いが確認できていない、または数え方で結果が分かれる点です。断定せず、両方の結果と確認先を並べています。確認先は、都道府県労働局の雇用環境・均等部（室）や無期転換ルール特別相談窓口などです。</li>
+      <li>転籍・グループ会社・事業譲渡・合併・分割で通算を引き継げるかは判定しません。別の使用者として数えた結果と、合算した結果を並べます。</li>
+      <li>雇止めが有効かどうかは、個別の事情で判断されます（労働契約法19条）。形式的に空白期間を置いて再雇用を前提にした場合なども、争われることがあります。気になる場合は、都道府県労働局の無期転換ルール特別相談窓口へご相談ください。</li>
+      <li>申込みは口頭でも法律上は有効ですが、書面（会社の様式）で行うと確実に残せます。申込権をあらかじめ放棄させる合意は無効とされています。転換後の労働条件は、別段の定めがなければ直前の有期契約と同じです（期間の定めを除く）。</li>
+      <li id="haken-note">国家公務員・地方公務員、同居の親族のみを使用する場合、船員は労働契約法18条の対象外です。派遣社員は、派遣元との有期契約で通算し、申込先も派遣元です。派遣先が変わっても派遣元との契約が続いていれば通算に入ります。派遣元と無期雇用の契約になった場合は無期転換の対象になりません。また、派遣先の同じ事業所で働ける期間の上限（派遣3年制限）は別の制度で、無期転換の通算とは関係しません。個別の扱いは派遣元や労働局にご確認ください。</li>
+      <li>2026年10月1日から追加された、パートタイム・有期雇用労働法に基づく明示事項（待遇の相違の説明に関する事項）は、このツールの明示義務の計算に含めていません。詳しくは厚生労働省の資料でご確認ください。</li>
+      <li>年収要件（1,075万円）などの金額・基準は将来改正されることがあります。設定値を書き換えて使えます。入力内容はお使いの端末の中だけで処理し、外部には送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>無期転換はいつから申し込めますか？</h3>
+    <p>同じ使用者との有期契約の通算が5年を超える契約の初日から、その契約の満了日までです。1年契約なら6年目（5回更新したあとの契約）、3年契約なら2回目の契約の間に申し込めます。</p>
+    <h3>クーリング期間は何か月ですか？</h3>
+    <p>空白期間が6か月以上あるとクーリングです。直前の通算が1年未満の場合は、その2分の1（1か月未満は切上げ）が基準で、上の表のとおりです。1か月未満の空白はクーリングにはなりません。</p>
+    <h3>ちょうど5年では申し込めないのですか？</h3>
+    <p>申込権は通算が5年を「超える」と発生します。ちょうど5年（60か月0日）では発生せず、次の契約が始まる（1日でも超える）と、その契約の初日から申し込めます。</p>
+    <h3>申し込んだら、いつから無期になりますか？</h3>
+    <p>申し込んだ時点の契約の満了日の翌日から無期労働契約になります。会社は申込みを断れません。たとえば2024年4月1日〜2025年3月31日の契約中に申し込むと、2025年4月1日からです。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var MIN_YEAR = 1950, MAX_YEAR = 2100;
+  var LABOR = "都道府県労働局 雇用環境・均等部（室）";
+  var KIND_DEFAULT_REQ = 1075;
+
+  /* ---------- 日付（通し日数。Date・時差に頼らない） ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function daysFromCivil(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function civilFromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp + (mp < 10 ? 3 : -9);
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function toSerial(iso) { var a = iso.split("-"); return daysFromCivil(+a[0], +a[1], +a[2]); }
+  function fromSerial(s) { var c = civilFromDays(s); return c.y + "-" + p2(c.m) + "-" + p2(c.d); }
+  var LAW_START = toSerial("2013-04-01");
+
+  /** 入力の日付を読む（全角・スラッシュ・年月日・8桁も可） */
+  function parseDate(input) {
+    var s = String(input == null ? "" : input);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/\s/g, "");
+    if (s === "") return { ok: false, empty: true };
+    s = s.replace(/[年月]/g, "-").replace(/日$/, "").replace(/[\/.]/g, "-");
+    var m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/) || s.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "「2024-04-01」「2024/4/1」「2024年4月1日」のように入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < MIN_YEAR || y > MAX_YEAR) return { ok: false, error: y + "年は範囲外です。", fix: MIN_YEAR + "〜" + MAX_YEAR + "年の日付を入力してください。" };
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) return { ok: false, error: "存在しない日付です（" + y + "年" + mo + "月" + d + "日）。", fix: "月の日数を確かめて入力し直してください。" };
+    var iso = y + "-" + p2(mo) + "-" + p2(d);
+    return { ok: true, iso: iso, serial: toSerial(iso) };
+  }
+
+  /** 応当日。応当日がない月は「その月の末日に満了」（民法143条2項ただし書）なので、末日の翌日を境目にする */
+  function addMonths(s, n) {
+    var c = civilFromDays(s), t = c.y * 12 + (c.m - 1) + n;
+    var ny = Math.floor(t / 12), nm = t - ny * 12 + 1, dm = dim(ny, nm);
+    if (c.d <= dm) return { s: daysFromCivil(ny, nm, c.d), fb: false };
+    return { s: daysFromCivil(ny, nm, dm) + 1, fb: true };
+  }
+  /** s〜e（両端を含む）を「暦の月＋日」で数える */
+  function period(s, e) {
+    var f = e + 1, a = civilFromDays(s), b = civilFromDays(f);
+    var m = Math.max(0, (b.y * 12 + b.m) - (a.y * 12 + a.m));
+    while (m > 0 && addMonths(s, m).s > f) m--;
+    while (addMonths(s, m + 1).s <= f) m++;
+    var x = addMonths(s, m);
+    return { m: m, d: f - x.s, fb: m >= 1 && x.fb };
+  }
+  function normalize(m, d) { return { m: m + Math.floor(d / 30), d: d % 30 }; }
+  function days30(p) { return p.m * 30 + p.d; }
+  function fromDays30(n) { return { m: Math.floor(n / 30), d: n % 30 }; }
+  /** クーリングの基準（月）：直前の通算の2分の1を1か月未満切上げ、上限6か月 */
+  function baseMonths(m, d) {
+    var n = normalize(m, d), half = Math.floor(n.m / 2), rem = (n.m % 2) * 15 + n.d / 2;
+    return Math.min(half + (rem > 0 ? 1 : 0), 6);
+  }
+  function formatPeriod(p) {
+    var y = Math.floor(p.m / 12), mm = p.m % 12;
+    if (p.m === 0) return p.d + "日";
+    return (y > 0 ? y + "年" : "") + mm + "か月" + p.d + "日";
+  }
+  function formatDateJa(iso) { var a = iso.split("-"); return +a[0] + "年" + +a[1] + "月" + +a[2] + "日"; }
+  function fd(s) { return formatDateJa(fromSerial(s)); }
+
+  /* ---------- 空白期間 ---------- */
+  function gapInfo(prevEnd, nextStart, b) {
+    var bs = prevEnd + 1, days = nextStart - bs;
+    var cal = { m: 0, d: 0 };
+    if (days > 0) {
+      var m = 0;
+      while (addMonths(bs, m + 1).s <= nextStart) m++;
+      cal = { m: m, d: nextStart - addMonths(bs, m).s };
+    }
+    var lim = addMonths(bs, b);
+    return { bs: bs, days: days, calendar: cal, calCool: days > 0 && lim.s <= nextStart, dayCool: days >= 30 * b && days > 0, fb: lim.fb };
+  }
+
+  /* ---------- 判定の本体（1つの条件・1つの数え方） ---------- */
+  function runCore(items, limit, mode) {
+    var out = items.map(function (it) { return { row: it.row, s: it.s, e: it.e, kind: it.kind, status: it.exclude || null, reason: it.reason || "", clipped: !!it.clipped }; });
+    var seg = [], segP = { m: 0, d: 0 }, gaps = [], found = null, u2 = false;
+    out.forEach(function (c) {
+      if (c.status) return;
+      if (found) { c.status = "after"; return; }
+      c.period = period(c.s, c.e);
+      if (c.period.fb) u2 = true;
+      if (seg.length) {
+        var prev = seg[seg.length - 1], b = baseMonths(segP.m, segP.d), g = gapInfo(prev.e, c.s, b);
+        var cooled = mode === "cal" ? g.calCool : g.dayCool;
+        gaps.push({
+          prevRow: prev.row, nextRow: c.row, from: fromSerial(g.bs), to: fromSerial(c.s - 1), days: g.days, calendar: g.calendar,
+          baseMonths: b, before: { m: segP.m, d: segP.d }, calCool: g.calCool, dayCool: g.dayCool, cooled: cooled,
+          ambiguous: g.days > 0 && g.calCool !== g.dayCool
+        });
+        if (g.days > 0 && g.fb && g.calCool) u2 = true;
+        if (cooled) { seg.forEach(function (x) { x.status = "cooled"; }); seg = []; segP = { m: 0, d: 0 }; }
+      }
+      c.status = "count";
+      seg.push(c);
+      segP = normalize(segP.m + c.period.m, segP.d + c.period.d);
+      if (seg.length >= 2 && days30(segP) > limit * 30) { found = c; c.apply = true; }
+    });
+    var total = { m: segP.m, d: segP.d }, used = days30(total), res = {
+      contracts: out.map(function (c) {
+        return { row: c.row, start: fromSerial(c.s), end: fromSerial(c.e), status: c.status || "count", reason: c.reason, period: c.period ? { m: c.period.m, d: c.period.d } : null, apply: !!c.apply, clipped: c.clipped };
+      }),
+      gaps: gaps, total: total, found: !!found, apply: null, muki: null, remaining: null, atLimit: false, noRight: null, u2: u2, u10: null, segCount: seg.length
+    };
+    if (found) { res.apply = { start: fromSerial(found.s), end: fromSerial(found.e) }; res.muki = fromSerial(found.e + 1); res.foundRow = found.row; }
+    else if (seg.length) {
+      var rest = limit * 30 - used;
+      if (rest >= 0) res.remaining = fromDays30(rest);
+      res.atLimit = rest === 0;
+      if (seg.length === 1 && rest < 0) res.noRight = "single";
+    }
+    /* 契約ごとの合算と、連続期間の暦計算の比較 */
+    if (seg.length) {
+      var runs = [], cur = null;
+      seg.forEach(function (c) {
+        if (cur && c.s <= cur.e + 1) cur.e = c.e; else { cur = { s: c.s, e: c.e }; runs.push(cur); }
+      });
+      var at = { m: 0, d: 0 };
+      runs.forEach(function (r) { var p = period(r.s, r.e); at = { m: at.m + p.m, d: at.d + p.d }; });
+      at = normalize(at.m, at.d);
+      var altOver = seg.length >= 2 && days30(at) > limit * 30;
+      if (altOver !== !!found) res.u10 = { mainTotal: total, mainOver: !!found, altTotal: at, altOver: altOver };
+    }
+    res.sig = (found ? res.apply.start : "-") + "|" + total.m + "/" + total.d + "|" + res.contracts.map(function (c) { return c.status; }).join(",");
+    return res;
+  }
+
+  /* ---------- 文面 ---------- */
+  var STATUS_TEXT = {
+    count: "通算に入れます", pre2013: "2013年4月1日より前に始まる契約なので通算しません", cooled: "クーリング（空白が基準以上）で通算しません",
+    retired: "定年後の継続雇用の期間なので通算しません（第二種の認定）", other: "別の使用者の契約として通算しません", after: "申込権が発生した後の契約です"
+  };
+  function chk(id, title, text, contact) { return { id: id, title: title, text: text, contact: contact }; }
+
+  function toNum(s) {
+    var t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    t = t.replace(/[\s,]/g, "").replace(/万?円$/, "");
+    return t;
+  }
+
+  /* ---------- 全体 ---------- */
+  function calc(input) {
+    input = input || {};
+    var type = input.type || "normal", rows = input.rows || [], rowNotes = [], errors = [], recs = [];
+    function err(row, msg, fix) { errors.push({ row: row, error: msg, fix: fix }); }
+    rows.forEach(function (r, i) {
+      var a = parseDate(r.start), b = parseDate(r.end), n = "契約" + (i + 1) + "：";
+      if (a.empty && b.empty) return;
+      if (a.empty || b.empty) { rowNotes.push({ row: i, msg: (a.empty ? "開始日" : "終了日") + "が未入力のため、この行は計算に入れていません。" }); return; }
+      if (!a.ok) return err(i, n + "開始日が" + a.error.replace(/。$/, "") + "。", a.fix);
+      if (!b.ok) return err(i, n + "終了日が" + b.error.replace(/。$/, "") + "。", b.fix);
+      if (b.serial < a.serial) return err(i, n + "終了日が開始日より前になっています。", "終了日を開始日と同じ日か、それより後の日に直してください。");
+      recs.push({ row: i, s: a.serial, e: b.serial, kind: r.kind === "other" || r.kind === "ooscope" ? r.kind : "cur" });
+    });
+    if (!errors.length) {
+      var sorted = recs.slice().sort(function (x, y) { return x.s - y.s || x.e - y.e; });
+      for (var k = 1; k < sorted.length; k++) {
+        if (sorted[k].s <= sorted[k - 1].e) {
+          err(sorted[k].row, "契約" + (sorted[k - 1].row + 1) + "と契約" + (sorted[k].row + 1) + "の期間が重なっています。", "重ならないように日付を直してください（次の契約の開始日は、前の契約の終了日の翌日以降になります）。");
+          break;
+        }
+      }
+    }
+    /* 次回更新予定 */
+    var nx = input.next || {}, nextRec = null;
+    if (!errors.length) {
+      var na = parseDate(nx.start), nb = parseDate(nx.end);
+      if (!(na.empty && nb.empty)) {
+        if (na.empty || nb.empty) rowNotes.push({ row: "next", msg: (na.empty ? "開始日" : "終了日") + "が未入力のため、次回更新は計算に入れていません。" });
+        else if (!na.ok) err("next", "次回更新の開始日が" + na.error.replace(/。$/, "") + "。", na.fix);
+        else if (!nb.ok) err("next", "次回更新の終了日が" + nb.error.replace(/。$/, "") + "。", nb.fix);
+        else if (nb.serial < na.serial) err("next", "次回更新の終了日が開始日より前になっています。", "終了日を開始日以降の日に直してください。");
+        else {
+          var lastEnd = recs.reduce(function (mx, r) { return Math.max(mx, r.e); }, -1e9);
+          if (recs.length && na.serial <= lastEnd) err("next", "次回更新の開始日が、入力した契約と重なっています。", "次回更新の開始日は、直前の契約の終了日の翌日以降にしてください。");
+          else nextRec = { row: "next", s: na.serial, e: nb.serial, kind: "cur" };
+        }
+      }
+    }
+    /* 区分ごとの入力 */
+    var retire = null, proj = null, projMonths = null, salaryShort = false, salary = null, req = KIND_DEFAULT_REQ;
+    if (!errors.length && (type === "second" || type === "unknown")) {
+      var rd = parseDate(input.retire);
+      if (rd.empty) err("retire", "定年に達した日が未入力です。", "定年に達した日（定年退職日）を入力してください。");
+      else if (!rd.ok) err("retire", "定年に達した日が" + rd.error.replace(/。$/, "") + "。", rd.fix);
+      else retire = rd.serial;
+    }
+    if (!errors.length && type === "first") {
+      var ps = parseDate(input.projStart), pe = parseDate(input.projEnd);
+      if (ps.empty || pe.empty) err("proj", "プロジェクトの期間が未入力です。", "認定を受けた特定有期業務（プロジェクト）の開始日と完了日を入力してください。");
+      else if (!ps.ok || !pe.ok) err("proj", "プロジェクトの日付が読み取れません。", "日付の形式（例：2024-04-01）を確かめてください。");
+      else if (pe.serial < ps.serial) err("proj", "プロジェクトの完了日が開始日より前になっています。", "完了日を開始日以降の日に直してください。");
+      else { proj = { s: ps.serial, e: pe.serial }; var pp = period(ps.serial, pe.serial); projMonths = normalize(pp.m, pp.d).m; }
+      var sal = toNum(input.salary);
+      if (sal !== "") {
+        if (!/^\d+(\.\d+)?$/.test(sal)) err("salary", "年収が数字として読み取れません。", "万円単位の数字で入力してください（例：1200）。");
+        else salary = Number(sal);
+      }
+      var rq = toNum(input.salaryReq);
+      if (rq !== "") {
+        if (!/^\d+(\.\d+)?$/.test(rq)) err("salaryReq", "年収要件の設定値が数字として読み取れません。", "万円単位の数字で入力してください（例：1075）。");
+        else req = Number(rq);
+      }
+    }
+    if (errors.length) return { ok: false, error: errors[0].error, fix: errors[0].fix, errors: errors, rowNotes: rowNotes };
+    if (!recs.length) return { ok: false, empty: true, rowNotes: rowNotes };
+    var hasCur = recs.some(function (r) { return r.kind !== "other"; });
+    if (!hasCur) return { ok: false, error: "現在の使用者の契約が1本もありません。", fix: "少なくとも1本は、区分を「現在の使用者」にしてください。", errors: [{ row: 0, error: "現在の使用者の契約が1本もありません。", fix: "少なくとも1本は、区分を「現在の使用者」にしてください。" }], rowNotes: rowNotes };
+
+    /* 条件のちがい（構造の分かれ目）を並べる */
+    var hasOther = recs.some(function (r) { return r.kind === "other"; });
+    var hasOo = type === "researcher" && recs.some(function (r) { return r.kind === "ooscope"; });
+    var typeVars;
+    if (type === "researcher") {
+      typeVars = hasOo ? [
+        { label: "5年基準で数えた場合", limit: 60, u4: true },
+        { label: "10年基準で数えた場合", limit: 120, u4: true }
+      ] : [{ label: "", limit: 120 }];
+    } else if (type === "first") {
+      var lim = 60, off = false;
+      if (projMonths <= 60) off = true; else lim = Math.min(projMonths, 120);
+      if (salary !== null && salary < req) { salaryShort = true; lim = 60; }
+      typeVars = [{ label: "", limit: lim, first: true, specialOff: off, salaryShort: salaryShort }];
+    } else if (type === "second") typeVars = [{ label: "", limit: 60, retire: true }];
+    else if (type === "unknown") typeVars = [
+      { label: "認定ありの場合（定年後の期間を通算しない）", limit: 60, retire: true, cert: true },
+      { label: "認定なしの場合（通常の5年ルール）", limit: 60, retire: false, cert: true }
+    ];
+    else typeVars = [{ label: "", limit: 60 }];
+    var empVars = hasOther ? [
+      { label: "別の使用者として数えた場合（現在の使用者の契約だけ）", separate: true },
+      { label: "同じ使用者として合算した場合", separate: false }
+    ] : [{ label: "", separate: false, none: true }];
+
+    function buildItems(cfg, ev, withNext) {
+      var list = recs.concat(withNext && nextRec ? [nextRec] : []).map(function (r) {
+        var it = { row: r.row, s: r.s, e: r.e, kind: r.kind };
+        if (ev.separate && r.kind === "other") { it.exclude = "other"; it.reason = STATUS_TEXT.other; }
+        else if (it.s < LAW_START) { it.exclude = "pre2013"; it.reason = STATUS_TEXT.pre2013; }
+        else if (cfg.retire && retire !== null) {
+          if (it.s > retire) { it.exclude = "retired"; it.reason = STATUS_TEXT.retired; }
+          else if (it.e > retire) { it.e = retire; it.clipped = true; }
+        }
+        return it;
+      });
+      list.sort(function (x, y) { return x.s - y.s || x.e - y.e; });
+      return list;
+    }
+
+    var scenarios = [], needsCheck = false;
+    typeVars.forEach(function (cfg) {
+      empVars.forEach(function (ev) {
+        var items = buildItems(cfg, ev, false);
+        var main = runCore(items, cfg.limit, "cal"), alt = runCore(items, cfg.limit, "day");
+        var sc = main;
+        sc.label = [cfg.label, ev.label].filter(Boolean).join("／");
+        sc.limitMonths = cfg.limit;
+        sc.checks = [];
+        if (alt.sig !== main.sig) {
+          sc.u1 = { alt: { found: alt.found, apply: alt.apply, muki: alt.muki, total: alt.total, contracts: alt.contracts } };
+          sc.checks.push(chk("u1", "空白期間の数え方で結果が分かれます",
+            "この計算では、空白期間を暦の月（民法143条）で数えて判定しています。日数（30日＝1か月）で数えると、結果が変わります。どちらで数えるかを明示した公的な資料は見つかっていないため、この結果は確定できません。下に両方の結果を並べています。", LABOR));
+        } else sc.u1 = null;
+        if (sc.u2) sc.checks.push(chk("u2", "月末起算など、応当日のない期間を含みます",
+          "1月31日起算のように、応当日がない月は、その月の末日に満了するものとして数えました（民法143条2項ただし書）。労働契約法の通達にこの場面の個別の記載が見つかっていないため、要確認です。", LABOR));
+        if (sc.u10) sc.checks.push(chk("u10", "契約ごとの合算と、連続期間の暦計算で結果が分かれます",
+          "契約ごとに端数を合算（30日＝1か月）すると " + formatPeriod(sc.u10.mainTotal) + " で基準を" + (sc.u10.mainOver ? "超えます" : "超えません") + "。一方、連続する契約をまとめて暦で数えると " + formatPeriod(sc.u10.altTotal) + " で基準を" + (sc.u10.altOver ? "超えます" : "超えません") + "。この計算では、省令・施行通達の方式（契約ごとに合算）を主な判定にしています。結果は確定できないため、確認してください。", LABOR));
+        if (hasOther) sc.checks.push(chk("u3", "転籍・グループ会社・事業譲渡・合併・分割での通算は判定できません",
+          "別の会社の契約を前の使用者から引き継いで通算できるか（同一の使用者といえるか）は、この計算では判定できません。別の使用者として数えた結果と、同じ使用者として合算した結果を並べています。", "都道府県労働局、社労士（社会保険労務士）、弁護士"));
+        if (cfg.u4) sc.checks.push(chk("u4", "特例の対象の期間と対象外の期間が混ざっています",
+          "10年特例の対象でない期間（事務職など）が混ざる場合の通算の考え方は、公的な資料で確認できていません。5年基準と10年基準の両方の結果を並べています。", "文部科学省 人材政策課、都道府県労働局"));
+        if (cfg.cert) sc.checks.push(chk("cert", "第二種の認定を受けているかどうかが分かりません",
+          "定年後の継続雇用で、事業主が有期特措法の第二種計画の認定を受けている場合は、定年後の期間を通算しません。認定の有無で結果が変わるため、両方を並べています。認定の有無は、勤務先に確かめてください。", LABOR));
+        if (cfg.retire) {
+          var cs = sc.contracts, nCount = cs.filter(function (c) { return c.status === "count" || c.status === "cooled"; }).length;
+          var nRet = cs.filter(function (c) { return c.status === "retired"; }).length, clipped = cs.some(function (c) { return c.clipped; });
+          if (nRet && !nCount) { if (!sc.found) sc.noRight = "second"; }
+          if ((nRet && nCount) || clipped) sc.checks.push(chk("u5", "定年の前と後の期間が混ざっています",
+            "定年前の期間だけを通算し、定年後に引き続き雇用されている期間は通算していません（有期特措法8条2項の条文の読み）。定年前後の混在を例にした公式の解説は見つかっていないため、要確認です。", LABOR));
+        }
+        if (input.leave) sc.checks.push(chk("u6", "休職・休業の期間は、契約が続いていれば算入しています",
+          "育児休業などで勤務しなかった期間も、労働契約が続いていれば通算契約期間に算入されます。育児休業以外の休職を明記した公式の資料は見つかっていないため、要確認です。", LABOR));
+        sc.noteSpecialOff = !!cfg.specialOff;
+        sc.salaryShort = !!cfg.salaryShort;
+        if (cfg.first) sc.project = { start: fromSerial(proj.s), end: fromSerial(proj.e), months: projMonths };
+        /* 次回更新 */
+        sc.next = null;
+        if (nextRec) {
+          var nt = { hit: false, already: false, cooled: false, apply: null, muki: null, totalAfter: null, notices: [] };
+          var msg = "次回の更新（契約の締結）時に、無期転換の申込機会と、無期転換後の労働条件を書面で明示する必要があります（労働基準法施行規則5条）。";
+          var special = cfg.limit > 60 ? "特例の対象者には、特例の対象である旨も書面で伝えます。" : "";
+          if (sc.found) { nt.hit = true; nt.already = true; nt.notices.push({ kind: "warn", text: "すでに申込権が発生している契約です。更新のたびに、無期転換の申込機会と転換後の労働条件を書面で明示する必要があります（労働基準法施行規則5条）。" + special }); }
+          else {
+            var itemsN = buildItems(cfg, ev, true), r2 = runCore(itemsN, cfg.limit, "cal");
+            nt.totalAfter = r2.total;
+            var lastGap = r2.gaps.filter(function (g) { return g.nextRow === "next"; })[0];
+            nt.cooled = !!(lastGap && lastGap.cooled);
+            if (r2.found && r2.foundRow === "next") {
+              nt.hit = true; nt.apply = r2.apply; nt.muki = r2.muki;
+              nt.notices.push({ kind: "warn", text: msg + special });
+            } else if (cfg.limit > 60 && days30(r2.total) > 60 * 30 && r2.segCount >= 2) {
+              sc.checks.push(chk("u7", "5年を超える更新で、申込機会の明示が必要かは実施機関の判断です",
+                cfg.first
+                  ? "この更新で通算は5年を超えますが、高度専門職（第一種）の特例では、認定を受けたプロジェクトの期間（上限10年）を超えてから申込権が発生します。プロジェクト期間・認定の内容を踏まえて、5年超の更新時に申込機会の明示が必要かどうかは、公式の直接の記載が見つかっていません。"
+                  : "この更新で通算は5年を超えますが、10年特例の対象者は申込権が10年を超えてから発生します。5年超10年以下の更新時に申込機会の明示が必要かどうかは、公式の直接の記載が見つかっていません。", "労働基準監督署"));
+            }
+          }
+          sc.next = nt;
+        }
+        if (sc.checks.length) needsCheck = true;
+        scenarios.push(sc);
+      });
+    });
+
+    var notices = [{ kind: "note", text: "契約を更新するたびに、更新上限（通算契約期間や更新回数の上限）の有無と内容を書面で明示する必要があります（労働基準法施行規則5条）。" }];
+    if (input.capChange) notices.push({ kind: "warn", text: "更新上限（通算年数・更新回数）を新設・短縮する場合は、あらかじめその理由を労働者に説明する必要があります（有期労働契約の締結、更新、雇止め等に関する基準 第1条）。納得までは求められていません。" });
+    var longRow = recs.filter(function (r) { return period(r.s, r.e).m > 36 || (period(r.s, r.e).m === 36 && period(r.s, r.e).d > 0); });
+    if (longRow.length) notices.push({ kind: "note", text: "契約" + (longRow[0].row + 1) + "は3年を超える期間です。有期労働契約の期間は原則3年（高度の専門的知識を持つ人・60歳以上は5年）が上限です（労働基準法14条）。期間の入力に誤りがないか確かめてください。" });
+    return { ok: true, type: type, scenarios: scenarios, notices: notices, rowNotes: rowNotes, needsCheck: needsCheck };
+  }
+
+  /* ---------- コピー用の文章 ---------- */
+  var TYPE_TEXT = { normal: "通常（特例なし）", researcher: "大学等・研究開発法人の研究者・教員等（10年特例）", first: "高度専門職（第一種計画の認定あり）", second: "定年後の継続雇用（第二種計画の認定あり）", unknown: "定年後の継続雇用（認定の有無が不明）" };
+  function summaryText(r) {
+    if (!r || !r.ok) return "";
+    var L = ["【無期転換の判定（目安）】", "使用者区分：" + (TYPE_TEXT[r.type] || "")];
+    r.scenarios.forEach(function (s) {
+      if (s.label) L.push("", "■ " + s.label);
+      L.push("通算契約期間：" + formatPeriod(s.total) + "（基準：" + Math.floor(s.limitMonths / 12) + "年" + (s.limitMonths % 12 ? s.limitMonths % 12 + "か月" : "") + "を超えると申込権）");
+      if (s.found) L.push("申込可能期間：" + formatDateJa(s.apply.start) + "〜" + formatDateJa(s.apply.end), "無期転換が始まる日（申し込んだ場合）：" + formatDateJa(s.muki));
+      else if (s.noRight === "second") L.push("定年後の継続雇用期間は通算しないため、申込権は発生しません（認定を受けている場合）。");
+      else L.push("申込権はまだ発生していません。" + (s.remaining ? "基準を超えるまで あと " + formatPeriod(s.remaining) + (s.atLimit ? "（次の契約が加わると発生）" : "") : ""));
+      if (s.next && s.next.hit) L.push("次回更新：" + (s.next.already ? "申込権が発生済みの更新" : "この更新で申込権が発生") + "。申込機会と転換後の労働条件を書面で明示する必要があります。");
+      if (s.u1) {
+        var a1 = s.u1.alt;
+        L.push("【空白期間の数え方で結果が分かれます（両方の結果）】",
+          "・暦の月で数えた場合（この計算の主な判定）：通算 " + formatPeriod(s.total) + "／" + (s.found ? "申込可能 " + formatDateJa(s.apply.start) + "〜" + formatDateJa(s.apply.end) : "申込権はまだ発生していません"),
+          "・日数（30日＝1か月）で数えた場合：通算 " + formatPeriod(a1.total) + "／" + (a1.found ? "申込可能 " + formatDateJa(a1.apply.start) + "〜" + formatDateJa(a1.apply.end) : "申込権はまだ発生していません"));
+      }
+      if (s.u10) L.push("【契約ごとの合算と暦計算で結果が分かれます（両方の結果）】",
+        "・契約ごとに合算（この計算の主な判定）：" + formatPeriod(s.u10.mainTotal) + "（" + (s.u10.mainOver ? "基準を超える" : "基準以下") + "）",
+        "・連続期間をまとめて暦で数えた場合：" + formatPeriod(s.u10.altTotal) + "（" + (s.u10.altOver ? "基準を超える" : "基準以下") + "）");
+      s.checks.forEach(function (c) { L.push("【要確認】" + c.title + "：" + c.text + "（確認先：" + c.contact + "）"); });
+    });
+    L.push("", "※目安の計算です。個別の事情は、都道府県労働局の無期転換ルール特別相談窓口などにご相談ください。");
+    return L.join("\n");
+  }
+
+  return {
+    parseDate: parseDate, toSerial: toSerial, fromSerial: fromSerial, addMonths: addMonths, period: period, baseMonths: baseMonths,
+    formatPeriod: formatPeriod, formatDateJa: formatDateJa, summaryText: summaryText, calc: calc, STATUS_TEXT: STATUS_TEXT, TYPE_TEXT: TYPE_TEXT, LABOR: LABOR
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "indefinite-conversion-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var MAX_ROWS = 40;
+  var state = { type: "normal", rows: [{ start: "", end: "", kind: "cur" }, { start: "", end: "", kind: "cur" }], retire: "", projStart: "", projEnd: "", salary: "", salaryReq: "1075", nextStart: "", nextEnd: "", capChange: false, leave: false, multi: false };
+  var last = null;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && Array.isArray(v.rows) && v.rows.length && v.rows.length <= MAX_ROWS) {
+        Object.keys(state).forEach(function (k) { if (typeof v[k] === typeof state[k]) state[k] = v[k]; });
+        state.rows = v.rows.map(function (r) { return { start: String(r.start || ""), end: String(r.end || ""), kind: r.kind === "other" || r.kind === "ooscope" ? r.kind : "cur" }; });
+      }
+    } catch (e) {}
+  }
+  var KIND_ALLOWED = function () { return { cur: true, other: state.multi, ooscope: state.type === "researcher" }; };
+
+  /* ---------- 契約の行 ---------- */
+  function kindOptions(cur) {
+    var a = KIND_ALLOWED(), o = [["cur", "現在の使用者の契約（通常）"]];
+    if (a.other) o.push(["other", "以前の別の会社の契約（転籍・合併など）"]);
+    if (a.ooscope) o.push(["ooscope", "特例の対象外の職種（事務職など）"]);
+    return o.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? " selected" : "") + ">" + x[1] + "</option>"; }).join("");
+  }
+  function renderRows() {
+    var a = KIND_ALLOWED(), showKind = a.other || a.ooscope;
+    state.rows.forEach(function (r) { if (!a[r.kind]) r.kind = "cur"; });
+    $("rows").innerHTML = state.rows.map(function (r, i) {
+      var p = "r" + i + "-";
+      return '<div class="rowcard"><div class="rowhead"><span>契約' + (i + 1) + '</span><button type="button" class="btn mini" id="' + p + 'del" data-del="' + i + '">削除</button></div>' +
+        '<div class="two"><div class="field"><label for="' + p + 'start">開始日</label><input type="date" id="' + p + 'start" min="1950-01-01" max="2100-12-31" value="' + esc(r.start) + '" aria-describedby="' + p + 'err ' + p + 'note"></div>' +
+        '<div class="field"><label for="' + p + 'end">終了日</label><input type="date" id="' + p + 'end" min="1950-01-01" max="2100-12-31" value="' + esc(r.end) + '" aria-describedby="' + p + 'err ' + p + 'note"></div></div>' +
+        (showKind ? '<div class="field"><label for="' + p + 'kind">この契約の区分</label><select id="' + p + 'kind">' + kindOptions(r.kind) + "</select></div>" : "") +
+        '<p class="err" id="' + p + 'err" role="alert" hidden></p><p class="hint" id="' + p + 'note" hidden></p></div>';
+    }).join("");
+  }
+  function syncStatic() {
+    $("type").value = state.type;
+    ["retire", "projStart", "projEnd", "salary", "salaryReq", "nextStart", "nextEnd"].forEach(function (k) { $(k).value = state[k]; });
+    ["capChange", "leave", "multi"].forEach(function (k) { $(k).checked = !!state[k]; });
+    $("sp-retire").hidden = !(state.type === "second" || state.type === "unknown");
+    $("sp-first").hidden = state.type !== "first";
+  }
+
+  /* ---------- エラー表示 ---------- */
+  function setErr(id, msg) {
+    var el = $(id); if (!el) return;
+    el.textContent = msg || ""; el.hidden = !msg; el.style.color = "";
+  }
+  function clearErrors() {
+    state.rows.forEach(function (r, i) {
+      setErr("r" + i + "-err", ""); var n = $("r" + i + "-note"); if (n) { n.hidden = true; n.textContent = ""; }
+      ["start", "end"].forEach(function (k) { var e = $("r" + i + "-" + k); if (e) e.removeAttribute("aria-invalid"); });
+    });
+    ["retire-err", "proj-err", "salary-err", "next-err"].forEach(function (id) { setErr(id, ""); });
+    ["retire", "projStart", "projEnd", "salary", "salaryReq", "nextStart", "nextEnd"].forEach(function (id) { $(id).removeAttribute("aria-invalid"); });
+  }
+  function showErrors(r) {
+    var map = { retire: ["retire-err", ["retire"]], proj: ["proj-err", ["projStart", "projEnd"]], salary: ["salary-err", ["salary"]], salaryReq: ["salary-err", ["salaryReq"]], next: ["next-err", ["nextStart", "nextEnd"]] };
+    (r.errors || []).forEach(function (e) {
+      var text = e.error + e.fix;
+      if (typeof e.row === "number") {
+        setErr("r" + e.row + "-err", text);
+        ["start", "end"].forEach(function (k) { var el = $("r" + e.row + "-" + k); if (el) el.setAttribute("aria-invalid", "true"); });
+      } else if (map[e.row]) {
+        setErr(map[e.row][0], text);
+        map[e.row][1].forEach(function (id) { $(id).setAttribute("aria-invalid", "true"); });
+        if (e.row === "next") $("more").open = true;
+      }
+    });
+  }
+  function showNotes(r) {
+    (r.rowNotes || []).forEach(function (n) {
+      if (typeof n.row === "number") { var el = $("r" + n.row + "-note"); if (el) { el.textContent = n.msg; el.hidden = false; } }
+      else if (n.row === "next") { setErr("next-err", ""); var h = $("next-err"); h.textContent = n.msg; h.hidden = false; h.style.color = "var(--sub)"; }
+    });
+  }
+
+  /* ---------- 結果 ---------- */
+  var P = C.formatPeriod, D = C.formatDateJa;
+  function rowName(r) { return r === "next" ? "次回更新" : "契約" + (r + 1); }
+  function limitText(m) { return Math.floor(m / 12) + "年" + (m % 12 ? m % 12 + "か月" : ""); }
+
+  function flagHtml(sc, c) {
+    var h = '<div class="flag"><h4><span class="badge">要確認</span>' + esc(c.title) + "</h4><p>" + esc(c.text) + "</p>";
+    if (c.id === "u1" && sc.u1) {
+      var a = sc.u1.alt;
+      h += '<div class="both"><div><b>暦の月で数えた場合（この計算の主な判定）</b>通算 ' + esc(P(sc.total)) + "<br>" + (sc.found ? "申込可能 " + esc(D(sc.apply.start)) + "〜" + esc(D(sc.apply.end)) : "申込権はまだ発生していません") + "</div>" +
+        "<div><b>日数（30日＝1か月）で数えた場合</b>通算 " + esc(P(a.total)) + "<br>" + (a.found ? "申込可能 " + esc(D(a.apply.start)) + "〜" + esc(D(a.apply.end)) : "申込権はまだ発生していません") + "</div></div>";
+    }
+    if (c.id === "u10" && sc.u10) {
+      h += '<div class="both"><div><b>契約ごとに合算（この計算の主な判定）</b>' + esc(P(sc.u10.mainTotal)) + "（" + (sc.u10.mainOver ? "基準を超える" : "基準以下") + "）</div>" +
+        "<div><b>連続期間をまとめて暦で数えた場合</b>" + esc(P(sc.u10.altTotal)) + "（" + (sc.u10.altOver ? "基準を超える" : "基準以下") + "）</div></div>";
+    }
+    return h + '<p class="conf">確認先：' + esc(c.contact) + "</p></div>";
+  }
+
+  function scenarioHtml(sc, many) {
+    var h = '<article class="sc">';
+    if (sc.label) h += "<h3>" + esc(sc.label) + "</h3>";
+    h += '<div class="summary"><div class="sbox"><div class="k">通算契約期間（基準：' + limitText(sc.limitMonths) + "を超える）</div><div class=\"v big\">" + esc(P(sc.total)) + "</div>" +
+      (sc.found ? "" : (sc.remaining ? '<div class="s">基準を超えるまで あと ' + esc(P(sc.remaining)) + (sc.atLimit ? "（ちょうど基準。次の契約が加わると超えます）" : "") + "</div>" : "")) + "</div>";
+    if (sc.found) {
+      h += '<div class="sbox hi"><div class="k">申込可能期間</div><div class="v">' + '<span class="nw">' + esc(D(sc.apply.start)) + "〜</span> " + '<span class="nw">' + esc(D(sc.apply.end)) + "</span>" + '</div><div class="s">この期間中に申し込めます</div></div>' +
+        '<div class="sbox hi"><div class="k">無期転換が始まる日（申し込んだ場合）</div><div class="v">' + esc(D(sc.muki)) + "</div></div>";
+    } else if (sc.noRight === "second") {
+      h += '<div class="sbox no"><div class="k">申込権</div><div class="v">発生しません</div><div class="s">定年後の継続雇用の期間は、第二種の認定を受けている場合は通算しません。</div></div>';
+    } else if (sc.noRight === "single") {
+      h += '<div class="sbox no"><div class="k">申込権</div><div class="v">まだ発生しません</div><div class="s">1本の契約だけでは発生しません。更新して2本目以降の契約になると、その契約の間に申し込めます。</div></div>';
+    } else {
+      h += '<div class="sbox no"><div class="k">申込権</div><div class="v">まだ発生していません</div><div class="s">申込可能期間・無期開始日は、基準を超えた時点で表示します。</div></div>';
+    }
+    h += "</div>";
+    sc.checks.forEach(function (c) { h += flagHtml(sc, c); });
+    if (sc.project) h += '<div class="info"><p>プロジェクト期間 ' + '<span class="nw">' + esc(D(sc.project.start)) + "〜</span>" + '<span class="nw">' + esc(D(sc.project.end)) + "</span>（" + esc(P({ m: sc.project.months, d: 0 })) + "）" + (sc.noteSpecialOff ? "が5年以下のため、特例の対象外として通常の5年で計算しています。" : "を基準にしています（上限10年）。") + "</p>" + (sc.salaryShort ? "<p>入力した年収が年収要件に届かないため、特例の対象外として通常の5年で計算しています。</p>" : "") + "</div>";
+    if (sc.next) {
+      var n = sc.next;
+      h += '<div class="info next' + (n.notices.length ? " warn" : "") + '"><p><b>次回更新（予定）の判定</b></p>';
+      if (n.already) h += "<p>すでに申込権が発生している契約の更新です。</p>";
+      else if (n.hit) h += "<p>この更新で申込権が発生します。申込可能期間：" + esc(D(n.apply.start)) + "〜" + esc(D(n.apply.end)) + "／申し込んだ場合の無期開始日：" + esc(D(n.muki)) + "</p>";
+      else if (n.cooled) h += "<p>次回更新の前の空白がクーリングの基準以上のため、通算は数え直しになります（通算 " + esc(P(n.totalAfter)) + "）。</p>";
+      else h += "<p>この更新では申込権は発生しません（更新後の通算 " + esc(P(n.totalAfter)) + "）。</p>";
+      n.notices.forEach(function (x) { h += "<p>⚠ " + esc(x.text) + "</p>"; });
+      h += "</div>";
+    }
+    /* 契約の扱い・空白の判定 */
+    h += "<details><summary>契約ごとの扱い（" + sc.contracts.length + "本）</summary><ul class=\"list\">";
+    sc.contracts.forEach(function (c) {
+      var off = c.status !== "count" && !c.apply;
+      var tag = c.apply ? '<span class="badge ok">申込可能になる契約</span>' : (c.status === "count" ? '<span class="badge gray">通算</span>' : '<span class="badge gray">通算しない</span>');
+      h += '<li class="' + (off ? "off" : "") + '"><span class="t">' + esc(rowName(c.row)) + "：" + esc(D(c.start)) + "〜" + esc(D(c.end)) + "</span> " + tag + "<br>" +
+        (c.period ? "長さ " + esc(P(c.period)) + "。" : "") + esc(c.clipped ? "定年日までの部分だけを通算に入れます。" : (c.apply ? "この契約で通算が基準を超えます。" : (C.STATUS_TEXT[c.status] || ""))) + "</li>";
+    });
+    h += "</ul></details>";
+    var gl = sc.gaps.filter(function (g) { return g.days > 0; });
+    if (gl.length) {
+      h += "<details><summary>空白期間の判定（" + gl.length + "か所）</summary><ul class=\"list\">";
+      gl.forEach(function (g) {
+        h += '<li><span class="t">' + esc(rowName(g.prevRow)) + "と" + esc(rowName(g.nextRow)) + "のあいだ：" + esc(D(g.from)) + "〜" + esc(D(g.to)) + "</span><br>空白 " + esc(P(g.calendar)) + "（" + g.days + "日）。直前までの通算 " + esc(P(g.before)) + " → 基準 " + g.baseMonths + "か月 → " +
+          (g.cooled ? '<span class="badge gray">クーリングする</span>' : '<span class="badge ok">継続</span>') +
+          (g.ambiguous ? "<br>暦では「" + (g.calCool ? "する" : "しない") + "」、日数換算では「" + (g.dayCool ? "する" : "しない") + "」で分かれます。" : "") +
+          (g.cooled ? "<br>計算上はクーリングに該当しますが、再雇用を前提にした形式的な空白期間は、雇止めの有効性が争われることがあります。" : "") + "</li>";
+      });
+      h += "</ul></details>";
+    }
+    return h + "</article>";
+  }
+
+  function render() {
+    clearErrors();
+    var r = C.calc({ type: state.type, rows: state.rows, retire: state.retire, projStart: state.projStart, projEnd: state.projEnd, salary: state.salary, salaryReq: state.salaryReq, next: { start: state.nextStart, end: state.nextEnd }, capChange: state.capChange, leave: state.leave });
+    last = r;
+    var out = $("out"), cp = $("copy");
+    showNotes(r);
+    if (!r.ok) {
+      showErrors(r);
+      out.innerHTML = "";
+      save();
+      return;
+    }
+    var h = "";
+    r.scenarios.forEach(function (sc) { h += scenarioHtml(sc, r.scenarios.length > 1); });
+    h += '<div class="sc"><div class="row-notes">';
+    r.notices.forEach(function (n) { h += "<p>" + (n.kind === "warn" ? "⚠ " : "") + esc(n.text) + "</p>"; });
+    h += "<p>雇止めが有効かどうかは個別の事情で判断されます（労働契約法19条）。気になる場合は、都道府県労働局の無期転換ルール特別相談窓口へご相談ください。</p></div>" +
+      '<div class="rowact"><button type="button" class="btn" id="copy">結果をコピー</button></div></div>';
+    out.innerHTML = h;
+    $("copy").addEventListener("click", doCopy);
+    save();
+  }
+
+  function doCopy() {
+    var text = C.summaryText(last), btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+
+  /* ---------- 操作 ---------- */
+  function addRow(r) { if (state.rows.length >= MAX_ROWS) return; state.rows.push(r || { start: "", end: "", kind: "cur" }); renderRows(); render(); }
+  function addRenew() {
+    var lastRow = null;
+    state.rows.forEach(function (r) { var a = C.parseDate(r.start), b = C.parseDate(r.end); if (a.ok && b.ok && b.serial >= a.serial && (!lastRow || b.serial > lastRow.e)) lastRow = { s: a.serial, e: b.serial, kind: r.kind }; });
+    if (!lastRow) return addRow();
+    var p = C.period(lastRow.s, lastRow.e), ns = lastRow.e + 1, ne = p.d === 0 ? C.addMonths(ns, p.m).s - 1 : ns + (lastRow.e - lastRow.s);
+    var emptyAt = -1;
+    state.rows.forEach(function (r, i) { if (emptyAt < 0 && !r.start && !r.end) emptyAt = i; });
+    var nr = { start: C.fromSerial(ns), end: C.fromSerial(ne), kind: lastRow.kind };
+    if (emptyAt >= 0) state.rows[emptyAt] = nr; else if (state.rows.length < MAX_ROWS) state.rows.push(nr);
+    renderRows(); render();
+  }
+  function sample() {
+    state.type = "normal"; state.rows = [];
+    for (var i = 0; i < 6; i++) state.rows.push({ start: (2019 + i) + "-04-01", end: (2020 + i) + "-03-31", kind: "cur" });
+    syncStatic(); renderRows(); render();
+  }
+
+  $("rows").addEventListener("input", function (e) {
+    var m = /^r(\d+)-(start|end|kind)$/.exec(e.target.id || "");
+    if (m && state.rows[+m[1]]) { state.rows[+m[1]][m[2]] = e.target.value; render(); }
+  });
+  $("rows").addEventListener("change", function (e) {
+    var m = /^r(\d+)-(start|end|kind)$/.exec(e.target.id || "");
+    if (m && state.rows[+m[1]] && state.rows[+m[1]][m[2]] !== e.target.value) { state.rows[+m[1]][m[2]] = e.target.value; render(); }
+  });
+  $("rows").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-del]") : null;
+    if (!b) return;
+    var i = +b.getAttribute("data-del");
+    if (state.rows.length <= 1) state.rows = [{ start: "", end: "", kind: "cur" }]; else state.rows.splice(i, 1);
+    renderRows(); render();
+  });
+  ["retire", "projStart", "projEnd", "salary", "salaryReq", "nextStart", "nextEnd"].forEach(function (k) {
+    var h = function () { state[k] = $(k).value; render(); };
+    $(k).addEventListener("input", h); $(k).addEventListener("change", h);
+  });
+  ["capChange", "leave"].forEach(function (k) { $(k).addEventListener("change", function () { state[k] = $(k).checked; render(); }); });
+  $("multi").addEventListener("change", function () { state.multi = $("multi").checked; renderRows(); render(); });
+  $("type").addEventListener("change", function () { state.type = $("type").value; syncStatic(); renderRows(); render(); });
+  $("addRow").addEventListener("click", function () { addRow(); });
+  $("addRenew").addEventListener("click", addRenew);
+  $("sample").addEventListener("click", sample);
+
+  load();
+  syncStatic(); renderRows(); render();
+})();
+</script>
+</body>
+</html>
