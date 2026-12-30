@@ -1,0 +1,1405 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>省エネ適判 要否・BEI基準判定｜新3号・省略・期限（無料）</title>
+<meta name="description" content="省エネ適判が必要か（新3号・住宅の省略ルート・みなし）、申請日で変わるBEI基準値、審査期間と提出期限、軽微変更ルートA・B・Cを一画面で判定。入力は端末内だけで処理します。">
+<link rel="canonical" href="https://nhonyx.com/energy-code-compliance-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="省エネ適判 対象・BEI基準判定計算">
+<meta property="og:description" content="省エネ適判が必要か（新3号・住宅の省略ルート・みなし）、申請日で変わるBEI基準値、審査期間と提出期限、軽微変更ルートA・B・Cを一画面で判定。入力は端末内だけで処理します。">
+<meta property="og:url" content="https://nhonyx.com/energy-code-compliance-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #17652f; --ok-bg: #e4f4e9; --warn: #8a4a00; --warn-bg: #fff1dc; --warn-line: #e8a24a;
+    --gray: #4b5560; --gray-bg: #eceff2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #8fd8a5; --ok-bg: #16301f; --warn: #ffbf6b; --warn-bg: #3a2a12; --warn-line: #a56a1c;
+      --gray: #b3bbc4; --gray-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+  .tab {
+    flex: 1 1 0; font: inherit; font-size: 15px; font-weight: 600; min-height: 48px; padding: 8px 10px; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--sub);
+  }
+  .tab[aria-selected="true"] { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); }
+  .gh { font-size: 17px; line-height: 1.4; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .gh:first-child { margin-top: 0; }
+  .field { margin-bottom: 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 26px) 50%, calc(100% - 20px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, summary:focus-visible, .tab:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .chk { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 6px 0; font-weight: 400; margin: 0; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 3px 0 0; accent-color: var(--accent); }
+  .sub { margin: 4px 0 14px 8px; padding: 10px 0 0 14px; border-left: 3px solid var(--line); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .urow { display: grid; grid-template-columns: 1fr 120px 44px; gap: 8px; align-items: start; margin-bottom: 8px; }
+  .urow input, .urow select { font-size: 16px; }
+  .urow .err { grid-column: 1 / -1; margin: 0; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.x { padding: 0; width: 44px; border-color: var(--line); color: var(--sub); border-radius: 10px; }
+  #res, #mres { margin-top: 16px; }
+  .rc { background: var(--card); border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; margin-bottom: 12px; }
+  .rc > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 16px; min-height: 48px; cursor: pointer; font-weight: 700; }
+  .rc > .inner { padding: 0 16px 14px; }
+  .rc p { margin: 8px 0; }
+  .rc.s-ok { border-left-color: var(--ok); }
+  .rc.s-warn { border-left-color: var(--warn-line); }
+  .rc.s-info { border-left-color: var(--accent); }
+  .rc.s-gray { border-left-color: var(--sub); }
+  .badge { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: 15px; font-weight: 700; line-height: 1.6; }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-info { background: var(--accent-weak); color: var(--accent); }
+  .b-gray { background: var(--gray-bg); color: var(--gray); }
+  .big { font-size: 20px; line-height: 1.5; font-weight: 700; color: var(--accent); margin: 2px 0 6px !important; }
+  .s-ok .big { color: var(--ok); }
+  .s-warn .big { color: var(--warn); }
+  .s-gray .big { color: var(--gray); }
+  .basis { font-size: 14px; color: var(--sub); }
+  .flag { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--text); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  .flag .ft { font-weight: 700; color: var(--warn); margin: 0 0 4px; }
+  .flag p { margin: 4px 0; }
+  .flag .who { font-size: 14px; font-weight: 600; }
+  .note { border: 1px solid var(--line); background: var(--gray-bg); border-radius: 10px; padding: 8px 14px; margin: 10px 0; font-size: 15px; }
+  .note p { margin: 4px 0; }
+  .nw { white-space: nowrap; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+  .tbl th, .tbl td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl th { white-space: nowrap; color: var(--sub); font-weight: 600; font-size: 14px; }
+  .tbl td.num, .tbl th.num { text-align: right; }
+  .tbl tr.on td { background: var(--accent-weak); font-weight: 700; }
+  .val { font-weight: 700; color: var(--accent); }
+  .dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 8px 0; }
+  .dl dt { color: var(--sub); font-size: 15px; }
+  .dl dd { margin: 0; font-weight: 600; }
+  .dl dd small { font-weight: 400; color: var(--warn); display: block; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 4px 0 8px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .row2 { grid-template-columns: 1fr; }
+    .urow { grid-template-columns: 1fr 100px 44px; }
+    .tab { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>省エネ適判 対象・BEI基準判定計算</h1>
+  <p class="lead">計画の条件を入れると、省エネ基準の適合義務・適判の要否（新3号・省略ルート・みなし）・BEI基準値・提出期限が出ます。工事中の変更は「軽微変更」タブで判定できます。</p>
+
+  <div class="tabs" role="tablist" aria-label="判定の種類">
+    <button type="button" class="tab" role="tab" id="tab-main" aria-selected="true" aria-controls="panel-main">適判・BEI基準</button>
+    <button type="button" class="tab" role="tab" id="tab-minor" aria-selected="false" aria-controls="panel-minor">軽微変更</button>
+  </div>
+
+  <section class="card" id="panel-main" role="tabpanel" aria-labelledby="tab-main">
+    <h2 class="gh">1　工事の内容</h2>
+    <div class="field">
+      <label for="work">工事の種類</label>
+      <select id="work">
+        <option value="新築">新築</option>
+        <option value="増築">増築</option>
+        <option value="改築">改築</option>
+        <option value="移転">移転</option>
+        <option value="用途変更">用途変更のみ</option>
+        <option value="大規模修繕">大規模の修繕のみ</option>
+        <option value="大規模模様替">大規模の模様替のみ</option>
+      </select>
+      <p class="hint" id="work-hint">増築・改築は、増築・改築する部分だけで考えます。</p>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="start">着工予定日（任意）</label>
+        <input id="start" type="date" aria-describedby="start-err">
+        <p class="err" id="start-err" role="alert" hidden></p>
+      </div>
+      <div class="field" id="submitField">
+        <label for="submit">適判の提出予定日（任意）</label>
+        <input id="submit" type="date" aria-describedby="submit-hint submit-err">
+        <p class="hint" id="submit-hint">BEIの基準値の表が、この日で切り替わります。</p>
+        <p class="err" id="submit-err" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div id="buildFields">
+      <h2 class="gh">2　規模と場所</h2>
+      <div class="field">
+        <label for="area">建築に係る部分の床面積（㎡）</label>
+        <input id="area" type="text" inputmode="decimal" autocomplete="off" placeholder="例：150.5" aria-describedby="area-hint area-err">
+        <p class="hint" id="area-hint">増築・改築は、その部分だけ。小数第2位まで入力できます。</p>
+        <p class="err" id="area-err" role="alert" hidden></p>
+      </div>
+      <label class="chk" for="hasOpen"><input type="checkbox" id="hasOpen"><span>開放部分（間仕切壁・戸のない、常時開いている部分）がある</span></label>
+      <div class="sub" id="openBox" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="openArea">開放部分の床面積（㎡）</label>
+            <input id="openArea" type="text" inputmode="decimal" autocomplete="off" aria-describedby="openArea-err">
+            <p class="err" id="openArea-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="openOpening">常時開いている開口部の面積合計（㎡）</label>
+            <input id="openOpening" type="text" inputmode="decimal" autocomplete="off" aria-describedby="openOpening-err">
+            <p class="err" id="openOpening-err" role="alert" hidden></p>
+          </div>
+        </div>
+        <label class="chk" for="openNoPartition"><input type="checkbox" id="openNoPartition"><span>その部分に間仕切壁・戸（ふすま・障子などを除く）がない</span></label>
+        <p class="hint">開口部が床面積の1/20以上で、間仕切壁・戸がない部分だけを、面積から差し引きます。</p>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="total">延べ面積（増築・改築は後の合計、㎡）</label>
+          <input id="total" type="text" inputmode="decimal" autocomplete="off" aria-describedby="total-hint total-err">
+          <p class="hint" id="total-hint">新築で空なら、建築に係る部分と同じとみなします。</p>
+          <p class="err" id="total-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="stories">階数（地階を含む）</label>
+          <input id="stories" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2" aria-describedby="stories-err">
+          <p class="err" id="stories-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="inArea">場所</label>
+          <select id="inArea">
+            <option value="">選んでください</option>
+            <option value="in">都市計画区域・準都市計画区域等の中</option>
+            <option value="out">それらの区域の外</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="structure">構造</label>
+          <select id="structure">
+            <option value="">わからない・選ばない</option>
+            <option value="木造">木造</option>
+            <option value="木造以外">鉄骨造・鉄筋コンクリート造など</option>
+          </select>
+        </div>
+      </div>
+      <label class="chk" for="special200" id="special200Row"><input type="checkbox" id="special200"><span>建築基準法の特殊建築物（劇場・病院・店舗・共同住宅など）で、その用途部分が200㎡を超える</span></label>
+      <label class="chk" for="loft" id="loftRow"><input type="checkbox" id="loft"><span>小屋裏収納・ロフトなど、屋根裏の部分がある</span></label>
+      <label class="chk" for="otherBuildings"><input type="checkbox" id="otherBuildings"><span>同じ敷地に、ほかにも棟がある</span></label>
+
+      <h2 class="gh">3　用途</h2>
+      <div class="field">
+        <label for="useType">建築物の用途</label>
+        <select id="useType">
+          <option value="非住宅">非住宅（事務所・店舗・工場など）</option>
+          <option value="住宅">住宅（戸建て・共同住宅）</option>
+          <option value="複合">住宅と非住宅の複合</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="exemptKind">棟の全体が、次の適用除外の用途に当たりますか</label>
+        <select id="exemptKind">
+          <option value="">当たらない</option>
+          <option value="車庫等">自動車車庫・自転車駐車場・畜舎など</option>
+          <option value="高開放">高い開放性のある観覧場・スケート場・水泳場・社寺など</option>
+          <option value="文化財等">文化財・伝統的建造物群・景観重要建造物など</option>
+          <option value="仮設等">応急仮設建築物・工事用の仮設事務所など</option>
+        </select>
+      </div>
+      <label class="chk" for="exemptMixed" id="exemptMixedRow" hidden><input type="checkbox" id="exemptMixed"><span>同じ棟に、事務所・店舗・居室など、上の用途以外の部分も含む</span></label>
+
+      <div id="usesBox">
+        <span class="lab" id="usesLab">非住宅部分の用途と床面積（㎡）</span>
+        <div id="usesList"></div>
+        <button type="button" class="btn" id="addUse">用途を追加</button>
+        <p class="hint" id="usesHint">用途が1つで面積が空なら、建築に係る部分の面積を使います。</p>
+        <label class="chk" for="sharedUse" id="sharedRow" hidden><input type="checkbox" id="sharedUse"><span>住宅の居住者と、居住者以外が一緒に使う部分がある（上の面積は、按分した値を入れてください）</span></label>
+      </div>
+
+      <div id="houseBox" hidden>
+        <div class="row2">
+          <div class="field">
+            <label for="region">地域区分（1〜8）</label>
+            <select id="region">
+              <option value="">選んでください</option>
+              <option value="1">1地域</option><option value="2">2地域</option><option value="3">3地域</option><option value="4">4地域</option>
+              <option value="5">5地域</option><option value="6">6地域</option><option value="7">7地域</option><option value="8">8地域</option>
+            </select>
+            <p class="hint">市区町村の地域区分は、告示の別表で調べて選びます。</p>
+          </div>
+          <div class="field">
+            <label for="method">住宅の評価方法</label>
+            <select id="method">
+              <option value="">選んでください</option>
+              <option value="仕様">外皮・一次エネとも仕様基準</option>
+              <option value="誘導仕様">外皮・一次エネとも誘導仕様基準</option>
+              <option value="併用">外皮は仕様基準、一次エネは計算</option>
+              <option value="標準計算">外皮・一次エネとも計算（UA・BEI）</option>
+            </select>
+          </div>
+        </div>
+        <label class="chk" for="climate"><input type="checkbox" id="climate"><span>気候風土適応住宅として扱いたい</span></label>
+        <div id="newOnlyBox">
+          <label class="chk" for="perfEval"><input type="checkbox" id="perfEval"><span>設計住宅性能評価（断熱等性能等級4以上かつ一次エネルギー等級4以上）を受ける</span></label>
+          <label class="chk" for="longLife"><input type="checkbox" id="longLife"><span>長期優良住宅の認定（または長期使用構造等の確認）を受ける</span></label>
+        </div>
+        <label class="chk" for="houseOnlyPart" id="houseOnlyRow" hidden><input type="checkbox" id="houseOnlyPart"><span>増築・改築するのは、複合建築物のうち住宅部分だけ</span></label>
+      </div>
+
+      <h2 class="gh">4　設計と手続き</h2>
+      <div class="field" id="architectField">
+        <label for="architect">建築士の設計ですか</label>
+        <select id="architect">
+          <option value="">選んでください</option>
+          <option value="yes">建築士の設計に係る</option>
+          <option value="no">建築士の設計ではない</option>
+        </select>
+        <p class="hint">区域内の平屋・延べ200㎡以下のときだけ、結果に影響します。</p>
+      </div>
+      <div class="field">
+        <label for="deemed">認定によるみなし（任意）</label>
+        <select id="deemed">
+          <option value="">なし</option>
+          <option value="法18条">特殊の構造・設備の大臣認定（法18条）</option>
+          <option value="法30条">建築物エネルギー消費性能向上計画の認定（法30条）</option>
+          <option value="低炭素法">低炭素建築物新築等計画の認定</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="by">確認を受ける先</label>
+          <select id="by">
+            <option value="建築主事等">建築主事・建築副主事（自治体）</option>
+            <option value="指定確認検査機関">指定確認検査機関</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="receipt">確認申請の受理予定日（任意）</label>
+          <input id="receipt" type="date" aria-describedby="receipt-err">
+          <p class="err" id="receipt-err" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="res" aria-live="polite"></div>
+  <div class="actions" id="mainActions" hidden>
+    <button type="button" class="btn" id="copyMain">結果をコピー</button>
+    <button type="button" class="btn" id="reset">入力をクリア</button>
+  </div>
+
+  <section class="card" id="panel-minor" role="tabpanel" aria-labelledby="tab-minor" hidden>
+    <h2 class="gh">工事中の設計変更を判定する</h2>
+    <div class="field">
+      <label for="mTarget">変更する建築物</label>
+      <select id="mTarget">
+        <option value="非住宅">非住宅（事務所・店舗・工場など）</option>
+        <option value="住宅">住宅</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="mExcluded">次のような変更を含みますか</label>
+      <select id="mExcluded"></select>
+      <p class="hint">含む場合は、軽微な変更ではなく再判定になります。</p>
+    </div>
+    <div id="mHouseBox" hidden>
+      <div class="row2">
+        <div class="field">
+          <label for="mFrom">変更前の評価方法</label>
+          <select id="mFrom">
+            <option value="">選んでください</option>
+            <option value="仕様">仕様基準</option>
+            <option value="評価書等">設計住宅性能評価・長期優良住宅</option>
+            <option value="標準計算">標準計算</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="mTo">変更後の評価方法</label>
+          <select id="mTo">
+            <option value="">選んでください</option>
+            <option value="仕様">仕様基準</option>
+            <option value="評価書等">設計住宅性能評価・長期優良住宅</option>
+            <option value="標準計算">標準計算</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div id="mGeneral">
+      <label class="chk" for="mInRange"><input type="checkbox" id="mInRange"><span>機器表に複数の候補を載せて適判を受けており、その記載の範囲内の機器を設置する</span></label>
+      <label class="chk" for="mImprove"><input type="checkbox" id="mImprove"><span>性能を上げる変更、または性能に影響しないことが明らかな変更（同等の型番・品番の変更を含む）</span></label>
+      <label class="chk" for="mCogen"><input type="checkbox" id="mCogen"><span>コージェネレーションの変更を含む</span></label>
+      <div id="mBBox">
+        <h2 class="gh">ルートBの確認（性能が少し下がる変更）</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="mDesign">変更前の設計一次エネ</label>
+            <input id="mDesign" type="text" inputmode="decimal" autocomplete="off" placeholder="例：70" aria-describedby="mDesign-err">
+            <p class="err" id="mDesign-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="mStd">基準一次エネ（B係数前）</label>
+            <input id="mStd" type="text" inputmode="decimal" autocomplete="off" placeholder="例：100" aria-describedby="mStd-err">
+            <p class="err" id="mStd-err" role="alert" hidden></p>
+          </div>
+        </div>
+        <p class="hint" style="margin:0 0 14px">一次エネは、どちらも「その他」を除いた値です。基準一次エネは、B係数を掛ける前の値を入れます。</p>
+        <div class="row2">
+          <div class="field">
+            <label for="mB">B係数（空なら1.0）</label>
+            <input id="mB" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0.8" aria-describedby="mB-err">
+            <p class="err" id="mB-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="mKind">性能が下がる項目</label>
+            <select id="mKind"></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mPct" id="mPctLab">変更の大きさ（%）</label>
+          <input id="mPct" type="text" inputmode="decimal" autocomplete="off" placeholder="例：8" aria-describedby="mPct-hint mPct-err">
+          <p class="hint" id="mPct-hint">下がる・増える量を、0以上の数で入れます。</p>
+          <p class="err" id="mPct-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <label class="chk" for="mRecalc"><input type="checkbox" id="mRecalc"><span>変更後の設計で再計算し、基準に適合することを確かめられる（確かめた）</span></label>
+    </div>
+  </section>
+  <div id="mres" aria-live="polite" hidden></div>
+  <div class="actions" id="minorActions" hidden>
+    <button type="button" class="btn" id="copyMinor">結果をコピー</button>
+  </div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「適判・BEI基準」タブで、工事の種類、床面積、階数、区域、用途を入れます。着工予定日と適判の提出予定日は空でも使えますが、入れるとBEIの表と旧制度かどうかが決まります。</li>
+      <li>入力すると、下に①適合義務、②適判の要否、③BEI基準と外皮基準、④提出期限が順に出ます。橙色の「要確認」は、資料だけでは決められない点です。確認先と一緒に読んでください。</li>
+      <li>確認申請の受理予定日と確認の先（自治体か指定確認検査機関）を入れると、審査期間の末日、通知書の提出期限、適判を出す日の目安（通常・最悪）が出ます。</li>
+      <li>工事が始まってから設計を変えるときは「軽微変更」タブで、ルートA・B・C、計画変更のどれになるかを調べます。</li>
+    </ol>
+
+    <h2>計算の仕組み</h2>
+    <p>判定は、建築物のエネルギー消費性能の向上等に関する法律（建築物省エネ法）とその施行令・施行規則、建築基準法、基準省令、国土交通省の質疑応答集と技術的助言をもとにしています。</p>
+    <ul>
+      <li><strong>適合義務</strong>：新築・増築・改築が対象です。増築・改築は、その部分の床面積で見ます。10㎡以下は対象外で、10.0㎡は義務なし、10.1㎡は義務ありです。開放部分は面積から差し引きます。着工が2025年4月1日より前なら、改正前の法が適用されるため、このツールでは判定しません。</li>
+      <li><strong>適判の要否</strong>：確認申請が要らなければ適判もありません。区域内の平屋で延べ200㎡以下、かつ建築士の設計なら「新3号」で適判は不要ですが、基準への適合義務は残ります。住宅は、外皮と一次エネルギーの両方を仕様基準で設計する場合などに適判を省略できます。</li>
+      <li><strong>BEI基準</strong>：適判の提出日が2026年4月1日以降なら、非住宅部分の床面積合計が300㎡以上で用途別に0.75・0.8・0.85、300㎡未満は1.0です。2026年3月31日以前の提出なら、2,000㎡以上が用途別、未満は1.0です。用途が複数あるときは、用途ごとに係数を使い、面積の加重平均にはしません。</li>
+      <li><strong>期限</strong>：適判は提出から14日以内に結果が出て、延長は28日の範囲内（合計42日まで）です。確認の審査は、2号建築物が35日、3号建築物が7日です。自治体の建築主事等で確認を受ける場合は、審査期間の末日の3日前までに通知書を出します。</li>
+    </ul>
+    <p>計算例：確認申請の受理が2026年12月24日で、自治体の確認を受ける2号建築物なら、審査期間の末日は2027年1月28日、通知書の提出期限は1月25日です。適判を出す日の目安は、通常で1月11日、最悪（延長42日）で2026年12月14日です。事務所500㎡は、適判の提出が2026年4月1日なら係数0.8、3月31日なら1.0です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は目安です。最終的な判断は、確認をする建築主事等・指定確認検査機関、所管行政庁、登録判定機関が行います。</li>
+      <li>日数は暦日で、初日を数えない前提の目安です。休日や年末年始に当たる日は注記しますが、窓口の扱いは確認してください。</li>
+      <li>移転、小屋裏・ロフトの階数、床面積の端数、同じ敷地の複数棟の10㎡判定、ルートBの10%の基準値は、確認できた資料に明記がないため「要確認」として出します。</li>
+      <li>手数料は、自治体や判定機関ごとに異なるため金額を出しません。2030年の基準引上げの数値や、令和8年法律第75号の影響は、確定値ではないため反映していません。</li>
+      <li>旧法の基準適合認定（旧41条認定）は判定に使いません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>新3号は、省エネ基準を守らなくてよいのですか</h3>
+    <p>いいえ。新3号は適判が不要になるだけで、省エネ基準に適合させる義務は残ります。建築士が設計の中で適合を確認します。</p>
+    <h3>BEIの基準値は、延べ面積が小さいといくつですか</h3>
+    <p>非住宅部分の床面積合計が300㎡未満なら1.0です。2026年4月1日以降の適判提出では、300㎡以上は用途別に0.75〜0.85です。</p>
+    <h3>省エネ適判の審査期間は何日ですか</h3>
+    <p>提出から14日以内が原則で、延長する場合は28日の範囲内です。確認申請の期間とは別に数えます。</p>
+    <h3>軽微変更のルートBは、どんな場合に使えますか</h3>
+    <p>変更前の設計一次エネが基準値より10%以上少なく、変更の大きさが決められた範囲内のときです。基準値の取り方（B係数を掛ける前か後か）は資料に明記がないため、両方を示し、掛けた後で判定します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var NEW_LAW = "2025-04-01", NEW_TABLE = "2026-04-01", MIN_SUBMIT = "2024-04-01";
+  var KIKAN = "指定確認検査機関";
+  var OTHER = "その他（要確認）";
+  var WORKS = ["新築", "増築", "改築", "移転", "用途変更", "大規模修繕", "大規模模様替"];
+  var COEF = { "事務所等": 0.8, "ホテル等": 0.8, "病院等": 0.85, "百貨店等": 0.8, "学校等": 0.8, "飲食店等": 0.85, "集会所等": 0.85, "工場等": 0.75 };
+  var USES = ["事務所等", "ホテル等", "病院等", "百貨店等", "学校等", "飲食店等", "集会所等", "工場等", OTHER];
+  var USE_NOTE = {
+    "事務所等": "事務所・官公署など", "ホテル等": "ホテル・旅館など", "病院等": "病院・老人ホーム・福祉ホームなど",
+    "百貨店等": "百貨店・マーケット・物販店舗など", "学校等": "小学校〜大学・各種学校など", "飲食店等": "飲食店・食堂・喫茶店など",
+    "集会所等": "図書館・体育館・公会堂・劇場・映画館・社寺など", "工場等": "工場・倉庫・車庫・畜舎など", "その他（要確認）": "上のどれか迷うもの"
+  };
+  var REGIONS = [
+    { g: "1", ua: 0.46, eta: null }, { g: "2", ua: 0.46, eta: null }, { g: "3", ua: 0.56, eta: null }, { g: "4", ua: 0.75, eta: null },
+    { g: "5", ua: 0.87, eta: 3.0 }, { g: "6", ua: 0.87, eta: 2.8 }, { g: "7", ua: 0.87, eta: 2.7 }, { g: "8", ua: null, eta: 6.7 }
+  ];
+  /* 将来の制度（設定値。更新したら updated を書き換える） */
+  var FUTURE = [
+    { title: "令和8年法律第75号（建築物省エネ法の改正）", updated: "2026-12-24",
+      text: "公布済みで、施行日は段階的です。適判の手続きやBEI基準値の変更は、確認できた資料には示されていません。このツールには反映しておらず、確定値ではありません。" },
+    { title: "2030年に向けた基準の引上げ", updated: "2026-12-24",
+      text: "国土交通省は、遅くとも2030年までにZEH・ZEB水準へ引き上げる方針を示していますが、具体的な値は未発表です。数値化せず、確定値ではありません。" }
+  ];
+  var MINOR_KINDS = {
+    "照明": { allow: 10, unit: "%", label: "照明：単位床面積当たり消費電力の増加" },
+    "熱源効率": { allow: 10, unit: "%", label: "空調：熱源の平均効率の低下" },
+    "空調外皮": { allow: 5, unit: "%", label: "空調：外皮の平均熱貫流率・日射熱取得率の増加" },
+    "換気面積": { allow: 10, unit: "%", label: "換気：室用途別の床面積の変動" },
+    "給湯効率": { allow: 10, unit: "%", label: "給湯：平均効率の低下" },
+    "太陽光容量": { allow: 2, unit: "%", label: "太陽光発電：容量の減少" },
+    "太陽光方位": { allow: 30, unit: "度", label: "太陽光発電：方位の変更" },
+    "太陽光傾斜": { allow: 10, unit: "度", label: "太陽光発電：傾斜の変更" },
+    "開口部面積": { allow: 0.5, unit: "%", label: "外皮：開口部面積の増加（外皮総面積に対し1/200＝0.5%）" }
+  };
+
+  /* ---------- 入力を読む ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー]/g, "-");
+  }
+  /** 0.01単位の整数にして返す（浮動小数の誤差を避ける）。失敗は { error, fix }、空は { empty:true } */
+  function parseCents(s, label, maxV, positive) {
+    var t = norm(s);
+    if (t === "") return { empty: true };
+    if (/^-\d+(\.\d*)?$/.test(t)) return { error: label + "は負の数にできません。", fix: "0以上の数で入力してください。" };
+    if (!/^(\d+\.?\d*|\.\d+)$/.test(t)) return { error: label + "を数として読み取れません。", fix: "数字だけで入力してください（例：150.5）。単位は不要です。" };
+    if (/\.\d{3,}$/.test(t)) return { error: label + "の小数第3位以降は入力できません。", fix: "小数第2位まで（例：10.05）で入力してください。" };
+    var c = Math.round(parseFloat(t) * 100);
+    if (maxV !== undefined && c > maxV * 100) return { error: label + "が大きすぎます。", fix: maxV.toLocaleString("ja-JP") + "以下で入力してください。" };
+    if (positive && c <= 0) return { error: label + "は0より大きい数にしてください。", fix: "0より大きい数で入力してください。" };
+    return { c: c };
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function parseDate(s) {
+    var t = norm(s);
+    if (t === "") return { empty: true };
+    t = t.replace(/[年\/.]/g, "-").replace(/月/g, "-").replace(/日/g, "");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return { error: "日付として読み取れません。", fix: "2026-05-01 または 2026年5月1日 の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) {
+      return { error: y + "年" + mo + "月" + d + "日は、存在しない日付です。", fix: "年月日を確かめて入力してください。" };
+    }
+    if (y < 1990 || y > 2100) return { error: "年が範囲外です。", fix: "1990年〜2100年の日付で入力してください。" };
+    return { iso: y + "-" + pad(mo) + "-" + pad(d) };
+  }
+  function tri(v) {
+    if (v === true || v === "true" || v === "in" || v === "yes") return true;
+    if (v === false || v === "false" || v === "out" || v === "no") return false;
+    return null;
+  }
+
+  /* ---------- 日付と休日 ---------- */
+  function addDays(iso, n) {
+    var p = iso.split("-");
+    var dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]) + n * 86400000);
+    return dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate());
+  }
+  var hCache = {};
+  function holidaysOf(y) {
+    if (hCache[y]) return hCache[y];
+    var h = {};
+    function add(m, d, n) { h[pad(m) + "-" + pad(d)] = n; }
+    function nthMon(m, n) { var w = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(); return 1 + ((1 - w + 7) % 7) + 7 * (n - 1); }
+    var k = y - 1980;
+    add(1, 1, "元日"); add(1, nthMon(1, 2), "成人の日"); add(2, 11, "建国記念の日"); add(2, 23, "天皇誕生日");
+    add(3, Math.floor(20.8431 + 0.242194 * k - Math.floor(k / 4)), "春分の日");
+    add(4, 29, "昭和の日"); add(5, 3, "憲法記念日"); add(5, 4, "みどりの日"); add(5, 5, "こどもの日");
+    add(7, nthMon(7, 3), "海の日"); add(8, 11, "山の日"); add(9, nthMon(9, 3), "敬老の日");
+    add(9, Math.floor(23.2488 + 0.242194 * k - Math.floor(k / 4)), "秋分の日");
+    add(10, nthMon(10, 2), "スポーツの日"); add(11, 3, "文化の日"); add(11, 23, "勤労感謝の日");
+    Object.keys(h).forEach(function (key) {
+      var m = +key.slice(0, 2), d = +key.slice(3);
+      if (new Date(Date.UTC(y, m - 1, d)).getUTCDay() === 0) {
+        var dd = d + 1;
+        while (h[pad(m) + "-" + pad(dd)]) dd++;
+        add(m, dd, "振替休日");
+      }
+    });
+    for (var m2 = 1; m2 <= 12; m2++) {
+      for (var d2 = 2; d2 <= 30; d2++) {
+        var key2 = pad(m2) + "-" + pad(d2);
+        if (!h[key2] && h[pad(m2) + "-" + pad(d2 - 1)] && h[pad(m2) + "-" + pad(d2 + 1)] && new Date(Date.UTC(y, m2 - 1, d2)).getUTCDay() !== 0) add(m2, d2, "国民の休日");
+      }
+    }
+    hCache[y] = h;
+    return h;
+  }
+  /** 休日・土日・年末年始なら { kind, name }、平日なら null */
+  function holidayInfo(iso) {
+    var p = iso.split("-"), y = +p[0], m = +p[1], d = +p[2];
+    var name = holidaysOf(y)[pad(m) + "-" + pad(d)];
+    if (name) return { kind: "holiday", name: name };
+    if ((m === 12 && d >= 29) || (m === 1 && d <= 3)) return { kind: "newyear", name: "年末年始" };
+    var w = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    if (w === 0) return { kind: "weekend", name: "日曜日" };
+    if (w === 6) return { kind: "weekend", name: "土曜日" };
+    return null;
+  }
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  function fmtDate(iso) {
+    var p = iso.split("-");
+    return +p[0] + "年" + +p[1] + "月" + +p[2] + "日（" + WD[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()] + "）";
+  }
+  function fmtNum(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 2 }); }
+
+  /* ---------- 期限 ---------- */
+  /** o: { receipt, no(確認の号 1〜3), by, submit } */
+  function deadlines(o) {
+    var days = o.no === 3 ? 7 : 35;
+    var out = { days: days, holidays: {} };
+    if (o.by === KIKAN) {
+      out.adjust = true;
+      out.adjustText = "指定確認検査機関で確認を受ける場合、通知書の提出期限は条文に定めがなく、提出する時期は機関と調整します。";
+    } else {
+      out.last = addDays(o.receipt, days);
+      out.deadline = addDays(out.last, -3);
+      out.normal = addDays(out.deadline, -14);
+      out.worst = addDays(out.deadline, -42);
+      out.worstBeforeReceipt = out.worst < o.receipt;
+    }
+    if (o.submit) {
+      out.notice = addDays(o.submit, 14);
+      out.maxExt = addDays(o.submit, 42);
+      if (out.deadline) { out.noticeLate = out.notice > out.deadline; out.maxExtLate = out.maxExt > out.deadline; }
+    }
+    ["last", "deadline", "normal", "worst", "notice", "maxExt"].forEach(function (k) {
+      if (out[k]) { var hi = holidayInfo(out[k]); if (hi) out.holidays[k] = hi; }
+    });
+    return out;
+  }
+
+  /* ---------- BEI基準 ---------- */
+  function bFor(use, totalC, table) {
+    if (!COEF[use]) return null;
+    var thr = table === "old" ? 200000 : 30000;
+    return totalC >= thr ? COEF[use] : 1.0;
+  }
+  /** 直接呼ぶ版：面積は㎡、提出日が空なら新表 */
+  function beiB(use, area, submit) {
+    return bFor(use, Math.round(area * 100), submit && submit < NEW_TABLE ? "old" : "new");
+  }
+
+  /** 確認の号（1・2・3）。null＝確認不要。"wait"＝区域が未選択 */
+  function kakuninNo(o) {
+    var no;
+    if (o.special) no = 1;
+    else if (o.stories >= 2 || o.totalC > 20000) no = 2;
+    else if (o.inArea === true) no = 3;
+    else if (o.inArea === false) no = null;
+    else no = "wait";
+    if ((o.work === "増築" || o.work === "改築" || o.work === "移転") && !o.fireZone && o.areaC !== undefined && o.areaC <= 1000 && no !== 1) no = null;
+    return no;
+  }
+
+  /* ---------- 判定 ---------- */
+  function judge(raw) {
+    raw = raw || {};
+    var errors = {}, flags = [];
+    function F(card, id, level, title, text, who) { flags.push({ card: card, id: id, level: level, title: title, text: text, who: who }); }
+    var work = raw.work || "新築";
+    if (WORKS.indexOf(work) < 0) return { ok: false, errors: { work: { error: "工事の種類を読み取れません。", fix: "一覧から選んでください。" } } };
+    var isBuild = work === "新築" || work === "増築" || work === "改築" || work === "移転";
+
+    function dateField(key, v) {
+      var p = parseDate(v);
+      if (p.error) { errors[key] = p; return ""; }
+      return p.iso || "";
+    }
+    var start = dateField("start", raw.start);
+    var submit = dateField("submit", raw.submit);
+    var receipt = dateField("receipt", raw.receipt);
+    if (submit && submit < MIN_SUBMIT) {
+      errors.submit = { error: "2024年4月1日より前の提出日は、このツールでは扱えません。", fix: "2024年4月1日以降の日付を入力してください。" };
+      submit = "";
+    }
+
+    var a = { empty: true }, openCounted = 0, openNotMet = false, tot = { empty: true }, stories = null;
+    if (isBuild) {
+      a = parseCents(raw.area, "建築に係る部分の床面積", 1000000);
+      if (a.error) errors.area = a;
+      if (raw.hasOpen) {
+        var oa = parseCents(raw.openArea, "開放部分の床面積", 1000000);
+        var oo = parseCents(raw.openOpening, "開口部の面積", 1000000);
+        if (oa.error) errors.openArea = oa;
+        if (oo.error) errors.openOpening = oo;
+        if (!oa.error && !oo.error) {
+          var oac = oa.c || 0, ooc = oo.c || 0;
+          if (a.c !== undefined && oac > a.c) {
+            errors.openArea = { error: "開放部分の床面積が、建築に係る部分より大きくなっています。", fix: "建築に係る部分以下で入力してください。" };
+          } else if (oac > 0) {
+            if (raw.openNoPartition && ooc * 20 >= oac) openCounted = oac; else openNotMet = true;
+          }
+        }
+      }
+      tot = parseCents(raw.total, "延べ面積", 1000000);
+      if (tot.error) errors.total = tot;
+      else if (tot.c !== undefined && a.c !== undefined && tot.c < a.c) {
+        errors.total = { error: "延べ面積が、建築に係る部分の床面積より小さくなっています。", fix: "建築に係る部分以上の値で入力してください。" };
+      }
+      var st = norm(raw.stories);
+      if (st !== "") {
+        if (!/^\d+$/.test(st)) errors.stories = { error: "階数を整数として読み取れません。", fix: "1以上の整数で入力してください（例：2）。" };
+        else if (+st < 1 || +st > 200) errors.stories = { error: "階数が範囲外です。", fix: "1〜200の整数で入力してください。" };
+        else stories = +st;
+      }
+    }
+    var uses = [], usesRaw = raw.uses || [];
+    if (isBuild && raw.useType !== "住宅") {
+      for (var i = 0; i < usesRaw.length; i++) {
+        var u = usesRaw[i] || {};
+        if (!u.use) continue;
+        var ua = parseCents(u.area, "用途別の床面積", 1000000);
+        if (ua.error) { errors["use" + i] = ua; continue; }
+        uses.push({ use: u.use, areaC: ua.c, blank: !!ua.empty });
+      }
+    }
+    var sharedErr = false;
+    if (Object.keys(errors).length) return { ok: false, errors: errors };
+    if (isBuild && a.empty) return { ok: false, empty: true };
+    void sharedErr;
+
+    var areaC = isBuild ? a.c : 0;
+    var effC = areaC - openCounted;
+    var useType = raw.useType || "非住宅";
+    var inArea = tri(raw.inArea), architect = tri(raw.architect);
+    var exemptKind = raw.exemptKind || "";
+    var method = raw.method || "";
+    var by = raw.by === KIKAN ? KIKAN : "建築主事等";
+
+    /* --- ① 適合義務 --- */
+    var ob;
+    if (start && start < NEW_LAW) {
+      ob = { state: "old", code: "old-law", label: "旧制度（このツールでは判定しません）",
+        reason: "着工日が2025年4月1日より前の計画には、改正前の法が適用されます。非住宅の300㎡以上は、改正前の法でも適合義務・適判の対象でした（2021年4月以降。それ以前は2,000㎡以上）。そのため「義務なし」とは扱わず、このツールの判定対象外とします。",
+        basis: "建築物省エネ法（令和4年法律第69号）の施行日と経過措置。施行日前後は着工日で決まります。" };
+    } else if (!isBuild) {
+      ob = { state: "no", code: "not-build", label: "義務なし（建築に当たらない工事）",
+        reason: "用途変更・大規模の修繕・大規模の模様替だけの工事は、適合義務の対象になる「建築（新築・増築・改築）」に当たりません。増築や改築をあわせて行う場合は、その部分で判定してください。",
+        basis: "建築物省エネ法10条1項、国土交通省 質疑応答集" };
+    } else if (work === "移転") {
+      ob = { state: "confirm", code: "relocation", label: "要確認（移転）",
+        reason: "移転は建築基準法上の「建築」に含まれますが、省エネ基準の適合義務や適判の扱いを示す資料が確認できていません。所管行政庁に確認してください。", basis: "建築物省エネ法10条1項" };
+      F("top", "relocation", "confirm", "移転の扱い", "移転について、適合義務・適判が必要かどうかを示す質疑応答などを確認できていません。このツールでは、義務や適判を断定しません。", "所管行政庁");
+    } else if (effC <= 1000) {
+      ob = { state: "no", code: "small", label: "義務なし（10㎡以下）",
+        reason: "建築に係る部分の床面積" + (openCounted ? "（開放部分を除く）" : "") + "が10㎡以下のため、適合義務の対象外です。10.0㎡は義務なし、10.1㎡は義務ありです。", basis: "建築物省エネ法10条1項、施行令3条" };
+    } else if (exemptKind && !raw.exemptMixed) {
+      ob = { state: "no", code: "exempt", label: "義務なし（適用除外の用途）",
+        reason: "棟の全体が、自動車車庫・畜舎・高い開放性のある観覧場などの適用除外の用途に当たるため、適合義務の対象外です。", basis: "建築物省エネ法20条、施行令4条" };
+      if (exemptKind === "文化財等") F("ob", "exempt-admin", "note", "文化財等の適用除外", "条例で現状変更が規制されている建築物などは、所管行政庁が認めたものに限られます。", "所管行政庁");
+      if (exemptKind === "高開放") F("ob", "exempt-law", "note", "条番号の引用", "高い開放性の告示は、現行の施行令4条1項2号に当たる規定を、旧い条番号で引用しています。内容は同じと読めます。", "所管行政庁");
+    } else {
+      ob = { state: "yes", code: "required", label: "義務あり",
+        reason: "新築・増築・改築に当たり、建築に係る部分の床面積が10㎡を超えるため、省エネ基準に適合させる義務があります。増築・改築は、その部分が対象です。", basis: "建築物省エネ法10条1項、施行令3条" };
+      if (exemptKind && raw.exemptMixed) F("ob", "exempt-mixed", "note", "一部だけは除外できません", "車庫などの用途に事務所・居室などを含む棟は、棟の全体が除外の要件を満たさないため、一部だけを除外できません。", "所管行政庁");
+    }
+    ob.effArea = effC / 100;
+    if (isBuild && Math.abs(effC - 1000) <= 10) {
+      F("ob", "area-edge", "confirm", "10㎡の境目", "床面積が10㎡の前後0.1㎡以内です。端数の扱いは、国土交通省が事前に周知している取扱いに従うため、結果が変わる可能性があります。", "所管行政庁・判定機関");
+    }
+    if (openNotMet) F("ob", "open-not-met", "note", "開放部分は差し引きません", "間仕切壁・戸がない、かつ開口部が床面積の1/20以上、の両方を満たさないため、開放部分は面積から差し引いていません。", "所管行政庁");
+    if (openCounted && effC > 1000) F("ob", "open-all", "note", "開放部分を除いても対象の場合", "開放部分を除いて10㎡を超えた場合は、開放部分を含む建築物全体が対象になると案内している自治体があります。", "所管行政庁");
+    if (raw.otherBuildings) F("ob", "multi-building", "confirm", "同じ敷地の複数棟", "10㎡の判定は棟ごとに行っています。同じ敷地の複数棟を合算するかどうかは、確認できた資料に明記がありません。", "所管行政庁");
+
+    /* --- ② 適判の要否 --- */
+    var tek, kak = null, outCase = false;
+    var totalC = tot.c !== undefined ? tot.c : (work === "新築" ? areaC : null);
+    if (ob.state !== "yes") {
+      tek = ob.state === "confirm"
+        ? { state: "confirm", code: "relocation", label: "要確認（移転）", reason: "適判が必要かどうかは、移転の扱いが確認できるまで判定しません。", basis: "" }
+        : { state: "na", code: "na", label: ob.state === "old" ? "適判は判定対象外（旧制度）" : "適判は対象外（義務なし）", reason: "上の結果のとおり、このツールでは適判の要否を判定しません。", basis: "" };
+    } else if (totalC === null || stories === null) {
+      tek = { state: "wait", code: "wait", label: "階数と延べ面積を入れると判定します", reason: "適判の要否は、確認申請の区分（1号・2号・3号）で決まるため、階数と延べ面積が必要です。", basis: "" };
+    } else {
+      kak = kakuninNo({ special: !!raw.special200, stories: stories, totalC: totalC, inArea: inArea, work: work, areaC: areaC, fireZone: !!raw.fireZone });
+      outCase = kak === null && stories === 1 && inArea === false && !raw.special200 && !((work === "増築" || work === "改築" || work === "移転") && !raw.fireZone && areaC <= 1000);
+      var houseOnly = useType === "住宅" || (useType === "複合" && !!raw.houseOnlyPart && work !== "新築");
+      if (kak === "wait") {
+        tek = { state: "wait", code: "wait", label: "場所（区域の内外）を選ぶと判定します", reason: "平屋で延べ200㎡以下の建築物は、都市計画区域等の内か外かで確認申請の要否が変わります。", basis: "" };
+        kak = null;
+      } else if (kak === null && outCase && (raw.loft || Math.abs(totalC - 20000) <= 10)) {
+        var edgeOut = Math.abs(totalC - 20000) <= 10;
+        tek = { state: "confirm", code: raw.loft ? "out-loft" : "out-edge", kakunin: null, dlNo: 2, safeSide: "need",
+          label: "要確認（確認申請が要らなければ適判は不要、2号なら必要）",
+          reason: (raw.loft ? "小屋裏・ロフトの部分を階数に数えると、平屋ではなく2号建築物（確認申請も適判も必要）になる可能性があります。" : "延べ面積が200㎡の前後0.1㎡以内で、200㎡を超えると2号建築物（確認申請も適判も必要）になります。") + "迷う場合は、安全側として2号（適判が必要）で準備してください。省エネ基準に適合させる義務は、どちらでも残ります。", basis: "建築物省エネ法11条1項、建築基準法6条1項" };
+        if (raw.loft) F("tek", "loft", "confirm", "小屋裏・ロフトと階数", "小屋裏・ロフトが階数に入るかどうかは、確認できた資料に明記がありません。階数に入れば2号となり、確認申請と適判が必要です。迷う場合は2号として進めるのが安全側です。", "確認をする建築主事等・指定確認検査機関");
+        if (edgeOut) F("tek", "area-edge", "confirm", "延べ200㎡の境目", "延べ面積が200㎡の前後0.1㎡以内です。確認申請が要らない規模（200㎡以下）か、2号（200㎡超）かは、端数の扱いで変わる可能性があります。", "所管行政庁・判定機関");
+        kak = null;
+      } else if (kak === null) {
+        tek = { state: "unneeded", code: "no-kakunin", kakunin: null, label: "適判は不要（確認申請が要らない規模・区域）。ただし義務は残ります",
+          reason: "区域の外の平屋で延べ200㎡以下などは、建築確認の対象になりません。確認を要する建築行為でなければ適判もありませんが、省エネ基準に適合させる義務は残ります。", basis: "建築物省エネ法11条1項、建築基準法6条1項" };
+      } else if (kak === 3 && architect === null) {
+        tek = { state: "wait", code: "wait", kakunin: 3, label: "建築士の設計かを選ぶと判定します", reason: "区域内の平屋・延べ200㎡以下は、建築士の設計に係るものかどうかで適判の要否が変わります。", basis: "" };
+      } else if (kak === 3 && architect === true) {
+        if (raw.loft) {
+          tek = { state: "confirm", code: "shin3-loft", kakunin: 3, dlNo: 2, safeSide: "need", label: "要確認（新3号なら適判は不要、2号なら必要）",
+            reason: "小屋裏・ロフトの部分を階数に数えるかによって、新3号（適判不要）か2号（適判必要）かが変わります。迷う場合は、安全側として2号（適判が必要）で準備してください。", basis: "建築基準法6条1項、6条の4第1項3号" };
+          F("tek", "loft", "confirm", "小屋裏・ロフトと階数", "小屋裏・ロフトが階数に入るかどうかは、確認できた資料に明記がありません。迷う場合は2号として、適判が必要なものとして進めるのが安全側です。", "確認をする建築主事等・指定確認検査機関");
+        } else {
+          tek = { state: "unneeded", code: "shin3", kakunin: 3, label: "適判は不要（新3号）。ただし省エネ基準の適合義務は残ります",
+            reason: "区域内の平屋・延べ200㎡以下で、建築士の設計に係る建築物は、適判の対象から除かれます。適合義務は残るため、建築士が基準への適合を確認します。建築士が設計に当たることが要件で、工事監理は要件ではありません。", basis: "建築物省エネ法11条1項、建築基準法6条の4第1項3号" };
+        }
+      } else if (raw.deemed) {
+        tek = { state: "deemed", code: "deemed", kakunin: kak, label: "適判は、認定書類の提出でみなされます",
+          reason: "認定を受けている場合は、規則8条により、認定に関する書類を提出すれば、適合判定通知書の提出とみなされます。完了検査は別に必要です。", basis: "建築物省エネ法施行規則8条" };
+      } else if (houseOnly && (method === "仕様" || method === "誘導仕様")) {
+        tek = { state: "omit", code: "omit1", kakunin: kak, label: "適判を省略できる（住宅の仕様基準ルート①）",
+          reason: "外皮と一次エネルギーの両方を、仕様基準（誘導仕様基準を含む）で設計する住宅は、適判を省略できます。増築・改築でも使えます。確認申請の中で、基準への適合は審査されます。", basis: "建築物省エネ法施行規則2条1項1号" };
+      } else if (houseOnly && work === "新築" && raw.perfEval) {
+        tek = { state: "omit", code: "omit2", kakunin: kak, label: "適判を省略できる（設計住宅性能評価ルート②）",
+          reason: "断熱等性能等級・一次エネルギー消費量等級がいずれも4以上の設計住宅性能評価書があれば、新築に限り適判を省略できます。評価書は、確認審査の末日の3日前までに提出します。", basis: "建築物省エネ法施行規則2条1項2号" };
+      } else if (houseOnly && work === "新築" && raw.longLife) {
+        tek = { state: "omit", code: "omit3", kakunin: kak, label: "適判を省略できる（長期優良住宅ルート③）",
+          reason: "長期優良住宅の認定（または長期使用構造等の確認）を受ける新築住宅は、適判を省略できます。認定通知書などは、確認審査の末日の3日前までに提出します。", basis: "建築物省エネ法施行規則2条1項3号" };
+      } else if (houseOnly && method === "") {
+        tek = { state: "wait", code: "wait", kakunin: kak, label: "住宅の評価方法を選ぶと判定します", reason: "住宅は、評価方法によって適判を省略できる場合があります。", basis: "" };
+      } else {
+        var why = kak === 3
+          ? "区域内の平屋・延べ200㎡以下でも、建築士の設計に係るものでないため、適判の対象です（確認の審査期間は7日）。"
+          : (houseOnly ? "住宅でも、省略ルートの条件（外皮・一次エネとも仕様基準、または新築の評価書・長期優良）に当たらないため、適判の対象です。"
+            : (useType === "複合" ? "住宅と非住宅の複合建築物は、省略ルートの対象外で、適判の対象です。" : "確認申請が必要な建築物で、新3号にも省略ルートにも当たらないため、適判の対象です。"));
+        tek = { state: "need", code: "need", kakunin: kak, label: "適判が必要", reason: why + (method === "併用" ? " 外皮は仕様基準、一次エネは計算という組み合わせは、省略できません。" : ""), basis: "建築物省エネ法11条1項・規則2条1項" };
+      }
+    }
+    if (tek.kakunin === undefined) tek.kakunin = kak;
+    if (kak === 3 && tek.state === "need") tek.kakunin = 3;
+    if (raw.deemed && ob.state === "yes") {
+      var docs = { "法18条": "認定書の写し（規則16条1項）", "法30条": "認定の通知書等と申請書の副本（規則24条2項）", "低炭素法": "認定の通知書等と申請書の副本（低炭素法施行規則）" };
+      F("tek", "deemed", "note", "認定みなしの書類", "提出する書類：" + (docs[raw.deemed] || "認定に関する書類") + "。認定の要件は、認定した所管行政庁に確認してください。", "所管行政庁");
+    }
+    if (raw.architect !== undefined && architect === false && ob.state === "yes" && totalC !== null) {
+      var stNow = stories === null ? 0 : stories;
+      var big = raw.structure === "木造" ? (totalC > 10000 || stNow >= 3) : raw.structure === "木造以外" ? (totalC > 3000 || stNow >= 2) : (totalC > 10000 || stNow >= 2);
+      if (big) F("tek", "architect-scale", "note", "建築士の設計が必要な規模の可能性", "この規模・階数では、建築士法により建築士でなければ設計できない場合があります。建築士の設計ではない前提のままでよいか、確かめてください。", "所管行政庁・建築士");
+    }
+    if (isBuild && kak !== null && stories === 1 && !raw.special200 && totalC !== null && Math.abs(totalC - 20000) <= 10) {
+      F("tek", "area-edge", "confirm", "延べ200㎡の境目", "延べ面積が200㎡の前後0.1㎡以内です。3号（200㎡以下）か2号（200㎡超）かは、端数の扱いで変わる可能性があります。", "所管行政庁・判定機関");
+    }
+
+    /* --- ③ BEI基準 --- */
+    var bei = null;
+    if (ob.state === "yes") {
+      var showNon = useType !== "住宅", showHouse = useType !== "非住宅";
+      var table = submit ? (submit >= NEW_TABLE ? "new" : "old") : null;
+      bei = { show: true, table: table, bothTables: !table, rows: [], nonresTotal: 0, aggregate: "perUse", house: null };
+      if (showNon) {
+        var list = [], sole = uses.length === 1 && uses[0].blank && useType === "非住宅";
+        uses.forEach(function (u) {
+          if (sole) list.push({ use: u.use, areaC: effC });
+          else if (!u.blank) list.push({ use: u.use, areaC: u.areaC });
+        });
+        var nonC = 0;
+        list.forEach(function (x) { nonC += x.areaC; });
+        bei.nonresTotal = nonC / 100;
+        bei.rows = list.map(function (x) {
+          return { use: x.use, area: x.areaC / 100, bNew: bFor(x.use, nonC, "new"), bOld: bFor(x.use, nonC, "old"), b: table ? bFor(x.use, nonC, table) : null };
+        });
+        if (list.length) {
+          var edge = false;
+          if (table !== "old" && Math.abs(nonC - 30000) <= 10) edge = true;
+          if (table !== "new" && Math.abs(nonC - 200000) <= 10) edge = true;
+          if (edge) F("bei", "area-edge", "confirm", "BEIの区分の境目", "非住宅部分の床面積合計が、係数の区分の境目（300㎡または2,000㎡）の前後0.1㎡以内です。端数の扱いで、係数が変わる可能性があります。", "所管行政庁・判定機関");
+          if (nonC > 0 && nonC < 30000) F("bei", "small-model", "note", "300㎡未満の非住宅", "延べ300㎡未満の非住宅では、モデル建物法の小規模版を選べる場合があります（ここでは選択肢の案内のみです）。適用の条件は、国土交通省の講習資料などで確認してください。", "登録判定機関");
+          if (list.some(function (x) { return x.use === OTHER; })) F("bei", "other-use", "confirm", "用途の区分", "「その他」を選んだ用途は、どの区分の係数が当てはまるか決められません。同じ区分の用途かどうかを確認してください。", "所管行政庁・判定機関");
+          if (useType === "複合" && raw.sharedUse) F("bei", "shared", "confirm", "共用部分の按分", "居住者と居住者以外が一緒に使う部分を、住宅部分と非住宅部分にどう分けるかは、条文に記載がありません。入力された面積を使っています。", "所管行政庁・判定機関");
+        }
+      }
+      if (showHouse) {
+        var rg = null;
+        REGIONS.forEach(function (r) { if (r.g === String(raw.region || "")) rg = r; });
+        bei.house = { beiMax: 1.0, regions: REGIONS, zoukai: work === "増築" || work === "改築", skinExempt: !!raw.climate };
+        if (rg) { bei.house.region = rg.g; bei.house.ua = rg.ua; bei.house.eta = rg.eta; }
+        if (raw.climate) F("bei", "climate", "confirm", "気候風土適応住宅", "気候風土適応住宅は外皮基準が適用されませんが、該当するかどうかは所管行政庁が判断します。一次エネルギー基準は適用されます。", "所管行政庁");
+      }
+    }
+
+    /* --- ④ 期限 --- */
+    var dl = null;
+    if (ob.state === "yes") {
+      var docOnly = tek.state === "omit" ? (tek.code === "omit2" || tek.code === "omit3") : tek.state === "deemed";
+      var uses4 = tek.state === "need" || tek.code === "shin3-loft" || tek.code === "out-loft" || tek.code === "out-edge" || docOnly;
+      if (uses4) {
+        var no = tek.dlNo || tek.kakunin;
+        if (!receipt) dl = { wait: true, docOnly: docOnly };
+        else {
+          dl = deadlines({ receipt: receipt, no: no, by: by, submit: docOnly ? "" : submit });
+          dl.docOnly = docOnly;
+          if (docOnly && dl.deadline) dl.docDeadline = dl.deadline;
+          dl.receipt = receipt; dl.by = by; dl.no = no;
+          if (dl.last || dl.notice) F("dl", "days", "confirm", "日数の数え方", "ここでの日付は、暦日で、初日を数えない前提の目安です。休日・年末年始の扱いは、受け付ける窓口によって異なる場合があります。", "確認をする建築主事等・判定機関");
+        }
+      }
+    }
+
+    flags.sort(function (x, y) { return (x.card === "top" ? 0 : 1) - (y.card === "top" ? 0 : 1); });
+    return { ok: true, input: { work: work, start: start, submit: submit, receipt: receipt, useType: useType, by: by }, obligation: ob, tekihan: tek, bei: bei, deadlines: dl, flags: flags, future: FUTURE.slice() };
+  }
+
+  /* ---------- 軽微変更 ---------- */
+  var DOCS = {
+    A: ["軽微な変更説明書（完了検査の申請時に提出）"],
+    B: ["軽微な変更説明書（完了検査の申請時に提出）", "根拠資料"],
+    C: ["軽微な変更説明書", "軽微変更該当証明書（所管行政庁または登録判定機関が交付。完了検査の申請前に取得）"]
+  };
+  function judgeMinor(raw) {
+    raw = raw || {};
+    var target = raw.target === "住宅" ? "住宅" : "非住宅";
+    var flags = [], errors = {};
+    function res(route, label, extra) {
+      var r = { ok: true, route: route, label: label, docs: DOCS[route] || [], certificate: route === "C", flags: flags, target: target };
+      for (var k in extra) r[k] = extra[k];
+      return r;
+    }
+    if (raw.excluded) {
+      return res("plan", "計画変更（再判定が必要）", { state: "warn", reason: "用途の変更、評価方法（イ・ロ、BEST、住宅の計算方法）の変更、モデル建物の変更を含む変更は、軽微な変更に当たりません。工事に着手する前に、変更後の内容で、もう一度適判を受けます。" });
+    }
+    if (target === "住宅") {
+      var f = raw.houseFrom || "", t = raw.houseTo || "";
+      if (!f || !t) { if (!raw.improve && !raw.inRange) return { ok: false, empty: true }; }
+      else if (!(f === "標準計算" && t === "標準計算")) {
+        var k = f + "→" + t;
+        if (k === "仕様→仕様" || k === "評価書等→評価書等") return res("house-none", "適判は不要（軽微な変更説明書）", { state: "ok", reason: "仕様基準どうし、または評価書等どうしの変更は、適判を受け直す必要がありません。" });
+        if (k === "仕様→標準計算" || k === "評価書等→標準計算") return res("house-replan", "新たに適判が必要", { state: "warn", reason: "適判を省略していた住宅を、標準計算に変えると、新たに適判が必要です。" });
+        if (k === "標準計算→仕様") return res("house-optional", "適判は不要（再度の適判は任意）", { state: "ok", reason: "標準計算から仕様基準に変えて、基準に適合させる場合は、適判を受け直す必要はありません。任意で受けることはできます。" });
+        flags.push({ card: "m", id: "house-combo", level: "confirm", title: "評価方法の組み合わせ", text: "この組み合わせの扱いは、確認できた資料に示されていません。", who: "所管行政庁・判定機関" });
+        return res("confirm", "要確認（評価方法の変更）", { state: "warn", reason: "この組み合わせは、判定機関などに確認してください。" });
+      }
+    }
+    if (raw.inRange) return res("none", "手続き不要（機器表の候補の範囲内）", { state: "ok", reason: "機器表に複数の候補を載せて、最も性能の低い候補で適合を確認している場合は、その範囲内の機器を設置しても、計画変更・説明書・証明書のいずれも要りません。" });
+
+    var cogen = !!raw.cogen;
+    if (raw.improve && !cogen) return res("A", "ルートA（性能向上・影響なし）", { state: "ok", reason: "性能を上げる変更や、性能に影響しないことが明らかな変更（同等の型番・品番の変更を含む）は、ルートAです。" });
+
+    /* 余裕の計算（整数で比べる） */
+    var margin = null, needInput = false;
+    var hasD = norm(raw.designE) !== "", hasS = norm(raw.stdE) !== "";
+    if (hasD || hasS) {
+      var d = parseCents(raw.designE, "設計一次エネルギー", 1e7), s = parseCents(raw.stdE, "基準一次エネルギー", 1e7, true), b = { c: 100 };
+      if (norm(raw.bCoef) !== "") b = parseCents(raw.bCoef, "B係数", 1, true);
+      if (d.error) errors.designE = d;
+      if (s.error) errors.stdE = s;
+      if (b.error) errors.bCoef = b;
+      if (hasD !== hasS) needInput = true;
+      if (!d.error && !s.error && !b.error && hasD && hasS) {
+        var Dn = d.c, En = s.c, bn = b.c, EB = En * bn;
+        margin = {
+          afterOk: 10 * (EB - Dn * 100) >= EB, beforeOk: 10 * (En - Dn) >= En,
+          afterPct: Math.round((EB - Dn * 100) / EB * 1000) / 10, beforePct: Math.round((En - Dn) / En * 1000) / 10,
+          stdBefore: En / 100, stdAfter: En * bn / 10000, design: Dn / 100, b: bn / 100
+        };
+      }
+    } else needInput = true;
+    var kind = MINOR_KINDS[raw.changeKind || ""], pct = null, within = null;
+    if (norm(raw.changePct) !== "" && kind) {
+      pct = parseCents(raw.changePct, "変更の大きさ", 1000);
+      if (pct.error) errors.changePct = pct;
+      else within = pct.c <= Math.round(kind.allow * 100);
+    } else needInput = true;
+    if (Object.keys(errors).length) return { ok: false, errors: errors };
+
+    if (margin) {
+      var fa = fmtNum(margin.stdAfter), fb = fmtNum(margin.stdBefore);
+      flags.push({ card: "m", id: "b-base", level: "confirm", title: "「10%以上少ない」の基準値の取り方",
+        text: "基準値を、B係数を掛けた後の値とするか、掛ける前の値とするか、確認できた資料に明記がありません。B適用後の基準" + fa + "に対する余裕は" + margin.afterPct + "%（" + (margin.afterOk ? "10%以上" : "10%に届かない") + "）、B適用前の基準" + fb + "に対する余裕は" + margin.beforePct + "%（" + (margin.beforeOk ? "10%以上" : "10%に届かない") + "）です。安全側として、B適用後の値で判定しています。" +
+          (!margin.afterOk && margin.beforeOk ? " 適用前なら10%以上のため、ルートBが認められる可能性があります。" : ""),
+        who: "登録判定機関（または所管行政庁）" });
+    }
+    var info = { margin: margin, needInput: needInput && !(margin && within !== null), within: within, kind: raw.changeKind || "" };
+    if (!cogen && margin && margin.afterOk && within === true) {
+      return res("B", "ルートB（一定範囲内の性能低下）", { state: "info", reason: "変更前の設計一次エネが基準値より10%以上少なく、変更の大きさが許容の範囲内です。", margin: margin, needInput: false, within: true });
+    }
+    if (raw.recalcOK) {
+      return res("C", "ルートC（再計算で適合が明らか）", { state: "info", reason: "A・Bに当たらなくても、再計算で基準に適合することが明らかなら、ルートCです。軽微変更該当証明書が必要で、完了検査の申請前に取得します。", margin: margin, needInput: info.needInput, within: within });
+    }
+    return res("C-or-plan", "ルートBは使えません（Cまたは計画変更）", { state: "warn", reason: cogen ? "コージェネレーションの変更は、ルートA・Bの対象外です。再計算で適合が明らかならC、そうでなければ計画変更です。" : "A・Bに当たりません。再計算で適合が明らかならルートC（証明書が必要）、そうでなければ計画変更（工事に着手する前に再判定）です。", margin: margin, needInput: info.needInput, within: within });
+  }
+
+  /* ---------- コピー文 ---------- */
+  function stripTag(s) { return String(s); }
+  function toText(r) {
+    var L = ["【省エネ適判 判定結果（目安）】"];
+    L.push("① 適合義務：" + r.obligation.label);
+    L.push("　" + stripTag(r.obligation.reason));
+    L.push("② 適判：" + r.tekihan.label);
+    if (r.tekihan.state !== "wait") L.push("　" + r.tekihan.reason);
+    if (r.bei) {
+      if (r.bei.rows.length) {
+        L.push("③ BEI基準（非住宅部分の合計 " + fmtNum(r.bei.nonresTotal) + "㎡" + (r.bei.table === "new" ? "、2026年4月1日以降の提出の表" : r.bei.table === "old" ? "、2026年3月31日以前の提出の表" : "、提出日が未入力のため新旧両方") + "）");
+        r.bei.rows.forEach(function (x) {
+          L.push("　" + x.use + " " + fmtNum(x.area) + "㎡：" + (x.use === OTHER ? "区分を要確認" : x.b !== null ? "B=" + x.b : "新表B=" + x.bNew + "／旧表B=" + x.bOld));
+        });
+      }
+      if (r.bei.house) L.push("　住宅部分：BEI≦1.0" + (r.bei.house.skinExempt ? "（外皮基準は要確認）" : r.bei.house.ua !== undefined || r.bei.house.eta !== undefined ? "、外皮 UA≦" + (r.bei.house.ua === null ? "なし" : r.bei.house.ua) + "・ηAC≦" + (r.bei.house.eta === null ? "なし" : r.bei.house.eta) : "、外皮は地域区分で決まる"));
+    }
+    var d = r.deadlines;
+    if (d && !d.wait) {
+      if (d.adjust) L.push("④ 期限：" + d.adjustText);
+      else {
+        L.push("④ 期限（目安）：確認審査の末日 " + fmtDate(d.last) + "／通知書の提出期限 " + fmtDate(d.deadline));
+        if (!d.docOnly) L.push("　適判を出す日の目安：通常 " + fmtDate(d.normal) + "／最悪（延長42日） " + fmtDate(d.worst));
+        Object.keys(d.holidays).forEach(function (k) {
+          var nm = { last: "審査の末日", deadline: "提出期限", normal: "通常の目安", worst: "最悪の目安", notice: "通知期限", maxExt: "延長最大" }[k];
+          L.push("　※" + nm + "は" + d.holidays[k].name + "に当たります（窓口の扱いを確認してください）");
+        });
+      }
+    }
+    var cf = r.flags.filter(function (f) { return f.level === "confirm"; });
+    if (cf.length) {
+      L.push("【要確認】");
+      cf.forEach(function (f) { L.push("・" + f.title + "：" + f.text + "（確認先：" + f.who + "）"); });
+    }
+    L.push("※このツールの結果は目安です。最終的な判断は、確認をする機関・所管行政庁・判定機関に確認してください。");
+    return L.join("\n");
+  }
+  function minorText(r) {
+    if (!r || !r.ok) return "";
+    var L = ["【軽微変更の判定（目安）】", "結果：" + r.label, "　" + r.reason];
+    if (r.docs && r.docs.length) L.push("必要な書類：" + r.docs.join("、"));
+    if (r.margin) L.push("余裕：B適用後 " + r.margin.afterPct + "%／B適用前 " + r.margin.beforePct + "%");
+    var cf = r.flags.filter(function (f) { return f.level === "confirm"; });
+    if (cf.length) {
+      L.push("【要確認】");
+      cf.forEach(function (f) { L.push("・" + f.title + "：" + f.text + "（確認先：" + f.who + "）"); });
+    }
+    L.push("※このツールの結果は目安です。最終的な判断は、判定機関などに確認してください。");
+    return L.join("\n");
+  }
+
+  return {
+    judge: judge, judgeMinor: judgeMinor, deadlines: deadlines, holidayInfo: holidayInfo, addDays: addDays, beiB: beiB, kakuninNo: kakuninNo,
+    toText: toText, minorText: minorText, fmtDate: fmtDate, fmtNum: fmtNum, normalize: norm,
+    REGIONS: REGIONS, USES: USES, USE_NOTE: USE_NOTE, USE_OTHER: OTHER, MINOR_KINDS: MINOR_KINDS, FUTURE: FUTURE
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "energy-code-compliance-calculator:v1"; /* localStorage のキーはツール名で始める */
+  var $ = function (id) { return document.getElementById(id); };
+  var MAIN_IDS = ["work", "start", "submit", "area", "hasOpen", "openArea", "openOpening", "openNoPartition", "total", "stories", "inArea", "structure",
+    "special200", "loft", "otherBuildings", "useType", "exemptKind", "exemptMixed", "sharedUse", "region", "method", "climate", "perfEval", "longLife",
+    "houseOnlyPart", "architect", "deemed", "by", "receipt"];
+  var MINOR_IDS = ["mTarget", "mExcluded", "mFrom", "mTo", "mInRange", "mImprove", "mCogen", "mDesign", "mStd", "mB", "mKind", "mPct", "mRecalc"];
+  var NOT_BUILD = ["用途変更", "大規模修繕", "大規模模様替"];
+  var WORK_HINT = {
+    "新築": "新築は、建築物の全体で考えます。",
+    "増築": "増築は、増築する部分の床面積で適合義務を判定します。延べ面積は増築後の合計です。",
+    "改築": "改築は、改築する部分の床面積で適合義務を判定します。延べ面積は改築後の合計です。",
+    "移転": "移転の扱いは、資料で確認できていないため、要確認として表示します。",
+    "用途変更": "用途変更だけの工事は、適合義務の対象になりません。",
+    "大規模修繕": "大規模の修繕だけの工事は、適合義務の対象になりません。",
+    "大規模模様替": "大規模の模様替だけの工事は、適合義務の対象になりません。"
+  };
+  var EXCL = {
+    "": "含まない", "用途変更": "用途の変更",
+    "評価方法変更": "評価方法の変更（イ⇔ロ、住宅の計算方法の変更など）",
+    "モデル建物変更": "モデル建物（モデル建物法）の変更", "BEST変更": "BESTとイ・ロの間の変更"
+  };
+  var usesState = [{ use: "事務所等", area: "" }];
+  var lastMain = "", lastMinor = "";
+  var activeTab = "main";
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function nw(s) { return '<span class="nw">' + esc(s) + "</span>"; }
+  function dt(iso) { return nw(C.fmtDate(iso)); }
+  function isHidden(el) { return !!(el && el.closest("[hidden]")); }
+  function val(id) { var el = $(id); return el.type === "checkbox" ? el.checked : el.value; }
+  /** 見えている欄だけの値を使う（隠れた欄の古い入力が結果に影響しないように） */
+  function vis(id, empty) { return isHidden($(id)) ? empty : val(id); }
+
+  /* ---------- 用途の行 ---------- */
+  function renderUses() {
+    var h = "";
+    usesState.forEach(function (u, i) {
+      var opts = C.USES.map(function (x) { return '<option value="' + esc(x) + '"' + (x === u.use ? " selected" : "") + ">" + esc(x === C.USE_OTHER ? x : x + "（" + C.USE_NOTE[x] + "）") + "</option>"; }).join("");
+      h += '<div class="urow"><select class="uSel" data-i="' + i + '" aria-label="用途 ' + (i + 1) + '">' + opts + "</select>" +
+        '<input class="uArea" data-i="' + i + '" type="text" inputmode="decimal" autocomplete="off" placeholder="㎡" aria-label="用途 ' + (i + 1) + ' の床面積（㎡）" value="' + esc(u.area) + '">' +
+        '<button type="button" class="btn x uDel" data-i="' + i + '" aria-label="用途 ' + (i + 1) + ' を削除"' + (usesState.length < 2 ? " disabled" : "") + '>×</button>' +
+        '<p class="err" id="use-err-' + i + '" role="alert" hidden></p></div>';
+    });
+    $("usesList").innerHTML = h;
+    $("addUse").disabled = usesState.length >= 8;
+  }
+  $("usesList").addEventListener("input", function (e) {
+    var el = e.target, i = +el.getAttribute("data-i");
+    if (el.classList.contains("uArea")) usesState[i].area = el.value;
+  });
+  $("usesList").addEventListener("change", function (e) {
+    var el = e.target, i = +el.getAttribute("data-i");
+    if (el.classList.contains("uSel")) usesState[i].use = el.value;
+  });
+  $("usesList").addEventListener("click", function (e) {
+    var el = e.target.closest(".uDel");
+    if (!el || usesState.length < 2) return;
+    usesState.splice(+el.getAttribute("data-i"), 1);
+    renderUses(); update();
+  });
+  $("addUse").addEventListener("click", function () {
+    if (usesState.length < 8) { usesState.push({ use: "事務所等", area: "" }); renderUses(); update(); }
+  });
+
+  /* ---------- 入力の読み取り ---------- */
+  function collect() {
+    var r = {};
+    MAIN_IDS.forEach(function (id) { r[id] = vis(id, $(id).type === "checkbox" ? false : (id === "by" ? "建築主事等" : "")); });
+    r.uses = isHidden($("usesBox")) ? [] : usesState.map(function (u) { return { use: u.use, area: u.area }; });
+    if (isHidden($("buildFields"))) { r.area = ""; }
+    return r;
+  }
+  function toFlt(id) { var n = parseFloat(C.normalize($(id).value)); return isNaN(n) ? null : n; }
+
+  /* ---------- 欄の出し分け ---------- */
+  function updateVis() {
+    var w = $("work").value, notBuild = NOT_BUILD.indexOf(w) >= 0, ut = $("useType").value;
+    $("work-hint").textContent = WORK_HINT[w] || "";
+    $("buildFields").hidden = notBuild;
+    $("submitField").hidden = notBuild;
+    $("openBox").hidden = !$("hasOpen").checked;
+    $("usesBox").hidden = ut === "住宅";
+    $("usesLab").textContent = ut === "複合" ? "非住宅部分の用途と床面積（㎡）" : "非住宅部分の用途と床面積（㎡）";
+    $("usesHint").textContent = ut === "複合" ? "複合建築物は、非住宅部分の用途ごとの床面積を入れてください。" : "用途が1つで面積が空なら、建築に係る部分の面積を使います。";
+    $("sharedRow").hidden = ut !== "複合";
+    $("houseBox").hidden = ut === "非住宅";
+    $("newOnlyBox").hidden = w !== "新築" || ut === "複合";
+    $("houseOnlyRow").hidden = !(ut === "複合" && w !== "新築");
+    $("exemptMixedRow").hidden = $("exemptKind").value === "";
+    var st = C.normalize($("stories").value), oneStory = st === "" || st === "1";
+    $("loftRow").hidden = !oneStory;
+    var tot = toFlt("total"); if (tot === null && w === "新築") tot = toFlt("area");
+    $("architectField").hidden = !(oneStory && $("inArea").value !== "out" && !$("special200").checked && (tot === null || tot <= 200.1));
+    $("special200Row").hidden = false;
+    // 軽微変更
+    var tg = $("mTarget").value, house = tg === "住宅";
+    $("mHouseBox").hidden = !house;
+    var std = !house || ($("mFrom").value === "標準計算" && $("mTo").value === "標準計算");
+    $("mGeneral").hidden = !std;
+    $("mBBox").hidden = !std || $("mImprove").checked || $("mInRange").checked || $("mCogen").checked;
+  }
+  function fillMinorSelects() {
+    var tg = $("mTarget").value, keys = tg === "住宅" ? ["", "用途変更", "評価方法変更"] : ["", "用途変更", "評価方法変更", "モデル建物変更", "BEST変更"];
+    var cur = $("mExcluded").value;
+    $("mExcluded").innerHTML = keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === cur ? " selected" : "") + ">" + esc(EXCL[k]) + "</option>"; }).join("");
+    if (!$("mKind").options.length) {
+      var h = '<option value="">選んでください</option>';
+      Object.keys(C.MINOR_KINDS).forEach(function (k) { h += '<option value="' + esc(k) + '">' + esc(C.MINOR_KINDS[k].label) + "</option>"; });
+      $("mKind").innerHTML = h;
+    }
+    var kd = C.MINOR_KINDS[$("mKind").value];
+    $("mPctLab").textContent = kd ? "変更の大きさ（" + kd.unit + "）" : "変更の大きさ（%）";
+    $("mPct-hint").textContent = kd ? "許容は " + C.fmtNum(kd.allow) + kd.unit + " 以内です。下がる・増える量を、0以上の数で入れます。" : "下がる・増える量を、0以上の数で入れます。";
+  }
+
+  /* ---------- 結果の部品 ---------- */
+  function flagHtml(f) {
+    if (f.level === "confirm") {
+      return '<div class="flag"><p class="ft">要確認：' + esc(f.title) + "</p><p>" + esc(f.text) + '</p><p class="who">確認先：' + esc(f.who) + "</p></div>";
+    }
+    return '<div class="note"><p><b>' + esc(f.title) + "</b>：" + esc(f.text) + '</p><p class="who">確認先：' + esc(f.who) + "</p></div>";
+  }
+  function flagsOf(r, card) { return r.flags.filter(function (f) { return f.card === card; }).map(flagHtml).join(""); }
+  function hasConfirm(r, card) { return r.flags.some(function (f) { return f.card === card && f.level === "confirm"; }); }
+  function card(style, badge, bstyle, title, inner) {
+    return '<details class="rc s-' + style + '" open><summary><span class="badge b-' + bstyle + '">' + esc(badge) + "</span><span>" + esc(title) + '</span></summary><div class="inner">' + inner + "</div></details>";
+  }
+  var OB_STYLE = { yes: "info", no: "gray", old: "gray", confirm: "warn" };
+  var TEK_STYLE = { need: ["info", "適判が必要"], unneeded: ["ok", "適判は不要"], omit: ["ok", "適判を省略できる"], deemed: ["ok", "みなしで提出"], confirm: ["warn", "要確認"], na: ["gray", "対象外"], wait: ["gray", "入力待ち"] };
+
+  function beiHtml(r) {
+    var b = r.bei, h = "";
+    if (b.rows.length || b.house === null) {
+      if (!b.rows.length) h += '<p class="hint">非住宅部分の用途と床面積を入れると、係数Bが出ます。</p>';
+      else {
+        var cap = b.table === "new" ? "適用する表：2026年4月1日以降に適判を提出する場合（300㎡以上が用途別、300㎡未満は1.0）"
+          : b.table === "old" ? "適用する表：2026年3月31日以前に適判を提出する場合（2,000㎡以上が用途別、2,000㎡未満は1.0）"
+            : "適判の提出予定日が未入力のため、新旧の表の両方を示します。";
+        h += '<p>非住宅部分の床面積合計：<span class="val nw">' + esc(C.fmtNum(b.nonresTotal)) + "㎡</span></p><p class=\"basis\">" + esc(cap) + "</p>";
+        h += '<table class="tbl"><thead><tr><th>用途</th><th class="num">面積</th>' + (b.bothTables ? '<th class="num">新表のB</th><th class="num">旧表のB</th>' : '<th class="num">係数B</th>') + "</tr></thead><tbody>";
+        b.rows.forEach(function (x) {
+          var other = x.use === C.USE_OTHER;
+          h += "<tr><td>" + esc(x.use) + '</td><td class="num">' + nw(C.fmtNum(x.area) + "㎡") + "</td>" +
+            (b.bothTables ? '<td class="num val">' + (other ? "要確認" : nw(x.bNew.toFixed(2))) + '</td><td class="num val">' + (other ? "要確認" : nw(x.bOld.toFixed(2))) + "</td>"
+              : '<td class="num val">' + (other ? "要確認" : nw(x.b.toFixed(2))) + "</td>") + "</tr>";
+        });
+        h += "</tbody></table>";
+        h += '<p class="basis">基準一次エネルギー消費量 ＝ ｛(空調＋換気＋照明＋給湯＋昇降機)×B＋その他｝。「その他」にはBを掛けません。複数の用途は、用途ごとにBを使って合計し、面積の加重平均にはしません。設計値が基準値以下ならBEI基準に適合です。</p>';
+      }
+    }
+    if (b.house) {
+      var hs = b.house;
+      h += '<p>住宅部分：<span class="val nw">BEI ≦ 1.0</span>（設計一次エネルギーが基準以下）</p>';
+      if (hs.skinExempt) h += '<p class="basis">気候風土適応住宅の場合、外皮基準は適用されない見込みです（下の要確認を見てください）。</p>';
+      h += '<table class="tbl"><thead><tr><th>地域区分</th><th class="num">UA（W/㎡K）以下</th><th class="num">ηAC 以下</th></tr></thead><tbody>';
+      C.REGIONS.forEach(function (x) {
+        h += '<tr' + (hs.region === x.g && !hs.skinExempt ? ' class="on"' : "") + "><td>" + x.g + '地域</td><td class="num">' + (x.ua === null ? "なし" : nw(x.ua.toFixed(2))) + '</td><td class="num">' + (x.eta === null ? "なし" : nw(x.eta.toFixed(1))) + "</td></tr>";
+      });
+      h += "</tbody></table>";
+      if (!hs.region) h += '<p class="hint">地域区分を選ぶと、該当する行が強調されます。</p>';
+      if (hs.zoukai) h += '<p class="basis">増築・改築の住宅は、外皮の評価は仕様基準のみを選べます。</p>';
+    }
+    if (r.tekihan.state === "unneeded" || r.tekihan.state === "omit" || r.tekihan.state === "deemed") h += '<p class="basis">適判が不要・省略でも、基準への適合は必要です。</p>';
+    return h;
+  }
+  function dlRows(d, rows) {
+    return '<dl class="dl">' + rows.map(function (x) {
+      var hi = d.holidays[x[2]];
+      return "<dt>" + esc(x[0]) + "</dt><dd>" + dt(x[1]) + (hi ? "<small>" + esc(hi.name) + "に当たります。窓口の扱いを確認してください</small>" : "") + "</dd>";
+    }).join("") + "</dl>";
+  }
+  function dlHtml(r) {
+    var d = r.deadlines, h = "";
+    if (d.wait) {
+      return '<p class="hint">確認申請の受理予定日を入れると、審査期間の末日・通知書の提出期限・適判を出す日の目安が出ます。</p><p class="basis">適判は、提出から14日以内に結果が出ます。延長は28日の範囲内で、合計は42日までです。確認の審査は、2号が35日、3号が7日です。</p>' + flagsOf(r, "dl");
+    }
+    if (d.adjust) {
+      h += "<p>" + esc(d.adjustText) + "</p>";
+    } else {
+      var rows = [];
+      rows.push(["確認の審査期間（" + d.days + "日）の末日", d.last, "last"]);
+      rows.push(["通知書の提出期限（末日の3日前）", d.deadline, "deadline"]);
+      if (!d.docOnly) {
+        rows.push(["適判を出す日の目安：通常（結果まで14日）", d.normal, "normal"]);
+        rows.push(["適判を出す日の目安：最悪（延長して42日）", d.worst, "worst"]);
+      }
+      if (d.notice) {
+        rows.push(["提出予定日からの結果期限（14日）", d.notice, "notice"]);
+        rows.push(["延長した場合の最大（42日）", d.maxExt, "maxExt"]);
+      }
+      h += dlRows(d, rows);
+      if (d.docOnly) h += "<p>評価書・認定通知書などは、この提出期限までに、確認をする建築主事等へ出します。</p>";
+      if (d.worstBeforeReceipt) h += '<div class="flag"><p class="ft">適判を先に出す必要があります</p><p>最悪の目安が、確認申請の受理予定日より前です。余裕をみるなら、確認申請より先に適判を提出する必要があります。</p></div>';
+      if (d.noticeLate) h += '<div class="flag"><p class="ft">間に合わない可能性があります</p><p>通常の14日でも、結果の期限が通知書の提出期限より後になります。提出日を早めてください。</p></div>';
+      else if (d.maxExtLate) h += '<div class="flag"><p class="ft">延長されると間に合わない可能性があります</p><p>14日で結果が出れば間に合いますが、28日延長されると提出期限を過ぎます。</p></div>';
+    }
+    if (d.adjust && d.notice) {
+      h += dlRows(d, [["提出予定日からの結果期限（14日）", d.notice, "notice"], ["延長した場合の最大（42日）", d.maxExt, "maxExt"]]);
+    }
+    h += '<p class="basis">確認の審査期間が35日の範囲で延長された場合は、延長後の末日の3日前が提出期限になります。国・都道府県などが行う適判（法12条）の期限は別に定められています。手数料は、申請先ごとに異なるため金額を出していません。申請先の手数料表で確認してください。</p>';
+    return h + flagsOf(r, "dl");
+  }
+  function mainHtml(r) {
+    var h = "", ob = r.obligation, tk = r.tekihan;
+    r.flags.filter(function (f) { return f.card === "top"; }).forEach(function (f) { h += flagHtml(f); });
+    var obBadge = ob.state === "yes" ? "info" : ob.state === "confirm" ? "warn" : "gray";
+    h += card(OB_STYLE[ob.state], ob.label, obBadge, "① 省エネ基準の適合義務",
+      "<p>" + esc(ob.reason) + "</p>" + (ob.state !== "old" && ob.state !== "confirm" && r.obligation.effArea ? '<p>算定する床面積：<span class="val nw">' + esc(C.fmtNum(ob.effArea)) + "㎡</span></p>" : "") +
+      '<p class="basis">根拠：' + esc(ob.basis) + "</p>" + flagsOf(r, "ob"));
+    var ts = TEK_STYLE[tk.state], tstyle = ts[0], tbadge = ts[1];
+    if (tstyle === "ok" && hasConfirm(r, "tek")) { tstyle = "warn"; tbadge += "・要確認あり"; }
+    h += card(tstyle, tbadge, tstyle, "② 適判（省エネ適合性判定）の要否",
+      '<p class="big">' + esc(tk.label) + "</p><p>" + esc(tk.reason) + "</p>" + (tk.basis ? '<p class="basis">根拠：' + esc(tk.basis) + "</p>" : "") + flagsOf(r, "tek"));
+    if (r.bei) h += card("info", "計算結果", "info", "③ 適用されるBEI基準・外皮基準", beiHtml(r) + flagsOf(r, "bei"));
+    if (r.deadlines) h += card("info", "目安", hasConfirm(r, "dl") ? "warn" : "info", "④ 審査期間と提出期限", dlHtml(r));
+    var fu = '<ul>' + r.future.map(function (f) { return "<li><b>" + esc(f.title) + "</b>：" + esc(f.text) + "（設定値の更新日：" + esc(f.updated) + "）</li>"; }).join("") + "</ul>";
+    h += card("gray", "参考", "gray", "将来の制度（確定値ではありません）", fu);
+    return h;
+  }
+
+  function showErrors(errs, ids) {
+    ids.forEach(function (id) {
+      var el = $(id), er = $(id + "-err");
+      if (!el || !er) return;
+      var e = errs[id];
+      er.textContent = e ? e.error + e.fix : "";
+      er.hidden = !e;
+      if (e) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+    });
+  }
+
+  /* ---------- 描画 ---------- */
+  function renderMain() {
+    var r = C.judge(collect());
+    showErrors(r.errors || {}, ["start", "submit", "area", "openArea", "openOpening", "total", "stories", "receipt"]);
+    usesState.forEach(function (u, i) {
+      var e = r.errors && r.errors["use" + i], p = $("use-err-" + i);
+      if (p) { p.textContent = e ? e.error + e.fix : ""; p.hidden = !e; }
+    });
+    var box = $("res");
+    if (!r.ok) {
+      box.innerHTML = '<div class="note"><p>' + (r.empty ? "建築に係る部分の床面積を入れると、結果がここに出ます。" : "赤字の入力を直すと、結果が出ます。") + "</p></div>";
+      $("mainActions").hidden = true; lastMain = "";
+      return;
+    }
+    box.innerHTML = mainHtml(r);
+    lastMain = C.toText(r);
+    $("mainActions").hidden = false;
+  }
+
+  function minorHtml(r) {
+    var st = r.state || "info", b = st === "ok" ? "ok" : st === "warn" ? "warn" : "info", h = "";
+    h += '<p class="big">' + esc(r.label) + "</p><p>" + esc(r.reason) + "</p>";
+    if (r.docs && r.docs.length) h += "<p>必要な書類：</p><ul>" + r.docs.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    if (r.route === "C") h += "<p>軽微変更該当証明書は、完了検査の申請前に取得します。</p>";
+    if (r.route === "plan" || r.route === "C-or-plan") h += '<p class="basis">計画変更は、工事に着手する前に、変更後の適合判定通知書を受けます。</p>';
+    if (r.margin) {
+      var m = r.margin;
+      h += '<table class="tbl"><thead><tr><th>基準値の取り方</th><th class="num">基準</th><th class="num">余裕</th><th>10%以上</th></tr></thead><tbody>' +
+        '<tr class="on"><td>B係数を掛けた後（判定に使用）</td><td class="num">' + nw(C.fmtNum(m.stdAfter)) + '</td><td class="num">' + nw(m.afterPct + "%") + "</td><td>" + (m.afterOk ? "○" : "×") + "</td></tr>" +
+        "<tr><td>B係数を掛ける前（参考）</td><td class=\"num\">" + nw(C.fmtNum(m.stdBefore)) + '</td><td class="num">' + nw(m.beforePct + "%") + "</td><td>" + (m.beforeOk ? "○" : "×") + "</td></tr></tbody></table>";
+    }
+    if (r.needInput && r.route !== "A" && r.route !== "none") h += '<p class="hint">ルートBを調べるには、設計・基準の一次エネ、変更の項目と大きさを入れてください。</p>';
+    r.flags.forEach(function (f) { h += flagHtml(f); });
+    return card(st === "ok" ? "ok" : st === "warn" ? "warn" : "info", r.route === "none" ? "手続き不要" : r.route.indexOf("house") === 0 ? "住宅" : "ルート " + r.route.replace("C-or-plan", "C／計画変更").replace("plan", "計画変更"), b, "軽微変更の判定", h);
+  }
+  function renderMinor() {
+    var d = {
+      target: val("mTarget"), excluded: val("mExcluded"), houseFrom: vis("mFrom", ""), houseTo: vis("mTo", ""), inRange: vis("mInRange", false),
+      improve: vis("mImprove", false), cogen: vis("mCogen", false), designE: vis("mDesign", ""), stdE: vis("mStd", ""), bCoef: vis("mB", ""),
+      changeKind: vis("mKind", ""), changePct: vis("mPct", ""), recalcOK: vis("mRecalc", false)
+    };
+    if (isHidden($("mBBox"))) { d.designE = ""; d.stdE = ""; d.bCoef = ""; d.changeKind = ""; d.changePct = ""; }
+    var touched = d.excluded || d.inRange || d.improve || d.cogen || d.recalcOK || d.designE || d.stdE || d.changePct || (d.target === "住宅" && (d.houseFrom || d.houseTo));
+    var r = C.judgeMinor(d);
+    showErrors(r.errors ? { mDesign: r.errors.designE, mStd: r.errors.stdE, mB: r.errors.bCoef, mPct: r.errors.changePct } : {}, ["mDesign", "mStd", "mB", "mPct"]);
+    var box = $("mres");
+    if (!touched || r.empty) {
+      box.innerHTML = '<div class="note"><p>上の項目を選ぶと、軽微変更の判定がここに出ます。</p></div>';
+      $("minorActions").hidden = true; lastMinor = "";
+      return;
+    }
+    if (!r.ok) { box.innerHTML = '<div class="note"><p>赤字の入力を直すと、結果が出ます。</p></div>'; $("minorActions").hidden = true; lastMinor = ""; return; }
+    box.innerHTML = minorHtml(r);
+    lastMinor = C.minorText(r);
+    $("minorActions").hidden = false;
+  }
+
+  /* ---------- 保存と復元 ---------- */
+  function save() {
+    try {
+      var o = { tab: activeTab, uses: usesState };
+      MAIN_IDS.concat(MINOR_IDS).forEach(function (id) { o[id] = val(id); });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!o) return;
+      if (Array.isArray(o.uses) && o.uses.length) usesState = o.uses.slice(0, 8).map(function (u) { return { use: String(u.use || "事務所等"), area: String(u.area || "") }; });
+      MAIN_IDS.concat(MINOR_IDS).forEach(function (id) {
+        if (!(id in o)) return;
+        var el = $(id);
+        if (el.type === "checkbox") el.checked = !!o[id];
+        else if (typeof o[id] === "string") { el.value = o[id]; }
+      });
+      if (o.tab === "minor") activeTab = "minor";
+    } catch (e) {}
+  }
+
+  function setTab(t) {
+    activeTab = t;
+    var main = t === "main";
+    $("tab-main").setAttribute("aria-selected", main ? "true" : "false");
+    $("tab-minor").setAttribute("aria-selected", main ? "false" : "true");
+    $("panel-main").hidden = !main; $("res").hidden = !main; $("mainActions").hidden = !main || !lastMain;
+    $("panel-minor").hidden = main; $("mres").hidden = main; $("minorActions").hidden = main || !lastMinor;
+  }
+  function update() {
+    updateVis(); fillMinorSelects(); updateVis();
+    renderMain(); renderMinor();
+    setTab(activeTab);
+    save();
+  }
+
+  function copy(text, btn) {
+    if (!text) return;
+    function done() { var o = btn.getAttribute("data-label"); btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = o; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  $("copyMain").setAttribute("data-label", "結果をコピー");
+  $("copyMinor").setAttribute("data-label", "結果をコピー");
+  $("copyMain").addEventListener("click", function () { copy(lastMain, $("copyMain")); });
+  $("copyMinor").addEventListener("click", function () { copy(lastMinor, $("copyMinor")); });
+  $("reset").addEventListener("click", function () {
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    MAIN_IDS.concat(MINOR_IDS).forEach(function (id) {
+      var el = $(id);
+      if (el.type === "checkbox") el.checked = false;
+      else if (el.tagName === "SELECT") el.selectedIndex = 0;
+      else el.value = "";
+    });
+    $("by").value = "建築主事等";
+    usesState = [{ use: "事務所等", area: "" }];
+    renderUses(); update();
+  });
+  $("tab-main").addEventListener("click", function () { setTab("main"); save(); });
+  $("tab-minor").addEventListener("click", function () { setTab("minor"); save(); });
+  ["panel-main", "panel-minor"].forEach(function (id) {
+    $(id).addEventListener("input", update);
+    $(id).addEventListener("change", update);
+  });
+
+  fillMinorSelects();
+  load();
+  renderUses();
+  update();
+})();
+</script>
+</body>
+</html>
