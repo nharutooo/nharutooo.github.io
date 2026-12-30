@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>フロン点検 期限・算定漏えい量計算｜7.5kW・50kW判定（無料）</title>
+<meta name="description" content="フロン排出抑制法の簡易点検（3か月）・定期点検（1年・3年）の次回期限を複数系統で一括計算。7.5kW・50kW判定、冷媒別の算定漏えい量と1,000t-CO2の報告判定、報告期限まで。要確認点は確認先つき。">
+<link rel="canonical" href="https://nhonyx.com/fluorocarbon-inspection-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="フロン排出抑制法 点検期限・算定漏えい量計算">
+<meta property="og:description" content="フロン排出抑制法の簡易点検（3か月）・定期点検（1年・3年）の次回期限を複数系統で一括計算。7.5kW・50kW判定、冷媒別の算定漏えい量と1,000t-CO2の報告判定、報告期限まで。要確認点は確認先つき。">
+<meta property="og:url" content="https://nhonyx.com/fluorocarbon-inspection-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #9a4a00; --warn-bg: #fff3e0; --warn-line: #f0b86b;
+    --mute: #5b6470; --mute-bg: #eceff2; --soon: #8a5a00; --soon-bg: #fff4cc; --soon-line: #e3b505;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b2f22; --warn: #fdba74; --warn-bg: #3a2a14; --warn-line: #7a5420;
+      --mute: #a4acb6; --mute-bg: #2a2f35; --soon: #fde68a; --soon-bg: #3a3314; --soon-line: #8a7a20;
+    }
+  }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+  .card > h2 { font-size: 19px; margin: 0 0 4px; line-height: 1.4; }
+  .card > .sec-note { font-size: 14px; color: var(--sub); margin: 0 0 12px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input, select {
+    width: 100%; max-width: 100%; min-width: 0; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; padding-right: 14px; }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1.5l6 6 6-6' fill='none' stroke='%237a838e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  input:disabled { opacity: .5; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 8px 0 0; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+  .grid .full { grid-column: 1 / -1; }
+  .item { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 6px; margin: 0 0 12px; background: var(--card); }
+  .item-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+  .item-h b { font-size: 16px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.quiet { border-color: var(--line); color: var(--sub); }
+  .btn.sm { padding: 4px 12px; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .outs { margin: 0 0 12px; }
+  .outrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .outrow .unit { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+  .outrow .unit input { flex: 1 1 auto; }
+  .outrow .u { flex: none; color: var(--sub); }
+  .outrow .x { flex: none; width: 44px; padding: 0; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; min-height: 44px; padding: 8px 0; margin: 0; cursor: pointer; }
+  .opt input { width: 24px; min-height: 24px; height: 24px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+  .opt small { display: block; color: var(--sub); font-size: 14px; font-weight: 400; line-height: 1.5; }
+  .rbox { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 14px; }
+  .rhead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .rhead h2 { font-size: 19px; margin: 0; line-height: 1.4; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .empty { color: var(--sub); margin: 4px 0 0; }
+  .sumline { background: var(--accent-weak); border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; font-size: 16px; }
+  .sres { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; padding: 12px 14px; margin: 0 0 12px; }
+  .sres.lv-over { border-left-color: var(--err); }
+  .sres.lv-soon { border-left-color: var(--soon-line); }
+  .sres.lv-ok { border-left-color: var(--ok); }
+  .sres.lv-none { border-left-color: var(--line); }
+  .sres h3 { font-size: 17px; margin: 0 0 4px; line-height: 1.5; }
+  .sres .meta { font-size: 14px; color: var(--sub); margin: 0 0 8px; }
+  .due { border-top: 1px solid var(--line); padding: 8px 0; }
+  .due:first-of-type { border-top: 0; }
+  .due .dh { font-size: 14px; color: var(--sub); }
+  .due .dl { display: block; font-size: 14px; font-weight: 500; color: var(--sub); line-height: 1.5; }
+  .due .dd { font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .due .ds { font-size: 14px; color: var(--sub); margin: 2px 0 0; }
+  .due.lv-over .dd { color: var(--err); }
+  .due.lv-soon .dd { color: var(--soon); }
+  .bd { display: inline-block; font-size: 13px; font-weight: 700; line-height: 1.4; padding: 2px 10px; border-radius: 999px; margin: 0 6px 0 0; vertical-align: middle; white-space: nowrap; }
+  .bd.ok { background: var(--ok-bg); color: var(--ok); }
+  .bd.over { background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
+  .bd.soon { background: var(--soon-bg); color: var(--soon); border: 1px solid var(--soon-line); }
+  .bd.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .bd.info { background: var(--accent-weak); color: var(--accent); }
+  .bd.mute { background: var(--mute-bg); color: var(--mute); }
+  .bd.rep { background: var(--accent); color: var(--card); font-size: 15px; padding: 3px 14px; }
+  .core { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+  .core b { color: var(--warn); }
+  .core p { margin: 4px 0 0; font-size: 15px; }
+  .core .who { font-size: 14px; }
+  .gray { background: var(--mute-bg); border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: 14px; color: var(--sub); }
+  .gray p { margin: 4px 0; }
+  details.fold { margin: 10px 0 0; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--card); }
+  details.fold > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  details.fold .in { padding: 0 0 12px; font-size: 15px; color: var(--sub); }
+  details.fold .in p { margin: 6px 0; }
+  .dt { white-space: nowrap; }
+  .big { background: var(--accent-weak); border-radius: 12px; padding: 12px 14px; margin: 8px 0; overflow-wrap: anywhere; }
+  .big .bl { font-size: 14px; color: var(--sub); }
+  .big .bv { font-size: 32px; font-weight: 700; line-height: 1.3; }
+  .big.rep { background: var(--accent); color: var(--card); }
+  .big.rep .bl { color: var(--card); opacity: .9; }
+  .bk { list-style: none; padding: 0; margin: 8px 0; }
+  .bk li { border-top: 1px solid var(--line); padding: 8px 0; font-size: 15px; }
+  .bk li:first-child { border-top: 0; }
+  .bk .t { font-weight: 700; }
+  .line { margin: 6px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; }
+  .text a { color: var(--accent); display: inline-block; padding: 4px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .big .bv { font-size: 28px; }
+    .item { padding: 12px 12px 4px; }
+    .rbox { padding: 14px; }
+    select { font-size: 16px; padding-left: 12px; padding-right: 40px; background-position: right 16px center; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>フロン排出抑制法 点検期限・算定漏えい量計算</h1>
+  <p class="lead">空調・冷凍冷蔵機器を系統ごとに入れると、7.5kW・50kWの判定と次回の簡易点検・定期点検の期限、冷媒別の算定漏えい量と1,000t-CO2の報告判定を一画面で出します。</p>
+
+  <section class="card" aria-labelledby="sys-heading">
+    <h2 id="sys-heading">① 機器（系統）ごとの点検</h2>
+    <p class="sec-note">同じ冷媒系統ごとに1つのカードを作ります。判定に必要なのは圧縮機の出力と、設置日または前回の点検日です。</p>
+    <div class="field">
+      <label for="today">今日の日付（残日数の基準）</label>
+      <input id="today" type="date">
+    </div>
+    <div id="sys-list"></div>
+    <button type="button" class="btn" id="add-sys">＋ 系統を追加</button>
+  </section>
+
+  <section class="rbox" aria-labelledby="res-sys-h">
+    <div class="rhead"><h2 id="res-sys-h">点検期限の結果</h2></div>
+    <div id="res-sys" aria-live="polite"><p class="empty">系統の出力と日付を入れると、ここに結果が出ます。</p></div>
+  </section>
+
+  <section class="card" aria-labelledby="leak-heading">
+    <h2 id="leak-heading">② 算定漏えい量（フロン類の整備時の充塡・回収）</h2>
+    <p class="sec-note">法人が管理する全ての第一種特定製品の、1年度分の整備時の充塡量と回収量を冷媒ごとに入れます（点検の対象でない小型機器も含みます）。</p>
+    <div class="field">
+      <label for="fy">実績年度（充塡した年度。4月〜翌3月）</label>
+      <select id="fy"></select>
+      <p class="hint" id="fy-hint"></p>
+    </div>
+    <div id="leak-list"></div>
+    <button type="button" class="btn" id="add-leak">＋ 冷媒の行を追加</button>
+  </section>
+
+  <section class="rbox" aria-labelledby="res-leak-h">
+    <div class="rhead"><h2 id="res-leak-h">算定漏えい量の結果</h2></div>
+    <div id="res-leak" aria-live="polite"><p class="empty">冷媒と充塡量・回収量を入れると、ここに結果が出ます。</p></div>
+  </section>
+
+  <section class="rbox" aria-labelledby="notes-h">
+    <div class="rhead"><h2 id="notes-h">全体のまとめ・注意</h2>
+      <button type="button" class="copy" id="copy" disabled>結果をまとめてコピー</button></div>
+    <div id="res-notes"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「系統を追加」で、冷媒系統ごとにカードを作ります。機器区分（空調／冷蔵・冷凍）と圧縮機の出力（銘板の定格出力・kW）を入れます。同じ系統に圧縮機が複数あれば「圧縮機を追加」で足し、二元系の冷凍機は「大きい方」を選びます。</li>
+      <li>設置日（試運転が後ならその日）、前回の簡易点検日、前回の定期点検日を入れます。点検の履歴がなければ設置日だけでも初回の期限が出ます。</li>
+      <li>算定漏えい量は、実績年度を選び、整備時に充塡・回収した冷媒の種類と量（kg）を行ごとに入れます。年度に合うGWPが自動で入ります。</li>
+      <li>結果の「期限超過」「残り30日以内」は色と文字で区別されます。「結果をまとめてコピー」で、要確認の点と確認先も含めた文章をコピーできます。</li>
+    </ol>
+    <p>入力例：空調 22.4kW・前回の定期点検 2024年6月3日 → 次回の定期点検は2027年6月30日まで。2025年度実績で R-410A 250kg と R-134a 400kg を充塡 → 算定漏えい量は1,000 t-CO2ちょうどで、報告の対象です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p><b>点検の頻度：</b>簡易点検はすべての管理第一種特定製品で3か月に1回以上です（出力は問いません）。定期点検は圧縮機の原動機の定格出力で決まり、空調は7.5kW以上50kW未満が3年に1回以上、50kW以上が1年に1回以上、冷蔵・冷凍機器は7.5kW以上が1年に1回以上です（告示別表2）。7.5kW未満は定期点検が不要で、簡易点検だけです。同じ冷媒系統の複数の圧縮機は出力を合計し、二元系の冷凍機は大きい方の出力で判定します。ガスヒートポンプなど内燃機関で駆動する機器は、内燃機関の定格出力で判定します。冷媒が自然循環する圧縮機のない機器は、定期点検の対象外です。</p>
+    <p><b>次回の期限：</b>前回の点検日が属する月の翌月1日から数え、3か月・1年・3年たった月の末日までに実施します（環境省・経産省のFAQ）。たとえば6月3日に簡易点検をしたなら、9月30日まで。定期点検を行った回は簡易点検を兼ねられるため、簡易点検の前回日には、前回の簡易点検日と前回の定期点検日の遅い方を使います。</p>
+    <p><b>算定漏えい量：</b>冷媒の種類ごとに（整備時の充塡量−整備時の回収量）×地球温暖化係数（GWP）を求め、トンに直して合計します。回収が充塡を上回って負になる場合も、そのまま合計します。年間の合計が1,000t-CO2以上の事業者は、毎年7月31日までに事業所管大臣へ報告します（命令の3条・4条）。報告書には小数点以下を切り捨てた整数を記入します。判定は切り捨てる前の値で行います。</p>
+    <p><b>計算例：</b>2025年度実績で R-410A を5kg充塡したとき、5×1,920÷1,000＝9.6 t-CO2です。2022年度実績なら旧GWPの2,090で10.45 t-CO2になります。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は目安です。法令の解釈や実施機関の判断が必要な点は、画面に「要確認」と確認先を表示します。最終的な判断は、都道府県や事業所管省庁などの公式の窓口で確かめてください。</li>
+      <li>初回の点検期限は、設置日から「3か月以内」などをどう数えるか公式資料に日単位の記載がありません。設置日の翌日から数えて3か月・1年・3年後の「同じ日」（応当日。民法の暦の数え方。例：4月10日設置の3か月以内は7月10日）を主に、前回点検日と同じ「翌月1日から数えて月末」の式を参考に並べています。応当日がない月は月末です。</li>
+      <li>報告期限の7月31日が土曜・日曜の年は、繰り延べの公式な記載が見つかっていません。前営業日までの提出をおすすめします。</li>
+      <li>算定漏えい量は、点検の対象でない機器も含む法人の全機器が対象です。入力した分だけの合計では、1,000t-CO2の判定が正しくならないことがあります。事業所ごと（特定事業所）の内訳や、フランチャイズなど連鎖化事業の本部報告は計算しません。</li>
+      <li>GWPは令和5年経済産業省・環境省告示第3号の値（2023年度実績以降）と、旧値（2022年度実績まで）を内蔵しています。表にない冷媒は手入力してください。将来の告示改正は反映されません。</li>
+      <li>家庭用として製造・販売された機器は、事務所で使っていても対象外です。管理者が契約によって所有者以外になる場合の判断は、このツールでは行いません。都道府県の条例による上乗せも、各担当窓口で確認してください。</li>
+      <li>入力した内容はブラウザの中だけで計算し、この端末のブラウザに保存します（外部には送信しません）。共用のパソコンでは、使い終わったら行を削除してください。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>フロンの簡易点検は何か月ごとに必要ですか？</h3>
+    <p>すべての管理第一種特定製品で3か月に1回以上です。前回の点検日の翌月1日から数えて、3か月たった月の末日までが期限です。定期点検を実施した場合は、簡易点検を兼ねられます。</p>
+    <h3>7.5kWと50kWの違いは何ですか？</h3>
+    <p>圧縮機の原動機の定格出力で、定期点検の有無と頻度が変わります。7.5kW未満は簡易点検のみ、空調で7.5kW以上50kW未満は3年に1回、空調で50kW以上と冷蔵・冷凍の7.5kW以上は1年に1回の定期点検が必要です。冷房能力（kW）ではなく、室外機の銘板などの定格出力を見てください。</p>
+    <h3>算定漏えい量が1,000t-CO2を超えたらどうなりますか？</h3>
+    <p>年間の算定漏えい量が1,000t-CO2以上の事業者は、翌年度の7月31日までに、事業所管大臣へ報告します。このツールは、冷媒ごとの合計と報告の要否、報告期限を表示します。</p>
+    <h3>報告期限の7月31日が土日のときはどうなりますか？</h3>
+    <p>繰り延べるという公式の記載は見つかっていません。このツールは7月31日を表示し、前営業日までの提出をおすすめしています。ヘルプデスクや事業所管省庁で確認してください。</p>
+    <h3>点検の記録はいつまで保存しますか？</h3>
+    <p>機器を廃棄するなどしてフロン類を引き渡した日から3年間、記録簿を保存します。引渡日を入れると、保存期限の目安を表示します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function blank(s) { return norm(s) === ""; }
+
+  /** 小数を「10^digits 倍の整数」で読む（浮動小数の誤差を避ける）。{ok,v} / {ok:false,empty} / {ok:false,error,fix} */
+  function parseScaled(s, digits, opt) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(-?)(\d*)(?:\.(\d*))?$/.exec(t);
+    if (!m || (m[2] === "" && (m[3] === undefined || m[3] === ""))) {
+      return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：7.5）。" };
+    }
+    var frac = m[3] || "";
+    if (frac.length > digits) {
+      return { ok: false, error: "小数の桁が多すぎます。", fix: "小数点以下" + digits + "桁までで入力してください。" };
+    }
+    while (frac.length < digits) frac += "0";
+    var v = Number(m[2] || "0") * Math.pow(10, digits) + Number(frac || "0");
+    if (m[1] === "-" && v !== 0) v = -v;
+    if (opt && opt.min !== undefined && v < opt.min) return { ok: false, error: opt.minMsg || "小さすぎます。", fix: opt.minFix || "" };
+    if (opt && opt.max !== undefined && v > opt.max) return { ok: false, error: opt.maxMsg || "大きすぎます。", fix: opt.maxFix || "" };
+    return { ok: true, v: v };
+  }
+
+  /** 10^digits 倍の整数 → 文字列（末尾の0を落とす。正確） */
+  function fmtScaled(n, digits) {
+    var neg = n < 0, a = Math.abs(n), p = Math.pow(10, digits);
+    var ip = Math.floor(a / p), fp = a - ip * p;
+    var f = String(fp);
+    while (f.length < digits) f = "0" + f;
+    f = f.replace(/0+$/, "");
+    return (neg && a > 0 ? "-" : "") + ip + (f ? "." + f : "");
+  }
+  function withCommas(text) {
+    var m = /^(-?)(\d+)(\.\d+)?$/.exec(text);
+    if (!m) return text;
+    return m[1] + m[2].replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (m[3] || "");
+  }
+
+  /* ---------- 日付（日付だけで数える。時差に頼らない） ---------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dim(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function iso(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+  function dayNum(s) { return Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000; }
+  function weekday(s) { return new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10))).getUTCDay(); }
+
+  function parseDate(s) {
+    var t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    t = t.replace(/\s/g, "");
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[年月\/.]/g, "-").replace(/日$/, "");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "「2026-06-03」のように、年・月・日で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1950 || y > 2100) return { ok: false, error: "年が範囲外です（" + y + "年）。", fix: "1950〜2100年の日付を入力してください。" };
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) {
+      return { ok: false, error: y + "年" + mo + "月" + d + "日は実在しない日付です。", fix: "月と日を確かめて入力してください（" + y + "年" + mo + "月は" + (mo >= 1 && mo <= 12 ? dim(y, mo) : 31) + "日までです）。" };
+    }
+    return { ok: true, iso: iso(y, mo, d), y: y, m: mo, d: d };
+  }
+
+  /** 応当日（応当日がなければその月の末日） */
+  function addMonthsCivil(s, n) {
+    var y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
+    var tot = y * 12 + (m - 1) + n, ny = Math.floor(tot / 12), nm = (tot % 12) + 1;
+    return iso(ny, nm, Math.min(d, dim(ny, nm)));
+  }
+  /** 前回点検日の翌月1日から数えて n か月後の月末（FAQ Q58）＝ 前回の月 + n か月の末日 */
+  function nextDue(prev, n) {
+    var y = +prev.slice(0, 4), m = +prev.slice(5, 7);
+    var tot = y * 12 + (m - 1) + n, ny = Math.floor(tot / 12), nm = (tot % 12) + 1;
+    return iso(ny, nm, dim(ny, nm));
+  }
+  /** 初回：民法式（応当日の前日。早い方）を主、翌月1日式を参考。算定方法は公式に記載なし（要確認） */
+  function firstDue(start, n) {
+    var civil = addMonthsCivil(start, n), alt = nextDue(start, n);
+    var due = civil < alt ? civil : alt;
+    return { due: due, alt: alt, differs: due !== alt };
+  }
+  function statusOf(due, today) {
+    var days = dayNum(due) - dayNum(today);
+    return { days: days, level: days < 0 ? "over" : days <= 30 ? "soon" : "ok" };
+  }
+  function keepUntil(s) { return addMonthsCivil(s, 36); }
+  function formatJa(s) { return +s.slice(0, 4) + "年" + +s.slice(5, 7) + "月" + +s.slice(8, 10) + "日（" + WD[weekday(s)] + "）"; }
+
+  /* ---------- 要確認（断定しない点。確認先つき） ---------- */
+  var CONFIRM = {
+    u1: { title: "初回の点検期限の数え方", where: "都道府県のフロン担当窓口",
+      text: "設置日（試運転が後ならその日）から3か月・1年・3年以内の数え方は、公式資料に日単位の記載がありません。設置日の翌日から数えて3か月・1年・3年後の同じ日（応当日。民法の暦の数え方。例：4月10日設置の3か月以内は7月10日、応当日がない月は月末）を主に、前回点検日と同じ「翌月1日から数えて月末」の式（例：7月31日）を参考に並べています。早い方までの実施が安全です。" },
+    u2: { title: "報告期限が土日にあたる場合", where: "フロン排出抑制法ヘルプデスク・事業所管省庁",
+      text: "報告期限は7月31日です。土日にあたる年に翌営業日へ繰り延べる公式の記載は見つかっていません。7月31日を表示し、前営業日（金曜）までの提出をおすすめします。" },
+    u3: { title: "銘板の「●kW＋●kW」の扱い", where: "機器メーカー",
+      text: "同じ冷媒系統なら合算して判定しますが、銘板に複数の出力が書かれていて系統が分かれている場合があります。合算した値と、個別の値の両方で判定を並べています。" },
+    u4: { title: "対象機器・管理者の判断", where: "契約書・機器メーカー・都道府県",
+      text: "業務用として製造・販売された機器かどうか（家庭用機器は事務所で使っても対象外）や、契約で保守・修繕の責任を負う者が管理者になる場合など、実施機関の判断が必要な点は、このツールでは判定しません。" },
+    scope: { title: "算定の対象は法人の全機器", where: "事業所管省庁・フロン排出抑制法ヘルプデスク",
+      text: "算定漏えい量は、法人が管理する全ての第一種特定製品（定期点検の対象でない機器を含む）の整備時の充塡量・回収量が対象です。入力した機器の分だけの合計では、1,000t-CO2の判定が正しくならない場合があります。" },
+    fy: { title: "実績年度と報告年度", where: "フロン排出抑制法ヘルプデスク",
+      text: "報告する年度ではなく、充塡した実績の年度で選びます（例：2024年度に報告するのは2023年度実績）。年度の途中で回収と充塡が分かれても、充塡した日の属する年度で集計します。管理者の変更を伴わない移設は算定の対象、伴う移設は対象外です。" },
+    unit: { title: "1,000tの判定の単位", where: "事業所管省庁",
+      text: "法人単位の合計で判定します。事業所ごとに1,000t-CO2以上となる事業所（特定事業所）の内訳報告や、連鎖化事業（フランチャイズ）の本部が加盟店分を含めて報告する場合は、このツールでは計算しません。" },
+    pref: { title: "都道府県条例の上乗せ", where: "都道府県の担当窓口",
+      text: "国の資料に一覧がなく、実施機関の判断になります。条例で追加の義務がある場合があります。" },
+    review: { title: "制度の見直し検討（未決定）", where: "環境省・経済産業省のフロン排出抑制法ポータルサイト",
+      text: "国の審議会で見直しが検討されていますが、決定しておらず、現行の義務の判定には使っていません。" }
+  };
+  var NOTE_TEXT = {
+    scope: "対象機器・管理者の判断は契約や製造区分によります（要確認）。",
+    engine: "内燃機関（ガスヒートポンプなど）で圧縮機を動かす機器は、内燃機関の定格出力で判定します。",
+    transport: "輸送用冷凍冷蔵ユニット（車両の内燃機関で圧縮機も動かすもの）は、内燃機関の定格出力のうち圧縮機の駆動に使う出力で判定します。",
+    household: "家庭用として製造・販売された機器は、事務所で使っていても対象外です。境界の機器は要確認です。",
+    nocomp: "圧縮機のない自然循環型の機器は、定期点検の対象外です。簡易点検は必要です。",
+    u3: "銘板に複数の出力があるとき、系統が分かれているかはメーカーに確認してください。",
+    swap: "冷媒を入れ替えた整備は、回収した冷媒の種類とみなし、回収冷媒のGWPで計算しました。"
+  };
+
+  /* ---------- 系統の区分（告示別表2） ---------- */
+  var SCALE_KW = 10000; // 出力は 1/10000 kW の整数で扱う
+  function periodicOf(kind, scaled) {
+    if (scaled < 75000) return null;
+    if (kind === "cold") return 12;
+    return scaled >= 500000 ? 12 : 36;
+  }
+
+  function classify(sys) {
+    sys = sys || {};
+    var notes = ["scope"];
+    if (sys.household) return { ok: true, outOfScope: true, kw: null, periodicMonths: null, simpleMonths: 3, u3: null, notes: ["household", "scope"] };
+    if (sys.drive === "engine") notes.push("engine");
+    if (sys.transport) notes.push("transport");
+    if (sys.noCompressor) {
+      notes.push("nocomp");
+      return { ok: true, kw: null, periodicMonths: null, simpleMonths: 3, u3: null, notes: notes };
+    }
+    var outs = (sys.outputs || []).filter(function (x) { return !blank(x); });
+    if (!outs.length) return { ok: false, empty: true };
+    var vals = [];
+    for (var i = 0; i < outs.length; i++) {
+      var p = parseScaled(outs[i], 4, { min: 1, max: 10000 * SCALE_KW,
+        minMsg: "圧縮機の出力は0より大きい数にしてください。", minFix: "銘板の定格出力（kW）を0より大きい数で入力してください（例：7.5）。",
+        maxMsg: "出力が大きすぎます（10,000kW超）。", maxFix: "10,000kW以下で入力してください。単位はkWです。" });
+      if (!p.ok) {
+        if (!p.error) return p;
+        return { ok: false, error: p.error, fix: p.fix || "", field: "out", index: i };
+      }
+      vals.push(p.v);
+    }
+    var sum = 0, mx = 0;
+    for (var j = 0; j < vals.length; j++) { sum += vals[j]; if (vals[j] > mx) mx = vals[j]; }
+    var dual = sys.mode === "dual";
+    var scaled = dual ? mx : sum;
+    var months = periodicOf(sys.kind, scaled);
+    var u3 = null;
+    if (!dual && vals.length >= 2) {
+      var im = periodicOf(sys.kind, mx);
+      u3 = { show: true, sumKw: sum / SCALE_KW, sumMonths: months, individualKw: mx / SCALE_KW, individualMonths: im, differs: im !== months };
+      notes.push("u3");
+    }
+    return { ok: true, kw: scaled / SCALE_KW, periodicMonths: months, simpleMonths: 3, u3: u3, notes: notes, mode: dual ? "dual" : "sum" };
+  }
+
+  function dateField(val, label, field) {
+    var p = parseDate(val);
+    if (p.ok || p.empty) return p;
+    return { ok: false, error: label + "：" + p.error, fix: p.fix, field: field };
+  }
+
+  /** 系統1行の評価 */
+  function evalSystem(row, today) {
+    row = row || {};
+    var c = classify(row);
+    if (!c.ok && !c.empty) return c;
+    if (c.outOfScope) return { ok: true, outOfScope: true, kw: null, periodicMonths: null, simple: null, periodic: null, notes: c.notes, u3: null, disposed: false };
+    var st = dateField(row.start, "設置日（試運転日）", "start"); if (!st.ok && !st.empty) return st;
+    var ps = dateField(row.prevSimple, "前回の簡易点検日", "prevSimple"); if (!ps.ok && !ps.empty) return ps;
+    var pp = dateField(row.prevPeriodic, "前回の定期点検日", "prevPeriodic"); if (!pp.ok && !pp.empty) return pp;
+    var dp = dateField(row.disposedDate, "引渡完了日", "disposed"); if (!dp.ok && !dp.empty) return dp;
+    var prevs = [[ps, "前回の簡易点検日", "prevSimple"], [pp, "前回の定期点検日", "prevPeriodic"]];
+    for (var i = 0; i < prevs.length; i++) {
+      var d = prevs[i][0];
+      if (!d.ok) continue;
+      if (today && d.iso > today) return { ok: false, error: prevs[i][1] + "が未来の日付です。", fix: "今日（" + today + "）以前の、実際に点検した日を入力してください。", field: prevs[i][2] };
+      if (st.ok && d.iso < st.iso) return { ok: false, error: prevs[i][1] + "が設置日より前です。", fix: "設置日（" + st.iso + "）以降の日付にするか、設置日を確かめてください。", field: prevs[i][2] };
+    }
+    var base = { ok: true, outOfScope: false, kw: c.kw, periodicMonths: c.periodicMonths, simpleMonths: 3, notes: c.notes || ["scope"], u3: c.u3 || null, mode: c.mode, outPending: !!c.empty };
+    if (dp.ok) { base.disposed = true; base.keepUntil = keepUntil(dp.iso); base.simple = null; base.periodic = null; return base; }
+    base.disposed = false;
+    function make(due, basis, extra) {
+      var s = statusOf(due, today);
+      var o = { due: due, basis: basis, days: s.days, level: s.level };
+      for (var k in extra) o[k] = extra[k];
+      return o;
+    }
+    // 簡易
+    var sPrev = null;
+    if (ps.ok) sPrev = ps.iso;
+    if (pp.ok && (!sPrev || pp.iso > sPrev)) sPrev = pp.iso;
+    if (sPrev) {
+      base.simple = make(nextDue(sPrev, 3), "prev", { prev: sPrev, viaPeriodic: !!(pp.ok && (!ps.ok || pp.iso > ps.iso)), needsCheck: false, alt: null });
+    } else if (st.ok) {
+      var f3 = firstDue(st.iso, 3);
+      base.simple = make(f3.due, "first", { needsCheck: true, alt: f3.differs ? f3.alt : null, start: st.iso, viaPeriodic: false });
+    } else base.simple = { pending: true };
+    // 定期
+    if (c.empty) base.periodic = { pending: true, reason: "out" };
+    else if (c.periodicMonths == null) base.periodic = null;
+    else if (pp.ok) base.periodic = make(nextDue(pp.iso, c.periodicMonths), "prev", { months: c.periodicMonths, prev: pp.iso, needsCheck: false, alt: null });
+    else if (st.ok) {
+      var fp = firstDue(st.iso, c.periodicMonths);
+      base.periodic = make(fp.due, "first", { months: c.periodicMonths, needsCheck: true, alt: fp.differs ? fp.alt : null, start: st.iso });
+    } else base.periodic = { pending: true, reason: "date", months: c.periodicMonths };
+    return base;
+  }
+
+  /** 結果に出せる中身があるか（初期状態・入力待ちだけの系統は false） */
+  function hasContent(r) {
+    if (!r || !r.ok) return false;
+    if (r.outOfScope || r.disposed) return true;
+    return !!((r.simple && !r.simple.pending) || (r.periodic && !r.periodic.pending));
+  }
+
+  function summarize(results) {
+    var counts = { over: 0, soon: 0, ok: 0, pending: 0, error: 0 }, nearest = null;
+    (results || []).forEach(function (r, idx) {
+      if (!r.ok) { if (!r.empty) counts.error++; return; }
+      [["simple", r.simple], ["periodic", r.periodic]].forEach(function (p) {
+        var it = p[1];
+        if (!it) return;
+        if (it.pending) { counts.pending++; return; }
+        counts[it.level]++;
+        if (!nearest || it.due < nearest.due) nearest = { due: it.due, days: it.days, kind: p[0], index: idx, level: it.level };
+      });
+    });
+    return { total: (results || []).length, counts: counts, nearest: nearest };
+  }
+
+  /* ---------- GWP（令和5年経済産業省・環境省告示第3号） ---------- */
+  var REFRIGS = [
+    ["R-410A", "R-410A", 1920, 2090], ["R-32", "R-32", 677, 675], ["R-134a", "R-134a", 1300, 1430],
+    ["R-404A", "R-404A", 3940, 3920], ["R-407C", "R-407C", 1620, 1770], ["R-22", "R-22", 1760, 1810],
+    ["R-407E", "R-407E", 1420, 1550], ["R-507A", "R-507A", 3990, 3990], ["R-448A", "R-448A", 1270, null],
+    ["R-449A", "R-449A", 1280, null], ["R-452B", "R-452B", 676, null], ["R-454B", "R-454B", 467, null],
+    ["R-12", "R-12", 10200, 10900], ["R-502", "R-502", 4790, 4660], ["R-11", "R-11", 4660, 4750],
+    ["R-23", "R-23", 12400, 14800], ["R-125", "R-125", 3170, 3500], ["R-143a", "R-143a", 4800, 4470]
+  ];
+  var GWP_NEW = {}, GWP_OLD = {}, LABEL = {};
+  REFRIGS.forEach(function (r) { GWP_NEW[r[0]] = r[2]; GWP_OLD[r[0]] = r[3]; LABEL[r[0]] = r[1]; });
+  LABEL["OTHER-SINGLE"] = "その他の単一冷媒（表にないもの）";
+  LABEL["OTHER-MIX"] = "その他の混合冷媒（成分から計算）";
+
+  function gwpFor(key, fy) {
+    if (key === "OTHER-SINGLE") return 0;
+    if (key === "OTHER-MIX") return null;
+    var tbl = fy >= 2023 ? GWP_NEW : GWP_OLD;
+    if (!Object.prototype.hasOwnProperty.call(tbl, key)) return undefined;
+    return tbl[key];
+  }
+
+  function reportDeadline(fy) {
+    var date = (fy + 1) + "-07-31", wd = weekday(date), weekend = wd === 0 || wd === 6;
+    var rec = date;
+    if (wd === 6) rec = (fy + 1) + "-07-30"; else if (wd === 0) rec = (fy + 1) + "-07-29";
+    return { date: date, weekday: WD[wd], weekend: weekend, recommend: rec, recommendWeekday: WD[weekday(rec)] };
+  }
+  function fyInfo(fy) {
+    var set = fy >= 2023 ? "new" : "old";
+    return { fy: fy, reportYear: fy + 1, gwpSet: set, label: fy + "年度実績（" + (fy + 1) + "年度に報告・" + (set === "new" ? "新GWP" : "旧GWP") + "）", deadline: reportDeadline(fy) };
+  }
+
+  var KG = 1000, MICRO = 1000000;
+  /** 算定漏えい量。kg は 1/1000kg の整数、結果は 1/1,000,000 t の整数で正確に計算する */
+  function leakage(input) {
+    var fy = input && input.fy, rows = (input && input.rows) || [];
+    if (typeof fy === "string") fy = Number(norm(fy));
+    if (!isFinite(fy) || Math.floor(fy) !== fy || fy < 2014 || fy > 2040) {
+      return { ok: false, error: "実績年度が範囲外です。", fix: "2014〜2040年度から選んでください。" };
+    }
+    var groups = [], order = {}, total = 0, any = false, swap = false;
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i] || {};
+      var no = "冷媒の行" + (i + 1) + "：";
+      if (!r.refrig && blank(r.charge) && blank(r.recover)) continue;
+      any = true;
+      var bad = function (msg, fix, field) { return { ok: false, error: no + msg, fix: fix, field: field, index: i }; };
+      if (!r.refrig) return bad("冷媒の種類が選ばれていません。", "冷媒を選んでください。", "refrig");
+      if (gwpFor(r.refrig, fy) === undefined) return bad("冷媒の種類が分かりません。", "一覧から選び直してください。", "refrig");
+      var rec = r.recRefrig && r.recRefrig !== r.refrig ? r.recRefrig : "";
+      if (rec && gwpFor(rec, fy) === undefined) return bad("回収した冷媒の種類が分かりません。", "一覧から選び直してください。", "recRefrig");
+      var lim = { min: 0, max: 1000000 * KG, minMsg: "は負の数にできません。", maxMsg: "は大きすぎます（100万kg超）。", maxFix: "100万kg以下で入力してください。単位はkgです。" };
+      var ch = blank(r.charge) ? { ok: true, v: 0 } : parseScaled(r.charge, 3, lim);
+      if (!ch.ok) return bad("充塡量" + (ch.error || ""), ch.error && /^は/.test(ch.error) ? "0以上の数で入力してください（kg）。" : (ch.fix || ""), "charge");
+      var rv = blank(r.recover) ? { ok: true, v: 0 } : parseScaled(r.recover, 3, lim);
+      if (!rv.ok) return bad("回収量" + (rv.error || ""), rv.error && /^は/.test(rv.error) ? "0以上の数で入力してください（kg）。" : (rv.fix || ""), "recover");
+      var over = null;
+      if (!blank(r.gwp)) {
+        var g = parseScaled(r.gwp, 0, { min: 0, max: 100000 });
+        if (!g.ok) return bad("GWPの手入力が正しくありません。", "0〜100,000の整数で入力してください（例：1920）。", "gwp");
+        over = g.v;
+      }
+      var key = rec || r.refrig, gw = over !== null ? over : gwpFor(key, fy);
+      if (gw === null) {
+        return bad((fy >= 2023 ? "" : "旧GWP（2022年度実績まで）に") + LABEL[key] + "のGWPが内蔵の表にありません。", "GWPを「GWP（手入力）」の欄に入力してください。混合冷媒は成分のGWPを質量割合で加重平均し、小数点以下を四捨五入した整数です。", "gwp");
+      }
+      if (rec) swap = true;
+      var micro = (ch.v - rv.v) * gw, gk = key + "|" + gw + "|" + (over !== null ? 1 : 0);
+      if (!Object.prototype.hasOwnProperty.call(order, gk)) {
+        order[gk] = groups.length;
+        groups.push({ key: key, label: LABEL[key], gwp: gw, overridden: over !== null, chargeMilli: 0, recoverMilli: 0, micro: 0 });
+      }
+      var g2 = groups[order[gk]];
+      g2.chargeMilli += ch.v; g2.recoverMilli += rv.v; g2.micro += micro; total += micro;
+    }
+    if (!any) return { ok: false, empty: true };
+    groups.forEach(function (g) { g.text = fmtScaled(g.micro, 6); });
+    var rep;
+    if (total >= -MICRO && total < MICRO) rep = 0;
+    else if (total > 0) rep = (total - (total % MICRO)) / MICRO;
+    else { var a = -total; rep = -((a - (a % MICRO)) / MICRO); }
+    var info = fyInfo(fy);
+    return {
+      ok: true, fy: fy, gwpSet: info.gwpSet, gwpVersion: info.gwpSet === "new" ? "令和5年告示第3号の新GWP（2023年度実績以降）" : "旧GWP（2022年度実績まで）",
+      breakdown: groups, totalMicro: total, totalText: fmtScaled(total, 6), reportInt: rep,
+      mustReport: total >= 1000 * MICRO, shortfallText: total < 1000 * MICRO ? fmtScaled(1000 * MICRO - total, 6) : "0",
+      deadline: info.deadline, label: info.label, notes: swap ? ["swap"] : []
+    };
+  }
+
+  /* ---------- コピー文 ---------- */
+  function copyText(o) {
+    var L = [], today = o.today;
+    L.push("【フロン排出抑制法 点検期限・算定漏えい量の計算結果】（nhonyx.com）");
+    if (today) L.push("基準日：" + formatJa(today));
+    var confirm = {};
+    var sys = o.systems || [];
+    if (sys.some(function (s) { return hasContent(s.result); })) {
+      L.push("", "■点検期限");
+      sys.forEach(function (s, i) {
+        var r = s.result, nm = s.name || "系統" + (i + 1);
+        if (!r || !r.ok) { L.push("・" + nm + "：入力待ち（または入力に誤り）"); return; }
+        if (!hasContent(r)) { L.push("・" + nm + "：入力待ち"); return; }
+        confirm.u4 = 1;
+        if (r.outOfScope) { L.push("・" + nm + "：家庭用として製造・販売された機器のため対象外の見込み（要確認）"); confirm.u4 = 1; return; }
+        if (r.disposed) { L.push("・" + nm + "：廃棄等で引渡完了。記録簿の保存期限の目安 " + formatJa(r.keepUntil)); return; }
+        var kw = r.outPending ? "出力未入力" : r.kw == null ? "圧縮機なし" : withCommas(fmtScaled(Math.round(r.kw * SCALE_KW), 4)) + "kW";
+        L.push("・" + nm + "（" + (s.row.kind === "cold" ? "冷蔵・冷凍" : "空調") + "・" + kw + "）：定期点検 " + (r.periodicMonths ? r.periodicMonths / 12 + "年に1回以上" : r.outPending ? "出力を入れると判定" : r.periodicMonths === null ? "不要（簡易点検のみ）" : "未判定"));
+        function line(label, it) {
+          if (!it) return;
+          if (it.pending) { L.push("  " + label + "：入力待ち"); return; }
+          L.push("  " + label + "：次回期限 " + formatJa(it.due) + "（" + (it.days < 0 ? "期限超過 " + (-it.days) + "日" : "残" + it.days + "日") + "）" + (it.needsCheck ? "（初回。要確認" + (it.alt ? "：参考 " + formatJa(it.alt) : "") + "）" : ""));
+          if (it.needsCheck) confirm.u1 = 1;
+        }
+        line("簡易点検", r.simple); line("定期点検", r.periodic);
+        if (r.u3) { confirm.u3 = 1; L.push("  銘板の複数出力（要確認）：合算 " + r.u3.sumKw + "kW→" + (r.u3.sumMonths ? r.u3.sumMonths / 12 + "年" : "定期不要") + "／個別 " + r.u3.individualKw + "kW→" + (r.u3.individualMonths ? r.u3.individualMonths / 12 + "年" : "定期不要")); }
+      });
+    }
+    var lk = o.leakage;
+    if (lk && lk.ok) {
+      L.push("", "■算定漏えい量（" + lk.label + "）");
+      lk.breakdown.forEach(function (b) { L.push("・" + b.label + "（GWP " + withCommas(String(b.gwp)) + (b.overridden ? "・手入力" : "") + "）：" + withCommas(b.text) + " t-CO2"); });
+      L.push("合計：" + withCommas(lk.totalText) + " t-CO2 → " + (lk.mustReport ? "報告対象（1,000 t-CO2以上）" : "報告対象外（1,000 t-CO2未満）"));
+      L.push("報告書の記入欄（小数点以下切り捨て）：" + withCommas(String(lk.reportInt)));
+      L.push("報告期限：" + formatJa(lk.deadline.date) + (lk.deadline.weekend ? "（土日のため前営業日 " + formatJa(lk.deadline.recommend) + " までを推奨。要確認）" : ""));
+      confirm.scope = 1; confirm.fy = 1; confirm.unit = 1;
+      if (lk.deadline.weekend) confirm.u2 = 1;
+    }
+    var keys = ["u1", "u3", "u4", "scope", "fy", "u2", "unit"].filter(function (k) { return confirm[k]; });
+    if (keys.length) {
+      L.push("", "■要確認の点と確認先");
+      keys.forEach(function (k) { L.push("・" + CONFIRM[k].title + "（要確認）：" + CONFIRM[k].where); });
+    }
+    L.push("", "※目安です。最終的な判断は公式の窓口で確かめてください。");
+    return L.join("\n");
+  }
+
+  return {
+    parseScaled: parseScaled, fmtScaled: fmtScaled, withCommas: withCommas, parseDate: parseDate,
+    addMonthsCivil: addMonthsCivil, nextDue: nextDue, firstDue: firstDue, statusOf: statusOf, keepUntil: keepUntil,
+    classify: classify, evalSystem: evalSystem, hasContent: hasContent, summarize: summarize, gwpFor: gwpFor, leakage: leakage,
+    reportDeadline: reportDeadline, fyInfo: fyInfo, copyText: copyText, formatJa: formatJa,
+    CONFIRM: CONFIRM, NOTE_TEXT: NOTE_TEXT, REFRIGS: REFRIGS, LABEL: LABEL, dim: dim, iso: iso
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "fluorocarbon-inspection-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function todayIso() { var d = new Date(); return C.iso(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+  function defFy(today) { var y = +today.slice(0, 4), m = +today.slice(5, 7); return (m >= 4 ? y : y - 1) - 1; }
+  function tco(x) { return '<span class="dt">' + esc(C.withCommas(x)) + " t-CO2</span>"; }
+  function dt(iso) { return '<span class="dt">' + esc(C.formatJa(iso)) + "</span>"; }
+
+  function newSys() { return { name: "", kind: "air", drive: "electric", mode: "sum", noCompressor: false, household: false, transport: false, outputs: [""], start: "", prevSimple: "", prevPeriodic: "", disposedDate: "" }; }
+  function newLeak() { return { refrig: "", recDiff: false, recRefrig: "", charge: "", recover: "", gwp: "" }; }
+
+  var state = { today: todayIso(), systems: [newSys()], fy: null, leaks: [newLeak()] };
+  state.fy = defFy(state.today);
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify({ systems: state.systems, fy: state.fy, leaks: state.leaks })); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      if (Array.isArray(v.systems) && v.systems.length) state.systems = v.systems.map(function (s) { var n = newSys(); for (var k in n) if (s && s[k] !== undefined) n[k] = s[k]; if (!Array.isArray(n.outputs) || !n.outputs.length) n.outputs = [""]; return n; });
+      if (Array.isArray(v.leaks) && v.leaks.length) state.leaks = v.leaks.map(function (s) { var n = newLeak(); for (var k in n) if (s && s[k] !== undefined) n[k] = s[k]; return n; });
+      if (typeof v.fy === "number") state.fy = v.fy;
+    } catch (e) {}
+  }
+
+  /* ---------- 入力欄の組み立て ---------- */
+  function fld(id, label, control, hint, cls) {
+    return '<div class="field' + (cls ? " " + cls : "") + '"><label for="' + id + '">' + label + "</label>" + control + (hint ? '<p class="hint">' + hint + "</p>" : "") + "</div>";
+  }
+  function opt(v, t, sel) { return '<option value="' + v + '"' + (sel ? " selected" : "") + ">" + t + "</option>"; }
+
+  function sysCard(s, i) {
+    var p = "s" + i + "-";
+    var outs = s.outputs.map(function (o, j) {
+      return '<div class="outrow"><div class="unit"><input id="' + p + "out-" + j + '" data-f="out" data-i="' + i + '" data-j="' + j + '" type="text" inputmode="decimal" autocomplete="off" placeholder="例：3.75" value="' + esc(o) + '" aria-label="圧縮機' + (j + 1) + 'の出力（kW）"><span class="u">kW</span></div>' +
+        (s.outputs.length > 1 ? '<button type="button" class="btn quiet x" data-act="del-out" data-i="' + i + '" data-j="' + j + '" aria-label="圧縮機' + (j + 1) + 'を削除">×</button>' : "") + "</div>";
+    }).join("");
+    return '<div class="item" id="sys-' + i + '" data-i="' + i + '">' +
+      '<div class="item-h"><b>系統 ' + (i + 1) + '</b><button type="button" class="btn quiet sm" data-act="del-sys" data-i="' + i + '">削除</button></div>' +
+      '<div class="grid">' +
+      fld(p + "name", "名前（任意）", '<input id="' + p + 'name" data-f="name" data-i="' + i + '" type="text" autocomplete="off" placeholder="例：1階 空調" value="' + esc(s.name) + '">', "", "full") +
+      fld(p + "kind", "機器の区分", '<select id="' + p + 'kind" data-f="kind" data-i="' + i + '">' + opt("air", "空調（エアコン）", s.kind === "air") + opt("cold", "冷蔵・冷凍機器", s.kind === "cold") + "</select>") +
+      fld(p + "drive", "圧縮機の駆動", '<select id="' + p + 'drive" data-f="drive" data-i="' + i + '">' + opt("electric", "電動機", s.drive === "electric") + opt("engine", "内燃機関（ガスヒートポンプ等）", s.drive === "engine") + "</select>") +
+      "</div>" +
+      '<div class="outs" id="' + p + 'outs"><span class="lbl">圧縮機の出力（銘板の定格出力）</span>' + outs +
+      '<button type="button" class="btn quiet sm" data-act="add-out" data-i="' + i + '" id="' + p + 'add-out">＋ 圧縮機を追加</button>' +
+      '<div class="field" style="margin-top:10px"><label for="' + p + 'mode">複数あるときの出し方</label><select id="' + p + 'mode" data-f="mode" data-i="' + i + '">' + opt("sum", "合計する（同じ冷媒系統）", s.mode === "sum") + opt("dual", "大きい方（二元系）", s.mode === "dual") + "</select>" +
+      '<p class="hint">インバーター機は最大出力を入れます。冷房能力ではなく、電動機・内燃機関の出力です。</p></div>' +
+      '<p class="err" id="' + p + 'err-out" role="alert" hidden></p></div>' +
+      '<label class="opt"><input type="checkbox" id="' + p + 'noCompressor" data-f="noCompressor" data-i="' + i + '"' + (s.noCompressor ? " checked" : "") + '><span>圧縮機のない自然循環型<small>定期点検は対象外。簡易点検は必要です。</small></span></label>' +
+      '<label class="opt"><input type="checkbox" id="' + p + 'transport" data-f="transport" data-i="' + i + '"' + (s.transport ? " checked" : "") + '><span>輸送用の冷凍冷蔵ユニット<small>車両の内燃機関で圧縮機も動かすもの。圧縮機の駆動に使う出力を入れます。</small></span></label>' +
+      '<label class="opt"><input type="checkbox" id="' + p + 'household" data-f="household" data-i="' + i + '"' + (s.household ? " checked" : "") + '><span>家庭用として製造・販売された機器<small>事務所で使っていても対象外です（境界の機器は要確認）。</small></span></label>' +
+      '<div class="grid" style="margin-top:6px">' +
+      fld(p + "start", "設置日（試運転が後ならその日）", '<input id="' + p + 'start" data-f="start" data-i="' + i + '" type="date" value="' + esc(s.start) + '">', "管理者交代時は記録簿の前回日を使います。", "") +
+      fld(p + "prevSimple", "前回の簡易点検日", '<input id="' + p + 'prevSimple" data-f="prevSimple" data-i="' + i + '" type="date" value="' + esc(s.prevSimple) + '">', "") +
+      fld(p + "prevPeriodic", "前回の定期点検日", '<input id="' + p + 'prevPeriodic" data-f="prevPeriodic" data-i="' + i + '" type="date" value="' + esc(s.prevPeriodic) + '">', "定期点検をした回は簡易点検も兼ねます。") +
+      fld(p + "disposedDate", "廃棄等でフロンを引き渡した日（任意）", '<input id="' + p + 'disposedDate" data-f="disposedDate" data-i="' + i + '" type="date" value="' + esc(s.disposedDate) + '">', "入れると記録簿の保存期限を出します。") +
+      "</div>" +
+      '<p class="err" id="' + p + 'err" role="alert" hidden></p></div>';
+  }
+
+  function leakCard(l, k) {
+    var p = "l" + k + "-";
+    var opts = '<option value="">冷媒を選んでください</option>' + C.REFRIGS.map(function (r) { return opt(r[0], r[1], l.refrig === r[0]); }).join("") + opt("OTHER-SINGLE", C.LABEL["OTHER-SINGLE"], l.refrig === "OTHER-SINGLE") + opt("OTHER-MIX", C.LABEL["OTHER-MIX"], l.refrig === "OTHER-MIX");
+    var ropts = '<option value="">冷媒を選んでください</option>' + C.REFRIGS.map(function (r) { return opt(r[0], r[1], l.recRefrig === r[0]); }).join("") + opt("OTHER-SINGLE", C.LABEL["OTHER-SINGLE"], l.recRefrig === "OTHER-SINGLE") + opt("OTHER-MIX", C.LABEL["OTHER-MIX"], l.recRefrig === "OTHER-MIX");
+    return '<div class="item" id="leak-' + k + '" data-k="' + k + '">' +
+      '<div class="item-h"><b>冷媒の行 ' + (k + 1) + '</b><button type="button" class="btn quiet sm" data-act="del-leak" data-k="' + k + '">削除</button></div>' +
+      '<div class="grid">' +
+      fld(p + "refrig", "充塡した冷媒", '<select id="' + p + 'refrig" data-g="refrig" data-k="' + k + '">' + opts + "</select>", "", "full") +
+      fld(p + "charge", "整備時の充塡量（kg）", '<input id="' + p + 'charge" data-g="charge" data-k="' + k + '" type="text" inputmode="decimal" autocomplete="off" placeholder="例：250" value="' + esc(l.charge) + '">') +
+      fld(p + "recover", "整備時の回収量（kg）", '<input id="' + p + 'recover" data-g="recover" data-k="' + k + '" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0" value="' + esc(l.recover) + '">') +
+      "</div>" +
+      '<p class="err" id="' + p + 'err" role="alert" hidden></p>' +
+      '<label class="opt"><input type="checkbox" id="' + p + 'recDiff" data-g="recDiff" data-k="' + k + '"' + (l.recDiff ? " checked" : "") + '><span>回収した冷媒が、充塡した冷媒と違う（冷媒の入れ替え）<small>回収した冷媒の種類とみなして計算します。</small></span></label>' +
+      '<div class="field" id="' + p + 'rec-wrap"' + (l.recDiff ? "" : " hidden") + '><label for="' + p + 'recRefrig">回収した冷媒</label><select id="' + p + 'recRefrig" data-g="recRefrig" data-k="' + k + '">' + ropts + "</select></div>" +
+      '<div class="field"><label for="' + p + 'gwp">GWP（手入力。空欄なら内蔵の表の値）</label><input id="' + p + 'gwp" data-g="gwp" data-k="' + k + '" type="text" inputmode="numeric" autocomplete="off" placeholder="" value="' + esc(l.gwp) + '"><p class="hint" id="' + p + 'gwp-hint"></p></div></div>';
+  }
+
+  function buildSystems() { $("sys-list").innerHTML = state.systems.map(sysCard).join(""); state.systems.forEach(applyState); }
+  function buildLeaks() { $("leak-list").innerHTML = state.leaks.map(leakCard).join(""); updateGwpHints(); }
+
+  /** 条件で使えなくなる欄を、その場で切り替える（入力中の欄を作り直さない） */
+  function applyState(s, i) {
+    var p = "s" + i + "-", card = $("sys-" + i);
+    if (!card) return;
+    var dis = s.noCompressor || s.household;
+    Array.prototype.forEach.call($(p + "outs").querySelectorAll("input,select,button"), function (el) { el.disabled = dis; });
+    $(p + "transport").closest("label").hidden = s.kind !== "cold";
+    $(p + "drive").disabled = s.household;
+    ["start", "prevSimple", "prevPeriodic", "disposedDate"].forEach(function (f) { $(p + f).disabled = s.household; });
+    $(p + "noCompressor").disabled = s.household;
+    $(p + "transport").disabled = s.household;
+  }
+  function updateGwpHints() {
+    state.leaks.forEach(function (l, k) {
+      var el = $("l" + k + "-gwp-hint"); if (!el) return;
+      var key = l.recDiff && l.recRefrig ? l.recRefrig : l.refrig;
+      if (!key) { el.textContent = ""; return; }
+      var g = C.gwpFor(key, state.fy);
+      el.textContent = g === null ? "この年度の内蔵の表にありません。GWPを手入力してください。" : "内蔵の表のGWP：" + C.withCommas(String(g)) + "（" + (state.fy >= 2023 ? "新" : "旧") + "GWP）";
+    });
+  }
+
+  /* ---------- 結果の表示 ---------- */
+  function badge(level, days) {
+    if (level === "over") return '<span class="bd over">期限超過 ' + (-days) + "日</span>";
+    if (level === "soon") return '<span class="bd soon">' + (days === 0 ? "今日が期限" : "30日以内・残り" + days + "日") + "</span>";
+    return '<span class="bd ok">残り' + C.withCommas(String(days)) + "日</span>";
+  }
+  function coreBox(k, extra) {
+    var c = C.CONFIRM[k];
+    return '<div class="core"><b>要確認：' + esc(c.title) + "</b><p>" + esc(c.text) + (extra ? " " + esc(extra) : "") + '</p><p class="who">確認先：' + esc(c.where) + "</p></div>";
+  }
+  function dueHtml(label, it, months, via) {
+    if (!it) return "";
+    if (it.pending) {
+      return '<div class="due"><div class="dh">' + label + '</div><div class="ds">' + (it.reason === "out" ? "圧縮機の出力を入れると判定します。" : "設置日または前回の点検日を入れると期限が出ます。") + "</div></div>";
+    }
+    var sub;
+    if (it.basis === "prev") sub = "前回 " + esc(C.formatJa(it.prev)) + "の翌月1日から数えて" + (months >= 12 ? months / 12 + "年" : months + "か月") + "後の月末。" + (via ? "（定期点検が簡易点検を兼ねています）" : "");
+    else sub = "初回：設置日 " + esc(C.formatJa(it.start)) + "から" + (months >= 12 ? months / 12 + "年" : months + "か月") + "以内（暦で数えた日。設置日の翌日から数えて応当日に満了）。";
+    return '<div class="due lv-' + it.level + '"><div class="dh">' + label + '</div><div class="dd"><span class="dl">次回の期限</span>' + dt(it.due) + " " + badge(it.level, it.days) +
+      (it.needsCheck ? '<span class="bd warn">要確認</span>' : "") + '</div><div class="ds">' + sub + "</div>" +
+      (it.alt ? '<div class="ds">参考（翌月1日から数える式）：' + dt(it.alt) + "</div>" : "") + "</div>";
+  }
+  function worst(r) {
+    var lv = "none", rank = { none: 0, ok: 1, soon: 2, over: 3 };
+    [r.simple, r.periodic].forEach(function (it) { if (it && !it.pending && rank[it.level] > rank[lv]) lv = it.level; });
+    return lv;
+  }
+  function sysResult(s, r, i) {
+    var nm = s.name ? esc(s.name) : "系統" + (i + 1);
+    if (!r.ok) {
+      if (r.empty) return '<div class="sres lv-none"><h3>' + nm + '</h3><p class="meta">圧縮機の出力を入れると判定します。</p></div>';
+      return '<div class="sres lv-none"><h3>' + nm + '</h3><p class="meta" style="color:var(--err)">入力を直してください（上の入力欄に理由を出しています）。</p></div>';
+    }
+    if (r.outOfScope) return '<div class="sres lv-none"><h3>' + nm + ' <span class="bd mute">対象外の見込み</span></h3><div class="gray"><p>' + esc(C.NOTE_TEXT.household) + "</p></div>" + coreBox("u4") + "</div>";
+    var kind = s.kind === "cold" ? "冷蔵・冷凍" : "空調";
+    var kw = r.outPending ? "出力未入力" : r.kw == null ? "圧縮機なし" : C.withCommas(C.fmtScaled(Math.round(r.kw * 10000), 4)) + "kW" + (s.mode === "dual" ? "（二元系：大きい方）" : s.outputs.filter(function (x) { return String(x).trim() !== ""; }).length > 1 ? "（合計）" : "");
+    var per = r.periodicMonths ? "定期点検 " + r.periodicMonths / 12 + "年に1回以上" : r.outPending ? "定期点検：出力を入れると判定" : "定期点検は不要（簡易点検のみ）";
+    var h = '<div class="sres lv-' + (r.disposed ? "none" : worst(r)) + '"><h3>' + nm + "</h3>";
+    h += '<p class="meta">' + kind + "・" + kw + '</p><p class="line"><span class="bd info">' + esc(per) + '</span><span class="bd mute">簡易点検 3か月に1回以上</span></p>';
+    if (r.disposed) {
+      h += '<div class="due"><div class="dh">記録簿の保存期限（引渡完了日から3年）</div><div class="dd">' + dt(r.keepUntil) + ' まで</div><div class="ds">告示は「3年を経過するまで」。日単位の数え方は目安です（応当日で表示）。</div></div>';
+    } else {
+      h += dueHtml("簡易点検（3か月に1回以上）", r.simple, 3, r.simple && r.simple.viaPeriodic);
+      if (r.periodic) h += dueHtml(r.periodic.months ? "定期点検（" + r.periodic.months / 12 + "年に1回以上）" : "定期点検", r.periodic, r.periodic.months, false);
+      if ((r.simple && r.simple.needsCheck) || (r.periodic && r.periodic.needsCheck)) h += coreBox("u1");
+    }
+    if (r.u3) {
+      h += '<div class="core"><b>要確認：' + esc(C.CONFIRM.u3.title) + "</b><p>合算 " + r.u3.sumKw + "kW → " + (r.u3.sumMonths ? "定期点検 " + r.u3.sumMonths / 12 + "年に1回" : "定期点検は不要") +
+        "／ 個別（大きい方）" + r.u3.individualKw + "kW → " + (r.u3.individualMonths ? "定期点検 " + r.u3.individualMonths / 12 + "年に1回" : "定期点検は不要") + (r.u3.differs ? "。判定が分かれます。" : "。判定は同じです。") + "</p><p>" + esc(C.CONFIRM.u3.text) + '</p><p class="who">確認先：' + esc(C.CONFIRM.u3.where) + "</p></div>";
+    }
+    var gray = r.notes.filter(function (n) { return n === "engine" || n === "transport" || n === "nocomp"; }).map(function (n) { return "<p>" + esc(C.NOTE_TEXT[n]) + "</p>"; }).join("");
+    if (gray) h += '<div class="gray">' + gray + "</div>";
+    return h + "</div>";
+  }
+
+  var lastCopy = "";
+  function leakResult(r) {
+    if (!r.ok) {
+      if (r.empty) return '<p class="empty">冷媒と充塡量・回収量を入れると、ここに結果が出ます。</p>';
+      return '<p class="err">' + esc(r.error + (r.fix || "")) + "</p>";
+    }
+    var h = '<div class="big' + (r.mustReport ? " rep" : "") + '"><div class="bl">' + esc(r.label) + "の算定漏えい量（合計）</div><div class=\"bv\">" + esc(C.withCommas(r.totalText)) + " t-CO2</div></div>";
+    h += '<p class="line">' + (r.mustReport ? '<span class="bd rep">報告対象（1,000 t-CO2以上）</span>' : '<span class="bd mute">報告対象外（1,000 t-CO2未満）</span>') + '<span class="bd warn">要確認：全機器の合計か</span></p>';
+    if (!r.mustReport && r.totalMicro > 0) h += '<p class="hint">報告の対象になるまで、あと ' + tco(r.shortfallText) + " です。</p>";
+    h += '<p class="line">報告書の記入欄（小数点以下を切り捨て）：<b>' + tco(String(r.reportInt)) + "</b></p>";
+    h += '<ul class="bk">' + r.breakdown.map(function (b) {
+      var net = b.chargeMilli - b.recoverMilli;
+      return '<li><span class="t">' + esc(b.label) + "</span>　GWP " + esc(C.withCommas(String(b.gwp))) + (b.overridden ? "（手入力）" : "") + " ／ 充塡−回収 " + esc(C.withCommas(C.fmtScaled(net, 3))) + " kg → <b>" + tco(b.text) + "</b></li>";
+    }).join("") + "</ul>";
+    h += '<p class="hint">GWPの版：' + esc(r.gwpVersion) + "</p>";
+    var d = r.deadline;
+    h += '<p class="line">報告期限（' + (r.fy + 1) + "年度の報告）：<b>" + dt(d.date) + "</b></p>";
+    if (d.weekend) h += coreBox("u2", "前営業日は" + C.formatJa(d.recommend) + "です。");
+    if (r.notes.indexOf("swap") >= 0) h += '<div class="gray"><p>' + esc(C.NOTE_TEXT.swap) + "</p></div>";
+    h += coreBox("scope") + coreBox("fy");
+    return h;
+  }
+
+  function renderErrors(sysRes, leakRes) {
+    state.systems.forEach(function (s, i) {
+      var p = "s" + i + "-", r = sysRes[i], er = $(p + "err"), erOut = $(p + "err-out");
+      if (!er) return;
+      ["out-0", "start", "prevSimple", "prevPeriodic", "disposedDate"].forEach(function (f) { var el = $(p + f); if (el) el.removeAttribute("aria-invalid"); });
+      Array.prototype.forEach.call($(p + "outs").querySelectorAll("input"), function (el) { el.removeAttribute("aria-invalid"); });
+      var bad = !r.ok && !r.empty;
+      var msg = bad ? r.error + (r.fix || "") : "";
+      er.hidden = !(bad && r.field !== "out"); er.textContent = r.field !== "out" ? msg : "";
+      erOut.hidden = !(bad && r.field === "out"); erOut.textContent = r.field === "out" ? msg : "";
+      if (bad) {
+        var el = r.field === "out" ? $(p + "out-" + (r.index || 0)) : r.field === "disposed" ? $(p + "disposedDate") : $(p + r.field);
+        if (el) el.setAttribute("aria-invalid", "true");
+      }
+    });
+    state.leaks.forEach(function (l, k) {
+      var p = "l" + k + "-", er = $(p + "err"); if (!er) return;
+      ["refrig", "charge", "recover", "gwp", "recRefrig"].forEach(function (f) { var el = $(p + f); if (el) el.removeAttribute("aria-invalid"); });
+      var bad = !leakRes.ok && !leakRes.empty && leakRes.index === k;
+      er.hidden = !bad; er.textContent = bad ? leakRes.error + (leakRes.fix || "") : "";
+      if (bad && leakRes.field) { var el2 = $(p + leakRes.field); if (el2) el2.setAttribute("aria-invalid", "true"); }
+    });
+    if (!leakRes.ok && !leakRes.empty && leakRes.index === undefined) { /* 年度などの全体エラーは結果欄に出す */ }
+  }
+
+  function render() {
+    var today = C.parseDate(state.today); today = today.ok ? today.iso : todayIso();
+    var sysRes = state.systems.map(function (s) {
+      var row = { name: s.name, kind: s.kind, drive: s.drive, mode: s.mode, noCompressor: s.noCompressor, household: s.household, transport: s.transport, outputs: s.outputs, start: s.start, prevSimple: s.prevSimple, prevPeriodic: s.prevPeriodic, disposedDate: s.disposedDate };
+      return C.evalSystem(row, today);
+    });
+    var leakRes = C.leakage({ fy: state.fy, rows: state.leaks });
+    renderErrors(sysRes, leakRes);
+    updateGwpHints();
+
+    var sm = C.summarize(sysRes), anySys = sysRes.some(function (r) { return r.ok; });
+    var h = "";
+    if (anySys || sm.counts.error) {
+      var parts = [];
+      if (sm.counts.over) parts.push('<span class="bd over">期限超過 ' + sm.counts.over + "件</span>");
+      if (sm.counts.soon) parts.push('<span class="bd soon">30日以内 ' + sm.counts.soon + "件</span>");
+      if (sm.counts.ok) parts.push('<span class="bd ok">余裕あり ' + sm.counts.ok + "件</span>");
+      if (sm.counts.pending) parts.push('<span class="bd mute">入力待ち ' + sm.counts.pending + "件</span>");
+      h += '<div class="sumline"><b>' + sm.total + "系統</b>　" + parts.join("") + (sm.nearest ? "<br>いちばん近い期限：" + dt(sm.nearest.due) + "（" + esc(state.systems[sm.nearest.index].name || "系統" + (sm.nearest.index + 1)) + "・" + (sm.nearest.kind === "simple" ? "簡易点検" : "定期点検") + "）" : "") + "</div>";
+    }
+    h += sysRes.map(function (r, i) { return sysResult(state.systems[i], r, i); }).join("");
+    $("res-sys").innerHTML = h || '<p class="empty">系統の出力と日付を入れると、ここに結果が出ます。</p>';
+    $("res-leak").innerHTML = leakResult(leakRes);
+
+    // 全体のまとめ・注意
+    var nh = "";
+    if (sysRes.some(C.hasContent)) nh += coreBox("u4");
+    nh += '<details class="fold"><summary>その他の注意（法人単位・条例・見直し検討）</summary><div class="in">';
+    ["unit", "pref", "review"].forEach(function (k) { nh += "<p><b>" + esc(C.CONFIRM[k].title) + "：</b>" + esc(C.CONFIRM[k].text) + "（確認先：" + esc(C.CONFIRM[k].where) + "）</p>"; });
+    nh += "<p>管理者が替わった場合は記録簿の前回点検日から数え、記録簿がなければ前の管理者に確認し、不明なら購入・譲渡の日を起算日にします。メーカーの試運転中は点検不要で、所有権が移ってからです。</p></div></details>";
+    $("res-notes").innerHTML = nh;
+
+    var hasAny = sysRes.some(C.hasContent) || leakRes.ok;
+    var copyBtn = $("copy");
+    copyBtn.disabled = !hasAny;
+    lastCopy = hasAny ? C.copyText({ today: today, fy: state.fy, leakage: leakRes, systems: state.systems.map(function (s, i) { return { name: s.name, row: s, result: sysRes[i] }; }) }) : "";
+    save();
+  }
+
+  /* ---------- 操作 ---------- */
+  $("sys-list").addEventListener("input", onSys);
+  $("sys-list").addEventListener("change", onSys);
+  function onSys(e) {
+    var el = e.target, f = el.getAttribute("data-f");
+    if (!f) return;
+    var i = +el.getAttribute("data-i"), s = state.systems[i];
+    if (!s) return;
+    if (f === "out") s.outputs[+el.getAttribute("data-j")] = el.value;
+    else if (el.type === "checkbox") s[f] = el.checked;
+    else s[f] = el.value;
+    if (e.type === "change" || el.type === "checkbox") applyState(s, i);
+    render();
+  }
+  $("sys-list").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]"); if (!b) return;
+    var act = b.getAttribute("data-act"), i = +b.getAttribute("data-i"), s = state.systems[i];
+    if (act === "add-out") { s.outputs.push(""); buildSystems(); var inp = $("s" + i + "-out-" + (s.outputs.length - 1)); if (inp) inp.focus(); }
+    else if (act === "del-out") { s.outputs.splice(+b.getAttribute("data-j"), 1); if (!s.outputs.length) s.outputs = [""]; buildSystems(); }
+    else if (act === "del-sys") { state.systems.splice(i, 1); if (!state.systems.length) state.systems.push(newSys()); buildSystems(); }
+    render();
+  });
+  $("add-sys").addEventListener("click", function () { state.systems.push(newSys()); buildSystems(); render(); var n = $("s" + (state.systems.length - 1) + "-name"); if (n) n.focus(); });
+
+  $("leak-list").addEventListener("input", onLeak);
+  $("leak-list").addEventListener("change", onLeak);
+  function onLeak(e) {
+    var el = e.target, g = el.getAttribute("data-g");
+    if (!g) return;
+    var k = +el.getAttribute("data-k"), l = state.leaks[k];
+    if (!l) return;
+    if (el.type === "checkbox") { l[g] = el.checked; $("l" + k + "-rec-wrap").hidden = !el.checked; if (!el.checked) { l.recRefrig = ""; $("l" + k + "-recRefrig").value = ""; } }
+    else l[g] = el.value;
+    render();
+  }
+  $("leak-list").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]"); if (!b) return;
+    var k = +b.getAttribute("data-k");
+    state.leaks.splice(k, 1); if (!state.leaks.length) state.leaks.push(newLeak());
+    buildLeaks(); render();
+  });
+  $("add-leak").addEventListener("click", function () { state.leaks.push(newLeak()); buildLeaks(); render(); var n = $("l" + (state.leaks.length - 1) + "-refrig"); if (n) n.focus(); });
+
+  $("today").addEventListener("input", function () { state.today = this.value; render(); });
+  $("fy").addEventListener("change", function () { state.fy = +this.value; fyHint(); render(); });
+  function fyHint() {
+    var i = C.fyInfo(state.fy);
+    $("fy-hint").textContent = "→ " + i.label + "。報告期限は " + C.formatJa(i.deadline.date) + "。「" + (state.fy + 1) + "年度に報告」するのは「" + state.fy + "年度実績」です。";
+  }
+
+  var copyBtn = $("copy");
+  copyBtn.addEventListener("click", function () {
+    var text = lastCopy;
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をまとめてコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  /* ---------- 起動 ---------- */
+  load();
+  var fyOpts = "";
+  for (var y = 2040; y >= 2014; y--) fyOpts += '<option value="' + y + '"' + (y === state.fy ? " selected" : "") + ">" + y + "年度実績（" + (y + 1) + "年度報告）</option>";
+  $("fy").innerHTML = fyOpts;
+  $("today").value = state.today;
+  fyHint();
+  buildSystems();
+  buildLeaks();
+  render();
+})();
+</script>
+</body>
+</html>
