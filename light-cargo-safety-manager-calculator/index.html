@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>貨物軽自動車安全管理者｜選任期限・講習有効期限の計算（無料）</title>
+<meta name="description" content="貨物軽自動車安全管理者の選任期限（2027年3月31日の経過措置）・講習の有効期限・定期講習の期限・記録の保存期限を、日付を入れるだけで判定。法令で言い切れない点は要確認として表示します。">
+<link rel="canonical" href="https://nhonyx.com/light-cargo-safety-manager-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="貨物軽自動車安全管理者 選任期限・講習有効期限 判定ツール">
+<meta property="og:description" content="貨物軽自動車安全管理者の選任期限（2027年3月31日の経過措置）・講習の有効期限・定期講習の期限・記録の保存期限を、日付を入れるだけで判定。法令で言い切れない点は要確認として表示します。">
+<meta property="og:url" content="https://nhonyx.com/light-cargo-safety-manager-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #146c2e; --ok-bg: #e6f4ea; --warn: #a04b00; --warn-bg: #fff1e0; --warn-line: #e8a04c;
+    --gray: #5b6470; --gray-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --warn: #ffb870; --warn-bg: #3a2810; --warn-line: #b9722a;
+      --gray: #a4acb6; --gray-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  input, select {
+    width: 100%; max-width: 100%; min-width: 0; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  @media (prefers-color-scheme: dark) {
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23c4ccd6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  }
+  input[type="date"] { -webkit-appearance: none; appearance: none; padding-right: 12px; }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-weight: 600; margin: 0 0 6px; cursor: pointer; }
+  .check input { width: 24px; height: 24px; min-height: 24px; margin: 2px 0 0; flex: none; padding: 0; }
+  .teiki-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch; }
+  .teiki-row > div { flex: 1 1 auto; min-width: 0; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.small { border-color: var(--line); color: var(--sub); min-width: 44px; padding: 8px 12px; }
+  details.more { margin: 8px 0 0; border-top: 1px solid var(--line); padding-top: 8px; }
+  details.more > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--accent); }
+  .result-head { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin: 24px 0 8px; }
+  .result-head h2 { font-size: 20px; margin: 0; }
+  .rescard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin: 0 0 14px; }
+  .rescard h3 { font-size: 16px; margin: 0 0 8px; color: var(--sub); }
+  .item { border-left: 5px solid var(--line); padding: 8px 0 8px 12px; margin: 0 0 10px; }
+  .item:last-child { margin-bottom: 0; }
+  .item.l-ok { border-left-color: var(--ok); }
+  .item.l-info { border-left-color: var(--accent); }
+  .item.l-warn { border-left-color: var(--warn-line); background: var(--warn-bg); border-radius: 0 10px 10px 0; padding-right: 10px; }
+  .item.l-gray { border-left-color: var(--gray); }
+  .it-label { font-size: 14px; color: var(--sub); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; line-height: 1.5; padding: 0 8px; border-radius: 999px; white-space: nowrap; }
+  .tag.t-ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.t-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .tag.t-gray { background: var(--gray-bg); color: var(--gray); }
+  .tag.t-info { background: var(--accent-weak); color: var(--accent); }
+  .it-value { font-size: 20px; font-weight: 700; line-height: 1.45; overflow-wrap: anywhere; }
+  .l-ok .it-value { color: var(--ok); }
+  .l-info .it-value { color: var(--accent); }
+  .l-warn .it-value { color: var(--warn); }
+  .l-gray .it-value { color: var(--gray); font-size: 17px; }
+  .nw { white-space: nowrap; }
+  .remain { font-size: 15px; font-weight: 700; margin-left: 6px; white-space: nowrap; }
+  .it-note { font-size: 14px; color: var(--sub); margin: 4px 0 0; }
+  .it-who { font-size: 14px; font-weight: 600; color: var(--warn); margin: 4px 0 0; }
+  .alts { list-style: none; margin: 6px 0 0; padding: 0; }
+  .alts li { font-size: 14px; color: var(--sub); border-top: 1px dashed var(--line); padding: 4px 0; }
+  .alts li b { color: var(--text); overflow-wrap: anywhere; }
+  .alts li.alt-flag b { color: var(--warn); }
+  .prompt { color: var(--sub); background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 16px; margin: 0; }
+  .notes { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 4px 16px 12px; }
+  .notes summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+  .notes ul { margin: 0; padding-left: 20px; font-size: 15px; }
+  .notes li { margin-bottom: 8px; }
+  .notes .who { color: var(--sub); font-size: 14px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; display: block; overflow-x: auto; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .nw { white-space: nowrap; }
+  .text th { background: var(--gray-bg); white-space: nowrap; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .rescard { padding: 12px; }
+    .it-value { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>貨物軽自動車安全管理者 選任期限・講習有効期限 判定ツール</h1>
+  <p class="lead">経営届出日・講習修了日・選任日などを入れると、選任期限（2027年3月31日の経過措置）、講習の有効期限、次回の定期講習、記録の保存期限をまとめて確認できます。法令で言い切れない点は「要確認」と確認先を表示します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">入力</h2>
+
+    <div class="field">
+      <label for="f-vehicle">車両区分</label>
+      <select id="f-vehicle">
+        <option value="4wheel">四輪以上の軽自動車</option>
+        <option value="bike">バイク便（三輪・二輪）</option>
+      </select>
+    </div>
+
+    <div data-for="4">
+      <div class="grid">
+        <div class="field">
+          <label for="f-keieiDate">経営届出日</label>
+          <input id="f-keieiDate" type="date" aria-describedby="f-keieiDate-err">
+          <p class="err" id="f-keieiDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-operating">2025年4月1日時点で経営していたか</label>
+          <select id="f-operating">
+            <option value="">選択してください</option>
+            <option value="yes">経営していた（開業済み）</option>
+            <option value="no">まだ開業していなかった</option>
+            <option value="unknown">分からない</option>
+          </select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="f-reTodoke"><span>廃止の後に、あらためて経営届出をした（再届出）</span></label>
+      <div class="field">
+        <label for="f-offices">営業所の数（四輪を使う営業所）</label>
+        <input id="f-offices" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1" aria-describedby="f-offices-hint f-offices-err">
+        <p class="hint" id="f-offices-hint">営業所ごとに1人が必要です。1人事業者は本人を選任できます。</p>
+        <p class="err" id="f-offices-err" role="alert" hidden></p>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="f-kosyuDate">安全管理者講習（5時間以上）の修了日</label>
+          <input id="f-kosyuDate" type="date" aria-describedby="f-kosyuDate-err">
+          <p class="err" id="f-kosyuDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-senninDate">選任日（選任する・した日）</label>
+          <input id="f-senninDate" type="date" aria-describedby="f-senninDate-err">
+          <p class="err" id="f-senninDate-err" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <span class="lbl" id="teiki-lbl">定期講習（2時間以上）の修了日（受けた分すべて）</span>
+        <div id="teiki-list" role="group" aria-labelledby="teiki-lbl"></div>
+        <button type="button" class="btn" id="teiki-add">＋ 定期講習の修了日を追加</button>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <label for="f-unkan">運行管理者の選任状況</label>
+          <select id="f-unkan">
+            <option value="none">選任されていない・資格者証のみ</option>
+            <option value="now">同一事業者（一般・特定）で選任中</option>
+            <option value="ended">以前は選任されていたが、今はない</option>
+          </select>
+        </div>
+        <div class="field" id="unkanEnd-wrap" hidden>
+          <label for="f-unkanEnd">運行管理者でなくなった日</label>
+          <input id="f-unkanEnd" type="date" aria-describedby="f-unkanEnd-err">
+          <p class="err" id="f-unkanEnd-err" role="alert" hidden></p>
+        </div>
+      </div>
+    </div>
+
+    <details class="more" id="more">
+      <summary>運転者・記録・事故の日付（任意）</summary>
+      <div class="grid">
+        <div class="field" data-for="4">
+          <label for="f-shoninDate">運転者の初乗務日（予定でも可）</label>
+          <input id="f-shoninDate" type="date" aria-describedby="f-shoninDate-err">
+          <p class="err" id="f-shoninDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field" data-for="4">
+          <label for="f-birth">運転者の誕生日</label>
+          <input id="f-birth" type="date" aria-describedby="f-birth-err">
+          <p class="err" id="f-birth-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-recDate">点呼・事故・指導監督記録の作成日</label>
+          <input id="f-recDate" type="date" aria-describedby="f-recDate-err">
+          <p class="err" id="f-recDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field" data-for="4">
+          <label for="f-driverEnd">運転者でなくなった日（台帳）</label>
+          <input id="f-driverEnd" type="date" aria-describedby="f-driverEnd-err">
+          <p class="err" id="f-driverEnd-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-accDate">事故のあった日（報告期限）</label>
+          <input id="f-accDate" type="date" aria-describedby="f-accDate-err">
+          <p class="err" id="f-accDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-accKind">日付の種類</label>
+          <select id="f-accKind">
+            <option value="normal">事故のあった日</option>
+            <option value="kyugo">救護義務違反を知った日</option>
+            <option value="shiji">国土交通大臣の指示があった日</option>
+          </select>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section aria-labelledby="results-heading">
+    <div class="result-head">
+      <h2 id="results-heading">判定結果</h2>
+      <button type="button" class="btn" id="copy" disabled>結果をコピー</button>
+    </div>
+    <div id="results" aria-live="polite"></div>
+    <div id="notes-wrap"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>車両区分を選びます。バイク便（三輪・二輪）は安全管理者の選任・講習・届出の対象外です。</li>
+      <li>経営届出日と、2025年4月1日時点で経営していたかを選びます。営業所の数も入れてください。</li>
+      <li>安全管理者講習・定期講習の修了日と、選任日（予定でも可）を入れます。入れた順に結果が出ます。</li>
+      <li>運転者の初乗務日や誕生日、記録の作成日、事故の日は、必要な人だけ「任意」の欄に入れます。</li>
+    </ol>
+    <p>例：2025年3月31日に経営届出をして4月1日時点で経営していた場合、選任期限は2027年3月31日です（今日が2026年12月24日なら残り97日）。講習修了日が2025年4月10日なら、確実に選任できる最終日は2027年4月9日で、2027年4月10日は要確認になります。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>根拠は貨物自動車運送事業法36条の2、同法附則（令和6年法律第23号）4条、貨物自動車運送事業輸送安全規則（33条の2・33条の3・10条など）、国土交通省の通達・リーフレットです。</p>
+    <table>
+      <thead><tr><th>項目</th><th>ルール</th></tr></thead>
+      <tbody>
+        <tr><td>選任期限</td><td><span class="nw">2025年4月1日</span>の施行から2年を経過する日＝<span class="nw">2027年3月31日</span>まで猶予。<span class="nw">2025年4月以降</span>の新規は、経営届出後すぐ（通達：事業開始前まで）。</td></tr>
+        <tr><td>選任できる人</td><td>①安全管理者講習（5時間以上）を選任の日前2年以内に修了／②講習修了＋定期講習（2時間以上）を選任の日前2年以内に修了／③同じ事業者の一般・特定事業で運行管理者に選任中。</td></tr>
+        <tr><td>講習の有効期限</td><td>修了日の2年後の応当日の前日までを「確実に有効」とし、応当日は要確認。選任日以前で最も新しい修了日を基準にします。</td></tr>
+        <tr><td>定期講習</td><td>選任の日から2年以内ごと。選任日の2年後応当日が初回期限（<span class="nw">2月29日</span>選任なら<span class="nw">2030年2月28日</span>）。2回目以降は「選任日から数えた日」と「前回受講日の2年後」を両方出し、早い方を安全側とします。</td></tr>
+        <tr><td>届出</td><td>選任・解任は遅滞なく（通達の目安は1週間以内）、運輸支局経由で届け出ます。講習修了証明書の写しを添付します。</td></tr>
+        <tr><td>記録の保存</td><td>点呼記録・業務記録は1年、事故記録・指導監督記録・運転者台帳は3年。応当日（月末は月末）まで保存します。</td></tr>
+        <tr><td>特別な指導・適性診断</td><td>四輪のみ。<span class="nw">2025年4月1日</span>より前に経営届出をした事業者は<span class="nw">2028年3月31日</span>まで適用なし。以後は初めて乗務する前に実施します。</td></tr>
+        <tr><td>事故報告</td><td>事故のあった日から30日以内。重大な事故は24時間以内にできる限り速やかに速報します。</td></tr>
+      </tbody>
+    </table>
+    <p>日付はすべて日数で数えており、うるう年や月末も民法の考え方（応当日がなければその月の末日）で扱います。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。最終的な判断は、管轄の運輸支局と登録講習機関に確認してください。</li>
+      <li>講習の有効期限の応当日、修了日当日の選任、定期講習2回目以降の数え方、運行管理者でなくなった後の期限、再届出の猶予、65才に達した日の数え方は、公開されている法令や通達で言い切れません。橙色の「要確認」で表示し、安全側の日付と別の解釈を並べています。</li>
+      <li>家族従業者の選任や営業所の範囲、安全運転管理者との兼任、未選任のうちに定期講習を受けられるかは、運輸支局や講習機関の判断です。</li>
+      <li>罰則は、選任違反・届出違反が百万円以下の罰金（法75条6・7号）です。両罰規定などは扱っていません。</li>
+      <li>法令基準日は結果欄の下に表示しています。未施行の法改正や、オンライン届出の開始は反映できていない場合があります。</li>
+      <li>入力した内容はお使いの端末のブラウザの中だけで計算します。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>貨物軽自動車安全管理者の選任期限はいつですか？</h3>
+    <p>2025年3月31日までに経営届出をして、4月1日時点で経営していた事業者は2027年3月31日までです。2025年4月以降に届け出た事業者は猶予がなく、届出後すぐ（通達では事業開始前まで）に選任します。</p>
+    <h3>講習修了日はいつまで有効ですか？</h3>
+    <p>選任の日の前2年以内に修了している必要があります。修了日の2年後の応当日の前日までは確実に有効です。応当日当日の扱いは明文がないため、運輸支局や講習機関に確認してください。</p>
+    <h3>定期講習は何年ごとに受けますか？</h3>
+    <p>選任の日から2年以内ごとです。初回は選任日の2年後の応当日までに受けます。2回目以降の数え方には2通りの読み方があるため、このツールは両方を表示し、早い方を安全側にしています。</p>
+    <h3>バイク便も安全管理者の選任が必要ですか？</h3>
+    <p>三輪・二輪を使うバイク便は、安全管理者の選任・講習・届出の対象外です。ただし点呼と記録、事故の記録、指導監督、事故報告は対象になります。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var SEKO = "2025-04-01";          /* 改正法の施行日 */
+  var KEIKA_END = "2027-03-31";     /* 法附則4条：施行日から起算して2年を経過する日 */
+  var SHIDO_END = "2028-03-31";     /* 省令90号附則3条 */
+  var WHO_SUPPORT = "管轄の運輸支局";
+  var WHO_BOTH = "管轄の運輸支局・講習機関";
+  var WHO_KOSYU = "講習機関";
+  /* 手入力で更新する設定値（将来値・未発表） */
+  var SETTINGS = {
+    lawBaseDate: "2026-12-24",
+    staleDays: 180,
+    todokeMethod: "運輸支局への窓口・郵送"
+  };
+
+  /* ---------- 日付（通し日数で計算。Date の時差に頼らない） ---------- */
+  function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+  function mk(y, m, d) { return pad(y, 4) + "-" + pad(m, 2) + "-" + pad(d, 2); }
+  function dim(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function parts(s) { var a = s.split("-"); return [+a[0], +a[1], +a[2]]; }
+  function toDays(s) { var p = parts(s); return Math.round(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000); }
+  function fromDays(n) { var dt = new Date(n * 86400000); return mk(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()); }
+  function addDays(s, n) { return fromDays(toDays(s) + n); }
+  function diffDays(a, b) { return toDays(b) - toDays(a); }
+  function shiftMonths(s, n, me) {
+    var p = parts(s), total = p[0] * 12 + (p[1] - 1) + n;
+    var y = Math.floor(total / 12), m = total - y * 12 + 1, last = dim(y, m);
+    var d = (me && p[2] === dim(p[0], p[1])) ? last : Math.min(p[2], last);
+    return mk(y, m, d);
+  }
+  /* 応当日がなければその月の末日（民法143条2項）。講習・診断の期限はこちら */
+  function addMonths(s, n) { return shiftMonths(s, n, false); }
+  function addYears(s, n) { return shiftMonths(s, 12 * n, false); }
+  /* 月末は月末に合わせる。記録の保存期限が短く出ないように */
+  function addMonthsME(s, n) { return shiftMonths(s, n, true); }
+  function addYearsME(s, n) { return shiftMonths(s, 12 * n, true); }
+  /* 定期講習の周期k：必ず選任日から数える（前回の期限に足さない） */
+  function cycleEnd(sennin, k) { return addYears(sennin, 2 * k); }
+  function fmt(s) { var p = parts(s); return p[0] + "年" + p[1] + "月" + p[2] + "日"; }
+
+  function parseDate(raw) {
+    if (raw == null) return { ok: false, empty: true };
+    var s = String(raw);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/\s/g, "");
+    if (s === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(s) || /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2026-12-24 や 2026年12月24日 のように入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2100) return { ok: false, error: "年が範囲外です。", fix: "年は1900〜2100で入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: "「" + y + "年" + mo + "月」という月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しない日付です。", fix: y + "年" + mo + "月は" + dim(y, mo) + "日までです。" };
+    return { ok: true, iso: mk(y, mo, d) };
+  }
+
+  function todayJST(ms) {
+    var dt = new Date(ms + 9 * 3600000);
+    return mk(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+  }
+
+  /* ---------- 表示用の部品 ---------- */
+  function item(key, label, value, level, o) {
+    var it = { key: key, label: label, value: value, level: level, date: null, remain: null, flag: false, who: "", note: "", alts: [] };
+    if (o) for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) it[k] = o[k];
+    if (it.flag) it.level = "warn";
+    return it;
+  }
+  function withRemain(it, today) { if (it.date) it.remain = diffDays(today, it.date); return it; }
+  function maxOf(a) { var m = null; for (var i = 0; i < a.length; i++) if (m === null || a[i] > m) m = a[i]; return m; }
+  function blank(x) { return x == null || String(x).replace(/\s/g, "") === ""; }
+  var NEW_TEXT = "猶予なし：経営届出後、速やかに選任（通達：事業開始前まで）";
+
+  /* ---------- 選任できるか（区分①②）の判定 ---------- */
+  function judge(sennin, cands) {
+    var best = null, rank = { ok: 3, u1: 2, u2: 2, ng: 1 };
+    for (var i = 0; i < cands.length; i++) {
+      var c = cands[i], safe = addDays(addYears(c.d, 2), -1), maybe = addYears(c.d, 2), st;
+      if (sennin === c.d) st = "u2";
+      else if (sennin <= safe) st = "ok";
+      else if (sennin === maybe) st = "u1";
+      else st = "ng";
+      if (!best || rank[st] > rank[best.status]) best = { status: st, route: c.route, base: c.d, safe: safe, maybe: maybe };
+    }
+    return best;
+  }
+
+  /* ---------- 定期講習の次回期限 ---------- */
+  function teikiDue(sennin, teikis) {
+    var post = [];
+    for (var i = 0; i < teikis.length; i++) if (teikis[i] >= sennin) post.push(teikis[i]);
+    post.sort();
+    var k = 1;
+    while (k < 60) {
+      var start = k === 1 ? sennin : cycleEnd(sennin, k - 1), end = cycleEnd(sennin, k), hit = false;
+      for (var j = 0; j < post.length; j++) {
+        var t = post[j];
+        if ((k === 1 ? t >= start : t > start) && t <= end) { hit = true; break; }
+      }
+      if (!hit) break;
+      k++;
+    }
+    var A = cycleEnd(sennin, k);
+    var B = post.length ? addYears(post[post.length - 1], 2) : null;
+    return { A: A, B: B, safe: B && B < A ? B : A, k: k };
+  }
+
+  /* ================================================================
+     本体
+     ================================================================ */
+  function calc(input) {
+    input = input || {};
+    var tp = parseDate(input.today);
+    if (!tp.ok) return { ok: false, error: "今日の日付が分かりません。", fix: "ページを再読み込みしてください。" };
+    var today = tp.iso, errors = {};
+
+    function dt(key, raw, past, pastErr) {
+      var p = parseDate(raw);
+      if (p.empty) return null;
+      if (!p.ok) { errors[key] = { error: p.error, fix: p.fix }; return null; }
+      if (past && p.iso > today) { errors[key] = { error: pastErr || "今日より後の日付です。", fix: "今日（" + fmt(today) + "）までの日付を入力してください。" }; return null; }
+      return p.iso;
+    }
+
+    var bike = input.vehicle === "bike";
+    var operating = input.operating === "yes" || input.operating === "no" ? input.operating : "unknown";
+    var reTodoke = input.reTodoke === true || input.reTodoke === "true" || input.reTodoke === "1";
+    var unkan = input.unkan === "now" || input.unkan === true ? "now" : (input.unkan === "ended" ? "ended" : "none");
+    var accKind = input.accKind === "kyugo" || input.accKind === "shiji" ? input.accKind : "normal";
+
+    var keieiDate = dt("keieiDate", input.keieiDate);
+    var kosyu = dt("kosyuDate", input.kosyuDate, true, "まだ修了していない日は入れられません。");
+    var sennin = dt("senninDate", input.senninDate);
+    var shonin = dt("shoninDate", input.shoninDate);
+    var birth = dt("birth", input.birth, true);
+    var recDate = dt("recDate", input.recDate, true);
+    var driverEnd = dt("driverEnd", input.driverEnd, true);
+    var accDate = dt("accDate", input.accDate, true);
+    var unkanEnd = unkan === "ended" ? dt("unkanEnd", input.unkanEnd, true) : null;
+
+    var teikis = [], teikiRaw = Array.isArray(input.teikiDates) ? input.teikiDates : [], anyTeiki = false;
+    for (var i = 0; i < teikiRaw.length; i++) {
+      if (!blank(teikiRaw[i])) anyTeiki = true;
+      var tv = dt("teiki" + i, teikiRaw[i], true, "まだ修了していない日は入れられません。");
+      if (tv) teikis.push(tv);
+    }
+
+    var offices = null;
+    if (!blank(input.offices)) {
+      var os = String(input.offices);
+      if (os.normalize) os = os.normalize("NFKC");
+      os = os.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+      if (!/^-?\d+(\.\d+)?$/.test(os)) errors.offices = { error: "数として読み取れません。", fix: "営業所の数を整数で入力してください（例：2）。" };
+      else if (os.indexOf(".") >= 0) errors.offices = { error: "小数は使えません。", fix: "営業所の数は整数で入力してください。" };
+      else if (+os < 1) errors.offices = { error: "営業所の数は1以上です。", fix: "1以上の整数で入力してください（四輪を使う営業所の数）。" };
+      else if (+os > 999) errors.offices = { error: "大きすぎます。", fix: "999以下で入力してください。" };
+      else offices = +os;
+    }
+
+    var isEmpty = !bike && blank(input.keieiDate) && blank(input.operating) && !reTodoke && blank(input.offices) &&
+      blank(input.kosyuDate) && !anyTeiki && unkan === "none" && blank(input.senninDate) && blank(input.shoninDate) &&
+      blank(input.birth) && blank(input.recDate) && blank(input.driverEnd) && blank(input.accDate);
+    if (isEmpty) return { ok: false, empty: true, errors: errors };
+
+    var cards = [];
+    function card(id, title, items) { if (items.length) cards.push({ id: id, title: title, items: items }); }
+    var isNow = unkan === "now";
+
+    /* ---------- 1. 選任義務と期限 ---------- */
+    var ob = [];
+    if (bike) {
+      ob.push(item("ob.duty", "選任義務", "選任義務なし（バイク便）", "gray", { note: "三輪の軽自動車・二輪の自動車（バイク便）は、安全管理者の選任・講習・届出の対象外です（法36条の2第1項は四輪以上に限る）。" }));
+      ob.push(item("ob.bikeApply", "バイク便にも適用されるもの", "点呼と記録（1年）・事故の記録（3年）・指導監督と記録（3年）・事故報告", "gray", { note: "業務記録・運転者台帳・特別な指導と適性診断は四輪以上のみです。" }));
+    } else {
+      ob.push(item("ob.duty", "選任義務", "選任が必要（四輪以上の軽自動車で貨物運送）", "info", { note: "営業所ごとに1人を選任します（法36条の2第1項）。他の営業所・他社の安全管理者との兼任はできません。" }));
+      if (keieiDate) {
+        var pre = keieiDate <= "2025-03-31", dl;
+        if (reTodoke) {
+          dl = item("ob.deadline", "選任期限（経過措置）", "猶予なし：経営届出後、速やかに選任（要確認）", "warn", {
+            flag: true, who: WHO_SUPPORT,
+            note: "廃止の後に届け出直した場合に、2027年3月31日までの猶予が及ぶかは明文がありません。安全側で「猶予なし」と表示しています。"
+          });
+        } else if (pre && operating === "yes") {
+          dl = item("ob.deadline", "選任期限（経過措置）", fmt(KEIKA_END), "info", { date: KEIKA_END, note: "法附則4条：施行日（2025年4月1日）から2年を経過する日。この日までに選任・届出を済ませます。" });
+          withRemain(dl, today);
+          if (dl.remain === 0) { dl.value = fmt(KEIKA_END) + "（本日が期限）"; }
+          else if (dl.remain < 0) { dl.value = "経過措置は終了しています（期限 " + fmt(KEIKA_END) + "）"; dl.level = "warn"; dl.note = "期限を過ぎています。未選任の場合は、すぐに選任して届け出てください。"; }
+        } else if (pre) {
+          dl = item("ob.deadline", "選任期限（経過措置）", "経営届出後、速やかに（安全側）", "warn", {
+            flag: true, who: WHO_SUPPORT,
+            note: "4月1日時点で開業していたか分からない（または開業前だった）ため、2つの読み方を併記します。",
+            alts: [
+              { label: "リーフレットの書き方（令和7年3月末までに経営届出）", value: fmt(KEIKA_END), date: KEIKA_END, flag: false },
+              { label: "法文の書き方（施行の際現に経営している者）", value: "経営届出後、速やかに", date: null, flag: false }
+            ]
+          });
+        } else {
+          dl = item("ob.deadline", "選任期限", NEW_TEXT, "info", { note: "2025年4月以降の経営届出には猶予がありません（法36条の2第1項。「事業開始前まで」は通達の指導）。" });
+        }
+        ob.push(dl);
+      }
+      if (offices) {
+        ob.push(item("ob.count", "必要な安全管理者の人数", offices + "人", "info", {
+          n: offices,
+          note: offices === 1 ? "営業所1か所＝1人です。1人で事業をしている場合は、本人を選任できます。" : "営業所ごとに1人ずつ、合計" + offices + "人。同じ人が複数の営業所を兼任することはできません。"
+        }));
+      }
+    }
+    card("ob", "選任義務と期限", ob);
+
+    if (!bike) {
+      /* ---------- 2. 講習の有効期限と選任日の判定 ---------- */
+      var ql = [], ref = sennin || today;
+      var kEff = kosyu && (!sennin || kosyu <= sennin) ? kosyu : null;
+      var tUse = [];
+      for (var a = 0; a < teikis.length; a++) if (!sennin || teikis[a] <= sennin) tUse.push(teikis[a]);
+      var tLatest = maxOf(tUse), cands = [];
+      if (kEff) cands.push({ d: kEff, route: "①" });
+      if (kEff && tLatest) cands.push({ d: tLatest, route: "②" });
+      var basis = null, senninNg = false;
+      for (var c = 0; c < cands.length; c++) if (!basis || cands[c].d > basis.d) basis = cands[c];
+
+      if (isNow) {
+        ql.push(item("qual.judge", "選任日の判定", "区分③で選任できます（運行管理者として選任中）", "ok", {
+          status: "ok", route: "③", tag: "○適合",
+          note: "同一事業者の一般・特定貨物自動車運送事業で運行管理者に選任されている場合に限ります。定期講習の義務はありません。"
+        }));
+      } else if (sennin) {
+        var j = judge(sennin, cands), it;
+        if (!j || j.status === "ng") senninNg = true;
+        if (!j) {
+          var reason = kosyu && kosyu > sennin ? "選任日より後に修了した講習は使えません。" : "選任日以前に修了した安全管理者講習がありません。";
+          it = item("qual.judge", "選任日の判定", "選任できません（講習が不足）", "warn", {
+            status: "ng", route: null, tag: "×不可",
+            note: reason + "運行管理者の資格者証だけでは区分③になりません（運行管理者として選任されていることが必要です）。未選任の段階で定期講習を受けて区分②を満たせるかは講習機関の判断です（" + WHO_KOSYU + "に確認）。"
+          });
+        } else if (j.status === "ok") {
+          it = item("qual.judge", "選任日の判定", "選任できます（区分" + j.route + "）", "ok", {
+            status: "ok", route: j.route, tag: "○適合",
+            note: "基準の修了日：" + fmt(j.base) + "。確実に選任できる最終日は " + fmt(j.safe) + " です。"
+          });
+        } else if (j.status === "u1") {
+          it = item("qual.judge", "選任日の判定", "要確認：2年後の応当日（" + fmt(j.maybe) + "）の選任", "warn", {
+            status: "u1", route: null, flag: true, who: WHO_BOTH, tag: "要確認",
+            note: "修了日（" + fmt(j.base) + "）の2年後の応当日が「選任の日前2年以内」に含まれるかは明文がありません。安全側では前日（" + fmt(j.safe) + "）までを確実としています。"
+          });
+        } else if (j.status === "u2") {
+          it = item("qual.judge", "選任日の判定", "要確認：修了日当日の選任", "warn", {
+            status: "u2", route: null, flag: true, who: WHO_BOTH, tag: "要確認",
+            note: "選任日と修了日が同じ日です。「選任の日前」に当日が含まれるかは明文がありません。翌日以降なら確実です。"
+          });
+        } else {
+          it = item("qual.judge", "選任日の判定", "選任できません（講習の期限切れ）", "warn", {
+            status: "ng", route: null, tag: "×不可",
+            note: "基準の修了日（" + fmt(j.base) + "）から2年を過ぎています（確実な最終日 " + fmt(j.safe) + "）。運行管理者の資格者証だけでは区分③になりません。講習または定期講習を受け直す必要があります。未選任のうちに定期講習を受けられるかは講習機関の判断です（" + WHO_KOSYU + "に確認）。"
+          });
+        }
+        ql.push(it);
+      }
+
+      if (basis) {
+        var safe = addDays(addYears(basis.d, 2), -1), maybe = addYears(basis.d, 2);
+        var vu = item("qual.validUntil", "確実に選任できる最終日（講習の有効期限）", fmt(safe), isNow ? "gray" : "info", {
+          date: safe, who: WHO_BOTH,
+          note: "基準の修了日：" + fmt(basis.d) + (basis.route === "②" ? "（定期講習。区分②）" : "（安全管理者講習。区分①）") + "。選任日の前2年以内に修了している必要があります。",
+          alts: [{ label: "2年後の応当日（含まれるかは要確認）", value: fmt(maybe) + "（要確認）", date: maybe, flag: true }]
+        });
+        withRemain(vu, today);
+        if (!isNow) {
+          if (vu.remain < 0) { vu.level = "warn"; vu.value = fmt(safe) + "（期限切れ）"; }
+          else if (vu.remain === 0) vu.value = fmt(safe) + "（本日が最終日）";
+          if (today === maybe) vu.flag = true;
+          if (vu.flag) vu.level = "warn";
+        } else vu.label = "（参考）講習による有効期限";
+        ql.push(vu);
+      } else if (teikis.length && !kEff) {
+        ql.push(item("qual.note", "安全管理者講習の修了日が未入力", "区分②には、安全管理者講習の修了日（時期は問いません）も必要です。", "gray"));
+      }
+      card("qual", "講習の有効期限と選任日の判定", ql);
+
+      /* ---------- 3. 定期講習 ---------- */
+      var tl = [];
+      if (isNow) {
+        tl.push(item("teiki.exempt", "定期講習", "定期講習の義務なし（運行管理者として選任されている間）", "gray", { note: "運行管理者でなくなった場合は、区分①②の要件と定期講習が問題になります。" }));
+      }
+      if (unkan === "ended") {
+        var u4 = item("teiki.u4", "運行管理者でなくなった後の定期講習", "要確認：運行管理者でなくなった後の期限の数え方", "warn", {
+          flag: true, who: WHO_SUPPORT, tag: "要確認",
+          note: "運行管理者として選任されている間は定期講習の義務がありません。選任をやめた後の期限をいつから数えるかは明文がありません。"
+        });
+        if (unkanEnd) u4.alts.push({ label: "参考：退任日の2年後の応当日（断定しません）", value: fmt(addYears(unkanEnd, 2)), date: addYears(unkanEnd, 2), flag: false });
+        tl.push(u4);
+      }
+      if (!isNow && sennin) {
+        var td = teikiDue(sennin, teikis), due = item("teiki.due", "次回の定期講習の期限（安全側）", fmt(td.safe), "info", {
+          date: td.safe, note: "選任の日から2年以内ごと（法36条の2第3項・規則33条の3）。初回は選任日の2年後の応当日です。"
+        });
+        if (td.B) {
+          due.flag = true; due.level = "warn"; due.who = WHO_SUPPORT; due.tag = "要確認";
+          due.note = "2回目以降の数え方が2通りあるため両方を出し、早い方を安全側にしています。";
+          due.alts.push({ label: "A：選任日から2年ごとに数えた日（周期" + td.k + "）", value: fmt(td.A), date: td.A, flag: false });
+          due.alts.push({ label: "B：直近の受講日（" + fmt(maxOf(teikis.filter(function (x) { return x >= sennin; }))) + "）から2年", value: fmt(td.B), date: td.B, flag: false });
+        }
+        var dueSafe = td.safe;
+        if (unkan === "ended") {
+          due.flag = true; due.level = "warn"; due.who = WHO_SUPPORT; due.tag = "要確認";
+          if (unkanEnd) {
+            var eDay = addYears(unkanEnd, 2);
+            if (eDay < dueSafe) dueSafe = eDay;
+            due.date = dueSafe; due.value = fmt(dueSafe);
+            due.note = "運行管理者でなくなった後の数え方は明文がないため、選任日から数えた日と退任日の2年後の応当日のうち、早い方を安全側にしています。";
+            due.alts.push({ label: "選任日から数えた場合の参考", value: fmt(td.safe), date: td.safe, flag: false });
+            due.alts.push({ label: "退任日（" + fmt(unkanEnd) + "）の2年後の応当日（断定しません）", value: fmt(eDay), date: eDay, flag: false });
+          } else {
+            due.label = "次回の定期講習の期限（選任日から数えた参考）";
+            due.note = "運行管理者でなくなった後の数え方は明文がありません。これは選任日から数えた場合の参考です。退任日を入れると、早い方を安全側として示します。";
+          }
+        }
+        if (senninNg) {
+          if (!due.flag) due.level = "gray";
+          due.note = "選任できない日の試算です（参考）。" + due.note;
+        }
+        withRemain(due, today);
+        if (due.remain < 0) { if (!senninNg) due.level = "warn"; due.value = fmt(dueSafe) + "（期限超過）"; }
+        else if (due.remain === 0) due.value = fmt(dueSafe) + "（本日が期限）";
+        tl.push(due);
+      }
+      card("teiki", "定期講習（選任後2年ごと）", tl);
+
+      /* ---------- 4. 届出 ---------- */
+      if (sennin) {
+        var td2 = item("todoke.target", "選任の届出の目安日", fmt(addDays(sennin, 7)), "info", {
+          date: addDays(sennin, 7),
+          note: "遅滞なく、運輸支局経由で国土交通大臣へ（通達の目安は選任から1週間以内）。添付は" + (isNow ? "運行管理者選任届出書の写し等（区分③）。" : "講習修了証明書の写し（法令の届出事項に修了年月日はありませんが、運用上は写しを添付します）。") + "届出方法：" + SETTINGS.todokeMethod + "。"
+        });
+        if (senninNg) { td2.level = "gray"; td2.note = "選任できない日の試算です（参考）。" + td2.note; }
+        withRemain(td2, today);
+        card("todoke", "選任の届出", [td2]);
+      }
+    }
+
+    /* ---------- 5. 特別な指導・適性診断 ---------- */
+    var sd = [];
+    if (bike) {
+      sd.push(item("shido.base", "特別な指導・適性診断", "対象外（バイク便。四輪以上のみ）", "gray", { note: "規則10条2項の特別な指導・適性診断は四輪以上の運転者が対象です。通常の指導監督（規則10条1項）はバイク便にも適用されます。" }));
+    } else if (keieiDate) {
+      var preS = keieiDate < SEKO, sb;
+      if (preS) {
+        sb = item("shido.base", "特別な指導・適性診断の期限", fmt(SHIDO_END) + "までに実施・受診", "info", {
+          date: SHIDO_END, note: "2025年4月1日より前に経営届出をした事業者は、2028年3月31日まで適用なし（省令90号附則3条）。2028年4月1日以降に初めて乗務する人は乗務前に実施します。"
+        });
+        withRemain(sb, today);
+        if (sb.remain === 0) sb.value = fmt(SHIDO_END) + "（本日が期限）";
+        else if (sb.remain < 0) { sb.value = "経過措置は終了しています"; sb.level = "warn"; sb.note = "新たに乗務する人は、乗務前に特別な指導と初任診断を済ませます。"; }
+      } else {
+        sb = item("shido.base", "特別な指導・適性診断の期限", "初めて乗務する前まで（経過措置なし）", "info", { note: "2025年4月1日以降に経営届出をした事業者には経過措置がありません。" });
+      }
+      sd.push(sb);
+      if (!preS || (shonin && shonin > SHIDO_END)) {
+        if (shonin) {
+          sd.push(item("shido.initial", "初任運転者の指導・初任診断", fmt(addDays(shonin, -1)) + "までに（初乗務の前日）", "info", { date: addDays(shonin, -1) }));
+          sd.push(item("shido.initialDiag", "初任診断（やむを得ない場合）", fmt(addMonths(shonin, 1)) + "まで", "info", { date: addMonths(shonin, 1), note: "乗務前に受診できないやむを得ない場合は、乗務開始後1か月以内。" }));
+        } else {
+          sd.push(item("shido.initial", "初任運転者の指導・初任診断", "初めて乗務する前まで", "info", { note: "初乗務日を入れると日付が出ます。" }));
+        }
+      }
+      if (birth) {
+        var bd = addYears(birth, 65), reach = addDays(bd, -1);
+        var ageSafe = addDays(addYears(reach, 1), -1), ageBd = addDays(addYears(bd, 1), -1);
+        var age = item("shido.age", "適齢診断（65才）", fmt(ageSafe) + "まで（安全側）", "info", {
+          date: ageSafe, note: "65才に達した日は誕生日の前日（" + fmt(reach) + "）として数え、そこから1年以内。2月29日生まれは平年の誕生日を2月28日として数えた目安です。",
+          alts: [{ label: "誕生日（" + fmt(bd) + "）を基準にした場合", value: fmt(ageBd), date: ageBd, flag: false }]
+        });
+        if (shonin && reach <= shonin) age.alts.push({ label: "65才以上で新たに乗務する場合（乗務日から1年以内）", value: fmt(addDays(addYears(shonin, 1), -1)), date: addDays(addYears(shonin, 1), -1), flag: false });
+        if (preS && today <= SHIDO_END && reach <= SHIDO_END) { age.level = "gray"; age.note = fmt(SHIDO_END) + "まで適用なしの間は参考です。" + age.note; }
+        else { age.flag = true; age.level = "warn"; age.who = WHO_SUPPORT; age.tag = "要確認"; }
+        sd.push(age);
+      }
+    }
+    card("shido", bike ? "特別な指導・適性診断" : "特別な指導・適性診断（四輪のみ）", sd);
+
+    /* ---------- 6. 記録の保存期限 ---------- */
+    var rc = [], rn = "作成日の翌日から数え、応当日（月末は月末）までを保存の目安にしています。起算日の明文はありません。";
+    function rec(key, label, base, years) {
+      return item(key, label, fmt(addYearsME(base, years)) + "まで保存", "info", { date: addYearsME(base, years), note: rn });
+    }
+    if (recDate) {
+      rc.push(rec("rec.tenko", "点呼記録（1年）", recDate, 1));
+      rc.push(bike ? item("rec.gyomu", "業務記録（1年）", "対象外（バイク便）", "gray") : rec("rec.gyomu", "業務記録（1年）", recDate, 1));
+      rc.push(rec("rec.jiko", "事故記録（3年）", recDate, 3));
+      rc.push(rec("rec.shido", "指導監督記録（3年）", recDate, 3));
+    }
+    if (driverEnd) {
+      rc.push(bike ? item("rec.daicho", "運転者台帳（3年）", "対象外（バイク便）", "gray") : item("rec.daicho", "運転者台帳（3年）", fmt(addYearsME(driverEnd, 3)) + "まで保存", "info", { date: addYearsME(driverEnd, 3), note: "運転者でなくなった日から3年。" }));
+    }
+    card("rec", "記録の保存期限", rc);
+
+    /* ---------- 7. 事故報告 ---------- */
+    if (accDate) {
+      var kindLabel = accKind === "kyugo" ? "救護義務違反を知った日" : (accKind === "shiji" ? "大臣の指示があった日" : "事故のあった日");
+      var ar = item("acc.report", "事故報告書の提出期限（30日以内）", fmt(addDays(accDate, 30)), "info", {
+        date: addDays(accDate, 30), note: kindLabel + "（" + fmt(accDate) + "）から30日以内に、運輸支局経由で国土交通大臣へ（事故報告規則3条）。"
+      });
+      withRemain(ar, today);
+      if (ar.remain < 0) { ar.level = "warn"; ar.note += "期限を過ぎています。運輸支局に相談してください。"; }
+      card("acc", "事故報告", [ar, item("acc.sokuhou", "重大な事故の速報", "24時間以内に、できる限り速やかに（電話等）", "info", { note: "死者2人以上・重傷者5人以上・10人以上の負傷・酒気帯び運転を伴う事故など（事故報告規則4条）。" })]);
+    }
+
+    /* ---------- 設定値 ---------- */
+    var stale = diffDays(SETTINGS.lawBaseDate, today) > SETTINGS.staleDays;
+    card("setting", "このツールの前提（設定値）", [
+      item("set.law", "法令基準日", "法令基準日：" + fmt(SETTINGS.lawBaseDate), "gray", {
+        flag: stale, who: stale ? "国土交通省・管轄の運輸支局" : "",
+        note: (stale ? "基準日から半年以上たっています。" : "") + "令和7年法律第60号の未施行の改正が選任制度に及ぶかは確認できていません。最新の法令・運輸支局の案内を確認してください。"
+      }),
+      item("set.online", "届出方法", "届出方法：" + SETTINGS.todokeMethod, "gray", { note: "電子（オンライン）での届出は、資料が「令和7年度中の実現に向け準備中」としていたもので、開始状況を確認できていません。開始済みかは運輸支局・国土交通省のページで確認してください。" })
+    ]);
+
+    var notes = [
+      { text: "未選任の人が定期講習を受けて区分②を満たせるかは、講習機関の判断です。", who: WHO_KOSYU },
+      { text: "家族従業者を選任できるか、営業所の範囲をどう数えるかは、公式資料で明示を確認できていません。", who: WHO_SUPPORT },
+      { text: "安全運転管理者（道路交通法）との兼任は、届出書の兼職欄に記入します。兼任できるかは運輸支局に確認してください。", who: WHO_SUPPORT },
+      { text: "選任違反・届出違反は、百万円以下の罰金（法75条6・7号）です。両罰規定などは扱っていません。", who: "" },
+      { text: "国土交通省のFAQ・Q&Aで、講習の有効期限や定期講習の起算について解釈が示される場合があります。このツールは断定の材料にしていません。", who: WHO_SUPPORT },
+      { text: "記録の保存期限は、起算日の明文がないため、応当日までを保存の目安にしています。", who: "" }
+    ];
+
+    /* ---------- コピー文 ---------- */
+    var lines = ["貨物軽自動車安全管理者 判定結果（" + fmt(today) + "時点）"];
+    for (var ci = 0; ci < cards.length; ci++) {
+      if (cards[ci].id === "setting") continue;
+      for (var ii = 0; ii < cards[ci].items.length; ii++) {
+        var x = cards[ci].items[ii], ln = "・" + x.label + "：" + x.value;
+        if (x.remain !== null && x.remain > 0) ln += "（残り" + x.remain + "日）";
+        if (x.flag) ln += " ※要確認（確認先：" + x.who + "）";
+        lines.push(ln);
+        for (var ai = 0; ai < x.alts.length; ai++) lines.push("　" + x.alts[ai].label + "：" + x.alts[ai].value);
+      }
+    }
+    lines.push("※目安です。最終的な判断は、管轄の運輸支局・登録講習機関に確認してください。（nhonyx.com）");
+
+    return { ok: true, empty: false, today: today, errors: errors, cards: cards, notes: notes, copy: lines.join("\n"), settings: SETTINGS };
+  }
+
+  return {
+    SETTINGS: SETTINGS, SEKO: SEKO, KEIKA_END: KEIKA_END, SHIDO_END: SHIDO_END,
+    parseDate: parseDate, addDays: addDays, diffDays: diffDays, addMonths: addMonths, addMonthsME: addMonthsME,
+    addYears: addYears, addYearsME: addYearsME, cycleEnd: cycleEnd, fmt: fmt, todayJST: todayJST, calc: calc
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "light-cargo-safety-manager-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var KEYS = ["vehicle", "keieiDate", "operating", "offices", "kosyuDate", "senninDate", "unkan", "unkanEnd", "shoninDate", "birth", "recDate", "driverEnd", "accDate", "accKind"];
+  var teikiList = $("teiki-list"), resultsEl = $("results"), notesWrap = $("notes-wrap"), copyBtn = $("copy");
+  var lastCopy = "";
+  var teikiN = 0;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function addTeikiRow(value) {
+    var i = teikiN++;
+    var row = el("div", "teiki-row"), box = el("div");
+    var inp = el("input"); inp.type = "date"; inp.id = "teiki-" + i; inp.setAttribute("aria-label", "定期講習の修了日 " + (i + 1)); inp.setAttribute("aria-describedby", "teiki-" + i + "-err");
+    if (value) inp.value = value;
+    var err = el("p", "err"); err.id = "teiki-" + i + "-err"; err.setAttribute("role", "alert"); err.hidden = true;
+    box.appendChild(inp); box.appendChild(err);
+    var del = el("button", "btn small", "×"); del.type = "button"; del.setAttribute("aria-label", "この修了日を消す");
+    del.addEventListener("click", function () {
+      if (teikiList.children.length > 1) teikiList.removeChild(row); else inp.value = "";
+      render();
+    });
+    row.appendChild(box); row.appendChild(del);
+    teikiList.appendChild(row);
+    inp.addEventListener("input", render);
+    return inp;
+  }
+
+  function read() {
+    var o = { today: C.todayJST(Date.now()) };
+    KEYS.forEach(function (k) { var e = $("f-" + k); o[k] = e ? e.value : ""; });
+    o.reTodoke = $("f-reTodoke").checked;
+    o.teikiDates = Array.prototype.map.call(teikiList.querySelectorAll("input"), function (e) { return e.value; });
+    return o;
+  }
+
+  function showErrors(r, o) {
+    var map = {};
+    KEYS.concat(["reTodoke"]).forEach(function (k) { map["f-" + k] = k; });
+    var errs = r && r.errors ? r.errors : {};
+    Object.keys(map).forEach(function (id) {
+      var inp = $(id), er = $(id + "-err");
+      if (!inp || !er) return;
+      var e = errs[map[id]];
+      er.textContent = e ? e.error + e.fix : "";
+      er.hidden = !e;
+      if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+    Array.prototype.forEach.call(teikiList.querySelectorAll("input"), function (inp, idx) {
+      var er = $(inp.id + "-err"), e = errs["teiki" + idx];
+      er.textContent = e ? e.error + e.fix : "";
+      er.hidden = !e;
+      if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+  }
+
+  var TAGS = { ok: ["t-ok", "適合"], warn: ["t-warn", "注意"], gray: ["t-gray", "参考"], info: ["t-info", ""] };
+
+  function remainText(n) { return n > 0 ? "残り" + n + "日" : (n === 0 ? "本日" : (-n) + "日超過"); }
+
+  /* 日付（2027年4月10日）は途中で折り返さない */
+  function rich(parent, text) {
+    var re = /\d{4}年\d{1,2}月\d{1,2}日/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      parent.appendChild(el("span", "nw", m[0]));
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+    return parent;
+  }
+
+  function renderItem(it) {
+    var box = el("div", "item l-" + it.level);
+    var lab = el("div", "it-label");
+    lab.appendChild(el("span", null, it.label));
+    var tg = it.tag || (it.flag ? "要確認" : TAGS[it.level][1]);
+    if (tg) lab.appendChild(el("span", "tag " + TAGS[it.level][0], tg));
+    box.appendChild(lab);
+    var val = el("div", "it-value");
+    rich(val, it.value);
+    if (it.remain !== null && it.remain > 0) val.appendChild(el("span", "remain", remainText(it.remain)));
+    box.appendChild(val);
+    if (it.alts.length) {
+      var ul = el("ul", "alts");
+      it.alts.forEach(function (a) {
+        var li = el("li", a.flag ? "alt-flag" : "");
+        rich(li, a.label + "：");
+        li.appendChild(rich(el("b"), a.value));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    }
+    if (it.note) box.appendChild(rich(el("p", "it-note"), it.note));
+    if (it.who) box.appendChild(el("p", "it-who", "確認先：" + it.who));
+    return box;
+  }
+
+  function render() {
+    var o = read(), r = C.calc(o);
+    showErrors(r, o);
+    resultsEl.textContent = ""; notesWrap.textContent = "";
+    var is4 = o.vehicle !== "bike";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-for]"), function (e) { e.hidden = !is4; });
+    $("unkanEnd-wrap").hidden = !is4 || o.unkan !== "ended";
+    if (!r.ok) {
+      lastCopy = ""; copyBtn.disabled = true;
+      if (r.empty) resultsEl.appendChild(el("p", "prompt", "経営届出日や講習修了日などを入れると、ここに判定結果が出ます。入れた項目の分だけ、順に表示されます。"));
+      else resultsEl.appendChild(el("p", "prompt", r.error + r.fix));
+      save(o);
+      return;
+    }
+    r.cards.forEach(function (c) {
+      var sec = el("section", "rescard"); sec.id = "card-" + c.id;
+      sec.appendChild(el("h3", null, c.title));
+      c.items.forEach(function (it) { sec.appendChild(renderItem(it)); });
+      resultsEl.appendChild(sec);
+    });
+    var d = el("details", "notes"), s = el("summary", null, "確認が必要なこと・実施機関の判断で決まること");
+    d.appendChild(s);
+    var ul = el("ul");
+    r.notes.forEach(function (n) {
+      var li = el("li", null, n.text);
+      if (n.who) li.appendChild(el("span", "who", "（確認先：" + n.who + "）"));
+      ul.appendChild(li);
+    });
+    d.appendChild(ul);
+    notesWrap.appendChild(d);
+    lastCopy = r.copy; copyBtn.disabled = false;
+    save(o);
+  }
+
+  function save(o) {
+    try { localStorage.setItem(STORE, JSON.stringify(Object.assign({}, o, { today: undefined }))); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      KEYS.forEach(function (k) { if (typeof v[k] === "string" && $("f-" + k)) $("f-" + k).value = v[k]; });
+      if (v.reTodoke === true) $("f-reTodoke").checked = true;
+      if (Array.isArray(v.teikiDates)) v.teikiDates.forEach(function (x, i) { if (typeof x === "string") { if (i === 0 && teikiList.firstChild) teikiList.querySelector("input").value = x; else addTeikiRow(x); } });
+      if (v.recDate || v.accDate || v.shoninDate || v.birth || v.driverEnd) $("more").open = true;
+    } catch (e) {}
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastCopy;
+    if (!text) return;
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  $("teiki-add").addEventListener("click", function () {
+    if (teikiList.children.length >= 8) return;
+    addTeikiRow("").focus();
+  });
+  KEYS.forEach(function (k) { var e = $("f-" + k); if (e) { e.addEventListener("input", render); e.addEventListener("change", render); } });
+  $("f-reTodoke").addEventListener("change", render);
+
+  addTeikiRow("");
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
