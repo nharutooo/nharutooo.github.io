@@ -1,0 +1,848 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>小規模企業共済 解約手当金・共済金 比較計算｜元本割れ・節税込み</title>
+<meta name="description" content="小規模企業共済の解約手当金・共済金A・B・準共済金を、増額・減額の履歴から同時に比較。節税累計と受取時の税を引いた実質損益、元本割れ解消月、貸付限度額の目安まで無料で計算できます。">
+<link rel="canonical" href="https://nhonyx.com/small-business-mutual-aid-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="小規模企業共済 解約手当金・共済金A/B比較計算">
+<meta property="og:description" content="小規模企業共済の解約手当金・共済金A・B・準共済金を、増額・減額の履歴から同時に比較。節税累計と受取時の税を引いた実質損益、元本割れ解消月、貸付限度額の目安まで無料で計算できます。">
+<meta property="og:url" content="https://nhonyx.com/small-business-mutual-aid-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --warn: #9a4b00; --warn-bg: #fff1dc; --warn-line: #f0c27a;
+    --gray: #5b6470; --gray-bg: #eceff3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1d3626; --warn: #fbbc6a; --warn-bg: #3a2c12; --warn-line: #6b5120;
+      --gray: #a4acb6; --gray-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 16px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input, select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select { appearance: none; -webkit-appearance: none; padding-right: 44px; text-overflow: ellipsis; }
+  .sel { position: relative; }
+  .sel::after {
+    content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; pointer-events: none;
+    border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: translateY(-70%) rotate(45deg);
+  }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 13px; color: var(--sub); margin: 4px 0 0; line-height: 1.5; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .rows { display: grid; gap: 8px; margin-bottom: 8px; }
+  .row { display: grid; grid-template-columns: 28px minmax(90px, 1fr) minmax(120px, 1.5fr) 48px; gap: 8px; align-items: center; }
+  .row .no { color: var(--sub); font-size: 14px; text-align: center; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.icon { width: 48px; min-height: 48px; padding: 0; border-radius: 10px; border-color: var(--line); color: var(--sub); font-size: 20px; }
+  .sum { background: var(--accent-weak); border-radius: 10px; padding: 10px 14px; margin: 8px 0 0; font-size: 15px; }
+  .sum b { color: var(--accent); }
+  details.opt { margin-top: 4px; }
+  details.opt > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 15px; color: var(--accent); }
+  .check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; min-height: 44px; }
+  .check input { width: 24px; height: 24px; min-height: 24px; margin: 2px 0 0; flex: none; }
+  .confirm { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; }
+  .confirm h2 { font-size: 16px; color: var(--warn); margin: 0 0 6px; }
+  .confirm ul { margin: 0; padding-left: 0; list-style: none; }
+  .confirm li { margin: 8px 0; font-size: 14px; line-height: 1.6; }
+  .confirm .src { display: block; color: var(--sub); font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 0 8px; border-radius: 999px; line-height: 20px; vertical-align: 1px; margin-right: 4px; }
+  .tag.o { background: var(--warn); color: var(--warn-bg); }
+  .tag.g { background: var(--ok); color: var(--ok-bg); }
+  .tag.n { background: var(--gray); color: var(--gray-bg); }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .bcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; min-width: 0; }
+  .bcard h3 { font-size: 17px; margin: 0 0 4px; }
+  .chip { font-size: 12px; padding: 2px 8px; border-radius: 8px; display: inline-block; line-height: 1.5; margin: 0 0 6px; }
+  .chip.g { background: var(--ok-bg); color: var(--ok); }
+  .chip.o { background: var(--warn-bg); color: var(--warn); }
+  .chip.n { background: var(--gray-bg); color: var(--gray); }
+  .amt { font-size: 26px; font-weight: 700; line-height: 1.3; margin: 2px 0 8px; color: var(--accent); overflow-wrap: anywhere; }
+  .amt small { font-size: 15px; }
+  .amt.gray { color: var(--gray); }
+  dl.kv { margin: 0; }
+  dl.kv div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; border-top: 1px solid var(--line); padding: 6px 0; font-size: 14px; }
+  dl.kv dt { color: var(--sub); flex: 1 1 8em; line-height: 1.5; }
+  dl.kv dd { margin: 0 0 0 auto; text-align: right; font-weight: 600; white-space: nowrap; }
+  .c-blue { color: var(--accent); } .c-warn { color: var(--warn); } .c-gray { color: var(--gray); } .c-ok { color: var(--ok); }
+  .alt { background: var(--warn-bg); border-radius: 8px; padding: 6px 10px; margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: var(--warn); }
+  .alt.gray { background: var(--gray-bg); color: var(--gray); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px; }
+  .panel h2 { font-size: 17px; margin: 0 0 6px; }
+  .big { font-size: 20px; font-weight: 700; color: var(--accent); margin: 4px 0; }
+  .big.c-warn { color: var(--warn); } .big.c-gray { color: var(--gray); }
+  .big small { white-space: nowrap; }
+  .bar { position: relative; height: 14px; border-radius: 7px; background: var(--gray-bg); margin: 10px 0 4px; overflow: hidden; }
+  .bar i { position: absolute; top: 0; bottom: 0; background: var(--accent); opacity: .85; }
+  .bar i.lo { background: var(--accent); opacity: .45; }
+  .bar-l { display: flex; justify-content: space-between; font-size: 12px; color: var(--sub); }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+  table.tbl th, table.tbl td { padding: 6px 4px; border-top: 1px solid var(--line); text-align: right; overflow-wrap: anywhere; }
+  table.tbl th { color: var(--sub); font-weight: 600; font-size: 12px; }
+  table.tbl th:first-child, table.tbl td:first-child { text-align: left; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; align-items: center; }
+  .notes { font-size: 13px; color: var(--sub); line-height: 1.65; }
+  .notes p { margin: 6px 0; }
+  .text { margin: 28px 0 32px; max-width: 760px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: 1fr; }
+    .row { grid-template-columns: 22px minmax(70px, 1fr) minmax(110px, 1.6fr) 44px; gap: 6px; }
+    .btn.icon { width: 44px; }
+    input, select { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>小規模企業共済 解約手当金・共済金A/B比較計算</h1>
+  <p class="lead">掛金の増額・減額の履歴を期間ごとに入れるだけで、解約手当金・共済金A・共済金B・準共済金を並べて比較。節税累計と受取時の税を引いた実質損益、元本割れが解消する月、契約者貸付の目安も出ます。</p>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h">1. 掛金の履歴（古い順に入力）</h2>
+    <div id="rows" class="rows"></div>
+    <p class="err" id="err-rows" role="alert" hidden></p>
+    <button type="button" class="btn" id="addRow">＋ 期間を追加（増額・減額・未納）</button>
+    <p class="sum" id="sum" aria-live="polite">—</p>
+    <p class="hint">例：月1万円で60か月 → 月3万円に増額して60か月。やめた月までを入れます。未納の期間は月額「0円」で入れます。</p>
+
+    <h2 style="margin-top:20px">2. あなたの条件</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="status">事業上の地位</label>
+        <div class="sel"><select id="status">
+          <option value="individual">個人事業主</option>
+          <option value="partner">共同経営者</option>
+          <option value="officer">会社等の役員</option>
+        </select></div>
+      </div>
+      <div class="field">
+        <label for="age">受け取る時の年齢（歳）</label>
+        <input id="age" type="text" inputmode="numeric" autocomplete="off" placeholder="例：60" aria-describedby="err-age">
+        <p class="err" id="err-age" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="reason">解約の事情（解約手当金）</label>
+        <div class="sel"><select id="reason">
+          <option value="voluntary">任意解約</option>
+          <option value="agency">機構解約（12か月以上の滞納）</option>
+          <option value="deemed">法人成り後に役員として解約</option>
+        </select></div>
+      </div>
+      <div class="field">
+        <label for="income">年間の課税所得（掛金控除前・円）</label>
+        <input id="income" type="text" inputmode="numeric" autocomplete="off" placeholder="例：4000000" aria-describedby="err-income income-h">
+        <p class="hint" id="income-h">空にすると節税累計・実質損益は出しません。毎年同じ額として計算します。</p>
+        <p class="err" id="err-income" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <div class="lbl" id="join-l">加入年月（任意）</div>
+        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">
+          <input id="joinYear" type="text" inputmode="numeric" autocomplete="off" placeholder="西暦 例：2012" aria-labelledby="join-l" aria-describedby="err-join">
+          <div class="sel"><select id="joinMonth" aria-labelledby="join-l"></select></div>
+        </div>
+        <p class="hint">平成16年（2004年）3月以前なら金額は出さず要確認にします。</p>
+        <p class="err" id="err-join" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="receive">共済金の受け取り方</label>
+        <div class="sel"><select id="receive">
+          <option value="lump">一括</option>
+          <option value="split">分割（併用を含む）</option>
+        </select></div>
+        <p class="hint">分割は税額を計算しません（参考表示）。</p>
+      </div>
+    </div>
+    <details class="opt">
+      <summary>細かい設定（付加共済金の手入力・付加税率・前納）</summary>
+      <div class="grid" style="margin-top:8px">
+        <div class="field">
+          <label for="addon">付加共済金（手入力・円）</label>
+          <input id="addon" type="text" inputmode="numeric" autocomplete="off" placeholder="空なら含めない" aria-describedby="err-addon">
+          <p class="hint">共済金A・B・準共済金に足して仮計算します（解約手当金にはありません）。</p>
+          <p class="err" id="err-addon" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="surtax">令和9年分以後の付加税率（％）</label>
+          <input id="surtax" type="text" inputmode="decimal" autocomplete="off" placeholder="2.1" aria-describedby="err-surtax">
+          <p class="hint">復興特別所得税＋防衛特別所得税の合計。既定2.1％。受取時の税にも使います。</p>
+          <p class="err" id="err-surtax" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label class="check" for="prepaid"><input id="prepaid" type="checkbox"><span>掛金を前納している（解約時に前納分が残る）</span></label>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div id="out" aria-live="polite"></div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「1. 掛金の履歴」に、加入してからの掛金の月額と月数を古い順に入れます。増額・減額のたびに「期間を追加」で行を足します。</li>
+      <li>事業上の地位・受け取る時の年齢・年間の課税所得を入れると、入力と同時に結果が出ます。計算ボタンはありません。</li>
+      <li>4つのカードで、解約手当金・共済金A・共済金B・準共済金の受取額と、掛金合計との差、受取時の税、節税累計、実質損益を見比べます。</li>
+      <li>「結果をコピー」で、要確認の注意書きも含めた内容を貼り付けられます。</li>
+    </ol>
+    <p>入力例：月1万円で60か月、月3万円で60か月、月5万円で60か月（合計180か月）を入れて任意解約すると、解約手当金は4,665,000円、共済金Aは5,835,000円になります（中小機構の公式計算例と同じ値）。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>小規模企業共済では、毎月の掛金を500円ごとの「掛金区分」に分けて、区分ごとの納付月数で金額を決めます。月額が500×k円以上だった月の数が、k番目の区分の納付月数です。減額すると、上の区分の月数はそこで止まります。</p>
+    <p>共済金A・B・準共済金の基本共済金は、小規模企業共済法施行令の別表第一（36〜480月、480月超は加算式）を区分ごとに合計します。36月未満は、その区分の掛金合計です。解約手当金は、区分ごとの掛金合計に別表第二の支給率（84月未満80％、84〜239月は80.50％から6か月ごとに0.75ポイント増、240月で100％、480月で110％、上限120％）を掛けて合計します。円未満は合計で四捨五入します。</p>
+    <p>掛け捨てになる境界は、共済金A・Bが納付6か月未満、準共済金と解約手当金が12か月未満です。節税額は、年ごとに掛金年額を課税所得から引いた所得税・住民税の差です。受取時の税は、共済金と65歳以上の任意解約の解約手当金を退職所得、65歳未満の任意解約と機構解約の解約手当金を一時所得として概算します。退職所得の住民税は、市町村民税6％と道府県民税4％を別々に100円未満切り捨てます。</p>
+    <p>計算例：月1万円×240か月なら、20区分すべてが240か月で支給率100％なので、解約手当金は2,400,000円です（掛金合計と同額）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>表示は目安の概算です。実際の金額は中小機構の通知・請求手続きで確認してください。</li>
+      <li>付加共済金は含めていません（運用状況により毎年度支給率が決まる将来値のため）。手入力欄で仮計算できます。解約手当金に付加共済金はありません。</li>
+      <li>平成16年3月以前の掛金は旧制度の率・金額が適用されるため、金額を表示せず要確認にします。</li>
+      <li>増額して12か月に満たない区分の支給率、減額後の再増額、前納中の解約、請求事由の例外（法人成りなど）、退職所得の勤続年数と短期・特定役員の扱いは、公式資料だけでは断定できないため要確認として両方の値や理由を示します。</li>
+      <li>住民税は所得税と同じ課税所得で計算する簡便法です。自治体の差や人的控除の違いは反映していません。令和9年分以後の付加税は設定値（既定2.1％）です。</li>
+      <li>契約者貸付の限度額は、掛金の7〜9割の範囲に対応する納付月数の表が公開されていないため、範囲で表示する目安です。実際の限度額は年2回届く「掛金納付状況及び貸付限度額等のお知らせ」で確認してください。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>小規模企業共済の解約手当金はいくら戻りますか？</h3>
+    <p>納付12か月未満は0円、12〜83か月は掛金合計の80％、240か月以上で100％以上が目安です。増額・減額した人は、区分ごとの月数で率が変わるため、履歴を入れて計算してください。</p>
+    <h3>元本割れはいつまで続きますか？</h3>
+    <p>月額を変えずに続ければ、通常は240か月（20年）で掛金合計と同額になります。減額・増額をした場合は区分ごとに月数が違うため、このツールが「あと何か月」で解消するかを逆算します。減額した区分は月数が増えないので、解消しない場合もあります。</p>
+    <h3>共済金Aと共済金Bの違いは何ですか？</h3>
+    <p>共済金Aは個人事業の廃業や会社の解散などの事由で受け取ります。共済金Bは老齢給付（65歳以上で180か月以上）や、役員の疾病・負傷による退任などで受け取ります。金額は同じ別表第一の別の欄で決まり、Aのほうが多くなります。</p>
+    <h3>掛金を減額すると損ですか？</h3>
+    <p>減額した区分は、そこから月数が増えず、支給率の上昇も止まります。長く続けるほど率が上がる仕組みなので、元本割れの期間が長くなる場合があります。履歴を入れて、元本割れ解消月を確認してください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var TBL = [
+    [18370,18890,19420,19940,20470,20990,21520,22040,22570,23090,23620,24140,24670,25200,25730,26270,26800,27330,27870,28400,28930,29470,30000,30530,31070,31610,32150,32690,33230,33770,34320,34860,35400,35940,36480,37020,37570,38110,38660,39210,39760,40310,40860,41410,41960,42510,43060,43610,44160,44710,45270,45830,46390,46940,47500,48060,48620,49170,49730,50290,50850,51410,51980,52540,53110,53670,54240,54810,55370,55940,56500,57070,57640,58210,58780,59360,59930,60510,61080,61650,62230,62800,63380,63950,64530,65110,65690,66270,66860,67440,68020,68600,69190,69770,70350,70930,71520,72110,72700,73290,73880,74470,75070,75660,76250,76840,77430,78020,78620,79220,79820,80420,81020,81620,82220,82820,83420,84020,84620,85220,85820,86420,87030,87640,88250,88860,89470,90080,90690,91300,91910,92520,93130,93740,94360,94980,95600,96220,96840,97450,98070,98690,99310,99930,100550,101170,101800,102430,103060,103680,104310,104940,105570,106190,106820,107450,108080,108710,109350,109990,110620,111260,111900,112530,113170,113810,114440,115080,115720,116360,117010,117650,118300,118940,119590,120240,120880,121530,122170,122820,123470,124120,124780,125430,126090,126740,127400,128060,128710,129370,130020,130680,131340,132000,132670,133330,134000,134660,135330,135990,136660,137320,137990,138650,139320,139990,140670,141340,142020,142690,143370,144040,144720,145390,146070,146740,147420,148100,148780,149470,150150,150840,151520,152200,152890,153570,154260,154940,155630,156320,157020,157710,158410,159100,159800,160490,161190,161880,162580,163270,163970,164670,165380,166080,166790,167490,168200,168900,169610,170310,171020,171720,172430,173140,173860,174570,175290,176000,176720,177430,178150,178860,179580,180290,181010,181710,182410,183120,183820,184520,185230,185930,186630,187340,188040,188740,189450,190110,190780,191450,192120,192790,193460,194130,194800,195470,196140,196810,197480,198050,198630,199210,199790,200360,200940,201520,202100,202670,203250,203830,204410,204950,205490,206040,206580,207120,207670,208210,208750,209300,209840,210380,210930,211460,212000,212540,213080,213620,214160,214700,215240,215780,216320,216860,217400,217940,218490,219030,219580,220120,220670,221220,221760,222310,222850,223400,223950,224490,225040,225590,226130,226680,227230,227770,228320,228870,229410,229960,230510,231060,231620,232180,232740,233300,233860,234410,234970,235530,236090,236650,237210,237820,238430,239040,239650,240260,240880,241490,242100,242710,243320,243930,244550,245210,245880,246540,247210,247870,248540,249210,249870,250540,251200,251870,252540,253250,253970,254690,255410,256130,256850,257570,258290,259010,259730,260450,261170,261890,262620,263350,264070,264800,265530,266250,266980,267710,268430,269160,269890,270620,271350,272090,272820,273560,274290,275020,275760,276490,277230,277960,278700,279440,280180,280920,281660,282400,283150,283890,284630,285370,286110,286850,287600,288350,289100,289850,290600,291350,292100,292850,293600,294350,295100,295850,296600],
+    [18250,18760,19280,19800,20320,20830,21350,21870,22390,22900,23420,23940,24460,24980,25500,26020,26550,27070,27590,28110,28640,29160,29680,30200,30730,31250,31780,32310,32840,33360,33890,34420,34950,35470,36000,36530,37060,37590,38120,38650,39190,39720,40250,40780,41320,41850,42380,42910,43450,43980,44520,45060,45600,46140,46680,47220,47760,48300,48840,49380,49920,50460,51000,51550,52090,52640,53180,53720,54270,54810,55360,55900,56450,56990,57540,58090,58640,59190,59740,60290,60840,61390,61940,62490,63040,63590,64150,64700,65260,65810,66370,66920,67480,68030,68590,69140,69700,70260,70820,71380,71940,72500,73060,73620,74180,74740,75300,75860,76430,76990,77560,78130,78690,79260,79830,80390,80960,81530,82090,82660,83230,83800,84370,84940,85510,86080,86660,87230,87800,88370,88940,89510,90090,90660,91240,91820,92400,92970,93550,94130,94710,95280,95860,96440,97020,97600,98190,98770,99360,99940,100530,101120,101700,102290,102870,103460,104050,104640,105230,105820,106420,107010,107600,108190,108790,109380,109970,110560,111160,111750,112350,112950,113550,114150,114750,115350,115950,116550,117150,117750,118350,118950,119550,120160,120760,121370,121970,122570,123180,123780,124390,124990,125600,126210,126820,127430,128040,128650,129270,129880,130490,131100,131710,132320,132940,133550,134170,134790,135400,136020,136640,137250,137870,138490,139100,139720,140340,140960,141580,142210,142830,143460,144080,144700,145330,145950,146580,147200,147830,148460,149090,149720,150350,150980,151610,152240,152870,153500,154130,154760,155390,156020,156660,157300,157940,158570,159210,159850,160490,161120,161760,162400,163040,163680,164320,164970,165610,166250,166900,167540,168180,168830,169470,170110,170760,171410,172060,172710,173360,174010,174660,175310,175960,176610,177260,177910,178560,179210,179870,180530,181180,181840,182500,183150,183810,184470,185120,185780,186440,187100,187760,188430,189090,189760,190420,191080,191750,192410,193080,193740,194410,195080,195750,196420,197090,197760,198430,199100,199770,200440,201110,201780,202460,203130,203810,204490,205170,205840,206520,207200,207880,208550,209230,209910,210590,211270,211960,212640,213330,214010,214700,215380,216070,216750,217440,218120,218810,219500,220190,220880,221570,222260,222960,223650,224340,225030,225720,226410,227110,227800,228500,229200,229900,230600,231300,232000,232700,233400,234100,234800,235500,236200,236910,237610,238320,239020,239730,240440,241140,241850,242550,243260,243970,244680,245390,246110,246820,247540,248250,248960,249680,250390,251110,251820,252540,253250,253970,254690,255410,256130,256850,257570,258290,259010,259730,260450,261170,261890,262620,263350,264070,264800,265530,266250,266980,267710,268430,269160,269890,270620,271350,272090,272820,273560,274290,275020,275760,276490,277230,277960,278700,279440,280180,280920,281660,282400,283150,283890,284630,285370,286110,286850,287600,288350,289100,289850,290600,291350,292100,292850,293600,294350,295100,295850,296600],
+    [14888,15320,15752,16184,16624,17056,17488,17920,18360,18792,19224,19656,20096,20536,20984,21424,21872,22312,22760,23200,23648,24088,24536,24976,25424,25872,26328,26784,27240,27688,28144,28600,29056,29504,29960,30416,30872,31336,31800,32264,32736,33200,33664,34128,34600,35064,35528,35992,36464,36936,37416,37896,38368,38848,39328,39800,40280,40760,41232,41712,42192,42680,43168,43656,44144,44632,45120,45608,46096,46584,47072,47560,48056,48552,49056,49552,50056,50552,51056,51560,52056,52560,53056,53560,54064,54576,55088,55600,56112,56624,57136,57648,58160,58672,59184,59696,60216,60736,61264,61784,62312,62832,63360,63888,64408,64936,65456,65984,66512,67048,67584,68120,68664,69200,69736,70272,70816,71352,71888,72424,72968,73512,74064,74616,75168,75712,76264,76816,77368,77912,78464,79016,79568,80128,80696,81256,81824,82384,82952,83512,84080,84640,85208,85768,86336,86912,87496,88080,88664,89248,89832,90416,91000,91584,92168,92752,93336,93928,94528,95128,95728,96320,96920,97520,98120,98712,99312,99912,100512,101120,101736,102344,102960,103568,104184,104800,105408,106024,106607,107153,107699,108245,108791,109346,109892,110447,110993,111539,112094,112640,113195,113741,114296,114851,115406,115961,116516,117072,117636,118191,118746,119301,119856,120411,120975,121531,122095,122659,123214,123778,124342,124898,125462,126026,126581,127145,127709,128274,128838,129411,129975,130549,131113,131677,132250,132815,133388,133952,134525,135099,135672,136245,136819,137392,137965,138538,139112,139685,140258,140832,141405,141978,142561,143143,143725,144299,144881,145464,146046,146619,147202,147784,148366,148949,149531,150123,150705,151288,151879,152461,153044,153635,154218,154800,155392,155983,156575,157166,157758,158349,158941,159532,160124,160715,161307,161898,162490,163081,163682,164282,164874,165474,166075,166667,167267,167868,168459,169060,169660,170261,170862,171471,172072,172682,173282,173883,174493,175093,175703,176303,176913,177523,178133,178742,179352,179962,180571,181181,181791,182400,183010,183620,184239,184848,185467,186086,186705,187314,187933,188552,189171,189781,190399,191018,191637,192256,192884,193502,194130,194749,195377,195996,196624,197243,197870,198489,199117,199745,200373,201001,201629,202257,202894,203522,204149,204777,205405,206033,206670,207298,207935,208572,209209,209846,210483,211120,211757,212394,213031,213668,214305,214942,215588,216225,216871,217508,218154,218800,219437,220084,220721,221367,222013,222659,223305,223960,224606,225261,225908,226554,227209,227855,228510,229156,229811,230458,231113,231768,232423,233078,233734,234389,235044,235699,236354,237010,237665,238320,238984,239649,240304,240968,241632,242288,242952,243616,244271,244936,245600,246264,246929,247602,248266,248940,249604,250268,250942,251606,252279,252944,253617,254290,254964,255637,256311,256984,257667,258340,259013,259687,260360,261034,261716,262399,263081,263764,264446,265129,265811,266494,267176,267859,268541,269224,269906]
+  ]; /* 施行令 別表第一（36〜480月）第二〜四欄。e-Gov の条文から転記 */
+
+  var MAX_TOTAL = 1200;
+  var YEN_20M = 20000000;
+
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "");
+  }
+  function fmt(n) { return Number(n).toLocaleString("ja-JP"); }
+
+  /* ---------- 履歴の読み取り ---------- */
+  function parseRows(rows) {
+    var hist = [], total = 0, any = false, allZero = true, i;
+    rows = rows || [];
+    for (i = 0; i < rows.length; i++) {
+      var n = i + 1, mS = norm(rows[i].months), yS = norm(rows[i].monthly);
+      if (mS === "" && yS === "") continue;
+      if (mS === "") return { ok: false, field: "rows", row: i, error: n + "行目の期間（か月）が空です。", fix: "整数で入力してください（例：120）。" };
+      if (!/^\d+$/.test(mS)) return { ok: false, field: "rows", row: i, error: n + "行目の期間「" + mS + "」は整数として読み取れません。", fix: "1以上の整数（か月）で入力してください（例：120）。" };
+      var months = Number(mS);
+      if (months < 1) return { ok: false, field: "rows", row: i, error: n + "行目の期間は1か月以上にしてください。", fix: "1以上の整数で入力してください。" };
+      if (yS === "") return { ok: false, field: "rows", row: i, error: n + "行目の月額が選ばれていません。", fix: "月額を選んでください（1,000〜70,000円・500円単位、未納は0円）。" };
+      if (!/^\d+$/.test(yS)) return { ok: false, field: "rows", row: i, error: n + "行目の月額「" + yS + "」は読み取れません。", fix: "月額を選んでください（1,000〜70,000円・500円単位、未納は0円）。" };
+      var monthly = Number(yS);
+      if (monthly !== 0 && (monthly < 1000 || monthly > 70000 || monthly % 500 !== 0)) {
+        return { ok: false, field: "rows", row: i, error: n + "行目の月額" + fmt(monthly) + "円は使えません。", fix: "1,000〜70,000円の500円単位で選んでください（未納は0円）。" };
+      }
+      total += months;
+      if (total > MAX_TOTAL) return { ok: false, field: "rows", row: i, error: "期間の合計が" + fmt(MAX_TOTAL) + "か月（100年）を超えています。", fix: "合計" + fmt(MAX_TOTAL) + "か月以内に直してください。" };
+      if (monthly > 0) allZero = false;
+      any = true;
+      hist.push({ months: months, monthly: monthly });
+    }
+    if (!any) return { ok: false, empty: true };
+    if (allZero) return { ok: false, field: "rows", row: 0, error: "掛金が0円の期間だけです。", fix: "掛金を納めた期間を、月額1,000円以上で入力してください。" };
+    return { ok: true, hist: hist };
+  }
+
+  /* ---------- 掛金区分 ---------- */
+  function perK(hist) {
+    var maxM = 0, i, k;
+    for (i = 0; i < hist.length; i++) if (hist[i].monthly > maxM) maxM = hist[i].monthly;
+    var K = Math.floor(maxM / 500), cnt = [];
+    for (k = 0; k <= K; k++) cnt.push(0);
+    for (i = 0; i < hist.length; i++) {
+      var top = Math.floor(hist[i].monthly / 500);
+      for (k = 1; k <= top; k++) cnt[k] += hist[i].months;
+    }
+    return cnt;
+  }
+  function groupsOf(cnt) {
+    var map = {}, out = [], k, c;
+    for (k = 1; k < cnt.length; k++) if (cnt[k] > 0) map[cnt[k]] = (map[cnt[k]] || 0) + 1;
+    for (c in map) out.push({ c: Number(c), count: map[c] });
+    out.sort(function (a, b) { return a.c - b.c; });
+    return out;
+  }
+  function groups(hist) { return groupsOf(perK(hist)); }
+  function maxC(gs) { return gs.length ? gs[gs.length - 1].c : 0; }
+  function paidTotal(hist) {
+    var s = 0, i;
+    for (i = 0; i < hist.length; i++) s += hist[i].months * hist[i].monthly;
+    return s;
+  }
+
+  /* ---------- 給付 ---------- */
+  function rateBp(n) {
+    if (n < 12) return 0;
+    if (n < 84) return 8000;
+    if (n < 240) return 8050 + 75 * Math.floor((n - 84) / 6);
+    if (n < 480) return 10000 + 25 * Math.floor((n - 240) / 6);
+    return Math.min(12000, 11000 + 25 * Math.floor((n - 480) / 6));
+  }
+  function kaiyakuG(gs, mode) {
+    var N = maxC(gs);
+    if (N < 12) return 0;
+    var S = 0, i;
+    for (i = 0; i < gs.length; i++) {
+      var c = gs[i].c, bp = c < 12 ? (mode === "high" ? 8000 : 0) : rateBp(c);
+      S += gs[i].count * c * bp;
+    }
+    return Math.floor((S + 10) / 20); /* 500円×月数×率。合計で円未満四捨五入（法22条） */
+  }
+  function kaiyaku(hist, mode) { return kaiyakuG(groups(hist), mode); }
+  function unit(c, col) { /* col: 0=A 1=B 2=準。1区分あたり */
+    if (c < 36) return 500 * c;
+    var v;
+    if (c <= 480) v = TBL[col][c - 36];
+    else v = TBL[col][480 - 36] + (col === 2 ? 683 : 750) * (c - 480);
+    if (col === 2 && v < 500 * c) v = 500 * c;
+    return v;
+  }
+  function basicG(gs, col) {
+    var N = maxC(gs), idx = col === "A" ? 0 : col === "B" ? 1 : 2, i, s = 0;
+    if (idx < 2 && N < 6) return 0;
+    if (idx === 2 && N < 12) return 0;
+    for (i = 0; i < gs.length; i++) s += gs[i].count * unit(gs[i].c, idx);
+    return s;
+  }
+  function basic(hist, col) { return basicG(groups(hist), col); }
+
+  /* ---------- 税 ---------- */
+  var BR = [[1950000, 5, 0], [3300000, 10, 97500], [6950000, 20, 427500], [9000000, 23, 636000],
+            [18000000, 33, 1536000], [40000000, 40, 2796000], [Infinity, 45, 4796000]];
+  function itax(T, sur) {
+    T = Math.floor(T / 1000) * 1000;
+    if (T <= 0) return 0;
+    var pm = Math.round((sur == null ? 2.1 : sur) * 10), i, base = 0;
+    for (i = 0; i < BR.length; i++) if (T <= BR[i][0]) { base = T * BR[i][1] / 100 - BR[i][2]; break; }
+    var x = base * (1000 + pm);
+    return (x - (x % 100000)) / 100000 * 100;
+  }
+  function rtax(T) {
+    T = Math.floor(Math.max(T, 0) / 1000) * 1000;
+    return Math.floor(T / 10 / 100) * 100 + 5000;
+  }
+  function annualSaving(T, A, sur) {
+    var T2 = Math.max(0, T - A);
+    return itax(T, sur) + rtax(T) - itax(T2, sur) - rtax(T2);
+  }
+  function savingTotal(hist, T, opt) {
+    opt = opt || {};
+    var y0 = opt.startYear == null ? 2000 : opt.startYear, m0 = opt.startMonth == null ? 1 : opt.startMonth;
+    var sur27 = opt.sur27 == null ? 2.1 : opt.sur27, byYear = {}, idx = 0, i, j, tot = 0, y;
+    for (i = 0; i < hist.length; i++) {
+      for (j = 0; j < hist[i].months; j++, idx++) {
+        y = y0 + Math.floor((m0 - 1 + idx) / 12);
+        byYear[y] = (byYear[y] || 0) + hist[i].monthly;
+      }
+    }
+    for (y in byYear) if (byYear[y] > 0) tot += annualSaving(T, byYear[y], Number(y) >= 2027 ? sur27 : 2.1);
+    return tot;
+  }
+  function retireDeduction(y) { return y <= 20 ? Math.max(800000, 400000 * y) : 8000000 + 700000 * (y - 20); }
+  function retireIncome(x, years, variant) {
+    var v = Math.max(0, x - retireDeduction(years));
+    if (variant === "noHalf") return Math.floor(v / 1000) * 1000;
+    if (variant === "short" && v > 3000000) return Math.floor((1500000 + v - 3000000) / 1000) * 1000;
+    return Math.floor(v / 2000) * 1000;
+  }
+  function retireTax(x, years, variant, sur) {
+    var inc = retireIncome(x, years, variant), it = itax(inc, sur);
+    var rt = Math.floor(inc * 6 / 10000) * 100 + Math.floor(inc * 4 / 10000) * 100; /* 市町村民税6%・道府県民税4%を別々に100円未満切捨て */
+    return { income: inc, itax: it, rtax: rt, total: it + rt };
+  }
+  function tempTax(x, T, sur) {
+    var inc = Math.floor(Math.max(0, x - 500000) / 2);
+    var it = itax(T + inc, sur) - itax(T, sur), rt = rtax(T + inc) - rtax(T);
+    return { income: inc, itax: it, rtax: rt, total: it + rt };
+  }
+
+  /* ---------- 貸付・元本割れ解消 ---------- */
+  function loanRange(paid, N) {
+    var low = Math.min(Math.floor(paid * 7 / 500000) * 50000, YEN_20M);
+    var high = Math.min(Math.floor(paid * 9 / 500000) * 50000, YEN_20M);
+    var q = N < 12 || high < 100000 ? "no" : low >= 100000 ? "ok" : "confirm";
+    return { low: low, high: high, qualify: q };
+  }
+  function breakeven(hist) {
+    var cur = hist[hist.length - 1].monthly;
+    var res = { months: null, totalN: null, alreadyOk: false, never: false, unavailable: false };
+    if (cur === 0) { res.unavailable = true; return res; }
+    var cnt = perK(hist), top = cur / 500, paid0 = paidTotal(hist), k, j;
+    for (k = 0; k <= MAX_TOTAL; k++) {
+      var c2 = cnt.slice();
+      for (j = 1; j <= top; j++) c2[j] += k;
+      var gs = groupsOf(c2);
+      if (kaiyakuG(gs, "low") >= paid0 + cur * k) {
+        res.months = k; res.totalN = maxC(gs); res.alreadyOk = k === 0;
+        return res;
+      }
+    }
+    res.never = true;
+    return res;
+  }
+
+  /* ---------- 全体 ---------- */
+  function fail(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+  function intOf(s, min, max) {
+    var t = norm(s);
+    if (!/^\d+$/.test(t)) return null;
+    var v = Number(t);
+    return v < min || v > max ? null : v;
+  }
+
+  function calc(input) {
+    var pr = parseRows(input.rows);
+    if (!pr.ok) return pr;
+    var hist = pr.hist;
+    var ageS = norm(input.age);
+    if (ageS === "") return { ok: false, empty: true };
+    var age = intOf(ageS, 15, 110);
+    if (age === null) return fail("age", "年齢「" + ageS + "」は使えません。", "15〜110の整数（歳）で入力してください。");
+    var jy = norm(input.joinYear), jm = norm(input.joinMonth), joinKey = null, startYear, startMonth;
+    if (jy !== "" || jm !== "") {
+      var y = intOf(jy, 1966, 2100), m = intOf(jm, 1, 12);
+      if (y === null) return fail("join", "加入年「" + jy + "」は使えません。", "西暦1966〜2100の整数で入力してください（月も選んでください）。");
+      if (m === null) return fail("join", "加入月が選ばれていません。", "加入月を選んでください（空にする場合は年も空にします）。");
+      joinKey = y * 12 + m; startYear = y; startMonth = m;
+    }
+    var income = null, incS = norm(input.income);
+    if (incS !== "") {
+      income = intOf(incS, 0, 1000000000);
+      if (income === null) return fail("income", "課税所得「" + incS + "」は使えません。", "0以上10億円以下の整数（円）で入力してください。");
+    }
+    var sur = 2.1, sS = norm(input.surtax);
+    if (sS !== "") {
+      if (!/^\d+(\.\d+)?$/.test(sS) || Number(sS) > 10) return fail("surtax", "付加税率「" + sS + "」は使えません。", "0〜10の数（％）で入力してください（既定2.1）。");
+      sur = Number(sS);
+    }
+    var addon = 0, aS = norm(input.addon);
+    if (aS !== "") {
+      addon = intOf(aS, 0, 100000000);
+      if (addon === null) return fail("addon", "付加共済金「" + aS + "」は使えません。", "0以上1億円以下の整数（円）で入力してください。");
+    }
+    var reason = input.reason === "agency" || input.reason === "deemed" ? input.reason : "voluntary";
+    var split = input.receive === "split";
+
+    var cnt = perK(hist), gs = groupsOf(cnt), N = maxC(gs), paid = paidTotal(hist), years = Math.ceil(N / 12);
+    var pre = joinKey !== null && joinKey <= 2004 * 12 + 3;
+    var lowCat = N >= 12 && gs.length > 0 && gs[0].c < 12;
+    var reinc = false, maxBefore = 0, prevNZ = 0, i;
+    for (i = 0; i < hist.length; i++) {
+      var mo = hist[i].monthly;
+      if (mo === 0) continue;
+      if (prevNZ > 0 && mo > prevNZ && prevNZ < maxBefore) reinc = true;
+      if (mo > maxBefore) maxBefore = mo;
+      prevNZ = mo;
+    }
+    var flags = {
+      preH16: pre, reinc: reinc, lowCat: lowCat, prepaid: !!input.prepaid, addon: addon > 0,
+      shortYears: years <= 5, unpaid: hist.some(function (h) { return h.monthly === 0; })
+    };
+    var savings = income === null || pre ? null : savingTotal(hist, income, { startYear: startYear, startMonth: startMonth, sur27: sur });
+
+    function benefit(kind, amount, alt, eligible, taxKind) {
+      var b = { amount: amount, alt: alt, eligible: eligible, diff: null, tax: null, net: null, netWorst: null };
+      if (pre || amount === null) return b;
+      b.diff = amount - paid;
+      var tax;
+      if (amount === 0) tax = { kind: "none", total: 0 };
+      else if (taxKind === "split") tax = { kind: "split", total: null };
+      else if (taxKind === "retire") {
+        var t0 = retireTax(amount, years, "half", sur);
+        tax = { kind: "retire", income: t0.income, itax: t0.itax, rtax: t0.rtax, total: t0.total, variants: null };
+        if (years <= 5) {
+          var ts = retireTax(amount, years, "short", sur), to = retireTax(amount, years, "noHalf", sur);
+          tax.variants = [{ key: "half", total: t0.total }, { key: "short", total: ts.total }, { key: "officer", total: to.total }];
+        }
+      } else {
+        if (income === null) tax = { kind: "temp", total: null };
+        else { var tt = tempTax(amount, income, sur); tax = { kind: "temp", income: tt.income, itax: tt.itax, rtax: tt.rtax, total: tt.total }; }
+      }
+      b.tax = tax;
+      if (tax.total !== null && savings !== null) {
+        b.net = amount - tax.total - paid + savings;
+        if (tax.variants) b.netWorst = amount - tax.variants[2].total - paid + savings;
+      }
+      return b;
+    }
+    var jKind = reason === "deemed" || (reason === "voluntary" && age >= 65) ? "retire" : "temp";
+    var tkA = split ? "split" : "retire";
+    var out = { ok: true, hist: hist, groups: gs, N: N, paid: paid, years: years, flags: flags, savings: savings, sur: sur, age: age, income: income };
+    out.J = benefit("J", pre ? null : kaiyakuG(gs, "low"), pre || !lowCat ? null : kaiyakuG(gs, "high"), N >= 12, jKind);
+    out.A = benefit("A", pre ? null : N >= 6 ? basicG(gs, "A") + addon : 0, null, N >= 6, tkA);
+    out.B = benefit("B", pre ? null : N >= 6 ? basicG(gs, "B") + addon : 0, null, age >= 65 && N >= 180, tkA);
+    out.P = benefit("P", pre ? null : N >= 12 ? basicG(gs, "J") + addon : 0, null, N >= 12, tkA);
+    out.addonAmt = addon;
+    out.breakeven = pre ? null : breakeven(hist);
+    out.loan = loanRange(paid, N);
+    out.detail = gs.map(function (g) {
+      return { c: g.c, count: g.count, bp: g.c < 12 ? 0 : rateBp(g.c), A: unit(g.c, 0) * g.count, B: unit(g.c, 1) * g.count, J: unit(g.c, 2) * g.count, K: Math.floor(g.count * g.c * (g.c < 12 ? 0 : rateBp(g.c)) / 20) };
+    });
+    return out;
+  }
+
+  return {
+    parseRows: parseRows, groups: groups, paidTotal: paidTotal, rateBp: rateBp, kaiyaku: kaiyaku, basic: basic,
+    itax: itax, rtax: rtax, annualSaving: annualSaving, savingTotal: savingTotal, retireDeduction: retireDeduction,
+    retireIncome: retireIncome, retireTax: retireTax, tempTax: tempTax, loanRange: loanRange, breakeven: breakeven, calc: calc
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "small-business-mutual-aid-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var rowsEl = $("rows"), outEl = $("out"), sumEl = $("sum");
+  var rows = [{ months: "120", monthly: "10000" }];
+  var lastText = "";
+
+  var CONFIRM = {
+    preH16: { t: "平成16年3月以前に加入した掛金があります。", d: "旧制度の支給率・基本共済金額が適用されますが、具体的な表を確認できていないため、金額は表示しません。", s: "中小機構 共済相談室（毎年届く「掛金納付状況及び貸付限度額等のお知らせ」も参照）" },
+    lowCat: { t: "増額して12か月に満たない掛金区分があります（区分1〜11か月）。", d: "この区分の解約手当金の支給率は、公式資料どうしで扱いが分かれています。安全側の0%で計算した金額を主に表示し、80%が付く場合の金額を併記しています。元本割れ解消月は安全側で逆算しています。", s: "中小機構 共済相談室" },
+    reinc: { t: "減額したあとに再び増額した履歴です。", d: "止まっていた上位区分の月数が再び数え始まる前提（法9条2項からの導出）で計算しています。公式に明文の説明がありません。", s: "中小機構 共済相談室" },
+    prepaid: { t: "前納している場合の解約です。", d: "未経過分の返還や納付月数の扱いは公式に記載がありません。解約月までに納付期日が来た月分だけを納付月として計算しています。", s: "中小機構 共済相談室" },
+    shortYears: { t: "退職所得の勤続（納付）年数が5年以下です。", d: "短期退職手当等・特定役員退職手当等に当たると税額が変わるため、1/2課税あり・短期（300万円超の部分は1/2なし）・特定役員（1/2なし）の3通りを併記しています。", s: "所轄の税務署" },
+    unpaid: { t: "未納の期間があります。", d: "納付月数には入れていません。退職所得の勤続年数を加入期間で数えるか納付月数で数えるかで、税額が変わる可能性があります。", s: "所轄の税務署、中小機構 共済相談室" }
+  };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(n) { return (n < 0 ? "−" : "") + Math.abs(n).toLocaleString("ja-JP") + "円"; }
+  function ym(m) { var y = Math.floor(m / 12), r = m % 12; return (y ? y + "年" : "") + (r || !y ? r + "か月" : ""); }
+
+  /* ---------- 入力欄 ---------- */
+  function monthlyOptions(sel) {
+    var h = '<option value="">月額を選ぶ</option><option value="0">0円（未納）</option>', v;
+    for (v = 1000; v <= 70000; v += 500) h += '<option value="' + v + '">' + v.toLocaleString("ja-JP") + "円</option>";
+    return h;
+  }
+  var MOPT = monthlyOptions();
+  (function () {
+    var h = '<option value="">月</option>', m;
+    for (m = 1; m <= 12; m++) h += '<option value="' + m + '">' + m + "月</option>";
+    $("joinMonth").innerHTML = h;
+  })();
+
+  function drawRows() {
+    var h = "", i;
+    for (i = 0; i < rows.length; i++) {
+      h += '<div class="row"><span class="no">' + (i + 1) + '</span>' +
+        '<input type="text" inputmode="numeric" autocomplete="off" data-i="' + i + '" data-f="months" value="' + esc(rows[i].months) + '" placeholder="月数" aria-label="' + (i + 1) + '行目 期間（か月）">' +
+        '<div class="sel"><select data-i="' + i + '" data-f="monthly" aria-label="' + (i + 1) + '行目 月額">' + MOPT + '</select></div>' +
+        '<button type="button" class="btn icon" data-del="' + i + '" aria-label="' + (i + 1) + '行目を削除"' + (rows.length < 2 ? " disabled" : "") + '>×</button></div>';
+    }
+    rowsEl.innerHTML = h;
+    var sels = rowsEl.querySelectorAll("select");
+    for (i = 0; i < sels.length; i++) sels[i].value = rows[i].monthly;
+  }
+
+  rowsEl.addEventListener("input", function (e) {
+    var t = e.target, i = t.getAttribute("data-i");
+    if (i === null) return;
+    rows[Number(i)][t.getAttribute("data-f")] = t.value;
+    render();
+  });
+  rowsEl.addEventListener("change", function (e) {
+    var t = e.target, i = t.getAttribute("data-i");
+    if (i === null) return;
+    rows[Number(i)][t.getAttribute("data-f")] = t.value;
+    render();
+  });
+  rowsEl.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-del]") : null;
+    if (!b || b.disabled) return;
+    rows.splice(Number(b.getAttribute("data-del")), 1);
+    drawRows(); render();
+  });
+  $("addRow").addEventListener("click", function () {
+    var last = rows[rows.length - 1];
+    rows.push({ months: "", monthly: last ? last.monthly : "" });
+    drawRows(); render();
+    var ins = rowsEl.querySelectorAll('input[data-f="months"]');
+    if (ins.length) ins[ins.length - 1].focus();
+  });
+
+  var FIELDS = ["status", "age", "reason", "income", "joinYear", "joinMonth", "receive", "addon", "surtax"];
+  function readInput() {
+    var o = { rows: rows, prepaid: $("prepaid").checked }, i;
+    for (i = 0; i < FIELDS.length; i++) o[FIELDS[i]] = $(FIELDS[i]).value;
+    return o;
+  }
+  function save() { try { var o = readInput(); localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v || !Array.isArray(v.rows) || !v.rows.length) return;
+      rows = v.rows.slice(0, 60).map(function (r) { return { months: String(r.months || ""), monthly: String(r.monthly || "") }; });
+      var i;
+      for (i = 0; i < FIELDS.length; i++) if (typeof v[FIELDS[i]] === "string") $(FIELDS[i]).value = v[FIELDS[i]];
+      $("prepaid").checked = !!v.prepaid;
+    } catch (e) {}
+  }
+
+  /* ---------- 表示 ---------- */
+  function showErr(r) {
+    var ids = { rows: "err-rows", age: "err-age", income: "err-income", join: "err-join", surtax: "err-surtax", addon: "err-addon" }, k, el;
+    for (k in ids) { el = $(ids[k]); el.textContent = ""; el.hidden = true; }
+    var inputs = document.querySelectorAll("[aria-invalid]"), i;
+    for (i = 0; i < inputs.length; i++) inputs[i].removeAttribute("aria-invalid");
+    if (r && !r.ok && !r.empty) {
+      el = $(ids[r.field]);
+      el.textContent = r.error + r.fix; el.hidden = false;
+      var tgt = { age: ["age"], income: ["income"], join: ["joinYear", "joinMonth"], surtax: ["surtax"], addon: ["addon"] }[r.field];
+      if (tgt) tgt.forEach(function (id) { $(id).setAttribute("aria-invalid", "true"); });
+      else if (r.field === "rows") {
+        var rin = rowsEl.querySelectorAll("input,select"), a = r.row * 2;
+        if (rin[a]) rin[a].setAttribute("aria-invalid", "true");
+        if (rin[a + 1]) rin[a + 1].setAttribute("aria-invalid", "true");
+      }
+    }
+  }
+
+  function taxText(b) {
+    var t = b.tax;
+    if (!t) return "—";
+    if (t.kind === "none") return "0円";
+    if (t.kind === "split") return '<span class="c-gray">対象外（公的年金等の雑所得）</span>';
+    if (t.total === null) return '<span class="c-gray">課税所得を入力</span>';
+    return "約" + yen(t.total);
+  }
+  function kindLabel(b) {
+    var t = b.tax;
+    if (!t || t.kind === "none") return "受取時の税（概算）";
+    return t.kind === "retire" ? "受取時の税（退職所得・概算）" : t.kind === "temp" ? "受取時の税（一時所得・概算）" : "受取時の税";
+  }
+  function card(name, key, r, chip, note) {
+    var b = r[key], h = '<article class="bcard"><h3>' + name + "</h3>" + chip;
+    if (b.amount === null) {
+      return h + '<p class="amt gray">金額は出しません</p><p class="alt">平成16年3月以前の掛金があるため、要確認です。</p></article>';
+    }
+    h += '<p class="amt' + (key === "B" && !b.eligible ? " gray" : "") + '">' + yen(b.amount) + "</p>";
+    if (r.addonAmt > 0 && key !== "J" && b.amount > 0) h += '<p class="hint"><span class="tag n">仮計算</span>付加共済金（手入力）' + yen(r.addonAmt) + "を含む</p>";
+    if (b.alt !== null) h += '<p class="alt"><b>要確認</b>　区分1〜11か月に80%が付く場合：<span style="white-space:nowrap">' + yen(b.alt) + "</span></p>";
+    h += '<dl class="kv">';
+    h += "<div><dt>掛金合計</dt><dd>" + yen(r.paid) + "</dd></div>";
+    h += "<div><dt>差額</dt><dd class=\"" + (b.diff < 0 ? "c-warn" : "c-blue") + '">' + (b.diff < 0 ? yen(b.diff) + "（元本割れ）" : "+" + yen(b.diff)) + "</dd></div>";
+    h += "<div><dt>" + kindLabel(b) + "</dt><dd>" + taxText(b) + "</dd></div>";
+    h += "<div><dt>節税累計</dt><dd>" + (r.savings === null ? '<span class="c-gray">課税所得を入力</span>' : "+" + yen(r.savings)) + "</dd></div>";
+    h += "<div><dt>実質損益</dt><dd class=\"" + (b.net === null ? "c-gray" : b.net < 0 ? "c-warn" : "c-blue") + '">' + (b.net === null ? "—" : (b.net >= 0 ? "+" : "") + yen(b.net)) + "</dd></div>";
+    h += "</dl>";
+    if (b.tax && b.tax.variants && b.tax.variants[0].total !== b.tax.variants[2].total) {
+      var v = b.tax.variants;
+      h += '<p class="alt"><b>要確認（勤続5年以下）</b><br>1/2あり：' + yen(v[0].total) + "／短期：" + yen(v[1].total) + "／特定役員（1/2なし）：" + yen(v[2].total) +
+        (b.netWorst !== null ? "<br>実質損益は特定役員の場合 " + (b.netWorst >= 0 ? "+" : "") + yen(b.netWorst) : "") + "</p>";
+    }
+    if (b.tax && b.tax.kind === "retire" && b.tax.total > 0) h += '<p class="hint">所得税+復興税 ' + yen(b.tax.itax) + "（概算）＋住民税 " + yen(b.tax.rtax) + "。源泉徴収では100円単位が異なる場合があります。</p>";
+    if (note) h += '<p class="hint">' + note + "</p>";
+    return h + "</article>";
+  }
+  function chipFor(ok, okText, ngText, ngClass) {
+    return ok ? '<span class="chip g">' + okText + "</span>" : '<span class="chip ' + (ngClass || "o") + '">' + ngText + "</span>";
+  }
+
+  function shortMatters(r) {
+    return ["J", "A", "B", "P"].some(function (k) { var t = r[k].tax; return t && t.variants && t.variants[0].total !== t.variants[2].total; });
+  }
+  function activeFlags(r) {
+    var order = ["preH16", "lowCat", "reinc", "prepaid", "shortYears", "unpaid"];
+    return order.filter(function (k) { return r.flags[k] && (k !== "shortYears" || shortMatters(r)); });
+  }
+  function build(r) {
+    var h = "", items = activeFlags(r);
+    if (items.length) {
+      h += '<section class="confirm" aria-labelledby="cf-h"><h2 id="cf-h"><span class="tag o">要確認</span>断定できない点があります</h2><ul>';
+      items.forEach(function (key) {
+        var c = CONFIRM[key];
+        h += "<li><b>" + c.t + "</b>" + c.d + '<span class="src">確認先：' + c.s + "</span></li>";
+      });
+      h += "</ul></section>";
+    }
+    h += '<div class="actions"><button type="button" class="btn" id="copy">結果をコピー</button><span class="hint" id="copied" aria-live="polite"></span></div>';
+    h += '<div class="cards">';
+    h += card("解約手当金", "J", r, chipFor(r.J.eligible, "12か月以上納付", "12か月未満（掛け捨て）"), r.J.eligible ? "" : "納付月数が12か月未満のため受け取れません。");
+    h += card("共済金A", "A", r, chipFor(r.A.eligible, "6か月以上納付（事由は別途）", "6か月未満（掛け捨て）"), "廃業・解散・死亡などの事由に当たる場合の金額です。");
+    h += card("共済金B", "B", r, chipFor(r.B.eligible, "老齢給付の要件を満たす", "老齢給付は65歳以上かつ180か月以上", "n"), r.B.eligible ? "" : "参考表示。役員の疾病・負傷による退任など、年齢に関わらず受け取れる場合は要確認です。");
+    h += card("準共済金", "P", r, chipFor(r.P.eligible, "12か月以上納付（事由は別途）", "12か月未満（掛け捨て）"), "法人成りで資格を失った場合などの金額です。");
+    h += "</div>";
+
+    /* 元本割れ解消 */
+    var be = r.breakeven;
+    if (be) {
+      h += '<section class="panel"><h2>元本割れ解消月（解約手当金が掛金合計以上になるまで）</h2>';
+      var cur = r.hist[r.hist.length - 1].monthly;
+      if (be.unavailable) h += '<p class="c-gray">最後の期間が未納（0円）のため、逆算できません。続ける月額の期間を最後の行に入れてください。</p>';
+      else if (be.never) h += '<p class="big c-warn">1,200か月続けても解消しない見込みです</p><p class="hint">減額して月数が止まった区分があると、解消しない場合があります。</p>';
+      else if (be.alreadyOk) h += '<p class="big">すでに解約手当金が掛金合計以上です</p>';
+      else h += '<p class="big">あと' + be.months + "か月（" + ym(be.months) + "）</p><p>今の月額 " + yen(cur) + " を続けた場合。納付月数は合計 " + be.totalN + "か月（" + ym(be.totalN) + "）になります。</p>";
+      h += '<p class="hint">安全側（区分1〜11か月は0%）で逆算しています。</p></section>';
+    }
+
+    /* 貸付 */
+    var ln = r.loan, pct = function (v) { return Math.min(100, v / 20000000 * 100).toFixed(2) + "%"; };
+    h += '<section class="panel"><h2>契約者貸付の限度額（目安）</h2>';
+    var cls = ln.qualify === "ok" ? "n" : "o";
+    var txt = ln.qualify === "ok" ? "一般貸付 資格あり見込み" : ln.qualify === "no" ? "一般貸付 資格なし見込み（12か月未満、または限度額が10万円未満）" : "資格は要確認（10万円に届くかは割合しだい）";
+    h += '<span class="chip ' + cls + '">' + txt + "</span>";
+    h += '<p class="big">' + yen(ln.low) + " 〜 " + yen(ln.high) + " <small>（目安）</small></p>";
+    h += '<div class="bar" role="img" aria-label="貸付限度額の範囲"><i class="lo" style="left:0;width:' + pct(ln.low) + '"></i><i style="left:' + pct(ln.low) + ";width:" + (Math.max(0, parseFloat(pct(ln.high)) - parseFloat(pct(ln.low)))).toFixed(2) + '%"></i></div>';
+    h += '<div class="bar-l"><span>0円</span><span>2,000万円</span></div>';
+    h += '<p class="hint">掛金の7〜9割を5万円単位に切り捨てた範囲です。納付月数と割合の対応表は公開されていないため範囲で示します。実際の限度額は年2回の「お知らせ」で確認してください（確認先：中小機構 共済相談室）。</p></section>';
+
+    /* 内訳 */
+    if (!r.flags.preH16) h += '<details class="panel"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">区分ごとの内訳</summary>';
+    if (!r.flags.preH16) h += '<table class="tbl"><thead><tr><th>区分の月数</th><th>区分数</th><th>支給率</th><th>解約手当金</th><th>共済金A</th></tr></thead><tbody>';
+    if (!r.flags.preH16) r.detail.forEach(function (d) {
+      h += "<tr><td>" + d.c + "か月</td><td>" + d.count + "</td><td>" + (d.c < 12 ? "0%<br>（要確認）" : (d.bp / 100).toFixed(2) + "%") + "</td><td>" + d.K.toLocaleString("ja-JP") + "</td><td>" + (r.N < 6 ? 0 : d.A).toLocaleString("ja-JP") + "</td></tr>";
+    });
+    if (!r.flags.preH16) h += '</tbody></table><p class="hint">区分ごとの合計額（円）。解約手当金は円未満の端数を合計後に四捨五入するため、表の合計と1円ずれることがあります。</p></details>';
+
+    /* 注記 */
+    if (r.addonAmt > 0) h += '<section class="notes"><p><span class="tag n">仮計算</span>基本共済金＋手入力した付加共済金 ' + yen(r.addonAmt) + "の仮計算です（付加共済金は将来値で、運用により毎年度変わります）。解約手当金に付加共済金はありません。</p>";
+    else h += '<section class="notes"><p><span class="tag n">参考</span>表示は基本共済金のみです。運用で毎年度決まる付加共済金は将来値のため含めていません（手入力欄で仮計算できます。直近の支給率：令和8年度 0.711%）。解約手当金に付加共済金はありません。</p>';
+    h += '<p><span class="tag n">参考</span>請求事由の例外（平成22年12月以前加入の個人事業主の法人成り、平成28年3月以前の役員退任など）は自動判定しません。<span class="tag o">要確認</span>確認先：中小機構 共済相談室。</p>';
+    h += '<p><span class="tag n">参考</span>住民税は所得税と同じ課税所得で計算する簡便法です（自治体差あり）。令和9年分以後の付加税率は設定値 ' + r.sur + "% を使っています。分割受取は税を計算しません。</p></section>";
+    return h;
+  }
+
+  function summaryText(r) {
+    var L = ["小規模企業共済 比較（概算）", "納付月数 " + r.N + "か月／掛金合計 " + yen(r.paid)];
+    if (r.flags.preH16) L.push("平成16年3月以前の掛金があるため金額は出していません【要確認：中小機構 共済相談室】");
+    else {
+      [["解約手当金", "J"], ["共済金A", "A"], ["共済金B", "B"], ["準共済金", "P"]].forEach(function (p) {
+        var b = r[p[1]], s = p[0] + "：" + yen(b.amount) + "（差額 " + yen(b.diff) + "）";
+        if (b.alt !== null) s += "［区分1〜11か月に80%が付く場合 " + yen(b.alt) + "・要確認］";
+        if (b.tax && b.tax.total !== null && b.tax.kind !== "none") s += " 税 約" + yen(b.tax.total);
+        if (b.net !== null) s += " 実質損益 " + (b.net >= 0 ? "+" : "") + yen(b.net);
+        if (b.tax && b.tax.variants && b.tax.variants[0].total !== b.tax.variants[2].total) s += "［勤続5年以下・要確認：税 1/2あり " + yen(b.tax.variants[0].total) + "／短期 " + yen(b.tax.variants[1].total) + "／特定役員 " + yen(b.tax.variants[2].total) + "］";
+        if (!b.eligible && p[1] === "B") s += "（老齢給付の要件に届かない参考値）";
+        L.push(s);
+      });
+      if (r.savings !== null) L.push("節税累計 +" + yen(r.savings));
+      var be = r.breakeven;
+      if (be) L.push("元本割れ解消：" + (be.unavailable ? "逆算不可" : be.never ? "1,200か月続けても解消しない見込み" : be.alreadyOk ? "すでに解消" : "あと" + be.months + "か月（" + ym(be.months) + "）") + "（安全側）");
+    }
+    L.push("貸付限度額の目安 " + yen(r.loan.low) + "〜" + yen(r.loan.high) + "（実際の限度額は要確認：中小機構 共済相談室）");
+    if (!r.flags.preH16) L.push("請求事由の例外（法人成り・役員退任など）は自動判定していません【要確認：中小機構 共済相談室】");
+    activeFlags(r).forEach(function (k) {
+      L.push("【要確認】" + CONFIRM[k].t + "確認先：" + CONFIRM[k].s);
+    });
+    L.push(r.addonAmt > 0 ? "※基本共済金＋手入力した付加共済金 " + yen(r.addonAmt) + "の仮計算です（付加共済金は将来値）。税・貸付は目安の概算です。" : "※基本共済金のみ・付加共済金は含みません。税・貸付は目安の概算です。");
+    return L.join("\n");
+  }
+
+  function render() {
+    var r = C.calc(readInput());
+    showErr(r);
+    var cur = C.parseRows(rows);
+    if (cur.ok) {
+      var gs = C.groups(cur.hist), N = gs.length ? gs[gs.length - 1].c : 0;
+      sumEl.innerHTML = "納付月数 <b>" + N + "か月</b>（" + ym(N) + "）／掛金合計 <b>" + yen(C.paidTotal(cur.hist)) + "</b>";
+    } else sumEl.textContent = "—";
+    if (r.ok) { outEl.innerHTML = build(r); lastText = summaryText(r); }
+    else { outEl.innerHTML = ""; lastText = ""; }
+    save();
+  }
+
+  outEl.addEventListener("click", function (e) {
+    if (e.target.id !== "copy" || !lastText) return;
+    var text = lastText, note = $("copied");
+    function done() { note.textContent = "コピーしました"; setTimeout(function () { var n = $("copied"); if (n) n.textContent = ""; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (x) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  FIELDS.forEach(function (id) { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+  $("prepaid").addEventListener("change", render);
+  load();
+  if (!$("age").value && !localStorage.getItem(STORE)) { $("age").value = "60"; $("income").value = "4000000"; }
+  drawRows();
+  render();
+})();
+</script>
+</body>
+</html>
