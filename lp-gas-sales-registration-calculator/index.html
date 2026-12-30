@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>LPガス業務主任者の人数計算｜兼務・認定1/3・資格者（無料）</title>
+<meta name="description" content="液化石油ガス販売事業の業務主任者が何人必要か、兼務できるか、認定1/3換算で何人になるか、保安業務資格者・機器は何人何個かを戸数から逆算。登録先と国の手数料も表示します。">
+<link rel="canonical" href="https://nhonyx.com/lp-gas-sales-registration-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="LPガス業務主任者の人数計算｜兼務・認定1/3・資格者（無料）">
+<meta property="og:description" content="液化石油ガス販売事業の業務主任者が何人必要か、兼務できるか、認定1/3換算で何人になるか、保安業務資格者・機器は何人何個かを戸数から逆算。登録先と国の手数料も表示します。">
+<meta property="og:url" content="https://nhonyx.com/lp-gas-sales-registration-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #1e6b34; --ok-bg: #e6f4ea; --warn: #8a4600; --warn-bg: #fff1dc; --gray: #4a525c; --gray-bg: #eceff2;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3324; --warn: #f2b266; --warn-bg: #3a2a14; --gray: #b4bcc6; --gray-bg: #2a2f35;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 25px; line-height: 1.35; margin: 8px 0 4px; word-break: auto-phrase; text-wrap: balance; }
+  .lead { color: var(--sub); margin: 0 0 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .card > h2 { font-size: 18px; margin: 0 0 12px; line-height: 1.4; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type=text], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 46px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select { appearance: none; -webkit-appearance: none; background-image: var(--arrow); background-repeat: no-repeat; background-position: right 16px center; padding-right: 44px; }
+  input:focus, select:focus, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; font-size: 15px; }
+  .chk input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
+  .hint { font-size: 13.5px; color: var(--sub); margin: 4px 0 0; }
+  .err { color: var(--err); font-size: 14.5px; font-weight: 600; margin: 4px 0 0; }
+  .shop { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 0 0 12px; min-width: 0; }
+  .shop-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+  .shop-head h3 { font-size: 16px; margin: 0; }
+  button.mini, button.add { font: inherit; font-size: 15px; min-height: 44px; padding: 6px 16px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  button.add { border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .res { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--accent-weak); }
+  .res:empty { display: none; }
+  .res .big { font-size: 26px; font-weight: 700; line-height: 1.3; }
+  .res p { margin: 4px 0; font-size: 15px; }
+  .res.plain { background: var(--gray-bg); }
+  .chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px; margin: 0 4px 2px 0; line-height: 1.6; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); }
+  .chip.calc { background: var(--accent-weak); color: var(--accent); }
+  .chip.gray { background: var(--gray-bg); color: var(--gray); }
+  .note { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; line-height: 1.6; background: var(--gray-bg); color: var(--text); }
+  .note.warn { background: var(--warn-bg); }
+  .note b { font-weight: 700; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 6px 0; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .copy { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--card); color: var(--accent); }
+  pre.sum { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14.5px; margin: 0 0 10px; padding: 12px; border-radius: 10px; background: var(--gray-bg); }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 21px; }
+    .card { padding: 14px; }
+    .grid2, .cats { grid-template-columns: 1fr; }
+    .res .big { font-size: 23px; }
+    .shop { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>LPガス業務主任者の人数計算｜兼務・認定1/3・保安業務資格者</h1>
+  <p class="lead">販売所ごとの一般消費者等の数を入れるだけで、業務主任者の必要人数、増員まであと何戸か、兼務できるか、認定販売事業者の1/3換算、登録先、保安業務資格者と機器の数まで計算します。</p>
+  <div class="legend" aria-label="色の意味">
+    <span class="chip ok">緑：確定・適合</span><span class="chip warn">橙：要確認・不足</span><span class="chip calc">青：計算結果</span><span class="chip gray">灰：参考・対象外</span>
+  </div>
+
+  <section class="card" aria-labelledby="h-shops">
+    <h2 id="h-shops">① 販売所と一般消費者等の数</h2>
+    <div class="field">
+      <label for="nintei">認定販売事業者の区分</label>
+      <select id="nintei">
+        <option value="none">認定を受けていない</option>
+        <option value="1">第一号認定（認定対象70%以上）</option>
+        <option value="2">第二号認定（認定対象50%以上）</option>
+      </select>
+      <p class="hint">人数の1/3換算ができるのは第一号認定だけです。第二号認定は換算しません。</p>
+    </div>
+    <div id="shops"></div>
+    <button type="button" class="add" id="addShop">販売所を追加</button>
+    <div class="res" id="r-shunin" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-kenmu">
+    <h2 id="h-kenmu">② 兼務（1人の業務主任者が複数の販売所を兼ねる）</h2>
+    <p class="hint" style="margin-top:0">①で「兼務に含める」にチェックした販売所が対象です（最大3販売所）。販売所どうしの自動車などでの到達時間を分で入れてください。</p>
+    <div id="pairs"></div>
+    <div class="res" id="r-kenmu" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-reg">
+    <h2 id="h-reg">③ 登録先と国の手数料</h2>
+    <label class="chk"><input type="checkbox" id="elec"> 電子申請で手続きする</label>
+    <div class="res" id="r-reg" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-qual">
+    <h2 id="h-qual">④ 業務主任者・代理者の資格、欠格、講習期限</h2>
+    <p class="hint" style="margin-top:0">日付は 2026-12-23 の形で入力します。判定日は初期値が今日です。期間計算は民法140・143条による目安です。</p>
+    <div class="grid2">
+      <div class="field"><label for="lic">持っている免状・資格</label>
+        <select id="lic">
+          <option value="second">第二種販売主任者免状</option>
+          <option value="seizo">製造保安責任者免状のみ</option>
+          <option value="kyokai">協会の講習課程修了（代理者用）</option>
+          <option value="none">まだない</option>
+        </select></div>
+      <div class="field"><label for="judge">判定日</label><input type="text" id="judge" inputmode="numeric" autocomplete="off" placeholder="例：2026-12-30"><p class="err" id="judge-err" hidden></p></div>
+      <div class="field"><label for="jitsu">LPガス販売の実務を始めた日</label><input type="text" id="jitsu" inputmode="numeric" autocomplete="off" placeholder="例：2026-01-15"><p class="err" id="jitsu-err" hidden></p><p class="hint">実務は1つの連続した期間として入力します。</p></div>
+      <div class="field"><label for="birth">生年月日（協会講習の代理者のとき）</label><input type="text" id="birth" inputmode="numeric" autocomplete="off" placeholder="例：2000-04-01"><p class="err" id="birth-err" hidden></p></div>
+      <div class="field"><label for="menjo">免状の交付日</label><input type="text" id="menjo" inputmode="numeric" autocomplete="off" placeholder="例：2026-12-23"><p class="err" id="menjo-err" hidden></p></div>
+      <div class="field"><label for="last">前回の業務主任者講習を受けた日</label><input type="text" id="last" inputmode="numeric" autocomplete="off" placeholder="なければ空のまま"><p class="err" id="last-err" hidden></p></div>
+      <div class="field"><label for="sennin">選任する日（予定）</label><input type="text" id="sennin" inputmode="numeric" autocomplete="off" placeholder="例：2029-11-01"><p class="err" id="sennin-err" hidden></p></div>
+      <div class="field"><label for="kkind">欠格の基準日の種類</label>
+        <select id="kkind"><option value="fine">罰金以上の刑の執行終了日</option><option value="cancel">登録の取消し日</option></select></div>
+      <div class="field"><label for="kbase">欠格の基準日</label><input type="text" id="kbase" inputmode="numeric" autocomplete="off" placeholder="該当しなければ空のまま"><p class="err" id="kbase-err" hidden></p></div>
+    </div>
+    <div class="res" id="r-qual" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-hoan">
+    <h2 id="h-hoan">⑤ 保安業務資格者と機器（保安機関の認定）</h2>
+    <p class="lead" style="font-size:14.5px">認定を受ける保安業務の区分を選びます。戸数が空のときは①の合計戸数を使います。</p>
+    <div class="cats">
+      <label class="chk"><input type="checkbox" id="c-i"> イ 供給開始時の点検・調査</label>
+      <label class="chk"><input type="checkbox" id="c-ro"> ロ 容器交換時等の点検</label>
+      <label class="chk"><input type="checkbox" id="c-ha"> ハ 定期供給設備点検</label>
+      <label class="chk"><input type="checkbox" id="c-ni"> ニ 定期消費設備調査</label>
+      <label class="chk"><input type="checkbox" id="c-ho"> ホ 周知</label>
+      <label class="chk"><input type="checkbox" id="c-he"> ヘ 緊急時対応</label>
+      <label class="chk"><input type="checkbox" id="c-to"> ト 緊急時連絡</label>
+    </div>
+    <div class="grid2" style="margin-top:10px">
+      <div class="field"><label for="hN">保安業務の対象戸数 N</label><input type="text" id="hN" inputmode="numeric" autocomplete="off" placeholder="空なら①の合計"><p class="err" id="hN-err" hidden></p></div>
+      <div class="field"><label for="hNi">イの対象戸数（新規に供給する戸数）</label><input type="text" id="hNi" inputmode="numeric" autocomplete="off" placeholder="空ならNと同じ"><p class="err" id="hNi-err" hidden></p></div>
+      <div class="field"><label for="hM">月間実働日数</label><input type="text" id="hM" inputmode="numeric" autocomplete="off" value="22"><p class="err" id="hM-err" hidden></p><p class="hint">初期値22は手引の記載例です。事業所の実態に合わせて書き換えてください。</p></div>
+      <div class="field"><label for="hY">年間実働日数</label><input type="text" id="hY" inputmode="numeric" autocomplete="off" value="260"><p class="err" id="hY-err" hidden></p><p class="hint">初期値260は手引の記載例です。</p></div>
+      <div class="field"><label for="hC">調査員の数</label><input type="text" id="hC" inputmode="numeric" autocomplete="off" value="0"><p class="err" id="hC-err" hidden></p></div>
+      <div class="field"><label for="hJ">充てん作業者の数</label><input type="text" id="hJ" inputmode="numeric" autocomplete="off" value="0"><p class="err" id="hJ-err" hidden></p></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="hHojo"> 補助員を使う（ハ・ニの分母を4/3倍）</label>
+    <label class="chk"><input type="checkbox" id="hSim"> ハとニを同時に行う</label>
+    <label class="chk"><input type="checkbox" id="hShu"> 周知を容器交換時・定期点検等と同時に行う</label>
+    <div class="res" id="r-hoan" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-sum">
+    <h2 id="h-sum">まとめ（コピーできます）</h2>
+    <pre class="sum" id="summary">—</pre>
+    <button type="button" class="copy" id="copy" disabled>まとめをコピー</button>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>手順は3つです。①で販売所を追加し、都道府県・指定都市と一般消費者等の数（供給設備ではガスメーターの個数）を入れます。認定販売事業者なら区分と認定対象の数も入れます。②で兼務したい販売所にチェックを付け、販売所どうしの到達時間（分）を入れます。③以降は、免状・日付、保安業務の区分を必要なだけ入れてください。入力するたびに自動で結果が出ます。</p>
+    <p>例：1つの販売所に3,000戸と入れると、業務主任者は3人、あと2,000戸（5,000戸）で4人、1戸減れば2人と表示されます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>業務主任者の人数は、液化石油ガス法施行規則22条1項に基づき、一般消費者等の数が1,000戸未満なら1人、1,000戸以上なら2人に、1,000戸以上で2,000戸を増すごとに1人を加えた数です。999戸は1人、1,000戸は2人、2,999戸は2人、3,000戸は3人、5,000戸は4人になります。</p>
+    <p>兼務は規則22条2項に基づき、1,000戸未満の販売所の業務主任者を、同じ事業者の他の2販売所以内（合計3販売所まで）で兼ねられる場合です。条件は、販売所どうしが相互に60分以内で到達できること、一般消費者等の数の合計が1,000未満（1,000は不可）であることです。このツールは全ペアが60分以下かで判定します。</p>
+    <p>第一号認定（認定対象が70%以上）の事業者は、規則49条により「認定対象の数×1/3（小数点以下切り上げ）＋認定対象でない数」を一般消費者等の数として扱います。例：認定対象2,400・対象外600なら、800＋600＝1,400戸となり2人です（換算しないと3人）。第二号認定（50%以上）は換算しません。</p>
+    <p>保安業務資格者は、保安業務告示2条の算定式で、イ〜トの区分ごとに戸数から算定します。例：3,800戸・月22日・年260日では、イ0.010、ロ1.727、ハ0.122、ニ0.146、ホ・ヘ・ト各0.190の合計2.575となり、3人以上です。機器も告示3条の表に従い、区分の値を合計して切り上げます。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>一般消費者等の数の数え方は、ガスメーター1個につき1です。容器を引き渡す質量販売の数え方は通達に記載がなく、要確認です（確認先：登録先）。</li>
+      <li>実務6月の通算や初日の扱い、欠格2年・選任後6月の期間計算は、民法の期間計算による目安です。応当日の当日は要確認として表示します（確認先：登録先）。</li>
+      <li>60分の測り方（経路・時間帯）は通達に細かい定めがありません。入力した時間で判定します（確認先：登録先）。</li>
+      <li>保安業務資格者の丸めは、告示本文（合計を切り上げ）と経産省の手続マニュアル（区分ごとに小数第4位を四捨五入）で書き方が異なります。両方を表示し、多い方を安全側として採用します（確認先：認定の申請先）。</li>
+      <li>経済産業局・産業保安監督部の区域の対応表は設定値です。複数県にまたがる場合は各産業保安監督部に確認してください。</li>
+      <li>手数料は国（大臣・産業保安監督部長）の額のみ表示します。都道府県・指定都市の手数料は条例で異なるため、登録先の自治体に確認してください。</li>
+      <li>保安業務告示は平成11年改正版の式で計算しています。その後の改正がないかは現行性を確認していません（将来の改正に備えた設定値です）。</li>
+      <li>このツールは目安の計算です。申請の可否は登録行政庁・認定の申請先の判断によります。法令の確認日は2026-12-23です。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>LPガスの業務主任者は何戸で何人必要ですか？</h3>
+    <p>1,000戸未満の販売所は1人、1,000戸以上は2人で、以降2,000戸を増すごとに1人が加わります（3,000戸で3人、5,000戸で4人）。</p>
+    <h3>業務主任者を兼務できる条件は？</h3>
+    <p>千戸未満の販売所どうしで、最大3販売所、相互に60分以内で到達でき、戸数の合計が1,000未満であることが条件です。60分ちょうどは含みます。</p>
+    <h3>認定販売事業者になると人数はどう変わりますか？</h3>
+    <p>第一号認定で認定対象が70%以上なら、認定対象の数を3分の1（切り上げ）として数えるため、必要人数が減ることがあります。第二号認定は換算しません。</p>
+    <h3>保安業務資格者は何人必要ですか？</h3>
+    <p>認定を受ける保安業務の区分ごとに戸数から算定した値を合計し、小数点以下を切り上げた人数以上が必要です。区分を選んで戸数と実働日数を入れると計算します。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var EPS = 1e-9;
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function parseNumber(s, opt) {
+    opt = opt || {};
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：1200）。" };
+    var v = Number(t);
+    if (opt.integer && Math.floor(v) !== v) return { ok: false, error: "小数は使えません。", fix: "整数で入力してください。" };
+    if (opt.min !== undefined && v < opt.min) return { ok: false, error: opt.min + " より小さい数は使えません。", fix: opt.min + " 以上で入力してください。" };
+    if (opt.max !== undefined && v > opt.max) return { ok: false, error: "大きすぎます。", fix: formatNumber(opt.max) + " 以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function formatNumber(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 }); }
+  function parseCount(s, max) { return parseNumber(s, { min: 0, max: max || 1000000, integer: true }); }
+  function ceilT(x) { return Math.ceil(x - EPS); }
+  function r3(x) { return Math.floor(x * 1000 + 0.5 + EPS); } /* 小数第4位四捨五入（千分の一の整数） */
+
+  /* ---------- 業務主任者（規則22条1項） ---------- */
+  function shuninNeed(n) { return n < 1000 ? 1 : 2 + Math.floor((n - 1000) / 2000); }
+  function shuninInfo(n) {
+    var need = shuninNeed(n), next, reduceBy = null;
+    if (n < 1000) next = 1000;
+    else {
+      var k = Math.floor((n - 1000) / 2000);
+      next = 1000 + 2000 * (k + 1);
+      reduceBy = n - (1000 + 2000 * k - 1);
+    }
+    return { need: need, next: next, toNext: next - n, reduceBy: reduceBy, afterReduce: reduceBy === null ? null : shuninNeed(n - reduceBy) };
+  }
+
+  /* ---------- 認定（規則46・49条） ---------- */
+  function effective(total, taisho, nintei) {
+    if (nintei === "1") return Math.ceil(taisho / 3) + (total - taisho);
+    return total;
+  }
+  function ninteiShare(total, taisho, nintei) {
+    if (nintei !== "1" && nintei !== "2") return { ok: true, applicable: false, pass: null };
+    if (total <= 0) return { ok: true, applicable: true, pass: null, need: nintei === "1" ? 70 : 50 };
+    var need = nintei === "1" ? 70 : 50;
+    return { ok: true, applicable: true, need: need, pct: taisho * 100 / total, pass: taisho * 100 >= total * need };
+  }
+  function checkShop(s) {
+    var n = parseCount(s.n), t = parseCount(s.taisho);
+    var r = { n: n, taisho: t, empty: !!n.empty };
+    if (n.ok === false && !n.empty) r.err = { field: "n", error: n.error, fix: n.fix };
+    else if (t.ok === false && !t.empty) r.err = { field: "taisho", error: t.error, fix: t.fix };
+    else if (n.ok && t.ok && t.value > n.value) r.err = { field: "taisho", error: "認定対象数が総数を超えています。", fix: "総数以下で入力してください。" };
+    else if (n.empty && t.ok && t.value > 0) r.err = { field: "n", error: "総数が空です。", fix: "一般消費者等の数を先に入力してください。" };
+    r.ok = !r.err;
+    return r;
+  }
+  function analyze(inp) {
+    var nintei = inp.nintei || "none", shops = inp.shops || [];
+    var checks = shops.map(checkShop);
+    for (var i = 0; i < checks.length; i++) if (checks[i].err) return { ok: false, error: checks[i].err.error, fix: checks[i].err.fix, shop: i, field: checks[i].err.field };
+    var any = checks.some(function (c) { return c.n.ok; });
+    if (!any) return { ok: false, empty: true };
+    var total = [], taisho = [], sumT = 0, sumA = 0;
+    checks.forEach(function (c) {
+      if (c.n.ok) { total.push(c.n.value); taisho.push(c.taisho.ok ? c.taisho.value : 0); sumT += c.n.value; sumA += c.taisho.ok ? c.taisho.value : 0; }
+      else { total.push(null); taisho.push(null); }
+    });
+    var share = ninteiShare(sumT, sumA, nintei);
+    var applied = nintei === "1" && share.pass === true;
+    var eff = total.map(function (v, i) { return v === null ? null : (applied ? effective(v, taisho[i], "1") : v); });
+    var sumEff = 0;
+    eff.forEach(function (v) { if (v !== null) sumEff += v; });
+    var needEach = eff.map(function (v) { return v === null ? null : shuninNeed(v); });
+    var needNoConvEach = total.map(function (v) { return v === null ? null : shuninNeed(v); });
+    var sum = function (a) { return a.reduce(function (x, y) { return x + (y || 0); }, 0); };
+    return {
+      ok: true, nintei: nintei, total: total, taisho: taisho, eff: eff, needEach: needEach, needNoConvEach: needNoConvEach,
+      sumTotal: sumT, sumTaisho: sumA, sumEff: sumEff, needSum: sum(needEach), needSumNoConv: sum(needNoConvEach),
+      share: share, applied: applied, convertNg: nintei === "1" && share.pass === false
+    };
+  }
+
+  /* ---------- 兼務（規則22条2項） ---------- */
+  function kenmu(inp) {
+    var c = inp.counts || [], times = inp.times || [];
+    if (c.length < 2) return { ok: false, empty: true };
+    var failed = [], sum = 0, bad = [], missing = [];
+    c.forEach(function (v) { sum += v; });
+    if (c.length > 3) failed.push("count");
+    if (c.some(function (v) { return v >= 1000; })) failed.push("each");
+    if (sum >= 1000) failed.push("sum");
+    var map = {};
+    times.forEach(function (x) { map[Math.min(x[0], x[1]) + "-" + Math.max(x[0], x[1])] = x[2]; });
+    for (var a = 0; a < c.length; a++) for (var b = a + 1; b < c.length; b++) {
+      var m = map[a + "-" + b];
+      if (m === undefined || m === null) missing.push([a, b]);
+      else if (m > 60) bad.push([a, b, m]);
+    }
+    if (bad.length) failed.push("time");
+    var possible = failed.length ? false : (missing.length ? null : true);
+    return { ok: true, possible: possible, failed: failed, sum: sum, bad: bad, missing: missing };
+  }
+
+  /* ---------- 登録先（法3条・令17条） ---------- */
+  var KY = { hk: "北海道", tk: "東北", kt: "関東", cb: "中部", kk: "近畿", cg: "中国", sk: "四国", ky: "九州", ok: "沖縄" };
+  var PREFS = {};
+  function addP(list, kyoku, kantoku) { list.split("、").forEach(function (p) { PREFS[p] = { kyoku: kyoku, kantoku: kantoku }; }); }
+  addP("北海道", "北海道", "北海道");
+  addP("青森県、岩手県、宮城県、秋田県、山形県、福島県", "東北", "関東東北");
+  addP("茨城県、栃木県、群馬県、埼玉県、千葉県、東京都、神奈川県、新潟県、山梨県、長野県、静岡県", "関東", "関東東北");
+  addP("富山県、石川県、岐阜県、愛知県、三重県", "中部", "中部近畿");
+  addP("福井県、滋賀県、京都府、大阪府、兵庫県、奈良県、和歌山県", "近畿", "中部近畿");
+  addP("鳥取県、島根県、岡山県、広島県、山口県", "中国", "中国四国");
+  addP("徳島県、香川県、愛媛県、高知県", "四国", "中国四国");
+  addP("福岡県、佐賀県、長崎県、熊本県、大分県、宮崎県、鹿児島県", "九州", "九州");
+  addP("沖縄県", "沖縄", "那覇");
+  var CITIES = { "札幌市": "北海道", "仙台市": "宮城県", "さいたま市": "埼玉県", "千葉市": "千葉県", "横浜市": "神奈川県", "川崎市": "神奈川県", "相模原市": "神奈川県", "新潟市": "新潟県", "静岡市": "静岡県", "浜松市": "静岡県", "名古屋市": "愛知県", "京都市": "京都府", "大阪市": "大阪府", "堺市": "大阪府", "神戸市": "兵庫県", "岡山市": "岡山県", "広島市": "広島県", "北九州市": "福岡県", "福岡市": "福岡県", "熊本市": "熊本県" };
+  function registrar(shops) {
+    var list = (shops || []).filter(function (s) { return s.pref && PREFS[s.pref]; });
+    if (!list.length) return { ok: false, empty: true };
+    var prefs = {}, cities = {}, kant = {}, kyo = {}, np = 0, nk = 0, ny = 0, noCity = false;
+    list.forEach(function (s) {
+      var p = PREFS[s.pref];
+      if (!prefs[s.pref]) { prefs[s.pref] = 1; np++; }
+      if (!kant[p.kantoku]) { kant[p.kantoku] = 1; nk++; }
+      if (!kyo[p.kyoku]) { kyo[p.kyoku] = 1; ny++; }
+      if (s.city && CITIES[s.city] === s.pref) cities[s.city] = 1; else noCity = true;
+    });
+    var out = { ok: true, mixedKyoku: false };
+    var cityKeys = Object.keys(cities);
+    if (np === 1 && !noCity && cityKeys.length === 1) { out.kind = "city"; out.label = cityKeys[0] + "長"; }
+    else if (np === 1) { out.kind = "pref"; out.label = Object.keys(prefs)[0] + "知事"; }
+    else if (nk === 1) {
+      var kn = Object.keys(kant)[0];
+      out.kind = "kantokubu"; out.label = kn + "産業保安監督部長"; out.mixedKyoku = ny > 1;
+    } else { out.kind = "minister"; out.label = "経済産業大臣"; }
+    return out;
+  }
+
+  /* ---------- 日付（民法140・143） ---------- */
+  function serial(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function fromSerial(n) { var dt = new Date(n * 86400000); return [dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()]; }
+  function dim(y, m) { return fromSerial(serial(y, m + 1, 1) - 1)[2]; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(a) { return a[0] + "-" + pad(a[1]) + "-" + pad(a[2]); }
+  function parseDate(s) {
+    var t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    t = t.replace(/\s/g, "");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "年月日を 2026-12-23 の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2200) return { ok: false, error: "年が範囲外です。", fix: "1900〜2200年で入力してください。" };
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) return { ok: false, error: "実在しない日付です。", fix: "年月日を確かめてください（例：2026-12-23）。" };
+    return { ok: true, iso: iso([y, mo, d]), serial: serial(y, mo, d), y: y, m: mo, d: d };
+  }
+  /* 起算日（基準日の翌日）の応当日の前日が満了日。応当日が無い月は月末に満了 */
+  function expiryAfter(isoDate, months) {
+    var p = parseDate(isoDate);
+    var s = fromSerial(p.serial + 1);
+    var idx = s[1] - 1 + months, ty = s[0] + Math.floor(idx / 12), tm = idx % 12 + 1;
+    if (s[2] <= dim(ty, tm)) return iso(fromSerial(serial(ty, tm, s[2]) - 1));
+    return iso([ty, tm, dim(ty, tm)]);
+  }
+  function addDays(isoDate, n) { return iso(fromSerial(parseDate(isoDate).serial + n)); }
+  function age18(birth) {
+    var p = parseDate(birth);
+    if (!p.ok) return "";
+    var y = p.y + 18;
+    if (p.d <= dim(y, p.m)) return iso([y, p.m, p.d]);
+    return iso(fromSerial(serial(y, p.m, dim(y, p.m)) + 1));
+  }
+  function dateField(s) { var p = parseDate(s); return p; }
+  function kekkaku(base, judge) {
+    var b = dateField(base);
+    if (!b.ok) return b;
+    var j = dateField(judge);
+    if (!j.ok && !j.empty) return j;
+    var end = expiryAfter(b.iso, 24);
+    var status = null;
+    if (j.ok) status = j.iso <= end ? "欠格" : "可";
+    return { ok: true, end: end, from: addDays(end, 1), status: status };
+  }
+  function jitsumu(start, judge) {
+    var b = dateField(start);
+    if (!b.ok) return b;
+    var j = dateField(judge);
+    if (!j.ok && !j.empty) return j;
+    var end = expiryAfter(b.iso, 6);
+    var status = null;
+    if (j.ok) status = j.iso < end ? "未充足" : (j.iso === end ? "要確認" : "充足");
+    return { ok: true, end: end, from: addDays(end, 1), status: status };
+  }
+  function fy(p) { return p.m >= 4 ? p.y : p.y - 1; }
+  function koshu(inp) {
+    var m = dateField(inp.menjo), l = dateField(inp.last), s = dateField(inp.sennin);
+    if (m.ok === false && !m.empty) return m;
+    if (l.ok === false && !l.empty) return l;
+    if (s.ok === false && !s.empty) return s;
+    if (m.empty && l.empty) return { ok: false, empty: true };
+    var dl, base;
+    if (l.ok) { dl = (fy(l) + 6) + "-03-31"; base = "next"; }
+    else { dl = (fy(m) + 4) + "-03-31"; base = "first"; }
+    var special = false, normal = dl;
+    if (s.ok) {
+      var e = expiryAfter(s.iso, 6);
+      if (e > dl) { dl = e; special = true; }
+    }
+    return { ok: true, deadline: dl, normal: normal, base: base, special: special };
+  }
+  function qualify(o) {
+    var jit = o.jitsu || null, st;
+    function byJitsu() { return jit === "充足" ? "ok" : (jit === "要確認" ? "check" : (jit === "未充足" ? "ng" : "wait")); }
+    var r = { shunin: "", dairi: "" };
+    if (o.kind === "second") { r.shunin = byJitsu(); r.dairi = byJitsu(); }
+    else if (o.kind === "kyokai") {
+      r.shunin = "ng-lic";
+      if (o.age === false) r.dairi = "ng-age"; else if (o.age === null || o.age === undefined) r.dairi = "need-birth"; else r.dairi = byJitsu();
+    } else if (o.kind === "seizo") { r.shunin = "ng-lic"; r.dairi = "ng-lic"; }
+    else { r.shunin = "wait-lic"; r.dairi = "wait-lic"; }
+    st = r; return st;
+  }
+
+  /* ---------- 貯蔵施設（規則11条・法36条） ---------- */
+  function storage(o) {
+    var a = parseNumber(o.area, { min: 0, max: 100000 }), k = parseNumber(o.kg, { min: 0, max: 100000000 });
+    if (a.ok === false && !a.empty) return { ok: false, error: a.error, fix: a.fix, field: "area" };
+    if (k.ok === false && !k.empty) return { ok: false, error: k.error, fix: k.fix, field: "kg" };
+    var out = { ok: true, area: null, permit: null };
+    if (a.ok) out.area = o.exempt ? "exempt" : (a.value >= 3 ? "ok" : "ng");
+    else if (o.exempt) out.area = "exempt";
+    if (k.ok) out.permit = k.value >= 3000;
+    return out;
+  }
+
+  /* ---------- 保安業務資格者・機器（告示2・3条） ---------- */
+  var HOAN_ORDER = ["i", "ro", "ha", "ni", "h34", "ho", "he", "to"];
+  function hoan(inp) {
+    var cats = inp.cats || {}, Ns = inp.N || {};
+    var keys = ["i", "ro", "ha", "ni", "ho", "he", "to"].filter(function (k) { return cats[k]; });
+    if (!keys.length) return { ok: true, none: true, need: null, items: {} };
+    var useSim = !!inp.simul34 && cats.ha && cats.ni;
+    var N = {};
+    for (var q = 0; q < keys.length; q++) {
+      var kk = keys[q];
+      if (useSim && kk === "ni") continue;
+      var pn = parseCount(Ns[kk], 100000000);
+      if (pn.empty) return { ok: false, empty: true, field: "N-" + kk };
+      if (!pn.ok) return { ok: false, error: pn.error, fix: pn.fix, field: "N-" + kk };
+      N[kk] = pn.value;
+    }
+    var M = parseNumber(inp.M, { min: 1, max: 31, integer: true }), Y = parseNumber(inp.Y, { min: 1, max: 366, integer: true });
+    if (cats.ro && !M.ok) return { ok: false, error: M.empty ? "月間実働日数が空です。" : M.error, fix: M.empty ? "1〜31の整数で入力してください。" : M.fix, field: "M" };
+    if ((cats.ha || cats.ni) && !Y.ok) return { ok: false, error: Y.empty ? "年間実働日数が空です。" : Y.error, fix: Y.empty ? "1〜366の整数で入力してください。" : Y.fix, field: "Y" };
+    var cho = parseCount(inp.chosain || "0", 100000), jut = parseCount(inp.juten || "0", 100000);
+    if (cho.empty) cho = { ok: true, value: 0 };
+    if (jut.empty) jut = { ok: true, value: 0 };
+    if (!cho.ok) return { ok: false, error: cho.error, fix: cho.fix, field: "chosain" };
+    if (!jut.ok) return { ok: false, error: jut.error, fix: jut.fix, field: "juten" };
+    var c = cho.value, j = jut.value;
+    var raw = {};
+    if (cats.i) raw.i = N.i / 20000;
+    if (cats.ro) raw.ro = Math.max(0, N.ro / (100 * M.value) - c - j);
+    if (useSim) raw.h34 = N.ha / ((inp.hojo ? 20 * 4 / 3 : 20) * Y.value) / 4;
+    else {
+      if (cats.ha) raw.ha = Math.max(0, N.ha / ((inp.hojo ? 40 : 30) * Y.value) / 4 - j);
+      if (cats.ni) raw.ni = N.ni / ((inp.hojo ? 25 * 4 / 3 : 25) * Y.value) / 4;
+    }
+    if (cats.ho) raw.ho = inp.shuchiSimul ? N.ho / 40000 : N.ho / 20000;
+    if (cats.he) raw.he = N.he / 20000;
+    if (cats.to) raw.to = N.to <= 20000 ? N.to / 20000 : 1 + (N.to - 20000) / 80000;
+    var items = {}, sumR = 0, sumM = 0, order = [];
+    HOAN_ORDER.forEach(function (k) {
+      if (raw[k] === undefined) return;
+      var ri = r3(raw[k]);
+      items[k] = { raw: raw[k], r3: ri / 1000, int: ri };
+      sumR += raw[k]; sumM += ri; order.push(k);
+    });
+    var manualNeed = Math.max(1, ceilT(sumM / 1000)), rawNeed = Math.max(1, ceilT(sumR));
+    var res = { ok: true, none: false, items: items, order: order, sumRaw: sumR, sumManual: sumM / 1000, manualNeed: manualNeed, rawNeed: rawNeed, need: Math.max(manualNeed, rawNeed), differ: manualNeed !== rawNeed, useSim: useSim };
+    /* 機器（告示3条）：区分の値を合計して切り上げ */
+    function group(parts) {
+      var r = 0, mi = 0, any = false;
+      parts.forEach(function (p) {
+        var it = items[p[0]];
+        if (!it) return;
+        any = true;
+        r += it.raw + p[1]; mi += it.int + p[1] * 1000;
+      });
+      return { any: any, raw: r, manual: mi / 1000, need: any ? Math.max(ceilT(r), ceilT(mi / 1000)) : 0 };
+    }
+    var cj = c + j;
+    res.kiki = {
+      leak: group([["i", 0], ["ro", cj], ["ha", j], ["ni", 0], ["h34", 0], ["he", 0]]),
+      gauge: group([["i", 0], ["ha", j], ["ni", 0], ["h34", 0], ["he", 0]]),
+      co: group([["i", 0], ["ni", 0], ["h34", 0], ["he", 0]])
+    };
+    return res;
+  }
+
+  /* ---------- 手数料（国のみ断定） ---------- */
+  function feeHanbaiNintei(n) { return n < 1000 ? 55100 : (n < 10000 ? 79400 : 103600); }
+  function feeHoanNintei(k, electronic) { return 8000 * k + (electronic ? 40700 : 41900); }
+  function feeRegistration(electronic) { return electronic ? 32100 : 35300; }
+  function fees(o) {
+    var local = o.kind !== "minister" && o.kind !== "kantokubu";
+    var r = { local: local, registration: null, regTax: null, hanbaiNintei: null, hoanNintei: null, hoanTax: null };
+    if (local) return r;
+    r.registration = feeRegistration(o.electronic);
+    r.regTax = 30000;
+    if (o.nintei === "1" || o.nintei === "2") r.hanbaiNintei = feeHanbaiNintei(o.n);
+    if (o.cats > 0) { r.hoanNintei = feeHoanNintei(o.cats, o.electronic); r.hoanTax = 90000; }
+    return r;
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, parseNumber: parseNumber, parseCount: parseCount, formatNumber: formatNumber,
+    shuninInfo: shuninInfo, effective: effective, ninteiShare: ninteiShare, checkShop: checkShop, analyze: analyze, kenmu: kenmu,
+    PREFS: PREFS, CITIES: CITIES, registrar: registrar, parseDate: parseDate, expiryAfter: expiryAfter, addDays: addDays, age18: age18,
+    kekkaku: kekkaku, jitsumu: jitsumu, koshu: koshu, qualify: qualify, storage: storage, hoan: hoan,
+    feeHanbaiNintei: feeHanbaiNintei, feeHoanNintei: feeHoanNintei, feeRegistration: feeRegistration, fees: fees
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "lp-gas-sales-registration-calculator:v1";
+  var MAXSHOP = 6, LETTERS = "ABCDEF";
+  var $ = function (id) { return document.getElementById(id); };
+  var shopIds = [], nextId = 1, times = {}, pairSig = "";
+  var FIELDS = ["nintei", "lic", "jitsu", "birth", "menjo", "last", "sennin", "kkind", "kbase", "hN", "hNi", "hM", "hY", "hC", "hJ"];
+  var CHECKS = ["elec", "c-i", "c-ro", "c-ha", "c-ni", "c-ho", "c-he", "c-to", "hHojo", "hSim", "hShu"];
+  var CATNAME = { i: "イ 供給開始時点検・調査", ro: "ロ 容器交換時等点検", ha: "ハ 定期供給設備点検", ni: "ニ 定期消費設備調査", h34: "ハ＋ニ 同時実施", ho: "ホ 周知", he: "ヘ 緊急時対応", to: "ト 緊急時連絡" };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function fmt(n) { return C.formatNumber(n); }
+  function val(id) { var e = $(id); return e ? e.value : ""; }
+  function chip(cls, t) { return '<span class="chip ' + cls + '">' + t + "</span>"; }
+  function note(t, warn) { return '<p class="note' + (warn ? " warn" : "") + '">' + t + "</p>"; }
+  function jd(iso) { var p = iso.split("-"); return p[0] + "年" + (+p[1]) + "月" + (+p[2]) + "日"; }
+  function f3(x) { return x.toFixed(3); }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+
+  function setErr(id, r) {
+    var inp = $(id), er = $(id + "-err");
+    var bad = r && r.ok === false && !r.empty;
+    if (er) { er.textContent = bad ? r.error + (r.fix || "") : ""; er.hidden = !bad; }
+    if (inp) { if (bad) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
+  }
+
+  /* ---------- 販売所カード ---------- */
+  function prefOptions() { return '<option value="">選んでください</option>' + Object.keys(C.PREFS).map(function (p) { return "<option>" + p + "</option>"; }).join(""); }
+  function cityOptions(pref) {
+    var o = '<option value="">指定都市ではない（市町村）</option>';
+    Object.keys(C.CITIES).forEach(function (c) { if (C.CITIES[c] === pref) o += "<option>" + c + "</option>"; });
+    return o;
+  }
+  function fld(id, label, ph, hint) {
+    return '<div class="field"><label for="' + id + '">' + label + '</label><input type="text" id="' + id + '" inputmode="decimal" autocomplete="off" placeholder="' + ph + '">' +
+      '<p class="err" id="' + id + '-err" hidden></p>' + (hint ? '<p class="hint">' + hint + "</p>" : "") + "</div>";
+  }
+  function addShop(d) {
+    d = d || {};
+    var id = nextId++; shopIds.push(id);
+    var el = document.createElement("div");
+    el.className = "shop"; el.id = "shop" + id; el.setAttribute("role", "group"); el.setAttribute("aria-label", "販売所" + id);
+    var P = "s" + id + "-";
+    el.innerHTML =
+      '<div class="shop-head"><h3 id="' + P + 'title">販売所</h3><button type="button" class="mini" data-rm="' + id + '">削除</button></div>' +
+      '<div class="grid2"><div class="field"><label for="' + P + 'name">名前（任意）</label><input type="text" id="' + P + 'name" autocomplete="off" placeholder="例：本店"></div><div></div>' +
+      '<div class="field"><label for="' + P + 'pref">都道府県</label><select id="' + P + 'pref">' + prefOptions() + "</select></div>" +
+      '<div class="field"><label for="' + P + 'city">指定都市</label><select id="' + P + 'city">' + cityOptions("") + "</select></div>" +
+      fld(P + "n", "一般消費者等の数（戸）", "例：1200", "ガスメーター1個につき1") +
+      fld(P + "t", "うち認定対象の数（戸）", "認定ありのとき", "") +
+      fld(P + "area", "貯蔵施設の面積（㎡）", "例：3", "") +
+      fld(P + "kg", "貯蔵量（kg）", "例：2999", "") + "</div>" +
+      '<label class="chk"><input type="checkbox" id="' + P + 'ex"> 貯蔵施設の面積要件の例外（6類型）に当たる</label>' +
+      '<label class="chk"><input type="checkbox" id="' + P + 'k"> 兼務に含める</label>' +
+      '<div class="res" id="' + P + 'res" aria-live="polite"></div>';
+    $("shops").appendChild(el);
+    var set = function (k, v) { if (v !== undefined && v !== null) $(P + k).value = v; };
+    set("name", d.name);
+    if (d.pref) { $(P + "pref").value = d.pref; $(P + "city").innerHTML = cityOptions(d.pref); }
+    set("city", d.city); set("n", d.n); set("t", d.t); set("area", d.area); set("kg", d.kg);
+    if (d.ex) $(P + "ex").checked = true;
+    if (d.k) $(P + "k").checked = true;
+    syncShopUi();
+  }
+  function syncShopUi() {
+    shopIds.forEach(function (id, i) {
+      var nm = val("s" + id + "-name").trim();
+      $("s" + id + "-title").textContent = "販売所" + LETTERS[i] + (nm ? "：" + nm : "");
+      document.querySelector('[data-rm="' + id + '"]').hidden = shopIds.length < 2;
+    });
+    $("addShop").disabled = shopIds.length >= MAXSHOP;
+  }
+  function shopName(i, s) { return "販売所" + LETTERS[i] + (s.name ? "（" + esc(s.name) + "）" : ""); }
+  function readShops() {
+    return shopIds.map(function (id) {
+      var P = "s" + id + "-";
+      return { id: id, name: val(P + "name").trim(), pref: val(P + "pref"), city: val(P + "city"), n: val(P + "n"), taisho: val(P + "t"), area: val(P + "area"), kg: val(P + "kg"), ex: $(P + "ex").checked, k: $(P + "k").checked };
+    });
+  }
+
+  /* ---------- 結果の組み立て ---------- */
+  var lastSummary = [];
+
+  function update() {
+    syncShopUi();
+    var shops = readShops(), nintei = val("nintei");
+    var sum = [];
+    var an = C.analyze({ shops: shops, nintei: nintei });
+
+    /* 欄ごとの入力エラー */
+    shops.forEach(function (s) {
+      var P = "s" + s.id + "-", ck = C.checkShop(s);
+      setErr(P + "n", ck.err && ck.err.field === "n" ? { ok: false, error: ck.err.error, fix: ck.err.fix } : { ok: true });
+      setErr(P + "t", ck.err && ck.err.field === "taisho" ? { ok: false, error: ck.err.error, fix: ck.err.fix } : { ok: true });
+      var st = C.storage({ area: s.area, kg: s.kg, exempt: s.ex });
+      setErr(P + "area", st.ok === false && st.field === "area" ? st : { ok: true });
+      setErr(P + "kg", st.ok === false && st.field === "kg" ? st : { ok: true });
+    });
+
+    /* 販売所ごとの結果 */
+    shops.forEach(function (s, i) {
+      var P = "s" + s.id + "-", box = $(P + "res"), h = "";
+      if (an.ok && an.total[i] !== null) {
+        var eff = an.eff[i], inf = C.shuninInfo(eff);
+        h += '<p class="big">業務主任者 ' + inf.need + "人 " + chip("calc", "計算結果") + "</p>";
+        h += "<p>一般消費者等の数 " + fmt(an.total[i]) + "戸" + (an.applied ? "　→　認定換算後 " + fmt(eff) + "戸" : "") + "</p>";
+        h += "<p>" + (an.applied ? "換算後の数で、" : "") + "あと " + fmt(inf.toNext) + "戸（" + fmt(inf.next) + "戸）で " + (inf.need + 1) + "人" +
+          (inf.reduceBy !== null ? "。 " + fmt(inf.reduceBy) + "戸減（" + fmt(eff - inf.reduceBy) + "戸）で " + inf.afterReduce + "人" : "。 1人より少なくはなりません") + "</p>";
+        if (an.applied) h += "<p>" + chip("gray", "参考") + "換算しない場合は " + an.needNoConvEach[i] + "人</p>";
+      }
+      var st = C.storage({ area: s.area, kg: s.kg, exempt: s.ex });
+      if (st.ok) {
+        if (st.area === "ok") h += "<p>" + chip("ok", "適合") + "貯蔵施設は3㎡以上です（規則11条）。</p>";
+        else if (st.area === "ng") h += "<p>" + chip("warn", "不足") + "3㎡未満です。例外の6類型に当たるか確認してください（3㎡未満の例外の現在の適用は実施機関の判断。確認先：登録先）。</p>";
+        else if (st.area === "exempt") h += "<p>" + chip("gray", "対象外") + "例外に当たるため面積要件は求めません。" + chip("warn", "要確認") + "該当するかは登録先で確認してください。</p>";
+        if (st.permit === true) h += "<p>" + chip("warn", "許可が必要") + "貯蔵量3,000kg以上です。都道府県知事（指定都市は市長）の貯蔵施設の許可が要ります（法36条）。</p>";
+        else if (st.permit === false) h += "<p>" + chip("ok", "許可不要") + "貯蔵量3,000kg未満です（3,000kgちょうどは許可が必要）。</p>";
+      }
+      box.innerHTML = h;
+    });
+
+    /* 合計 */
+    var r1 = $("r-shunin"), h1 = "";
+    if (an.ok) {
+      h1 += '<p class="big">合計 ' + an.needSum + "人 " + chip("calc", "計算結果") + "</p>";
+      h1 += "<p>各販売所で必要な業務主任者の合計です（兼務できる場合は②で確認）。販売所ごとに代理者も1人以上選任します（業務主任者の人数とは連動しません）。</p>";
+      if (an.nintei === "1") {
+        var pct = an.share.pct.toFixed(1);
+        if (an.applied) h1 += "<p>" + chip("calc", "第一号認定") + "認定対象の割合 " + pct + "％（70％以上）。規則49条で換算し、換算なしの " + an.needSumNoConv + "人から " + an.needSum + "人になります。</p>";
+        else h1 += note(chip("warn", "要確認") + "認定対象の割合は " + pct + "％で、第一号認定の基準（70％以上）に届きません。換算せず、実数で計算しています。", true);
+      } else if (an.nintei === "2") {
+        h1 += "<p>" + chip("gray", "参考") + "第二号認定（50％以上）では業務主任者の1/3換算はありません。認定対象の割合 " + an.share.pct.toFixed(1) + "％" + (an.share.pass ? "。" : "（50％未満）。") + "</p>";
+      }
+      h1 += note("<b>要確認（数え方）</b>：一般消費者等の数は、供給設備ではガスメーター1個につき1です。容器のまま引き渡す質量販売の数え方は通達に記載がなく、このツールでは判定できません。<b>確認先：登録先</b>（登録を受ける都道府県・指定都市・産業保安監督部等）。", true);
+    } else if (!an.empty) h1 = note("入力を直すと結果が出ます。", false);
+    r1.innerHTML = h1;
+    if (an.ok) sum.push("業務主任者：" + shops.map(function (s, i) { return an.needEach[i] === null ? null : "販売所" + LETTERS[i] + " " + an.needEach[i] + "人"; }).filter(Boolean).join("、") + "（合計" + an.needSum + "人）" + (an.applied ? "［第一号認定の換算後］" : "") + "※数え方は要確認");
+
+    /* 兼務 */
+    var grp = [];
+    shops.forEach(function (s, i) { if (s.k && an.ok && an.eff[i] !== null) grp.push(i); });
+    buildPairs(grp, shops);
+    var rk = $("r-kenmu"), hk = "";
+    if (grp.length < 2) hk = "<p>" + chip("gray", "参考") + "①で兼務に含める販売所を2つ以上チェックすると判定します。</p>";
+    else {
+      var tl = [], tmErr = false;
+      for (var a = 0; a < grp.length; a++) for (var b = a + 1; b < grp.length; b++) {
+        var pid = "tm-" + shops[grp[a]].id + "-" + shops[grp[b]].id, pr = C.parseCount(times[pid] || "", 100000);
+        setErr(pid, pr);
+        if (pr.ok) tl.push([a, b, pr.value]); else if (!pr.empty) tmErr = true;
+      }
+      var kr = C.kenmu({ counts: grp.map(function (i) { return an.eff[i]; }), times: tl });
+      if (tmErr) hk = "<p>到達時間を直すと判定します。</p>";
+      else if (kr.possible === true) {
+        hk = '<p class="big">兼務の条件を満たします ' + chip("calc", "計算結果") + chip("warn", "要確認") + "</p><p>合計 " + fmt(kr.sum) + "戸（1,000未満）、全ペアが60分以内です。1人の業務主任者を " + grp.length + " 販売所の業務主任者に選任できる見込みです。</p>";
+      } else if (kr.possible === false) {
+        var why = { count: "最大3販売所までです（他の2以内）", each: "各販売所の数が1,000未満である必要があります", sum: "合計が1,000未満である必要があります（現在 " + fmt(kr.sum) + "戸）", time: "全ペアが60分以内である必要があります" };
+        hk = '<p class="big">兼務の条件を満たしません ' + chip("warn", "不足") + "</p><p>" + kr.failed.map(function (c) { return "・" + why[c]; }).join("<br>") + "</p>";
+      } else hk = "<p>" + chip("gray", "参考") + "到達時間（分）を入力すると判定します。</p>";
+      if (kr.ok) sum.push("兼務：" + (kr.possible === true ? "条件を満たす見込み（合計" + kr.sum + "戸）" : kr.possible === false ? "条件を満たさない" : "到達時間が未入力") + "※60分の測り方は要確認");
+      hk += note("<b>要確認（60分の測り方）</b>：「通常において自動車等を利用して到達可能な範囲」とされ、経路・時間帯の基準は通達にありません。入力した時間で、全ペアが60分以下（60分ちょうどは可）かを判定しています。<b>確認先：登録先</b>。" + (an.applied ? "換算後の数で判定しています。" : ""), true);
+    }
+    rk.innerHTML = hk;
+
+    /* 登録先と手数料 */
+    var rg = C.registrar(shops), rr = $("r-reg"), hr = "";
+    var cats = ["c-i", "c-ro", "c-ha", "c-ni", "c-ho", "c-he", "c-to"].filter(function (c) { return $(c).checked; }).length;
+    if (rg.ok) {
+      hr += '<p class="big">登録先：' + esc(rg.label) + " " + chip("calc", "計算結果") + (rg.kind === "kantokubu" ? chip("warn", "要確認") : "") + "</p>";
+      if (rg.kind === "kantokubu") hr += note("<b>要確認（区域の対応）</b>：複数の都道府県でも、すべての販売所が一の産業保安監督部の区域内なら監督部長の登録です（施行令17条）。区域の対応表は設定値です。" + (rg.mixedKyoku ? "経済産業局の区域が異なるため、経済産業大臣の登録になる可能性もあります。" : "") + "<b>確認先：各産業保安監督部</b>。", true);
+      var fe = C.fees({ kind: rg.kind, electronic: $("elec").checked, n: an.ok ? an.sumTotal : 0, nintei: nintei, cats: cats });
+      if (fe.local) {
+        hr += note("<b>要確認（自治体の手数料）</b>：都道府県・指定都市の手数料は条例ごとに異なります。金額は表示しません。<b>確認先：登録先の自治体（" + esc(rg.label) + "）</b>。", true);
+      } else {
+        hr += '<table><tbody><tr><th scope="row">販売事業の登録手数料</th><td class="n">' + fmt(fe.registration) + "円</td></tr><tr><th scope=\"row\">登録免許税</th><td class=\"n\">" + fmt(fe.regTax) + "円</td></tr>";
+        if (fe.hanbaiNintei !== null) hr += '<tr><th scope="row">販売事業者の認定手数料</th><td class="n">' + fmt(fe.hanbaiNintei) + "円</td></tr>";
+        if (fe.hoanNintei !== null) hr += '<tr><th scope="row">保安機関の認定手数料（' + cats + "区分）</th><td class=\"n\">" + fmt(fe.hoanNintei) + "円</td></tr><tr><th scope=\"row\">認定の登録免許税</th><td class=\"n\">" + fmt(fe.hoanTax) + "円</td></tr>";
+        hr += "</tbody></table><p class=\"hint\">国（経済産業大臣・産業保安監督部長）への手続の額です（手数料令）。⑤で区分を選ぶと保安機関の認定分も出ます。</p>";
+        sum.push("国の手数料：登録" + fmt(fe.registration) + "円＋登録免許税" + fmt(fe.regTax) + "円" + (fe.hanbaiNintei !== null ? "、販売事業者認定" + fmt(fe.hanbaiNintei) + "円" : "") + (fe.hoanNintei !== null ? "、保安機関認定" + fmt(fe.hoanNintei) + "円" : ""));
+      }
+      hr += note("参考：損害賠償措置は、人的損害1人1億円・1事故8億円、物的損害1事故1億円以上の責任保険等が基準です。", false);
+      sum.unshift("登録先：" + rg.label + (rg.kind === "kantokubu" ? "（要確認：確認先 各産業保安監督部）" : "") + (fe.local ? "（手数料は自治体条例・要確認）" : ""));
+    } else hr = "<p>" + chip("gray", "参考") + "①で都道府県を選ぶと登録先を表示します。</p>";
+    rr.innerHTML = hr;
+
+    renderQual(sum);
+    renderHoan(an, sum);
+
+    lastSummary = sum;
+    var txt = "【LPガス販売事業 試算（目安・核心は要確認）】\n" + sum.map(function (x) { return "・" + x; }).join("\n") + "\n※確認先：登録先（保安機関は認定の申請先）。このツールは目安です。";
+    $("summary").textContent = sum.length ? txt : "—";
+    $("copy").disabled = !sum.length;
+    save();
+  }
+
+  function buildPairs(grp, shops) {
+    var sig = grp.map(function (i) { return shops[i].id; }).join(",");
+    if (sig === pairSig) return;
+    pairSig = sig;
+    var h = "";
+    for (var a = 0; a < grp.length; a++) for (var b = a + 1; b < grp.length; b++) {
+      var pid = "tm-" + shops[grp[a]].id + "-" + shops[grp[b]].id;
+      h += '<div class="field"><label for="' + pid + '">' + shopName(grp[a], shops[grp[a]]) + " ⇔ " + shopName(grp[b], shops[grp[b]]) + "（分）</label>" +
+        '<input type="text" id="' + pid + '" inputmode="numeric" autocomplete="off" placeholder="例：45" value="' + esc(times[pid] || "") + '"><p class="err" id="' + pid + '-err" hidden></p></div>';
+    }
+    $("pairs").innerHTML = h;
+  }
+
+  function renderQual(sum) {
+    var rq = $("r-qual"), h = "";
+    var jv = val("judge") || today();
+    var ids = ["judge", "jitsu", "birth", "menjo", "last", "sennin", "kbase"];
+    ids.forEach(function (id) { setErr(id, C.parseDate(id === "judge" ? jv : val(id))); });
+    var jr = C.parseDate(jv);
+    var judge = jr.ok ? jr.iso : "";
+    var jit = val("jitsu") ? C.jitsumu(val("jitsu"), judge) : { ok: false, empty: true };
+    var age = null, a18 = "";
+    if (val("birth") && C.parseDate(val("birth")).ok) { a18 = C.age18(val("birth")); age = judge ? a18 <= judge : null; }
+    var q = C.qualify({ kind: val("lic"), jitsu: jit.ok ? jit.status : null, age: age });
+    var jtxt = jit.ok ? "実務6月は " + jd(jit.end) + " に満了し、安全側では " + jd(jit.from) + " から充足です。" : "";
+    function line(who, code) {
+      var m = {
+        ok: chip("calc", "見込みあり") + jtxt,
+        check: chip("warn", "要確認") + "満了日（" + (jit.ok ? jd(jit.end) : "") + "）当日は、初日を算入するかで結果が分かれます。翌日の " + (jit.ok ? jd(jit.from) : "") + " からは充足です。",
+        ng: chip("warn", "不足") + "実務6月に達していません。" + jtxt,
+        wait: chip("gray", "参考") + "実務を始めた日を入れてください。",
+        "ng-lic": chip("warn", "不足") + (who === "業務主任者" ? "第二種販売主任者免状が必要です（製造保安責任者免状や協会の講習修了では業務主任者になれません）。" : "第二種販売主任者免状か、協会の講習課程の修了が必要です。"),
+        "wait-lic": chip("gray", "参考") + "免状を取得すると資格の見込みを判定します。",
+        "ng-age": chip("warn", "不足") + "18歳以上が必要です（" + jd(a18) + " に18歳）。",
+        "need-birth": chip("gray", "参考") + "生年月日を入れてください（18歳以上の確認）。"
+      };
+      return "<p><b>" + who + "</b>：" + m[code] + "</p>";
+    }
+    h += line("業務主任者", q.shunin) + line("代理者", q.dairi);
+    h += note("<b>要確認（実務6月）</b>：実務の通算、免状取得前の実務の算入、初日の扱いは通達に記載がなく、ここでは初日を数えない安全側で表示します。<b>確認先：登録先（所管行政庁）</b>。", true);
+    sum.push("業務主任者の資格：" + ({ ok: "見込みあり", check: "実務6月の満了日当日（要確認）", ng: "実務6月に未達", wait: "実務開始日が未入力", "ng-lic": "第二種販売主任者免状が必要", "wait-lic": "免状が未取得" }[q.shunin]) + "※実務6月の扱いは要確認");
+    var ko = C.koshu({ menjo: val("menjo"), last: val("last"), sennin: val("sennin") });
+    if (ko.ok) {
+      h += "<p><b>業務主任者講習の期限</b>：" + chip("calc", "計算結果") + "<b>" + jd(ko.deadline) + "</b>まで" + (ko.base === "next" ? "（前回の受講後の期限）" : "（第1回）") + (ko.special ? "。選任日から6月以内の特例で、通常の期限 " + jd(ko.normal) + " より後になります。" : "。") + "</p>";
+      sum.push("講習期限：" + jd(ko.deadline) + "まで（目安・要確認）");
+    }
+    if (ko.ok || val("sennin")) h += note("<b>要確認（期間計算）</b>：講習・選任後6月の期間は民法140・143条による目安です。行政の解釈は<b>登録先</b>に確認してください。", true);
+    var kb = val("kbase") ? C.kekkaku(val("kbase"), judge) : { ok: false, empty: true };
+    if (kb.ok) {
+      var why = val("kkind") === "cancel" ? "登録の取消しから2年" : "罰金以上の刑の執行を終わってから2年";
+      if (kb.status === "欠格") h += "<p><b>欠格（" + why + "）</b>：" + chip("warn", "要確認") + "<b>" + jd(kb.end) + "</b>まで欠格に当たる目安です。" + jd(kb.from) + "から登録の対象になれる見込みです。</p>";
+      else if (kb.status === "可") h += "<p><b>欠格（" + why + "）</b>：" + chip("calc", "目安") + chip("warn", "要確認") + "満了日 " + jd(kb.end) + " を過ぎており、この事由では欠格に当たらない見込みです。</p>";
+      else h += "<p><b>欠格</b>：満了日は " + jd(kb.end) + " の目安です。</p>";
+      h += note("<b>要確認（欠格の期間計算）</b>：民法140・143条の計算による目安です（対象は液石法・高圧ガス保安法等の違反に限る）。<b>確認先：登録先</b>。心身の故障・役員の欠格・損害賠償措置の不適合も欠格・拒否の事由です。", true);
+      sum.push("欠格：" + (kb.status === "欠格" ? jd(kb.end) + "まで（目安・要確認）" : "満了日 " + jd(kb.end) + " 経過（目安・要確認）"));
+    }
+    rq.innerHTML = h;
+  }
+
+  function renderHoan(an, sum) {
+    var rh = $("r-hoan"), h = "";
+    ["hN", "hNi", "hM", "hY", "hC", "hJ"].forEach(function (id) { setErr(id, { ok: true }); });
+    var cats = {};
+    ["i", "ro", "ha", "ni", "ho", "he", "to"].forEach(function (k) { cats[k] = $("c-" + k).checked; });
+    var base = val("hN") || (an.ok ? String(an.sumTotal) : "");
+    var N = {};
+    Object.keys(cats).forEach(function (k) { N[k] = (k === "i" && val("hNi")) ? val("hNi") : base; });
+    var r = C.hoan({ cats: cats, N: N, M: val("hM"), Y: val("hY"), chosain: val("hC"), juten: val("hJ"), hojo: $("hHojo").checked, simul34: $("hSim").checked, shuchiSimul: $("hShu").checked });
+    if (r.none) { rh.innerHTML = "<p>" + chip("gray", "参考") + "保安業務の区分にチェックを付けると、資格者と機器の数を計算します。</p>"; return; }
+    if (!r.ok) {
+      if (r.empty) { rh.innerHTML = "<p>" + chip("gray", "参考") + "対象戸数Nを入れてください（①の戸数を入れると自動で使います）。</p>"; return; }
+      var map = { M: "hM", Y: "hY", chosain: "hC", juten: "hJ" };
+      var tid = map[r.field] || (r.field === "N-i" && val("hNi") ? "hNi" : "hN");
+      setErr(tid, r); rh.innerHTML = ""; return;
+    }
+    h += '<p class="big">保安業務資格者 ' + r.need + "人以上 " + chip("calc", "計算結果") + chip("warn", "丸めは要確認") + "</p>";
+    h += '<table><thead><tr><th scope="col">区分</th><th scope="col" class="n">算定値</th><th scope="col" class="n">四捨五入後</th></tr></thead><tbody>';
+    r.order.forEach(function (k) { h += "<tr><td>" + CATNAME[k] + '</td><td class="n">' + r.items[k].raw.toFixed(4) + '</td><td class="n">' + f3(r.items[k].r3) + "</td></tr>"; });
+    h += "</tbody></table>";
+    h += "<p>マニュアル方式（区分ごとに四捨五入して合計 " + f3(r.sumManual) + "）→ <b>" + r.manualNeed + "人</b></p><p>告示文言方式（算定値の合計 " + r.sumRaw.toFixed(4) + "）→ <b>" + r.rawNeed + "人</b></p>";
+    if (r.differ) h += note("<b>2つの方式で人数が違います</b>。多い方の " + r.need + "人を安全側として採用しました。<b>確認先：認定の申請先（登録行政庁・産業保安監督部）</b>。", true);
+    else h += note("<b>要確認（丸め）</b>：告示本文は「合計して切り上げ」、経産省の手続マニュアルは「区分ごとに小数第4位を四捨五入」と書き方が異なります。この入力では両方式とも " + r.need + "人です。<b>確認先：認定の申請先</b>。", true);
+    h += "<p>" + chip("gray", "参考") + "事業所ごとに、第二種販売主任者免状か液化石油ガス設備士免状を持つ人が1人以上必要です（告示2条4号）。" + (r.items.he ? "緊急時対応は、ヘの数以上の資格者を常時配置し、原則30分以内に到着できる体制が要ります。" : "") + "</p>";
+    h += '<p><b>機器（告示3条）</b></p><table><thead><tr><th scope="col">機器</th><th scope="col" class="n">合計値</th><th scope="col" class="n">必要数</th></tr></thead><tbody>';
+    var KN = { leak: "漏えい検知液・緊急工具類", gauge: "自記圧力計又はマノメータ・ガス検知器・ボーリングバー", co: "一酸化炭素測定器" };
+    ["leak", "gauge", "co"].forEach(function (g) { var x = r.kiki[g]; h += "<tr><td>" + KN[g] + '</td><td class="n">' + x.raw.toFixed(4) + '</td><td class="n"><b>' + x.need + "個</b></td></tr>"; });
+    h += "</tbody></table>";
+    h += note("<b>将来の改正に注意</b>：式は保安業務告示（平成11年改正版）です。その後の改正の有無は確認していません（設定値）。ロは0未満なら0とし、機器にはロの値に調査員・充てん作業者の数を加えています。", false);
+    rh.innerHTML = h;
+    sum.push("保安業務資格者：" + r.need + "人以上（マニュアル方式" + r.manualNeed + "人／告示文言方式" + r.rawNeed + "人、多い方を採用）※丸めは要確認（確認先：認定の申請先）");
+    sum.push("機器：漏えい検知液・緊急工具類" + r.kiki.leak.need + "個、自記圧力計等" + r.kiki.gauge.need + "個、一酸化炭素測定器" + r.kiki.co.need + "個");
+  }
+
+  /* ---------- 保存と読み込み ---------- */
+  function save() {
+    try {
+      var o = { shops: readShops().map(function (s) { return { name: s.name, pref: s.pref, city: s.city, n: s.n, t: s.taisho, area: s.area, kg: s.kg, ex: s.ex, k: s.k }; }), f: {}, c: {}, times: times };
+      FIELDS.forEach(function (id) { o.f[id] = val(id); });
+      CHECKS.forEach(function (id) { o.c[id] = $(id).checked; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    var ok = false;
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (o && o.shops && o.shops.length) {
+        o.shops.slice(0, MAXSHOP).forEach(function (s) { addShop(s); });
+        FIELDS.forEach(function (id) { if (o.f && typeof o.f[id] === "string") $(id).value = o.f[id]; });
+        CHECKS.forEach(function (id) { if (o.c && typeof o.c[id] === "boolean") $(id).checked = o.c[id]; });
+        if (o.times) times = o.times;
+        ok = true;
+      }
+    } catch (e) {}
+    if (!ok) addShop();
+  }
+
+  /* ---------- イベント ---------- */
+  $("shops").addEventListener("input", update);
+  $("shops").addEventListener("change", function (e) {
+    var m = /^s(\d+)-pref$/.exec(e.target.id);
+    if (m) $("s" + m[1] + "-city").innerHTML = cityOptions(e.target.value);
+    update();
+  });
+  $("shops").addEventListener("click", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-rm");
+    if (!id) return;
+    id = +id;
+    shopIds = shopIds.filter(function (x) { return x !== id; });
+    var el = $("shop" + id); el.parentNode.removeChild(el);
+    pairSig = "x";
+    update();
+  });
+  $("addShop").addEventListener("click", function () { addShop(); pairSig = "x"; update(); });
+  $("pairs").addEventListener("input", function (e) { times[e.target.id] = e.target.value; update(); });
+  document.addEventListener("input", function (e) { if (e.target.closest && e.target.closest("#shops, #pairs")) return; update(); });
+  document.addEventListener("change", function (e) { if (e.target.closest && e.target.closest("#shops, #pairs")) return; update(); });
+
+  $("copy").addEventListener("click", function () {
+    var text = $("summary").textContent, btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "まとめをコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  load();
+  if (!$("judge").value) $("judge").value = today();
+  pairSig = "x";
+  update();
+})();
+</script>
+</body>
+</html>
