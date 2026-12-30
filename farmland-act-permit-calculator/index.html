@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>農地法3条4条5条 許可・届出の判定｜相続・市街化区域・2アール（無料）</title>
+<meta name="description" content="農地法の3条・4条・5条のどれで許可か届出かを、行為・区域・面積などから判定。相続の届出（おおむね10か月）の期限目安、市街化区域の届出、2アール未満の例外、30a・4ha超の追加手続も一画面で確認できます。">
+<link rel="canonical" href="https://nhonyx.com/farmland-act-permit-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="農地法3条4条5条 許可・届出の判定｜相続・市街化区域・2アール（無料）">
+<meta property="og:description" content="農地法の3条・4条・5条のどれで許可か届出かを、行為・区域・面積などから判定。相続の届出（おおむね10か月）の期限目安、市街化区域の届出、2アール未満の例外、30a・4ha超の追加手続も一画面で確認できます。">
+<meta property="og:url" content="https://nhonyx.com/farmland-act-permit-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --orange: #8a4b00; --orange-bg: #fff4e0; --orange-line: #f0c27a;
+    --gray: #4a525c; --gray-bg: #eef0f3;
+    --green: #0b6b2c; --green-bg: #e6f4ea; --green-line: #9fd3ae;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --orange: #ffc27a; --orange-bg: #3a2a12; --orange-line: #6b4a1c;
+      --gray: #b5bcc6; --gray-bg: #2a2f36;
+      --green: #81c995; --green-bg: #17301f; --green-line: #2e5a3b;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2.sr { font-size: 20px; margin: 0 0 12px; }
+  details.sec { border: 1px solid var(--line); border-radius: 12px; margin: 0 0 12px; background: var(--card); }
+  details.sec > summary {
+    list-style: none; cursor: pointer; min-height: 48px; display: flex; align-items: center; padding: 8px 16px;
+    font-weight: 700; font-size: 16px; border-radius: 12px;
+  }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::after { content: "＋"; margin-left: auto; color: var(--sub); font-weight: 400; }
+  details.sec[open] > summary::after { content: "－"; }
+  details.sec > .body { padding: 4px 16px 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .field { margin-bottom: 14px; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 52px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 26px) 50%, calc(100% - 20px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 600; font-size: 15px; cursor: pointer; margin: 0; }
+  .check input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .sub-box { border-left: 3px solid var(--line); padding-left: 12px; margin: 0 0 14px; }
+  .tone-blue { background: var(--accent-weak); color: var(--text); }
+  .tone-gray { background: var(--gray-bg); color: var(--text); }
+  .tone-green { background: var(--green-bg); color: var(--text); }
+  .headline { border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; border-left: 6px solid var(--accent); }
+  .headline.tone-gray { border-left-color: var(--sub); }
+  .headline.tone-green { border-left-color: var(--green); }
+  .hl-label { font-size: 14px; color: var(--sub); }
+  .hl-text { font-size: 24px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .tone-blue .hl-text { color: var(--accent); }
+  .tone-green .hl-text { color: var(--green); }
+  .hl-caveat { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--orange); background: var(--orange-bg); border: 1px solid var(--orange-line); border-radius: 8px; padding: 2px 10px; }
+  .set { margin-bottom: 18px; }
+  table.dl { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 14px; }
+  table.dl th, table.dl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+  table.dl th { font-weight: 600; width: 32%; color: var(--sub); }
+  table.dl tr.em th, table.dl tr.em td { color: var(--accent); font-weight: 700; background: var(--accent-weak); }
+  .box-orange { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; font-size: 14px; line-height: 1.65; }
+  .box-orange b { color: var(--orange); }
+  .box-orange h3 { margin: 0 0 4px; font-size: 15px; }
+  .box-orange ul { margin: 4px 0 0; padding-left: 20px; }
+  .box-orange li { margin-bottom: 6px; }
+  .box-gray { background: var(--gray-bg); color: var(--gray); border-radius: 10px; padding: 10px 14px; margin: 8px 0; font-size: 14px; line-height: 1.65; }
+  .box-gray h3 { margin: 0 0 4px; font-size: 15px; }
+  .box-gray ul { margin: 4px 0 0; padding-left: 20px; }
+  .box-gray li { margin-bottom: 4px; }
+  .where { display: block; font-weight: 700; margin-top: 2px; }
+  .notes { margin: 6px 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .empty-msg { color: var(--sub); margin: 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--gray-bg); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .grid { grid-template-columns: 1fr; }
+    .hl-text { font-size: 21px; }
+    details.sec > .body { padding: 4px 12px 10px; }
+    table.dl th { width: 36%; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>農地法3条・4条・5条 許可・届出判定計算</h1>
+  <p class="lead">行為・対象地・区域を選ぶだけで、3条・4条・5条・3条の3のどれか、許可か届出か、どこに出すかが分かります。相続の届出期限（おおむね10か月）の目安も出ます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="sr">条件を選ぶ</h2>
+
+    <div class="field">
+      <label for="act">どんな行為ですか</label>
+      <select id="act">
+        <option value="">選んでください</option>
+        <optgroup label="農地のまま権利を動かす">
+          <option value="transfer_keep">農地のまま売る・買う・貸す・借りる・贈与</option>
+          <option value="auction_keep">競売・公売で農地のまま買い受ける</option>
+          <option value="specific_bequest_nonheir">相続人以外への特定遺贈（農地のまま）</option>
+          <option value="mortgage_only">抵当権を設定するだけ</option>
+        </optgroup>
+        <optgroup label="農地を農地以外にする（転用）">
+          <option value="self_convert">自分の農地を転用する（自己転用）</option>
+          <option value="transfer_convert">転用するために農地を買う・借りる</option>
+          <option value="auction_convert">競売・公売で買い受けて転用する</option>
+        </optgroup>
+        <optgroup label="相続など（許可は不要・届出が必要）">
+          <option value="inherit">相続（遺産分割を含む）・包括遺贈</option>
+          <option value="specific_bequest_heir">相続人への特定遺贈</option>
+          <option value="merger">法人の合併・分割</option>
+          <option value="prescription">時効取得</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="grid">
+      <div class="field" id="landField">
+        <label for="land">対象の土地</label>
+        <select id="land">
+          <option value="farm">農地（田・畑など）</option>
+          <option value="pasture">採草放牧地</option>
+          <option value="unknown">現況が農地か分からない</option>
+        </select>
+      </div>
+      <div class="field" id="zoneField">
+        <label for="zone">市街化区域かどうか</label>
+        <select id="zone">
+          <option value="unknown">分からない</option>
+          <option value="urban">市街化区域内</option>
+          <option value="nonurban">市街化区域外</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="toFarmField" hidden>
+      <label class="check"><input type="checkbox" id="toFarm"><span>採草放牧地を農地にするための権利移動です</span></label>
+    </div>
+
+    <div id="convBox" hidden>
+      <div class="grid">
+        <div class="field">
+          <label for="area">転用する面積（敷地全体）</label>
+          <input id="area" type="text" inputmode="decimal" autocomplete="off" placeholder="例：199" aria-describedby="area-hint area-err">
+          <p class="err" id="area-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="unit">単位</label>
+          <select id="unit">
+            <option value="m2">㎡（平方メートル）</option>
+            <option value="a">a（アール）</option>
+            <option value="ha">ha（ヘクタール）</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint" id="area-hint" style="margin-top:-8px;margin-bottom:14px;">進入路・駐車スペースなど、施設に付随する部分も含めた敷地全体で入れてください（2アールの判定は含めて数える安全側です）。30a・4haの判定は、同一の事業の目的に供する農地の合計面積で見ます。</p>
+      <div class="field">
+        <label for="purpose">転用の目的</label>
+        <select id="purpose">
+          <option value="house">住宅・店舗・事業用地など</option>
+          <option value="parking">駐車場・資材置場など</option>
+          <option value="agri_facility">自分の農業用施設（畜舎・温室・農機具格納庫・堆肥舎など）</option>
+          <option value="other">その他</option>
+        </select>
+      </div>
+      <div class="sub-box" id="facBox" hidden>
+        <label class="check"><input type="checkbox" id="selfFarmer"><span>私は、その農地を耕作している本人です（耕作者本人）</span></label>
+        <label class="check"><input type="checkbox" id="ownLand"><span>その農地は自分の所有です（自己の農地）</span></label>
+      </div>
+      <p class="hint" id="facHint" hidden style="margin-bottom:14px;">他人の農地を取得・賃借して農業用施設を建てる場合は、2アール未満の例外はありません（5条の許可または届出）。</p>
+      <label class="check"><input type="checkbox" id="temporary"><span>一時的な転用です（資材置場・仮設など。3年以内など元に戻す予定）</span></label>
+    </div>
+
+    <div id="partyBox">
+      <div class="field">
+        <label for="party">取得・転用する側は</label>
+        <select id="party">
+          <option value="none">個人・会社など</option>
+          <option value="national">国</option>
+          <option value="prefecture">都道府県</option>
+          <option value="designated_city">指定市町村</option>
+          <option value="municipality">一般の市町村</option>
+        </select>
+        <p class="hint">指定市町村は、農林水産大臣が指定した市町村です（都道府県と同じ扱いになる場合があります）。</p>
+      </div>
+      <div class="field" id="facilityField" hidden>
+        <label for="facility">施設の種類</label>
+        <select id="facility">
+          <option value="">選んでください</option>
+          <option value="school">学校</option>
+          <option value="welfare">社会福祉施設</option>
+          <option value="hospital">病院・診療所など</option>
+          <option value="office">庁舎</option>
+          <option value="housing">宿舎</option>
+          <option value="road_river">道路・河川・堤防・水路・ため池など</option>
+          <option value="other">その他の施設</option>
+        </select>
+      </div>
+      <label class="check" id="exproField"><input type="checkbox" id="expropriation"><span>土地収用法などによる収用・使用です</span></label>
+    </div>
+
+    <div class="field" id="knownField" hidden>
+      <label for="knownDate">権利を取得したことを知った日</label>
+      <input id="knownDate" type="date" min="1900-01-01" max="2100-12-31" aria-describedby="known-hint known-err">
+      <p class="hint" id="known-hint">相続なら、被相続人が亡くなり、自分が相続人だと知った日などです。届出の期限目安がここから計算されます。</p>
+      <p class="err" id="known-err" role="alert" hidden></p>
+    </div>
+
+    <details class="sec" id="advanced" style="margin-top:8px;">
+      <summary>詳細設定（基準日・許可権者の設定）</summary>
+      <div class="body">
+        <div class="field">
+          <label for="today">基準日（空なら今日）</label>
+          <input id="today" type="date" min="1900-01-01" max="2100-12-31" aria-describedby="today-err">
+          <p class="err" id="today-err" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="authOverride">許可権者の表示（設定値）</label>
+          <select id="authOverride">
+            <option value="auto">自動（都道府県知事等と表示）</option>
+            <option value="prefecture">都道府県知事</option>
+            <option value="designated">指定市町村長</option>
+            <option value="special">事務処理特例により市町村長</option>
+          </select>
+          <p class="hint">指定市町村や、事務処理特例で市町村長が許可権者になる地域の一覧は将来変わります。仮計算の設定値なので、所在地の農業委員会で確かめて選び直せます。</p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading" class="sr">判定結果</h2>
+    <div id="result" aria-live="polite"><p class="empty-msg">行為を選ぶと、ここに結果が出ます。</p></div>
+    <div class="actions"><button type="button" class="copy" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「どんな行為ですか」を選びます。農地のまま売買・貸借するか、転用するか、相続などで取得したかで、手続きの種類が変わります。</li>
+      <li>対象の土地、市街化区域かどうか、転用なら面積と目的を選びます。国や自治体が行う場合は、取得・転用する側と施設の種類も選びます。</li>
+      <li>相続などのときは、権利を取得したことを知った日を入れます。届出の期限目安日と残り日数が出ます。</li>
+      <li>結果の上に、該当する条文と「許可・届出・協議・不要」が出ます。その下に許可権者、提出先、無許可の場合の効力が出ます。「要確認」の枠は、必ず農地所在地の市町村農業委員会で確かめてください。</li>
+    </ol>
+    <p>例：自分の農地を駐車場にする（市街化区域内）なら「4条の届出」、相続で農地を取得し、知った日が2026年12月23日なら「3条の許可は不要・3条の3の届出が必要、期限の目安は2027年10月23日」と出ます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>農地法には、農地や採草放牧地の権利を動かす場合と、農地を別の用途にする場合の手続きが次のように定められています。このツールは、その振り分けを条文の順に当てはめています。</p>
+    <table>
+      <tr><th>条</th><th>当てはまる行為</th><th>手続き</th></tr>
+      <tr><td>3条</td><td>農地・採草放牧地のまま売買・贈与・賃貸借・使用貸借などをする</td><td>農業委員会の許可（市街化区域の特例なし）</td></tr>
+      <tr><td>4条</td><td>自分の農地を農地以外にする（採草放牧地は対象外）</td><td>都道府県知事等の許可（申請は農業委員会経由）。市街化区域内は農業委員会へ届出</td></tr>
+      <tr><td>5条</td><td>転用するために農地・採草放牧地の権利を取得・設定する</td><td>都道府県知事等の許可。市街化区域内は農業委員会へ届出</td></tr>
+      <tr><td>3条の3</td><td>相続・包括遺贈・相続人への特定遺贈・合併・時効取得など、許可が要らない取得</td><td>農業委員会へ届出（遅滞なく。処理基準ではおおむね10か月以内）</td></tr>
+    </table>
+    <p>例外の主なものは次のとおりです。</p>
+    <ul>
+      <li>国又は都道府県が農地のまま取得するときは3条の許可が不要です。市町村は含まれないため、市町村が取得するときは要確認として表示します。</li>
+      <li>国又は都道府県等（都道府県と指定市町村）が学校・社会福祉施設・病院・庁舎・宿舎のために転用するときは、許可ではなく協議です。協議が成立すると許可があったものとみなされます。道路・河川などは許可が不要です。</li>
+      <li>耕作者本人が自分の農地を自分の農業用施設にする場合、敷地が2アール（200㎡）未満なら4条の許可は不要です。200㎡ちょうどは対象外で、5条にこの例外はありません。</li>
+      <li>転用面積が30a（3,000㎡）を超えると農業委員会が都道府県機構の意見を聴き、4ha（40,000㎡）を超えると知事等が農林水産大臣に協議します。ちょうどは対象外です。</li>
+      <li>抵当権の設定だけなら許可も届出も不要です。競売で買い受けるときは3条または5条が必要で、入札に買受適格証明が要ります。</li>
+    </ul>
+    <p>期限の目安は、民法の期間の数え方を当てはめて計算します。知った日の翌日を起算日とし、10か月後の応当日の前日（応当日がなければその月の末日）です。たとえば知った日が2026年12月23日なら、起算日は12月24日、期限の目安は2027年10月23日になります。2月末日や9月30日のように月末の日は、応当日がない月があるため、末日にそろえます。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は手続きの種類の目安です。許可が下りるかどうか（3条2項の要件、農地区分・立地基準、農振除外、地域計画、現況が農地か）は判定していません。必ず農地所在地の市町村農業委員会で確認してください。</li>
+      <li>「おおむね10か月」は処理基準にある目安で、法律上の期限は「遅滞なく」です。表示する日付は目安であり、土日祝日の扱いも窓口で異なる場合があります。期限の目安を過ぎていても、届出は早めに出してください。</li>
+      <li>2アール未満の判定は、進入路・駐車スペースなど施設に付随する部分を含めた敷地全体で行う安全側の扱いです。既存の施設との合算の扱いは、農業委員会の判断が分かれる場合があります。許可が不要でも届出等が必要になる場合があるため、事前相談をおすすめします。</li>
+      <li>市街化区域内の一時転用が届出で足りるかは、条文上区別がなく、公式の明記を確認できていません。そのため許可と届出の両方を表示します。</li>
+      <li>指定市町村や事務処理特例の一覧は将来変わるため、設定値による仮計算です。届出の受理通知が出る時期も市区町村で異なります。</li>
+      <li>相続した農地を、のちに転用・売却するときは、別に4条・5条（または3条）の手続きが必要です。相続登記は別の手続きで、相続を知った日から3年以内（2024年4月1日より前の相続は2027年3月31日まで）です。</li>
+      <li>無許可で転用すると、3年以下の拘禁刑又は300万円以下の罰金（法人は4条・5条で1億円以下の罰金）、原状回復などの命令の対象になります。3条の許可がない権利移動は効力がありません。3条の3の届出をしないと10万円以下の過料です。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>農地法の3条・4条・5条の違いは何ですか</h3>
+    <p>3条は農地のまま権利を動かす許可、4条は自分の農地を転用する許可、5条は転用するために権利を取得・設定する許可です。市街化区域内の4条・5条は許可ではなく農業委員会への届出で足ります。3条には市街化区域の特例がありません。</p>
+    <h3>農地を相続したら許可は必要ですか。届出はいつまでですか</h3>
+    <p>相続による取得は3条の許可が不要ですが、農業委員会への届出（3条の3）が必要です。処理基準では、取得を知った時点からおおむね10か月以内が目安です。このツールに知った日を入れると、期限の目安日と残り日数が分かります。届出をしないと10万円以下の過料になります。</p>
+    <h3>市街化区域内の農地なら、必ず届出だけで転用できますか</h3>
+    <p>市街化区域内の農地を転用する場合は、あらかじめ農業委員会に届け出れば知事等の許可は不要です。ただし、届出が受理されない場合（区域外・権原がない・添付書類不足）があり、生産緑地地区内や農用地区域内の農地は原則転用できません。一時転用の扱いは要確認です。</p>
+    <h3>2アール未満なら、許可も届出も不要ですか</h3>
+    <p>耕作者本人が自分の農地に自分の農業用施設を建てる場合で、敷地が200㎡未満なら4条の許可は不要です。ただし、届出等が必要になる場合があり、自治体の運用も異なります。住宅や貸駐車場などは対象になりません。事前に農業委員会へ相談してください。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var A2 = 200000, A30 = 3000000, HA4 = 40000000, MAXM = 100000000000; /* 0.001㎡単位（200㎡・3,000㎡・40,000㎡・1億㎡） */
+  var WHERE = "確認先：農地所在地の市町村農業委員会";
+  var INHERIT = ["inherit", "specific_bequest_heir", "merger", "prescription"];
+  var CONVERT = ["self_convert", "transfer_convert", "auction_convert"];
+  var ACTS = {
+    transfer_keep: "農地のまま売る・買う・貸す・借りる・贈与", auction_keep: "競売・公売で農地のまま買い受ける",
+    specific_bequest_nonheir: "相続人以外への特定遺贈（農地のまま）", mortgage_only: "抵当権を設定するだけ",
+    self_convert: "自分の農地を転用する（自己転用）", transfer_convert: "転用するために農地を買う・借りる",
+    auction_convert: "競売・公売で買い受けて転用する", inherit: "相続（遺産分割を含む）・包括遺贈",
+    specific_bequest_heir: "相続人への特定遺贈", merger: "法人の合併・分割", prescription: "時効取得"
+  };
+  var EXCL = ["school", "welfare", "hospital", "office", "housing"]; /* 施行規則25条：協議の対象になる施設 */
+
+  /* ---- 数・日付の読み取り ---- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function numRe(t) { return /^-?(\d+\.?\d*|\.\d+)$/.test(t); }
+
+  /** 面積を 0.001㎡単位の整数にする（小数の誤差を避けるため、整数にしてから比べる） */
+  function toMilli(s, unit) {
+    var t = norm(s);
+    if (!numRe(t)) return null;
+    var mult = unit === "a" ? 100 : unit === "ha" ? 10000 : 1;
+    return Math.round(Number(t) * mult * 1000);
+  }
+  function parseArea(s, unit) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!numRe(t)) return { ok: false, error: "面積を数として読み取れません。", fix: "数字で入力してください（例：199）。" };
+    var m = toMilli(s, unit);
+    if (m <= 0) return { ok: false, error: "0以下の面積は使えません。", fix: "0より大きい数で入力してください。" };
+    if (m > MAXM) return { ok: false, error: "面積が大きすぎます。", fix: "1億㎡（1万ha）以下で入力してください。" };
+    return { ok: true, milli: m };
+  }
+
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  /* 暦の通し日（1970-01-01 = 0）。Date の時差・夏時間に頼らない */
+  function dfc(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400, mp = (m + 9) % 12;
+    var doy = Math.floor((153 * mp + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function cfd(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp < 10 ? mp + 3 : mp - 9;
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(o) { return o.y + "-" + p2(o.m) + "-" + p2(o.d); }
+
+  function parseDate(s) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2026-12-23 のように、年-月-日の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2100) return { ok: false, error: y + "年は使えません。", fix: "1900年〜2100年の日付を入力してください。" };
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しません。", fix: "月の日数を確かめて入力してください。" };
+    return { ok: true, y: y, m: mo, d: d, n: dfc(y, mo, d) };
+  }
+
+  /** 期限の目安：起算日（知った日の翌日）の10か月後の応当日の前日。応当日がなければその月の末日（民法140・143条の準用） */
+  function dueDate(known) {
+    var k = typeof known === "string" ? parseDate(known) : known;
+    if (!k || !k.ok) return null;
+    var start = cfd(k.n + 1);
+    var idx = start.y * 12 + (start.m - 1) + 10;
+    var ty = Math.floor(idx / 12), tm = idx % 12 + 1, last = dim(ty, tm), due;
+    if (start.d > last) due = { y: ty, m: tm, d: last };
+    else due = cfd(dfc(ty, tm, start.d) - 1);
+    return { start: iso(start), date: iso(due), n: dfc(due.y, due.m, due.d) };
+  }
+
+  function systemToday() {
+    var d = new Date();
+    return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() };
+  }
+
+  /* ---- 要確認の文（核心は id を core に入れる） ---- */
+  var CONF = {
+    due10: { title: "10か月の数え方（期限は目安）", text: "「遅滞なく」は、処理基準で「権利を取得したことを知った時点からおおむね10か月以内」とされています。表示する日付は、民法の期間の数え方（初日を入れず、応当日の前日）を当てはめた目安で、法律で決まった期限ではありません。土日祝日の扱いも窓口で異なる場合があります。", caveat: "期限は目安・要確認" },
+    area2a: { title: "2アールの算定範囲", text: "2アール（200㎡）未満かどうかは、農林水産省のガイドが「敷地面積」としています。進入路・駐車スペースなど施設に付随する部分を含めて判定する安全側の扱いです。既存の施設との合算の扱いは、農業委員会の判断が分かれる場合があります。", caveat: "2a算定範囲は要確認" },
+    muni3: { title: "市町村が農地のまま取得する場合", text: "3条1項5号の許可不要は「国又は都道府県」が取得する場合だけで、市町村（指定市町村を含む）は含まれません。そのため3条許可が必要な扱いで表示しています。ただし個別の例外（施行規則15条など）に当たる場合があるため、取得の目的・根拠を確かめてください。", caveat: "市町村取得は要確認" },
+    temp_urban: { title: "市街化区域内の一時転用", text: "市街化区域内の一時転用（3年以内など）が、届出で足りるのか許可が必要なのかは、条文上は区別がなく、公式の明記を確認できていません。そのため許可・届出の両方を表示しています。", caveat: "一時転用は許可・届出の両方を表示（要確認）" },
+    land_unknown: { title: "現況が農地かどうか", text: "農地法の対象かどうかは、登記の地目ではなく現況（実際に耕作されているか、耕作できる状態か）で判断されます。現況が分からないため、下の結果は農地として扱った場合の目安です。", caveat: "現況が農地か要確認" },
+    review3: { title: "許可が下りるかは別の審査です（3条）", text: "ここで分かるのは手続きの種類までです。許可されるかは、3条2項の要件（農地をすべて効率的に利用するか、農地所有適格法人以外の法人でないか、常時従事するか、地域の農地利用に支障がないか など）で別に審査されます。" },
+    review45: { title: "許可が下りるかは別の審査です（4条・5条）", text: "農地区分・立地基準（農用地区域・甲種・第1種農地などは原則許可されません）、代替地の検討、資力・信用、権利者の同意、周辺の営農への支障、一時転用の原状回復の確実性などで別に審査されます。" },
+    genkyo: { title: "現況認定・農振除外・地域計画", text: "現況が農地か、農用地区域内の農地の農振除外が済んでいるか、地域計画の区域かどうかで、必要な手続きや可否が変わります。" },
+    jisshi: { title: "2アール特例の届出などの運用", text: "許可が不要でも、届出等が必要になる場合があります。自治体の運用が異なるため、工事の前に事前相談をしてください。" },
+    rule53: { title: "5条の公共施設等の例外（施行規則53条）", text: "国・自治体等が5条の許可・協議の例外に当たるかは、施行規則53条の各号の要件によります。細部の要件は個別の確認が必要です。" },
+    public: { title: "許可不要の対象施設に当たるか", text: "国又は都道府県等の施設で許可が不要になるのは、道路・農業用用排水施設など、施行規則25条で除かれる学校・社会福祉施設・病院・庁舎・宿舎以外の施設です。個別の施設が対象かどうかは確かめてください。" },
+    expro: { title: "収用・使用に当たるか", text: "許可不要となるのは、土地収用法などによる収用・使用に当たる場合です。事業認定の有無など、個別に確かめてください。" },
+    area_empty: { title: "転用面積が未入力です", text: "面積を入れると、2アール特例・30a超・4ha超の判定が加わります。", where: "" },
+    consult: { title: "協議（国又は都道府県等）", text: "協議が成立すると許可があったものとみなされます（4条8項・5条4項）。国・都道府県・指定市町村が学校・社会福祉施設・病院・庁舎・宿舎のために転用する場合が対象で、一般の市町村は協議ではなく通常の許可（市街化区域内は届出）です。", gray: true },
+    noti_period: { title: "届出の受理通知", text: "受理通知が出る時期は市区町村で異なります（例：受付日の翌週の同じ曜日以降）。受理の前に工事を始めないでください。", gray: true }
+  };
+  function mkConf(id) {
+    var c = CONF[id];
+    return { id: id, title: c.title, text: c.text, where: c.where === undefined ? WHERE : c.where, gray: !!c.gray, caveat: c.caveat || "" };
+  }
+
+  /* ---- 結果のカード ---- */
+  var EFF3 = "許可を受けずにした売買・貸借などは効力を生じません（3条6項）。無許可は3年以下の拘禁刑又は300万円以下の罰金（64条。法人にも罰金の規定があります＝67条）。";
+  var EFF4 = "無許可で転用すると、3年以下の拘禁刑又は300万円以下の罰金（64条）、法人は1億円以下の罰金（67条）。都道府県知事等から原状回復などを命じられることがあります（51条）。";
+  var EFF5 = "許可のない権利移動は効力を生じません（5条3項で3条6項を準用）。無許可で転用すると、3年以下の拘禁刑又は300万円以下の罰金（64条）、法人は1億円以下の罰金（67条）。原状回復などの命令の対象です（51条）。";
+  var EFFN4 = "届出をしないで転用すると、4条1項7号の例外に当たらず、許可が必要な転用として扱われるおそれがあります（64条・67条の対象）。届出が受理される前に工事を始めないでください。";
+  var EFFN5 = "届出をしないで権利を取得・転用すると、5条1項6号の例外に当たらず、許可が必要な扱いになるおそれがあります（64条・67条の対象）。届出が受理される前に工事を始めないでください。";
+  var EFF33 = "届出をしない・うその届出は10万円以下の過料（69条）。届出は権利取得の効力を生じさせるものではなく、相続などで取得した権利はそのまま有効です。";
+  var WHEN_SUB = "農地所在地の市町村農業委員会";
+
+  function authText(ov) {
+    var tail = "（申請は農業委員会経由）";
+    if (ov === "prefecture") return "都道府県知事" + tail;
+    if (ov === "designated") return "指定市町村長" + tail;
+    if (ov === "special") return "事務処理特例により市町村長" + tail;
+    return "都道府県知事等（都道府県知事、または指定市町村長。所在地により異なります）。申請は農業委員会経由";
+  }
+
+  function row(k, v, em) { return { k: k, v: v, em: !!em }; }
+
+  function flagRows(flags) {
+    var rs = [];
+    if (flags.indexOf("org30") >= 0) rs.push(row("30a超", "同一の事業の目的に供する農地が30aを超えるため、農業委員会は意見を述べる前に都道府県機構の意見を聴きます（4条4項・5条3項の準用。都道府県機構の指定がない場合は聴く義務はなく、要確認）。", true));
+    if (flags.indexOf("minister4ha") >= 0) rs.push(row("4ha超", "同一の事業の目的に供する農地が4haを超えるため、都道府県知事等はあらかじめ農林水産大臣に協議します（附則2項）。", true));
+    return rs;
+  }
+  function areaFlags(milli) {
+    var f = [];
+    if (milli !== null && milli > A30) f.push("org30");
+    if (milli !== null && milli > HA4) f.push("minister4ha");
+    return f;
+  }
+
+  /* 結果1件を作る */
+  function mkSet(code, o) {
+    var s = { code: code, when: o.when || "", headline: o.headline, tone: o.tone || "blue", caveat: "", cav: [], rows: o.rows || [], flags: o.flags || [], due: o.due || null, needDate: !!o.needDate, notes: o.notes || [], authority: o.authority || "" };
+    return s;
+  }
+
+  function judge(inp) {
+    var i = inp || {};
+    var act = i.act;
+    if (!act || !ACTS[act]) return { ok: false, empty: true, need: "act" };
+    var land = i.land || "farm", zone = i.zone || "unknown", party = i.party || "none", facility = i.facility || "";
+    var isInherit = INHERIT.indexOf(act) >= 0, isConv = CONVERT.indexOf(act) >= 0;
+    var errors = {}, bad = false;
+
+    /* 基準日 */
+    var customToday = String(i.today == null ? "" : i.today).trim() !== "";
+    var td;
+    if (customToday) {
+      var pt = parseDate(i.today);
+      if (!pt.ok) { errors.today = { error: pt.error, fix: pt.fix }; bad = true; }
+      else td = pt;
+    } else {
+      var sd = systemToday();
+      td = { ok: true, y: sd.y, m: sd.m, d: sd.d, n: dfc(sd.y, sd.m, sd.d) };
+    }
+    /* 知った日 */
+    var known = null;
+    if (isInherit) {
+      var pk = parseDate(i.knownDate);
+      if (pk.empty) known = null;
+      else if (!pk.ok) { errors.knownDate = { error: pk.error, fix: pk.fix }; bad = true; }
+      else if (td && pk.n > td.n) { errors.knownDate = { error: (customToday ? "基準日" : "今日") + "より後の日付です。", fix: (customToday ? "基準日" : "今日") + "以前の日付を入力してください。" }; bad = true; }
+      else known = pk;
+    }
+    /* 面積 */
+    var area = null, areaEmpty = false;
+    if (isConv) {
+      var pa = parseArea(i.area, i.unit);
+      if (pa.empty) areaEmpty = true;
+      else if (!pa.ok) { errors.area = { error: pa.error, fix: pa.fix }; bad = true; }
+      else area = pa.milli;
+    }
+    if (bad) return { ok: false, errors: errors };
+
+    var core = [], confirms = [], notes = [], sets = [];
+    function addCore(id) { if (core.indexOf(id) < 0) core.push(id); }
+    function addConf(id) { for (var n = 0; n < confirms.length; n++) if (confirms[n].id === id) return; confirms.push(mkConf(id)); }
+    if (land === "unknown") addConf("land_unknown");
+    var ov = i.authOverride || "auto";
+    var authority = authText(ov);
+    var needFacility = { ok: false, empty: true, need: "facility" };
+
+    function permitSet(art, o) {
+      o = o || {};
+      var flags = areaFlags(area);
+      var rows = [
+        row("該当条文", art === 4 ? "農地法4条（自分の農地を農地以外にする転用の許可）" : "農地法5条（転用するための権利の取得・設定の許可）"),
+        row("手続き", "許可", true),
+        row("許可権者", authority),
+        row("提出先", "農地所在地の市町村農業委員会（申請書を出し、農業委員会を経由して知事等へ）")
+      ].concat(flagRows(flags));
+      rows.push(row("無許可の効力", art === 4 ? EFF4 : EFF5));
+      var nt = o.notes || [];
+      if (i.temporary) nt = nt.concat(["一時的な転用（3年以内など）も許可の対象で、許可不要の例外ではありません。元に戻す確実性が審査されます。"]);
+      return mkSet(art === 4 ? "A4_PERMIT" : "A5_PERMIT", { when: o.when, headline: "農地法" + art + "条の許可が必要", rows: rows, flags: flags, notes: nt, authority: authority });
+    }
+    function notifySet(art, o) {
+      o = o || {};
+      var rows = [
+        row("該当条文", art === 4 ? "農地法4条1項7号（市街化区域内の農地を自分で転用する場合の届出）" : "農地法5条1項6号（市街化区域内の農地・採草放牧地を転用目的で取得・設定する場合の届出）"),
+        row("手続き", "届出（あらかじめ農業委員会へ。知事等の許可は不要）", true),
+        row("届出先", "農業委員会"),
+        row("提出先", "農地所在地の市町村農業委員会。添付書類は位置図・登記事項証明書（施行規則26条）。賃貸借中は解約等を示す書面も必要です。"),
+        row("無届出の効力", art === 4 ? EFFN4 : EFFN5)
+      ];
+      var nt = ["届出が受理されないのは、①届出の農地が市街化区域にない、②届出をした人に権原がない、③添付書類がない場合です。", "生産緑地地区内・農用地区域内の農地は、原則として転用できません。"].concat(o.notes || []);
+      if (i.temporary) nt.push("一時的な転用（3年以内など）の場合の取扱いは要確認です。");
+      return mkSet(art === 4 ? "A4_NOTIFY" : "A5_NOTIFY", { when: o.when, headline: "農地法" + art + "条の届出（農業委員会）", rows: rows, notes: nt, authority: "農業委員会" });
+    }
+    function perm3(extraNotes) {
+      var nt = (extraNotes || []).slice();
+      if (zone === "urban") nt.push("3条には、市街化区域内の届出の特例がありません。市街化区域内でも許可が必要です。");
+      if (act === "auction_keep" || act === "auction_convert") nt.push("競売・公売に参加するには、農業委員会の「買受適格証明」が必要です。");
+      if (land === "pasture" && i.toFarm) nt.push("採草放牧地を農地にするための権利移動は、転用ではなく3条の対象です。");
+      if (act === "specific_bequest_nonheir") nt.push("相続人以外への特定遺贈は、相続人への特定遺贈と違い3条の許可が必要です。");
+      return mkSet("A3_PERMIT", { headline: "農地法3条の許可が必要", authority: "農業委員会", notes: nt, rows: [
+        row("該当条文", "農地法3条（農地・採草放牧地のまま権利を移す・設ける）"),
+        row("手続き", "許可", true),
+        row("許可権者", "農業委員会"),
+        row("提出先", "農地所在地の市町村農業委員会"),
+        row("無許可の効力", EFF3)
+      ] });
+    }
+
+    if (act === "mortgage_only") {
+      sets.push(mkSet("NONE", { headline: "許可・届出とも不要（抵当権の設定のみ）", tone: "green", notes: ["抵当権は3条1項の権利（所有権の移転や使用収益権）に含まれないため、設定だけなら許可は要りません。抵当権の実行（競売）で買い受けるときは、3条または5条の対象です。"], rows: [
+        row("該当条文", "農地法3条1項（抵当権は対象外）"), row("手続き", "不要", true), row("無許可の効力", "該当しません。")
+      ] }));
+    } else if (isInherit) {
+      addCore("due10");
+      var due = null;
+      if (known) {
+        var dd = dueDate(known);
+        due = { date: dd.date, start: dd.start, remaining: dd.n - td.n, overdue: dd.n < td.n };
+      }
+      var rows = [
+        row("該当条文", "農地法3条1項（許可不要の取得）＋3条の3（届出）"),
+        row("手続き", "3条の許可は不要。農業委員会への届出が必要", true),
+        row("届出先", "農地所在地の市町村農業委員会（農地がある市町村ごとに届出）")
+      ];
+      if (due) {
+        var rem = due.remaining >= 0 ? "あと" + due.remaining + "日（期限目安日当日＝0日）" : Math.abs(due.remaining) + "日過ぎています";
+        rows.push(row("期限の目安", due.date + "（目安）／" + rem + "／起算日 " + due.start, true));
+      } else {
+        rows.push(row("期限の目安", "権利を取得したことを知った日を入力すると表示します（知った日からおおむね10か月）。", true));
+      }
+      rows.push(row("無届出の効力", EFF33));
+      var n3 = ["届出が遅れた場合の期限超過の扱いも含め、早めに農業委員会へ届け出てください。", "相続登記は別の手続きです（相続を知った日から3年以内。2024年4月1日より前の相続は2027年3月31日まで。正当な理由なく怠ると10万円以下の過料）。", "相続などで取得した農地を、のちに転用・売却するときは、別に4条・5条（または3条）の手続きが必要です。"];
+      if (due && due.overdue) n3.unshift("期限の目安を過ぎています。届出は「遅滞なく」が法律の要件です。すぐに農業委員会へ相談してください。");
+      if (act === "specific_bequest_heir") n3.push("相続人への特定遺贈・包括遺贈は、施行規則15条により3条の許可が不要です（届出は必要）。");
+      sets.push(mkSet("A3_3_3", { headline: "3条の許可は不要・3条の3の届出が必要", rows: rows, due: due, needDate: !due, notes: n3, authority: "農業委員会" }));
+      if (due && due.overdue) sets[0].cav.push("期限の目安を過ぎています");
+    } else if (i.expropriation) {
+      addConf("expro");
+      sets.push(mkSet("A_EXPROP", { headline: "許可不要（収用・使用）", rows: [
+        row("該当条文", "農地法3条1項11号・4条1項6号・5条1項5号（収用・使用）"), row("手続き", "許可不要", true), row("確認先", "農地所在地の市町村農業委員会")
+      ] }));
+    } else if (!isConv) {
+      if (party === "national" || party === "prefecture") {
+        sets.push(mkSet("A3_EXEMPT", { headline: "3条の許可は不要（国・都道府県が取得）", tone: "green", rows: [
+          row("該当条文", "農地法3条1項5号（国又は都道府県が取得する場合）"), row("手続き", "許可不要", true),
+          row("確認先", "農地所在地の市町村農業委員会")
+        ] }));
+      } else {
+        if (party === "designated_city" || party === "municipality") addCore("muni3");
+        sets.push(perm3());
+        addConf("review3"); addConf("genkyo");
+      }
+    } else if (land === "pasture" && i.toFarm) {
+      sets.push(perm3());
+      addConf("review3"); addConf("genkyo");
+    } else if (act === "self_convert" && land === "pasture") {
+      sets.push(mkSet("A4_OUT", { headline: "4条の対象外（採草放牧地の自己転用）", tone: "gray", rows: [
+        row("該当条文", "農地法4条は農地だけが対象です"), row("手続き", "4条の許可・届出は不要", true), row("確認先", "農地所在地の市町村農業委員会")
+      ], notes: ["ほかの法令（都市計画法・建築基準法など）や自治体の手続きは別に必要になる場合があります。", "転用のために他人から権利を取得する場合は、5条の対象になります。"] }));
+      addConf("genkyo");
+    } else {
+      var art = act === "self_convert" ? 4 : 5;
+      var pub = false;
+      if (party !== "none" && !facility) return needFacility;
+      if (art === 5 && party !== "none") addConf("rule53");
+      if (party === "national" || party === "prefecture" || party === "designated_city") {
+        if (EXCL.indexOf(facility) >= 0) {
+          var fl = areaFlags(area);
+          sets.push(mkSet("A" + art + "_CONSULT", { headline: "農地法" + art + "条の協議（許可は不要）", flags: fl, authority: "都道府県知事等との協議", rows: [
+            row("該当条文", art === 4 ? "農地法4条1項2号・8項（国又は都道府県等が施設を設ける場合）" : "農地法5条1項1号・4項（国又は都道府県等が施設用地を取得する場合）"),
+            row("手続き", "協議（成立すると許可があったものとみなされます）", true),
+            row("協議先", "都道府県知事等（指定市町村の場合は指定市町村長）")
+          ].concat(flagRows(fl)), notes: [] }));
+          addConf("consult"); addConf("review45"); addConf("genkyo");
+        } else {
+          pub = true;
+        }
+      } else if (party === "municipality" && facility === "road_river" && art === 4) {
+        pub = true;
+      }
+      if (pub) {
+        addConf("public");
+        sets.push(mkSet("A" + art + "_EXEMPT_PUBLIC", { headline: "農地法" + art + "条の許可は不要（公共施設）", rows: [
+          row("該当条文", party === "municipality" ? "農地法4条1項8号・施行規則29条7号（地方公共団体の道路・河川・堤防・水路・ため池など）" : "農地法" + art + "条1項ただし書（国又は都道府県等の公共施設）"),
+          row("手続き", "許可不要（要確認）", true), row("確認先", "農地所在地の市町村農業委員会")
+        ], notes: ["許可は不要でも、事業の内容によっては届出・通知などの手続きや、他の法令の手続きがあります。"] }));
+        sets[0].cav.push("対象施設に当たるか要確認");
+        addConf("genkyo");
+      }
+      if (sets.length === 0) {
+        var cand2a = art === 4 && i.selfFarmer && i.ownLand && i.purpose === "agri_facility" && !i.temporary;
+        if (cand2a) addCore("area2a");
+        var muniNote = (party === "municipality" && EXCL.indexOf(facility) >= 0) ? ["一般の市町村の学校・福祉施設などは、協議の対象ではなく通常の許可（市街化区域内は届出）です。"] : [];
+        if (act === "auction_convert") muniNote = muniNote.concat(["競売・公売に参加するには、農業委員会の「買受適格証明」が必要です。"]);
+        if (cand2a && area !== null && area < A2) {
+          sets.push(mkSet("A4_EXEMPT_2A", { headline: "農地法4条の許可は不要（2アール未満の農業用施設）", authority: "", rows: [
+            row("該当条文", "農地法4条1項8号・施行規則29条1号（耕作者が自己の農地を自己の農業用施設にする場合で、敷地が2アール未満）"),
+            row("手続き", "許可不要（届出等が必要になる場合があります）", true),
+            row("敷地の面積", (area / 1000) + "㎡（200㎡未満）"),
+            row("確認先", "農地所在地の市町村農業委員会")
+          ], notes: ["届出等の運用は自治体で異なります。工事の前に農業委員会へ事前相談をしてください。", "農用地区域（青地）内の農地は、農振法上の用途区分（農業用施設用地）との整合が別途必要です。", "この例外は4条だけです。他人の農地を取得して建てる場合（5条）にはありません。"] }));
+          addConf("jisshi"); addConf("genkyo");
+        } else if (zone === "urban" && !i.temporary) {
+          sets.push(notifySet(art, { notes: muniNote })); addConf("noti_period"); addConf("genkyo");
+        } else if (zone === "urban" || zone === "unknown") {
+          var tmpUrban = !!i.temporary;
+          if (tmpUrban) addCore("temp_urban");
+          sets.push(permitSet(art, { when: zone === "urban" ? "一時転用として許可が必要とされる場合" : "市街化区域外の場合", notes: muniNote }));
+          sets.push(notifySet(art, { when: zone === "urban" ? "届出で足りるとされる場合（市街化区域内）" : "市街化区域内の場合", notes: muniNote }));
+          addConf("noti_period"); addConf("review45"); addConf("genkyo");
+        } else {
+          sets.push(permitSet(art, { notes: muniNote })); addConf("review45"); addConf("genkyo");
+        }
+        if (areaEmpty) addConf("area_empty");
+        if (cand2a && !(sets[0].code === "A4_EXEMPT_2A")) { addConf("jisshi"); }
+      }
+    }
+
+    /* 核心の文と札 */
+    var si;
+    for (si = 0; si < core.length; si++) addConf(core[si]);
+    confirms.sort(function (a, b) {
+      var ca = core.indexOf(a.id) >= 0 ? 0 : (a.gray ? 2 : 1), cb = core.indexOf(b.id) >= 0 ? 0 : (b.gray ? 2 : 1);
+      return ca - cb;
+    });
+    var cavs = [];
+    confirms.forEach(function (c) { if (c.caveat && (core.indexOf(c.id) >= 0 || c.id === "land_unknown")) cavs.push(c.caveat); });
+    sets.forEach(function (s) {
+      var own = s.cav.concat(cavs);
+      /* 一時転用の核心は、許可・届出の両方を並べるときだけ札に出す */
+      if (s.code === "A4_OUT" || s.code === "NONE" || s.code === "A3_EXEMPT" || s.code === "A_EXPROP") own = own.filter(function (x) { return x === "現況が農地か要確認"; });
+      var uniq = [];
+      own.forEach(function (x) { if (uniq.indexOf(x) < 0) uniq.push(x); });
+      s.caveat = uniq.join("／");
+      if (s.tone === "green" && (core.length > 0 || land === "unknown")) s.tone = "blue";
+      delete s.cav;
+    });
+    var perm = sets.some(function (s) { return s.code.indexOf("PERMIT") >= 0 || s.code.indexOf("CONSULT") >= 0; });
+    if (isConv && perm) notes.push("指定市町村・事務処理特例の一覧は設定値（仮計算）です。許可権者が都道府県知事か市町村長かは、農地所在地の農業委員会で確かめてください。");
+
+    /* コピー用の文 */
+    var L = ["【農地法の判定（目安）】", "行為：" + ACTS[act]];
+    sets.forEach(function (s) {
+      L.push("");
+      if (s.when) L.push("◆" + s.when);
+      L.push("結果：" + s.headline + (s.caveat ? "（" + s.caveat + "）" : ""));
+      s.rows.forEach(function (r) { if (r.k !== "該当条文") L.push(r.k + "：" + r.v); });
+    });
+    var cl = confirms.filter(function (c) { return !c.gray; });
+    if (cl.length) { L.push(""); L.push("要確認："); cl.forEach(function (c) { L.push("・" + c.title); }); }
+    L.push("");
+    L.push("※この結果は手続きの種類の目安です。許可の可否は判定していません。" + WHERE);
+    return { ok: true, sets: sets, confirms: confirms, core: core, notes: notes, copyText: L.join("\n") };
+  }
+
+  return { judge: judge, toMilli: toMilli, parseArea: parseArea, parseDate: parseDate, dueDate: dueDate, ACTS: ACTS };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "farmland-act-permit-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXT = ["area", "knownDate", "today"];
+  var SELECTS = ["act", "land", "zone", "unit", "purpose", "party", "facility", "authOverride"];
+  var CHECKS = ["toFarm", "selfFarmer", "ownLand", "temporary", "expropriation"];
+  var lastCopy = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function readInput() {
+    var o = {};
+    TEXT.concat(SELECTS).forEach(function (k) { o[k] = $(k).value; });
+    CHECKS.forEach(function (k) { o[k] = $(k).checked; });
+    return o;
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(readInput())); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      TEXT.concat(SELECTS).forEach(function (k) { if (typeof v[k] === "string") $(k).value = v[k]; });
+      CHECKS.forEach(function (k) { if (typeof v[k] === "boolean") $(k).checked = v[k]; });
+    } catch (e) {}
+  }
+
+  /** 行為に応じて、いま関係する入力欄だけを出す */
+  function layout(o) {
+    var inh = ["inherit", "specific_bequest_heir", "merger", "prescription"].indexOf(o.act) >= 0;
+    var conv = ["self_convert", "transfer_convert", "auction_convert"].indexOf(o.act) >= 0;
+    var mort = o.act === "mortgage_only";
+    var none = inh || mort;
+    $("landField").hidden = !o.act;
+    $("zoneField").hidden = !o.act || none;
+    $("landField").style.gridColumn = $("zoneField").hidden ? "1 / -1" : "";
+    $("toFarmField").hidden = !(o.act && !none && o.land === "pasture");
+    $("convBox").hidden = !conv;
+    $("facBox").hidden = !(conv && o.act === "self_convert" && o.purpose === "agri_facility");
+    $("facHint").hidden = !(conv && o.act !== "self_convert" && o.purpose === "agri_facility");
+    $("partyBox").hidden = !o.act || none;
+    $("facilityField").hidden = !(conv && o.party !== "none");
+    $("exproField").hidden = !o.act || none;
+    $("knownField").hidden = !inh;
+  }
+
+  function showErr(id, e) {
+    var el = $(id === "knownDate" ? "known-err" : id + "-err"), inp = $(id);
+    el.textContent = e ? e.error + e.fix : "";
+    el.hidden = !e;
+    if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+  }
+
+  function setHtml(s) {
+    var h = '<section class="set"><div class="headline tone-' + s.tone + '">';
+    h += '<div class="hl-label">' + (s.when ? esc(s.when) : "判定結果") + '</div><div class="hl-text">' + esc(s.headline) + "</div>";
+    if (s.caveat) h += '<div class="hl-caveat">' + esc(s.caveat) + "</div>";
+    h += '</div><table class="dl"><tbody>';
+    s.rows.forEach(function (r) { h += '<tr' + (r.em ? ' class="em"' : "") + "><th>" + esc(r.k) + "</th><td>" + esc(r.v) + "</td></tr>"; });
+    h += "</tbody></table>";
+    if (s.notes.length) { h += '<ul class="notes">'; s.notes.forEach(function (n) { h += "<li>" + esc(n) + "</li>"; }); h += "</ul>"; }
+    return h + "</section>";
+  }
+
+  function render() {
+    var o = readInput();
+    layout(o);
+    var r = C.judge(o);
+    showErr("area", r.errors && r.errors.area);
+    showErr("knownDate", r.errors && r.errors.knownDate);
+    showErr("today", r.errors && r.errors.today);
+    if (r.errors && r.errors.today) $("advanced").open = true;
+    var box = $("result"), btn = $("copy");
+    if (!r.ok) {
+      var msg = r.errors ? "入力の赤字を直すと、結果が出ます。" : r.need === "facility" ? "施設の種類を選ぶと、協議・許可不要・許可の判定が出ます。" : "行為を選ぶと、ここに結果が出ます。";
+      box.innerHTML = '<p class="empty-msg">' + msg + "</p>";
+      btn.disabled = true; lastCopy = ""; save(); return;
+    }
+    var h = "";
+    r.sets.forEach(function (s) { h += setHtml(s); });
+    var orange = r.confirms.filter(function (c) { return !c.gray; });
+    var gray = r.confirms.filter(function (c) { return c.gray; });
+    if (orange.length) {
+      h += '<div class="box-orange"><h3>要確認（この結果は目安です）</h3><ul>';
+      orange.forEach(function (c) { h += "<li><b>" + esc(c.title) + "：</b>" + esc(c.text) + (c.where ? '<span class="where">' + esc(c.where) + "</span>" : "") + "</li>"; });
+      h += "</ul></div>";
+    }
+    h += '<div class="box-gray"><h3>許可の可否は判定していません</h3><p style="margin:0">このツールは「どの手続きか」の目安です。許可されるか（立地基準・3条2項の要件・農振除外など）は別の審査です。<span class="where">確認先：農地所在地の市町村農業委員会</span></p></div>';
+    if (gray.length || r.notes.length) {
+      h += '<div class="box-gray"><h3>参考</h3><ul>';
+      gray.forEach(function (c) { h += "<li><b>" + esc(c.title) + "：</b>" + esc(c.text) + "</li>"; });
+      r.notes.forEach(function (n) { h += "<li>" + esc(n) + "</li>"; });
+      h += "</ul></div>";
+    }
+    box.innerHTML = h;
+    lastCopy = r.copyText;
+    btn.disabled = false;
+    save();
+  }
+
+  $("copy").addEventListener("click", function () {
+    var text = lastCopy, b = $("copy");
+    function done() { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  TEXT.concat(SELECTS, CHECKS).forEach(function (k) {
+    $(k).addEventListener("input", render);
+    $(k).addEventListener("change", render);
+  });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
