@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>経営セーフティ共済 解約手当金計算｜40か月・掛止め・再加入2年</title>
+<meta name="description" content="経営セーフティ共済（倒産防止共済）の解約手当金を、今解約と12・24・30・36・40か月まで継続で比較。掛止め可否、800万円までの月数、貸付上限、再加入2年の日付、前納減額金まで一画面で概算します。">
+<link rel="canonical" href="https://nhonyx.com/management-safety-mutual-aid-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="経営セーフティ共済 解約手当金・継続比較計算">
+<meta property="og:description" content="経営セーフティ共済（倒産防止共済）の解約手当金を、今解約と12・24・30・36・40か月まで継続で比較。掛止め可否、800万円までの月数、貸付上限、再加入2年の日付、前納減額金まで一画面で概算します。">
+<meta property="og:url" content="https://nhonyx.com/management-safety-mutual-aid-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --blue: #0b57d0; --blue-bg: #e8f0fe;
+    --ok: #137333; --ok-bg: #e6f4ea;
+    --warn: #9a4a00; --warn-bg: #fff1dc;
+    --gray: #5b6470; --gray-bg: #eef0f3;
+    --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --blue: #8ab4f8; --blue-bg: #1d2a40;
+      --ok: #81c995; --ok-bg: #1b3326;
+      --warn: #f7b267; --warn-bg: #3a2a14;
+      --gray: #a4acb6; --gray-bg: #2a2f35;
+      --err: #f28b82; --err-bg: #3b1f1e;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input, select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: var(--arrow); background-repeat: no-repeat; background-position: right 16px center; background-size: 12px 8px;
+  }
+  input:focus, select:focus { outline: 3px solid var(--blue-bg); border-color: var(--blue); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  details.more { border-top: 1px solid var(--line); padding-top: 4px; margin-top: 4px; }
+  details.more > summary {
+    cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--blue);
+  }
+  details.more[open] > summary { margin-bottom: 8px; }
+  .sec { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+  .sec h2 { font-size: 18px; margin: 0 0 8px; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .sec h3 { font-size: 16px; margin: 14px 0 4px; }
+  .sec p { margin: 6px 0; }
+  .sec.main { background: var(--blue-bg); border-color: var(--blue); }
+  .big { font-size: 34px; font-weight: 700; line-height: 1.25; color: var(--blue); overflow-wrap: anywhere; }
+  .big small { font-size: 16px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 14px; font-weight: 600; background: var(--card); border: 1px solid var(--line); }
+  .badge { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; line-height: 1.6; }
+  .b-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+  .b-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .b-blue { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue); }
+  .b-gray { background: var(--gray-bg); color: var(--gray); border: 1px solid var(--line); }
+  .pos { color: var(--blue); font-weight: 700; }
+  .neg { color: var(--warn); font-weight: 700; }
+  .mute { color: var(--gray); }
+  .okc { color: var(--ok); font-weight: 700; }
+  .note { font-size: 14px; color: var(--sub); line-height: 1.6; margin: 6px 0; }
+  .box { border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 15px; line-height: 1.65; }
+  .box.warn { background: var(--warn-bg); border: 1px solid var(--warn); }
+  .box.gray { background: var(--gray-bg); border: 1px solid var(--line); }
+  .box.okb { background: var(--ok-bg); border: 1px solid var(--ok); }
+  .box.blue { background: var(--card); border: 1px solid var(--blue); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  table.txt th, table.txt td { text-align: left; }
+  tr.dim td { color: var(--gray); background: var(--gray-bg); }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--blue); background: var(--card); color: var(--blue);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .empty { color: var(--sub); text-align: center; padding: 24px 12px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ol, .text ul { padding-left: 1.4em; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .srcs a { color: var(--blue); display: inline-block; padding: 8px 0; }
+  @media (max-width: 600px) {
+    h1 { font-size: 22px; }
+    .card, .sec { padding: 16px; }
+    .grid { grid-template-columns: 1fr; }
+    .big { font-size: 28px; }
+    table.cards thead { display: none; }
+    table.cards tr { display: block; border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; padding: 4px 10px; }
+    table.cards td { display: flex; justify-content: space-between; gap: 12px; border-bottom: 0; padding: 4px 0; text-align: right; }
+    table.cards td::before { content: attr(data-l); color: var(--sub); font-size: 14px; text-align: left; flex: none; }
+    table.cards td:first-child { font-weight: 700; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>経営セーフティ共済 解約手当金・継続比較計算</h1>
+  <p class="lead">倒産防止共済（経営セーフティ共済）を今解約した場合の手当金と、12・24・30・36・40か月まで続けた場合を並べて比べます。掛止め・貸付上限・再加入2年・前納減額金も一画面で確認できます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">入力する</h2>
+    <div class="grid">
+      <div class="field">
+        <label for="entity">契約者</label>
+        <select id="entity"><option value="corp">法人</option><option value="ind">個人事業主</option></select>
+      </div>
+      <div class="field">
+        <label for="kind">解約の事由</label>
+        <select id="kind">
+          <option value="voluntary">任意解約（自分から解約）</option>
+          <option value="deemed">みなし解約（死亡・解散など）</option>
+          <option value="agency">機構解約（滞納12か月分など）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="monthly">掛金月額</label>
+        <select id="monthly"></select>
+        <p class="err" id="e-monthly" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="months">納付月数（か月）</label>
+        <input id="months" type="text" inputmode="numeric" autocomplete="off" placeholder="例：22" aria-describedby="months-hint e-months">
+        <p class="hint" id="months-hint">前納で未到来の分は入れません。解約日を入れる場合は「解約月の振替前まで」の月数です。</p>
+        <p class="err" id="e-months" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="field">
+      <label for="cancelDate" id="cancelDate-label">解約の申出日（任意）</label>
+      <input id="cancelDate" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027-01-27" aria-describedby="cancelDate-hint e-cancelDate">
+      <p class="hint" id="cancelDate-hint">入れると「解約月分を総額に含むか」（毎月27日・土日祝は翌営業日の振替日以降なら含む）を判定します。空欄なら納付月数のまま計算します。</p>
+      <p class="err" id="e-cancelDate" role="alert" hidden></p>
+    </div>
+
+    <details class="more" id="d-pay">
+      <summary>納付額・貸付の詳細（任意）</summary>
+      <div class="grid">
+        <div class="field">
+          <label for="unapplied">前納の未充当月数</label>
+          <input id="unapplied" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <p class="hint">まだ月が来ていない前納分。総額に入れず過払い金として返金されます。</p>
+          <p class="err" id="e-unapplied" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="total">納付掛金の合計（円・控除前）</label>
+          <input id="total" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝月額×月数">
+          <p class="hint">増額・減額の履歴がある人は実際の合計を入れます。</p>
+          <p class="err" id="e-total" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="loansReceived">既に受けた共済金貸付の合計（円）</label>
+          <input id="loansReceived" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <p class="hint">貸付額の1/10が掛金総額から引かれます（法11条4項）。</p>
+          <p class="err" id="e-loansReceived" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="loanOut">共済金貸付の未償還残高（円）</label>
+          <input id="loanOut" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝上と同じ">
+          <p class="err" id="e-loanOut" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="tmpOut">一時貸付金の借入残高（円）</label>
+          <input id="tmpOut" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+          <p class="err" id="e-tmpOut" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="tmpRate">一時貸付金の利率（％）</label>
+          <input id="tmpRate" type="text" inputmode="decimal" autocomplete="off" placeholder="空欄＝0.9">
+          <p class="hint">利率は将来変わることがあります。最新の利率を入れて上書きできます。</p>
+          <p class="err" id="e-tmpRate" role="alert" hidden></p>
+        </div>
+      </div>
+    </details>
+
+    <details class="more" id="d-loan">
+      <summary>共済金貸付の上限を調べる（任意）</summary>
+      <div class="grid">
+        <div class="field">
+          <label for="uncollectible">回収困難な売掛金等の額（円）</label>
+          <input id="uncollectible" type="text" inputmode="numeric" autocomplete="off" placeholder="例：20,000,000">
+          <p class="err" id="e-uncollectible" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="bankruptcy">取引先の倒産から請求までの月数</label>
+          <input id="bankruptcy" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2">
+          <p class="err" id="e-bankruptcy" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="monthlyTrade">月間総取引額（円・少額の下限用）</label>
+          <input id="monthlyTrade" type="text" inputmode="numeric" autocomplete="off" placeholder="任意">
+          <p class="err" id="e-monthlyTrade" role="alert" hidden></p>
+        </div>
+      </div>
+    </details>
+
+    <details class="more" id="d-etc">
+      <summary>前納・再加入・税の仮計算（任意）</summary>
+      <div class="grid">
+        <div class="field">
+          <label for="prepayMonth">前納する月（年-月）</label>
+          <input id="prepayMonth" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027-10">
+          <p class="err" id="e-prepayMonth" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="prepayK">前納する月数（当月を除く）</label>
+          <input id="prepayK" type="text" inputmode="numeric" autocomplete="off" placeholder="例：11">
+          <p class="err" id="e-prepayK" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="rejoinDate">再加入制限を調べる解除日</label>
+          <input id="rejoinDate" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝上の解約日">
+          <p class="err" id="e-rejoinDate" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="rejoinPay">再加入後に掛金を支出する日</label>
+          <input id="rejoinPay" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027-07-15">
+          <p class="err" id="e-rejoinPay" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="taxRate">仮定する実効税率（％）</label>
+          <input id="taxRate" type="text" inputmode="decimal" autocomplete="off" placeholder="例：30">
+          <p class="hint">税の金額は仮計算です。確定ではありません。</p>
+          <p class="err" id="e-taxRate" role="alert" hidden></p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div id="out" aria-live="polite"><p class="empty">掛金月額と納付月数を入れると、結果がここに出ます。</p></div>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>契約者・解約の事由・掛金月額・納付月数を入れます（例：任意解約・月額5万円・22か月）。</li>
+      <li>結果に「今解約した場合の解約手当金」と、12・24・30・36・40か月まで続けた場合の追加掛金・戻り増・差引が出ます。</li>
+      <li>貸付や前納がある人、解約日で振替前後を見たい人は「任意」の欄を開いて入れてください。入力すると自動で再計算します。</li>
+    </ol>
+    <p>例：月額5万円・22か月（総額110万円）で任意解約すると80%で880,000円です。24か月まで続けると追加掛金10万円で1,020,000円になり、戻り増は140,000円、差引は＋40,000円です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>解約手当金は「掛金総額×支給率」です。支給率は中小企業倒産防止共済法施行令4条で決まっています。任意解約は12か月以上で80%、24か月以上85%、30か月以上90%、36か月以上95%、40か月以上100%です。みなし解約は85・90・95・100%（36か月以上で100%）、機構解約は75・80・85・90・95%です。12か月未満は支給されません。</p>
+    <p>掛金総額は、納付した掛金の合計から、すでに受けた共済金貸付の1/10と、償還に充てられた額を引いた額です（法11条4項）。前納でまだ月が来ていない分は含めず、過払い金として返金されます。</p>
+    <p>解約月は、申出日が実際の振替日（27日、土日祝は翌営業日）以降なら解約月分も総額に含み、前日以前なら含みません（中小機構の説明による）。掛止めは、掛金総額が掛金月額の40倍以上のときに通知して行えます（法14条4項）。積立の上限は800万円です。</p>
+    <p>一時貸付金は、総額が800万円に達していれば任意解約、未満なら機構解約と仮定した解約手当金の95%を5万円単位で切り捨てた額（30万円以上）です。前納減額金は、掛金月額×0.9/1,000×前納の月数（1か月未満切上げ・12か月超は12か月）の合計です。</p>
+    <p>再加入の2年制限は、2024年10月1日以後の解除が対象で、解除の日から2年を経過する日までに支出した掛金は損金・必要経費にできないとされています（租税特別措置法66条の11第2項・28条2項）。「2年を経過する日」の数え方は公式の例が見つからないため、2通りの読みを並べ、遅い日を主に表示します。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>すべて概算です。実際の金額・取扱いは中小機構の判断によります。税の扱いは税務署・税理士に確認してください。</li>
+      <li>解約手当金の額は、未償還の貸付金などを差し引く前の金額です。</li>
+      <li>掛止め中の貸付の可否、一時貸付金の審査、売掛金が生じない業種の加入可否、入金時期は中小機構の判断で、このツールでは決められません。</li>
+      <li>祝日は2026〜2028年を内蔵しています。それ以降は土日だけで判定するため、振替日は中小機構でご確認ください。</li>
+      <li>特別掛金の前納、取引依存度による貸付額の加算、緊急資金の加算は計算しません（回収困難額に含めて入力してください）。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>経営セーフティ共済は何か月で100%戻りますか。</h3>
+    <p>任意解約で、納付月数が40か月以上のとき掛金総額の100%が解約手当金として支給されます。12か月未満は0円、12〜23か月は80%です。</p>
+    <h3>掛止めとは何ですか。</h3>
+    <p>解約せずに掛金の納付を止める手続きです。掛金総額が掛金月額の40倍以上になっていることが条件です。掛止めの期間は納付月数に数えません。</p>
+    <h3>解約後にすぐ再加入できますか。</h3>
+    <p>再加入は可能ですが、2024年10月1日以後に解除した場合、解除の日から2年を経過する日までに支出した掛金は損金・必要経費にできない扱いです。具体的な日付の数え方は税務署・税理士に確認してください。</p>
+    <h3>一時貸付金とは何ですか。</h3>
+    <p>解約手当金相当額の範囲で借りられる貸付です。期間は1年で、限度額は5万円単位、30万円以上です。利率は現在0.9%ですが、変わることがあります。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   お金は円の整数で計算し、割合は整数演算（例：総額×85/100）で出して円未満は切り捨てる。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var CAP = 8000000;          /* 掛金納付制限額（法4条2項・施行令2条） */
+  var LOAN_CAP = 80000000;    /* 共済金貸付の上限（施行令2条） */
+  var RATES = {
+    voluntary: [[12, 80], [24, 85], [30, 90], [36, 95], [40, 100]],
+    deemed: [[12, 85], [24, 90], [30, 95], [36, 100]],
+    agency: [[12, 75], [24, 80], [30, 85], [36, 90], [40, 95]]
+  };
+  /* 祝日（設定値。2026〜2028年。振替日が27日の土日祝のとき翌営業日にずらすために使う） */
+  var HOLIDAYS = [
+    "2026-01-01", "2026-01-12", "2026-02-11", "2026-02-23", "2026-03-20", "2026-04-29", "2026-05-03", "2026-05-04", "2026-05-05", "2026-05-06",
+    "2026-07-20", "2026-08-11", "2026-09-21", "2026-09-22", "2026-09-23", "2026-10-12", "2026-11-03", "2026-11-23",
+    "2027-01-01", "2027-01-11", "2027-02-11", "2027-02-23", "2027-03-22", "2027-04-29", "2027-05-03", "2027-05-04", "2027-05-05",
+    "2027-07-19", "2027-08-11", "2027-09-20", "2027-09-23", "2027-10-11", "2027-11-03", "2027-11-23",
+    "2028-01-01", "2028-01-10", "2028-02-11", "2028-02-23", "2028-03-20", "2028-04-29", "2028-05-03", "2028-05-04", "2028-05-05",
+    "2028-07-17", "2028-08-11", "2028-09-18", "2028-09-22", "2028-10-09", "2028-11-03", "2028-11-23"
+  ];
+
+  /* ---- 文字・数の読み取り ---- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 整数を読む。空は null。失敗は {error, fix} */
+  function readInt(s, name, min, max, unit) {
+    var t = norm(s);
+    if (t === "") return null;
+    if (!/^-?\d+$/.test(t)) {
+      if (/^-?\d*\.\d+$/.test(t)) return { error: name + "に小数は使えません。", fix: "整数で入力してください。" };
+      return { error: name + "を数として読み取れません。", fix: "数字だけで入力してください（例：24）。" };
+    }
+    var v = Number(t);
+    if (v < min) return { error: name + "は" + fmt(min) + (unit || "") + "以上で入力してください。", fix: "0以上の数にしてください。" };
+    if (v > max) return { error: name + "が大きすぎます。", fix: fmt(max) + (unit || "") + "以下で入力してください。" };
+    return v;
+  }
+  function readDec(s, name, min, max) {
+    var t = norm(s);
+    if (t === "") return null;
+    if (!/^\d+(\.\d+)?$/.test(t)) return { error: name + "を数として読み取れません。", fix: min + "〜" + max + "の数で入力してください（例：0.9）。" };
+    var v = Number(t);
+    if (v < min || v > max) return { error: name + "は" + min + "〜" + max + "％の範囲で入力してください。", fix: "範囲内の数にしてください。" };
+    return { v: v, str: t };
+  }
+  function fmt(v) { return Number(v).toLocaleString("ja-JP"); }
+  function bad(o) { return o !== null && typeof o === "object"; }
+
+  /* ---- 日付（通し日数。Date の時差に頼らない） ---- */
+  function dn(y, m, d) { return Math.floor(Date.UTC(y, m - 1, d) / 86400000); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+  function fromDn(n) { var x = new Date(n * 86400000); return { y: x.getUTCFullYear(), m: x.getUTCMonth() + 1, d: x.getUTCDate() }; }
+  function isoDn(n) { var o = fromDn(n); return iso(o.y, o.m, o.d); }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function parseDate(s) {
+    var t = norm(s);
+    if (t === "") return null;
+    t = t.replace(/[年月\/.．]/g, "-").replace(/日$/, "");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return { error: "日付として読み取れません。", fix: "2027-01-27 のように「年-月-日」で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 2000 || y > 2100) return { error: "年は2000〜2100年で入力してください。", fix: "年を確かめてください。" };
+    if (mo < 1 || mo > 12) return { error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) {
+      var why = (mo === 2 && d === 29 && !isLeap(y)) ? y + "年はうるう年ではありません。" : y + "年" + mo + "月は" + dim(y, mo) + "日までです。";
+      return { error: y + "年" + mo + "月" + d + "日は存在しません。" + why, fix: "日付を確かめてください。" };
+    }
+    return { y: y, m: mo, d: d };
+  }
+  function isBizDay(n, set) {
+    var wd = (n + 4) % 7; /* 1970-01-01 は木曜 */
+    if (wd === 0 || wd === 6) return false;
+    var o = fromDn(n);
+    if ((o.m === 12 && o.d === 31) || (o.m === 1 && o.d <= 3)) return false;
+    return set.indexOf(iso(o.y, o.m, o.d)) < 0;
+  }
+  /** その月の実際の振替日（27日。土日祝は翌営業日） */
+  function transferDate(y, m, extra) {
+    var set = HOLIDAYS.concat(extra || []);
+    var n = dn(y, m, 27);
+    while (!isBizDay(n, set)) n++;
+    return isoDn(n);
+  }
+
+  /* ---- 支給率・手当金 ---- */
+  function rate(kind, months) {
+    var t = RATES[kind];
+    if (!t || months < 12) return 0;
+    var r = 0;
+    for (var i = 0; i < t.length; i++) if (months >= t[i][0]) r = t[i][1];
+    return r;
+  }
+  function allowance(kind, months, s) { return Math.floor(s * rate(kind, months) / 100); }
+  function sougaku(paid, loans, offsets) { return paid - Math.floor(loans / 10) - (offsets || 0); }
+  function canStop(s, monthly) { var need = monthly * 40; return { can: s >= need, short: Math.max(0, need - s) }; }
+
+  /** 解約月の判定：申出日が実際の振替日以降なら解約月分を含む */
+  function cancelMonthAdjust(o) {
+    if (!o.date) return { months: o.months, total: o.total, unapplied: o.unapplied, included: null, transfer: null };
+    var tr = transferDate(o.date.y, o.date.m);
+    var inc = iso(o.date.y, o.date.m, o.date.d) >= tr;
+    if (!inc) return { months: o.months, total: o.total, unapplied: o.unapplied, included: false, transfer: tr };
+    return { months: o.months + 1, total: o.total + o.monthly, unapplied: Math.max(0, o.unapplied - 1), included: true, transfer: tr };
+  }
+
+  /** 12・24・30・36・40か月まで続けた場合の比較 */
+  function compare(kind, months, s, monthly) {
+    var rows = [], bs = [12, 24, 30, 36, 40], nowCa = allowance(kind, months, s);
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      if (b <= months) continue;
+      var add = b - months, pay = monthly * add, tot = s + pay;
+      if (tot > CAP) { rows.push({ b: b, add: add, pay: pay, reachable: false, allowance: null, gain: null, net: null }); continue; }
+      var ca = allowance(kind, b, tot);
+      rows.push({ b: b, add: add, pay: pay, reachable: true, total: tot, allowance: ca, gain: ca - nowCa, net: ca - nowCa - pay });
+    }
+    return rows;
+  }
+
+  /* ---- 共済金貸付 ---- */
+  function loanLimit(o) {
+    var base = Math.max(0, o.paidTotal - Math.floor(o.loansReceived / 10) - o.offsets - o.inc6m - o.late2m);
+    var cand = Math.max(0, Math.min(o.uncollectible, base * 10, LOAN_CAP - o.outstanding));
+    var lim = Math.max(0, Math.floor((cand - o.tmpOutstanding) / 50000) * 50000);
+    return { base: base, cand: cand, limit: lim };
+  }
+  function repayTerm(a) {
+    if (a < 50000000) return { years: 5, times: 54 };
+    if (a < 65000000) return { years: 6, times: 66 };
+    return { years: 7, times: 78 };
+  }
+  function loanEligible(o) {
+    if (o.paidMonths < 6) return { ok: false, status: "ng", reason: "掛金を6か月分以上納付している必要があります。" };
+    if (o.since === null || o.since === undefined) return { ok: true, status: "unknown" };
+    if (o.since < 6) return { ok: true, status: "ok" };
+    if (o.since === 6) return { ok: true, status: "edge" };
+    return { ok: false, status: "ng", reason: "倒産日から6か月を過ぎた請求はできません。" };
+  }
+  function smallLoanMin(trade) { return Math.min(500000, Math.floor(trade * 20 / 100)); }
+
+  /* ---- 一時貸付金 ---- */
+  function tmpLoan(o) {
+    var bp = 90, rateDefault = true;
+    var rp = norm(o.ratePct);
+    if (rp !== "") { bp = Math.round(parseFloat(rp) * 100); rateDefault = false; }
+    var res = { raw: 0, limit: 0, usable: false, interest: 0, net: 0, room: 0, rateDefault: rateDefault, bp: bp };
+    if (o.months < 12) return res;
+    var r = o.sougaku >= CAP ? rate("voluntary", o.months) : rate("agency", o.months);
+    res.raw = Math.floor(o.sougaku * r * 95 / 10000);
+    var lim = Math.max(0, Math.floor((res.raw - (o.loanOutstanding || 0)) / 50000) * 50000);
+    res.floored = lim;
+    if (lim < 300000) return res;
+    res.usable = true;
+    res.limit = lim;
+    res.interest = Math.floor(lim * bp / 10000);
+    res.net = lim - res.interest;
+    res.room = Math.max(0, lim - (o.tmpOutstanding || 0));
+    return res;
+  }
+
+  /* ---- 前納減額金 ---- */
+  function sumMonths(k) { return k <= 12 ? k * (k + 1) / 2 : 78 + 12 * (k - 12); }
+  function prepayReduction(monthly, k) { return Math.floor(monthly * 9 * sumMonths(k) / 10000); }
+  /** 年度（4月〜翌3月）ごとに計上。3月末に計算して5,000円以上で翌6月に振込、未満は繰越 */
+  function prepaySchedule(monthly, list) {
+    var units = {}, minFy = 1e9, maxFy = -1e9, i, j, sum = 0;
+    for (i = 0; i < list.length; i++) {
+      var y = +list[i].ym.slice(0, 4), m = +list[i].ym.slice(5);
+      for (j = 1; j <= list[i].k; j++) {
+        var mm = m + j, yy = y + Math.floor((mm - 1) / 12), mon = ((mm - 1) % 12) + 1;
+        var fy = mon >= 4 ? yy : yy - 1, u = monthly * 9 * Math.min(j, 12);
+        units[fy] = (units[fy] || 0) + u; sum += u;
+        if (fy < minFy) minFy = fy;
+        if (fy > maxFy) maxFy = fy;
+      }
+    }
+    var rows = [], carry = 0, fyi;
+    for (fyi = minFy; fyi <= maxFy; fyi++) {
+      var u2 = units[fyi] || 0, cum = carry + u2, pay = cum >= 50000000 ? Math.floor(cum / 10000) : 0;
+      rows.push({ fy: fyi, amount: Math.floor(u2 / 10000), carryIn: Math.floor(carry / 10000), payout: pay,
+        payYm: pay ? (fyi + 1) + "-06" : null, carryOut: pay ? 0 : Math.floor(cum / 10000) });
+      carry = pay ? 0 : cum;
+    }
+    return { rows: rows, total: Math.floor(sum / 10000), pending: rows.length ? rows[rows.length - 1].carryOut : 0 };
+  }
+
+  /* ---- 再加入2年制限（核心：2通りの読みを両方出す） ---- */
+  function endOfTwoYears(y, m, d) {
+    /* 2年後の応当日の前日。応当日がなければ（2/29など）その月の末日 */
+    var ty = y + 2;
+    if (d <= dim(ty, m)) return dn(ty, m, d) - 1;
+    return dn(ty, m, dim(ty, m));
+  }
+  function rejoin(dateStr, payStr) {
+    var d = typeof dateStr === "string" ? parseDate(dateStr) : dateStr;
+    var start = dn(d.y, d.m, d.d);
+    var eA = endOfTwoYears(d.y, d.m, d.d);
+    var nx = fromDn(start + 1);
+    var eB = endOfTwoYears(nx.y, nx.m, nx.d);
+    var res = { applicable: start >= dn(2024, 10, 1), endA: isoDn(eA), freeA: isoDn(eA + 1), endB: isoDn(eB), freeB: isoDn(eB + 1), safe: isoDn(eB + 1) };
+    if (payStr && res.applicable) {
+      var p = typeof payStr === "string" ? parseDate(payStr) : payStr;
+      if (p && !p.error) {
+        var pn = dn(p.y, p.m, p.d);
+        if (pn >= start) res.pay = { status: pn <= eB ? "excluded" : "after", both: pn <= eA };
+      }
+    }
+    return res;
+  }
+
+  /* ---- まとめ計算 ---- */
+  function calc(inp) {
+    var kind = inp.kind === undefined || inp.kind === "" ? "voluntary" : inp.kind;
+    if (!RATES[kind]) return { ok: false, field: "kind", error: "解約の事由が正しくありません。", fix: "選び直してください。" };
+    if (norm(inp.monthly) === "" || norm(inp.months) === "") return { ok: false, empty: true };
+    function fail(field, e) { return { ok: false, field: field, error: e.error, fix: e.fix }; }
+    var monthly = readInt(inp.monthly, "掛金月額", 0, 1e9, "円");
+    if (bad(monthly)) return fail("monthly", monthly);
+    if (monthly < 5000 || monthly > 200000 || monthly % 5000 !== 0) {
+      return fail("monthly", { error: "掛金月額は5,000円単位ではありません（5,000円〜20万円）。", fix: "5,000円の倍数で、20万円までにしてください。" });
+    }
+    var months = readInt(inp.months, "納付月数", 0, 1600, "か月");
+    if (bad(months)) return fail("months", months);
+    var unapplied = readInt(inp.unapplied, "前納の未充当月数", 0, 1600, "か月");
+    if (bad(unapplied)) return fail("unapplied", unapplied);
+    unapplied = unapplied || 0;
+    var total = readInt(inp.total, "納付掛金の合計", 0, 1e10, "円");
+    if (bad(total)) return fail("total", total);
+    if (total === null) total = monthly * months;
+    else if (total < 5000 * months || total > 200000 * months) {
+      return fail("total", { error: "納付掛金の合計が納付月数と合いません（" + fmt(5000 * months) + "〜" + fmt(200000 * months) + "円の範囲）。", fix: "月数か合計を見直してください。" });
+    }
+    var loans = readInt(inp.loansReceived, "既貸付の合計", 0, LOAN_CAP, "円");
+    if (bad(loans)) return fail("loansReceived", loans);
+    loans = loans || 0;
+    var loanOut = readInt(inp.loanOut, "未償還残高", 0, LOAN_CAP, "円");
+    if (bad(loanOut)) return fail("loanOut", loanOut);
+    if (loanOut === null) loanOut = loans;
+    if (loanOut > loans) return fail("loanOut", { error: "未償還残高が、受けた貸付の合計より多くなっています。", fix: "貸付の合計以下にしてください。" });
+    var tmpOut = readInt(inp.tmpOut, "一時貸付金の残高", 0, LOAN_CAP, "円");
+    if (bad(tmpOut)) return fail("tmpOut", tmpOut);
+    tmpOut = tmpOut || 0;
+    var cd = parseDate(inp.cancelDate);
+    if (cd && cd.error) return fail("cancelDate", cd);
+    var tr = readDec(inp.tmpRate, "利率", 0, 20);
+    if (bad(tr) && tr.error) return fail("tmpRate", tr);
+
+    var adj = cancelMonthAdjust({ months: months, total: total, unapplied: unapplied, monthly: monthly, date: cd });
+    var s = sougaku(adj.total, loans, 0);
+    if (s < 0) return fail("loansReceived", { error: "貸付の1/10が納付掛金の合計を超えています。", fix: "貸付の合計か納付掛金の合計を見直してください。" });
+    if (s > CAP) return fail("total", { error: "調整後の掛金総額が800万円を超えています（" + fmt(s) + "円）。", fix: "納付掛金の合計か既貸付の額を見直してください。" });
+    var ca = allowance(kind, adj.months, s);
+    var now = { kind: kind, monthly: monthly, months: adj.months, sougaku: s, paidTotal: adj.total, rate: rate(kind, adj.months),
+      allowance: ca, diff: ca - adj.total, refund: adj.unapplied * monthly, unapplied: adj.unapplied, cancelMonthIncluded: adj.included, transfer: adj.transfer };
+    var st = canStop(s, monthly);
+    var room = Math.max(0, CAP - s);
+    var stop = { can: st.can, short: st.short, room: room, monthsToCap: Math.ceil(room / monthly), exact: room % monthly === 0 };
+
+    var unc = readInt(inp.uncollectible, "回収困難な売掛金等の額", 0, 1e12, "円");
+    if (bad(unc)) return fail("uncollectible", unc);
+    var bk = readInt(inp.bankruptcy, "倒産から請求までの月数", 0, 600, "か月");
+    if (bad(bk)) return fail("bankruptcy", bk);
+    var trade = readInt(inp.monthlyTrade, "月間総取引額", 0, 1e12, "円");
+    if (bad(trade)) return fail("monthlyTrade", trade);
+    var loan = null;
+    if (unc !== null) {
+      var ll = loanLimit({ paidTotal: adj.total, loansReceived: loans, offsets: 0, inc6m: 0, late2m: 0, uncollectible: unc, outstanding: loanOut, tmpOutstanding: tmpOut });
+      var minLoan = trade === null ? null : smallLoanMin(trade);
+      loan = { limit: ll.limit, base: ll.base, cand: ll.cand, term: ll.limit > 0 ? repayTerm(ll.limit) : null, min: minLoan,
+        tooSmall: minLoan !== null && ll.limit < minLoan, eligible: loanEligible({ paidMonths: adj.months, since: bk }) };
+    }
+    var tmp = tmpLoan({ sougaku: s, months: adj.months, ratePct: tr ? tr.str : "", loanOutstanding: loanOut, tmpOutstanding: tmpOut });
+
+    var rdStr = norm(inp.rejoinDate) !== "" ? inp.rejoinDate : inp.cancelDate;
+    var rd = parseDate(rdStr);
+    if (rd && rd.error) return fail(norm(inp.rejoinDate) !== "" ? "rejoinDate" : "cancelDate", rd);
+    var rp = parseDate(inp.rejoinPay);
+    if (rp && rp.error) return fail("rejoinPay", rp);
+    var rj = rd ? rejoin(rd, rp) : null;
+
+    var pk = readInt(inp.prepayK, "前納する月数", 0, 1600, "か月");
+    if (bad(pk)) return fail("prepayK", pk);
+    var pm = norm(inp.prepayMonth).replace(/[年\/.．]/g, "-").replace(/月$/, "");
+    var prepay = null;
+    if (pm !== "" || (pk !== null && pk > 0)) {
+      var mm = /^(\d{4})-(\d{1,2})$/.exec(pm);
+      if (!mm || +mm[2] < 1 || +mm[2] > 12 || +mm[1] < 2000 || +mm[1] > 2100) {
+        return fail("prepayMonth", { error: "前納する月を読み取れません。", fix: "2027-10 のように「年-月」で入力してください。" });
+      }
+      if (pk) {
+        var ym = mm[1] + "-" + pad(+mm[2]);
+        var sch = prepaySchedule(monthly, [{ ym: ym, k: pk }]);
+        prepay = { total: sch.total, rows: sch.rows, pending: sch.pending, k: pk, ym: ym };
+      }
+    }
+    var tx = readDec(inp.taxRate, "実効税率", 0, 100);
+    if (bad(tx) && tx.error) return fail("taxRate", tx);
+    var tax = null;
+    if (tx) tax = { rate: tx.v, estimate: Math.floor(ca * Math.round(tx.v * 100) / 10000), assumed: true, firm: false };
+
+    return { ok: true, now: now, compare: compare(kind, adj.months, s, monthly), stop: stop, loan: loan, tmp: tmp, rejoin: rj, prepay: prepay, tax: tax };
+  }
+
+  return { rate: rate, allowance: allowance, sougaku: sougaku, canStop: canStop, cancelMonthAdjust: cancelMonthAdjust, transferDate: transferDate,
+    compare: compare, loanLimit: loanLimit, loanEligible: loanEligible, smallLoanMin: smallLoanMin, repayTerm: repayTerm, tmpLoan: tmpLoan,
+    prepayReduction: prepayReduction, prepaySchedule: prepaySchedule, rejoin: rejoin, parseDate: parseDate, calc: calc };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "management-safety-mutual-aid-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var FIELDS = ["entity", "kind", "monthly", "months", "cancelDate", "unapplied", "total", "loansReceived", "loanOut", "tmpOut", "tmpRate",
+    "uncollectible", "bankruptcy", "monthlyTrade", "prepayMonth", "prepayK", "rejoinDate", "rejoinPay", "taxRate"];
+  var KIND = { voluntary: "任意解約", deemed: "みなし解約", agency: "機構解約" };
+  var lastText = "";
+
+  var sel = $("monthly");
+  for (var i = 1; i <= 40; i++) {
+    var o = document.createElement("option");
+    o.value = String(i * 5000);
+    o.textContent = (i * 5000).toLocaleString("ja-JP") + "円";
+    sel.appendChild(o);
+  }
+  sel.value = "50000";
+
+  function yen(n) { return Number(n).toLocaleString("ja-JP") + "円"; }
+  function sg(n) { return n < 0 ? "−" + yen(-n) : (n > 0 ? "＋" + yen(n) : yen(0)); }
+  function cls(n) { return n < 0 ? "neg" : "pos"; }
+  function ymd(s) { return s.slice(0, 4) + "年" + (+s.slice(5, 7)) + "月" + (+s.slice(8)) + "日"; }
+  var CK = '<span class="badge b-warn">要確認</span>';
+
+  function collect() {
+    var o = {};
+    FIELDS.forEach(function (f) { o[f] = $(f).value; });
+    return o;
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(collect())); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v) FIELDS.forEach(function (f) { if (typeof v[f] === "string") $(f).value = v[f]; });
+      ["d-pay", "d-loan", "d-etc"].forEach(function (id) {
+        var d = $(id), any = false;
+        d.querySelectorAll("input").forEach(function (x) { if (x.value) any = true; });
+        if (any) d.open = true;
+      });
+    } catch (e) {}
+  }
+  function clearErr() {
+    document.querySelectorAll(".err").forEach(function (e) { e.hidden = true; e.textContent = ""; });
+    FIELDS.forEach(function (f) { $(f).removeAttribute("aria-invalid"); });
+  }
+  function showErr(r) {
+    var el = $("e-" + r.field), inp = $(r.field);
+    if (!el || !inp) return;
+    el.textContent = r.error + r.fix;
+    el.hidden = false;
+    inp.setAttribute("aria-invalid", "true");
+    var d = inp.closest("details");
+    if (d) d.open = true;
+  }
+
+  function render() {
+    clearErr();
+    var inp = collect();
+    var kind = inp.kind;
+    $("cancelDate-label").textContent = kind === "agency" ? "機構が解除した日（任意）" : kind === "deemed" ? "死亡・解散などの事由が生じた日（任意）" : "解約の申出日（任意）";
+    var r = C.calc(inp);
+    var out = $("out");
+    if (!r.ok) {
+      if (!r.empty) showErr(r);
+      out.innerHTML = '<p class="empty">' + (r.empty ? "掛金月額と納付月数を入れると、結果がここに出ます。" : "入力を直すと、結果がここに出ます。") + "</p>";
+      lastText = "";
+      save();
+      return;
+    }
+    out.innerHTML = view(r, inp);
+    var btn = $("copy");
+    if (btn) btn.addEventListener("click", copy);
+    save();
+  }
+
+  function view(r, inp) {
+    var n = r.now, h = "";
+    var legal = inp.entity === "ind" ? "所得税（事業所得）" : "法人税";
+    var lines = ["【経営セーフティ共済 解約手当金・継続比較（概算）】"];
+    /* ① 今解約 */
+    h += '<section class="sec main" aria-label="今解約した場合"><h2>今解約した場合（' + KIND[n.kind] + '）</h2>';
+    h += '<div class="big">' + yen(n.allowance) + ' <small>解約手当金</small></div>';
+    h += '<div class="row" style="margin-top:6px"><span class="chip">納付 ' + n.months + 'か月</span><span class="chip">支給率 ' + n.rate + '%</span><span class="chip">掛金総額 ' + yen(n.sougaku) + '</span></div>';
+    h += '<p>納付した掛金は' + yen(n.paidTotal) + 'に対して、差額は<span class="' + cls(n.diff) + '">' + sg(n.diff) + '</span>' + (n.diff < 0 ? '（元本割れ）' : '') + 'です。</p>';
+    if (n.refund > 0) h += '<p>前納の未充当分 ' + yen(n.refund) + ' は、過払い金として返金される見込みです。</p>';
+    if (n.cancelMonthIncluded !== null) {
+      h += '<div class="box gray">申出日が実際の振替日（' + ymd(n.transfer) + '）' + (n.cancelMonthIncluded ? '以降のため、解約月分を含めて' + n.months + 'か月で計算しました。' : 'より前のため、解約月分は含めていません。') +
+        ' ' + CK + '<br>税法上の「解除の日」の起算日が、この申出日（機構・みなし解除の場合は解除日・事由発生日）と同じかは公式に明示がありません。確認先：所轄税務署・税理士（中小機構にも）。</div>';
+    }
+    if (n.months < 12) h += '<div class="box warn">納付が12か月未満のため、解約手当金は支給されません（法11条1項）。12か月以上から支給されます。</div>';
+    h += '<p class="note">解約手当金は、未償還の貸付金などを差し引く前の額です。概算であり、実際の支給額は中小機構が決定します。</p>';
+    h += '<button type="button" class="copy" id="copy">結果をコピー</button></section>';
+    lines.push("今解約（" + KIND[n.kind] + "）：納付" + n.months + "か月・支給率" + n.rate + "%・解約手当金" + yen(n.allowance) + "（納付" + yen(n.paidTotal) + "、差額" + sg(n.diff) + "）");
+
+    /* ② 比較 */
+    h += '<section class="sec" aria-label="継続した場合の比較"><h2>続けた場合の比較（12・24・30・36・40か月）</h2>';
+    if (!r.compare.length) h += '<p>納付が40か月以上のため、これ以上は支給率が上がりません。</p>';
+    else {
+      h += '<table class="cards"><thead><tr><th>到達</th><th>追加月数</th><th>追加掛金</th><th>解約手当金</th><th>戻り増</th><th>差引</th></tr></thead><tbody>';
+      r.compare.forEach(function (c) {
+        if (!c.reachable) h += '<tr class="dim"><td data-l="到達">' + c.b + 'か月</td><td data-l="追加月数">' + c.add + 'か月</td><td data-l="追加掛金">' + yen(c.pay) + '</td><td data-l="結果" colspan="3">800万円の上限を超えるため到達できません</td></tr>';
+        else h += '<tr><td data-l="到達">' + c.b + 'か月</td><td data-l="追加月数">' + c.add + 'か月</td><td data-l="追加掛金">' + yen(c.pay) + '</td><td data-l="解約手当金">' + yen(c.allowance) + '</td><td data-l="戻り増"><span class="pos">' + sg(c.gain) + '</span></td><td data-l="差引（戻り増−追加掛金）"><span class="' + cls(c.net) + '">' + sg(c.net) + '</span></td></tr>';
+        lines.push("  " + c.b + "か月まで継続：" + (c.reachable ? "追加掛金" + yen(c.pay) + "・手当金" + yen(c.allowance) + "・差引" + sg(c.net) : "800万円上限のため到達不可"));
+      });
+      h += '</tbody></table>';
+      h += '<p class="note">戻り増＝継続後の手当金−今の手当金。差引＝戻り増−追加掛金。税の効果は含みません。最終月が端数だけの納付になる場合や、掛止めによる納付停止は考えていません。</p>';
+    }
+    h += '</section>';
+
+    /* ③ 掛止め・800万円 */
+    var sp = r.stop;
+    h += '<section class="sec" aria-label="掛止めと800万円"><h2>掛止めと800万円の上限</h2>';
+    if (sp.can) h += '<div class="box okb"><span class="badge b-ok">掛止め 可</span> 掛金総額' + yen(n.sougaku) + 'は月額の40倍（' + yen(n.monthly * 40) + '）以上です（法14条4項）。</div>';
+    else h += '<div class="box warn"><span class="badge b-warn">掛止め 不可</span> 月額の40倍（' + yen(n.monthly * 40) + '）まで、あと' + yen(sp.short) + '足りません。</div>';
+    if (sp.room > 0) h += '<p>800万円までの残り：<span class="pos">' + yen(sp.room) + '</span>（月額' + yen(n.monthly) + 'なら<span class="pos">' + sp.monthsToCap + 'か月</span>' + (sp.exact ? '' : '。最後の月は端数の額だけ納付できる見込み') + '）。</p>';
+    else h += '<p>掛金総額は800万円に達しており、これ以上は納付できません（中小機構から納付停止の通知が届きます）。</p>';
+    h += '<p class="note">掛止め中の貸付の可否・一時貸付の審査は実施機関（中小機構）の判断です ' + CK + ' 確認先：中小機構の相談窓口。</p></section>';
+    lines.push("掛止め：" + (sp.can ? "可" : "不可（あと" + yen(sp.short) + "）") + "／800万円まで残り" + yen(sp.room) + "（" + sp.monthsToCap + "か月）");
+
+    /* ④ 貸付 */
+    h += '<section class="sec" aria-label="貸付"><h2>一時貸付金と共済金貸付</h2>';
+    var t = r.tmp;
+    h += '<h3>一時貸付金（解約せずに借りる）</h3>';
+    if (t.usable) {
+      h += '<div class="big">' + yen(t.limit) + ' <small>借入限度額</small></div>';
+      h += '<p>手当金相当額 ' + yen(t.raw) + '（仮定した手当金×95%）を5万円単位で切り捨てた額です。利息は年' + (t.bp / 100) + '%で' + yen(t.interest) + '（借入時に前払い）、振込は' + yen(t.net) + 'の見込みです。</p>';
+      if (r.now.rate !== 0 && inp.tmpOut) h += '<p>既存の借入を除いた増額の余地：<span class="pos">' + yen(t.room) + '</span>（借換の扱いは要確認）</p>';
+    } else if (n.months < 12) h += '<div class="box gray">納付が12か月未満のため、一時貸付金は借りられません。</div>';
+    else h += '<div class="box warn">借入可能額が30万円未満のため借りられません（仮定した手当金×95%＝' + yen(t.raw) + '。5万円単位に切り捨てて' + yen(t.floored || 0) + '）。</div>';
+    h += '<p class="note"><span class="badge b-gray">将来制度</span> 利率' + (t.rateDefault ? '0.9%は施行規則26条の定め（中小機構の表示は2024年4月1日時点・2026年12月に確認）で、金融情勢で変わることがあります。手入力で上書きできます。' : '手入力の利率で計算しています。最新の利率は中小機構で確認してください。') + '</p>';
+    lines.push("一時貸付金：" + (t.usable ? "限度" + yen(t.limit) + "（利率" + (t.bp / 100) + "%）" : "借入不可"));
+
+    h += '<h3>共済金貸付（取引先の倒産時）</h3>';
+    if (!r.loan) h += '<p class="mute">「共済金貸付の上限を調べる」に回収困難な売掛金等の額を入れると、貸付の上限を概算します。</p>';
+    else {
+      var L = r.loan;
+      h += '<div class="big">' + yen(L.limit) + ' <small>貸付の上限（概算）</small></div>';
+      h += '<p>調整後の掛金総額' + yen(L.base) + 'の10倍・回収困難額・残りの貸付枠（8,000万円−未償還）のうち少ない額を、5万円単位に切り捨てています（法9条2項）。' + (L.term ? '償還期間の目安：' + L.term.years + '年（' + L.term.times + '回払い、据置6か月を含む）。' : '') + '</p>';
+      if (L.tooSmall) h += '<div class="box warn">貸付額が少額の下限（' + yen(L.min) + '）に届かないため、貸付を受けられない可能性があります（施行規則12条）。</div>';
+      var e = L.eligible;
+      if (e.status === "ng") h += '<div class="box warn">' + e.reason + '</div>';
+      else if (e.status === "edge") h += '<div class="box warn">倒産から6か月ちょうどは境目です ' + CK + ' 中小機構でご確認ください。</div>';
+      else if (e.status === "unknown") h += '<p class="note">倒産から請求までの月数を入れると、6か月以内かを確認できます。</p>';
+      h += '<div class="box gray">一時貸付金の借入がある場合、上限から借入分を差し引いて概算しています（中小機構の表現）。法9条5項の表現とは異なるため ' + CK + ' 確認先：中小機構 共済相談室。</div>';
+      lines.push("共済金貸付の上限（概算）：" + yen(L.limit));
+    }
+    h += '</section>';
+
+    /* ⑤ 再加入 */
+    if (r.rejoin) {
+      var j = r.rejoin;
+      h += '<section class="sec" aria-label="再加入2年制限"><h2>再加入の2年制限 ' + CK + '</h2>';
+      if (!j.applicable) h += '<div class="box gray"><span class="badge b-gray">対象外</span> 2024年10月1日より前の解除は、2年制限の対象外（改正前）とされています。</div>';
+      else {
+        h += '<div class="box blue">この日以降に支出する掛金から、損金・必要経費にできる見込み（安全側）<div class="big">' + ymd(j.safe) + '</div></div>';
+        h += '<table class="cards"><thead><tr><th>読み方</th><th>2年を経過する日</th><th>算入できる日</th></tr></thead><tbody>' +
+          '<tr><td data-l="読み方">A：解除日を含めて2年</td><td data-l="2年を経過する日">' + ymd(j.endA) + '</td><td data-l="算入できる日">' + ymd(j.freeA) + 'から</td></tr>' +
+          '<tr><td data-l="読み方">B：初日を入れない（主表示）</td><td data-l="2年を経過する日">' + ymd(j.endB) + '</td><td data-l="算入できる日">' + ymd(j.freeB) + 'から</td></tr></tbody></table>';
+        if (j.pay) {
+          var p = j.pay;
+          if (p.status === "excluded") h += '<div class="box warn">指定した支出日は' + (p.both ? '制限期間内です（どちらの読みでも）。' : '読みによって分かれる日です。') + '安全側では<strong>不算入</strong>として扱います。前納の算入時期も要確認です。</div>';
+          else h += '<div class="box gray">指定した支出日は、どちらの読みでも制限期間の後です。ただし1年を超える前納は算入時期が要確認です。</div>';
+        }
+      }
+      h += '<p class="note">条文は「解除の日から同日以後2年を経過する日までの間に支出する掛金」（措法66条の11第2項・28条2項）。「経過する日」の数え方、「解除の日」（任意解約は申出日か）、みなし・機構解除も対象か、制限期間中の前納・1年超前納の算入時期は、公式に例がなく ' + CK + ' 確認先：所轄税務署・税理士。みなし・機構解除も条文上は対象と読めます。</p></section>';
+      if (j.applicable) lines.push("再加入制限：安全側で" + ymd(j.safe) + "以降に支出する掛金から算入できる見込み（別の読み：" + ymd(j.freeA) + "）。要確認（税務署・税理士）");
+    }
+
+    /* ⑥ 前納減額金 */
+    if (r.prepay) {
+      var pp = r.prepay;
+      h += '<section class="sec" aria-label="前納減額金"><h2>前納減額金</h2><div class="big">' + yen(pp.total) + ' <small>合計（' + pp.k + 'か月分の前納）</small></div>';
+      h += '<table class="cards"><thead><tr><th>年度</th><th>計上額</th><th>繰越</th><th>振込</th></tr></thead><tbody>';
+      pp.rows.forEach(function (x) {
+        h += '<tr><td data-l="年度">' + x.fy + '年度（' + x.fy + '年4月〜' + (x.fy + 1) + '年3月）</td><td data-l="計上額">' + yen(x.amount) + '</td><td data-l="繰越">' + yen(x.carryOut) + '</td><td data-l="振込">' + (x.payout ? '<span class="pos">' + yen(x.payout) + '（' + x.payYm.slice(0, 4) + '年' + (+x.payYm.slice(5)) + '月）</span>' : '<span class="mute">なし（5,000円未満）</span>') + '</td></tr>';
+      });
+      h += '</tbody></table><p class="note">3月末に計算し、合計5,000円以上なら6月に振り込まれ、未満は繰り越されます。端数の処理と年度への計上時期は、中小機構の計算例から読み取った扱いです（軽微・要確認）。</p></section>';
+      lines.push("前納減額金：" + yen(pp.total));
+    }
+
+    /* ⑦ 税 */
+    if (r.tax) {
+      h += '<section class="sec" aria-label="税の仮計算"><h2>税の仮計算 <span class="badge b-warn">仮計算・要確認</span></h2>';
+      h += '<p>解約手当金' + yen(n.allowance) + 'に、仮に実効税率' + r.tax.rate + '%を掛けると約<span class="pos">' + yen(r.tax.estimate) + '</span>です。確定した税額ではありません。</p>';
+      h += '<p class="note">' + legal + 'の計算で、解約手当金をどう扱うか、貸付金などを引く前の額が基礎になるかは、公式の記載が見つかっていません。確認先：所轄税務署・税理士。</p></section>';
+      lines.push("税の仮計算（仮定税率" + r.tax.rate + "%）：約" + yen(r.tax.estimate) + "（確定ではありません）");
+    }
+
+    /* ⑧ 要確認 */
+    h += '<section class="sec" aria-label="要確認の項目"><h2>要確認の項目と確認先</h2><table class="txt"><thead><tr><th>項目</th><th>このツールの扱い</th><th>確認先</th></tr></thead><tbody>' +
+      '<tr><td>2年を経過する日</td><td>2通りを併記・遅い日を主表示</td><td>税務署・税理士</td></tr>' +
+      '<tr><td>税法上の解除の日</td><td>事由別に日付を入力</td><td>税務署・税理士・中小機構</td></tr>' +
+      '<tr><td>みなし・機構解除も制限対象か</td><td>条文上は対象と読める</td><td>税務署・税理士</td></tr>' +
+      '<tr><td>制限中の前納・1年超前納</td><td>不算入（安全側）</td><td>税務署・税理士</td></tr>' +
+      '<tr><td>解約手当金の課税</td><td>仮計算のみ</td><td>税務署・税理士</td></tr>' +
+      '<tr><td>貸付時の一時貸付金の控除</td><td>中小機構の表現で概算</td><td>中小機構 共済相談室</td></tr>' +
+      '<tr><td>掛止め中の貸付・審査・入金時期</td><td>判断しない</td><td>中小機構の相談窓口</td></tr></tbody></table>' +
+      '<p class="note srcs">出典：<a href="https://laws.e-gov.go.jp/law/352AC0000000084" rel="noopener">中小企業倒産防止共済法（e-Gov）</a>／<a href="https://kyosai-web.smrj.go.jp/customer/tkyosai/cancellation/index.html" rel="noopener">中小機構 解約</a>／<a href="https://laws.e-gov.go.jp/law/332AC0000000026" rel="noopener">租税特別措置法（e-Gov）</a></p></section>';
+    lines.push("※概算です。税務の扱い・2年制限の日付は要確認（税務署・税理士）。実際の額は中小機構が決定します。");
+    lastText = lines.join("\n");
+    return h;
+  }
+
+  function copy() {
+    var btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { var b = $("copy"); if (b) b.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = lastText; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(done, fallback);
+    else fallback();
+  }
+
+  FIELDS.forEach(function (f) { $(f).addEventListener("input", render); $(f).addEventListener("change", render); });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
