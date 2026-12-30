@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>浄化槽 人槽算定計算｜5・7・10人槽と併用住宅の合算（無料）</title>
+<meta name="description" content="住宅130㎡の5人槽・7人槽の判定から、店舗・飲食店・共同住宅を足し合わせた人槽、汚水量、BOD、既存住宅の7人槽→5人槽の緩和判定まで一画面で計算できる無料ツールです。">
+<link rel="canonical" href="https://nhonyx.com/septic-tank-size-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="浄化槽 人槽算定計算">
+<meta property="og:description" content="住宅130㎡の5人槽・7人槽の判定から、店舗・飲食店・共同住宅を足し合わせた人槽、汚水量、BOD、既存住宅の7人槽→5人槽の緩和判定まで一画面で計算できる無料ツールです。">
+<meta property="og:url" content="https://nhonyx.com/septic-tank-size-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #0d652d; --ok-bg: #e6f4ea; --warn: #9a4a00; --warn-bg: #fff3e0; --warn-line: #f0b060; --ref-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --warn: #ffb74d; --warn-bg: #3a2a12; --warn-line: #7a5a22; --ref-bg: #2a2f36;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 780px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; margin: 0 0 8px; line-height: 1.4; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  .job input[type="text"], .job select, .panel input[type="text"], .panel select { background-color: var(--card); }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer; text-overflow: ellipsis;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 23px) 50%, calc(100% - 17px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  input[type="checkbox"] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); flex: none; }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; cursor: pointer; margin: 0; }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.55; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .arealine { display: grid; grid-template-columns: 1fr 112px; gap: 8px; }
+  .job { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; background: var(--bg); }
+  .job-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .job-no { font-weight: 700; color: var(--sub); font-size: 15px; }
+  button { font: inherit; }
+  .ghost, .add, .copy {
+    font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+  }
+  .add { border-color: var(--accent); color: var(--accent); font-weight: 600; width: 100%; border-radius: 12px; }
+  .copy { border-color: var(--accent); color: var(--accent); }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .unit-line { border-top: 1px dashed var(--line); padding-top: 10px; margin-top: 10px; }
+  details.more { margin-top: 4px; }
+  details.more > summary, details.set > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; font-size: 15px; }
+  details.set { margin-top: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px 6px; background: var(--card); }
+  .empty { color: var(--sub); margin: 0; }
+  .hero { padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .hero-label { font-size: 14px; color: var(--sub); }
+  .hero-val { font-size: 40px; font-weight: 700; line-height: 1.25; color: var(--accent); }
+  .hero-sub { font-size: 15px; margin: 4px 0 10px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin: 0 6px 4px 0; line-height: 1.6; }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.ref { background: var(--ref-bg); color: var(--sub); }
+  .tag.calc { background: var(--accent-weak); color: var(--accent); }
+  .box { border-radius: 12px; padding: 12px 14px; margin-top: 12px; font-size: 15px; line-height: 1.7; }
+  .box.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); }
+  .box.ref { background: var(--ref-bg); }
+  .box.calc { background: var(--accent-weak); }
+  .box b.t { display: block; margin-bottom: 2px; }
+  .box.warn b.t { color: var(--warn); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 12px; }
+  th, td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { font-size: 14px; color: var(--sub); }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.total td { font-weight: 700; border-bottom: 0; }
+  .missing { color: var(--warn); font-weight: 600; }
+  .notes { margin: 8px 0 0; padding-left: 20px; font-size: 15px; }
+  .notes li { margin: 6px 0; }
+  .who { color: var(--sub); font-size: 14px; display: block; }
+  .checks { list-style: none; padding: 0; margin: 10px 0 0; }
+  .checks li { display: flex; gap: 8px; padding: 6px 0; font-size: 15px; border-bottom: 1px solid var(--line); }
+  .checks .mk { flex: none; width: 1.6em; font-weight: 700; text-align: center; }
+  .checks .ok .mk { color: var(--ok); } .checks .ng .mk { color: var(--warn); } .checks .na .mk, .checks .info .mk { color: var(--sub); }
+  .checks .ng { color: var(--warn); }
+  .sub-title { font-size: 16px; margin: 16px 0 4px; }
+  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--bg); margin-top: 8px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table td, .text table th { font-size: 14px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .hero-val { font-size: 34px; }
+    select { padding-left: 10px; padding-right: 32px; background-position: calc(100% - 19px) 50%, calc(100% - 13px) 50%; }
+    .grid2 { grid-template-columns: 1fr; }
+    .spacer { display: none; }
+    .arealine { grid-template-columns: 1fr 100px; }
+    table.cards thead { display: none; }
+    table.cards tr { display: block; border-bottom: 1px solid var(--line); padding: 6px 0; }
+    table.cards td { display: flex; justify-content: space-between; gap: 12px; border: 0; padding: 3px 0; text-align: right; white-space: normal; }
+    table.cards td::before { content: attr(data-l); color: var(--sub); font-size: 13px; text-align: left; flex: none; }
+    table.cards td.num { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>浄化槽 人槽算定計算</h1>
+  <p class="lead">住宅・共同住宅・店舗・飲食店などを足して、必要な人槽（5人槽・7人槽・10人槽ほか）、汚水量、BODを計算します。既存住宅の「7人槽→5人槽」の緩和が使えそうかも一緒に確かめられます。</p>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h">1. 建物の用途と面積を入力</h2>
+    <p class="hint">用途を選び、延べ面積などを入れると下に結果が出ます。店舗併用などは「用途を追加」で行を足してください。</p>
+    <div id="rows"></div>
+    <button type="button" class="add" data-act="addrow">＋ 用途を追加</button>
+
+    <details class="set" id="settings">
+      <summary>地域設定（住宅の境界面積・端数処理・製品人槽）</summary>
+      <div class="field" style="margin-top:8px">
+        <label for="cfg-boundary">住宅の境界面積（㎡）</label>
+        <input id="cfg-boundary" type="text" inputmode="decimal" autocomplete="off" data-cfg="boundary" aria-describedby="e-cfg-boundary">
+        <p class="hint">標準は130㎡です。地域の平均的な延べ面積に合わせて自治体が変えている場合だけ直してください。</p>
+        <p class="err" id="e-cfg-boundary" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="cfg-rounding">端数の切上げ方</label>
+        <select id="cfg-rounding" data-cfg="rounding">
+          <option value="sum">用途を合計してから切り上げる（標準）</option>
+          <option value="perRow">用途の行ごとに切り上げて足す</option>
+        </select>
+        <p class="hint">どちらで算定するかは自治体の運用で異なる場合があります。結果では両方を比べて表示します。</p>
+      </div>
+      <div class="field">
+        <label for="cfg-sizes">製品の人槽区分（カンマ区切り）</label>
+        <input id="cfg-sizes" type="text" inputmode="numeric" autocomplete="off" data-cfg="sizes" aria-describedby="e-cfg-sizes">
+        <p class="hint">標準は 5,7,10。メーカーの製品に合わせて 5,6,7,8,10 などに変えられます。リストにない人員は、算定人員のまま表示します。</p>
+        <p class="err" id="e-cfg-sizes" role="alert" hidden></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="out-h" id="result-card">
+    <h2 id="out-h">2. 結果</h2>
+    <div id="out" aria-live="polite"><p class="empty">面積などを入力すると、ここに必要人槽が出ます。</p></div>
+  </section>
+
+  <section class="card" id="relief" aria-labelledby="rl-h" hidden>
+    <h2 id="rl-h">3. 既存住宅の「7人槽→5人槽」緩和判定</h2>
+    <p class="hint" id="rl-target"></p>
+    <div class="panel">
+      <div class="grid2">
+        <div class="field">
+          <label for="rl-existing">住宅の区分</label>
+          <select id="rl-existing" data-rl="existing">
+            <option value="">選んでください</option>
+            <option value="yes">既存住宅（すでに建っている）</option>
+            <option value="no">新築・建て替え</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="rl-preset">判定に使う自治体の型</label>
+          <select id="rl-preset" data-rl="preset">
+            <option value="hiroshima">広島県型</option>
+            <option value="yamaguchi">山口県型</option>
+            <option value="tokushima">徳島県型</option>
+            <option value="osaka">大阪府型</option>
+            <option value="okazaki">岡崎市型</option>
+            <option value="custom">手入力（自分で条件を指定）</option>
+          </select>
+        </div>
+      </div>
+      <div id="rl-custom" hidden>
+        <div class="grid2">
+          <div class="field"><label for="rl-c-max">居住人員の上限（人）</label><input id="rl-c-max" type="text" inputmode="numeric" autocomplete="off" data-rlc="maxPersons"></div>
+          <div class="field"><label for="rl-c-nowater">水量確認が不要な人員（人以下）</label><input id="rl-c-nowater" type="text" inputmode="numeric" autocomplete="off" data-rlc="noWaterBelow"></div>
+          <div class="field"><label for="rl-c-add">増築面積の条件</label>
+            <select id="rl-c-add" data-rlc="addRule"><option value="none">条件なし</option><option value="lt10">10㎡未満</option><option value="le10">10㎡以下</option></select></div>
+          <div class="field"><label for="rl-c-pit">汲取り便所からの転換の補正</label>
+            <select id="rl-c-pit" data-rlc="pit"><option value="none">補正なし</option><option value="200/150">×200/150</option><option value="1.25">×1.25</option></select></div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="rl-added">増築による延べ面積の増加（㎡）</label>
+          <input id="rl-added" type="text" inputmode="decimal" autocomplete="off" data-rl="added" aria-describedby="rl-e-added">
+          <p class="err" id="rl-e-added" role="alert" hidden></p></div>
+        <div class="field"><label for="rl-actual">現在の居住人員（人）</label>
+          <input id="rl-actual" type="text" inputmode="numeric" autocomplete="off" placeholder="例：4" data-rl="actual" aria-describedby="rl-e-actual">
+          <p class="err" id="rl-e-actual" role="alert" hidden></p></div>
+        <div class="field"><label for="rl-planned">将来の居住人員の見込み（人・任意）</label>
+          <input id="rl-planned" type="text" inputmode="numeric" autocomplete="off" placeholder="空なら現在と同じ" data-rl="planned" aria-describedby="rl-e-planned">
+          <p class="err" id="rl-e-planned" role="alert" hidden></p></div>
+        <div class="field spacer"><span class="lbl" style="visibility:hidden" aria-hidden="true">.</span>
+          <label class="check"><input type="checkbox" id="rl-pit" data-rl="pit"> 汲取り便所から転換する</label></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="rl-use">年間で最も多い検針期間の水道使用量（㎥）</label>
+          <input id="rl-use" type="text" inputmode="decimal" autocomplete="off" placeholder="例：54" data-rl="use" aria-describedby="rl-e-use">
+          <p class="err" id="rl-e-use" role="alert" hidden></p></div>
+        <div class="field"><label for="rl-days">その検針期間の日数（日）</label>
+          <input id="rl-days" type="text" inputmode="numeric" autocomplete="off" placeholder="例：60" data-rl="days" aria-describedby="rl-e-days">
+          <p class="err" id="rl-e-days" role="alert" hidden></p></div>
+        <div class="field"><label for="rl-well">井戸水などの使用量（㎥・任意）</label>
+          <input id="rl-well" type="text" inputmode="decimal" autocomplete="off" data-rl="well" aria-describedby="rl-e-well">
+          <p class="err" id="rl-e-well" role="alert" hidden></p></div>
+        <div class="field"><label for="rl-wellDays">井戸水の期間の日数（日）</label>
+          <input id="rl-wellDays" type="text" inputmode="numeric" autocomplete="off" data-rl="wellDays" aria-describedby="rl-e-wellDays">
+          <p class="err" id="rl-e-wellDays" role="alert" hidden></p></div>
+      </div>
+      <p class="hint">1日当たりの水量は「期間の使用量 ÷ 日数」で換算します。検針票の「使用水量」と「期間」を入れてください。</p>
+    </div>
+    <div id="rl-out"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 用途の行で「住宅」「共同住宅」「店舗」「飲食店」などを選び、延べ面積（㎡または坪）を入力します。住宅では台所と浴室の数も選びます。</p>
+    <p>2. 店舗付き住宅のように用途が混ざる建物は、「用途を追加」で行を足します。たとえば「店舗80㎡＋住宅120㎡」なら、処理対象人員は6＋5＝11人、汚水量は2,200L/日、BODは380g/日、平均流入BODは約172.7mg/Lです。</p>
+    <p>3. 結果の最上部に必要人槽が出ます。7人槽にあたる既存住宅（130㎡超）の場合は、下の緩和判定に居住人員と水道使用量を入れると、自治体型ごとの可否を見比べられます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>処理対象人員の算定方法は、建築基準法施行令32条1項に基づく昭和44年建設省告示第3184号が、JIS A 3302:2000（建築物の用途別による屎尿浄化槽の処理対象人員算定基準）を指定しています。このツールは同じ考え方で、用途ごとに人員を出して足し合わせます。</p>
+    <table>
+      <thead><tr><th>用途</th><th>算定人員 n</th></tr></thead>
+      <tbody>
+        <tr><td>住宅</td><td>延べ面積130㎡以下は5人、130㎡超は7人（130.00㎡ちょうどは5人）。台所と浴室がどちらも2か所以上なら10人（要確認）</td></tr>
+        <tr><td>共同住宅</td><td>1戸ごとに 0.05×面積。3.5人以下は3.5人（1居室だけの戸は2人）、6人以上は6人。戸ごとに合計</td></tr>
+        <tr><td>店舗・百貨店</td><td>0.075×面積／0.15×面積</td></tr>
+        <tr><td>飲食店</td><td>一般 0.72×面積／汚濁負荷が高い 2.94×面積／低い 0.55×面積</td></tr>
+        <tr><td>事務所</td><td>業務用厨房あり 0.075×面積／なし 0.06×面積</td></tr>
+        <tr><td>診療所・図書館・集会場・市場・公衆浴場</td><td>0.19／0.08／0.08／0.02／0.17 × 面積</td></tr>
+      </tbody>
+    </table>
+    <p>計画汚水量は「各用途の人員×1人1日当たりの汚水量」の合計、BOD量は「人員×1人1日当たりのBOD」の合計、平均流入BODは BOD量÷汚水量×1000（mg/L）です。住宅は汚水量200L、BOD40gなので、平均は200mg/Lになります。端数の切上げ前の人員で計算します。</p>
+    <p>人槽は、切上げ後の処理対象人員以上の製品人槽から選びます。たとえば店舗45㎡と診療所50㎡では、0.075×45＋0.19×50＝12.875人で、合計後に切り上げると13人、用途ごとに切り上げると4＋10＝14人です。このように端数の扱いで結果が変わる場合は、両方を並べて表示します。</p>
+    <p>坪で入力した場合は、1坪＝400/121㎡（約3.3058㎡）で換算し、小数第2位に丸めた㎡で判定します。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この結果は目安です。人槽の最終的な判断は、設置する地域の特定行政庁（建築指導課など）・市町村の浄化槽担当が行います。</li>
+      <li>住宅の「台所2か所以上かつ浴室2か所以上は10人」は、公表されているJISの掲載版で表の行の有無が食い違っており、自治体の運用でも違います。10人を標準に表示し、面積だけで判定した値も並べます。</li>
+      <li>端数処理（合計後に切り上げるか、行ごとか）、二世帯・離れの合算と上限、飲食店の業態、ピロティや車庫などの延べ面積への算入は、自治体の判断が分かれる項目です。</li>
+      <li>事務所・工場・ホテルの汚水量やBODの値は、出典の表の読み取りに確認が必要なため「要確認」を付けています。必要に応じて手入力で上書きできます。</li>
+      <li>緩和判定は、広島県・山口県・徳島県・大阪府・岡崎市の公表基準を参考にした簡易判定です。増築面積の「10㎡未満／以下」、汲取り補正の「200/150／1.25」、居住人員の「5人以下／3人以下」など、公式どうしで食い違う点は自治体型を切り替えて比べられます。新築は緩和の対象外です。</li>
+      <li>「居住人員の増加見込み1人当たり0.2㎥加算」は、公式資料で確認できなかったため使っていません。増加見込みは「実績÷現在人員×将来人員」の比例計算で見ます。</li>
+      <li>補助金の基準額は国の交付金の基準額（令和8年度）の参考値です。実際の補助額は市町村の要綱で決まります。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>浄化槽の人槽はどうやって決まりますか？</h3>
+    <p>建物の用途と延べ面積から、JIS A 3302の表で処理対象人員を出し、その人員以上の人槽を選びます。一般的な戸建て住宅は、延べ面積130㎡以下で5人槽、130㎡超で7人槽が基本です。</p>
+    <h3>130㎡ちょうどは5人槽ですか、7人槽ですか？</h3>
+    <p>表の条件は「130㎡以下」なので、130.00㎡ちょうどは5人槽です。130.01㎡からは7人槽になります。坪で入力するときは、図面に書かれた㎡の値で判定してください。</p>
+    <h3>7人槽を5人槽にできますか？</h3>
+    <p>既存住宅で、居住人員や水道使用量などの条件を満たす場合に、自治体が「ただし書き」として5人槽を認めることがあります。条件は自治体ごとに違い、新築は対象になりません。このツールの緩和判定で見込みを確かめ、必ず窓口に確認してください。</p>
+    <h3>店舗併用住宅の人槽はどうなりますか？</h3>
+    <p>住宅部分と店舗部分をそれぞれ算定して足し合わせます。このツールでは用途の行を足すだけで、合計の人員と人槽を出します。</p>
+
+    <h2>出典・参考</h2>
+    <ul>
+      <li>建築基準法施行令32条／昭和44年建設省告示第3184号（JIS A 3302:2000 を指定）</li>
+      <li>各県が掲載するJIS A 3302:2000（奈良県・広島県・岐阜県）と、大阪府浄化槽設計・施工取扱基準</li>
+      <li>既存住宅の人槽の取扱い：広島県、山口県、徳島県、大阪府、岡崎市の公表資料</li>
+      <li>環境省 循環型社会形成推進交付金交付取扱要領 別表3-1（令和8年4月1日施行）</li>
+      <li>浄化槽法5条（設置の届出。建築確認の対象となる場合は不要。受理から原則21日（認定型式は10日）は着手できません）</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var EPS = 1e-9, SQM_PER_TSUBO = 400 / 121;
+  var WHO_GYOSEI = "特定行政庁（建築指導課など）／市町村の浄化槽担当";
+  var WHO_JIDO = "各県・市の浄化槽担当／建築指導担当";
+
+  function r6(x) { return Math.round(x * 1e6) / 1e6; }
+  function r2(x) { return Math.round(x * 100 + (x >= 0 ? 1e-7 : -1e-7)) / 100; }
+  function le(a, b) { return a <= b + EPS; }
+  function ge(a, b) { return a >= b - EPS; }
+  function lt(a, b) { return a < b - EPS; }
+  function gt(a, b) { return a > b + EPS; }
+  function ceil6(x) { return Math.ceil(r6(x) - EPS); }
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fmt(x, d) {
+    var s = (Math.round(x * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d).split(".");
+    s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return s.join(".");
+  }
+  function fmtT(x, d) { var s = fmt(x, d); return s.indexOf(".") >= 0 ? s.replace(/\.?0+$/, "") : s; }
+
+  function fail(error, fix) { return { ok: false, error: error, fix: fix }; }
+  /** 数を読む。o: { label, pos, min, max, int, ex } */
+  function num(s, o) {
+    o = o || {};
+    var L = o.label || "値", t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return fail(L + "を数として読み取れません。", "半角の数字で入力してください（例：" + (o.ex || "130.5") + "）。");
+    var v = Number(t);
+    if (v < 0) return fail(L + "に負の数は使えません。", "0以上の数で入力してください。");
+    if (o.pos && v <= 0) return fail(L + "は0より大きい数にしてください。", "0.01以上で入力してください。");
+    if (o.min !== undefined && v < o.min) return fail(L + "は" + o.min + "以上にしてください。", o.min + "以上の" + (o.int ? "整数" : "数") + "で入力してください。");
+    if (o.int) { if (Math.floor(v) !== v) return fail(L + "に小数は使えません。", "整数で入力してください。"); }
+    else if (Math.abs(v * 100 - Math.round(v * 100)) > 1e-7) return fail(L + "は小数第3位以下を入力できません。", "小数第2位まで（例：129.99）で入力してください。");
+    if (o.max !== undefined && v > o.max) return fail(L + "が大きすぎます。", fmt(o.max, 0) + "以下で入力してください。");
+    return { ok: true, value: v };
+  }
+
+  /* 用途の表。k=係数、q=汚水量 L/人・日、b=BOD g/人・日、verify=汚水量・BODの列の読み取りに要確認 */
+  var TYPES = {
+    house: { g: "住宅", label: "住宅（戸建て・二世帯・併用住宅の住宅部分）", basis: "house", q: 200, b: 40 },
+    apartment: { g: "住宅", label: "共同住宅（戸ごとに算定）", basis: "apt", q: 200, b: 40 },
+    dorm: { g: "住宅", label: "下宿・寄宿舎", basis: "A", k: 0.07, q: 200, b: 28 },
+    care: { g: "住宅", label: "学校寄宿舎・老人ホーム・養護施設（定員）", basis: "P", k: 1, q: 200, b: 40 },
+    shop: { g: "店舗・飲食", label: "店舗・マーケット", basis: "A", k: 0.075, q: 200, b: 30 },
+    dept: { g: "店舗・飲食", label: "百貨店", basis: "A", k: 0.15, q: 200, b: 30 },
+    rest_std: { g: "店舗・飲食", label: "飲食店（一般）", basis: "A", k: 0.72, q: 180, b: 40, u5: true },
+    rest_high: { g: "店舗・飲食", label: "飲食店（汚濁負荷が高い場合）", basis: "A", k: 2.94, q: 90, b: 40, u5: true },
+    rest_low: { g: "店舗・飲食", label: "飲食店（汚濁負荷が低い場合）", basis: "A", k: 0.55, q: 200, b: 40, u5: true },
+    cafe: { g: "店舗・飲食", label: "喫茶店", basis: "A", k: 0.8, q: 200, b: 30 },
+    clinic: { g: "事務所・医療・工場", label: "診療所・医院", basis: "A", k: 0.19, q: 130, b: 40 },
+    office_k: { g: "事務所・医療・工場", label: "事務所（業務用厨房あり）", basis: "A", k: 0.075, q: 200, b: 40, verify: true },
+    office: { g: "事務所・医療・工場", label: "事務所（業務用厨房なし）", basis: "A", k: 0.06, q: 270, b: 40, verify: true },
+    factory_k: { g: "事務所・医療・工場", label: "工場・作業所・研究所（厨房あり・定員）", basis: "P", k: 0.75, q: 133, b: 40, verify: true },
+    factory: { g: "事務所・医療・工場", label: "工場・作業所・研究所（厨房なし・定員）", basis: "P", k: 0.3, q: 200, b: 30, verify: true },
+    nursery: { g: "学校・施設・宿泊", label: "保育所・幼稚園・小学校・中学校（定員）", basis: "P", k: 0.2, q: 200, b: 36 },
+    school_h: { g: "学校・施設・宿泊", label: "高等学校・大学・各種学校（定員）", basis: "P", k: 0.25, q: 200, b: 36 },
+    library: { g: "学校・施設・宿泊", label: "図書館", basis: "A", k: 0.08, q: 200, b: 30 },
+    hall: { g: "学校・施設・宿泊", label: "公会堂・集会場・劇場・映画館", basis: "A", k: 0.08, q: 200, b: 30 },
+    hotel_b: { g: "学校・施設・宿泊", label: "ホテル・旅館（結婚式場・宴会場あり）", basis: "A", k: 0.15, q: 200, b: 40, verify: true },
+    hotel: { g: "学校・施設・宿泊", label: "ホテル・旅館（結婚式場・宴会場なし）", basis: "A", k: 0.075, q: 400, b: 40, verify: true },
+    market: { g: "その他", label: "市場", basis: "A", k: 0.02, q: 200, b: 40 },
+    bath: { g: "その他", label: "公衆浴場", basis: "A", k: 0.17, q: 200, b: 10 },
+    gs: { g: "その他", label: "ガソリンスタンド（営業所数）", basis: "fixed", fixed: 20, q: null, b: null },
+    custom: { g: "その他", label: "その他（係数と原単位を手入力）", basis: "custom", q: null, b: null }
+  };
+
+  function pushErr(errs, row, field, r) { errs.push({ row: row, field: field, error: r.error, fix: r.fix }); }
+
+  function parseCfg(c, errs) {
+    var cfg = { boundary: 130, rounding: c.rounding === "perRow" ? "perRow" : "sum", sizes: [5, 7, 10] };
+    var b = num(c.boundary, { label: "住宅の境界面積", pos: true, max: 1000 });
+    if (b.ok) cfg.boundary = b.value; else if (!b.empty) pushErr(errs, -1, "boundary", b);
+    var raw = c.sizes;
+    if (raw != null && String(raw).trim() !== "") {
+      var s = String(raw); if (s.normalize) s = s.normalize("NFKC");
+      var parts = s.replace(/\s/g, "").split(/[,、]/).filter(function (x) { return x !== ""; });
+      var list = [], bad = null;
+      parts.forEach(function (p) {
+        var r = num(p, { label: "製品人槽", int: true, min: 1, max: 999, ex: "5,7,10" });
+        if (r.ok) list.push(r.value); else if (!bad) bad = r;
+      });
+      if (bad) pushErr(errs, -1, "sizes", { error: "製品の人槽区分を読み取れません。", fix: "半角の整数をカンマで区切って入力してください（例：5,7,10）。" });
+      else if (list.length) { list.sort(function (a, c2) { return a - c2; }); cfg.sizes = list.filter(function (x, i) { return i === 0 || x !== list[i - 1]; }); }
+    }
+    return cfg;
+  }
+
+  function overrides(row, i, errs, T) {
+    var q = T.q, b = T.b, qs = T.q == null ? null : "table", bs = T.b == null ? null : "table", bad = false;
+    var qo = num(row.qOver, { label: "汚水量", pos: true, max: 100000 });
+    if (qo.ok) { q = qo.value; qs = "manual"; } else if (!qo.empty) { pushErr(errs, i, "qOver", qo); bad = true; }
+    var bo = num(row.bOver, { label: "BOD", pos: true, max: 100000 });
+    if (bo.ok) { b = bo.value; bs = "manual"; } else if (!bo.empty) { pushErr(errs, i, "bOver", bo); bad = true; }
+    return { q: q, b: b, qs: qs, bs: bs, bad: bad };
+  }
+
+  function unitLine(row, i, errs, T) { return null; }
+
+  function rowCalc(row, i, cfg, errs) {
+    var T = TYPES[row.type];
+    if (!T) { errs.push({ row: i, field: "type", error: "用途が選ばれていません。", fix: "用途を選んでください。" }); return { error: true }; }
+    var res = { index: i, type: row.type, label: T.label, basis: T.basis, T: T }, n, expr, a, nerr = errs.length;
+
+    if (T.basis === "house" || T.basis === "A") {
+      a = num(row.area, { label: "面積", pos: true, max: 1000000 });
+      if (a.empty) return null;
+      if (!a.ok) { pushErr(errs, i, "area", a); return { error: true }; }
+      var tsubo = row.unit === "tsubo";
+      var conv = function (v) { return tsubo ? r2(v * SQM_PER_TSUBO) : r2(v); };
+      var areaM2 = conv(a.value), dM2 = 0;
+      var d = num(row.deduct, { label: "控除面積", max: 1000000 });
+      if (!d.ok && !d.empty) { pushErr(errs, i, "deduct", d); return { error: true }; }
+      if (d.ok) {
+        dM2 = conv(d.value);
+        if (!lt(dM2, areaM2)) { pushErr(errs, i, "deduct", fail("控除面積が面積以上です。", "控除面積は面積より小さい値にしてください。")); return { error: true }; }
+      }
+      var A = r2(areaM2 - dM2);
+      res.areaM2 = areaM2; res.deductM2 = dM2; res.areaA = A; res.tsubo = tsubo;
+      if (T.basis === "house") {
+        var kit = Number(row.kitchens) >= 2 ? 2 : 1, bath = Number(row.baths) >= 2 ? 2 : 1;
+        res.kitchens = kit; res.baths = bath;
+        res.areaN = le(A, cfg.boundary) ? 5 : 7;
+        res.ten = kit >= 2 && bath >= 2;
+        n = res.ten ? 10 : res.areaN;
+        expr = res.ten ? "台所2か所以上かつ浴室2か所以上 → 10人（面積だけなら " + A.toFixed(2) + "㎡で" + res.areaN + "人）"
+          : A.toFixed(2) + "㎡ " + (res.areaN === 5 ? "≦" : "＞") + " " + fmtT(cfg.boundary, 2) + "㎡ → " + n + "人";
+      } else {
+        n = r6(T.k * A);
+        expr = T.k + " × " + A.toFixed(2) + "㎡ = " + n.toFixed(2) + "人";
+      }
+    } else if (T.basis === "P") {
+      var p = num(row.cap, { label: "定員", int: true, min: 1, max: 1000000, ex: "40" });
+      if (p.empty) return null;
+      if (!p.ok) { pushErr(errs, i, "cap", p); return { error: true }; }
+      n = r6(T.k * p.value);
+      expr = T.k + " × " + p.value + "人 = " + n.toFixed(2) + "人";
+    } else if (T.basis === "fixed") {
+      var c = num(row.count, { label: "営業所数", int: true, min: 1, max: 1000, ex: "1" });
+      if (c.empty) return null;
+      if (!c.ok) { pushErr(errs, i, "count", c); return { error: true }; }
+      n = T.fixed * c.value;
+      expr = T.fixed + "人 × " + c.value + "営業所 = " + n.toFixed(2) + "人";
+    } else if (T.basis === "custom") {
+      var kk = num(row.k, { label: "係数", pos: true, max: 1000000, ex: "0.1" });
+      var bb = num(row.base, { label: "面積・人数など", pos: true, max: 1000000000, ex: "1000" });
+      if (kk.empty && bb.empty) return null;
+      if (!kk.ok) { pushErr(errs, i, "k", kk.empty ? fail("係数を入力してください。", "算定式の係数（例：0.1）を入れてください。") : kk); return { error: true }; }
+      if (!bb.ok) { pushErr(errs, i, "base", bb.empty ? fail("面積・人数などを入力してください。", "算定式に掛ける値（例：1000）を入れてください。") : bb); return { error: true }; }
+      n = r6(kk.value * bb.value);
+      expr = kk.value + " × " + bb.value + " = " + n.toFixed(2) + "人";
+    } else if (T.basis === "apt") {
+      var parts = [], total = 0, any = false, bad = false;
+      (row.units || []).forEach(function (u, j) {
+        var ua = num(u.area, { label: "戸の面積", pos: true, max: 100000 });
+        if (ua.empty) return;
+        if (!ua.ok) { pushErr(errs, i, "u" + j + "area", ua); bad = true; return; }
+        var uc = num(u.count, { label: "戸数", int: true, min: 1, max: 10000, ex: "4" });
+        if (!uc.ok && !uc.empty) { pushErr(errs, i, "u" + j + "count", uc); bad = true; return; }
+        var cnt = uc.ok ? uc.value : 1, m = r6(0.05 * ua.value), note = "";
+        if (le(m, 3.5)) { m = u.single ? 2 : 3.5; note = u.single ? "（1居室のみ→2人）" : "（3.5人以下→3.5人）"; }
+        else if (ge(m, 6)) { m = 6; note = "（6人以上→6人）"; }
+        total += m * cnt; any = true;
+        parts.push(ua.value + "㎡×" + cnt + "戸：" + m.toFixed(2) + "人" + note + "×" + cnt);
+      });
+      if (bad) return { error: true };
+      if (!any) return null;
+      n = r6(total);
+      expr = parts.join("；");
+    }
+    if (errs.length > nerr) return { error: true };
+
+    var ov = overrides(row, i, errs, T);
+    if (ov.bad) return { error: true };
+    res.n = n; res.expr = expr; res.ceilN = ceil6(n);
+    res.q = ov.q; res.b = ov.b; res.qs = ov.qs; res.bs = ov.bs;
+    res.missing = ov.q == null || ov.b == null;
+    res.Q = ov.q == null ? null : r6(n * ov.q);
+    res.B = ov.b == null ? null : r6(n * ov.b);
+    res.deduct = (res.deductM2 || 0) > 0;
+    return res;
+  }
+
+  function note(id, core, text, who) { return { id: id, core: core, text: text, who: who }; }
+
+  function compute(input) {
+    input = input || {};
+    var rows = input.rows || [], errs = [];
+    var cfg = parseCfg(input.cfg || {}, errs), out = [];
+    rows.forEach(function (r, i) { var x = rowCalc(r, i, cfg, errs); if (x && !x.error) out.push(x); });
+    if (errs.length) return { ok: false, errors: errs, error: errs[0].error, fix: errs[0].fix };
+    if (!out.length) return { ok: false, empty: true };
+
+    var sumN = r6(out.reduce(function (s, r) { return s + r.n; }, 0));
+    var NSum = ceil6(sumN), NRow = out.reduce(function (s, r) { return s + r.ceilN; }, 0);
+    var capOf = function (N) { for (var k = 0; k < cfg.sizes.length; k++) if (cfg.sizes[k] >= N) return cfg.sizes[k]; return N; };
+    var capSum = capOf(NSum), capRow = capOf(NRow);
+    var perRow = cfg.rounding === "perRow";
+    var N = perRow ? NRow : NSum, capacity = perRow ? capRow : capSum;
+    var outOfList = cfg.sizes.indexOf(capacity) < 0;
+
+    var missing = out.some(function (r) { return r.missing; });
+    var Qp = 0, Bp = 0;
+    out.forEach(function (r) { if (!r.missing) { Qp += r.Q; Bp += r.B; } });
+    Qp = r6(Qp); Bp = r6(Bp);
+    var Q = missing ? null : Qp, BOD = missing ? null : Bp;
+    var avg = (!missing && Q > 0) ? BOD / Q * 1000 : null;
+
+    var houses = out.filter(function (r) { return r.type === "house"; });
+    var houseMulti = null;
+    if (houses.length >= 2) {
+      var hs = houses.reduce(function (s, r) { return s + r.n; }, 0);
+      houseMulti = { sum: hs, capped: Math.min(hs, 10) };
+    }
+
+    var notes = [], differs = capSum !== capRow;
+    notes.push(note("BASE", false, "この結果は目安です。人槽の最終的な判断は、設置する地域の特定行政庁・市町村の窓口が行います。", WHO_GYOSEI));
+    if (houses.some(function (r) { return r.ten; })) notes.push(note("U1", true, "住宅の「台所2か所以上かつ浴室2か所以上→10人」は、公表されているJISの掲載版で表の行の有無が食い違っています（奈良県掲載版にあり、広島県・岐阜県掲載版には見当たらない）。10人（大きい側）を標準に表示し、面積だけで判定した値も併記しています。", WHO_GYOSEI));
+    if (houseMulti) notes.push(note("U2", false, "住宅が2行以上あります。二世帯や母屋と離れの合算方法と上限（10人で可とするか）は自治体の判断です。合算 " + houseMulti.sum + "人と、上限10人を適用した " + houseMulti.capped + "人を並べて表示しています。", "特定行政庁（建築指導課など）"));
+    if (NSum !== NRow) notes.push(note("U3", true, "端数の切上げ方で人員が変わります。合計後に切上げ " + NSum + "人（" + capSum + (cfg.sizes.indexOf(capSum) < 0 ? "人" : "人槽") + "）／用途行ごとに切上げ " + NRow + "人（" + capRow + (cfg.sizes.indexOf(capRow) < 0 ? "人" : "人槽") + "）。合計後に切り上げるほうが小さい側です。どちらで算定するかは自治体の運用で異なる場合があります。", WHO_GYOSEI));
+    else if (out.length >= 2) notes.push(note("U3", false, "端数は、現在の設定（" + (perRow ? "用途行ごとに切上げ" : "合計後に切上げ") + "）で計算しています。この入力では、どちらの方式でも人員は同じです。", WHO_GYOSEI));
+    if (out.some(function (r) { return r.T.u5; })) notes.push(note("U5", false, "飲食店の3区分（一般／汚濁負荷が高い／低い）に当てはまる業態の例は、JISでは確認できませんでした。区分は入力した選択どおりに計算しています。", "特定行政庁（建築指導課など）"));
+    if (out.some(function (r) { return r.T.verify && !(r.qs === "manual" && r.bs === "manual"); })) notes.push(note("U6", false, "事務所・工場・ホテルの汚水量やBODの値は、出典の表の読み取りに確認が必要です（工場の厨房なしのBOD30gを含む）。汚水量・BODの合計は参考値としてご覧ください。必要なら各行の「原単位を手入力」で上書きできます。", "特定行政庁／浄化槽の設計者（JIS A 3302の原文で確認）"));
+    if (out.some(function (r) { return r.type === "house" || r.deduct; })) notes.push(note("U11", false, "延べ面積に入れる範囲（ピロティ・車庫・物置・別棟の離れ・バルコニーなど）は自治体で扱いが違います。控除面積の欄で調整できますが、控除してよいかは確認してください。", WHO_GYOSEI));
+    if (out.some(function (r) { return r.type === "house" && r.tsubo && Math.abs(r.areaA - cfg.boundary) <= 5; })) notes.push(note("TSUBO", false, "坪で入力された面積が、住宅の境界（" + fmtT(cfg.boundary, 2) + "㎡）に近い値です。判定は、図面に書かれた㎡の値で行ってください。", "設計図書（確認申請図面）の延べ面積"));
+    if (missing) notes.push(note("QB", false, "汚水量・BODの原単位が決まっていない行（ガソリンスタンドやその他）があります。原単位を手入力するまで、汚水量・BODの合計と平均は出しません。", "設計者・浄化槽メーカーの設計資料"));
+    if (cfg.boundary !== 130) notes.push(note("BOUNDARY", false, "住宅の境界面積を、標準の130㎡ではなく " + fmtT(cfg.boundary, 2) + "㎡で計算しています。", WHO_GYOSEI));
+
+    var summaryCoreFlag = notes.some(function (x) { return x.core; });
+    var lines = ["浄化槽 人槽算定（目安）", "必要人槽：" + capacity + (outOfList ? "人（製品人槽の区分にない人員）" : "人槽") + "／処理対象人員 " + sumN.toFixed(2) + "人 → 切上げ " + N + "人（" + (perRow ? "用途行ごと" : "合計後") + "切上げ）"];
+    out.forEach(function (r, k) { lines.push("・" + r.label + "：" + r.expr + "（" + r.n.toFixed(2) + "人）"); });
+    if (differs) lines.push("端数処理違い：合計後 " + NSum + "人（" + capSum + "）／行ごと " + NRow + "人（" + capRow + "）→ 要確認");
+    lines.push(missing ? "汚水量・BOD：原単位の手入力が必要" : "計画汚水量 " + fmt(Q, 2) + " L/日、BOD量 " + fmt(BOD, 2) + " g/日、平均流入BOD " + fmt(avg, 1) + " mg/L");
+    var NOTE_LABEL = { U1: "住宅の10人の扱い（JIS掲載版の食い違い）", U2: "住宅が複数行の合算と上限", U3: "端数の切上げ方", U5: "飲食店の区分", U6: "汚水量・BODの値の読み取り", U11: "延べ面積に入れる範囲", TSUBO: "坪入力の面積が境界に近い", QB: "汚水量・BODの原単位が未設定", BOUNDARY: "住宅の境界面積を標準から変更" };
+    var labels = notes.filter(function (x) { return x.id !== "BASE" && NOTE_LABEL[x.id]; }).map(function (x) { return NOTE_LABEL[x.id]; });
+    lines.push(labels.length ? "要確認：" + labels.join("、") + (summaryCoreFlag ? "（核心の確認事項あり）" : "") + "。最終判断は特定行政庁・市町村の窓口。" : "この結果は目安です。最終判断は特定行政庁・市町村の窓口で要確認。");
+
+    return {
+      ok: true, rows: out, sumN: sumN, N: N, NSum: NSum, NRow: NRow, capacity: capacity, capacitySum: capSum, capacityRow: capRow,
+      differs: differs, outOfList: outOfList, Q: Q, BOD: BOD, avg: avg, missingQB: missing, QPartial: Qp, BPartial: Bp,
+      notes: notes, houseMulti: houseMulti, summaryCoreFlag: summaryCoreFlag, copyText: lines.join("\n"), cfg: cfg
+    };
+  }
+
+  /* ---------------- 既存住宅の緩和判定 ---------------- */
+  var PRESETS = {
+    hiroshima: { label: "広島県型", maxPersons: 5, noWaterBelow: 3, addRule: "lt10", pit: 200 / 150, pitText: "200/150", allowTwo: false },
+    yamaguchi: { label: "山口県型", maxPersons: 5, noWaterBelow: 3, addRule: "le10", pit: null, allowTwo: false },
+    tokushima: { label: "徳島県型", maxPersons: 5, noWaterBelow: 0, addRule: null, pit: null, oneEach: true, areaMax: 180 },
+    osaka: { label: "大阪府型", maxPersons: 3, noWaterBelow: 0, addRule: null, pit: 200 / 150, pitText: "200/150", allowTwo: false },
+    okazaki: { label: "岡崎市型", maxPersons: 5, noWaterBelow: 3, addRule: null, pit: 1.25, pitText: "1.25", allowTwo: true }
+  };
+
+  function reliefNotes() {
+    return [
+      note("U4", true, "「年間で最も多い検針期間の使用量」を、その期間の日数で割って1日当たりに換算しています（換算式は上の条件欄に表示）。年間合計÷365日より大きく（厳しく）出る場合があります。1日当たりへの換算方法は自治体の判断で異なる可能性があります。", "お住まいの自治体の浄化槽担当"),
+      note("U8", true, "居住人員の増加見込みは「実績÷現在人員×将来人員」の比例計算で見ています。「1人当たり0.2㎥を加算」という扱いは公式資料で確認できなかったため使っていません。", WHO_JIDO),
+      note("U9", false, "豊田市など、基準の出典を確認できていない自治体はプリセットにありません。お住まいの自治体の基準は窓口で確認してください。", "お住まいの自治体の浄化槽担当（例：豊田市は上下水道局 下水道施設課）"),
+      note("BASE", false, "判定は目安です。ただし書きの適用は、自治体の審査で決まります。", WHO_GYOSEI)
+    ];
+  }
+
+  function relief(inp, key, custom) {
+    inp = inp || {};
+    var p = PRESETS[key], errs = [];
+    if (key === "custom" || !p) {
+      custom = custom || {};
+      var mx = num(custom.maxPersons, { label: "居住人員の上限", int: true, min: 1, max: 99 });
+      var nw = num(custom.noWaterBelow, { label: "水量確認が不要な人員", int: true, max: 99 });
+      p = { label: "手入力型", maxPersons: mx.ok ? mx.value : 5, noWaterBelow: nw.ok ? nw.value : 0,
+        addRule: custom.addRule === "lt10" ? "lt10" : (custom.addRule === "le10" ? "le10" : null),
+        pit: custom.pit === "200/150" ? 200 / 150 : (custom.pit === "1.25" ? 1.25 : null), pitText: custom.pit, allowTwo: false };
+    }
+    var notes = reliefNotes(), checks = [];
+    var boundary = 130, bb = num(inp.boundary, { pos: true, max: 1000 }); if (bb.ok) boundary = bb.value;
+
+    if (inp.existing === "no") {
+      return { ok: true, status: "excluded", label: p.label, checks: [{ state: "na", text: "新築・建て替えは、緩和（ただし書き）の対象外です。既存住宅だけが対象です。" }], notes: notes, w: null };
+    }
+    if (inp.existing !== "yes") return { ok: true, status: "pending", label: p.label, checks: [{ state: "info", text: "既存住宅か新築かを選ぶと判定します。" }], notes: notes, w: null };
+
+    var area = num(inp.area, { label: "住宅の面積", pos: true, max: 1000000 });
+    if (!area.ok) { pushErr(errs, -1, "area", area.empty ? fail("住宅の面積がありません。", "上の用途欄で住宅の面積を入力してください。") : area); }
+    var added = num(inp.added, { label: "増築面積", max: 1000000, ex: "0" });
+    if (!added.ok && !added.empty) pushErr(errs, -1, "added", added);
+    var actual = num(inp.actual, { label: "居住人員", int: true, min: 1, max: 99, ex: "4" });
+    if (!actual.ok && !actual.empty) pushErr(errs, -1, "actual", actual);
+    var planned = num(inp.planned, { label: "将来の居住人員", int: true, min: 1, max: 99, ex: "4" });
+    if (!planned.ok && !planned.empty) pushErr(errs, -1, "planned", planned);
+    if (actual.ok && planned.ok && planned.value < actual.value) pushErr(errs, -1, "planned", fail("将来の人員が現在の人員より少なくなっています。", "現在の人員以上の数にするか、空にしてください。"));
+    var use = num(inp.use, { label: "水道使用量", max: 1000000, ex: "54" });
+    if (!use.ok && !use.empty) pushErr(errs, -1, "use", use);
+    var days = num(inp.days, { label: "検針期間の日数", int: true, min: 1, max: 366, ex: "60" });
+    if (!days.ok && !days.empty) pushErr(errs, -1, "days", days);
+    var well = num(inp.well, { label: "井戸水の使用量", max: 1000000 });
+    if (!well.ok && !well.empty) pushErr(errs, -1, "well", well);
+    var wellDays = num(inp.wellDays, { label: "井戸水の期間の日数", int: true, min: 1, max: 366 });
+    if (!wellDays.ok && !wellDays.empty) pushErr(errs, -1, "wellDays", wellDays);
+    if (well.ok && well.value > 0 && wellDays.empty) pushErr(errs, -1, "wellDays", fail("井戸水の期間の日数が空です。", "井戸水の使用量を入れる場合は、その期間の日数も入れてください。"));
+    if (errs.length) return { ok: false, errors: errs, error: errs[0].error, fix: errs[0].fix };
+
+    var kit = Number(inp.kitchens) >= 2 ? 2 : 1, bath = Number(inp.baths) >= 2 ? 2 : 1, two = kit >= 2 && bath >= 2;
+    var A = r2(area.value);
+    if (le(A, boundary) && !two) {
+      return { ok: true, status: "na", label: p.label, checks: [{ state: "na", text: "延べ面積 " + A.toFixed(2) + "㎡は、境界の " + fmtT(boundary, 2) + "㎡以下です。元から5人槽の算定なので、緩和の対象外です。" }], notes: notes, w: null };
+    }
+    var bad = false, pending = false;
+    // 台所・浴室
+    if (p.oneEach) {
+      if (kit >= 2 || bath >= 2) { bad = true; checks.push({ state: "ng", text: "台所・浴室が各1か所以内であること：2か所以上があるため、この型では対象外です。" }); }
+      else checks.push({ state: "ok", text: "台所・浴室が各1か所以内：適合" });
+    } else if (two && !p.allowTwo) { bad = true; checks.push({ state: "ng", text: "台所・浴室が2か所以上（二世帯など）：この型では対象外です。" }); }
+    else if (two) checks.push({ state: "info", text: "台所・浴室が2か所以上でも、条件を満たせば5人槽にできる型です（岡崎市型）。" });
+    else checks.push({ state: "ok", text: "台所・浴室が2か所以上ではない：適合" });
+    // 面積上限
+    var addV = added.ok ? added.value : 0;
+    if (p.areaMax) {
+      var after = r2(A + addV);
+      if (gt(after, p.areaMax)) { bad = true; checks.push({ state: "ng", text: "工事後の住宅部分の面積 " + after.toFixed(2) + "㎡が上限 " + p.areaMax + "㎡を超えています。" }); }
+      else checks.push({ state: "ok", text: "工事後の住宅部分の面積 " + after.toFixed(2) + "㎡（上限 " + p.areaMax + "㎡以下）：適合" });
+    }
+    // 増築
+    if (p.addRule === "lt10") {
+      if (ge(addV, 10)) { bad = true; checks.push({ state: "ng", text: "増築による増加面積 " + fmtT(addV, 2) + "㎡：10㎡未満である必要があります。" }); }
+      else checks.push({ state: "ok", text: "増築による増加面積 " + fmtT(addV, 2) + "㎡（10㎡未満）：適合" });
+    } else if (p.addRule === "le10") {
+      if (gt(addV, 10)) { bad = true; checks.push({ state: "ng", text: "増築による増加面積 " + fmtT(addV, 2) + "㎡：10㎡以下である必要があります。" }); }
+      else checks.push({ state: "ok", text: "増築による増加面積 " + fmtT(addV, 2) + "㎡（10㎡以下）：適合" });
+    }
+    // 居住人員・水量
+    var w = null;
+    if (!actual.ok) { pending = true; checks.push({ state: "info", text: "現在の居住人員を入力すると、人員と水量を判定します。" }); }
+    else {
+      var P = Math.max(actual.value, planned.ok ? planned.value : actual.value);
+      if (P > p.maxPersons) { bad = true; checks.push({ state: "ng", text: "居住人員（現在・将来の多い方）" + P + "人：上限は" + p.maxPersons + "人以下です。" }); }
+      else checks.push({ state: "ok", text: "居住人員（現在・将来の多い方）" + P + "人（" + p.maxPersons + "人以下）：適合" });
+      if (P <= p.noWaterBelow) checks.push({ state: "info", text: "居住" + p.noWaterBelow + "人以下のため、この型では水量の確認は不要です。" });
+      else if (!use.ok || !days.ok) { pending = true; checks.push({ state: "info", text: "検針期間の使用量と日数を入力すると、水量（1日当たり1.0㎥以下）を判定します。" }); }
+      else {
+        w = r6(use.value / days.value);
+        var tx = "水量の換算：" + fmtT(use.value, 2) + "㎥ ÷ " + days.value + "日 = " + w.toFixed(3) + "㎥/日";
+        if (well.ok && well.value > 0) { var wv = r6(well.value / wellDays.value); w = r6(w + wv); tx += "、井戸水 " + fmtT(well.value, 2) + "㎥ ÷ " + wellDays.value + "日 = " + wv.toFixed(3) + "を加算 → " + w.toFixed(3); }
+        var pl = planned.ok ? planned.value : actual.value;
+        if (pl > actual.value) { w = r6(w / actual.value * pl); tx += "、人員比例（÷" + actual.value + "人×" + pl + "人）→ " + w.toFixed(3); }
+        if (inp.pit === true || inp.pit === "true") {
+          if (p.pit) { w = r6(w * p.pit); tx += "、汲取り補正（×" + p.pitText + "）→ " + w.toFixed(3); }
+          else tx += "（この型には汲取り補正の定めがないため補正なし）";
+        }
+        if (gt(w, 1.0)) { bad = true; checks.push({ state: "ng", text: tx + "：1.0㎥/日を超えます。" }); }
+        else checks.push({ state: "ok", text: tx + "：1.0㎥/日以下で適合" });
+      }
+    }
+    var status = bad ? "ng" : (pending ? "pending" : "ok");
+    return { ok: true, status: status, label: p.label, checks: checks, notes: notes, w: w, capacityIfOk: 5 };
+  }
+
+  function reliefAll(inp) {
+    return Object.keys(PRESETS).map(function (k) { return { key: k, label: PRESETS[k].label, result: relief(inp, k) }; });
+  }
+
+  /* ---------------- 補助金（国の基準額・参考） ---------------- */
+  var SUBSIDY_YEAR = "令和8年度";
+  var SUBSIDY = [[5, "5人槽", 332], [7, "6〜7人槽", 414], [10, "8〜10人槽", 548], [20, "11〜20人槽", 939], [30, "21〜30人槽", 1472], [50, "31〜50人槽", 2037], [Infinity, "51人槽以上", 2326]];
+  function subsidy(cap) {
+    for (var i = 0; i < SUBSIDY.length; i++) if (cap <= SUBSIDY[i][0]) return { label: SUBSIDY[i][1], amount: SUBSIDY[i][2], year: SUBSIDY_YEAR };
+    return null;
+  }
+
+  return { normalize: normalize, parseNumber: function (s, o) { return num(s, o); }, fmt: fmt, fmtT: fmtT, TYPES: TYPES, PRESETS: PRESETS,
+    compute: compute, relief: relief, reliefAll: reliefAll, subsidy: subsidy };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc, STORE = "septic-tank-size-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function newRow(type) {
+    return { type: type || "house", area: "", unit: "sqm", deduct: "", kitchens: "1", baths: "1", cap: "", count: "", k: "", base: "", qOver: "", bOver: "", units: [{ area: "", count: "1", single: false }] };
+  }
+  var state = {
+    cfg: { boundary: "130", rounding: "sum", sizes: "5,7,10" },
+    rows: [newRow("house")],
+    relief: { existing: "", added: "0", actual: "", planned: "", use: "", days: "", well: "", wellDays: "", pit: false, preset: "hiroshima", custom: { maxPersons: "5", noWaterBelow: "0", addRule: "none", pit: "none" } }
+  };
+  var last = null;
+
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v || !Array.isArray(v.rows) || !v.rows.length) return;
+      var rows = v.rows.filter(function (r) { return r && C.TYPES[r.type]; }).map(function (r) { var n = newRow(r.type); for (var k in n) if (k !== "units" && typeof r[k] === "string") n[k] = r[k]; if (Array.isArray(r.units) && r.units.length) n.units = r.units.map(function (u) { return { area: String(u.area || ""), count: String(u.count || ""), single: u.single === true }; }); return n; });
+      if (rows.length) state.rows = rows;
+      if (v.cfg) ["boundary", "rounding", "sizes"].forEach(function (k) { if (typeof v.cfg[k] === "string") state.cfg[k] = v.cfg[k]; });
+      if (v.relief) {
+        for (var k in state.relief) if (k !== "custom" && k !== "pit" && typeof v.relief[k] === "string") state.relief[k] = v.relief[k];
+        state.relief.pit = v.relief.pit === true;
+        if (v.relief.custom) for (var c in state.relief.custom) if (typeof v.relief.custom[c] === "string") state.relief.custom[c] = v.relief.custom[c];
+      }
+    } catch (e) {}
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+  /* ---------- 用途行の画面 ---------- */
+  function typeOptions(sel) {
+    var groups = [], map = {};
+    Object.keys(C.TYPES).forEach(function (k) { var g = C.TYPES[k].g; if (!map[g]) { map[g] = []; groups.push(g); } map[g].push(k); });
+    return groups.map(function (g) {
+      return '<optgroup label="' + esc(g) + '">' + map[g].map(function (k) { return '<option value="' + k + '"' + (k === sel ? " selected" : "") + ">" + esc(C.TYPES[k].label) + "</option>"; }).join("") + "</optgroup>";
+    }).join("");
+  }
+  function idOf(i, f) { return "r" + i + "-" + f; }
+  function errP(i, f) { return '<p class="err" id="e-' + i + "-" + f + '" role="alert" hidden></p>'; }
+  function txt(i, f, val, ph, mode, extra) {
+    return '<input type="text" inputmode="' + (mode || "decimal") + '" autocomplete="off" id="' + idOf(i, f) + '" data-i="' + i + '" data-f="' + f + '"' + (extra || "") + ' value="' + esc(val) + '" placeholder="' + esc(ph || "") + '" aria-describedby="e-' + i + "-" + f + '">';
+  }
+  function fld(i, f, label, ctrl, hint) {
+    return '<div class="field"><label for="' + idOf(i, f) + '">' + label + "</label>" + ctrl + (hint ? '<p class="hint">' + hint + "</p>" : "") + errP(i, f) + "</div>";
+  }
+  function unitSel(i, r) {
+    return '<select id="' + idOf(i, "unit") + '" data-i="' + i + '" data-f="unit" aria-label="面積の単位"><option value="sqm"' + (r.unit === "sqm" ? " selected" : "") + '>㎡</option><option value="tsubo"' + (r.unit === "tsubo" ? " selected" : "") + ">坪</option></select>";
+  }
+  function areaField(i, r, label, f, ph) {
+    return '<div class="field"><label for="' + idOf(i, f) + '">' + label + '</label><div class="arealine">' + txt(i, f, r[f], ph, "decimal") + (f === "area" ? unitSel(i, r) : '<span class="hint" style="align-self:center;margin:0">' + (r.unit === "tsubo" ? "坪" : "㎡") + "</span>") + "</div>" + errP(i, f) + "</div>";
+  }
+  function rowHtml(r, i) {
+    var T = C.TYPES[r.type], h = '<div class="job"><div class="job-head"><span class="job-no">用途 ' + (i + 1) + '</span><button type="button" class="ghost" data-act="delrow" data-i="' + i + '" aria-label="用途' + (i + 1) + 'を削除">削除</button></div>';
+    h += '<div class="field"><label for="' + idOf(i, "type") + '">用途</label><select id="' + idOf(i, "type") + '" data-i="' + i + '" data-f="type">' + typeOptions(r.type) + "</select>" + errP(i, "type") + "</div>";
+    if (T.basis === "house") {
+      h += areaField(i, r, "延べ面積", "area", "例：130");
+      h += '<div class="grid2"><div class="field"><label for="' + idOf(i, "kitchens") + '">台所の数</label><select id="' + idOf(i, "kitchens") + '" data-i="' + i + '" data-f="kitchens">' + ["1", "2", "3"].map(function (v) { return '<option value="' + v + '"' + (r.kitchens === v || (v === "3" && r.kitchens > 2) ? " selected" : "") + ">" + v + (v === "3" ? "か所以上" : "か所") + "</option>"; }).join("") + '</select></div>';
+      h += '<div class="field"><label for="' + idOf(i, "baths") + '">浴室の数</label><select id="' + idOf(i, "baths") + '" data-i="' + i + '" data-f="baths">' + ["1", "2", "3"].map(function (v) { return '<option value="' + v + '"' + (r.baths === v || (v === "3" && r.baths > 2) ? " selected" : "") + ">" + v + (v === "3" ? "か所以上" : "か所") + "</option>"; }).join("") + "</select></div></div>";
+      h += areaField(i, r, "控除する面積（任意）", "deduct", "例：0");
+      h += '<p class="hint">ピロティ・車庫・外気に開放されたバルコニーなどを延べ面積から除くかは、自治体で扱いが違います。</p>';
+    } else if (T.basis === "A") {
+      h += areaField(i, r, "延べ面積（その用途の部分）", "area", "例：80");
+      h += areaField(i, r, "控除する面積（任意）", "deduct", "例：0");
+    } else if (T.basis === "P") {
+      h += fld(i, "cap", "定員（人）", txt(i, "cap", r.cap, "例：40", "numeric"));
+    } else if (T.basis === "fixed") {
+      h += fld(i, "count", "営業所の数", txt(i, "count", r.count, "例：1", "numeric"), "1営業所あたり20人で計算します。汚水量・BODの原単位は決まっていないため、下で手入力します。");
+    } else if (T.basis === "custom") {
+      h += '<div class="grid2">' + fld(i, "k", "算定式の係数（人／単位）", txt(i, "k", r.k, "例：0.1")) + fld(i, "base", "面積（㎡）や人数など", txt(i, "base", r.base, "例：1000")) + "</div>";
+    } else if (T.basis === "apt") {
+      h += '<p class="hint">戸の面積（共用部分を含む）と戸数を入れます。広さの違う戸は行を分けてください。</p>';
+      r.units.forEach(function (u, j) {
+        h += '<div class="unit-line"><div class="grid2"><div class="field"><label for="' + idOf(i, "u" + j + "area") + '">戸の面積（㎡）</label><input type="text" inputmode="decimal" autocomplete="off" id="' + idOf(i, "u" + j + "area") + '" data-i="' + i + '" data-j="' + j + '" data-f="area" value="' + esc(u.area) + '" placeholder="例：60" aria-describedby="e-' + i + "-u" + j + 'area">' + errP(i, "u" + j + "area") + "</div>";
+        h += '<div class="field"><label for="' + idOf(i, "u" + j + "count") + '">戸数</label><input type="text" inputmode="numeric" autocomplete="off" id="' + idOf(i, "u" + j + "count") + '" data-i="' + i + '" data-j="' + j + '" data-f="count" value="' + esc(u.count) + '" placeholder="例：4" aria-describedby="e-' + i + "-u" + j + 'count">' + errP(i, "u" + j + "count") + "</div></div>";
+        h += '<label class="check"><input type="checkbox" data-i="' + i + '" data-j="' + j + '" data-f="single"' + (u.single ? " checked" : "") + "> 1居室だけの戸（台所・食事室は居室に含めない）</label>";
+        if (r.units.length > 1) h += '<button type="button" class="ghost" data-act="delunit" data-i="' + i + '" data-j="' + j + '">この戸の行を削除</button>';
+        h += "</div>";
+      });
+      h += '<p style="margin:10px 0 0"><button type="button" class="ghost" data-act="addunit" data-i="' + i + '">＋ 広さの違う戸を追加</button></p>';
+    }
+    if (T.basis !== "house" && T.basis !== "apt") {
+      var def = T.q != null ? "標準値：汚水量 " + T.q + "L/人・日、BOD " + T.b + "g/人・日。" : "標準値がないため、手入力が必要です。";
+      var open = (T.q == null || r.qOver || r.bOver) ? " open" : "";
+      h += '<details class="more"' + open + "><summary>原単位（汚水量・BOD）を手入力</summary><p class=\"hint\">" + def + "</p><div class=\"grid2\">" + fld(i, "qOver", "汚水量（L/人・日）", txt(i, "qOver", r.qOver, T.q != null ? String(T.q) : "例：50")) + fld(i, "bOver", "BOD（g/人・日）", txt(i, "bOver", r.bOver, T.b != null ? String(T.b) : "例：13")) + "</div></details>";
+    }
+    return h + "</div>";
+  }
+  function buildRows() { $("rows").innerHTML = state.rows.map(rowHtml).join(""); }
+
+  /* ---------- 結果の画面 ---------- */
+  function noteHtml(list) {
+    return '<ul class="notes">' + list.map(function (n) {
+      return "<li>" + (n.core ? '<span class="tag warn">要確認</span>' : '<span class="tag ref">参考</span>') + esc(n.text) + '<span class="who">確認先：' + esc(n.who) + "</span></li>";
+    }).join("") + "</ul>";
+  }
+  function pe(n) { return n.toFixed(2); }
+
+  function renderOut(r) {
+    var out = $("out");
+    if (r.empty) { out.innerHTML = '<p class="empty">面積などを入力すると、ここに必要人槽が出ます。</p>'; return; }
+    if (!r.ok) { out.innerHTML = '<p class="empty">入力に誤りがあります。赤字の欄を直すと、結果が出ます。</p>'; return; }
+    var h = '<div class="hero"><div class="hero-label">必要人槽（目安）</div><div class="hero-val">' + r.capacity + (r.outOfList ? "人" : "人槽") + "</div>";
+    h += '<div class="hero-sub">処理対象人員 ' + pe(r.sumN) + "人 → 切上げ " + r.N + "人（" + (r.cfg.rounding === "perRow" ? "用途行ごとに" : "合計後に") + "切上げ）" + (r.outOfList ? "。製品人槽の区分（" + r.cfg.sizes.join("・") + "）を超えるため、算定人員のまま表示しています" : "") + "</div>";
+    h += '<span class="tag calc">計算結果</span>' + (r.summaryCoreFlag ? '<span class="tag warn">要確認あり</span>' : '<span class="tag ref">最終判断は窓口</span>') + '<div style="margin-top:6px"><button type="button" class="copy" data-act="copy">結果をコピー</button></div></div>';
+
+    if (r.differs) {
+      h += '<div class="box warn"><b class="t">端数処理の方式で人槽が変わります（要確認）</b>合計後に切上げ：' + r.NSum + "人 → " + r.capacitySum + (r.outOfList && r.cfg.sizes.indexOf(r.capacitySum) < 0 ? "人" : "人槽") + "<br>用途行ごとに切上げ：" + r.NRow + "人 → " + r.capacityRow + (r.cfg.sizes.indexOf(r.capacityRow) < 0 ? "人" : "人槽") + '<span class="who">確認先：特定行政庁（建築指導課など）／市町村の浄化槽担当。行ごとのほうが大きい側です。</span></div>';
+    }
+    r.rows.forEach(function (x) {
+      if (x.ten) h += '<div class="box warn"><b class="t">住宅の10人は要確認です（用途' + (x.index + 1) + '）</b>台所2か所以上かつ浴室2か所以上の場合の10人は、JISの掲載版で食い違いがあります。10人（標準の表示）／面積だけで判定すると ' + x.areaN + '人。<span class="who">確認先：特定行政庁（建築指導課など）／市町村の浄化槽担当</span></div>';
+    });
+    if (r.houseMulti) h += '<div class="box warn"><b class="t">住宅が複数行：合算と上限の両方を表示（要確認）</b>住宅の合算 ' + r.houseMulti.sum + "人／上限10人を適用すると " + r.houseMulti.capped + '人。<span class="who">確認先：特定行政庁（建築指導課など）</span></div>';
+
+    h += '<table class="cards"><thead><tr><th>用途</th><th>式・代入</th><th class="num">算定人員</th><th class="num">汚水量 L/日</th><th class="num">BOD g/日</th></tr></thead><tbody>';
+    r.rows.forEach(function (x) {
+      h += '<tr><td data-l="用途">' + esc(x.label) + (x.T.verify ? ' <span class="tag warn">要確認</span>' : "") + '</td><td data-l="式・代入">' + esc(x.expr) + '</td><td class="num" data-l="算定人員">' + pe(x.n) + "人</td>";
+      h += x.missing ? '<td class="num missing" colspan="2" data-l="汚水量・BOD">手入力が必要</td>' : '<td class="num" data-l="汚水量 L/日">' + C.fmt(x.Q, 2) + '</td><td class="num" data-l="BOD g/日">' + C.fmt(x.B, 2) + "</td>";
+      h += "</tr>";
+    });
+    h += '<tr class="total"><td data-l="用途">合計</td><td data-l="式・代入">切上げ前の人員で汚水量・BODを計算</td><td class="num" data-l="算定人員">' + pe(r.sumN) + "人</td>";
+    h += r.missingQB ? '<td class="num missing" colspan="2" data-l="汚水量・BOD">手入力が必要（合計は出しません）</td>' : '<td class="num" data-l="汚水量 L/日">' + C.fmt(r.Q, 2) + '</td><td class="num" data-l="BOD g/日">' + C.fmt(r.BOD, 2) + "</td>";
+    h += "</tr></tbody></table>";
+    if (!r.missingQB) h += '<p style="margin:10px 0 0"><span class="tag calc">平均流入BOD</span> <b>' + C.fmt(r.avg, 1) + " mg/L</b>（BOD量 ÷ 汚水量 × 1000）</p>";
+    else if (r.QPartial > 0) h += '<p class="hint">部分合計（原単位がある行だけ）：汚水量 ' + C.fmt(r.QPartial, 2) + " L/日、BOD " + C.fmt(r.BPartial, 2) + " g/日。平均流入BODは出しません。</p>";
+    else h += '<p class="hint">原単位を手入力すると、汚水量・BODの合計と平均流入BODを出します。</p>';
+
+    var sb = C.subsidy(r.capacity);
+    h += '<div class="box ref"><b class="t">補助金の国の基準額（参考・' + sb.year + "）</b>" + esc(sb.label) + "の区分：" + sb.amount + "千円（国の交付金の基準額）。実際の補助額・条件は市町村の要綱で決まります。令和9年度以降は変わる可能性があります。<span class=\"who\">確認先：お住まいの市町村の浄化槽補助担当</span></div>";
+    h += '<h3 class="sub-title">確認が必要なこと</h3>' + noteHtml(r.notes.slice().sort(function (a, b) { return (b.core ? 1 : 0) - (a.core ? 1 : 0); }));
+    h += '<p class="hint">設置の届出（浄化槽法5条）：建築確認の対象となる場合は不要です。届出の場合は、受理から21日（認定型式は10日）は着手できません。ただし書きを使うときは、設置届出書にただし書き適用の願い等を添えます。様式や部数は市町村で違います。</p>';
+    out.innerHTML = h;
+  }
+
+  function reliefStatusHtml(res, label) {
+    var cls = { ok: "calc", ng: "warn", na: "ref", excluded: "ref", pending: "ref" }[res.status];
+    var head = { ok: "条件を満たす見込みです（" + label + "）。5人槽で計算できる可能性があります。", ng: "条件を満たしません（" + label + "）。この型では、元の人槽のままです。", na: "元から5人槽の算定です（緩和の対象外）。", excluded: "新築・建て替えは対象外です。", pending: "入力待ちです。" }[res.status];
+    var tag = { ok: '<span class="tag warn">要確認</span>', ng: '<span class="tag warn">不足あり</span>', na: '<span class="tag ref">対象外</span>', excluded: '<span class="tag ref">対象外</span>', pending: '<span class="tag ref">入力待ち</span>' }[res.status];
+    return '<div class="box ' + cls + '"><b class="t">' + tag + esc(head) + "</b>" + (res.status === "ok" ? "自治体の審査で決まります。下の確認先で確かめてください。" : "") + "</div>";
+  }
+  var MK = { ok: "✓", ng: "×", na: "－", info: "i" };
+  function renderRelief(r) {
+    var sec = $("relief");
+    var hr = r && r.ok ? r.rows.filter(function (x) { return x.type === "house"; })[0] : null;
+    sec.hidden = !hr;
+    if (!hr) return;
+    $("rl-target").textContent = "判定の対象：用途 " + (hr.index + 1) + " の住宅（延べ面積 " + hr.areaA.toFixed(2) + "㎡）。人槽の既定は " + hr.n + "人です。";
+    var S = state.relief;
+    var inp = { existing: S.existing, area: String(hr.areaA), kitchens: hr.kitchens, baths: hr.baths, boundary: state.cfg.boundary, added: S.added, actual: S.actual, planned: S.planned, use: S.use, days: S.days, well: S.well, wellDays: S.wellDays, pit: S.pit };
+    document.querySelectorAll("#relief .err").forEach(function (e) { e.hidden = true; e.textContent = ""; });
+    document.querySelectorAll("#relief [aria-invalid]").forEach(function (e) { e.removeAttribute("aria-invalid"); });
+    var res = C.relief(inp, S.preset, S.custom), box = $("rl-out");
+    if (!res.ok) {
+      res.errors.forEach(function (e) { var p = $("rl-e-" + e.field); if (p) { p.textContent = e.error + e.fix; p.hidden = false; } var f = p && p.previousElementSibling; if (f && f.tagName === "INPUT") f.setAttribute("aria-invalid", "true"); });
+      box.innerHTML = '<p class="empty" style="margin-top:12px">入力に誤りがあります。赤字の欄を直してください。</p>';
+      return;
+    }
+    var label = res.label, h = reliefStatusHtml(res, label);
+    h += '<ul class="checks">' + res.checks.map(function (c) { return '<li class="' + c.state + '"><span class="mk" aria-hidden="true">' + MK[c.state] + "</span><span>" + esc(c.text) + "</span></li>"; }).join("") + "</ul>";
+    if (res.status === "ok") { var s5 = C.subsidy(5); h += '<p class="hint">緩和が認められた場合、補助金の区分は5人槽（国の基準額 ' + s5.amount + "千円・" + s5.year + "）になる場合があります（岡崎市の例）。</p>"; }
+    if (S.existing === "yes" && res.status !== "na") {
+      var all = C.reliefAll(inp);
+      h += '<h3 class="sub-title">他の自治体型で判定するとどうなるか（食い違いの比較）</h3><table class="cards"><thead><tr><th>型</th><th>結果</th><th>主な理由</th></tr></thead><tbody>';
+      all.forEach(function (a) {
+        var st = a.result.status, why = "", bad = (a.result.checks || []).filter(function (c) { return c.state === "ng"; })[0];
+        if (bad) why = bad.text; else if (st === "ok") why = "全条件に適合"; else if (st === "pending") why = "入力待ち";
+        var tag = { ok: '<span class="tag calc">可の見込み</span>', ng: '<span class="tag warn">不可</span>', na: '<span class="tag ref">対象外</span>', excluded: '<span class="tag ref">対象外</span>', pending: '<span class="tag ref">入力待ち</span>' }[st];
+        h += "<tr><td data-l=\"型\">" + esc(a.label) + '</td><td data-l="結果">' + tag + '</td><td data-l="主な理由">' + esc(why) + "</td></tr>";
+      });
+      h += "</tbody></table><p class=\"hint\">増築10㎡ちょうど（広島県「未満」／山口県「以下」）、汲取り補正（200/150と1.25）、居住人員の上限（5人以下と3人以下）は、公式どうしで食い違っています。</p>";
+    }
+    h += '<h3 class="sub-title">確認が必要なこと</h3>' + noteHtml(res.notes.slice().sort(function (a, b) { return (b.core ? 1 : 0) - (a.core ? 1 : 0); }));
+    box.innerHTML = h;
+  }
+
+  /* ---------- 更新 ---------- */
+  function clearErrors() {
+    document.querySelectorAll("#rows .err, #settings .err").forEach(function (e) { e.hidden = true; e.textContent = ""; });
+    document.querySelectorAll("#rows [aria-invalid], #settings [aria-invalid]").forEach(function (e) { e.removeAttribute("aria-invalid"); });
+  }
+  function update() {
+    var r = C.compute({ rows: state.rows, cfg: state.cfg });
+    last = r;
+    clearErrors();
+    if (!r.ok && !r.empty) {
+      r.errors.forEach(function (e) {
+        var pid = e.row < 0 ? "e-cfg-" + e.field : "e-" + e.row + "-" + e.field, iid = e.row < 0 ? "cfg-" + e.field : idOf(e.row, e.field);
+        var p = $(pid), inp = $(iid);
+        if (p) { p.textContent = e.error + e.fix; p.hidden = false; }
+        if (inp) inp.setAttribute("aria-invalid", "true");
+      });
+      if (r.errors.some(function (e) { return e.row < 0; })) $("settings").open = true;
+    }
+    renderOut(r);
+    renderRelief(r);
+    save();
+  }
+
+  /* ---------- イベント ---------- */
+  $("rows").addEventListener("input", onField);
+  $("rows").addEventListener("change", onField);
+  function onField(e) {
+    var t = e.target, i = t.getAttribute("data-i");
+    if (i === null) return;
+    var f = t.getAttribute("data-f"), j = t.getAttribute("data-j"), row = state.rows[+i];
+    if (!row) return;
+    var v = t.type === "checkbox" ? t.checked : t.value;
+    if (f === "type") {
+      if (e.type !== "change") return;
+      row.type = v; buildRows(); update(); return;
+    }
+    if (j !== null) row.units[+j][f] = v; else row[f] = v;
+    if (f === "unit" && e.type === "change") { buildRows(); }
+    update();
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (!b) return;
+    var act = b.getAttribute("data-act"), i = +b.getAttribute("data-i"), j = +b.getAttribute("data-j");
+    if (act === "addrow") { state.rows.push(newRow("shop")); buildRows(); update(); var last_ = $("rows").querySelectorAll(".job"); if (last_.length) { var s = last_[last_.length - 1].querySelector("input"); if (s && s.focus) s.focus(); } }
+    else if (act === "delrow") { if (state.rows.length > 1) state.rows.splice(i, 1); else state.rows[0] = newRow("house"); buildRows(); update(); }
+    else if (act === "addunit") { state.rows[i].units.push({ area: "", count: "1", single: false }); buildRows(); update(); }
+    else if (act === "delunit") { state.rows[i].units.splice(j, 1); buildRows(); update(); }
+    else if (act === "copy") copyText(b);
+  });
+  function copyText(btn) {
+    if (!last || !last.ok) return;
+    var text = last.copyText;
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (er) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+
+  function bindCfg() {
+    document.querySelectorAll("[data-cfg]").forEach(function (el) {
+      el.addEventListener("input", function () { state.cfg[el.getAttribute("data-cfg")] = el.value; update(); });
+      el.addEventListener("change", function () { state.cfg[el.getAttribute("data-cfg")] = el.value; update(); });
+    });
+    document.querySelectorAll("[data-rl]").forEach(function (el) {
+      var k = el.getAttribute("data-rl");
+      var h = function () { state.relief[k] = el.type === "checkbox" ? el.checked : el.value; $("rl-custom").hidden = state.relief.preset !== "custom"; renderRelief(last); save(); };
+      el.addEventListener("input", h); el.addEventListener("change", h);
+    });
+    document.querySelectorAll("[data-rlc]").forEach(function (el) {
+      var h = function () { state.relief.custom[el.getAttribute("data-rlc")] = el.value; renderRelief(last); save(); };
+      el.addEventListener("input", h); el.addEventListener("change", h);
+    });
+  }
+  function syncStatic() {
+    document.querySelectorAll("[data-cfg]").forEach(function (el) { el.value = state.cfg[el.getAttribute("data-cfg")]; });
+    document.querySelectorAll("[data-rl]").forEach(function (el) { var v = state.relief[el.getAttribute("data-rl")]; if (el.type === "checkbox") el.checked = v === true; else el.value = v; });
+    document.querySelectorAll("[data-rlc]").forEach(function (el) { el.value = state.relief.custom[el.getAttribute("data-rlc")]; });
+    $("rl-custom").hidden = state.relief.preset !== "custom";
+  }
+
+  load();
+  syncStatic();
+  bindCfg();
+  buildRows();
+  update();
+})();
+</script>
+</body>
+</html>
