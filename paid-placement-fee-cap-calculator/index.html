@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>有料職業紹介 手数料上限の計算｜届出制の要否も判定</title>
+<meta name="description" content="有料職業紹介の紹介手数料の上限（11%・無期6か月超は14.8%）と差額、届出制が必要かを逆算。求職者手数料の700万円要件、平均手数料率と掲載要否も一括判定。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/paid-placement-fee-cap-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="有料職業紹介 手数料上限・届出要否 判定計算">
+<meta property="og:description" content="有料職業紹介の紹介手数料の上限（11%・無期6か月超は14.8%）と差額、届出制が必要かを逆算。求職者手数料の700万円要件、平均手数料率と掲載要否も一括判定。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/paid-placement-fee-cap-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "有料職業紹介 手数料上限の計算｜届出制の要否も判定",
+   "description": "有料職業紹介の紹介手数料の上限（11%・無期6か月超は14.8%）と差額、届出制が必要かを逆算。求職者手数料の700万円要件、平均手数料率と掲載要否も一括判定。無料・登録不要。",
+   "url": "https://nhonyx.com/paid-placement-fee-cap-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "紹介手数料の上限は何%ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "支払われた賃金の11%（免税事業者は10.3%）です。無期の雇用で同じ雇用主に6か月を超えて雇用された場合は、6か月間の賃金の11%と、賞与等を除いた額の14.8%（免税は13.9%）の大きい方になります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "ちょうど6か月で雇用が終わったら14.8%を使えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "別表は「6箇月を超えて」雇用された場合としているため、ちょうど6か月は当たらず、11%の一号として扱います。6か月の数え方そのものは法令に定めがなく、要確認です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "上限を超える成功報酬は受け取れますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "上限制では受け取れません。受け取るには、手数料表を管轄の労働局に届け出る届出制が必要です。届出制でも、手数料の額と負担する人が明らかな手数料表にする必要があります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "求職者から手数料を取れるのはどんな場合ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "芸能家・モデルは賃金の条件なしで、経営管理者・科学技術者・熟練技能者は就職後1年の賃金が700万円を超える場合です。ちょうど700万円は対象外で、上限は就職後6か月以内の賃金の11%です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "平均手数料率は、どの職種で掲載が必要ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "常用就職の実績が多い上位5職種が対象で、常用就職が10件以下の職種は掲載が不要です。11件から対象になります。全件を定額で受け取っている職種は、平均手数料額で掲載できます。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #0d6b2f; --ok-bg: #e6f4ea; --warn: #7a4b00; --warn-bg: #fff4d6; --ng: #b3261e; --ng-bg: #fdecea;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #16301f; --warn: #fdd663; --warn-bg: #3a2f0f; --ng: #f28b82; --ng-bg: #3b1f1e;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a4acb6' stroke-width='2'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 8px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .step { display: inline-block; min-width: 1.6em; padding: 0 8px; margin-right: 6px; border-radius: 999px; background: var(--accent-weak); color: var(--accent); font-size: 14px; text-align: center; }
+  .field { margin-bottom: 14px; }
+  label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: var(--arrow); background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 8px;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-weight: 600; margin-bottom: 10px; }
+  .check input { width: 24px; height: 24px; margin: 8px 0 0; flex: none; }
+  .check span { padding-top: 8px; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .result { background: var(--accent-weak); border-radius: 12px; padding: 16px; margin-bottom: 20px; }
+  .result[hidden] { display: none; }
+  .badge { display: block; padding: 10px 14px; border-radius: 10px; font-weight: 700; margin-bottom: 12px; line-height: 1.5; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); }
+  .badge.ng { background: var(--ng-bg); color: var(--ng); border: 1px solid var(--ng); }
+  .badge.none { background: var(--card); color: var(--sub); border: 1px solid var(--line); font-weight: 600; }
+  .big-label { font-size: 14px; color: var(--sub); }
+  .big { font-size: 32px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  dl.kv { margin: 12px 0 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+  dl.kv dt { color: var(--sub); }
+  dl.kv dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .notes { margin: 12px 0 0; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+  .notes h3 { font-size: 14px; margin: 0 0 4px; }
+  .notes ul { margin: 0; padding-left: 1.2em; }
+  .notes li { margin: 2px 0; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 8px; }
+  .tbl th, .tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .tbl td.n, .tbl th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .avglist { list-style: none; margin: 0; padding: 0; }
+  .avglist li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .avg-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .avg-sub { font-variant-numeric: tabular-nums; color: var(--sub); }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .tag.ok { background: var(--ok-bg); color: var(--ok); }
+  .tag.sub { background: var(--card); color: var(--sub); border: 1px solid var(--line); }
+  .tag.warn { background: var(--warn-bg); color: var(--warn); }
+  .jobrow { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--bg); }
+  .jobrow .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 700; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .copyrow { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+  .checklist { list-style: none; padding: 0; margin: 8px 0 0; }
+  .checklist li { margin: 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .related-tools, .source-links { margin: 28px 0; }
+  .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .related-tools a, .source-links a { color: var(--accent); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .big { font-size: 28px; }
+    .grid2 { grid-template-columns: 1fr; }
+    input[type="text"], select { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>有料職業紹介 手数料上限・届出要否 判定計算</h1>
+  <p class="lead">支払賃金から、上限制の紹介手数料の上限（11%、無期で6か月を超えれば14.8%との大きい方）と差額を計算し、届出制の手数料表が要るかを判定します。求職者手数料の700万円要件、平均手数料率と掲載の要否もまとめて確認できます。</p>
+
+  <!-- ① 紹介手数料 -->
+  <section class="card" aria-labelledby="h-cap">
+    <h2 id="h-cap"><span class="step">1</span>紹介手数料（求人者から受け取る額）</h2>
+
+    <div class="field">
+      <label for="tax">事業者の区分</label>
+      <select id="tax">
+        <option value="taxable">課税事業者（11%・14.8%）</option>
+        <option value="exempt">免税事業者（10.3%・13.9%）</option>
+      </select>
+      <p class="hint">上限は消費税相当額を含みます。令和元年10月改正前の10.5%・670円は使いません。</p>
+    </div>
+
+    <div>
+      <div class="field">
+        <label for="employment">雇用の形</label>
+        <select id="employment">
+          <option value="indefinite">期間の定めなし（無期）</option>
+          <option value="fixed">期間の定めあり（有期）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="over6">同じ雇用主に6か月を超えて雇用されたか</label>
+        <select id="over6">
+          <option value="no">超えていない（6か月ちょうど含む）</option>
+          <option value="yes">6か月を超えた</option>
+        </select>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:-6px;margin-bottom:14px">6か月の数え方（暦月か、入社日からか）は法令に定めがなく、要確認です。ちょうど6か月は「超えて」に当たらない扱いにしています。</p>
+
+    <div class="field">
+      <label for="wages" id="wages-label">支払われた賃金の総額（円）</label>
+      <input id="wages" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2400000" aria-describedby="wages-hint cap-err">
+      <p class="hint" id="wages-hint">就職後に実際に支払われた賃金です。範囲（通勤手当・時間外手当など）は入力した金額をそのまま使います。</p>
+    </div>
+    <div class="field" id="irregular-field" hidden>
+      <label for="irregular">うち賞与等（円）</label>
+      <input id="irregular" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1500000" aria-describedby="irregular-hint cap-err">
+      <p class="hint" id="irregular-hint">臨時に支払われる賃金と、3か月を超える期間ごとに支払われる賃金です。14.8%側の計算から除きます。</p>
+    </div>
+
+    <div>
+      <div class="field">
+        <label for="form">受け取る手数料の形</label>
+        <select id="form">
+          <option value="paidWageRate">支払賃金×率（賃金の支払後に請求）</option>
+          <option value="theoreticalAnnual">理論年収×料率</option>
+          <option value="minimumAmount">最低額つき（高い方を取る形）</option>
+          <option value="fixed">定額</option>
+          <option value="upfront">前受け・着手金</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="channel">手数料の種類</label>
+        <select id="channel">
+          <option value="cap">上限制で受け取る</option>
+          <option value="notified">届出制（手数料表を届出）</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="desired">求人者から受け取りたい額（税込・円）</label>
+        <input id="desired" type="text" inputmode="numeric" autocomplete="off" placeholder="例：300000" aria-describedby="cap-err">
+      </div>
+      <div class="field">
+        <label for="related">関係雇用主から受け取る額（任意・円）</label>
+        <input id="related" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空欄" aria-describedby="related-hint cap-err">
+        <p class="hint" id="related-hint">上限は求人者分と関係雇用主分の合計に適用されます。</p>
+      </div>
+    </div>
+    <div>
+      <div class="field">
+        <label for="recv">求人受付手数料</label>
+        <select id="recv">
+          <option value="no">受け取らない</option>
+          <option value="yes">受け取る（受理1件につき）</option>
+        </select>
+      </div>
+      <div class="field" id="recv-amount-field" hidden>
+        <label for="recvAmount">受付手数料の額（円・任意）</label>
+        <input id="recvAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：710" aria-describedby="cap-err">
+      </div>
+    </div>
+    <p class="err" id="cap-err" role="alert" hidden></p>
+  </section>
+
+  <section class="result" id="cap-result" aria-live="polite" hidden></section>
+
+  <!-- ② 求職者手数料 -->
+  <section class="card" aria-labelledby="h-seeker">
+    <h2 id="h-seeker"><span class="step">2</span>求職者から手数料を受け取る場合（任意）</h2>
+    <div class="field">
+      <label for="occ">求職者の職業</label>
+      <select id="occ">
+        <option value="none">求職者からは受け取らない</option>
+        <option value="performer">芸能家</option>
+        <option value="model">モデル</option>
+        <option value="manager">経営管理者</option>
+        <option value="scientist">科学技術者</option>
+        <option value="skilled">熟練技能者</option>
+        <option value="kaseifu">家政婦（夫）</option>
+        <option value="haizen">配ぜん人</option>
+        <option value="cook">調理士</option>
+        <option value="mannequin">マネキン</option>
+        <option value="other">上のどれにも当たらない職業</option>
+      </select>
+      <p class="hint">職業に当たるかの判断は実施機関（労働局）が行います。ここでは判定せず、常に要確認と表示します。</p>
+    </div>
+    <div id="seeker-700" hidden>
+      <label class="check"><input type="checkbox" id="shortContract"><span>就職後1年未満の短期の契約である</span></label>
+      <div class="field" id="annual-field">
+        <label for="annualWage">就職後1年の賃金（円）</label>
+        <input id="annualWage" type="text" inputmode="numeric" autocomplete="off" placeholder="例：8000000" aria-describedby="seeker-err">
+        <p class="hint">700万円を「超える」場合のみ受け取れます。ちょうど700万円は対象外です。</p>
+      </div>
+      <div class="field" id="monthly-field" hidden>
+        <label for="monthlyWage">月収（円）</label>
+        <input id="monthlyWage" type="text" inputmode="numeric" autocomplete="off" placeholder="例：600000" aria-describedby="seeker-err">
+        <p class="hint">短期の契約は、月収×12が700万円を超えるかで見ます（月収583,334円以上）。</p>
+      </div>
+    </div>
+    <div id="seeker-wage6" hidden>
+      <div class="grid2">
+        <div class="field">
+          <label for="wages6m">就職後6か月以内に支払われた賃金（円）</label>
+          <input id="wages6m" type="text" inputmode="numeric" autocomplete="off" placeholder="例：4000000" aria-describedby="seeker-err">
+        </div>
+        <div class="field">
+          <label for="seekerDesired">求職者から受け取りたい額（円・任意）</label>
+          <input id="seekerDesired" type="text" inputmode="numeric" autocomplete="off" placeholder="例：400000" aria-describedby="seeker-err">
+        </div>
+      </div>
+    </div>
+    <div id="seeker-recv" hidden>
+      <div class="field">
+        <label for="seekerCount">同じ求職者の求職申込み受理件数（1か月・件）</label>
+        <input id="seekerCount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3" aria-describedby="seeker-err">
+        <p class="hint">求職受付手数料（経過措置）は、芸能家・家政婦（夫）・配ぜん人・調理士・モデル・マネキンだけです。</p>
+      </div>
+    </div>
+    <p class="err" id="seeker-err" role="alert" hidden></p>
+  </section>
+  <section class="result" id="seeker-result" aria-live="polite" hidden></section>
+
+  <!-- ③ 家政婦 -->
+  <section class="card" aria-labelledby="h-kas">
+    <h2 id="h-kas"><span class="step">3</span>家政婦（夫）紹介の第二種特別加入保険料（任意）</h2>
+    <label class="check"><input type="checkbox" id="kasOn"><span>家政婦（夫）の紹介である（家事支援などの作業）</span></label>
+    <div class="field" id="kas-field" hidden>
+      <label for="kasWages">支払賃金の総額（円）</label>
+      <input id="kasWages" type="text" inputmode="numeric" autocomplete="off" placeholder="例：200000" aria-describedby="kas-hint kas-err">
+      <p class="hint" id="kas-hint">6か月に切り詰めない、実際に支払われた賃金の総額です（上の6か月分の賃金とは別に入力）。</p>
+    </div>
+    <p class="err" id="kas-err" role="alert" hidden></p>
+  </section>
+  <section class="result" id="kas-result" aria-live="polite" hidden></section>
+
+  <!-- ④ 平均手数料率 -->
+  <section class="card" aria-labelledby="h-avg">
+    <h2 id="h-avg"><span class="step">4</span>平均手数料率の掲載（任意）</h2>
+    <p class="hint" style="margin-top:0">取扱職種ごとの、前年度の常用就職（4か月以上の有期・無期）の実績を入れます。常用就職が11件以上の上位5職種が掲載の対象です。</p>
+    <div id="jobrows"></div>
+    <div class="copyrow"><button type="button" class="btn" id="addrow">職種を追加</button></div>
+    <p class="err" id="avg-err" role="alert" hidden></p>
+  </section>
+  <section class="result" id="avg-result" aria-live="polite" hidden></section>
+
+  <!-- まとめ・チェックリスト -->
+  <section class="card" aria-labelledby="h-sum">
+    <h2 id="h-sum">まとめのコピーと確認リスト</h2>
+    <div class="copyrow">
+      <button type="button" class="btn" id="copy" disabled>結果をまとめてコピー</button>
+      <span class="hint" id="copy-state" role="status"></span>
+    </div>
+    <p class="hint" style="margin-top:0">コピーした文章にも、要確認の点と確認先（管轄の都道府県労働局 需給調整事業部）を残します。</p>
+    <h3 style="font-size:16px;margin:16px 0 0">明示・掲示・情報提供のチェックリスト</h3>
+    <p class="hint">判定ではなく、手数料に関して事業者が行う手続きの確認用です。チェックは保存されません。</p>
+    <ul class="checklist">
+      <li><label class="check"><input type="checkbox"><span>取扱職種の範囲、手数料に関する事項、苦情の処理に関する事項などを、求人・求職の申込み受理後すみやかに書面・FAX・電子メール等で明示した（法32条の13、規則24条の5）</span></label></li>
+      <li><label class="check"><input type="checkbox"><span>明示に、返戻金制度に関する事項を含めた</span></label></li>
+      <li><label class="check"><input type="checkbox"><span>手数料表・返戻金制度の書面・業務運営規程を、事業所内の掲示またはインターネットで情報提供している</span></label></li>
+      <li><label class="check"><input type="checkbox"><span>人材サービス総合サイトで、就職者数・離職者数・手数料・返戻金制度の情報提供を行っている（法32条の16）</span></label></li>
+      <li><label class="check"><input type="checkbox"><span>平均手数料率（または平均手数料額）を、事業報告（毎年4月30日まで）の提出後すみやかに掲載する予定を立てた</span></label></li>
+    </ul>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 事業者の区分（課税か免税）、雇用の形、同じ雇用主に6か月を超えて雇用されたかを選びます。2. 支払われた賃金（6か月を超えた場合は6か月分の賃金）を入れ、無期で6か月を超えた場合は、うち賞与等も入れます。3. 受け取りたい手数料の額を入れると、上限・差額・判定が下に出ます。求職者の手数料、家政婦（夫）の特別加入保険料、平均手数料率は、必要なときだけ入れてください。</p>
+    <p>例：無期で6か月を超え、6か月の賃金が240万円（賞与なし）なら、11%側は264,000円、14.8%側は355,200円で、上限は355,200円です。希望額が30万円なら、収まっていて余裕は55,200円です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>有料職業紹介事業者は、職業安定法32条の3により、省令で定める上限（上限制）か、あらかじめ届け出た手数料表（届出制）に基づく場合を除き、手数料を受け取れません。上限制の紹介手数料の最高額は、職業安定法施行規則の別表で、次のように決まっています（免税事業者は、かっこ内の率）。</p>
+    <ul>
+      <li>一号：支払われた賃金×11%（10.3%）</li>
+      <li>二号：同じ雇用主に引き続き6か月を超えて雇用された場合は、6か月間の賃金×11%（10.3%）</li>
+      <li>三号：無期で6か月を超えて雇用された場合は、6か月間の賃金×11%（10.3%）と、賞与等を除いた額×14.8%（13.9%）の大きい方</li>
+    </ul>
+    <p>このツールは、上限額を整数の計算で出し、円未満は切り捨てています。受付手数料は1件710円（免税660円）です。求職者手数料は、芸能家・モデルは賃金の条件がなく、経営管理者・科学技術者・熟練技能者は就職後1年の賃金が700万円を超える場合に限られ、上限は就職後6か月以内の賃金の11%（10.3%）で、14.8%は使えません。家政婦（夫）の第二種特別加入保険料に充てる手数料は、支払賃金×1000分の5.5で、紹介手数料とは別枠です。</p>
+    <p>平均手数料率は、規則24条の8に基づき、求人者から受け取った手数料の総額（関係雇用主の区分管理分と求職者分を除く）を、予定年収の総額で割り、小数第2位を四捨五入します。例：手数料2,945,000円÷予定年収10,000,000円＝29.45%で、29.5%です。</p>
+
+    <h2>注意点</h2>
+    <p>このツールの結果は目安です。法令に定めがなく、断定できない点は、結果の近くに「要確認」と表示します。確認先は、管轄の都道府県労働局 需給調整事業部（課・室）です。</p>
+    <ul>
+      <li>6か月の数え方、賃金に含める範囲、上限額の円未満の端数の扱いは、法令や要領に定めがありません。</li>
+      <li>理論年収×料率、最低額つき、定額、前受けは、支払賃金に連動しない（または上限を超えうる）形です。上限制で受け取れるとする公式の記述は見つからなかったため、届出制の手数料表で定めるのが安全として表示します。</li>
+      <li>平均手数料率の「1件当たりの平均」は、総額÷総額で計算しています。規則の文言から、1件ごとの率を平均する方式もありうるため、要確認です。上位5職種の同順位の扱いも定めがなく、同順位は全部表示します。</li>
+      <li>経営管理者・科学技術者・熟練技能者に当たるかは、このツールでは判定しません。</li>
+      <li>求人受付手数料と届出制の組合せは、法律上想定されていないとされています。同じ人から上限制と届出制を併用して受け取ることもできません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>紹介手数料の上限は何%ですか？</h3>
+    <p>支払われた賃金の11%（免税事業者は10.3%）です。無期の雇用で同じ雇用主に6か月を超えて雇用された場合は、6か月間の賃金の11%と、賞与等を除いた額の14.8%（免税は13.9%）の大きい方になります。</p>
+    <h3>ちょうど6か月で雇用が終わったら14.8%を使えますか？</h3>
+    <p>別表は「6箇月を超えて」雇用された場合としているため、ちょうど6か月は当たらず、11%の一号として扱います。6か月の数え方そのものは法令に定めがなく、要確認です。</p>
+    <h3>上限を超える成功報酬は受け取れますか？</h3>
+    <p>上限制では受け取れません。受け取るには、手数料表を管轄の労働局に届け出る届出制が必要です。届出制でも、手数料の額と負担する人が明らかな手数料表にする必要があります。</p>
+    <h3>求職者から手数料を取れるのはどんな場合ですか？</h3>
+    <p>芸能家・モデルは賃金の条件なしで、経営管理者・科学技術者・熟練技能者は就職後1年の賃金が700万円を超える場合です。ちょうど700万円は対象外で、上限は就職後6か月以内の賃金の11%です。</p>
+    <h3>平均手数料率は、どの職種で掲載が必要ですか？</h3>
+    <p>常用就職の実績が多い上位5職種が対象で、常用就職が10件以下の職種は掲載が不要です。11件から対象になります。全件を定額で受け取っている職種は、平均手数料額で掲載できます。</p>
+  </section>
+
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>同じ「仕事・事業・税金」の分野で、あわせて確認されることの多い計算・判定ツールです。カテゴリ全体の一覧は<a href="/category-work/">仕事・事業・税金カテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/worker-dispatch-employment-placement-asset-calculator/">派遣・職業紹介 許可の資産要件 計算</a>：労働者派遣と有料職業紹介の許可の資産要件を、貸借対照表の数字から同時に判定。基準資産額・現預金の不足額や更新期限も計算します。</li>
+      <li><a href="/dispatch-conflict-date-calculator/">派遣 抵触日計算</a>：派遣の抵触日を事業所単位・個人単位の両方で計算。空白3か月、延長と意見聴取の期限、対象外の判定まで一画面で確認できます。</li>
+      <li><a href="/labor-insurance-annual-renewal-calculator/">労働保険 年度更新 計算</a>：労災・雇用の賃金から確定保険料・概算保険料・延納3期の金額と納期限を一度に計算します。</li>
+      <li><a href="/indefinite-conversion-calculator/">無期転換の通算5年・クーリング判定</a>：契約の開始日・終了日から、無期転換の通算年数、クーリング判定、申込可能期間を自動で計算します。</li>
+      <li><a href="/freelance-act-calculator/">フリーランス法 判定計算</a>：対象判定、支払期日の上限（60日）、解除・不更新の予告期限（30日前）を日付で計算します。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/322M40002000012" rel="noopener" target="_blank">職業安定法施行規則（e-Gov法令検索）</a></li>
+      <li><a href="https://www.mhlw.go.jp/stf/newpage_06885.html" rel="noopener" target="_blank">厚生労働省「紹介手数料の最高額の改正について」</a></li>
+      <li><a href="https://www.mhlw.go.jp/content/001328410.pdf" rel="noopener" target="_blank">厚生労働省リーフレット「職業紹介事業者の皆さまへ」（平均手数料率・PDF）</a></li>
+      <li><a href="https://www.mhlw.go.jp/content/11650000/001497513.pdf" rel="noopener" target="_blank">厚生労働省「職業紹介事業の業務運営要領」第6 手数料（PDF）</a></li>
+      <li><a href="https://www.mhlw.go.jp/web/t_doc?dataId=75aa3161&amp;dataType=0&amp;pageNo=1" rel="noopener" target="_blank">平成14年厚生労働省告示第26号（求職者手数料の対象となる賃金の額）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。結果は目安です。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   金額は円の整数。小数の掛け算は使わず、整数の式で切り捨て・四捨五入する。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var MAX = 1e12;
+  var WHERE = "管轄の都道府県労働局 需給調整事業部（課・室）";
+  var SIX = ["performer", "kaseifu", "haizen", "cook", "model", "mannequin"];
+  var OCC700 = ["manager", "scientist", "skilled"];
+  var OCC_NAME = { performer: "芸能家", model: "モデル", manager: "経営管理者", scientist: "科学技術者", skilled: "熟練技能者", kaseifu: "家政婦（夫）", haizen: "配ぜん人", cook: "調理士", mannequin: "マネキン", other: "その他の職業" };
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function yenText(n) { return fmt(n) + "円"; }
+  function err(error, fix, field) { return { ok: false, error: error, fix: fix, field: field }; }
+
+  /** 円・件数の整数を読む。空は {empty:true}。opt: {min, label, field, minMsg} */
+  function intIn(s, label, opt) {
+    opt = opt || {};
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?\d+$/.test(t)) {
+      if (/^-?(\d*\.\d+|\d+\.)$/.test(t)) return err(label + "に小数は使えません。", "整数で入力してください（円未満は入力できません）。", opt.field);
+      return err(label + "を数字として読み取れません。", "数字だけで入力してください（例：2400000）。「円」などの文字は付けません。", opt.field);
+    }
+    var v = Number(t);
+    if (v < 0) return err(label + "に負の数は使えません。", "0以上で入力してください。", opt.field);
+    if (v > MAX) return err(label + "が大きすぎます。", "1兆円以下で入力してください。", opt.field);
+    if (opt.min !== undefined && v < opt.min) return err(opt.minMsg || (label + "は" + opt.min + "以上で入力してください。"), opt.minFix || (opt.min + "以上の整数を入力してください。"), opt.field);
+    return { ok: true, value: v };
+  }
+
+  function mulFloor(w, n, d) { var x = w * n; return (x - (x % d)) / d; }
+  function divRound(a, b) { return Math.floor((2 * a + b) / (2 * b)); } /* 四捨五入（ちょうど5は切り上げ） */
+  function fmtRate(tenths) { return Math.floor(tenths / 10) + "." + (tenths % 10) + "%"; }
+
+  var NOTE_MONTH = "6か月の数え方（暦月か起算日か）は法令に定めがなく、要確認です。「6か月を超えたか」は選択のとおりに扱い、ちょうど6か月は超えない扱いです。";
+  var NOTE_WAGE = "「賃金」に含める範囲（通勤手当・時間外手当など）は一般的な定義がなく、要確認です。入力した金額をそのまま使っています。";
+  var NOTE_YEN = "上限額の円未満の端数は定めがないため、超えない側の切り捨てにしています（要確認）。";
+  var NOTE_WHERE = "確認先：" + WHERE + "。";
+  var NOTE_FORM = "理論年収×料率・最低額・定額・前受けは、支払賃金に連動しない、または上限を超えうる形です。上限制で受け取れるとする公式の記述は見つからなかったため、届出制の手数料表で定めるのが安全です（要確認）。";
+
+  /** ① 上限制の紹介手数料の上限と判定 */
+  function calcCap(i) {
+    var w = intIn(i.wages, "支払賃金", { min: 1, field: "wages", minMsg: "支払賃金が0円では計算できません。", minFix: "1円以上の金額を入力してください。" });
+    if (!w.ok) return w;
+    var irr = intIn(i.irregular, "うち賞与等", { field: "irregular" });
+    if (!irr.ok && !irr.empty) return irr;
+    var irrV = irr.ok ? irr.value : 0;
+    if (irrV > w.value) return err("賞与等が支払賃金を超えています。", "賞与等は支払賃金以下の金額で入力してください。", "irregular");
+    var d = intIn(i.desired, "受け取りたい額", { field: "desired" });
+    if (!d.ok && !d.empty) return d;
+    var rel = intIn(i.related, "関係雇用主から受け取る額", { field: "related" });
+    if (!rel.ok && !rel.empty) return rel;
+    var hasDesired = d.ok || rel.ok;
+    var total = (d.ok ? d.value : 0) + (rel.ok ? rel.value : 0);
+    var exempt = i.tax === "exempt";
+    var over6 = i.over6 === "yes";
+    var indef = i.employment !== "fixed";
+    var rA = exempt ? [103, 1000] : [11, 100];
+    var rB = exempt ? [139, 1000] : [148, 1000];
+    var capA = mulFloor(w.value, rA[0], rA[1]);
+    var capB = null;
+    var basis;
+    if (!over6) basis = "一号";
+    else if (!indef) basis = "二号";
+    else { basis = "三号"; capB = mulFloor(w.value - irrV, rB[0], rB[1]); }
+    var cap = capB !== null && capB > capA ? capB : capA;
+    var adopted = capB !== null && capB > capA ? "B" : "A";
+    var formCaution = i.form && i.form !== "paidWageRate";
+    var over = hasDesired && total > cap;
+    var verdict;
+    if (!hasDesired) verdict = { level: "none", code: "none", title: "受け取りたい額を入れると、上限制に収まるかを判定します。" };
+    else if (i.channel === "notified") verdict = { level: "warn", code: "notified", title: "届出制で受け取る形です。手数料表の届出（様式第3号）が必要です。" };
+    else if (over) verdict = { level: "ng", code: "over", title: "上限制では受け取れません。届出制の手数料表の届出が必要です。" };
+    else if (formCaution) verdict = { level: "warn", code: "formCaution", title: "要確認：金額は上限以内ですが、この形は届出制の手数料表で定めるのが安全です。" };
+    else verdict = { level: "ok", code: "within", title: "上限制に収まります（下の要確認の点を確かめてください）。" };
+    return {
+      ok: true, basis: basis, capA: capA, capB: capB, cap: cap, adopted: adopted,
+      rateA: exempt ? "10.3%" : "11%", rateB: exempt ? "13.9%" : "14.8%",
+      wages: w.value, irregular: irrV, hasDesired: hasDesired, desired: d.ok ? d.value : 0, related: rel.ok ? rel.value : 0,
+      total: total, diff: hasDesired && !over ? cap - total : null, over: over, excess: over ? total - cap : 0,
+      verdict: verdict, formCaution: !!formCaution, channel: i.channel,
+      formNote: NOTE_FORM, confirmNotes: [NOTE_MONTH, NOTE_WAGE, NOTE_YEN, NOTE_WHERE]
+    };
+  }
+
+  /** 求人受付手数料（1件710円、免税660円） */
+  function calcReception(i) {
+    if (i.want !== "yes") return { ok: true, none: true };
+    var limit = i.tax === "exempt" ? 660 : 710;
+    var a = intIn(i.amount, "受付手数料の額", { field: "recvAmount" });
+    if (!a.ok && !a.empty) return a;
+    return { ok: true, limit: limit, amount: a.ok ? a.value : null, over: a.ok && a.value > limit, notifiedCombo: i.channel === "notified" };
+  }
+
+  /** 求職受付手数料（経過措置）：6職業・同一求職者1か月3件分まで */
+  function calcSeekerReception(i) {
+    if (SIX.indexOf(i.occupation) < 0) return { ok: true, allowed: false };
+    var c = intIn(i.count, "受理件数", { min: 1, field: "seekerCount", minMsg: "受理件数が0件では計算できません。", minFix: "1件以上の整数を入力してください。" });
+    if (!c.ok) return c;
+    var unit = i.tax === "exempt" ? 660 : 710;
+    var billable = Math.min(c.value, 3);
+    return { ok: true, allowed: true, unit: unit, count: c.value, billable: billable, fee: unit * billable, overCount: c.value > 3 };
+  }
+
+  /** ② 求職者手数料 */
+  function calcSeeker(i) {
+    var occ = i.occupation;
+    if (!occ || occ === "none") return { ok: true, none: true };
+    var wages6 = intIn(i.wages6m, "就職後6か月以内の賃金", { field: "wages6m" });
+    if (!wages6.ok && !wages6.empty) return wages6;
+    var des = intIn(i.desired, "求職者から受け取りたい額", { field: "seekerDesired" });
+    if (!des.ok && !des.empty) return des;
+    var eligible, why;
+    if (occ === "performer" || occ === "model") { eligible = true; why = "賃金の条件はありません。"; }
+    else if (OCC700.indexOf(occ) >= 0) {
+      if (i.shortContract) {
+        var m = intIn(i.monthlyWage, "月収", { field: "monthlyWage" });
+        if (!m.ok && !m.empty) return m;
+        if (m.empty) eligible = null;
+        else { eligible = m.value * 12 > 7000000; why = "短期の契約：月収" + yenText(m.value) + "×12＝" + yenText(m.value * 12) + (eligible ? "で700万円を超えます。" : "で700万円を超えません。"); }
+      } else {
+        var a = intIn(i.annualWage, "就職後1年の賃金", { field: "annualWage" });
+        if (!a.ok && !a.empty) return a;
+        if (a.empty) eligible = null;
+        else { eligible = a.value > 7000000; why = "就職後1年の賃金" + yenText(a.value) + (eligible ? "は700万円を超えます。" : "は700万円を超えません（ちょうど700万円も対象外）。"); }
+      }
+    } else { eligible = false; why = "求職者から手数料を受け取れる職業（芸能家・モデル・経営管理者・科学技術者・熟練技能者）に当たりません。"; }
+    var cap = null;
+    if (eligible === true && wages6.ok) cap = mulFloor(wages6.value, i.tax === "exempt" ? 103 : 11, i.tax === "exempt" ? 1000 : 100);
+    var over = cap !== null && des.ok && des.value > cap;
+    return {
+      ok: true, occupation: occ, eligible: eligible, why: why || "", cap: cap, desired: des.ok ? des.value : null, over: over,
+      needConfirm: occ !== "other",
+      confirmNotes: ["職業に当たるか（経営管理者・科学技術者・熟練技能者など）は、実施機関の判断です。このツールでは判定せず、要確認です。", "上限は就職後6か月以内に支払われた賃金の" + (i.tax === "exempt" ? "10.3%" : "11%") + "で、14.8%は使えません。賃金の範囲と円未満の扱いも要確認です。", NOTE_WHERE]
+    };
+  }
+
+  /** ③ 第二種特別加入保険料に充てる手数料（支払賃金総額×1000分の5.5） */
+  function calcKaseifu(i) {
+    if (!i.on) return { ok: true, none: true };
+    var w = intIn(i.wagesTotal, "支払賃金の総額", { field: "kasWages" });
+    if (!w.ok) return w;
+    return { ok: true, wages: w.value, cap: mulFloor(w.value, 55, 10000), needTable: i.channel === "notified" };
+  }
+
+  /** ④ 平均手数料率（職種ごと） */
+  function calcAverage(rows) {
+    var out = [], anyActive = false, idx;
+    for (idx = 0; idx < (rows || []).length; idx++) {
+      var r = rows[idx];
+      var name = String(r.name == null ? "" : r.name).replace(/^\s+|\s+$/g, "");
+      var lab = (name || "職種" + (idx + 1)) + "の";
+      if (normalizeNumber(r.jobs) === "" && normalizeNumber(r.fee) === "" && normalizeNumber(r.annual) === "" && normalizeNumber(r.related) === "") continue;
+      anyActive = true;
+      var mode = r.mode === "fixed" || r.mode === "mixed" ? r.mode : "rate";
+      var jobs = intIn(r.jobs, lab + "常用就職件数", { min: 1, field: "row-" + idx, minMsg: lab + "常用就職件数が0件では計算できません。", minFix: "1件以上の整数を入力してください。" });
+      if (!jobs.ok && !jobs.empty) return jobs;
+      var fee = intIn(r.fee, lab + "手数料総額", { field: "row-" + idx });
+      if (!fee.ok && !fee.empty) return fee;
+      var rel = intIn(r.related, lab + "関係雇用主分", { field: "row-" + idx });
+      if (!rel.ok && !rel.empty) return rel;
+      var ann = { ok: false, empty: true };
+      if (mode !== "fixed") {
+        ann = intIn(r.annual, lab + "予定年収総額", { min: 1, field: "row-" + idx, minMsg: lab + "予定年収総額が0円では率を出せません。", minFix: "1円以上の金額を入力してください（定額だけの職種は「全件定額」を選びます）。" });
+        if (!ann.ok && !ann.empty) return ann;
+      }
+      if (fee.ok && rel.ok && rel.value > fee.value) return err(lab + "除外額が手数料総額を超えています。", "関係雇用主分（除く額）は手数料総額以下にしてください。", "row-" + idx);
+      var item = { index: idx, name: name || "職種" + (idx + 1), mode: mode };
+      if (!jobs.ok || !fee.ok || (mode !== "fixed" && !ann.ok)) { item.pending = true; out.push(item); continue; }
+      item.jobs = jobs.value; item.fee = fee.value; item.feeNet = fee.value - (rel.ok ? rel.value : 0);
+      item.listed = jobs.value > 10;
+      if (mode === "fixed") { item.display = "avgFee"; item.avgFee = divRound(item.feeNet, jobs.value); }
+      else { item.display = "rate"; item.annual = ann.value; item.tenths = divRound(item.feeNet * 1000, ann.value); item.rateText = fmtRate(item.tenths); }
+      out.push(item);
+    }
+    if (!anyActive) return { ok: false, empty: true };
+    var done = out.filter(function (x) { return !x.pending; });
+    var pend = out.filter(function (x) { return x.pending; });
+    done = done.map(function (x, k) { x.k = k; return x; }).sort(function (a, b) { return b.jobs - a.jobs || a.k - b.k; });
+    var listedRows = done.filter(function (x) { return x.listed; });
+    var top5 = listedRows, tie = false;
+    if (listedRows.length > 5) {
+      var th = listedRows[4].jobs;
+      top5 = listedRows.filter(function (x) { return x.jobs >= th; });
+      tie = top5.length > 5;
+    }
+    done.forEach(function (x) { x.rank5 = top5.indexOf(x) >= 0; });
+    return { ok: true, rows: done.concat(pend), listed: listedRows.length, top5: top5, tie: tie, pendingCount: pend.length };
+  }
+
+  /** コピー文（要確認と確認先を必ず残す。内部IDは出さない） */
+  function buildCopy(p) {
+    var L = [];
+    var c = p.cap;
+    if (c && c.ok) {
+      L.push("■紹介手数料の上限（" + c.basis + "）");
+      L.push("・" + c.rateA + "側：" + yenText(c.capA) + (c.capB !== null ? "／" + c.rateB + "側：" + yenText(c.capB) : ""));
+      L.push("・上限額：" + yenText(c.cap) + "（円未満切り捨て）");
+      if (c.hasDesired) {
+        L.push("・受け取りたい額（合計）：" + yenText(c.total));
+        L.push(c.over ? "・超過額：" + yenText(c.excess) : "・差額（余裕）：" + yenText(c.diff));
+      }
+      L.push("・判定：" + c.verdict.title);
+      if (c.formCaution) L.push("・" + c.formNote);
+      c.confirmNotes.forEach(function (n) { L.push("・" + n); });
+    }
+    var r = p.reception;
+    if (r && r.ok && !r.none) {
+      L.push("■求人受付手数料");
+      L.push("・上限：" + yenText(r.limit) + "（1件）" + (r.amount !== null ? "／入力：" + yenText(r.amount) + (r.over ? "（上限超過）" : "（上限内）") : ""));
+      if (r.notifiedCombo) L.push("・求人受付手数料と届出制の組合せは、法律上想定されていないとされています（要確認）。");
+    }
+    var s = p.seeker;
+    if (s && s.ok && !s.none) {
+      L.push("■求職者手数料（" + (OCC_NAME[s.occupation] || "") + "）");
+      L.push("・" + (s.eligible === null ? "賃金の条件は入力待ちです。" : s.eligible ? "受け取れる条件に当てはまります。" : "受け取れません。") + (s.why ? s.why : ""));
+      if (s.cap !== null) L.push("・上限：" + yenText(s.cap) + (s.over ? "（希望額が上限を超えています）" : ""));
+      if (s.eligible !== false) s.confirmNotes.forEach(function (n) { L.push("・" + n); });
+    }
+    var sr = p.seekerReception;
+    if (sr && sr.ok && sr.allowed) {
+      L.push("■求職受付手数料（経過措置）");
+      L.push("・" + yenText(sr.unit) + "×" + sr.billable + "件＝" + yenText(sr.fee) + (sr.overCount ? "（受理" + sr.count + "件のうち、1か月3件分が限度です）" : ""));
+    }
+    var k = p.kaseifu;
+    if (k && k.ok && !k.none) {
+      L.push("■第二種特別加入保険料に充てる手数料（別枠）");
+      L.push("・上限：" + yenText(k.cap) + "（支払賃金総額" + yenText(k.wages) + "×1000分の5.5）" + (k.needTable ? "。届出制では手数料表への明記が条件です。" : ""));
+    }
+    var a = p.average;
+    if (a && a.ok) {
+      var any = a.rows.filter(function (x) { return !x.pending; });
+      if (any.length) {
+        L.push("■平均手数料率（手数料総額÷予定年収総額）");
+        any.forEach(function (x) {
+          var val = x.display === "avgFee" ? "平均手数料額 " + yenText(x.avgFee) : x.rateText;
+          L.push("・" + x.name + "：常用就職" + x.jobs + "件 " + val + "／" + (!x.listed ? "掲載不要（10件以下）" : x.rank5 ? "掲載対象" : "上位5職種に入らず対象外"));
+        });
+        if (a.tie) L.push("・5位と同件数の職種を全部表示しています。同順位の扱いは要確認です。");
+        L.push("・「1件当たりの平均」は、1件ごとの率を平均する方式もありうるため、要確認です。");
+      }
+    }
+    if (!L.length) return "";
+    L.push("※計算結果は目安です。要確認の点は、" + WHERE + "へ確認してください。");
+    return "【有料職業紹介 手数料の判定（目安）】\n" + L.join("\n");
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, fmt: fmt, yenText: yenText, fmtRate: fmtRate, WHERE: WHERE, OCC_NAME: OCC_NAME,
+    calcCap: calcCap, calcReception: calcReception, calcSeekerReception: calcSeekerReception,
+    calcSeeker: calcSeeker, calcKaseifu: calcKaseifu, calcAverage: calcAverage, buildCopy: buildCopy
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "paid-placement-fee-cap-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var ids = ["tax", "employment", "over6", "wages", "irregular", "form", "channel", "desired", "related", "recv", "recvAmount",
+    "occ", "annualWage", "monthlyWage", "wages6m", "seekerDesired", "seekerCount", "kasWages"];
+  var checks = ["shortContract", "kasOn"];
+  var rows = [{ name: "", jobs: "", fee: "", related: "", annual: "", mode: "rate" }];
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function v(id) { return $(id).value; }
+
+  function save() {
+    try {
+      var o = { rows: rows };
+      ids.forEach(function (i) { o[i] = v(i); });
+      checks.forEach(function (i) { o[i] = $(i).checked; });
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!o) return;
+      ids.forEach(function (i) { if (typeof o[i] === "string") $(i).value = o[i]; });
+      checks.forEach(function (i) { if (typeof o[i] === "boolean") $(i).checked = o[i]; });
+      if (Array.isArray(o.rows) && o.rows.length) rows = o.rows.slice(0, 20).map(function (r) {
+        return { name: String(r.name || ""), jobs: String(r.jobs || ""), fee: String(r.fee || ""), related: String(r.related || ""), annual: String(r.annual || ""), mode: r.mode === "fixed" || r.mode === "mixed" ? r.mode : "rate" };
+      });
+    } catch (e) {}
+  }
+
+  function showErr(errEl, r, scope) {
+    var bad = r && !r.ok && !r.empty;
+    errEl.textContent = bad ? r.error + r.fix : "";
+    errEl.hidden = !bad;
+    (scope || []).forEach(function (id) { var el = $(id); if (el) el.removeAttribute("aria-invalid"); });
+    if (bad && r.field && $(r.field)) $(r.field).setAttribute("aria-invalid", "true");
+  }
+  function notes(title, list) {
+    return '<div class="notes"><h3>' + esc(title) + "</h3><ul>" + list.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>";
+  }
+  function badge(level, text) { return '<div class="badge ' + level + '" role="status">' + esc(text) + "</div>"; }
+  function kv(pairs) { return '<dl class="kv">' + pairs.map(function (p) { return "<dt>" + esc(p[0]) + "</dt><dd>" + esc(p[1]) + "</dd>"; }).join("") + "</dl>"; }
+
+  function renderRows() {
+    var h = "";
+    rows.forEach(function (r, i) {
+      h += '<div class="jobrow" data-i="' + i + '"><div class="head"><span>職種 ' + (i + 1) + "</span>" +
+        (rows.length > 1 ? '<button type="button" class="btn plain" data-del="' + i + '" aria-label="職種' + (i + 1) + 'を削除">削除</button>' : "") + "</div>" +
+        '<div class="field"><label for="r-name-' + i + '">職種名</label><input type="text" id="r-name-' + i + '" data-k="name" value="' + esc(r.name) + '" placeholder="例：介護職" autocomplete="off"></div>' +
+        '<div class="grid2"><div class="field"><label for="r-jobs-' + i + '">常用就職の件数（件）</label><input type="text" id="r-jobs-' + i + '" data-k="jobs" inputmode="numeric" value="' + esc(r.jobs) + '" placeholder="例：20" autocomplete="off"></div>' +
+        '<div class="field"><label for="r-mode-' + i + '">手数料の取り方</label><select id="r-mode-' + i + '" data-k="mode">' +
+        '<option value="rate"' + (r.mode === "rate" ? " selected" : "") + ">率のみ</option>" +
+        '<option value="fixed"' + (r.mode === "fixed" ? " selected" : "") + ">全件定額</option>" +
+        '<option value="mixed"' + (r.mode === "mixed" ? " selected" : "") + ">定額と率の併用</option></select></div></div>" +
+        '<div class="field"><label for="r-fee-' + i + '">求人者から受け取った手数料の総額（円）</label><input type="text" id="r-fee-' + i + '" data-k="fee" inputmode="numeric" value="' + esc(r.fee) + '" placeholder="例：30000000" autocomplete="off" aria-describedby="r-fee-hint-' + i + '"><p class="hint" id="r-fee-hint-' + i + '">求職者から受け取った分は含めません。</p></div>' +
+        '<div class="field"><label for="r-related-' + i + '">うち関係雇用主の区分管理分（任意・円）</label><input type="text" id="r-related-' + i + '" data-k="related" inputmode="numeric" value="' + esc(r.related) + '" placeholder="なければ空欄" autocomplete="off"></div>' +
+        (r.mode === "fixed" ? "" : '<div class="field"><label for="r-annual-' + i + '">予定年収の総額（円）</label><input type="text" id="r-annual-' + i + '" data-k="annual" inputmode="numeric" value="' + esc(r.annual) + '" placeholder="例：100000000" autocomplete="off"></div>') +
+        "</div>";
+    });
+    $("jobrows").innerHTML = h;
+  }
+
+  var last = {};
+
+  function render() {
+    var over6 = v("over6") === "yes", indef = v("employment") !== "fixed";
+    $("irregular-field").hidden = !(over6 && indef);
+    $("wages-label").textContent = over6 ? "6か月間の雇用に係る賃金について支払われた賃金額（円）" : "支払われた賃金の総額（円）";
+    $("recv-amount-field").hidden = v("recv") !== "yes";
+    var occ = v("occ");
+    var is700 = ["manager", "scientist", "skilled"].indexOf(occ) >= 0;
+    var isSix = ["performer", "kaseifu", "haizen", "cook", "model", "mannequin"].indexOf(occ) >= 0;
+    $("seeker-700").hidden = !is700;
+    $("annual-field").hidden = $("shortContract").checked;
+    $("monthly-field").hidden = !$("shortContract").checked;
+    $("seeker-wage6").hidden = occ === "none" || occ === "other" || occ === "kaseifu" || occ === "haizen" || occ === "cook" || occ === "mannequin";
+    $("seeker-recv").hidden = !isSix;
+    $("kas-field").hidden = !$("kasOn").checked;
+
+    /* ① */
+    var capIn = { tax: v("tax"), employment: v("employment"), over6: v("over6"), wages: v("wages"), irregular: over6 && indef ? v("irregular") : "", form: v("form"), channel: v("channel"), desired: v("desired"), related: v("related") };
+    var cap = C.calcCap(capIn);
+    var recv = C.calcReception({ tax: v("tax"), want: v("recv"), amount: v("recvAmount"), channel: v("channel") });
+    var capErr = !cap.ok ? cap : (recv.ok ? null : recv);
+    showErr($("cap-err"), capErr, ["wages", "irregular", "desired", "related", "recvAmount"]);
+    var el = $("cap-result");
+    var h = "";
+    if (cap.ok) {
+      h += badge(cap.verdict.level, cap.verdict.title);
+      h += '<div class="big-label">上限制の上限額（' + esc(cap.basis) + '・税込）</div><div class="big">' + C.yenText(cap.cap) + "</div>";
+      var pairs = [[cap.rateA + "側", C.yenText(cap.capA)]];
+      if (cap.capB !== null) pairs.push([cap.rateB + "側（賞与等を除く）", C.yenText(cap.capB)]);
+      if (cap.capB !== null) pairs.push(["採用する額", (cap.adopted === "A" ? cap.rateA : cap.rateB) + "側（大きい方）"]);
+      if (cap.hasDesired) {
+        pairs.push(["受け取りたい額（合計）", C.yenText(cap.total)]);
+        pairs.push([cap.over ? "超過額" : "上限までの余裕", C.yenText(cap.over ? cap.excess : cap.diff)]);
+      }
+      h += kv(pairs);
+      var nl = [];
+      if (cap.verdict.code === "over") nl.push("上限を超える分は、届出制の手数料表を届け出たうえで、その表のとおりに受け取ります。");
+      if (cap.verdict.code === "notified") nl.push("届出制では、手数料の額と負担する人が明らかな手数料表を届け出ます。上限制の上限（参考）との差は上に表示しています。");
+      if (cap.formCaution) nl.push(cap.formNote);
+      nl = nl.concat(cap.confirmNotes);
+      h += notes("注記", nl);
+      if (recv.ok && !recv.none) {
+        h += '<div class="notes"><h3>求人受付手数料</h3><ul><li>上限は1件' + C.yenText(recv.limit) + "です。" + (recv.amount !== null ? "入力した" + C.yenText(recv.amount) + (recv.over ? "は上限を超えています。" : "は上限内です。") : "") + "</li>" +
+          (recv.notifiedCombo ? "<li>求人受付手数料と届出制の組合せは、法律上想定されていないとされています（要確認）。" + esc(C.WHERE) + "へ確認してください。</li>" : "") + "</ul></div>";
+      }
+      el.innerHTML = h; el.hidden = false;
+    } else if (cap.empty) {
+      el.innerHTML = '<div class="badge none">支払賃金を入れると、上限と判定が出ます。</div>'; el.hidden = false;
+    } else { el.innerHTML = ""; el.hidden = true; }
+
+    /* ② */
+    var seekerIn = { tax: v("tax"), occupation: occ, annualWage: v("annualWage"), shortContract: $("shortContract").checked, monthlyWage: v("monthlyWage"), wages6m: v("wages6m"), desired: v("seekerDesired") };
+    var seeker = C.calcSeeker(seekerIn);
+    var sr = C.calcSeekerReception({ tax: v("tax"), occupation: occ, count: v("seekerCount") });
+    var sErr = !seeker.ok ? seeker : (sr.ok ? null : sr);
+    showErr($("seeker-err"), sErr, ["annualWage", "monthlyWage", "wages6m", "seekerDesired", "seekerCount"]);
+    el = $("seeker-result"); h = "";
+    if (seeker.ok && !seeker.none) {
+      var lvl = seeker.eligible === true ? (seeker.needConfirm ? "warn" : "ok") : seeker.eligible === false ? "ng" : "none";
+      var ttl = seeker.eligible === null ? "賃金を入れると、受け取れるかを判定します。" : seeker.eligible === true ? "賃金の条件は満たします。職業に当たるかは要確認です。" : "求職者からは受け取れません。";
+      h += badge(lvl, ttl);
+      if (seeker.why) h += "<p>" + esc(seeker.why) + "</p>";
+      if (seeker.cap !== null) {
+        h += '<div class="big-label">求職者手数料の上限（就職後6か月以内の賃金×' + (v("tax") === "exempt" ? "10.3" : "11") + '%）</div><div class="big">' + C.yenText(seeker.cap) + "</div>";
+        if (seeker.desired !== null) h += kv([[seeker.over ? "超過額" : "上限までの余裕", C.yenText(Math.abs(seeker.cap - seeker.desired))]]);
+      } else if (seeker.eligible === true) h += '<p class="hint">就職後6か月以内の賃金を入れると、上限額が出ます。</p>';
+      if (seeker.eligible !== false) h += notes("注記（要確認）", seeker.confirmNotes.concat(["求職者手数料を受け取る場合は、手数料表に職業・徴収する旨・額を明示します。徴収は就職後おおむね6か月経過後が適当とされています。"]));
+    }
+    if (sr.ok && sr.allowed) {
+      h += '<div class="notes"><h3>求職受付手数料（経過措置）</h3><ul><li>' + C.yenText(sr.unit) + "×" + sr.billable + "件＝" + C.yenText(sr.fee) + "</li>" +
+        (sr.overCount ? "<li>受理が" + sr.count + "件のため、同じ求職者の1か月3件分が限度で、4件目以降は受け取れません。</li>" : "") +
+        (v("channel") === "notified" ? "<li>届出制を使う場合の組合せは要確認です。" + esc(C.WHERE) + "へ確認してください。</li>" : "") + "</ul></div>";
+    }
+    el.innerHTML = h; el.hidden = !h;
+
+    /* ③ */
+    var kas = C.calcKaseifu({ on: $("kasOn").checked, wagesTotal: v("kasWages"), channel: v("channel") });
+    showErr($("kas-err"), kas, ["kasWages"]);
+    el = $("kas-result"); h = "";
+    if (kas.ok && !kas.none) {
+      h += '<div class="big-label">第二種特別加入保険料に充てる手数料の上限（紹介手数料とは別枠）</div><div class="big">' + C.yenText(kas.cap) + "</div>";
+      h += kv([["計算", C.yenText(kas.wages) + "×1000分の5.5"]]);
+      var kn = ["上限制では別表に基づき、賃金支払日以降に求人者から受け取ります。"];
+      kn.push(kas.needTable ? "届出制では、手数料表に「第二種特別加入保険料に充てるべき手数料を徴収する旨及び額」を明記することが条件です（定めがないと変更命令の対象になりえます）。" : "届出制を使う場合は、手数料表にこの手数料を徴収する旨と額（支払賃金の1000分の5.5以下）を明記することが条件です。");
+      if (cap.ok) kn.push("上の紹介手数料の上限" + C.yenText(cap.cap) + "とは別に受け取れます。");
+      h += notes("注記", kn.concat([NOTE_WAGE_COPY, "確認先：" + C.WHERE + "。"]));
+    }
+    el.innerHTML = h; el.hidden = !h;
+
+    /* ④ */
+    var avg = C.calcAverage(rows);
+    showErr($("avg-err"), avg, []);
+    el = $("avg-result"); h = "";
+    if (!avg.ok && !avg.empty) {
+      el.hidden = true; el.innerHTML = "";
+    } else if (avg.ok) {
+      var done = avg.rows.filter(function (x) { return !x.pending; });
+      if (done.length) {
+        h += '<ul class="avglist">';
+        done.forEach(function (x) {
+          var val = x.display === "avgFee" ? "平均手数料額 " + C.yenText(x.avgFee) : "平均手数料率 " + x.rateText;
+          var tag = !x.listed ? '<span class="tag sub">掲載不要（10件以下）</span>' : x.rank5 ? '<span class="tag ok">掲載対象</span>' : '<span class="tag sub">上位5職種に入らない</span>';
+          h += '<li><div class="avg-top"><strong>' + esc(x.name) + "</strong>" + tag + '</div><div class="avg-sub">常用就職 ' + x.jobs + "件｜" + esc(val) + "</div></li>";
+        });
+        h += "</ul>";
+        var an = ["求人者から受け取った手数料の総額（関係雇用主の区分管理分と求職者分を除く）÷予定年収の総額を、小数第2位で四捨五入しています。", "全件を定額で受け取っている職種は平均手数料額、定額と率を併用している職種は率で表示します。"];
+        if (avg.tie) an.unshift("5位と同じ件数の職種を全部表示しています。同順位の扱いは公式資料に定めがなく、要確認です。");
+        an.push("規則の「1件当たりの平均」という表現から、1件ごとの率を平均する方式もありうるため、算定方法は要確認です。");
+        an.push("掲載は、事業報告（毎年4月30日まで）の提出後すみやかに、人材サービス総合サイトで行います。常用就職は4か月以上の有期または無期の就職です。");
+        an.push("確認先：" + C.WHERE + "。");
+        h += notes("注記（要確認）", an);
+        if (avg.pendingCount) h += '<p class="hint">未入力の職種が' + avg.pendingCount + "つあります。</p>";
+      } else h += '<div class="badge none">件数・手数料総額・予定年収の総額を入れると、率と掲載要否が出ます。</div>';
+      el.innerHTML = h; el.hidden = false;
+    } else { el.innerHTML = ""; el.hidden = true; }
+
+    last = { cap: cap, reception: recv, seeker: seeker, seekerReception: sr, kaseifu: kas, average: avg };
+    var txt = C.buildCopy(last);
+    $("copy").disabled = !txt;
+    save();
+  }
+  var NOTE_WAGE_COPY = "「賃金」に含める範囲は一般的な定義がなく、要確認です。入力した金額をそのまま使っています。";
+
+  $("jobrows").addEventListener("input", function (e) {
+    var t = e.target, row = t.closest && t.closest(".jobrow");
+    if (!row || !t.getAttribute("data-k")) return;
+    rows[Number(row.getAttribute("data-i"))][t.getAttribute("data-k")] = t.value;
+    render();
+  });
+  $("jobrows").addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.getAttribute && t.getAttribute("data-k") === "mode") { renderRows(); render(); }
+  });
+  $("jobrows").addEventListener("click", function (e) {
+    var d = e.target.getAttribute && e.target.getAttribute("data-del");
+    if (d === null || d === undefined) return;
+    rows.splice(Number(d), 1);
+    if (!rows.length) rows = [{ name: "", jobs: "", fee: "", related: "", annual: "", mode: "rate" }];
+    renderRows(); render();
+  });
+  $("addrow").addEventListener("click", function () {
+    if (rows.length >= 20) return;
+    rows.push({ name: "", jobs: "", fee: "", related: "", annual: "", mode: "rate" });
+    renderRows(); render();
+    var f = $("r-name-" + (rows.length - 1)); if (f) f.focus();
+  });
+
+  $("copy").addEventListener("click", function () {
+    var text = C.buildCopy(last);
+    function done() { $("copy-state").textContent = "コピーしました。"; setTimeout(function () { $("copy-state").textContent = ""; }, 1800); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  ids.concat(checks).forEach(function (i) {
+    $(i).addEventListener("input", render);
+    $(i).addEventListener("change", render);
+  });
+  load();
+  renderRows();
+  render();
+})();
+</script>
+</body>
+</html>
