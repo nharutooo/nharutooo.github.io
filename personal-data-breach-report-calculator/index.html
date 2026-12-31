@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>個人情報漏えいの報告要否・期限判定｜1000人・番号法・確報（無料）</title>
+<meta name="description" content="個人情報漏えいでPPCへの報告が要るかを判定。民間1,000人・自治体100人・マイナンバー100人の基準、速報3〜5日・確報30日／60日の期限、本人通知、委託先の免除、報告先までまとめて確認できます。">
+<link rel="canonical" href="https://nhonyx.com/personal-data-breach-report-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="個人情報漏えいの報告要否・期限判定｜1000人・番号法・確報（無料）">
+<meta property="og:description" content="個人情報漏えいでPPCへの報告が要るかを判定。民間1,000人・自治体100人・マイナンバー100人の基準、速報3〜5日・確報30日／60日の期限、本人通知、委託先の免除、報告先までまとめて確認できます。">
+<meta property="og:url" content="https://nhonyx.com/personal-data-breach-report-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #8a5300; --warn-bg: #fff4e0; --warn-line: #e8b86a; --ok-bg: #eef3f8; --mute-bg: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f2c26b; --warn-bg: #33291a; --warn-line: #6b5426; --ok-bg: #232a33; --mute-bg: #262b31;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 12px; }
+  .jump { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 14px; }
+  .step-h { font-size: 18px; line-height: 1.4; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  .num { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 15px; font-weight: 700; }
+  .field { margin-bottom: 14px; }
+  .field[hidden], .sub[hidden], .err[hidden], .chk[hidden] { display: none; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], input[type="date"], select, textarea {
+    width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 8px;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .chk { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 400; font-size: 15px; margin: 0; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+  .sub { border-left: 3px solid var(--line); padding-left: 14px; margin: 0 0 14px 2px; }
+  .known-row { margin-bottom: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; }
+  .known-row .top { display: flex; gap: 10px; align-items: center; }
+  .known-row input[type="date"] { flex: 1 1 auto; }
+  .btn { font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; border: 1px solid var(--accent); background: var(--card); color: var(--accent); }
+  .btn.plain { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  details.more { margin: 8px 0 0; }
+  details.more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-size: 15px; }
+
+  /* 結果 */
+  #results { margin-top: 18px; scroll-margin-top: 8px; }
+  .res-head { font-size: 20px; margin: 0 0 8px; }
+  .placeholder { color: var(--sub); background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); padding: 18px; margin: 0; }
+  .rcw { margin-bottom: 14px; }
+  .rc { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--sub); border-radius: var(--radius); padding: 16px 18px; }
+  .rc.s-report { border-left-color: var(--accent); }
+  .rc.s-check { border-left-color: var(--warn-line); }
+  .rc h3 { margin: 0; font-size: 14px; color: var(--sub); font-weight: 600; line-height: 1.4; }
+  .rc .st { margin: 4px 0 8px; font-size: 22px; font-weight: 700; line-height: 1.4; }
+  .rc .its { margin: 0 0 8px; color: var(--sub); font-size: 15px; }
+  .due { background: var(--accent-weak); border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
+  .due .t { font-size: 14px; color: var(--sub); }
+  .due .d { font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+  .due .r { font-size: 16px; font-weight: 600; }
+  .due.over .r { color: var(--err); }
+  .dls { margin: 8px 0; padding: 0; list-style: none; }
+  .dls li { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 6px; font-size: 15px; }
+  .dls li.em { border-color: var(--accent); background: var(--accent-weak); }
+  .dls .tag { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent); margin-right: 6px; }
+  .quick { margin: 6px 0 0; font-size: 15px; }
+  .dt { white-space: nowrap; }
+  .roll { margin: 4px 0 0; font-size: 14px; color: var(--sub); }
+  .chkbox { border: 2px solid var(--err); border-radius: 12px; padding: 10px 14px; margin: 8px 0 12px; background: var(--card); }
+  .chkbox h4 { margin: 0 0 4px; font-size: 15px; color: var(--err); }
+  .chkbox ul { margin: 4px 0; padding-left: 1.2em; font-size: 15px; }
+  .chkbox li { margin: 4px 0; }
+  .chkbox .who { font-size: 14px; color: var(--sub); }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin-bottom: 12px; }
+  .panel h3 { margin: 0 0 6px; font-size: 17px; }
+  .panel p { margin: 6px 0; font-size: 15px; }
+  .panel .lawn { font-weight: 700; }
+  .copyrow { margin: 12px 0; }
+  .notes { background: var(--mute-bg); border-radius: 12px; padding: 4px 14px; margin: 8px 0 0; font-size: 14px; color: var(--sub); }
+  .notes summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  .notes p, .notes li { margin: 6px 0; }
+  .notes a { color: inherit; display: inline-block; padding: 4px 0; }
+
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; }
+  .text a { color: var(--accent); display: inline-block; padding: 4px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 10px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .text th { background: var(--mute-bg); }
+  .text td:first-child, .text th:first-child { white-space: nowrap; }
+  .related-tools, .source-links { margin: 28px 0 32px; }
+  .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 24px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .related-tools h3 { font-size: 17px; margin: 18px 0 4px; }
+  .related-tools li, .source-links li { margin: 8px 0; padding: 4px 0; }
+  .related-tools a, .source-links a { color: var(--accent); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .two { grid-template-columns: 1fr; }
+    .rc .st { font-size: 20px; }
+    .due .d { font-size: 23px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "個人情報漏えいの報告要否・期限判定｜1000人・番号法・確報（無料）",
+   "description": "個人情報漏えいでPPCへの報告が要るかを判定。民間1,000人・自治体100人・マイナンバー100人の基準、速報3〜5日・確報30日／60日の期限、本人通知、委託先の免除、報告先までまとめて確認できます。",
+   "url": "https://nhonyx.com/personal-data-breach-report-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "民間で1,000人ちょうどの漏えいは報告が必要ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "人数だけが理由なら、1,000人ちょうどは対象外で、1,001人から4号に当たります。確定できないときは最大見込みで判定します。ただし、要配慮個人情報を含む、不正の目的がある、カード番号などの財産的被害のおそれがある場合は、人数にかかわらず報告対象です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "速報と確報はいつまでに出せばよいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "速報は知った後速やかに、目安は概ね3〜5日以内です。確報は知った日を1日目として30日目まで（不正の目的を含むと60日目まで）です。末日が土日・祝日・年末年始なら、連休明けの最初の開庁日になります。速報の時点で全ての項目を報告できれば、速報と確報を兼ねられます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "委託先として漏えいを知ったら、自分で報告しなくてよいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "委託元へ、把握している事項を速やかに（概ね3〜5日以内）通知すれば、委託先自身の報告義務と本人通知の義務は免除されます。委託元は、遅くとも通知を受けた日に知ったものとして、自分で報告します。番号法にも同様の免除があり、このツールは個情法と別に判定します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "マイナンバーが含まれる場合は、別に報告が必要ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "個人情報保護法と番号法は別々に判定します。民間の給与システムのマイナンバーが101人分漏えいした場合は、個情法は対象外でも、番号法の「100人超」に当たり報告が必要です。双方に当たる場合は、PPCの報告フォームで一括して報告できます。対象外でも、番号法では報告するよう努めるとされています。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "本人への通知はいつ、どうすればよいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "報告対象事態を知ったら、状況に応じて速やかに本人へ通知します。日数の目安はありません。連絡先がなく通知が困難なときは、事案の公表や、問合せ窓口の設置・公表で代えられます。複数の連絡手段があるなら、郵送が届かないだけでは直ちに困難とはいえません。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>個人情報漏えい 報告要否・速報確報の期限 判定</h1>
+  <p class="lead">個人情報の漏えい・滅失・毀損を知ったときに、個人情報保護委員会（PPC）への報告が必要か、速報と確報はいつまでかを、個人情報保護法と番号法の両方で判定します。入力すると、その場で結果が下に出ます。</p>
+  <a class="jump" href="#results">判定結果へ移動 ↓</a>
+
+  <form id="form" class="tool" onsubmit="return false" autocomplete="off">
+
+  <section class="card" aria-labelledby="s1">
+    <h2 class="step-h" id="s1"><span class="num">1</span>あなたの立場</h2>
+    <div class="field">
+      <label for="role">事案が起きた組織</label>
+      <select id="role">
+        <option value="A">民間の事業者（会社等）</option>
+        <option value="B">国・独立行政法人等</option>
+        <option value="C">自治体の機関（議会除く）</option>
+        <option value="D">自治体病院・公立大学等</option>
+        <option value="E">別表第2法人</option>
+        <option value="F">地方議会</option>
+      </select>
+      <p class="hint" id="role-hint"></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s2">
+    <h2 class="step-h" id="s2"><span class="num">2</span>何が起きたか</h2>
+    <div class="field">
+      <label for="kind">事案の種類</label>
+      <select id="kind">
+        <option value="leak">漏えい（誤送信・紛失・流出）</option>
+        <option value="loss">滅失（なくなった・消えた）</option>
+        <option value="damage">毀損（壊れた・使えない）</option>
+      </select>
+    </div>
+    <div class="field" id="f-recovered">
+      <label for="recovered">回収の状況</label>
+      <select id="recovered">
+        <option value="no">回収していない</option>
+        <option value="unknown">回収したが閲覧は不明</option>
+        <option value="yes">閲覧前に全回収を確認</option>
+      </select>
+      <p class="hint">誤送信先が見ないまま削除したことなどを確認できた場合だけ「確認」を選びます。</p>
+    </div>
+    <div class="field" id="f-backup" hidden>
+      <label for="backup">同じデータの保管</label>
+      <select id="backup">
+        <option value="no">同じデータは他にない</option>
+        <option value="yes">同じデータが他にある</option>
+      </select>
+    </div>
+    <div class="field" id="f-trace" hidden>
+      <label for="trace">外部への流出・窃取の痕跡</label>
+      <select id="trace">
+        <option value="none">痕跡なし</option>
+        <option value="yes">痕跡あり（C&amp;C通信等）</option>
+        <option value="unknown">調査中で不明</option>
+      </select>
+      <p class="hint">ランサムウェアなどでは、データを持ち出された痕跡があれば漏えいのおそれにも当たります。</p>
+    </div>
+    <div class="field">
+      <label for="sensitive">要配慮個人情報</label>
+      <select id="sensitive">
+        <option value="no">含まない</option>
+        <option value="yes">含む（健診結果・病歴・障害など）</option>
+        <option value="unknown">含むか不明</option>
+      </select>
+      <p class="hint">1件でも含まれていれば、人数にかかわらず報告対象です。</p>
+    </div>
+    <div class="field" id="f-jorei" hidden>
+      <label for="jorei">条例要配慮個人情報（自治体の機関のみ）</label>
+      <select id="jorei">
+        <option value="none">含まない</option>
+        <option value="defined">含む（条例に定めあり）</option>
+        <option value="undefined">含む（条例に定めなし）</option>
+        <option value="unknown">含むか・定めが不明</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="finance">漏えいした情報（財産的被害のおそれ）</label>
+      <select id="finance">
+        <option value="none">住所・電話・メール等のみ</option>
+        <option value="card">カード番号を含む</option>
+        <option value="idpw">決済・送金サービスのID＋PW</option>
+        <option value="bankpw">口座情報＋ネット銀行のPW</option>
+        <option value="card4">カード下4桁＋有効期限のみ</option>
+        <option value="bank">銀行口座情報のみ</option>
+        <option value="other">上のいずれでもない・不明</option>
+      </select>
+      <p class="hint">例示にない情報や、下4桁だけなどの境目は「要確認」として、期限つきで表示します。</p>
+    </div>
+    <div class="field">
+      <label for="fraud">不正の目的</label>
+      <select id="fraud">
+        <option value="no">不正の目的ではない</option>
+        <option value="yes">不正の目的がある</option>
+        <option value="unknown">調査中で不明</option>
+      </select>
+      <p class="hint">不正アクセス・不正持ち出し・盗難など、不正の目的で行われた（おそれを含む）場合です。誤送信・紛失は「ではない」です。</p>
+    </div>
+    <div class="field" id="f-fraudKnown" hidden>
+      <label for="fraudKnown">不正の目的と分かった日（あとから分かった場合だけ）</label>
+      <input type="date" id="fraudKnown" aria-describedby="e-fraudKnown">
+      <p class="hint">最初に知った日より後に分かったときだけ入れます。3つの期限を並べて表示します。</p>
+      <p class="err" id="e-fraudKnown" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s3">
+    <h2 class="step-h" id="s3"><span class="num">3</span>人数と暗号化</h2>
+    <div class="two">
+      <div class="field">
+        <label for="countFixed">確定した本人の数</label>
+        <input type="text" id="countFixed" inputmode="numeric" placeholder="例：1200" aria-describedby="e-countFixed">
+        <p class="err" id="e-countFixed" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="countMax">最大見込みの本人の数</label>
+        <input type="text" id="countMax" inputmode="numeric" placeholder="例：1500" aria-describedby="e-countMax">
+        <p class="err" id="e-countMax" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="hint" style="margin-top:-6px;margin-bottom:12px">どちらか一方でも判定できます。確定できないときは最大見込みで判定します。</p>
+    <div class="field" id="f-crossedKnown" hidden>
+      <label for="crossedKnown">人数が基準を超えたと分かった日（あとから分かった場合だけ）</label>
+      <input type="date" id="crossedKnown" aria-describedby="e-crossedKnown">
+      <p class="hint">最初は基準以下と思っていて、途中で超えたと分かったときだけ入れます。</p>
+      <p class="err" id="e-crossedKnown" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <span class="lab">高度な暗号化等の措置</span>
+      <label class="chk"><input type="checkbox" id="enc-used">暗号化などの措置を講じていた</label>
+      <div class="sub" id="enc-list" hidden>
+        <p class="hint" style="margin-top:0">3つとも確認できたときだけ、報告の対象から外れます。1つでも不明なら外しません。</p>
+        <label class="chk"><input type="checkbox" class="enc-c" id="enc-1">推奨される暗号技術（電子政府推奨暗号リスト等）を使っている</label>
+        <label class="chk"><input type="checkbox" class="enc-c" id="enc-2">適切に実装・運用されている（鍵の長さ・設定に不備がない）</label>
+        <label class="chk"><input type="checkbox" class="enc-c" id="enc-3">鍵を適切に管理している（漏えいした情報とは別に保管など）</label>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s4">
+    <h2 class="step-h" id="s4"><span class="num">4</span>マイナンバー</h2>
+    <div class="field">
+      <label for="mn-has">マイナンバー（個人番号）</label>
+      <select id="mn-has">
+        <option value="no">含まない</option>
+        <option value="yes">含む</option>
+        <option value="unknown">含むか不明</option>
+      </select>
+    </div>
+    <div id="mn-box" class="sub" hidden>
+      <div class="field">
+        <label for="mn-system">情報システムの区分</label>
+        <select id="mn-system" aria-describedby="e-mn-system">
+          <option value="private">民間の給与・税務等の事務</option>
+          <option value="ro">個人番号利用事務のシステム</option>
+          <option value="i">情報提供ネットワーク関係</option>
+          <option value="ha">行政機関等の関係事務システム</option>
+          <option value="health">健康保険組合等のシステム</option>
+          <option value="unknown">区分が分からない</option>
+        </select>
+        <p class="hint">民間の給与・源泉徴収などのシステムは、システム区分としては対象外です（人数などで別に判定します）。「行政機関等の関係事務システム」は、国・自治体の機関、またはその委託先だけが選べます。</p>
+        <p class="err" id="e-mn-system" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="mn-fraud">不正の目的（番号法）</label>
+        <select id="mn-fraud">
+          <option value="no">不正の目的ではない</option>
+          <option value="yes">不正の目的がある</option>
+        </select>
+        <p class="hint">上の「不正の目的」と同じ事案なら自動でそろえます。</p>
+      </div>
+      <div class="field">
+        <label for="mn-public">不特定多数の閲覧</label>
+        <select id="mn-public">
+          <option value="no">閲覧される状態ではない</option>
+          <option value="yes">不特定多数が閲覧できた</option>
+        </select>
+        <p class="hint">電磁的方法で、特定個人情報が不特定多数の人に閲覧できる状態だったかです。</p>
+      </div>
+      <div class="field">
+        <label for="mn-count">マイナンバーを含む本人の数</label>
+        <input type="text" id="mn-count" inputmode="numeric" placeholder="例：101" aria-describedby="e-mn-count">
+        <p class="hint">100人ちょうどは対象外、101人から対象です。</p>
+        <p class="err" id="e-mn-count" role="alert" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s5">
+    <h2 class="step-h" id="s5"><span class="num">5</span>委託関係</h2>
+    <div class="field">
+      <label for="en-type">委託の関係</label>
+      <select id="en-type">
+        <option value="none">委託関係なし</option>
+        <option value="principal">自分は委託元</option>
+        <option value="contractor">自分は委託先</option>
+      </select>
+    </div>
+    <div id="en-principal" class="sub" hidden>
+      <div class="field">
+        <label for="en-received">委託先から通知を受けた日</label>
+        <input type="date" id="en-received" aria-describedby="e-receivedOn">
+        <p class="hint">委託元が「知った」のは、遅くとも委託先から通知を受けた日です。それより前に知っていれば、下の知った日に入れてください。</p>
+        <p class="err" id="e-receivedOn" role="alert" hidden></p>
+      </div>
+    </div>
+    <div id="en-contractor" class="sub" hidden>
+      <div class="field">
+        <label for="en-notified">委託元へ通知した日（まだなら空）</label>
+        <input type="date" id="en-notified" aria-describedby="e-notifiedOn">
+        <p class="hint">把握している事項を委託元へ速やかに（概ね3〜5日以内）通知すれば、委託先の報告義務・本人通知が免除されます。</p>
+        <p class="err" id="e-notifiedOn" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-mnNotified" hidden>
+        <label for="en-mnNotified">番号法の委託元へ通知した日（空なら上と同じ）</label>
+        <input type="date" id="en-mnNotified" aria-describedby="e-mnNotifiedOn">
+        <p class="err" id="e-mnNotifiedOn" role="alert" hidden></p>
+      </div>
+    </div>
+    <label class="chk" id="f-sub" hidden><input type="checkbox" id="en-sub">再委託先・多重下請けが関わっている</label>
+  </section>
+
+  <section class="card" aria-labelledby="s6">
+    <h2 class="step-h" id="s6"><span class="num">6</span>知った日・業種・連絡先</h2>
+    <div class="field">
+      <span class="lab">知った日の候補（わかる日をすべて）</span>
+      <p class="hint" style="margin-top:-2px;margin-bottom:8px">社内のいずれかの部署が知った日が「知った日」です。複数入れると、いちばん古い日を使います。</p>
+      <div id="known-rows"></div>
+      <button type="button" class="btn plain" id="add-known">＋ 候補日を追加</button>
+    </div>
+    <div class="field">
+      <label for="industry">事業の業種（権限委任）</label>
+      <select id="industry">
+        <option value="none">権限委任の対象ではない</option>
+        <option value="finance">金融（金融庁所管）</option>
+        <option value="telecom">電気通信・放送</option>
+        <option value="realty">宅建・マンション管理</option>
+        <option value="other">その他の委任業種・不明</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="emp">漏えいしたのは雇用管理情報・株主情報</label>
+    </div>
+    <div class="field">
+      <label for="contact">本人の連絡先</label>
+      <select id="contact">
+        <option value="has">連絡先を把握している</option>
+        <option value="none">連絡先を把握していない</option>
+        <option value="returned">連絡先はあるが届かない</option>
+      </select>
+    </div>
+    <details class="more">
+      <summary>祝日の手入力（祝日データにない年の期限用）</summary>
+      <div class="field">
+        <label for="holidays">追加する祝日（1行に1日、または「,」区切り）</label>
+        <textarea id="holidays" placeholder="例：2028-01-10"></textarea>
+        <p class="hint">祝日データは2027年分まで収録しています。2028年以降の期限は、ここに祝日を入れると反映して仮計算します。</p>
+      </div>
+    </details>
+  </section>
+  </form>
+
+  <section id="results" aria-labelledby="res-h">
+    <h2 class="res-head" id="res-h">判定結果</h2>
+    <div id="result-body" aria-live="polite"></div>
+    <div class="copyrow"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「あなたの立場」を選びます。民間の事業者は1,000人超、国・自治体の機関は100人超が人数の基準です。</li>
+      <li>何が起きたか、本人の数、マイナンバーの有無、委託関係を選びます。人数は確定値と最大見込みのどちらか一方でも判定できます。</li>
+      <li>知った日を入れます。複数の部署が別々の日に知った場合は、候補をすべて入れると、いちばん古い日から数えます。</li>
+      <li>下に、個人情報保護法と番号法の判定、速報の目安、確報の期限、本人通知、報告先が出ます。「結果をコピー」で社内共有用の文章にできます。</li>
+    </ol>
+    <p>入力例：民間の会社で、顧客のメールアドレス1,001人分が設定ミスで閲覧できる状態だったと2026年12月1日に知った場合、人数が1,000人を超えるため「4号」で報告対象になり、速報の目安は12月3日〜12月5日、確報の期限は2027年1月4日（月）と表示されます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>報告が必要になるのは、漏えい・滅失・毀損のうち、次のいずれかに当たる「報告対象事態」です。個人情報保護法施行規則7条（民間）と43条（国・自治体の機関）が根拠です。</p>
+    <table>
+      <tr><th>号</th><th>内容</th></tr>
+      <tr><td>1号</td><td>要配慮個人情報を含む（1件でも）</td></tr>
+      <tr><td>2号</td><td>不正に利用されると財産的被害が生じるおそれ（カード番号など）</td></tr>
+      <tr><td>3号</td><td>不正の目的をもって行われたおそれ（不正アクセス・不正持ち出しなど）</td></tr>
+      <tr><td>4号</td><td>本人の数が、民間は1,000人超、国・自治体の機関は100人超</td></tr>
+      <tr><td>5号</td><td>条例要配慮個人情報（自治体の機関のみ）</td></tr>
+    </table>
+    <p>高度な暗号化などの措置が講じられていれば全ての号から外れます。誤送信先が見る前に全て回収できた漏えい、同じデータが他にある滅失・毀損も、原則として対象になりません。マイナンバーを含む場合は、番号法の規則（システム区分・不正目的・不特定多数の閲覧・100人超）で別に判定し、双方に当たれば両方の報告が必要です。</p>
+    <p>期限は、速報が「知った後速やかに」（目安は概ね3〜5日以内）、確報が知った日を1日目として30日目（不正の目的を含むと60日目）です。土日・祝日も数え、末日が土日・祝日・12月29日〜1月3日なら、連休明けの最初の開庁日になります。</p>
+    <p>計算例：要配慮個人情報1件を2026年12月1日に知った場合、30日目は12月30日（年末年始）なので、確報の期限は2027年1月4日（月）です。不正アクセスを2026年11月5日に知った場合は、60日目の2027年1月3日（日）が年末年始のため、2027年1月4日（月）になります。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この判定は目安です。個別の事案の法的な判断は、PPCの資料・窓口、必要に応じて専門家に確認してください。</li>
+      <li>速報の3〜5日は法定の日数ではなく目安で、数え方も公式に明記がありません。このツールは、知った日を1日目とした3日目〜5日目を示し、休日の繰延はしません。</li>
+      <li>途中で不正の目的と分かった場合、人数が途中で基準を超えた場合の起算日は、公式資料に明記がありません。複数の期限を並べ、いちばん早いものを強調しています。</li>
+      <li>財産的被害のおそれ、高度な暗号化の要件、再委託の連鎖、健康保険組合のシステム区分などは判断が分かれるため、「要確認」として確認先つきで表示します。要確認のときも「報告義務なし」とは言い切らず、該当する場合の期限を出します。</li>
+      <li>期限を過ぎても、報告の義務がなくなるわけではありません。速やかに報告してください。</li>
+      <li>令和8年改正法（令和8年法律第56号）は、本体の施行日が未定で、委員会規則も未制定のため、判定には使っていません。</li>
+      <li>祝日は内閣府のデータ（2027年分まで）を使っています。2028年以降の期限は仮計算です。権限委任の一覧は年度ごとに更新されるため、報告先の官庁で確認してください。</li>
+      <li>入力した内容は、お使いの端末のブラウザの中だけで計算し、保存も送信もしません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>民間で1,000人ちょうどの漏えいは報告が必要ですか？</h3>
+    <p>人数だけが理由なら、1,000人ちょうどは対象外で、1,001人から4号に当たります。確定できないときは最大見込みで判定します。ただし、要配慮個人情報を含む、不正の目的がある、カード番号などの財産的被害のおそれがある場合は、人数にかかわらず報告対象です。</p>
+    <h3>速報と確報はいつまでに出せばよいですか？</h3>
+    <p>速報は知った後速やかに、目安は概ね3〜5日以内です。確報は知った日を1日目として30日目まで（不正の目的を含むと60日目まで）です。末日が土日・祝日・年末年始なら、連休明けの最初の開庁日になります。速報の時点で全ての項目を報告できれば、速報と確報を兼ねられます。</p>
+    <h3>委託先として漏えいを知ったら、自分で報告しなくてよいですか？</h3>
+    <p>委託元へ、把握している事項を速やかに（概ね3〜5日以内）通知すれば、委託先自身の報告義務と本人通知の義務は免除されます。委託元は、遅くとも通知を受けた日に知ったものとして、自分で報告します。番号法にも同様の免除があり、このツールは個情法と別に判定します。</p>
+    <h3>マイナンバーが含まれる場合は、別に報告が必要ですか？</h3>
+    <p>個人情報保護法と番号法は別々に判定します。民間の給与システムのマイナンバーが101人分漏えいした場合は、個情法は対象外でも、番号法の「100人超」に当たり報告が必要です。双方に当たる場合は、PPCの報告フォームで一括して報告できます。対象外でも、番号法では報告するよう努めるとされています。</p>
+    <h3>本人への通知はいつ、どうすればよいですか？</h3>
+    <p>報告対象事態を知ったら、状況に応じて速やかに本人へ通知します。日数の目安はありません。連絡先がなく通知が困難なときは、事案の公表や、問合せ窓口の設置・公表で代えられます。複数の連絡手段があるなら、郵送が届かないだけでは直ちに困難とはいえません。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「仕事・事業・税金」の分野で、あわせて確認されることの多い計算・判定ツールです。カテゴリ全体の一覧は<a href="/category-work/">仕事・事業・税金カテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/stress-check-obligation-calculator/">ストレスチェック義務化の判定｜50人未満2028年・対象者・集団分析</a>：事業場ごとの人数を入れるだけで、ストレスチェックの義務の時期（50人未満は2028年4月）、労基署報告の要否、受検対象者、集団分析の10人判定、次回期限と面接指導の目安日まで一括判定。</li>
+      <li><a href="/overtime-36-agreement-limit-calculator/">36協定 上限計算｜特別条項・平均80時間・今月あと何時間</a>：36協定の時間外労働の上限を月別に一括判定。特別条項、2〜6か月平均80時間、今月あと何時間か、面接指導の目安まで計算します。</li>
+      <li><a href="/freelance-act-calculator/">フリーランス法 判定計算｜支払期日60日・解除30日前の予告（無料）</a>：フリーランス法の対象判定、支払期日の上限、1か月・6か月の段階別の義務、解除・不更新の予告期限を日付で計算。</li>
+      <li><a href="/labor-insurance-annual-renewal-calculator/">労働保険 年度更新 計算｜確定・概算・延納を一度に（無料）</a>：労働保険の年度更新を計算。確定保険料・概算保険料・延納3期の金額と納期限まで1画面で。</li>
+      <li><a href="/toriteki-act-calculator/">取適法の対象判定・支払期日60日・遅延利息を計算（無料）</a>：取適法（旧下請法）の対象か、支払期日の60日目は何日か、遅延利息までを1画面で計算します。</li>
+    </ul>
+    <h3>関連する解説記事</h3>
+    <ul>
+      <li><a href="/guides/guide-deadline-calculation-mistakes/">期限・期日の計算で間違えやすい点｜通知期限・時効・更新期限</a></li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの判定ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://www.ppc.go.jp/personalinfo/legal/leakAction" rel="noopener" target="_blank">個人情報保護委員会 漏えい等の対応とお役立ち資料（報告フォーム・共通様式）</a></li>
+      <li><a href="https://www.ppc.go.jp/personalinfo/legal/guidelines_tsusoku/" rel="noopener" target="_blank">個人情報保護委員会 ガイドライン（通則編）</a></li>
+      <li><a href="https://www.ppc.go.jp/personalinfo/faq/APPI_QA/" rel="noopener" target="_blank">個人情報保護委員会 ガイドライン Q&amp;A</a></li>
+      <li><a href="https://www.ppc.go.jp/legal/policy/my_number_guideline_jigyosha/" rel="noopener" target="_blank">個人情報保護委員会 特定個人情報の適正な取扱いに関するガイドライン（事業者編）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/415AC0000000057" rel="noopener" target="_blank">個人情報の保護に関する法律（e-Gov法令検索）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 設定値（年度や制度の更新で変わるもの。ここだけ直せば足りる） ---------- */
+  var CONFIG = {
+    /* 祝日データ（内閣府「国民の祝日」CSV。2022〜2027年を収録。2028年分は2027年2月ごろ掲載予定） */
+    holidayFrom: 2022,
+    holidayTo: 2027,
+    holidays: "2022-01-01,2022-01-10,2022-02-11,2022-02-23,2022-03-21,2022-04-29,2022-05-03,2022-05-04,2022-05-05,2022-07-18,2022-08-11,2022-09-19,2022-09-23,2022-10-10,2022-11-03,2022-11-23,2023-01-01,2023-01-02,2023-01-09,2023-02-11,2023-02-23,2023-03-21,2023-04-29,2023-05-03,2023-05-04,2023-05-05,2023-07-17,2023-08-11,2023-09-18,2023-09-23,2023-10-09,2023-11-03,2023-11-23,2024-01-01,2024-01-08,2024-02-11,2024-02-12,2024-02-23,2024-03-20,2024-04-29,2024-05-03,2024-05-04,2024-05-05,2024-05-06,2024-07-15,2024-08-11,2024-08-12,2024-09-16,2024-09-22,2024-09-23,2024-10-14,2024-11-03,2024-11-04,2024-11-23,2025-01-01,2025-01-13,2025-02-11,2025-02-23,2025-02-24,2025-03-20,2025-04-29,2025-05-03,2025-05-04,2025-05-05,2025-05-06,2025-07-21,2025-08-11,2025-09-15,2025-09-23,2025-10-13,2025-11-03,2025-11-23,2025-11-24,2026-01-01,2026-01-12,2026-02-11,2026-02-23,2026-03-20,2026-04-29,2026-05-03,2026-05-04,2026-05-05,2026-05-06,2026-07-20,2026-08-11,2026-09-21,2026-09-22,2026-09-23,2026-10-12,2026-11-03,2026-11-23,2027-01-01,2027-01-11,2027-02-11,2027-02-23,2027-03-21,2027-03-22,2027-04-29,2027-05-03,2027-05-04,2027-05-05,2027-07-19,2027-08-11,2027-09-20,2027-09-23,2027-10-11,2027-11-03,2027-11-23",
+    /* 権限委任の対象業種（簡略版一覧R8の例。一覧は年度ごとに更新される） */
+    delegations: {
+      finance: "金融庁・財務局等（事業所管大臣への権限委任）",
+      telecom: "総合通信局等（電気通信業・放送業の権限委任）",
+      realty: "地方整備局等（宅地建物取引業・マンション管理業の権限委任）"
+    },
+    /* 令和8年改正法（令和8年法律第56号）。本体の施行日は未定・委員会規則は未制定。現行の判定には使わない */
+    reform: { lawNo: "令和8年法律第56号", promulgated: "2026-07-17", penaltyEffective: "2027-01-17", mainEffective: null }
+  };
+  var PPC = "PPC 漏えい等報告窓口";
+  var HOLSET = {};
+  CONFIG.holidays.split(",").forEach(function (d) { if (d) HOLSET[d] = true; });
+
+  var ITEM_APPI = { 1: "1号（要配慮個人情報）", 2: "2号（財産的被害のおそれ）", 3: "3号（不正の目的）", 4: "4号（人数が基準超え）", 5: "5号（条例要配慮）" };
+  var ITEM_MN = { 1: "1号（情報システム）", 2: "2号（不正の目的）", 3: "3号（不特定多数の閲覧）", 4: "4号（本人が100人超）" };
+
+  /* ---------- 文字・日付の基本 ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,、]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function toDay(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function fromDay(n) {
+    var dt = new Date(n * 86400000);
+    return dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate());
+  }
+  function dowOf(n) { return (n + 4) % 7; } /* 0=日 … 6=土（1970-01-01 は木） */
+  /* 日付を読む。成功 {ok,day,iso}／空 {empty}／失敗 {error,fix} */
+  function parseDate(s) {
+    var t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    t = t.replace(/\s/g, "").replace(/[‐-―−ー－]/g, "-").replace(/[／]/g, "/");
+    if (t === "") return { empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t);
+    var bad = { error: "日付として読み取れません。", fix: "2026-11-05 または 2026/11/5 の形で入力してください。" };
+    if (!m) return bad;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return bad;
+    var n = toDay(y, mo, d);
+    if (fromDay(n) !== y + "-" + pad(mo) + "-" + pad(d)) return { error: "存在しない日付です（" + y + "年" + mo + "月" + d + "日）。", fix: "月の日数を確認して入力し直してください。" };
+    return { ok: true, day: n, iso: fromDay(n) };
+  }
+  function fmtDate(iso) {
+    var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!p) return String(iso);
+    var n = toDay(+p[1], +p[2], +p[3]);
+    return +p[1] + "年" + +p[2] + "月" + +p[3] + "日（" + "日月火水木金土".charAt(dowOf(n)) + "）";
+  }
+  function fmtShort(iso) {
+    var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+    if (!p) return String(iso);
+    var n = toDay(+p[1], +p[2], +p[3]);
+    return +p[2] + "/" + +p[3] + "（" + "日月火水木金土".charAt(dowOf(n)) + "）";
+  }
+
+  function fmtRange(a, b) {
+    var pa = /^(\d{4})-/.exec(a), pb = /^(\d{4})-/.exec(b);
+    return fmtDate(a) + "〜" + (pa && pb && pa[1] === pb[1] ? fmtShort(b) : fmtDate(b));
+  }
+
+  /* ---------- 人数 ---------- */
+  function parseCount(s, label) {
+    var t = norm(s);
+    if (t === "") return { empty: true };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { error: label + "として読み取れません。", fix: "数字で入力してください（例：1200）。" };
+    if (/\./.test(t)) return { error: "小数は使えません。", fix: label + "は整数で入力してください。" };
+    var v = Number(t);
+    if (v < 1) return { error: v === 0 ? "0人は使えません。" : "負の数は使えません。", fix: "1以上の整数で入力してください。" };
+    if (v > 1000000000) return { error: "大きすぎます。", fix: "10億以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /* ---------- 祝日・期限 ---------- */
+  function parseExtraHolidays(s) {
+    var out = {}, t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    var re = /(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/g, m;
+    while ((m = re.exec(t))) {
+      var n = toDay(+m[1], +m[2], +m[3]);
+      out[fromDay(n)] = true;
+    }
+    return out;
+  }
+  function isYearEnd(iso) { var md = iso.slice(5); return md >= "12-29" || md <= "01-03"; }
+  /* 末日が休みなら、連休明け最初の開庁日へ（行政機関の休日に関する法律2条）。祝日データのない年は unknown を立てる */
+  function rollToOpenDay(day, extra) {
+    var unknown = false, d = day;
+    for (var guard = 0; guard < 400; guard++) {
+      var iso = fromDay(d), y = +iso.slice(0, 4);
+      if (y < CONFIG.holidayFrom || y > CONFIG.holidayTo) unknown = true;
+      var w = dowOf(d);
+      var closed = w === 0 || w === 6 || isYearEnd(iso) || HOLSET[iso] || (extra && extra[iso]);
+      if (!closed) break;
+      d++;
+    }
+    return { day: d, iso: fromDay(d), unknown: unknown };
+  }
+
+  function entry(key, label, base, days, extra) {
+    var raw = base + days - 1;
+    var r = rollToOpenDay(raw, extra);
+    return { key: key, label: label, base: fromDay(base), days: days, raw: fromDay(raw), date: r.iso, _day: r.day, rolled: r.day !== raw, unknown: r.unknown, emphasized: false };
+  }
+  function finishDeadlines(list, today) {
+    var best = 0, i;
+    for (i = 1; i < list.length; i++) if (list[i]._day < list[best]._day) best = i;
+    var unknown = false;
+    for (i = 0; i < list.length; i++) { list[i].emphasized = i === best; if (list[i].unknown) unknown = true; list[i].remain = list[i]._day - today; }
+    var due = list[best];
+    var out = list.map(function (d) { var c = {}; for (var k in d) if (k !== "_day") c[k] = d[k]; return c; });
+    return { deadlines: out, due: due.date, days: due.days, raw: due.raw, rolled: due.rolled, remain: due._day - today, overdue: due._day < today, unknown: unknown };
+  }
+
+  function exemptOf(type, notified, known, sub) {
+    if (type !== "contractor") return null;
+    var until = fromDay(known + 4);
+    if (sub) {
+      /* 再委託・多重下請けが関わる場合は、免除と断定しない（要確認） */
+      if (notified == null) return { kind: "sub", until: until };
+      return { kind: "sub", day: notified - known + 1, until: until, on: fromDay(notified) };
+    }
+    if (notified == null) return { kind: "pending", until: until };
+    var n = notified - known + 1;
+    return { kind: n <= 5 ? "exempt" : "late", day: n, until: until, on: fromDay(notified) };
+  }
+  function noticeOf(status, exempt, contact) {
+    if (status === "report" || status === "check") {
+      if (exempt && exempt.kind === "exempt") return { kind: "exempt", conditional: false };
+      var k = contact === "none" ? "substitute" : contact === "returned" ? "retry" : "required";
+      return { kind: k, conditional: status === "check" };
+    }
+    return { kind: "none", conditional: false };
+  }
+
+  /* ---------- 判定の本体 ---------- */
+  function judge(inp) {
+    inp = inp || {};
+    var role = inp.role || "A";
+    var errors = {}, cautions = [], hasErr = false;
+    function setErr(key, e) { if (!errors[key]) { errors[key] = e; hasErr = true; } }
+    function caution(code, text, where) { for (var i = 0; i < cautions.length; i++) if (cautions[i].code === code) return; cautions.push({ code: code, text: text, where: where || PPC }); }
+
+    var tdp = parseDate(inp.today);
+    var today = tdp.ok ? tdp.day : Math.floor(Date.now() / 86400000);
+    var mnIn = inp.mn || {}, en = inp.entrust || {};
+    var mnHas = mnIn.has || "no";
+
+    caution("reform-note", "令和8年改正法（" + CONFIG.reform.lawNo + "）は、本体の施行日が未定で、本人通知の例外などを定める委員会規則も未制定です。この判定は現行の法令・ガイドラインで行い、改正内容は使っていません。罰則関係は" + fmtDate(CONFIG.reform.penaltyEffective) + "施行の予定です。", PPC + "（公式の最新情報）");
+
+    /* 議会：個情法の対象外。番号法もこのツールでは判定しない */
+    if (role === "F") {
+      caution("F-note", "地方議会は個人情報保護法の義務の対象外で、議会の自律的な対応に委ねられます（法2条11項・行政機関等編2）。番号法の報告についても、このツールでは判定しません。", "議会事務局・PPC");
+      return {
+        ok: true, role: role, out: true, cautions: cautions, known: null, holidayUnknown: false,
+        appi: { status: "out", items: [], checks: [], deadlines: [], notice: { kind: "none", conditional: false }, exempt: null },
+        mynumber: mnHas === "no" ? null : { status: "out", items: [], checks: [], deadlines: [], notice: { kind: "none", conditional: false }, exempt: null },
+        dest: { appi: null, mynumber: null, extra: [] }
+      };
+    }
+
+    var isPublic = role === "B" || role === "C";
+    var threshold = isPublic ? 100 : 1000;
+
+    /* 入力の検査 */
+    var cf = parseCount(inp.countFixed, "人数"), cm = parseCount(inp.countMax, "最大見込みの人数");
+    if (cf.error) setErr("countFixed", cf);
+    if (cm.error) setErr("countMax", cm);
+    if (cf.ok && cm.ok && cm.value < cf.value) setErr("countMax", { error: "最大見込みが確定している人数より小さくなっています。", fix: "最大見込みは確定した人数以上にしてください。" });
+    var mc = { empty: true };
+    if (mnHas !== "no") { mc = parseCount(mnIn.count, "マイナンバーを含む本人の数"); if (mc.error) setErr("mn-count", mc); }
+    if (mnHas !== "no" && mnIn.system === "ha" && !(isPublic || en.type === "contractor")) setErr("mn-system", { error: "「行政機関等の個人番号関係事務のシステム」は、国・自治体の機関か、その委託先だけが選べます。", fix: "別のシステム区分を選んでください。" });
+
+    var cands = [], rows = inp.known || [], i;
+    for (i = 0; i < rows.length; i++) {
+      var p = parseDate(rows[i].date);
+      if (p.empty) continue;
+      if (!p.ok) { setErr("known-" + i, p); continue; }
+      if (p.day > today) { setErr("known-" + i, { error: "知った日が今日より後になっています。", fix: "今日以前の日付を入力してください。" }); continue; }
+      if (!rows[i].excluded) cands.push(p.day);
+    }
+    var rec = null;
+    if (en.type === "principal") {
+      var rp = parseDate(en.receivedOn);
+      if (rp.error) setErr("receivedOn", rp);
+      else if (rp.ok) { if (rp.day > today) setErr("receivedOn", { error: "通知を受けた日が今日より後になっています。", fix: "今日以前の日付を入力してください。" }); else { rec = rp.day; cands.push(rp.day); } }
+    }
+    var known = null;
+    for (i = 0; i < cands.length; i++) if (known === null || cands[i] < known) known = cands[i];
+
+    var nIn = Math.max(cf.ok ? cf.value : 0, cm.ok ? cm.value : 0);
+    var fkDay = null, ckDay = null, notified = null, mnNotified = null;
+    if (known !== null) {
+      if (inp.fraud === "yes") {
+        var fp = parseDate(inp.fraudKnown);
+        if (fp.error) setErr("fraudKnown", fp);
+        else if (fp.ok) { if (fp.day < known) setErr("fraudKnown", { error: "不正の目的と分かった日が、知った日より前になっています。", fix: "知った日（候補の最古）以降の日付を入力してください。" }); else if (fp.day > today) setErr("fraudKnown", { error: "不正の目的と分かった日が今日より後になっています。", fix: "今日以前の日付を入力してください。" }); else fkDay = fp.day; }
+      }
+      if (nIn > threshold) {
+        var cp = parseDate(inp.crossedKnown);
+        if (cp.error) setErr("crossedKnown", cp);
+        else if (cp.ok) { if (cp.day < known) setErr("crossedKnown", { error: "人数が基準を超えたと分かった日が、知った日より前になっています。", fix: "知った日（候補の最古）以降の日付を入力してください。" }); else if (cp.day > today) setErr("crossedKnown", { error: "人数が基準を超えたと分かった日が今日より後になっています。", fix: "今日以前の日付を入力してください。" }); else ckDay = cp.day; }
+      }
+      if (en.type === "contractor") {
+        var np = parseDate(en.notifiedOn);
+        if (np.error) setErr("notifiedOn", np);
+        else if (np.ok) { if (np.day < known) setErr("notifiedOn", { error: "委託元へ通知した日が、知った日より前になっています。", fix: "知った日（候補の最古）以降の日付を入力してください。" }); else if (np.day > today) setErr("notifiedOn", { error: "委託元へ通知した日が今日より後になっています。", fix: "今日以前の日付を入力してください。" }); else notified = np.day; }
+        var mp = parseDate(en.mnNotifiedOn);
+        if (mp.error) setErr("mnNotifiedOn", mp);
+        else if (mp.ok) { if (mp.day < known) setErr("mnNotifiedOn", { error: "委託元へ通知した日が、知った日より前になっています。", fix: "知った日（候補の最古）以降の日付を入力してください。" }); else if (mp.day > today) setErr("mnNotifiedOn", { error: "委託元へ通知した日が今日より後になっています。", fix: "今日以前の日付を入力してください。" }); else mnNotified = mp.day; }
+      }
+    }
+    if (hasErr) {
+      var first = null; for (var k in errors) { first = errors[k]; break; }
+      return { ok: false, error: first.error, fix: first.fix, errors: errors };
+    }
+    if (known === null || (cf.empty && cm.empty)) return { ok: false, empty: true };
+
+    var extra = parseExtraHolidays(inp.holidaysExtra);
+
+    /* 漏えい等に当たるか */
+    var kind = inp.kind || "leak", leak = true, reason = null;
+    if (kind === "leak") {
+      if (inp.recovered === "yes") { leak = false; reason = "recovered"; }
+      else if (inp.recovered === "unknown") caution("recovered-unknown", "回収したが、第三者が閲覧していないことを確認できていないため、漏えい（またはそのおそれ）として判定しています。誤送信先の削除確認やアクセスログの確認ができれば、非該当になる場合があります（Q&A Q6-2）。");
+    } else if (inp.backup === "yes") {
+      if (inp.trace === "yes") caution("trace-yes", "外部への通信や窃取の痕跡があるため、漏えいのおそれがあるものとして判定しています。痕跡の内容によっては判断が変わるため、確認してください（GL3-5-3-1 ※4、Q&A Q6-17）。");
+      else { leak = false; reason = "backup"; if (inp.trace === "unknown") caution("trace-unknown", "同じデータが他に保管されているため滅失・毀損としては非該当ですが、窃取の痕跡の有無が調査中です。痕跡があれば漏えいのおそれとして判定が変わります。"); }
+    }
+    if (inp.enc === "ok") { leak = false; if (!reason) reason = "encrypted"; }
+    else if (inp.enc === "unclear" && leak) caution("enc-unclear", "高度な暗号化等の要件（推奨される暗号技術・適切な実装・鍵の管理）を1つでも確認できない場合は、除外せずに判定します。要件を満たしていると確認できれば、報告は不要です（Q&A Q6-19）。");
+
+    /* 個情法 */
+    var items = [], checks = [];
+    if (leak) {
+      if (inp.sensitive === "yes") items.push(1);
+      else if (inp.sensitive === "unknown") { checks.push({ code: 1, reason: "要配慮個人情報（健診結果・病歴・障害など）が含まれるか分かっていません。" }); caution("sensitive-unknown", "要配慮個人情報が含まれるか不明です。含まれていれば1号に該当し、人数にかかわらず報告対象になります。"); }
+      var fin = inp.finance || "none";
+      if (fin === "card" || fin === "idpw" || fin === "bankpw") items.push(2);
+      else if (fin === "card4" || fin === "bank" || fin === "other") { checks.push({ code: 2, reason: fin === "card4" ? "カード番号の下4桁と有効期限のみで、直ちには2号に当たらないとされる例ですが、他の情報と組み合わさると該当し得ます。" : fin === "bank" ? "銀行口座情報のみの場合は、直ちには2号に当たらないとされますが、不正に利用されるおそれがあるかを確認してください。" : "例示にない情報のため、財産的被害のおそれがあるかを確認してください。" }); caution("finance-check", "財産的被害のおそれ（2号）に当たるかは、情報の内容で判断が分かれます。ここでは「該当するものとして準備する」安全側で、期限つきで表示しています。", PPC); }
+      if (inp.fraud === "yes") items.push(3);
+      else if (inp.fraud === "unknown") { checks.push({ code: 3, reason: "不正の目的による行為か、調査中で分かっていません。該当すれば3号で、確報は60日になります。" }); caution("fraud-unknown", "不正の目的（不正アクセス・不正持ち出しなど）によるものか調査中です。3号に当たる場合、確報の期限は60日目になります。"); }
+      if (nIn > threshold) items.push(4);
+      if (role === "C") {
+        if (inp.jorei === "defined") items.push(5);
+        else if (inp.jorei === "unknown") { checks.push({ code: 5, reason: "条例で要配慮個人情報と定められた情報か、分かっていません。" }); caution("jorei-unknown", "条例要配慮個人情報（5号）の内容は、各団体の条例で決まります。条例を所管する部署に確認してください。", "条例所管課・PPC"); }
+      }
+    }
+    if (known !== null && cands.length > 1) {
+      var distinct = {}; cands.forEach(function (c) { distinct[c] = 1; });
+      if (Object.keys(distinct).length > 1) caution("known-multi", "知った日の候補が複数あるため、最も古い日（" + fmtDate(fromDay(known)) + "）を起算日にしています。「知った時点」の事実認定は事案ごとの判断になるため、迷う場合は確認してください。");
+    }
+    var statusA = !leak ? "exclude" : items.length ? "report" : checks.length ? "check" : "none";
+
+    function buildAppi() {
+      var dls = [], hasFraud = items.indexOf(3) >= 0;
+      var useCross = items.indexOf(4) >= 0 && ckDay !== null && ckDay > known;
+      var pre = useCross ? "当初の知った日から" : "知った日から";
+      if (hasFraud) {
+        if (fkDay !== null && fkDay > known) {
+          var nonFraud = items.filter(function (x) { return x !== 3; }).length > 0;
+          if (nonFraud) dls.push(entry("known30", "当初の知った日から30日（3号以外の号）", known, 30, extra));
+          dls.push(entry("fraudKnown", "不正の目的と分かった日から60日", fkDay, 60, extra));
+          dls.push(entry("known60", "当初の知った日から60日", known, 60, extra));
+          caution("fraud-multi", "途中で不正の目的と分かった場合の60日の起算日は、公式資料に明記がありません。そのため3つの期限をすべて表示し、最も早いものを強調しています。");
+        } else dls.push(entry("known", "知った日から60日（不正の目的を含む）", known, 60, extra));
+      } else {
+        dls.push(entry("known", pre + "30日", known, 30, extra));
+        for (var c = 0; c < checks.length; c++) if (checks[c].code === 3) dls.push(entry("known60", "不正の目的に当たる場合は60日", known, 60, extra));
+      }
+      if (useCross) {
+        dls.push(entry("crossed", "人数が基準を超えたと分かった日から" + (hasFraud ? 60 : 30) + "日", ckDay, hasFraud ? 60 : 30, extra));
+        caution("crossed-multi", "人数が途中で基準を超えた場合の起算日は、公式資料に「超えた時点で該当」とあるだけで明記がありません。そのため2つの期限を並べ、最も早い（当初の知った日から数えた）期限を強調しています。");
+      }
+      return finishDeadlines(dls, today);
+    }
+    var appi = { status: statusA, items: items, checks: checks, threshold: threshold, n: nIn, excludeReason: reason };
+    if (statusA === "report" || statusA === "check") {
+      var f = buildAppi();
+      appi.deadlines = f.deadlines; appi.due = f.due; appi.days = f.days; appi.remain = f.remain; appi.overdue = f.overdue; appi.rolled = f.rolled; appi.raw = f.raw; appi.holidayUnknown = f.unknown;
+    } else { appi.deadlines = []; }
+    appi.quick = { from: fromDay(known + 2), to: fromDay(known + 4) };
+    appi.exempt = exemptOf(en.type, notified, known, en.subcontract);
+    appi.notice = noticeOf(statusA, appi.exempt, inp.contact);
+    if (nIn > threshold && cf.ok && cm.ok && cm.value > threshold && cf.value <= threshold) caution("count-max", "確定した人数は基準以下ですが、最大見込みが基準を超えるため、最大見込みで判定しています（GL3-5-3-1(4)）。");
+    if (statusA === "report" || statusA === "check") {
+      caution("quick-count", "速報の「3〜5日」は法定の日数ではなく目安で、数え方も公式に明記がありません。ここでは知った日を1日目として3日目〜5日目を示し、休日の繰延はしていません（安全側）。", PPC);
+      if (isPublic) caution("public-notice-exception", "国・自治体の機関は、保有個人情報に法78条1項各号の不開示情報が含まれる場合などに、本人通知を要しない例外があります（法68条2項2号）。", PPC);
+    }
+
+    /* 番号法（個情法とは別に判定する） */
+    var mynumber = null;
+    if (mnHas !== "no") {
+      var mItems = [], mChecks = [];
+      if (!leak) mynumber = { status: "exclude", items: [], checks: [], deadlines: [], excludeReason: reason, exempt: null, notice: { kind: "none", conditional: false } };
+      else {
+        var sys = mnIn.system || "private";
+        if (sys === "i" || sys === "ro" || sys === "ha") mItems.push(1);
+        else if (sys === "unknown") { mChecks.push({ code: 1, reason: "情報システムの区分（規則2条1号）が分かっていません。" }); caution("mn-system-unknown", "番号法の報告対象（規則2条1号）に当たる情報システムか不明です。当たる場合は、人数にかかわらず1号で報告対象です。", PPC); }
+        else if (sys === "health") { mChecks.push({ code: 1, reason: "健康保険組合などのシステムが規則2条1号ロ（個人番号利用事務のシステム）に当たるか、公式に明示がありません。" }); caution("mn-health", "健康保険組合などのシステムが番号法の報告対象システムに当たるかは、公式に明示がなく要確認です。健保組合は、個情法の報告に加え、所管の地方厚生（支）局にも報告します。", "PPC・地方厚生（支）局"); }
+        if (mnIn.fraud === "yes") mItems.push(2);
+        if (mnIn.publicView === "yes") mItems.push(3);
+        if (mc.ok && mc.value > 100) mItems.push(4);
+        if (mnHas === "unknown") { mChecks.push({ code: 0, reason: "マイナンバー（個人番号）を含むかどうかが分かっていません。" }); caution("mn-has-unknown", "マイナンバーを含むか不明のため、含むものとして番号法の判定を表示しています。含まないと確認できれば、番号法の報告は不要です。"); }
+        var st = mItems.length ? "report" : mChecks.length ? "check" : mc.empty ? "pending" : "effort";
+        mynumber = { status: st, items: mItems, checks: mChecks, count: mc.ok ? mc.value : null, threshold: 100, deadlines: [] };
+        if (st === "report" || st === "check") {
+          var md = mItems.indexOf(2) >= 0 ? 60 : 30;
+          var mf = finishDeadlines([entry("known", "知った日から" + md + "日", known, md, extra)], today);
+          mynumber.deadlines = mf.deadlines; mynumber.due = mf.due; mynumber.days = mf.days; mynumber.remain = mf.remain; mynumber.overdue = mf.overdue; mynumber.rolled = mf.rolled; mynumber.raw = mf.raw; mynumber.holidayUnknown = mf.unknown;
+        }
+        mynumber.quick = { from: fromDay(known + 2), to: fromDay(known + 4) };
+        mynumber.exempt = exemptOf(en.type, mnNotified !== null ? mnNotified : notified, known, en.subcontract);
+        mynumber.notice = noticeOf(st, mynumber.exempt, inp.contact);
+      }
+    }
+    if (appi.status === "report" && mynumber && mynumber.status === "report") caution("both-report", "個情法と番号法の双方に当たります。それぞれ報告が必要ですが、PPCの報告フォームで一括して報告できます（Q&A Q6-28）。");
+    if (en.subcontract && en.type !== "none") caution("subcontract", "再委託・多重下請けの場合は、直接の委託元へ通知します。最終の委託元の報告義務や、通知の連鎖の扱いは公式資料に明記がなく要確認です。", PPC);
+    var subcontract = !!(en.subcontract && en.type !== "none");
+    [["個情法", appi.exempt], ["番号法", mynumber && mynumber.exempt]].forEach(function (x) {
+      if (x[1] && x[1].kind === "late") caution("exempt-late-" + x[0], x[0] + "：委託元への通知が、知った日から" + x[1].day + "日目です。「概ね3〜5日以内」の目安を過ぎているため、免除になるかは要確認です。免除と決めつけず、自分の報告も準備してください。");
+    });
+
+    /* 報告先 */
+    var dest = { appi: null, mynumber: null, extra: [] };
+    if (isPublic) dest.appi = { code: "ppc-public", name: "PPC 報告フォーム（行政機関等用）" };
+    else if (!inp.industry || inp.industry === "none" || inp.empOrShare) dest.appi = { code: "ppc-private", name: "PPC 報告フォーム（個人データ用）" };
+    else if (CONFIG.delegations[inp.industry]) dest.appi = { code: "delegated", name: CONFIG.delegations[inp.industry] };
+    else dest.appi = { code: "delegated-check", name: "権限委任の対象業種かを一覧で確認（対象外ならPPC）" };
+    if (mynumber && mynumber.status !== "exclude") dest.mynumber = { code: "ppc-mn", name: "PPC 報告フォーム（マイナンバー用）。個情法と一括して報告できます" };
+    if (mynumber && mnIn.system === "health") dest.extra.push("健康保険組合：所管の地方厚生（支）局にも速やかに報告");
+
+    var holidayUnknown = !!(appi.holidayUnknown || (mynumber && mynumber.holidayUnknown));
+    if (holidayUnknown) caution("holiday-unknown", "期限の計算に、祝日データ（内閣府CSV：" + CONFIG.holidayFrom + "〜" + CONFIG.holidayTo + "年）にない年の日付が含まれます。土日と年末年始だけで仮計算しているため、祝日を確認してください（下の「祝日の手入力」で追加できます）。", "内閣府「国民の祝日」");
+    return {
+      ok: true, role: role, out: false, subcontract: subcontract, appi: appi, mynumber: mynumber, dest: dest, cautions: cautions,
+      known: { date: fromDay(known), received: rec !== null ? fromDay(rec) : null, count: cands.length },
+      holidayUnknown: holidayUnknown, today: fromDay(today)
+    };
+  }
+
+  /* ---------- 結果の文章（画面とコピーで共通） ---------- */
+  function itemsText(node, law) {
+    var names = law === "mn" ? ITEM_MN : ITEM_APPI;
+    return node.items.map(function (x) { return names[x]; }).join("・");
+  }
+  function remainText(n) {
+    if (n === 0) return "今日が期限です";
+    return n > 0 ? "残り" + n + "日" : "期限を" + (-n) + "日過ぎています";
+  }
+  function statusHeadline(node, law) {
+    var lawName = law === "mn" ? "番号法" : "個人情報保護法";
+    switch (node.status) {
+      case "report": return lawName + "：報告が必要です（" + node.items.map(function (x) { return x + "号"; }).join("・") + "）";
+      case "check": return lawName + "：要確認（該当する場合は報告が必要です）";
+      case "none": return lawName + "：報告義務はありません（任意で報告できます）";
+      case "effort": return lawName + "：報告義務はありません（報告するよう努めます）";
+      case "exclude": return lawName + "：報告対象になりません（" + ({ recovered: "閲覧前に全て回収を確認", backup: "同じデータが他に保管されている", encrypted: "高度な暗号化等の措置" }[node.excludeReason] || "除外条件に該当") + "）";
+      case "pending": return lawName + "：マイナンバーを含む本人の数を入れると判定します";
+      case "out": return lawName + "：このツールでは判定しません";
+    }
+    return "";
+  }
+  var NOTICE_TEXT = {
+    required: "本人への通知が必要です。事態の状況に応じて速やかに、文書・メール・電話などで本人に直接知らせます。",
+    substitute: "本人への通知が必要ですが、連絡先がなく困難な場合は、代替措置（事案の公表、または問合せ窓口の設置・公表）をとります。",
+    retry: "住所と電話などの連絡手段があるため、郵送が届かなくても直ちに通知が困難とはいえません。電話など別の手段で通知します。",
+    exempt: "委託元へ通知済みのため、委託先の本人通知も免除されます。",
+    none: "報告対象ではないため、法令上の本人通知の義務は生じません。"
+  };
+  function exemptText(ex, lawName) {
+    if (!ex) return "";
+    if (ex.kind === "sub") return lawName + "：再委託・多重下請けが関わるため、免除になるとは言い切れません（要確認）。直接の委託元へ通知し、最終の委託元の義務はPPC（漏えい等報告窓口）に確認してください。自分の報告・本人通知も準備してください。";
+    if (ex.kind === "exempt") return lawName + "：知った日から" + ex.day + "日目（" + fmtDate(ex.on) + "）に委託元へ通知済みのため、委託先の報告・本人通知は免除されます。";
+    if (ex.kind === "late") return lawName + "：委託元への通知が知った日から" + ex.day + "日目（" + fmtDate(ex.on) + "）で、目安の3〜5日を過ぎています。免除になるかは要確認です。";
+    return lawName + "：委託元へ、把握している事項を速やかに（概ね3〜5日以内、" + fmtDate(ex.until) + "まで）通知すれば、委託先の報告・本人通知は免除されます。";
+  }
+  function summaryText(r) {
+    if (!r || !r.ok) return "";
+    var L = [];
+    L.push("個人情報漏えいの報告要否・期限（判定の目安）");
+    if (r.known) L.push("知った日（採用）：" + fmtDate(r.known.date));
+    [["appi", "個人情報保護法"], ["mynumber", "番号法"]].forEach(function (x) {
+      var n = r[x[0]]; if (!n) return;
+      L.push("");
+      L.push("■ " + statusHeadline(n, x[0] === "mynumber" ? "mn" : "appi"));
+      if (n.status === "report") L.push("該当：" + itemsText(n, x[0] === "mynumber" ? "mn" : "appi"));
+      if (n.due) {
+        L.push("確報の期限：" + fmtDate(n.due) + "（" + remainText(n.remain) + "）");
+        if (n.deadlines.length > 1) n.deadlines.forEach(function (d) { L.push("  ・" + d.label + "：" + fmtDate(d.date) + (d.emphasized ? "（最も早い）" : "")); });
+        L.push("速報の目安：" + fmtRange(n.quick.from, n.quick.to) + "（知った日を1日目として3〜5日目）");
+      }
+      (n.checks || []).forEach(function (c) { L.push("要確認：" + c.reason); });
+      if (n.exempt) L.push(exemptText(n.exempt, x[1]));
+      if (n.notice && n.notice.kind !== "none") L.push("本人通知：" + (n.notice.conditional ? "（該当する場合）" : "") + NOTICE_TEXT[n.notice.kind]);
+    });
+    if (r.dest && r.dest.appi) L.push("", "報告先：" + r.dest.appi.name + (r.dest.mynumber ? " ／ " + r.dest.mynumber.name : ""));
+    r.cautions.forEach(function (c) { if (c.code !== "reform-note") L.push("注：" + c.text + "（確認先：" + c.where + "）"); });
+    L.push("", "※目安です。個別の判断はPPCの資料・窓口で確認してください。（nhonyx.com）");
+    return L.join("\n");
+  }
+
+  return {
+    CONFIG: CONFIG, judge: judge, fmtDate: fmtDate, fmtShort: fmtShort, fmtRange: fmtRange, parseDate: parseDate, parseCount: parseCount,
+    summaryText: summaryText, statusHeadline: statusHeadline, itemsText: itemsText, remainText: remainText,
+    exemptText: exemptText, NOTICE_TEXT: NOTICE_TEXT, ITEM_APPI: ITEM_APPI, ITEM_MN: ITEM_MN, PPC: PPC
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var ROLE_HINT = {
+    A: "個人情報取扱事業者（法26条・規則7条）。人数の基準は1,000人超です。",
+    B: "国の行政機関・独立行政法人等（法68条・規則43条）。人数の基準は100人超です。",
+    C: "地方公共団体の機関（議会を除く）・地方独立行政法人（法68条・規則43条）。人数の基準は100人超で、条例要配慮個人情報（5号）もあります。",
+    D: "自治体が運営する病院・診療所・大学、公立大学法人、地方独立行政法人の病院など。民間と同じ規律（法26条）で、人数の基準は1,000人超です。",
+    E: "独立行政法人等のうち民間と同じ規律になる法人（法別表第2）。人数の基準は1,000人超です。",
+    F: "地方議会は、個人情報保護法の義務の対象外です（議会の自律的な対応）。判定は行いません。"
+  };
+  var ERR_FIELD = { receivedOn: "en-received", notifiedOn: "en-notified", mnNotifiedOn: "en-mnNotified" };
+  var knownRows = $("known-rows");
+  var mnFraudTouched = false;
+
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function nw(t) { return '<span class="dt">' + esc(t) + "</span>"; }
+  function sameYear(a, b) { return a.slice(0, 4) === b.slice(0, 4); }
+  function todayISO() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function show(id, on) { $(id).hidden = !on; }
+
+  function addKnownRow(date) {
+    var row = document.createElement("div");
+    row.className = "known-row";
+    row.innerHTML = '<div class="top"><input type="date" class="k-date" aria-label="知った日の候補"><button type="button" class="btn plain k-del" aria-label="この候補を削除">削除</button></div>' +
+      '<label class="chk"><input type="checkbox" class="k-ex">不正持ち出しをした本人が知った日（起算に使わない）</label><p class="err k-err" role="alert" hidden></p>';
+    knownRows.appendChild(row);
+    if (date) row.querySelector(".k-date").value = date;
+    relabel();
+    return row;
+  }
+  function relabel() {
+    var rows = knownRows.querySelectorAll(".known-row");
+    for (var i = 0; i < rows.length; i++) {
+      rows[i].querySelector(".k-date").setAttribute("aria-label", "知った日の候補 " + (i + 1));
+      rows[i].querySelector(".k-del").hidden = rows.length === 1;
+    }
+    $("add-known").disabled = rows.length >= 8;
+  }
+
+  function gather() {
+    var rows = [], els = knownRows.querySelectorAll(".known-row");
+    for (var i = 0; i < els.length; i++) rows.push({ date: els[i].querySelector(".k-date").value, excluded: els[i].querySelector(".k-ex").checked });
+    var enc = "none";
+    if ($("enc-used").checked) enc = ($("enc-1").checked && $("enc-2").checked && $("enc-3").checked) ? "ok" : "unclear";
+    return {
+      today: todayISO(), role: $("role").value, kind: $("kind").value, recovered: $("recovered").value,
+      backup: $("backup").value, trace: $("trace").value, sensitive: $("sensitive").value, jorei: $("jorei").value,
+      finance: $("finance").value, fraud: $("fraud").value, fraudKnown: $("fraudKnown").value,
+      countFixed: $("countFixed").value, countMax: $("countMax").value, crossedKnown: $("crossedKnown").value, enc: enc,
+      mn: { has: $("mn-has").value, system: $("mn-system").value, fraud: $("mn-fraud").value, publicView: $("mn-public").value, count: $("mn-count").value },
+      entrust: { type: $("en-type").value, receivedOn: $("en-received").value, notifiedOn: $("en-notified").value, mnNotifiedOn: $("en-mnNotified").value, subcontract: $("en-sub").checked },
+      known: rows, industry: $("industry").value, empOrShare: $("emp").checked, contact: $("contact").value, holidaysExtra: $("holidays").value
+    };
+  }
+
+  function fieldVisibility(inp) {
+    var role = inp.role, kind = inp.kind, isPublic = role === "B" || role === "C";
+    $("role-hint").textContent = ROLE_HINT[role];
+    show("f-recovered", kind === "leak");
+    show("f-backup", kind !== "leak");
+    show("f-trace", kind !== "leak" && inp.backup === "yes");
+    show("f-jorei", role === "C");
+    show("f-fraudKnown", inp.fraud === "yes");
+    var pc = C.parseCount(inp.countFixed, "人数"), pm = C.parseCount(inp.countMax, "人数");
+    var n = Math.max(pc.ok ? pc.value : 0, pm.ok ? pm.value : 0);
+    show("f-crossedKnown", n > (isPublic ? 100 : 1000));
+    show("enc-list", $("enc-used").checked);
+    var has = inp.mn.has !== "no";
+    show("mn-box", has);
+    var type = inp.entrust.type;
+    show("en-principal", type === "principal");
+    show("en-contractor", type === "contractor");
+    show("f-mnNotified", type === "contractor" && has);
+    show("f-sub", type !== "none");
+    var ha = $("mn-system").querySelector('option[value="ha"]');
+    var okHa = isPublic || type === "contractor";
+    ha.disabled = !okHa;
+    if (!okHa && $("mn-system").value === "ha") $("mn-system").value = "unknown";
+    $("industry").disabled = isPublic;
+    $("emp").disabled = isPublic;
+  }
+
+  function showErrors(errors) {
+    errors = errors || {};
+    ["fraudKnown", "countFixed", "countMax", "crossedKnown", "receivedOn", "notifiedOn", "mnNotifiedOn", "mn-system", "mn-count"].forEach(function (k) {
+      var p = $("e-" + k); if (!p) return;
+      var el = $(ERR_FIELD[k] || k);
+      var e = errors[k];
+      p.textContent = e ? e.error + e.fix : ""; p.hidden = !e;
+      if (el) { if (e) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); }
+    });
+    var els = knownRows.querySelectorAll(".known-row");
+    for (var i = 0; i < els.length; i++) {
+      var e2 = errors["known-" + i], p2 = els[i].querySelector(".k-err"), d = els[i].querySelector(".k-date");
+      p2.textContent = e2 ? e2.error + e2.fix : ""; p2.hidden = !e2;
+      if (e2) d.setAttribute("aria-invalid", "true"); else d.removeAttribute("aria-invalid");
+    }
+  }
+
+  function dueBlock(n) {
+    var h = "";
+    h += '<div class="due' + (n.overdue ? " over" : "") + '"><div class="t">確報の期限' + (n.status === "check" ? "（該当する場合）" : "") + '</div><div class="d">' + esc(C.fmtDate(n.due)) + '</div><div class="r">' + esc(C.remainText(n.remain)) + (n.overdue ? "（報告義務は消えません。速やかに報告してください）" : "") + "</div></div>";
+    if (n.deadlines.length > 1) {
+      h += '<ul class="dls">';
+      n.deadlines.forEach(function (d) {
+        h += '<li class="' + (d.emphasized ? "em" : "") + '">' + (d.emphasized ? '<span class="tag">最も早い</span>' : '<span class="tag" style="color:var(--sub)">参考</span>') + esc(d.label) + "：<b>" + esc(C.fmtDate(d.date)) + "</b></li>";
+      });
+      h += "</ul>";
+    }
+    var main = n.deadlines.filter(function (d) { return d.emphasized; })[0];
+    if (main && main.rolled) h += '<p class="roll">' + main.days + "日目は" + esc(C.fmtDate(main.raw)) + "で休みの日にあたるため、連休明けの最初の開庁日に繰り延べています。</p>";
+    h += '<p class="quick"><b>速報の目安</b>：' + nw(C.fmtDate(n.quick.from)) + "〜" + nw(sameYear(n.quick.from, n.quick.to) ? C.fmtShort(n.quick.to) : C.fmtDate(n.quick.to)) + "（知った日を1日目とした3〜5日目。休日の繰延なし）</p>";
+    return h;
+  }
+  function whoExtra(n, law) {
+    var has = function (f) { return n.checks.some(f); };
+    if (law === "mn") return has(function (c) { return /健康保険/.test(c.reason); }) ? "（健保組合は地方厚生（支）局も）" : "";
+    return has(function (c) { return c.code === 5; }) ? "（条例要配慮は条例所管課も）" : "";
+  }
+  function cardHtml(n, law, title) {
+    var cls = n.status === "report" ? "s-report" : n.status === "check" ? "s-check" : "";
+    var h = '<div class="rcw"><article class="rc ' + cls + '"><h3>' + esc(title) + "</h3>";
+    var head = C.statusHeadline(n, law).replace(/^[^：]*：/, "");
+    h += '<p class="st">' + esc(head) + "</p>";
+    if (n.status === "report") h += '<p class="its">該当：' + esc(C.itemsText(n, law)) + "</p>";
+    if (n.status === "check" && n.checks.length) h += '<p class="its">該当する場合：' + n.checks.map(function (c) { return c.code ? esc((law === "mn" ? C.ITEM_MN : C.ITEM_APPI)[c.code]) : "番号法の報告"; }).join("・") + "</p>";
+    if (n.exempt && n.exempt.kind === "exempt" && (n.status === "report" || n.status === "check")) h += '<p class="its"><b>委託先として通知済み：報告・本人通知は免除の対象です</b>（下の「委託先の免除」を参照）</p>';
+    if (n.due) h += dueBlock(n);
+    if (n.status === "none") h += '<p class="its">基準に当たる号はありません。念のため報告したい場合は、「報告対象外」として任意で報告できます。</p>';
+    if (n.status === "effort") h += '<p class="its">報告対象には当たりませんが、PPCに報告するよう努めるとされています（番号法ガイドライン別添2）。</p>';
+    if (n.status === "out") h += '<p class="its">議会事務局やPPCに、対応を確認してください。</p>';
+    h += "</article>";
+    if (n.checks && n.checks.length) {
+      h += '<div class="chkbox"><h4>要確認の理由</h4><ul>' + n.checks.map(function (c) { return "<li>" + esc(c.reason) + "</li>"; }).join("") + '</ul><p class="who">確認先：' + esc("PPC 漏えい等報告窓口" + whoExtra(n, law)) + "</p></div>";
+    }
+    return h + "</div>";
+  }
+
+  function render() {
+    var inp = gather();
+    fieldVisibility(inp);
+    var r = C.judge(inp);
+    var body = $("result-body"), copy = $("copy");
+    showErrors(r.errors);
+    copy.disabled = !r.ok;
+    if (!r.ok) {
+      body.innerHTML = '<p class="placeholder">' + (r.empty ? "人数と、知った日（わかる中でいちばん早い日）を入力すると、判定が表示されます。" : "赤字の入力を直すと、判定が表示されます。") + "</p>";
+      return;
+    }
+    var h = "";
+    if (r.out) {
+      h += cardHtml(r.appi, "appi", "個人情報保護法");
+      if (r.mynumber) h += cardHtml(r.mynumber, "mn", "番号法");
+      h += '<div class="panel"><p>' + esc(r.cautions.filter(function (c) { return c.code === "F-note"; })[0].text) + "</p></div>";
+    } else {
+      h += '<p class="hint" style="margin:0 0 10px">採用した「知った日」：<b>' + esc(C.fmtDate(r.known.date)) + "</b>" + (r.known.count > 1 ? "（候補のうち最古）" : "") + "</p>";
+      h += cardHtml(r.appi, "appi", "個人情報保護法（個情法）");
+      if (r.mynumber) h += cardHtml(r.mynumber, "mn", "番号法（マイナンバー）");
+      if (r.subcontract) h += '<div class="chkbox"><h4>要確認：再委託・多重下請けが関わっています</h4><ul><li>委託先の免除（報告・本人通知）が使えるとは言い切れません。</li><li>直接の委託元へ通知してください。最終の委託元の義務は公式資料に明記がありません。</li></ul><p class="who">確認先：PPC 漏えい等報告窓口</p></div>';
+      var np = "";
+      [["appi", "個情法", r.appi], ["mn", "番号法", r.mynumber]].forEach(function (x) {
+        var n = x[2]; if (!n || n.status === "exclude" || n.status === "out") return;
+        var k = n.notice.kind, txt = C.NOTICE_TEXT[k];
+        if (n.status === "check" && k !== "none") txt = "該当する場合：" + txt;
+        np += '<p><span class="lawn">' + x[1] + "</span>：" + esc(txt) + "</p>";
+      });
+      if (np) h += '<div class="panel"><h3>本人への通知</h3>' + np + '<p class="hint">通知の内容は、事態の概要・漏えいした項目・原因・二次被害のおそれの有無と内容など（規則10条）。様式は決まっていません。</p></div>';
+      var ex = "";
+      [["個情法", r.appi.exempt], ["番号法", r.mynumber && r.mynumber.exempt]].forEach(function (x) { if (x[1]) ex += "<p>" + esc(C.exemptText(x[1], x[0])) + "</p>"; });
+      if (ex) h += '<div class="panel"><h3>委託先の免除</h3>' + ex + "</div>";
+      var dest = "";
+      if (r.dest.appi) dest += '<p><span class="lawn">個情法</span>：' + esc(r.dest.appi.name) + "</p>";
+      if (r.dest.mynumber) dest += '<p><span class="lawn">番号法</span>：' + esc(r.dest.mynumber.name) + "</p>";
+      r.dest.extra.forEach(function (x) { dest += "<p>" + esc(x) + "</p>"; });
+      if (dest) h += '<div class="panel"><h3>報告先</h3>' + dest + '<p class="hint">権限委任の一覧は年度ごとに更新されます。雇用管理情報・株主情報はPPCです。フォームが使えない場合は、書面（別記様式）でも報告できます。</p></div>';
+      var cs = r.cautions.filter(function (c) { return c.code !== "reform-note"; });
+      var reform = r.cautions.filter(function (c) { return c.code === "reform-note"; })[0];
+      h += '<details class="notes"><summary>判定の前提と注記（' + (cs.length + 1) + "件）</summary><ul>";
+      cs.forEach(function (c) { h += "<li>" + esc(c.text) + "<br>確認先：" + esc(c.where) + "</li>"; });
+      if (reform) h += "<li>" + esc(reform.text) + "</li>";
+      h += "</ul></details>";
+    }
+    body.innerHTML = h;
+  }
+
+  var copyBtn = $("copy");
+  copyBtn.addEventListener("click", function () {
+    var text = C.summaryText(C.judge(gather()));
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  $("add-known").addEventListener("click", function () { addKnownRow(); render(); });
+  knownRows.addEventListener("click", function (e) {
+    if (e.target.classList.contains("k-del")) { e.target.closest(".known-row").remove(); relabel(); render(); }
+  });
+  $("fraud").addEventListener("change", function () { if (!mnFraudTouched) $("mn-fraud").value = $("fraud").value === "yes" ? "yes" : "no"; });
+  $("mn-fraud").addEventListener("change", function () { mnFraudTouched = true; });
+  var form = $("form");
+  form.addEventListener("input", render);
+  form.addEventListener("change", render);
+
+  addKnownRow();
+  render();
+})();
+</script>
+</body>
+</html>
