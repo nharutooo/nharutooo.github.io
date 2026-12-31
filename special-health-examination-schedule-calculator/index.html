@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>特殊健康診断 頻度緩和・次回期限・保存期間の判定（無料）</title>
+<meta name="description" content="有機溶剤・特化物・鉛・石綿・じん肺・歯科など10業務をまとめて判定。頻度緩和（6月→1年）の可否、次回健診の期限日、じん肺の管理区分別の間隔、個人票の保存期限、意見聴取・結果報告の要否まで確認できます。">
+<link rel="canonical" href="https://nhonyx.com/special-health-examination-schedule-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="特殊健康診断 頻度緩和・次回期限・保存期間の判定（無料）">
+<meta property="og:description" content="有機溶剤・特化物・鉛・石綿・じん肺・歯科など10業務をまとめて判定。頻度緩和（6月→1年）の可否、次回健診の期限日、じん肺の管理区分別の間隔、個人票の保存期限、意見聴取・結果報告の要否まで確認できます。">
+<meta property="og:url" content="https://nhonyx.com/special-health-examination-schedule-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #8a5300; --warn-bg: #fff4e0; --warn-line: #f0c36d; --ok: #1e6b34; --ok-bg: #e6f4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f6c667; --warn-bg: #33291a; --warn-line: #6b5420; --ok: #81c995; --ok-bg: #1b2e22;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .step { border: 0; padding: 0; margin: 0 0 22px; min-width: 0; }
+  .step > h2 { font-size: 18px; line-height: 1.4; margin: 0 0 8px; }
+  .field { margin-bottom: 14px; }
+  label.lb { display: block; font-weight: 600; margin-bottom: 6px; font-size: 16px; }
+  input[type=text], input[type=date], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23333b44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 8px;
+  }
+  @media (prefers-color-scheme: dark) {
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c4cad2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  }
+  input[type=date] { padding-right: 18px; }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .works { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chk {
+    display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--line);
+    border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 16px; line-height: 1.45;
+  }
+  .chk input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--accent); }
+  .chk:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); font-weight: 600; }
+  .chk:has(input:focus-visible) { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  .panel { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 2px; margin-bottom: 14px; }
+  .panel h3 { font-size: 17px; margin: 0 0 10px; color: var(--accent); }
+  .panel .sub { font-size: 15px; font-weight: 700; margin: 14px 0 8px; padding-top: 10px; border-top: 1px dashed var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .empty-msg { color: var(--sub); font-size: 15px; margin: 0 0 14px; }
+
+  /* 結果 */
+  #result { margin-top: 20px; }
+  .sumline { font-size: 15px; color: var(--sub); margin: 0 0 10px; }
+  .rc { border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; background: var(--card); padding: 14px 16px; margin-top: 14px; }
+  .rc.st-expired { border-left-color: var(--err); background: var(--err-bg); }
+  .rc.st-today, .rc.st-soon { border-left-color: #d98a00; }
+  .rc.st-ok { border-left-color: var(--ok); }
+  .rc.st-none { border-left-color: var(--line); }
+  .rc-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .rc-head h3 { font-size: 18px; margin: 0; flex: 1 1 auto; }
+  .badge { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 12px; line-height: 1.6; background: var(--accent-weak); color: var(--accent); }
+  .st-expired .badge.b-st { background: var(--err); color: #fff; }
+  @media (prefers-color-scheme: dark) { .st-expired .badge.b-st { color: #1b1f24; } }
+  .st-today .badge.b-st, .st-soon .badge.b-st { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .st-ok .badge.b-st { background: var(--ok-bg); color: var(--ok); }
+  .badge.b-confirm { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .rc-date { margin: 8px 0 2px; }
+  .rc-date .lbl { display: block; font-size: 14px; color: var(--sub); }
+  .rc-date .d { font-size: 28px; font-weight: 700; line-height: 1.3; }
+  .st-expired .rc-date .d { color: var(--err); }
+  .rc-date .ref { display: block; font-size: 14px; color: var(--sub); }
+  .imm { color: var(--err); font-weight: 700; margin: 4px 0; }
+  .rc dl { display: grid; grid-template-columns: 9.5em 1fr; gap: 6px 12px; margin: 10px 0 4px; font-size: 15px; line-height: 1.6; }
+  .rc dt { color: var(--sub); font-weight: 600; }
+  .rc dd { margin: 0; }
+  .rc ul.notes { margin: 8px 0 0; padding-left: 20px; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .confirms { margin-top: 10px; padding: 10px 12px; background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .confirms ul { margin: 4px 0 0; padding-left: 20px; }
+  .confirms li { margin: 4px 0; }
+  table.sumtbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 6px 0 4px; }
+  table.sumtbl th, table.sumtbl td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  table.sumtbl th { font-size: 14px; color: var(--sub); }
+  table.sumtbl td.ex { color: var(--err); font-weight: 700; }
+  table.sumtbl td.nw, table.sumtbl th, table.sumtbl td.nm { white-space: nowrap; }
+  .box { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.7; background: var(--bg); }
+  .box h3 { font-size: 15px; margin: 0 0 4px; }
+  .box ul { margin: 4px 0 0; padding-left: 20px; }
+  .actions { margin-top: 12px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--bg); }
+  .tblwrap { overflow-x: auto; }
+  .related-tools a, .source-links a { color: var(--accent); }
+  .related-tools ul, .source-links ul { padding-left: 20px; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .works { grid-template-columns: 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+    .rc dl { grid-template-columns: 1fr; gap: 0; }
+    .rc dt { margin-top: 8px; }
+    .rc-date .d { font-size: 24px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "特殊健康診断 頻度緩和・次回期限・保存期間の判定（無料）",
+   "description": "有機溶剤・特化物・鉛・石綿・じん肺・歯科など10業務をまとめて判定。頻度緩和（6月→1年）の可否、次回健診の期限日、じん肺の管理区分別の間隔、個人票の保存期限、意見聴取・結果報告の要否まで確認できます。",
+   "url": "https://nhonyx.com/special-health-examination-schedule-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "有機溶剤の特殊健診を1年に1回にできる条件は何ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "直近の連続3回の作業環境測定が第一管理区分であること、直近の健診のあとに作業方法を変えていないこと、直近の連続3回の健診で新たな異常所見がないことのすべてを満たし、連続して3回以上受診している労働者です。1つでも欠けると、6月以内ごとに戻ります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "じん肺健康診断は、管理区分でどのくらいの間隔になりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "粉じん作業に常時従事している人は、管理一が3年以内ごと、管理二と管理三が1年以内ごとです。過去に従事して現在は粉じん作業以外の人は、管理二が3年、管理三が1年で、管理一には定期健診の規定がありません。管理四は療養を要するとされ、定期健診の対象ではありません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "特殊健康診断の個人票は何年保存しますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "原則は5年です。特定化学物質の特別管理物質は30年、電離放射線と除染等業務は30年（指定機関へ引き渡す場合は免除あり）、石綿は常時従事しなくなった日から40年、じん肺の記録とエックス線写真は7年です。起算点は、条文に明記がない場合は個人票の作成日（未入力なら健診日）で安全側に数えます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "以前その業務をしていた人の特殊健診は続けますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "現に使用している労働者について続くのは、特定化学物質のうち施行令22条2項の物質（ベンゼンなど）、石綿（6月ごと）、じん肺の管理二（3年）・管理三（1年）です。有機溶剤・鉛・四アルキル鉛・電離放射線・除染等・高圧・歯科は、業務を離れると定期健診の規定がありません。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>特殊健康診断 頻度緩和・次回期限・保存期間の判定</h1>
+  <p class="lead">有機溶剤・特定化学物質・鉛・石綿・じん肺・歯科など、該当する業務を選ぶだけ。頻度緩和（6月→1年）が使えるか、次回の健診はいつまでか、個人票はいつまで保存するかを、期限の早い順にまとめて確認できます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">判定する</h2>
+
+    <fieldset class="step">
+      <h2>1. 今日の日付</h2>
+      <div class="field">
+        <label class="lb" for="f-today">今日の日付（期限までの日数の基準）</label>
+        <input type="date" id="f-today" aria-describedby="e-today">
+        <p class="err" id="e-today" role="alert" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset class="step">
+      <h2>2. 該当する業務を選ぶ（複数選べます）</h2>
+      <div class="works" id="works"></div>
+    </fieldset>
+
+    <fieldset class="step">
+      <h2>3. 業務ごとの状況</h2>
+      <p class="empty-msg" id="panels-empty">上で業務を選ぶと、ここに入力欄が出ます。</p>
+      <div id="panels"></div>
+    </fieldset>
+
+    <fieldset class="step" style="margin-bottom:0">
+      <h2>4. 事業場の労働者数（任意）</h2>
+      <div class="field">
+        <label class="lb" for="f-workers">労働者数（人）</label>
+        <input type="text" id="f-workers" inputmode="numeric" autocomplete="off" placeholder="例：30" aria-describedby="h-workers e-workers">
+        <p class="hint" id="h-workers">表示のための入力です。結果報告の要否の判定には使いません（定期の特殊健診は人数にかかわらず報告が必要です）。</p>
+        <p class="err" id="e-workers" role="alert" hidden></p>
+      </div>
+    </fieldset>
+  </section>
+
+  <section id="result" aria-live="polite" aria-label="判定結果"></section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 今日の日付を確かめます（最初から入っています）。2. 事業場で行っている特殊健康診断の業務に、チェックを入れます。有機溶剤とじん肺のように、複数の業務を同時に選べます。3. 業務ごとに、いま従事しているか過去に従事した人か、前回の健診日などを入れます。4. 有機溶剤・特定化学物質・鉛・四アルキル鉛では、頻度緩和の条件も答えます。入力すると、そのまま結果が出ます。</p>
+    <p>結果は業務ごとのカードで、期限の早い順に並びます。期限を過ぎているものは先頭に赤で出ます。カードには、定期健診の間隔、緩和の可否と理由、次回の期限日、意見聴取の期限、結果報告の要否、個人票の保存期限が入っています。入力例：有機溶剤の前回健診が2026年8月31日で緩和の条件がそろっていれば、次回は2027年8月31日（1年後）、そろっていなければ2027年2月28日（6月後）です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>特殊健康診断は、安衛法66条2項と施行令22条にもとづき、業務ごとの規則（有機溶剤中毒予防規則・特定化学物質障害予防規則・鉛中毒予防規則・四アルキル鉛中毒予防規則・電離放射線障害防止規則・石綿障害予防規則・高気圧作業安全衛生規則・じん肺法・労働安全衛生規則48条など）で、雇入れ・配置替えの際と、その後の定期に行います。定期は原則として6月以内ごとに1回です。</p>
+    <p>頻度緩和は、令和5年4月1日から、有機溶剤・特定化学物質・鉛・四アルキル鉛の4つの規則だけで認められています。直近の連続3回の作業環境測定が第一管理区分であること（四アルキル鉛は不要）、直近の健診のあとに作業方法を変えていないこと、直近の連続3回の健診で新たな異常所見がないこと、連続して3回以上受診していることがそろうと、6月が1年になります。特定化学物質の特別管理物質と製造禁止物質は対象外です。鉛のはんだ付けや施釉などは、最初から1年以内ごとで、緩和の対象とは別です。</p>
+    <p>日付は「同じ日付の応当日、なければその月の末日」で数えた日を主な期限にしています。民法の期間計算（140条・143条）に準じて、前回が月末なら到達月の末日とする数え方も参考に出します。2つが違う場合は、早いほうに合わせると安全です。意見聴取は健診日から3月以内、保存期限は起算日から保存年数後の同じ日です。</p>
+    <p>計算例：じん肺の管理一で前回が2028年2月29日なら、3年後の2031年2月29日はないため、2031年2月28日が次回です。</p>
+
+    <h3>業務ごとの早見表</h3>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>業務</th><th>定期の間隔</th><th>頻度緩和</th><th>過去に従事した人</th><th>個人票の保存</th></tr></thead>
+      <tbody>
+        <tr><td>有機溶剤</td><td>6月以内ごと</td><td>1年（条件あり）</td><td>定期なし</td><td>5年</td></tr>
+        <tr><td>特定化学物質</td><td>6月以内ごと</td><td>1年（特別管理物質は対象外）</td><td>令22条2項の物質は6月ごと</td><td>5年（特別管理物質は30年）</td></tr>
+        <tr><td>鉛</td><td>6月以内ごと（一部は1年）</td><td>1年（条件あり）</td><td>定期なし</td><td>5年</td></tr>
+        <tr><td>四アルキル鉛</td><td>6月以内ごと</td><td>1年（測定の条件なし）</td><td>定期なし</td><td>5年</td></tr>
+        <tr><td>電離放射線</td><td>6月以内ごと（緊急作業は1月）</td><td>なし</td><td>定期なし</td><td>30年</td></tr>
+        <tr><td>除染等</td><td>6月以内ごと</td><td>なし</td><td>定期なし</td><td>30年</td></tr>
+        <tr><td>石綿</td><td>6月以内ごと</td><td>なし</td><td>6月ごとに継続</td><td>40年</td></tr>
+        <tr><td>高圧室内・潜水</td><td>6月以内ごと</td><td>なし</td><td>定期なし</td><td>5年</td></tr>
+        <tr><td>歯科</td><td>6月以内ごと</td><td>なし</td><td>定期なし</td><td>5年</td></tr>
+        <tr><td>じん肺</td><td>管理区分で3年・1年</td><td>なし</td><td>管理二は3年、管理三は1年</td><td>7年</td></tr>
+      </tbody>
+    </table>
+    </div>
+
+    <h2>注意点</h2>
+    <p>このツールは、日付と条件から目安を出すものです。所見の判定や検査項目の要否は、医師・産業医の判断です。頻度緩和は労働者ごとに判断し、届出は不要とされています。</p>
+    <p>「6月以内ごと」の数え方、緩和の条件を満たさなくなったときの次回期限、雇入れ・配置替えの際の時期、保存期間の起算点、特定化学物質の物質ごとの期間、じん肺の管理区分が決まっていない間の間隔は、公式の定めが見当たらないか、解釈が分かれる点です。ツールでは安全側の日付を出し、「要確認」と表示します。所轄の労働基準監督署にご確認ください。</p>
+    <p>令和9年4月1日に施行される項目の改正は、頻度に影響するかを確認できていません。改正があった場合は、条文で確認してください。有機溶剤の第三種でタンク等の外の業務や、有機則3条の認定、31条の署長許可を受けている業務は、対象外や省略の可能性があるため、要確認として表示します。入力した内容は、この端末のブラウザの中だけで計算し、外部に送信しません。</p>
+
+    <h2>よくある質問</h2>
+    <h3>有機溶剤の特殊健診を1年に1回にできる条件は何ですか？</h3>
+    <p>直近の連続3回の作業環境測定が第一管理区分であること、直近の健診のあとに作業方法を変えていないこと、直近の連続3回の健診で新たな異常所見がないことのすべてを満たし、連続して3回以上受診している労働者です。1つでも欠けると、6月以内ごとに戻ります。</p>
+    <h3>じん肺健康診断は、管理区分でどのくらいの間隔になりますか？</h3>
+    <p>粉じん作業に常時従事している人は、管理一が3年以内ごと、管理二と管理三が1年以内ごとです。過去に従事して現在は粉じん作業以外の人は、管理二が3年、管理三が1年で、管理一には定期健診の規定がありません。管理四は療養を要するとされ、定期健診の対象ではありません。</p>
+    <h3>特殊健康診断の個人票は何年保存しますか？</h3>
+    <p>原則は5年です。特定化学物質の特別管理物質は30年、電離放射線と除染等業務は30年（指定機関へ引き渡す場合は免除あり）、石綿は常時従事しなくなった日から40年、じん肺の記録とエックス線写真は7年です。起算点は、条文に明記がない場合は個人票の作成日（未入力なら健診日）で安全側に数えます。</p>
+    <h3>以前その業務をしていた人の特殊健診は続けますか？</h3>
+    <p>現に使用している労働者について続くのは、特定化学物質のうち施行令22条2項の物質（ベンゼンなど）、石綿（6月ごと）、じん肺の管理二（3年）・管理三（1年）です。有機溶剤・鉛・四アルキル鉛・電離放射線・除染等・高圧・歯科は、業務を離れると定期健診の規定がありません。</p>
+  </section>
+
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「労働安全衛生」の分野で、あわせて確認されることの多い判定ツールです。カテゴリ全体の一覧は<a href="/category-work/">仕事・事業・税金の計算ツール一覧</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/chemical-substance-manager-calculator/">化学物質管理者の選任判定</a>：化学物質管理者と保護具着用管理責任者の選任が必要かを一画面で判定。製造12時間・取扱い6時間の講習、科目免除後の残り時間、選任期限14日の逆算まで。</li>
+      <li><a href="/safety-health-management-system-calculator/">安全衛生管理体制 選任判定</a>：業種と常時使用する労働者数を入れるだけで、総括安全衛生管理者・安全管理者・衛生管理者・産業医・委員会・推進者の選任要否を一括判定。専任・専属、不足人数、14日期限、次の義務ラインも表示します。</li>
+      <li><a href="/stress-check-obligation-calculator/">ストレスチェック義務化の判定</a>：事業場ごとの人数を入れるだけで、ストレスチェックの義務の時期（50人未満は2028年4月）、労基署報告の要否、受検対象者、集団分析の10人判定、次回期限と面接指導の目安日まで一括判定。</li>
+      <li><a href="/asbestos-surveyor-eligibility-calculator/">石綿調査者の受講資格</a>：建築物石綿含有建材調査者（一般・特定・一戸建て等）と工作物石綿事前調査者の受講資格を、学歴・実務・保有資格から4区分同時に判定します。</li>
+    </ul>
+    <h3>関連する解説記事</h3>
+    <ul>
+      <li><a href="/guides/guide-deadline-calculation-mistakes/">期限・期日の計算で間違えやすい点｜通知期限・時効・更新期限</a></li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/347M50002000036" rel="noopener" target="_blank">有機溶剤中毒予防規則（e-Gov法令検索）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/347M50002000039" rel="noopener" target="_blank">特定化学物質障害予防規則（e-Gov法令検索）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/417M60100000021" rel="noopener" target="_blank">石綿障害予防規則（e-Gov法令検索）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/335AC0000000030" rel="noopener" target="_blank">じん肺法（e-Gov法令検索）</a></li>
+      <li><a href="https://jsite.mhlw.go.jp/yamanashi-roudoukyoku/content/contents/001175602.pdf" rel="noopener" target="_blank">基発0531第9号 特殊健康診断の実施頻度（山梨労働局掲載・厚生労働省通達）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   定数表（TABLE）は法令改正時にここだけ差し替える。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---- 定数表（仕様メモ §3） ---- */
+  var TABLE = {
+    ORG:   { name: "有機溶剤業務", base: 6, relaxable: true, measure: true,  retention: 5,  electronic: true,  form: "" },
+    TOK:   { name: "特定化学物質業務", base: 6, relaxable: true, measure: true,  retention: 5,  electronic: false, form: "様式第3号" },
+    PB:    { name: "鉛業務", base: 6, relaxable: true, measure: true,  retention: 5,  electronic: false, form: "様式第3号" },
+    TEL:   { name: "四アルキル鉛業務", base: 6, relaxable: true, measure: false, retention: 5,  electronic: false, form: "様式第3号" },
+    RAD:   { name: "電離放射線業務", base: 6, relaxable: false, retention: 30, electronic: false, form: "様式第2号" },
+    DECON: { name: "除染等業務", base: 6, relaxable: false, retention: 30, electronic: false, form: "様式第3号" },
+    ASB:   { name: "石綿業務", base: 6, relaxable: false, retention: 40, electronic: false, form: "様式第3号" },
+    HYP:   { name: "高圧室内・潜水業務", base: 6, relaxable: false, retention: 5,  electronic: false, form: "様式第2号" },
+    PN:    { name: "じん肺健診", base: null, relaxable: false, retention: 7,  electronic: true,  form: "" },
+    DEN:   { name: "歯科健診", base: 6, relaxable: false, retention: 5,  electronic: true,  form: "" }
+  };
+  var TAIL = "確認先：所轄の労働基準監督署。";
+  var NOTICES = [
+    "所見の判定や検査項目の要否は、医師・産業医の判断です。このツールは日付と条件から期限の目安を出します。",
+    "頻度緩和は労働者ごとに判断し、届出は不要とされています（施行通達 基発0531第9号）。",
+    "「要確認」の項目は、公式の定めが見当たらない・解釈が分かれる点です。安全側の日付で表示しています。確認先は所轄の労働基準監督署です。",
+    "令和9年4月1日に施行される項目の改正が、頻度に影響するかは確認できていません。改正があった場合は条文で確認してください。"
+  ];
+
+  /* ---- 日付（整数計算。Date は使わない） ---- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(y, m, d) { return y + "-" + p2(m) + "-" + p2(d); }
+  function parts(s) { var a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return { y: +a[1], m: +a[2], d: +a[3] }; }
+  /** 同日応当、なければ月末（安全側。主表示） */
+  function addMonthsClamp(s, n) {
+    var p = parts(s), t = p.y * 12 + (p.m - 1) + n, y = Math.floor(t / 12), m = t - y * 12 + 1;
+    return iso(y, m, Math.min(p.d, dim(y, m)));
+  }
+  /** 民法140・143条準用（前回が月末なら到達月の末日。参考表示） */
+  function civilDeadline(s, n) {
+    var p = parts(s);
+    if (p.d !== dim(p.y, p.m)) return addMonthsClamp(s, n);
+    var t = p.y * 12 + (p.m - 1) + n, y = Math.floor(t / 12), m = t - y * 12 + 1;
+    return iso(y, m, dim(y, m));
+  }
+  function dayNum(s) {
+    var p = parts(s), y = p.y - (p.m <= 2 ? 1 : 0), era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (p.m + (p.m > 2 ? -3 : 9)) + 2) / 5) + p.d - 1;
+    return era * 146097 + yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy - 719468;
+  }
+  function daysBetween(a, b) { return dayNum(b) - dayNum(a); }
+  function fmtJ(s) { var p = parts(s); return p.y + "年" + p.m + "月" + p.d + "日"; }
+
+  function nfkc(s) { s = String(s == null ? "" : s); return s.normalize ? s.normalize("NFKC") : s; }
+
+  /** 日付の読み取り。全角・区切り違い・8桁・年月日に対応。1950〜2100年 */
+  function parseDate(raw) {
+    var s = nfkc(raw).replace(/\s/g, "");
+    if (s === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(s) || /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2026-08-31 や 2026/8/31 の形で、年・月・日をそろえて入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (y < 1950 || y > 2100) return { ok: false, error: y + "年は範囲外です。", fix: "1950〜2100年の日付を入力してください。" };
+    if (d < 1 || d > dim(y, mo)) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではないため、2月29日はありません。", fix: "2月28日など、実在する日付にしてください。" };
+      return { ok: false, error: y + "年" + mo + "月" + d + "日はありません（" + mo + "月は" + dim(y, mo) + "日までです）。", fix: "実在する日付にしてください。" };
+    }
+    return { ok: true, iso: iso(y, mo, d) };
+  }
+  /** 整数の読み取り（全角・カンマ・空白可）。空は empty */
+  function parseInt0(raw, max) {
+    var s = nfkc(raw).replace(/[\s,]/g, "");
+    if (s === "") return { ok: false, empty: true };
+    if (!/^\d+$/.test(s)) return { ok: false, error: "整数として読み取れません。", fix: "0〜" + max + "の整数で入力してください（例：3）。" };
+    var v = Number(s);
+    if (v > max) return { ok: false, error: "大きすぎます。", fix: "0〜" + max + "の整数で入力してください。" };
+    return { ok: true, value: v };
+  }
+  function tri(v) {
+    if (v === true || v === "YES") return "YES";
+    if (v === false || v === "NO") return "NO";
+    return "UNKNOWN";
+  }
+  function monthsLabel(n) { return n % 12 === 0 ? (n / 12) + "年以内ごと" : n + "月以内ごと"; }
+
+  /** 日付欄の共通処理。誤りは errors に入れ、null を返す */
+  function dateField(errors, key, raw, label, today, noFuture) {
+    var p = parseDate(raw);
+    if (p.empty) return null;
+    if (!p.ok) { errors[key] = { error: label + "：" + p.error, fix: p.fix }; return null; }
+    if (noFuture && p.iso > today) {
+      errors[key] = { error: label + "が今日より後の日付になっています。", fix: "実施済みの日付（今日以前）を入れてください。" };
+      return null;
+    }
+    return p.iso;
+  }
+
+  /** じん肺の実施状況報告：asOf 年の12/31現在 → 翌年2月末日 */
+  function pnReportDue(year) { return { asOf: year + "-12-31", due: iso(year + 1, 2, dim(year + 1, 2)) }; }
+  function pnReportFor(today) {
+    var y = parts(today).y;
+    return pnReportDue(today <= iso(y, 2, dim(y, 2)) ? y - 1 : y);
+  }
+
+  /* ---- 頻度緩和の判定 ---- */
+  function relaxEval(K, w, errors) {
+    var rx = w.relax || {}, conds = [];
+    if (TABLE[K].measure) conds.push({ st: tri(rx.measure3), no: "直近の連続3回の作業環境測定が、第一管理区分ではありません。", unk: "直近の連続3回の作業環境測定が第一管理区分かどうか、不明です。" });
+    conds.push({ st: tri(rx.noNewFinding3), no: "直近の連続3回の健診で、新たな異常所見がありました。", unk: "直近の連続3回の健診で新たな異常所見がないかどうか、不明です。" });
+    conds.push({ st: tri(rx.noMethodChange), no: "直近の健診のあと、作業方法を変更しています（軽微なものを除く）。", unk: "直近の健診のあと作業方法を変更していないかどうか、不明です。" });
+    var cnt = parseInt0(rx.examCount, 999), cs = "UNKNOWN", cno = "連続して受けた健診が3回未満です。";
+    if (cnt.ok) cs = cnt.value >= 3 ? "YES" : "NO";
+    else if (!cnt.empty) errors[K + ".examCount"] = { error: "連続して受けた健診の回数：" + cnt.error, fix: cnt.fix };
+    conds.push({ st: cs, no: cno, unk: "連続して受けた健診の回数が不明です。" });
+    var any = function (v) { return conds.some(function (c) { return c.st === v; }); };
+    var state = any("NO") ? "NG" : (any("UNKNOWN") ? "UNKNOWN" : "OK"), reasons = [];
+    conds.forEach(function (c) {
+      if (c.st === "NO") reasons.push(c.no);
+      else if (c.st === "UNKNOWN") reasons.push(c.unk);
+    });
+    return { state: state, reasons: reasons };
+  }
+
+  /* ---- 1業務の判定 ---- */
+  function evalWork(w, ctx) {
+    var K = w.key, T = TABLE[K], E = ctx.errors, today = ctx.today;
+    var status = w.status === "PAST" ? "PAST" : "CURRENT";
+    var card = {
+      key: K, name: T.name, status: status, inScope: true, outOfScopeText: "",
+      periodic: { has: false, months: null, baseMonths: null, label: "" },
+      relax: { state: "NA", reasons: [] }, next: null, nextHint: "", opinion: null,
+      report: { required: false, text: "", electronic: false, form: "" },
+      retention: null, prep: null, confirm: [], notes: [], therapy: false, pending: false, noPeriodicReason: ""
+    };
+    function conf(code, text) { card.confirm.push({ code: code, text: text + TAIL }); }
+
+    var prev = dateField(E, K + ".prev", w.prev, "前回の健診日", today, true);
+    var record = dateField(E, K + ".record", w.record, "個人票の作成日", today, true);
+    var hire = dateField(E, K + ".hire", w.hire, "雇入れ・配置替えの日", today, false);
+    var doc = dateField(E, K + ".docSubmit", w.docSubmit, "健診結果の書面を提出した日", today, true);
+    if (doc && prev && doc < prev) {
+      E[K + ".docSubmit"] = { error: "健診結果の書面を提出した日が、前回の健診日より前になっています。", fix: "健診日以後の日付を入れてください。" };
+      doc = null;
+    }
+    var cease = K === "ASB" ? dateField(E, "ASB.cease", w.cease, "常時従事しなくなった日", today, true) : null;
+
+    /* 対象かどうか（有機溶剤） */
+    if (K === "ORG") {
+      if (String(w.solventClass || "1") === "3") {
+        var tank = tri(w.tankInside);
+        if (tank === "NO") {
+          card.inScope = false;
+          card.outOfScopeText = "第三種有機溶剤等を使う業務で、タンク等の内部以外の作業は、有機溶剤の特殊健康診断の対象外です（有機則29条1項）。";
+          card.report.text = "定期の健康診断がないため、報告は不要です。";
+          return card;
+        }
+        if (tank === "UNKNOWN") conf("org-tank", "第三種有機溶剤等でタンク等の内部の作業かどうかが不明のため、対象として表示しています。");
+      }
+      if (tri(w.art3) === "YES") conf("org-art3", "有機則3条の署長認定（消費量が少ない場合）を受けている業務は、健診の対象外になる場合があります。認定の範囲は断定せず、通常どおり表示しています。");
+      if (tri(w.art31) === "YES") conf("org-art31", "有機則31条の所轄署長の許可を受けている場合、以後の健診・個人票・意見聴取を省略できることがあります。許可の範囲を確認してください。");
+    }
+
+    /* 分類 */
+    var kanri = "";
+    if (K === "PN") {
+      kanri = String(w.kanri == null ? "" : w.kanri).trim().toUpperCase();
+      if (["1", "2", "3", "4", "UNDECIDED"].indexOf(kanri) < 0) {
+        E["PN.kanri"] = { error: "じん肺の管理区分が選ばれていません。", fix: "管理区分を選んでください（決まっていなければ「まだ決まっていない」）。" };
+        card.pending = true;
+        card.nextHint = "管理区分を選ぶと、間隔と期限を判定します。";
+        card.report = { required: true, text: pnReportText(ctx), electronic: true, form: "" };
+        card.noPeriodicReason = card.nextHint;
+        return card;
+      }
+    }
+    var special = K === "TOK" && (tri(w.isSpecialManagement) !== "NO" || tri(w.isBanned) !== "NO");
+
+    /* (1) 頻度 */
+    var base = null;
+    if (status === "PAST") {
+      if (K === "ASB") base = 6;
+      else if (K === "TOK") {
+        var p2 = tri(w.inPara2List);
+        if (p2 !== "NO") {
+          base = 6;
+          if (p2 === "UNKNOWN") conf("tok-para2", "過去に扱った物質が施行令22条2項の物質（ベンゼン・ベンジジン等）かどうかが不明のため、安全側で6月ごとの継続として表示しています。");
+        }
+      } else if (K === "PN") base = pnMonths("PAST");
+    } else {
+      if (K === "PN") base = pnMonths("CURRENT");
+      else if (K === "PB" && tri(w.oneYearWork) === "YES") base = 12;
+      else if (K === "RAD" && (w.emergencyWork === true || w.emergencyWork === "YES")) base = 1;
+      else base = T.base;
+    }
+    function pnMonths(st) {
+      if (kanri === "4") { card.therapy = true; return null; }
+      if (st === "CURRENT") {
+        if (kanri === "UNDECIDED") { conf("pn-undecided", "管理区分が決まっていない間の間隔は、公式の解説が見当たりません。安全側で12月ごととして表示しています。"); return 12; }
+        return kanri === "1" ? 36 : 12;
+      }
+      if (kanri === "1") return null;
+      if (kanri === "UNDECIDED") { conf("pn-undecided", "管理区分が決まっていない間の、定期健診の有無と間隔は公式の解説が見当たりません。期限日は出していません。"); return null; }
+      return kanri === "2" ? 36 : 12;
+    }
+
+    /* (2) 緩和 */
+    var interval = base, lapse = false;
+    if (status === "CURRENT" && T.relaxable && base) {
+      var rs;
+      if (K === "PB" && base === 12) {
+        rs = { state: "NONE", reasons: ["最初から1年以内ごとの業務のため、緩和の規定の対象ではありません。"] };
+      } else if (special) {
+        rs = { state: "EXCLUDED", reasons: ["特別管理物質・製造禁止物質（または区分が不明）は、頻度緩和の対象外です。"] };
+        if (tri(w.isBanned) === "YES") conf("tok-banned", "製造禁止物質の試験研究に係る個人票の保存年数（30年）は、特別管理物質に該当する場合の扱いで、要確認です。");
+      } else {
+        rs = relaxEval(K, w, E);
+        if (K === "PB" && tri(w.oneYearWork) === "UNKNOWN") {
+          rs.state = "UNKNOWN";
+          rs.reasons = ["当初から1年以内ごとの業務かどうかが不明です。"].concat(rs.reasons);
+          conf("pb-oneyear", "当初から1年以内ごとの業務（はんだ付け・施釉・絵付け・清掃など）かどうかが不明のため、6月ごとで表示しています。");
+        }
+      }
+      card.relax = rs;
+      interval = rs.state === "OK" ? 12 : base;
+      var pr = w.relax && w.relax.prevRelaxed;
+      if ((rs.state === "NG" || rs.state === "UNKNOWN") && (pr === true || pr === "YES")) {
+        lapse = true;
+        conf("relax-lapse", "緩和（1年）で数えていた人が条件を満たさなくなったときの次回期限の数え方は、公式の定めが見当たりません。前回の健診から6月後（過ぎていれば直ちに）で表示しています。");
+      }
+    }
+    card.periodic.has = interval != null;
+    card.periodic.baseMonths = base;
+    card.periodic.months = interval;
+    if (interval != null) {
+      var lb = monthsLabel(interval);
+      if (card.relax.state === "OK") lb += "（頻度緩和）";
+      else if (K === "PB" && interval === 12) lb += "（最初から1年の業務）";
+      else if (K === "RAD" && interval === 1) lb += "（緊急作業）";
+      else if (K === "PN") lb += "（管理区分" + (kanri === "UNDECIDED" ? "未決定" : ["", "一", "二", "三"][+kanri]) + "）";
+      card.periodic.label = lb;
+    } else if (card.therapy) {
+      card.noPeriodicReason = "管理四は療養を要するとされ、定期の健康診断（じん肺法8条）の対象ではありません。";
+    } else if (K === "PN") {
+      card.noPeriodicReason = kanri === "1" ? "過去に粉じん作業に従事し、現在は粉じん作業以外の人で管理一の場合、定期健診の規定はありません（じん肺法8条1項3号・4号は管理二・三のみ）。" : "管理区分が決まっていないため、定期の有無と間隔は要確認です。";
+    } else if (status === "PAST") {
+      card.noPeriodicReason = "過去に従事した人の定期健診の規定はありません（現に使用している労働者でも、業務を離れたあとは継続不要）。";
+      if (K === "TOK") card.noPeriodicReason = "施行令22条2項の物質以外は、過去に従事した人の定期健診の規定がありません。";
+    }
+
+    /* (3) 次回期限 */
+    if (interval != null && prev) {
+      var safe = addMonthsClamp(prev, interval), legal = civilDeadline(prev, interval);
+      var days = daysBetween(today, safe);
+      card.next = {
+        safe: safe, legal: legal, days: days, differs: safe !== legal,
+        flag: days < 0 ? "expired" : (days === 0 ? "today" : (days <= 30 ? "soon" : "ok")),
+        immediate: lapse && days < 0
+      };
+      if (card.next.differs) conf("count-method", "「6月以内ごと」などの数え方（応当日がない月・月末起算）に、公式の定めが見当たりません。前倒しの日付（同日応当、なければ月末）を主な期限にし、民法の期間計算に準じた日付を参考に出しています。余裕をもって実施してください。");
+    } else if (interval != null) {
+      card.nextHint = "前回の健診日を入れると、次回の期限日を計算します。";
+    } else {
+      card.nextHint = card.noPeriodicReason;
+    }
+
+    /* (4) 意見聴取 */
+    if (prev && K !== "PN") {
+      var st0 = doc || prev;
+      card.opinion = { start: st0, safe: addMonthsClamp(st0, 3), legal: civilDeadline(st0, 3) };
+    }
+
+    /* (5) 保存 */
+    var years = special ? 30 : T.retention;
+    var ret = { years: years, until: null, startKind: "exam", textOnly: false, text: "" };
+    var yr = years + "年間";
+    if (K === "ASB") {
+      ret.startKind = "cease";
+      if (status === "PAST" && cease) {
+        ret.until = addMonthsClamp(cease, 12 * years);
+        ret.text = yr + "（" + fmtJ(ret.until) + "まで）。常時従事しなくなった日から数えます（石綿則41条）。";
+      } else {
+        ret.textOnly = true;
+        ret.text = "常時従事しなくなった日から" + yr + "保存します（石綿則41条）。" + (status === "CURRENT" ? "現在従事中のため、保存期限の日付は決まりません。" : "常時従事しなくなった日を入れると、保存期限日を出します。");
+      }
+    } else {
+      var start = record || prev;
+      ret.startKind = record ? "record" : "exam";
+      conf("retention-start", "保存期間（5年・7年・30年）をいつから数えるかは、条文に明記がありません。個人票の作成日（未入力なら健診日）から数えた安全側の日付です。");
+      if (start) {
+        ret.until = addMonthsClamp(start, 12 * years);
+        ret.text = yr + "（" + fmtJ(ret.until) + "まで）。" + (record ? "個人票の作成日" : "健診日") + "から数えた目安です。";
+      } else {
+        ret.text = yr + "。個人票の作成日または健診日を入れると、保存期限日を出します。";
+      }
+      if (K === "PN") ret.text += "対象は、じん肺健診の記録とエックス線写真です（じん肺法17条2項）。";
+      if (K === "RAD") ret.text += "ただし、5年間保存したあとに、厚生労働大臣が定める指定機関へ引き渡す場合は、この保存は免除されます（電離則57条ただし書）。";
+      if (K === "DECON") ret.text += "ただし、5年間保存したあとの指定機関への引渡し、または離職後の指定機関への引渡しの場合は、免除されます（除染則21条ただし書）。";
+      if (special) ret.text += "特別管理物質の個人票は30年です（特化則40条2項）。";
+    }
+    card.retention = ret;
+
+    /* (6) 報告 */
+    var r = card.report;
+    r.electronic = T.electronic;
+    r.form = T.form;
+    if (K === "PN") {
+      r.required = true;
+      r.text = pnReportText(ctx);
+    } else if (card.periodic.has) {
+      r.required = true;
+      if (K === "RAD" && interval === 1) r.text = "緊急作業の健診は、定期・配置替え時・離職時のすべてを遅滞なく所轄の労働基準監督署長へ報告します（様式第2号の2）。人数にかかわらず必要です。";
+      else r.text = "定期の健康診断を行ったら、遅滞なく所轄の労働基準監督署長へ報告します" + (T.form ? "（" + T.form + "）" : "") + "。労働者数にかかわらず必要です。雇入れ・配置替え時の健診は報告の対象外です。";
+      if (T.electronic) r.text += "電子申請が原則です。";
+      else r.text += "電子申請は任意です。";
+    } else {
+      r.required = false;
+      r.text = "定期の健康診断がないため、報告は不要です。";
+    }
+
+    /* (7) 雇入れ・配置替え（期限日は出さない） */
+    if (status === "CURRENT") {
+      var verb = K === "PN" ? "粉じん作業に就く際" : "雇入れ・配置替えの際";
+      card.prep = { text: (hire ? fmtJ(hire) + "の雇入れ・配置替えに合わせて、" : "") + verb + "の健診は、配置前〜配置時に行います（時期は要確認。期限日は出しません）。" };
+    }
+
+    /* 注記 */
+    if (K === "TOK") {
+      conf("tok-table", "特化則の別表第三では、物質や検査項目によって期間が異なる場合があります。ここでは健診の期限を6月基準で計算しています。");
+      card.notes.push("ベリリウム等の胸部エックス線直接撮影は1年以内ごと、ニッケルカルボニルの同項目も1年とする資料があります（要確認）。");
+      if (special) card.notes.push("クロム酸等の30年保存は、クロム酸等を鉱石から製造する事業場で取り扱う業務に限られます（特化則40条2項）。");
+    }
+    if (K === "TEL") card.notes.push("一部の資料に「3月以内ごと」とある場合は古い表記か読み違いです。現行条文（四アルキル鉛中毒予防規則22条1項）の6月以内ごとを採用しています。");
+    if (K === "PB" && base === 12) card.notes.push("最初から1年以内ごとの業務：自然換気が不十分な場所でのはんだ付け、鉛化合物を含む釉薬の施釉・焼成、絵付け・焼成、これらの作業場所の清掃、令別表第四第十七号（印刷の活字の文選・植字・解版等・要確認）。");
+    if (K === "RAD") card.notes.push("緊急作業に就いたあと他の業務へ配置替えするとき・離職するときにも健診があります（電離則56条の2）。");
+    if (K === "PN") card.notes.push("就業時・定期外・離職時の健診は別にあります（じん肺法7条・9条・9条の2）。このツールは定期の間隔を扱います。");
+    if (K === "ASB" && status === "PAST") card.notes.push("石綿は、業務を離れたあとも、現に使用している間は6月以内ごとの健診が続きます（石綿則40条2項）。");
+    if (K === "DEN") card.notes.push("歯科医師による健診の結果報告は、労働者数にかかわらず必要です（安衛則52条2項）。「50人以上」とする古い資料があります。");
+    if (K === "ASB") card.notes.push("個人票の保存は40年です。「30年」とする資料は改正前の表記です。");
+    return card;
+  }
+
+  function pnReportText(ctx) {
+    var rp = ctx.pnReport;
+    return "毎年12月31日現在のじん肺に関する健康管理の実施状況を、翌年2月末日までに、電子申請で報告します（じん肺則37条）。直近は" + fmtJ(rp.asOf) + "現在分で、" + fmtJ(rp.due) + "までです。";
+  }
+
+  /* ---- 全体 ---- */
+  function judge(input) {
+    input = input || {};
+    var works = (input.works || []).filter(function (w) { return w && TABLE[w.key]; });
+    if (!works.length) return { ok: false, empty: true };
+    var tp = parseDate(input.today);
+    if (!tp.ok) {
+      if (tp.empty) return { ok: false, error: "今日の日付が入っていません。", fix: "今日の日付を入れてください。", field: "today" };
+      return { ok: false, error: tp.error, fix: tp.fix, field: "today" };
+    }
+    var today = tp.iso, errors = {}, workers = null;
+    var wk = parseInt0(input.workers, 1000000);
+    if (wk.ok) workers = wk.value;
+    else if (!wk.empty) errors.workers = { error: "労働者数：" + wk.error, fix: wk.fix };
+    var ctx = { today: today, errors: errors, pnReport: pnReportFor(today) };
+    var cards = works.map(function (w) { return evalWork(w, ctx); });
+    var order = cards.map(function (c, i) { return i; });
+    order.sort(function (a, b) {
+      var x = cards[a].next ? cards[a].next.safe : "9999-99-99", y = cards[b].next ? cards[b].next.safe : "9999-99-99";
+      return x < y ? -1 : (x > y ? 1 : a - b);
+    });
+    var hasPN = cards.some(function (c) { return c.key === "PN"; });
+    return {
+      ok: true, today: today, workers: workers, errors: errors, notices: NOTICES.slice(),
+      cards: order.map(function (i) { return cards[i]; }),
+      pnReport: hasPN ? ctx.pnReport : null
+    };
+  }
+
+  return {
+    TABLE: TABLE, judge: judge, parseDate: parseDate, addMonthsClamp: addMonthsClamp, civilDeadline: civilDeadline,
+    daysBetween: daysBetween, pnReportDue: pnReportDue, fmtJ: fmtJ
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  var TRI = [["UNKNOWN", "わからない（未選択）"], ["YES", "はい"], ["NO", "いいえ"]];
+  var TRI_NO = [["NO", "いいえ"], ["YES", "はい"], ["UNKNOWN", "わからない"]];
+  var ORDER = ["ORG", "TOK", "PB", "TEL", "RAD", "DECON", "ASB", "HYP", "PN", "DEN"];
+  var LABEL = {
+    ORG: "有機溶剤業務", TOK: "特定化学物質業務", PB: "鉛業務", TEL: "四アルキル鉛業務", RAD: "電離放射線業務",
+    DECON: "除染等業務", ASB: "石綿業務", HYP: "高圧室内・潜水業務", PN: "粉じん作業（じん肺健診）", DEN: "歯科健診（酸などを扱う業務）"
+  };
+
+  /* 各業務の入力欄。when: 他の欄の値で出し分け */
+  var CUR = { status: "CURRENT" }, PAST = { status: "PAST" };
+  function relaxFields(K) {
+    var f = [{ sub: "頻度緩和の条件（1年にできるかの判定）", when: CUR }];
+    if (K !== "TEL") f.push({ id: "measure3", type: "select", label: "直近の作業環境測定の評価は、連続3回とも第一管理区分ですか", opts: TRI, when: CUR });
+    f.push({ id: "noNewFinding3", type: "select", label: "直近の連続3回の健診で、新たな異常所見はありませんでしたか", opts: TRI, when: CUR });
+    f.push({ id: "noMethodChange", type: "select", label: "直近の健診のあと、作業方法を変更していませんか（軽微な変更を除く）", opts: TRI, when: CUR });
+    f.push({ id: "examCount", type: "text", label: "連続して受けた健診の回数（回）", ph: "例：3", when: CUR, hint: "3回以上で条件を満たします。空欄は「わからない」として扱います。" });
+    f.push({ id: "prevRelaxed", type: "select", label: "前回までは、1年ごとの頻度（緩和）で受けていましたか", opts: [["NO", "いいえ"], ["YES", "はい"]], when: CUR });
+    return f;
+  }
+  var STATUS = [["CURRENT", "現在、常時従事している"], ["PAST", "過去に従事した人（在籍中）"]];
+  var FIELDS = {
+    ORG: [{ id: "solventClass", type: "select", label: "有機溶剤の種類", opts: [["1", "第一種"], ["2", "第二種"], ["3", "第三種"]] },
+      { id: "tankInside", type: "select", label: "第三種を使うのは、タンク等の内部の作業ですか", opts: [["UNKNOWN", "わからない（未選択）"], ["YES", "はい（タンク内部）"], ["NO", "いいえ（タンク外）"]], when: { solventClass: "3" } },
+      { id: "art3", type: "select", label: "有機則3条の署長認定（消費量が少ない場合）を受けていますか", opts: TRI_NO },
+      { id: "art31", type: "select", label: "有機則31条の署長許可（健診の省略）を受けていますか", opts: TRI_NO }].concat(relaxFields("ORG")),
+    TOK: [{ id: "tokClass", type: "select", label: "扱う物質の区分", opts: [["GENERAL", "一般の特定化学物質"], ["SPECIAL", "特別管理物質（ベンゼン等）"], ["BANNED", "製造禁止物質（試験研究）"], ["UNKNOWN", "わからない"]], hint: "特別管理物質・製造禁止物質は頻度緩和の対象外で、個人票は30年保存です。区分がわからないときは安全側で扱います。" },
+      { id: "inPara2List", type: "select", label: "過去に扱った物質は、ベンゼン・ベンジジン等（施行令22条2項）ですか", opts: [["UNKNOWN", "わからない（未選択）"], ["YES", "はい"], ["NO", "いいえ"]], when: PAST }].concat(relaxFields("TOK")),
+    PB: [{ id: "oneYearWork", type: "select", label: "鉛業務の種類", opts: [["NO", "一般の鉛業務"], ["YES", "当初から1年の業務"], ["UNKNOWN", "わからない"]], when: CUR, hint: "当初から1年の業務：自然換気が不十分な場所でのはんだ付け、鉛化合物を含む釉薬の施釉・焼成、絵付け・焼成、これらの作業場所の清掃、令別表第四第十七号（印刷の活字の文選・植字・解版等・要確認）。" }].concat(relaxFields("PB")),
+    TEL: relaxFields("TEL"),
+    RAD: [{ id: "emergencyWork", type: "select", label: "業務の種類", opts: [["NO", "通常の放射線業務"], ["YES", "緊急作業（1月ごと）"]], when: CUR }],
+    DECON: [],
+    ASB: [{ id: "cease", type: "date", label: "常時従事しなくなった日（任意）", when: PAST, hint: "保存期限（40年）の起算日です。入れると保存期限日を出します。" }],
+    HYP: [],
+    PN: [{ id: "kanri", type: "select", label: "じん肺の管理区分", opts: [["", "選んでください"], ["1", "管理一"], ["2", "管理二"], ["3", "管理三（イ・ロ）"], ["4", "管理四"], ["UNDECIDED", "まだ決まっていない"]] }],
+    DEN: []
+  };
+  var STATUS_PN = [["CURRENT", "現在、粉じん作業に従事"], ["PAST", "過去に従事した人（在籍中）"]];
+  var NOSTATUS_NOTE = {};
+
+  function fieldHtml(K, f) {
+    var id = "f-" + K + "-" + f.id, w = f.when ? " data-when='" + esc(JSON.stringify(f.when)) + "'" : "";
+    if (f.sub) return "<p class='sub' data-sub='1'" + w + ">" + esc(f.sub) + "</p>";
+    var inner = "<label class='lb' for='" + id + "'>" + esc(f.label) + "</label>";
+    if (f.type === "select") {
+      inner += "<select id='" + id + "' aria-describedby='e-" + K + "-" + f.id + "'>" + f.opts.map(function (o) { return "<option value='" + esc(o[0]) + "'>" + esc(o[1]) + "</option>"; }).join("") + "</select>";
+    } else if (f.type === "date") {
+      inner += "<input type='date' id='" + id + "' aria-describedby='e-" + K + "-" + f.id + "'>";
+    } else {
+      inner += "<input type='text' id='" + id + "' inputmode='numeric' autocomplete='off' placeholder='" + esc(f.ph || "") + "' aria-describedby='e-" + K + "-" + f.id + "'>";
+    }
+    if (f.hint) inner += "<p class='hint'>" + esc(f.hint) + "</p>";
+    inner += "<p class='err' id='e-" + K + "-" + f.id + "' role='alert' hidden></p>";
+    return "<div class='field'" + w + ">" + inner + "</div>";
+  }
+  function common(K) {
+    return [
+      { id: "status", type: "select", label: "従事の状況", opts: K === "PN" ? STATUS_PN : STATUS },
+      { id: "prev", type: "date", label: "前回の健診日", hint: "最近行った定期（または直近の）健診の日です。空欄なら期限は出しません。" },
+      { id: "record", type: "date", label: "個人票の作成日（任意）", hint: "未入力なら、健診日から保存期限を数えます。" },
+      { id: "docSubmit", type: "date", label: "健診結果の書面を提出した日（任意）", hint: "労働者が自分で受けた他の医師の健診結果を提出した場合だけ。意見聴取の起算日になります。" },
+      { id: "hire", type: "date", label: "雇入れ・配置替えの日（任意）", hint: "入れると案内の文に使います。期限日は出しません。" }
+    ];
+  }
+
+  /* 画面の組み立て */
+  var worksEl = $("works"), panelsEl = $("panels");
+  ORDER.forEach(function (K) {
+    worksEl.insertAdjacentHTML("beforeend", "<label class='chk'><input type='checkbox' id='w-" + K + "' value='" + K + "'><span>" + esc(LABEL[K]) + "</span></label>");
+    var fs = common(K).concat(FIELDS[K]);
+    // 業務固有の欄を先頭側（従事の状況の次）に出すため、status の直後に固有欄、そのあとに日付欄
+    var st = fs.shift(), dates = fs.filter(function (f) { return f.type === "date" && ["prev", "record", "docSubmit", "hire", "cease"].indexOf(f.id) >= 0; });
+    var spec = fs.filter(function (f) { return dates.indexOf(f) < 0; });
+    var order = [st].concat(spec.filter(function (f) { return f.id !== "examCount" && f.id !== "prevRelaxed" && f.id !== "measure3" && f.id !== "noNewFinding3" && f.id !== "noMethodChange" && !f.sub; }));
+    var prevF = dates.filter(function (f) { return f.id === "prev"; }), restDates = dates.filter(function (f) { return f.id !== "prev"; });
+    var relax = spec.filter(function (f) { return order.indexOf(f) < 0; });
+    var all = order.concat(prevF).concat(relax).concat(restDates);
+    panelsEl.insertAdjacentHTML("beforeend", "<section class='panel' id='p-" + K + "' hidden><h3>" + esc(LABEL[K]) + "</h3>" + all.map(function (f) { return fieldHtml(K, f); }).join("") + "</section>");
+  });
+
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+  }
+  $("f-today").value = todayIso();
+
+  function val(id) {
+    var el = $(id);
+    if (!el) return "";
+    if (el.value === "" && el.type === "date" && el.validity && el.validity.badInput) return "??";
+    return el.value;
+  }
+
+  function collect() {
+    var works = [];
+    ORDER.forEach(function (K) {
+      if (!$("w-" + K).checked) return;
+      var g = function (n) { return val("f-" + K + "-" + n); };
+      var w = { key: K, status: g("status"), prev: g("prev"), record: g("record"), docSubmit: g("docSubmit"), hire: g("hire") };
+      if (K === "ORG") { w.solventClass = g("solventClass"); w.tankInside = g("tankInside"); w.art3 = g("art3"); w.art31 = g("art31"); }
+      if (K === "TOK") {
+        var tc = g("tokClass");
+        w.isSpecialManagement = tc === "GENERAL" ? "NO" : (tc === "SPECIAL" ? "YES" : "UNKNOWN");
+        w.isBanned = tc === "GENERAL" || tc === "SPECIAL" ? "NO" : (tc === "BANNED" ? "YES" : "UNKNOWN");
+        w.inPara2List = g("inPara2List");
+      }
+      if (K === "PB") w.oneYearWork = g("oneYearWork");
+      if (K === "RAD") w.emergencyWork = g("emergencyWork") === "YES";
+      if (K === "PN") w.kanri = g("kanri");
+      if (K === "ASB") w.cease = g("cease");
+      if (["ORG", "TOK", "PB", "TEL"].indexOf(K) >= 0) w.relax = { measure3: g("measure3"), noNewFinding3: g("noNewFinding3"), noMethodChange: g("noMethodChange"), examCount: g("examCount"), prevRelaxed: g("prevRelaxed") };
+      works.push(w);
+    });
+    return { today: val("f-today"), works: works, workers: val("f-workers") };
+  }
+
+  /* 出し分け */
+  function updateVisibility() {
+    var any = false;
+    ORDER.forEach(function (K) {
+      var on = $("w-" + K).checked, p = $("p-" + K);
+      p.hidden = !on;
+      if (on) any = true;
+      if (!on) return;
+      var cur = {};
+      p.querySelectorAll("select").forEach(function (s) { cur[s.id.replace("f-" + K + "-", "")] = s.value; });
+      p.querySelectorAll("[data-when]").forEach(function (el) {
+        var cond = JSON.parse(el.getAttribute("data-when")), ok = true;
+        Object.keys(cond).forEach(function (k) { if (cur[k] !== cond[k]) ok = false; });
+        el.hidden = !ok;
+      });
+    });
+    $("panels-empty").hidden = any;
+  }
+
+  /* エラー表示 */
+  function clearErrors() {
+    document.querySelectorAll(".err").forEach(function (e) { e.hidden = true; e.textContent = ""; });
+    document.querySelectorAll("[aria-invalid]").forEach(function (e) { e.removeAttribute("aria-invalid"); });
+  }
+  function showError(key, e) {
+    var eid = key === "today" || key === "workers" ? "e-" + key : "e-" + key.replace(".", "-");
+    var iid = key === "today" || key === "workers" ? "f-" + key : "f-" + key.replace(".", "-");
+    var el = $(eid), inp = $(iid);
+    if (!el) return;
+    el.textContent = e.error + e.fix;
+    el.hidden = false;
+    if (inp) inp.setAttribute("aria-invalid", "true");
+  }
+
+  /* 結果 */
+  var lastText = "";
+  function dayText(n) {
+    if (!n) return "期限日なし";
+    if (n.flag === "expired") return -n.days + "日超過";
+    if (n.flag === "today") return "本日が期限";
+    return "あと" + n.days + "日";
+  }
+  function render() {
+    updateVisibility();
+    clearErrors();
+    var res = C.judge(collect()), out = $("result");
+    if (!res.ok) {
+      out.innerHTML = "";
+      lastText = "";
+      if (res.field === "today") showError("today", res);
+      return;
+    }
+    Object.keys(res.errors).forEach(function (k) { showError(k, res.errors[k]); });
+    var html = "<h2 class='visually-hidden'>判定結果</h2>";
+    html += "<p class='sumline'>" + esc(C.fmtJ(res.today)) + "現在の判定です。期限の早い順に並べています（期限超過は先頭）。</p>";
+    if (res.workers !== null) html += "<p class='sumline'>事業場の労働者数：" + res.workers + "人（表示のみ。結果報告の要否の判定には使っていません）</p>";
+    html += "<table class='sumtbl'><thead><tr><th>業務</th><th>次回の期限</th><th>状況</th></tr></thead><tbody>";
+    var lines = [C.fmtJ(res.today) + "現在の特殊健康診断の判定"];
+    if (res.workers !== null) lines.push("事業場の労働者数：" + res.workers + "人（表示のみ。結果報告の要否の判定には使っていません）");
+    res.cards.forEach(function (c) {
+      var d = c.next ? C.fmtJ(c.next.safe) : (c.inScope ? "—" : "対象外");
+      html += "<tr><td class='nm'>" + esc(c.name) + "</td><td class='nw'>" + esc(d) + "</td><td class='" + (c.next ? "nw" : "") + (c.next && c.next.flag === "expired" ? " ex" : "") + "'>" + esc(c.next ? dayText(c.next) : (c.pending ? "管理区分を選んでください" : (c.periodic.has ? "前回の健診日を入れてください" : "定期なし"))) + "</td></tr>";
+      lines.push("・" + c.name + "：" + (c.next ? "次回 " + C.fmtJ(c.next.safe) + "（" + dayText(c.next) + "）" : (c.inScope ? "期限日なし" : "対象外")) + (c.periodic.has ? "／" + c.periodic.label : ""));
+    });
+    html += "</tbody></table>";
+    res.cards.forEach(function (c) { html += cardHtml(c); });
+    html += "<div class='actions'><button type='button' class='copy' id='copy'>結果をコピー</button></div>";
+    if (res.pnReport) html += "";
+    html += "<div class='box'><h3>確認してください</h3><ul>" + res.notices.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>";
+    out.innerHTML = html;
+    lastText = lines.join("\n");
+    var btn = $("copy");
+    btn.addEventListener("click", function () { copy(lastText, btn); });
+  }
+
+  function cardHtml(c) {
+    var n = c.next, cls = n ? "st-" + n.flag : "st-none";
+    var h = "<article class='rc " + cls + "'><div class='rc-head'><h3>" + esc(c.name) + "</h3>";
+    h += "<span class='badge b-st'>" + esc(n ? dayText(n) : (c.inScope ? "期限日なし" : "対象外")) + "</span>";
+    if (c.confirm.length) h += "<span class='badge b-confirm'>要確認 " + c.confirm.length + "点</span>";
+    h += "</div>";
+    if (!c.inScope) {
+      h += "<p>" + esc(c.outOfScopeText) + "</p></article>";
+      return h;
+    }
+    if (n) {
+      h += "<div class='rc-date'><span class='lbl'>次回の健診の期限（安全側の日付）</span><span class='d'>" + esc(C.fmtJ(n.safe)) + "</span>";
+      if (n.differs) h += " <span class='ref'>民法の数え方では " + esc(C.fmtJ(n.legal)) + "</span>";
+      h += "</div>";
+      if (n.immediate) h += "<p class='imm'>緩和の条件を満たさなくなったため、直ちに実施してください（要確認）。</p>";
+      else if (n.flag === "expired") h += "<p class='imm'>期限を過ぎています。早めに実施してください。</p>";
+    } else {
+      h += "<p class='hint'>" + esc(c.nextHint) + "</p>";
+    }
+    h += "<dl>";
+    h += "<dt>定期健診の間隔</dt><dd>" + esc(c.periodic.has ? c.periodic.label : (c.therapy || c.noPeriodicReason ? c.noPeriodicReason : "—")) + "</dd>";
+    if (c.relax.state !== "NA") {
+      var rl = { OK: "緩和できる（1年以内ごと）", NG: "緩和できない（6月以内ごと）", UNKNOWN: "不明（安全側の6月以内ごとで表示）", EXCLUDED: "対象外（6月以内ごと）", NONE: "対象外（最初から1年以内ごと）" }[c.relax.state];
+      h += "<dt>頻度緩和</dt><dd>" + esc(rl) + (c.relax.reasons.length ? "<br>" + c.relax.reasons.map(esc).join("<br>") : "") + "</dd>";
+    }
+    if (c.opinion) h += "<dt>医師への意見聴取</dt><dd>" + esc(C.fmtJ(c.opinion.safe)) + "まで（" + esc(C.fmtJ(c.opinion.start)) + "から3月以内）" + (c.opinion.legal !== c.opinion.safe ? "<br>民法の数え方では " + esc(C.fmtJ(c.opinion.legal)) : "") + "</dd>";
+    h += "<dt>結果報告</dt><dd>" + esc(c.report.text) + "</dd>";
+    if (c.retention) h += "<dt>個人票の保存</dt><dd>" + esc(c.retention.text) + "</dd>";
+    if (c.prep) h += "<dt>雇入れ・配置替え</dt><dd>" + esc(c.prep.text) + "</dd>";
+    h += "</dl>";
+    if (c.notes.length) h += "<ul class='notes'>" + c.notes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    if (c.confirm.length) h += "<div class='confirms'><span class='badge b-confirm'>要確認</span><ul>" + c.confirm.map(function (x) { return "<li>" + esc(x.text) + "</li>"; }).join("") + "</ul></div>";
+    return h + "</article>";
+  }
+
+  function copy(text, btn) {
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  document.querySelector(".card").addEventListener("input", render);
+  document.querySelector(".card").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
