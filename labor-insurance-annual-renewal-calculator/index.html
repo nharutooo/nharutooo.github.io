@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>労働保険 年度更新 計算｜確定・概算・延納を一度に（無料）</title>
+<meta name="description" content="労働保険の年度更新を計算。労災・雇用の賃金から確定保険料・一般拠出金・概算保険料・差引充当・延納3期の金額と納期限、増加概算の要否まで1画面で。要確認点も表示。">
+<link rel="canonical" href="https://nhonyx.com/labor-insurance-annual-renewal-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="労働保険 年度更新計算">
+<meta property="og:description" content="労働保険の年度更新を計算。労災・雇用の賃金から確定保険料・一般拠出金・概算保険料・差引充当・延納3期の金額と納期限、増加概算の要否まで1画面で。要確認点も表示。">
+<meta property="og:url" content="https://nhonyx.com/labor-insurance-annual-renewal-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --cf-bg: #fff4d6; --cf-bd: #e0b84a; --cf-tx: #6b4a00;
+    --wn-bg: #fdecea; --wn-bd: #e59a97; --wn-tx: #8c1d18;
+    --in-bg: #eef2f6; --in-bd: #c9d1da;
+    --ok-bg: #e3f4e6; --ok-tx: #1e6b2f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --cf-bg: #3a3014; --cf-bd: #8a7230; --cf-tx: #f1d98a;
+      --wn-bg: #3b1f1e; --wn-bd: #7d3b38; --wn-tx: #f5b3ad;
+      --in-bg: #232a33; --in-bd: #3a4450;
+      --ok-bg: #1b3524; --ok-tx: #8fd7a0;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.7;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; max-width: 760px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+  @media (min-width: 960px) { .layout { grid-template-columns: 440px minmax(0, 1fr); } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card h2 { font-size: 17px; margin: 0 0 12px; }
+  .group { margin: 0 0 20px; padding: 0 0 4px; }
+  .group:last-child { margin-bottom: 0; }
+  .group > h2 { font-size: 16px; padding-bottom: 6px; border-bottom: 1px solid var(--line); margin: 0 0 12px; }
+  .field { margin-bottom: 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr; gap: 0 12px; }
+  @media (min-width: 520px) and (max-width: 959px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    appearance: none; -webkit-appearance: none; padding-right: 44px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1.5l6 6 6-6' fill='none' stroke='%238a93a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  input[type="date"] { padding-right: 14px; }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 500; margin: 0 0 4px; cursor: pointer; }
+  .check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--accent); }
+  .hint { font-size: 13px; color: var(--sub); margin: 6px 0 0; line-height: 1.55; }
+  .hint b { color: var(--text); }
+  .err { color: var(--err); font-size: 14px; font-weight: 600; margin: 6px 0 0; }
+  details.more { border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; margin: 0 0 14px; background: var(--bg); }
+  details.more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 15px; }
+  details.more[open] > summary { margin-bottom: 8px; }
+  .skip { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--accent); }
+  .results { display: grid; gap: 14px; }
+  .empty { color: var(--sub); text-align: center; padding: 36px 12px; }
+  .sumbox { background: var(--accent-weak); border-radius: 12px; padding: 16px; }
+  .sumbox .lbl { font-size: 14px; color: var(--sub); }
+  .sumbox .big { font-size: 32px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .sum-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
+  @media (min-width: 640px) { .sum-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .sum-grid .v { font-size: 20px; font-weight: 700; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer; margin-top: 12px;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .flag { border-radius: 10px; padding: 12px 14px; border: 1px solid; font-size: 14px; line-height: 1.6; }
+  .flag h3 { font-size: 15px; margin: 0 0 4px; }
+  .flag p { margin: 2px 0; }
+  .flag.confirm { background: var(--cf-bg); border-color: var(--cf-bd); color: var(--cf-tx); }
+  .flag.warn { background: var(--wn-bg); border-color: var(--wn-bd); color: var(--wn-tx); }
+  .flag.info { background: var(--in-bg); border-color: var(--in-bd); color: var(--text); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; margin-right: 6px; border: 1px solid currentColor; vertical-align: 1px; }
+  .flag a { color: inherit; }
+  .who { font-weight: 600; }
+  details.always { border: 1px solid var(--line); border-radius: 12px; padding: 0 12px 12px; background: var(--card); }
+  details.always > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; font-size: 15px; }
+  details.always .flag { margin-top: 8px; }
+  .fcard h3 { font-size: 17px; margin: 0 0 8px; }
+  .sec { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+  .sec:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+  .sec h4 { font-size: 15px; margin: 0 0 6px; }
+  .kv { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 15px; margin: 0; }
+  .kv dt { color: var(--sub); }
+  .kv dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .kv .tot { color: var(--text); font-weight: 700; }
+  .kv .tot + dd { font-size: 18px; }
+  .note { font-size: 13px; color: var(--sub); margin: 6px 0 0; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+  .badge.ok { background: var(--ok-bg); color: var(--ok-tx); }
+  .badge.cf { background: var(--cf-bg); color: var(--cf-tx); border: 1px solid var(--cf-bd); }
+  .badge.wn { background: var(--wn-bg); color: var(--wn-tx); border: 1px solid var(--wn-bd); }
+  .badge.gray { background: var(--in-bg); color: var(--sub); border: 1px solid var(--in-bd); }
+  .periods { display: grid; gap: 8px; margin: 6px 0 0; padding: 0; list-style: none; }
+  .period { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .period .nm { font-weight: 700; }
+  .period .amt { font-size: 20px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .period .sub { font-size: 13px; color: var(--sub); }
+  .period .brk { grid-column: 1 / -1; font-size: 13px; color: var(--sub); border-top: 1px dashed var(--line); padding-top: 4px; margin-top: 4px; }
+  .text { margin: 28px 0 32px; max-width: 760px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; font-size: 15px; margin: 8px 0; width: 100%; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .sumbox .big { font-size: 28px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>労働保険 年度更新計算</h1>
+  <p class="lead">労災保険・雇用保険の対象賃金を分けて入れると、確定保険料・一般拠出金・概算保険料・差引（不足・充当・還付）・延納3期の金額と納期限、増加概算保険料の要否を、1つの画面で計算します。公式に明記のない判断は断定せず、「要確認」と確認先を結果のそばに出します。</p>
+  <a class="skip" href="#results">結果へ移動 ↓</a>
+
+  <div class="layout">
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h" class="visually-hidden">入力</h2>
+
+    <div class="group">
+      <h2>1. 申告の前提</h2>
+      <div class="field" id="f-fy">
+        <label for="fy">申告年度</label>
+        <select id="fy"><option value="2026">令和8年度（2026年度）の申告</option><option value="2027">令和9年度（2027年度）の申告・仮計算</option></select>
+        <p class="hint" id="h-fy">例：令和8年度の申告は「令和7年度の確定＋令和8年度の概算」です。確定は前の年度の率、概算は今の年度の率で計算します。</p>
+        <p class="err" id="err-fy" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-mode">
+        <label for="mode">成立している保険</label>
+        <select id="mode"><option value="both">労災保険と雇用保険の両方</option><option value="rousai">労災保険のみ</option><option value="koyou">雇用保険のみ</option></select>
+        
+        <p class="err" id="err-mode" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-industry">
+        <label for="industrySearch">事業の種類（労災保険率）</label>
+        <input id="industrySearch" type="text" autocomplete="off" placeholder="言葉で絞り込み（例：小売）" aria-label="事業の種類を言葉で絞り込む">
+        <div style="height:8px"></div>
+        <select id="industry" aria-label="事業の種類" aria-describedby="h-industry"><option value="">選んでください</option><option value="02-03">02又は03｜52‰｜林業</option><option value="11">11｜18‰｜海面漁業（定置網・海面魚類養殖除く）</option><option value="12">12｜37‰｜定置網漁業又は海面魚類養殖業</option><option value="21">21｜88‰｜金属鉱業、非金属鉱業又は石炭鉱業</option><option value="23">23｜13‰｜石灰石鉱業又はドロマイト鉱業</option><option value="24">24｜2.5‰｜原油又は天然ガス鉱業</option><option value="25">25｜37‰｜採石業</option><option value="26">26｜26‰｜その他の鉱業</option><option value="31">31｜34‰｜水力発電施設、ずい道等新設事業</option><option value="32">32｜11‰｜道路新設事業</option><option value="33">33｜9‰｜舗装工事業</option><option value="34">34｜9‰｜鉄道又は軌道新設事業</option><option value="35">35｜9.5‰｜建築事業（既設建築物設備工事業除く）</option><option value="38">38｜12‰｜既設建築物設備工事業</option><option value="36">36｜6‰｜機械装置の組立て又は据付けの事業</option><option value="37">37｜15‰｜その他の建設事業</option><option value="41">41｜5.5‰｜食料品製造業</option><option value="42">42｜4‰｜繊維工業又は繊維製品製造業</option><option value="44">44｜13‰｜木材又は木製品製造業</option><option value="45">45｜7‰｜パルプ又は紙製造業</option><option value="46">46｜3.5‰｜印刷又は製本業</option><option value="47">47｜4.5‰｜化学工業</option><option value="48">48｜6‰｜ガラス又はセメント製造業</option><option value="66">66｜13‰｜コンクリート製造業</option><option value="62">62｜17‰｜陶磁器製品製造業</option><option value="49">49｜23‰｜その他の窯業又は土石製品製造業</option><option value="50">50｜6.5‰｜金属精錬業</option><option value="51">51｜7‰｜非鉄金属精錬業</option><option value="52">52｜5‰｜金属材料品製造業（鋳物業除く）</option><option value="53">53｜16‰｜鋳物業</option><option value="54">54｜9‰｜金属製品製造業又は金属加工業</option><option value="63">63｜6.5‰｜洋食器、刃物、手工具又は一般金物製造業</option><option value="55">55｜6.5‰｜めつき業</option><option value="56">56｜5‰｜機械器具製造業</option><option value="57">57｜3‰｜電気機械器具製造業</option><option value="58">58｜4‰｜輸送用機械器具製造業</option><option value="59">59｜23‰｜船舶製造又は修理業</option><option value="60">60｜2.5‰｜計量器、光学機械、時計等製造業</option><option value="64">64｜3.5‰｜貴金属製品、装身具、皮革製品等製造業</option><option value="61">61｜6‰｜その他の製造業</option><option value="71">71｜4‰｜交通運輸事業</option><option value="72">72｜8.5‰｜貨物取扱事業</option><option value="73">73｜9‰｜港湾貨物取扱事業</option><option value="74">74｜12‰｜港湾荷役業</option><option value="81">81｜3‰｜電気、ガス、水道又は熱供給の事業</option><option value="90">90｜42‰｜船舶所有者の事業</option><option value="91">91｜13‰｜清掃、火葬又はと畜の事業</option><option value="93">93｜6‰｜ビルメンテナンス業</option><option value="94">94｜3‰｜その他の各種事業</option><option value="95">95｜13‰｜農業又は海面漁業以外の漁業</option><option value="96">96｜6.5‰｜倉庫業、警備業、消毒又は害虫駆除の事業又はゴルフ場の事業</option><option value="97">97｜2.5‰｜通信業、放送業、新聞業又は出版業</option><option value="98">98｜3‰｜卸売業・小売業、飲食店又は宿泊業</option><option value="99">99｜2.5‰｜金融業、保険業又は不動産業</option></select>
+        <p class="hint" id="h-industry">探すための補助です。どの種類に当たるかの判定ではありません（要確認）。</p>
+      </div>
+      <div class="field" id="f-koyouType">
+        <label for="koyouType">雇用保険の事業区分</label>
+        <select id="koyouType"><option value="general">一般の事業</option><option value="agri">農林水産の事業</option><option value="sake">清酒製造の事業</option><option value="construction">建設の事業</option></select>
+        <p class="hint" id="h-koyouType">園芸サービス・牛馬の育成・酪農・養鶏・養豚・内水面養殖・船員を雇う事業は「一般」の率です。</p>
+        <p class="err" id="err-koyouType" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-dual">
+        <label for="dual">適用方式（一元・二元）</label>
+        <select id="dual"><option value="auto">事業の種類から自動で判断</option><option value="single">一元適用として計算</option><option value="dual">二元適用として計算</option></select>
+        <p class="hint" id="h-dual">建設・農林水産などは通常、二元適用です。一元適用は労災＋雇用を1つの申告、二元適用は労災と雇用を別々に申告します。判断が分かれるときは切り替えてください。</p>
+        <p class="err" id="err-dual" role="alert" hidden></p>
+      </div>
+      <label class="check" id="f-port"><input id="port" type="checkbox"> 港湾労働法の適用港（6港）の港湾運送事業</label>
+      <label class="check" id="f-localGov"><input id="localGov" type="checkbox"> 事業主が都道府県・市町村などの地方公共団体等</label>
+    </div>
+
+    <div class="group">
+      <h2>2. 賃金総額（円）</h2>
+      <div class="field" id="f-established">
+        <label for="established">事業の開始</label>
+        <select id="established"><option value="">前年度から続いている事業</option><option value="new">今年度に成立した事業</option></select>
+        
+        <p class="err" id="err-established" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-establishedOn">
+        <label for="establishedOn">成立した日</label>
+        <input id="establishedOn" type="date" aria-describedby="h-establishedOn err-establishedOn">
+        <p class="hint" id="h-establishedOn">成立した年度は、確定保険料・一般拠出金がなく、概算は今年度の見込賃金（4. の欄）で計算します。</p>
+        <p class="err" id="err-establishedOn" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-wageR">
+        <label for="wageR">労災保険の対象賃金（前年度の総額）</label>
+        <input id="wageR" type="text" inputmode="numeric" autocomplete="off" placeholder="例：52000000" aria-describedby="h-wageR err-wageR">
+        <p class="hint" id="h-wageR">全労働者（パート・アルバイト含む）の、前年度に支払いが確定した賃金。役員報酬は含めません。<span id="pv-wageR"></span></p>
+        <p class="err" id="err-wageR" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-wageK">
+        <label for="wageK">雇用保険の対象賃金（前年度の総額）</label>
+        <input id="wageK" type="text" inputmode="numeric" autocomplete="off" placeholder="例：48000000" aria-describedby="h-wageK err-wageK">
+        <p class="hint" id="h-wageK">雇用保険の被保険者の賃金だけ。<span id="pv-wageK"></span></p>
+        <p class="err" id="err-wageK" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>3. 申告済みの概算保険料と充当</h2>
+      <div class="field" id="f-declared">
+        <label for="declared"><span id="lb-declared">申告済みの概算保険料</span></label>
+        <input id="declared" type="text" inputmode="numeric" autocomplete="off" placeholder="例：817000" aria-describedby="h-declared err-declared">
+        <p class="hint" id="h-declared">前年度に申告・納付した概算保険料。空欄だと差引と納付額は確定しません。</p>
+        <p class="err" id="err-declared" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-declaredK">
+        <label for="declaredK">雇用保険の申告済み概算保険料</label>
+        <input id="declaredK" type="text" inputmode="numeric" autocomplete="off" placeholder="例：500000" aria-describedby="h-declaredK err-declaredK">
+        <p class="hint" id="h-declaredK">二元適用では保険ごとに入力します。</p>
+        <p class="err" id="err-declaredK" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-juutou">
+        <label for="juutou"><span id="lb-juutou">超過額があるときの充当意思</span></label>
+        <select id="juutou"><option value="">自動（保険料と拠出金に充当）</option><option value="1">1 労働保険料に充当</option><option value="2">2 一般拠出金に充当</option><option value="3">3 労働保険料と一般拠出金に充当</option><option value="refund">還付を請求する（充当しない）</option></select>
+        <p class="hint" id="h-juutou">確定保険料より申告済みの概算保険料が多いときだけ使います。「自動」は、労働保険料と一般拠出金の両方に充当します（雇用保険のみは労働保険料に充当）。</p>
+        <p class="err" id="err-juutou" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-juutouK">
+        <label for="juutouK">雇用保険側の充当意思</label>
+        <select id="juutouK"><option value="">自動（労働保険料に充当）</option><option value="1">1 労働保険料に充当</option><option value="refund">還付を請求する（充当しない）</option></select>
+        <p class="hint" id="h-juutouK">雇用保険の申告には一般拠出金がないため、2・3は選べません。</p>
+        <p class="err" id="err-juutouK" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>4. 今年度の賃金の見込（任意）</h2>
+      <div class="field" id="f-estR">
+        <label for="estR">労災保険の今年度の見込賃金</label>
+        <input id="estR" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝前年度と同額" aria-describedby="h-estR err-estR">
+        <p class="hint" id="h-estR">前年度の50%以上200%以下なら、前年度の額で概算を計算します。空欄は前年度と同じとみなします。</p>
+        <p class="err" id="err-estR" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-estK">
+        <label for="estK">雇用保険の今年度の見込賃金</label>
+        <input id="estK" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝前年度と同額" aria-describedby="h-estK err-estK">
+        <p class="hint" id="h-estK"></p>
+        <p class="err" id="err-estK" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="group">
+      <h2>5. 延納</h2>
+      <label class="check" id="f-kumiai"><input id="kumiai" type="checkbox"> 労働保険事務組合に委託している</label>
+      <label class="check" id="f-ennou"><input id="ennou" type="checkbox" checked> 延納（3期に分けて納付）を希望する</label>
+      <p class="hint">延納できるのは、概算保険料が40万円以上（一方の保険だけ・二元適用の各申告は20万円以上）か、事務組合に委託している場合です。</p>
+    </div>
+
+    <details class="more" id="d-zouka">
+      <summary>増加概算保険料の要否を調べる（任意）</summary>
+      <div class="field" id="f-newR">
+        <label for="newR">増加後の見込賃金（労災保険）</label>
+        <input id="newR" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝判定しない" aria-describedby="h-newR err-newR">
+        <p class="hint" id="h-newR">年度の途中で賃金が大きく増えそうなときに入力します。空欄なら判定しません。</p>
+        <p class="err" id="err-newR" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-newK">
+        <label for="newK">増加後の見込賃金（雇用保険）</label>
+        <input id="newK" type="text" inputmode="numeric" autocomplete="off" placeholder="空欄＝判定しない" aria-describedby="h-newK err-newK">
+        <p class="hint" id="h-newK"></p>
+        <p class="err" id="err-newK" role="alert" hidden></p>
+      </div>
+    </details>
+
+    <details class="more" id="d-rate">
+      <summary>料率を手入力で上書きする（メリット制・未公表の年度）</summary>
+      <p class="hint" style="margin-top:0">‰（千分率）で入力します。例：13.5。空欄は標準の率を使います。</p>
+      <div class="field" id="f-rR_k">
+        <label for="rR_k">労災保険率（確定の年度）</label>
+        <input id="rR_k" type="text" inputmode="decimal" autocomplete="off" placeholder="空欄＝標準の率" aria-describedby="err-rR_k">
+        <p class="err" id="err-rR_k" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-rR_g">
+        <label for="rR_g">労災保険率（概算の年度）</label>
+        <input id="rR_g" type="text" inputmode="decimal" autocomplete="off" placeholder="空欄＝標準の率" aria-describedby="err-rR_g">
+        <p class="err" id="err-rR_g" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-rK_k">
+        <label for="rK_k">雇用保険率（確定の年度）</label>
+        <input id="rK_k" type="text" inputmode="decimal" autocomplete="off" placeholder="空欄＝標準の率" aria-describedby="err-rK_k">
+        <p class="err" id="err-rK_k" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-rK_g">
+        <label for="rK_g">雇用保険率（概算の年度）</label>
+        <input id="rK_g" type="text" inputmode="decimal" autocomplete="off" placeholder="空欄＝標準の率" aria-describedby="err-rK_g">
+        <p class="err" id="err-rK_g" role="alert" hidden></p>
+      </div>
+    </details>
+  </section>
+
+  <section id="results" class="results" aria-live="polite" aria-label="計算結果">
+    <div class="card empty" id="placeholder">賃金などを入れると、ここに結果が出ます。</div>
+  </section>
+  </div>
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 申告年度と、成立している保険（両方・労災のみ・雇用のみ）、事業の種類、雇用保険の事業区分を選びます。事業の種類は言葉で絞り込めます。</p>
+    <p>2. 前年度の賃金総額を、労災保険の対象賃金と雇用保険の対象賃金に分けて入れます。パート・アルバイトは労災には全員、雇用には被保険者だけが入るため、通常は「労災 ≧ 雇用」です。</p>
+    <p>3. 前年度に申告した概算保険料を入れると、確定保険料との差（不足・超過）と、延納の各期の納付額が出ます。今年度の見込賃金は、前年度の50%〜200%の範囲を外れそうなときだけ入れます。</p>
+    <p>例：小売業で、労災5,200万円・雇用4,800万円、申告済み概算817,000円と入れると、確定852,000円・不足35,000円・一般拠出金1,040円・概算804,000円となり、第1期は304,040円、第2期・第3期は各268,000円と表示されます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>労働保険料は「賃金総額（千円未満切捨て）×保険料率」で計算し、労災分と雇用分を別々に1円未満切り捨ててから合計します（徴収法11条・12条）。ただし労災と雇用の算定基礎が同額のときは、料率を合計してから掛けて切り捨てます。</p>
+    <p>確定保険料は前年度の賃金総額と前年度の料率、概算保険料は今年度の料率で計算します。今年度の賃金見込が前年度の50%以上200%以下なら、概算も前年度の賃金総額で計算します（施行規則24条）。一般拠出金は、労災保険の算定基礎に0.02‰を掛けて1円未満切り捨てます。確定保険料の不足額と一般拠出金は延納できず、第1期に納付します。</p>
+    <p>延納は、概算保険料が40万円以上（一方の保険だけは20万円以上）または事務組合に委託している場合に、4/1〜7/31・8/1〜11/30・12/1〜翌3/31の3期に分けます。端数は第1期に加えます。年度の途中に成立した事業は、6/1〜9/30の成立で2回、10/1以降の成立は延納できません（施行規則27条）。</p>
+    <p>増加概算保険料は、増加後の賃金見込が申告済みの算定基礎額の2倍を超え、かつ概算保険料の差額が13万円以上のとき、その日から30日以内に申告・納付します（徴収法16条、施行規則25条）。</p>
+    <p>建設・農林水産などの二元適用事業は、労災保険と雇用保険を別々に申告するため、料率は合算せず、差引・充当・延納の判定も保険ごとに行い、一般拠出金は労災保険の側に付けます。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは目安です。申告前に、管轄の労働局や労働基準監督署に確認してください。次の点は公式資料から読み切れないため、断定せず「要確認」として表示します。</p>
+    <ul>
+      <li>見込賃金が50%〜200%に入るかを、労災・雇用ごとに見るか合計で見るか（金額が分かれるときは両方を表示します）</li>
+      <li>増加概算の「2倍を超える」を、区分ごとに見るか合計で見るか</li>
+      <li>超過額を労働保険料と一般拠出金の両方に充当するときの、期別の充て順序</li>
+      <li>納期限が休日に当たる場合の繰延べ（令和8年度は厚生労働省の公表日を使い、それ以外は仮計算）</li>
+      <li>事業の種類が54区分のどれに当たるか、一元適用か二元適用か、賃金に含めるか迷う手当</li>
+      <li>メリット制の料率（通知された率を「料率の上書き」に入力してください）</li>
+    </ul>
+    <p>メリット制の計算、建設の一括有期事業（請負金額×労務費率）、特別加入の保険料、印紙保険料、追徴金・延滞金の計算は対象外です。令和9年度以降の料率は未公表のため、令和8年度と同じ率で仮計算し、公表後に上書きできます。</p>
+    <p>参考：<a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/hoken/roudouhoken21/index.html" rel="noopener">厚生労働省 労働保険年度更新に係るお知らせ</a></p>
+
+    <h2>よくある質問</h2>
+    <h3>労働保険の延納はどんなときにできますか？</h3>
+    <p>概算保険料が40万円以上（労災か雇用のどちらか一方だけが成立している場合は20万円以上）のとき、または労働保険事務組合に事務を委託しているときです。申告書の延納欄に希望を書くことで利用できます。10月1日以降に成立した事業は延納できません。</p>
+    <h3>確定保険料と概算保険料は何が違いますか？</h3>
+    <p>確定保険料は終わった年度の実際の賃金総額で出す精算の保険料、概算保険料は今の年度の見込で前払いする保険料です。年度更新では、前年度の確定と今年度の概算を同時に申告し、その差を精算します。</p>
+    <h3>増加概算保険料はいつ必要になりますか？</h3>
+    <p>年度の途中で賃金総額の見込が申告済みの2倍を超え、概算保険料が13万円以上増えるときです。要件に当たった日から30日以内に申告・納付します。ちょうど2倍は対象外、差額ちょうど13万円は対象です。</p>
+    <h3>労災と雇用で賃金総額が違うのはなぜですか？</h3>
+    <p>労災保険はパート・アルバイトを含む全労働者が対象ですが、雇用保険は週の所定労働時間などの条件を満たす被保険者だけが対象で、役員や昼間学生などは入らないためです。</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var MAX_WAGE = 100000000000;
+  var CONTACT = {
+    kyoku: "管轄の都道府県労働局（労働保険徴収室）",
+    kyokuAny: "管轄の都道府県労働局",
+    kantoku: "労働基準監督署・都道府県労働局",
+    notice: "厚生労働省「労働保険年度更新に係るお知らせ」のページ",
+    merit: "労働局から届く労災保険率決定通知書",
+    dual: "管轄の労働局・労働基準監督署・ハローワーク",
+    kumiai: "委託している労働保険事務組合",
+    prev: "前年度の申告書の控え・納付書",
+    hw: "ハローワーク・都道府県労働局"
+  };
+
+  /* ---- 料率（1/100 ‰ の整数。13.5‰ → 1350） ---- */
+  var RATE_K = {
+    2025: { general: 1450, agri: 1650, sake: 1650, construction: 1750 },
+    2026: { general: 1350, agri: 1550, sake: 1550, construction: 1650 }
+  };
+  var KYO_RATE = 2; /* 一般拠出金 0.02‰ */
+  var FYS = {
+    "2026": {
+      label: "令和8年度（2026年度）", kakutei: 2025, gaisan: 2026,
+      published: { "2026-07-10": "2026-07-10", "2026-10-31": "2026-11-02", "2027-01-31": "2027-02-01", "2026-11-14": "2026-11-16", "2027-02-14": "2027-02-15" }
+    },
+    "2027": { label: "令和9年度（2027年度）・仮計算", kakutei: 2026, gaisan: 2027, published: null }
+  };
+
+  /* 労災保険率（令和6年4月施行、令和7・8年度とも同じ）。dual は二元適用の目安 */
+  var IND = [
+    ["02-03", "02又は03", "林業", 5200, "agri"], ["11", "11", "海面漁業（定置網・海面魚類養殖除く）", 1800, "agri"],
+    ["12", "12", "定置網漁業又は海面魚類養殖業", 3700, "agri"], ["21", "21", "金属鉱業、非金属鉱業又は石炭鉱業", 8800, ""],
+    ["23", "23", "石灰石鉱業又はドロマイト鉱業", 1300, ""], ["24", "24", "原油又は天然ガス鉱業", 250, ""],
+    ["25", "25", "採石業", 3700, ""], ["26", "26", "その他の鉱業", 2600, ""],
+    ["31", "31", "水力発電施設、ずい道等新設事業", 3400, "construction"], ["32", "32", "道路新設事業", 1100, "construction"],
+    ["33", "33", "舗装工事業", 900, "construction"], ["34", "34", "鉄道又は軌道新設事業", 900, "construction"],
+    ["35", "35", "建築事業（既設建築物設備工事業除く）", 950, "construction"], ["38", "38", "既設建築物設備工事業", 1200, "construction"],
+    ["36", "36", "機械装置の組立て又は据付けの事業", 600, "construction"], ["37", "37", "その他の建設事業", 1500, "construction"],
+    ["41", "41", "食料品製造業", 550, ""], ["42", "42", "繊維工業又は繊維製品製造業", 400, ""],
+    ["44", "44", "木材又は木製品製造業", 1300, ""], ["45", "45", "パルプ又は紙製造業", 700, ""],
+    ["46", "46", "印刷又は製本業", 350, ""], ["47", "47", "化学工業", 450, ""],
+    ["48", "48", "ガラス又はセメント製造業", 600, ""], ["66", "66", "コンクリート製造業", 1300, ""],
+    ["62", "62", "陶磁器製品製造業", 1700, ""], ["49", "49", "その他の窯業又は土石製品製造業", 2300, ""],
+    ["50", "50", "金属精錬業", 650, ""], ["51", "51", "非鉄金属精錬業", 700, ""],
+    ["52", "52", "金属材料品製造業（鋳物業除く）", 500, ""], ["53", "53", "鋳物業", 1600, ""],
+    ["54", "54", "金属製品製造業又は金属加工業", 900, ""], ["63", "63", "洋食器、刃物、手工具又は一般金物製造業", 650, ""],
+    ["55", "55", "めつき業", 650, ""], ["56", "56", "機械器具製造業", 500, ""],
+    ["57", "57", "電気機械器具製造業", 300, ""], ["58", "58", "輸送用機械器具製造業", 400, ""],
+    ["59", "59", "船舶製造又は修理業", 2300, ""], ["60", "60", "計量器、光学機械、時計等製造業", 250, ""],
+    ["64", "64", "貴金属製品、装身具、皮革製品等製造業", 350, ""], ["61", "61", "その他の製造業", 600, ""],
+    ["71", "71", "交通運輸事業", 400, ""], ["72", "72", "貨物取扱事業", 850, ""],
+    ["73", "73", "港湾貨物取扱事業", 900, "port"], ["74", "74", "港湾荷役業", 1200, "port"],
+    ["81", "81", "電気、ガス、水道又は熱供給の事業", 300, ""], ["90", "90", "船舶所有者の事業", 4200, ""],
+    ["91", "91", "清掃、火葬又はと畜の事業", 1300, ""], ["93", "93", "ビルメンテナンス業", 600, ""],
+    ["94", "94", "その他の各種事業", 300, ""], ["95", "95", "農業又は海面漁業以外の漁業", 1300, "agri"],
+    ["96", "96", "倉庫業、警備業、消毒又は害虫駆除の事業又はゴルフ場の事業", 650, ""],
+    ["97", "97", "通信業、放送業、新聞業又は出版業", 250, ""], ["98", "98", "卸売業・小売業、飲食店又は宿泊業", 300, ""],
+    ["99", "99", "金融業、保険業又は不動産業", 250, ""]
+  ].map(function (a) { return { key: a[0], no: a[1], name: a[2], rate: a[3], dual: a[4] }; });
+  var IND_BY = {};
+  IND.forEach(function (x) { IND_BY[x.key] = x; });
+
+  /* ---- 数の読み取り ---- */
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function formatNumber(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 }); }
+  /** 円の整数。空は {ok:true, empty:true} */
+  function parseYen(s, field, label) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: true, empty: true };
+    if (!/^-?\d*\.?\d*$/.test(t) || !/\d/.test(t)) return { ok: false, field: field, error: label + "が数として読み取れません。", fix: "半角の数字だけで入力してください（例：52000000）。" };
+    if (t.charAt(0) === "-") return { ok: false, field: field, error: label + "が負の数です。", fix: "0以上の金額で入力してください。" };
+    if (t.indexOf(".") >= 0) return { ok: false, field: field, error: label + "に小数があります。", fix: "円の整数で入力してください。" };
+    var v = Number(t);
+    if (v > MAX_WAGE) return { ok: false, field: field, error: label + "が大きすぎます。", fix: "1,000億円以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+  /** 料率（‰、小数2桁まで）→ 整数（×100）。形式が不正なら null */
+  function parseRate(s) {
+    var t = normalizeNumber(s);
+    var m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(t);
+    if (!m) return null;
+    return Number(m[1]) * 100 + Number(((m[2] || "") + "00").slice(0, 2));
+  }
+
+  /* ---- 金額の計算（整数。浮動小数は使わない） ---- */
+  function floor1000(x) { return Math.floor(x / 1000) * 1000; }
+  function mul(base, rate) { return Number((BigInt(base) * BigInt(rate)) / 100000n); }
+  /** kind: both=労災＋雇用、rousai、koyou。算定基礎が同額なら料率を合算してから切り捨てる */
+  function premium(bR, bK, rR, rK, kind) {
+    if (kind === "rousai") return mul(bR, rR);
+    if (kind === "koyou") return mul(bK, rK);
+    if (bR === bK) return mul(bR, rR + rK);
+    return mul(bR, rR) + mul(bK, rK);
+  }
+  /** 概算の算定基礎。見込が前年度の50%以上200%以下なら前年度額 */
+  function gaisanBase(prev, est) {
+    if (est == null) return { b: prev, judge: "same" };
+    var e = floor1000(est);
+    if (e * 100 >= prev * 50 && e * 100 <= prev * 200) return { b: prev, judge: "prev" };
+    return { b: e, judge: "est" };
+  }
+
+  /* ---- 日付（通し日数で扱う） ---- */
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function ymd(y, m, d) { return y + "-" + p2(m) + "-" + p2(d); }
+  function toDays(s) { var a = s.split("-"); return Math.round(Date.UTC(+a[0], +a[1] - 1, +a[2]) / 86400000); }
+  function fromDays(n) { var d = new Date(n * 86400000); return ymd(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); }
+  function dow(s) { return new Date(toDays(s) * 86400000).getUTCDay(); }
+  function validDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    if (!m) return false;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d;
+  }
+  var holCache = {};
+  function nthMonday(y, m, n) {
+    var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    return 1 + ((8 - first) % 7) + 7 * (n - 1);
+  }
+  /** 国民の祝日（振替休日・国民の休日を含む）。1980〜2099年向けの春分・秋分の近似式 */
+  function holidaysOf(y) {
+    if (holCache[y]) return holCache[y];
+    var k = y - 1980, base = {};
+    var spring = Math.floor(20.8431 + 0.242194 * k - Math.floor(k / 4));
+    var autumn = Math.floor(23.2488 + 0.242194 * k - Math.floor(k / 4));
+    [[1, 1], [1, nthMonday(y, 1, 2)], [2, 11], [2, 23], [3, spring], [4, 29], [5, 3], [5, 4], [5, 5],
+      [7, nthMonday(y, 7, 3)], [8, 11], [9, nthMonday(y, 9, 3)], [9, autumn], [10, nthMonday(y, 10, 2)], [11, 3], [11, 23]
+    ].forEach(function (a) { base[ymd(y, a[0], a[1])] = true; });
+    var all = {}, key;
+    for (key in base) all[key] = true;
+    for (key in base) {
+      if (dow(key) === 0) { var d = toDays(key) + 1; while (base[fromDays(d)]) d++; all[fromDays(d)] = true; }
+    }
+    for (key in base) {
+      var mid = fromDays(toDays(key) + 1);
+      if (!all[mid] && base[fromDays(toDays(key) + 2)] && dow(mid) !== 0) all[mid] = true;
+    }
+    holCache[y] = all;
+    return all;
+  }
+  function isHoliday(s) { return !!holidaysOf(+s.slice(0, 4))[s]; }
+  function isYearEnd(s) { var m = +s.slice(5, 7), d = +s.slice(8, 10); return (m === 12 && d >= 29) || (m === 1 && d <= 3); }
+  function isBusinessDay(s) { var w = dow(s); return w !== 0 && w !== 6 && !isHoliday(s) && !isYearEnd(s); }
+  /** 土日祝・年末年始なら、休日でない日まで1日ずつ進める */
+  function shiftBusinessDay(s) {
+    var n = toDays(s);
+    while (!isBusinessDay(fromDays(n))) n++;
+    return fromDays(n);
+  }
+
+  /* ---- 延納の計画（回数・期別額・期間・納期限） ---- */
+  function planInstallments(o) {
+    var Y = Number(o.fy || 2026), fyc = FYS[String(Y)] || FYS["2026"];
+    var single = o.kind !== "both";
+    var threshold = single ? 200000 : 400000;
+    var est = o.establishedOn || "";
+    var nMax = 3;
+    if (est) {
+      var mo = Number(est.slice(5, 7));
+      nMax = mo >= 4 && mo <= 5 ? 3 : mo >= 6 && mo <= 9 ? 2 : 1;
+    }
+    var eligible = nMax > 1 && (!!o.kumiai || o.amount >= threshold);
+    var applied = eligible && o.wish !== false;
+    var n = applied ? nMax : 1;
+    var q = Math.floor(o.amount / n);
+    var inst = [];
+    for (var i = 0; i < n; i++) inst.push(i === 0 ? o.amount - q * (n - 1) : q);
+    function due(legal, computedFrom) {
+      var pub = fyc.published && fyc.published[legal];
+      if (pub && !computedFrom) return { due: pub, source: "published", legal: legal };
+      return { due: shiftBusinessDay(legal), source: "computed", legal: legal };
+    }
+    var legal2 = o.kumiai ? ymd(Y, 11, 14) : ymd(Y, 10, 31);
+    var legal3 = o.kumiai ? ymd(Y + 1, 2, 14) : ymd(Y + 1, 1, 31);
+    var start = est || ymd(Y, 4, 1), end = ymd(Y + 1, 3, 31);
+    var est50 = est ? fromDays(toDays(est) + 50) : null;
+    var first = est ? due(est50, true) : due(ymd(Y, 7, 10));
+    var periods = [];
+    if (n === 1) {
+      periods.push({ from: start, to: end });
+      periods[0].d = first;
+    } else if (n === 3) {
+      periods.push({ from: start, to: ymd(Y, 7, 31), d: first });
+      periods.push({ from: ymd(Y, 8, 1), to: ymd(Y, 11, 30), d: due(legal2) });
+      periods.push({ from: ymd(Y, 12, 1), to: end, d: due(legal3) });
+    } else {
+      periods.push({ from: start, to: ymd(Y, 11, 30), d: first });
+      periods.push({ from: ymd(Y, 12, 1), to: end, d: due(legal3) });
+    }
+    periods = periods.map(function (p, idx) {
+      return { no: idx + 1, from: p.from, to: p.to, due: p.d.due, dueSource: p.d.source, legal: p.d.legal };
+    });
+    return { eligible: eligible, applied: applied, n: n, nMax: nMax, threshold: threshold, kumiai: !!o.kumiai, inst: inst, periods: periods };
+  }
+
+  /* ---- 増加概算保険料の判定 ---- */
+  function zouka(o) {
+    var kind = o.kind;
+    var dR = o.declR || 0, dK = o.declK || 0;
+    var nR = o.newR == null ? dR : floor1000(o.newR), nK = o.newK == null ? dK : floor1000(o.newK);
+    if (kind === "rousai") { dK = 0; nK = 0; }
+    if (kind === "koyou") { dR = 0; nR = 0; }
+    var declG = premium(dR, dK, o.rR, o.rK, kind), newG = premium(nR, nK, o.rR, o.rK, kind);
+    var diff = newG - declG;
+    var over2Total = nR + nK > 2 * (dR + dK);
+    var over2Split = over2Total || nR > 2 * dR || nK > 2 * dK;
+    var needTotal = over2Total && diff >= 130000, needSplit = over2Split && diff >= 130000;
+    var status = needTotal && needSplit ? "need" : needTotal || needSplit ? "maybe" : "no";
+    var remain = over2Split && diff < 130000 ? 130000 - diff : 0;
+    var message;
+    if (status === "need") message = "増加概算保険料の申告・納付が必要です（要件に当たった日から30日以内）。";
+    else if (status === "maybe") message = "該当する可能性があります。区分別で見ると2倍を超えますが、合計では超えません。要確認です。";
+    else if (over2Split) message = "2倍は超えていますが、概算保険料の差額があと" + formatNumber(remain) + "円足りず、13万円以上になりません。不該当です。";
+    else message = "増加後の見込額が申告済みの算定基礎額の2倍を超えていません。不該当です（ちょうど2倍も不該当）。";
+    return { status: status, over2Total: over2Total, over2Split: over2Split, diff: diff, remain: remain, newG: newG, declG: declG, message: message };
+  }
+
+  /* ---- 二元適用の判定 ---- */
+  function dualInfo(inp) {
+    var mode = inp.mode || "both", ind = IND_BY[inp.industry] || null, kt = inp.koyouType || "general";
+    var autoDual = mode === "both" && !!((ind && (ind.dual === "construction" || ind.dual === "agri")) || kt === "agri" || kt === "construction" ||
+      (ind && ind.dual === "port" && inp.port) || inp.localGov);
+    var choice = inp.dual || "auto";
+    var dual = mode === "both" && (choice === "dual" ? true : choice === "single" ? false : autoDual);
+    var trigger = mode === "both" && (autoDual || !!(ind && ind.dual) || kt === "agri" || kt === "sake" || kt === "construction" || !!inp.localGov);
+    return { dual: dual, auto: autoDual, trigger: trigger, override: mode === "both" && choice === "single" && autoDual, ind: ind };
+  }
+
+  function err(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+
+  /* ================= 本体 ================= */
+  function calc(inp) {
+    inp = inp || {};
+    var fyKey = String(inp.fy || "2026"), fy = FYS[fyKey];
+    if (!fy) return err("fy", "この申告年度には対応していません。", "令和8年度または令和9年度を選んでください。");
+    var Y = Number(fyKey);
+    var mode = inp.mode || "both";
+    var kt = inp.koyouType || "general";
+    var di = dualInfo(inp), dual = di.dual, ind = di.ind;
+    var useR = mode !== "koyou", useK = mode !== "rousai";
+
+    /* 成立日 */
+    var estDate = String(inp.establishedOn || "").replace(/\//g, "-").trim();
+    if (estDate) {
+      if (!validDate(estDate)) return err("establishedOn", "成立日が日付として読み取れません。", "年-月-日の形（例：2026-07-15）で入力してください。");
+      if (estDate < ymd(Y, 4, 1) || estDate > ymd(Y + 1, 3, 31)) return err("establishedOn", "成立日が申告年度（" + Y + "年4月1日〜" + (Y + 1) + "年3月31日）の範囲外です。", "この年度の期間内の日付を入力してください。");
+    }
+    var isNew = !!estDate;
+
+    /* 数値の読み取り */
+    var P = {};
+    var specs = [["wageR", "労災保険の対象賃金", useR && !isNew], ["wageK", "雇用保険の対象賃金", useK && !isNew],
+      ["estR", "今年度の見込賃金（労災）", useR], ["estK", "今年度の見込賃金（雇用）", useK],
+      ["declared", "申告済みの概算保険料", true], ["declaredK", "雇用保険の申告済み概算保険料", dual],
+      ["newR", "増加後の見込賃金（労災）", useR], ["newK", "増加後の見込賃金（雇用）", useK]];
+    for (var i = 0; i < specs.length; i++) {
+      if (!specs[i][2]) { P[specs[i][0]] = null; continue; }
+      var r = parseYen(inp[specs[i][0]], specs[i][0], specs[i][1]);
+      if (!r.ok) return r;
+      P[specs[i][0]] = r.empty ? null : r.value;
+    }
+    /* 料率の上書き */
+    var ov = {}, rin = inp.rate || {}, rnames = ["rR_k", "rR_g", "rK_k", "rK_g"], anyOv = false;
+    for (var j = 0; j < rnames.length; j++) {
+      var raw = normalizeNumber(rin[rnames[j]]);
+      if (raw === "") { ov[rnames[j]] = null; continue; }
+      var pr = parseRate(raw);
+      if (pr === null) return err(rnames[j], "料率の形式が正しくありません。", "‰（千分率）で小数2桁までの数字を入力してください（例：13.5）。");
+      if (pr > 30000) return err(rnames[j], "料率が大きすぎます。", "300‰以下で入力してください。");
+      ov[rnames[j]] = pr; anyOv = true;
+    }
+    if (!(kt in RATE_K[2026])) kt = "general";
+
+    /* 充当意思 */
+    var JV = ["1", "2", "3", "refund"];
+    function chkJ(v, field, hasKyo) {
+      if (v == null || v === "") return { ok: true, value: hasKyo ? "3" : "1" };
+      v = String(v);
+      if (JV.indexOf(v) < 0) return err(field, "充当意思が正しくありません。", "1・2・3・還付のどれかを選んでください。");
+      if (!hasKyo && (v === "2" || v === "3")) return err(field, "雇用保険だけの申告には一般拠出金がないため、この充当意思は選べません。", "「1（労働保険料に充当）」か「還付」を選んでください。");
+      return { ok: true, value: v };
+    }
+    var filingDefs;
+    if (dual) filingDefs = [{ kind: "rousai", declared: P.declared, jraw: inp.juutou, jfield: "juutou", hasKyo: true },
+      { kind: "koyou", declared: P.declaredK, jraw: inp.juutouK, jfield: "juutouK", hasKyo: false }];
+    else filingDefs = [{ kind: mode, declared: P.declared, jraw: inp.juutou, jfield: "juutou", hasKyo: useR }];
+    for (var q = 0; q < filingDefs.length; q++) {
+      var jr = chkJ(filingDefs[q].jraw, filingDefs[q].jfield, filingDefs[q].hasKyo);
+      if (!jr.ok) return jr;
+      filingDefs[q].j = jr.value;
+    }
+
+    /* 空・足りない入力 */
+    var any = [P.wageR, P.wageK, P.estR, P.estK].some(function (v) { return v != null; });
+    if (!any && !isNew) return { ok: false, empty: true };
+    var missing = [];
+    if (useR && !(ov.rR_k != null && ov.rR_g != null) && !ind) missing.push("industry");
+    if (!isNew) {
+      if (useR && P.wageR == null) missing.push("wageR");
+      if (useK && P.wageK == null) missing.push("wageK");
+    } else {
+      if (useR && P.estR == null) missing.push("estR");
+      if (useK && P.estK == null) missing.push("estK");
+    }
+    if (missing.length) return { ok: false, incomplete: true, missing: missing };
+
+    /* 料率 */
+    var rRk = ov.rR_k != null ? ov.rR_k : ind ? ind.rate : 0;
+    var rRg = ov.rR_g != null ? ov.rR_g : ind ? ind.rate : 0;
+    var rKk = ov.rK_k != null ? ov.rK_k : RATE_K[fy.kakutei][kt];
+    var kg = RATE_K[fy.gaisan] || RATE_K[2026];
+    var rKg = ov.rK_g != null ? ov.rK_g : kg[kt];
+    /* 一般拠出金率は上書き欄がないため、労災ありなら未公表のまま。雇用のみなら雇用率の上書きで消える */
+    var future = !RATE_K[fy.gaisan] && (useR || ov.rK_g == null);
+
+    var flags = [];
+    function flag(key, level, title, text, contact, extra) {
+      var f = { key: key, level: level, title: title, text: text, contact: contact || "" };
+      if (extra) for (var k in extra) f[k] = extra[k];
+      flags.push(f);
+    }
+
+    var kumiai = !!inp.kumiai, wish = inp.ennou !== false && inp.ennou !== "false" && inp.ennou !== 0;
+    var filings = [];
+
+    filingDefs.forEach(function (fd) {
+      var kind = fd.kind, uR = kind !== "rousai" ? false : true;
+      var fR = kind !== "koyou", fK = kind !== "rousai";
+      var f = { kind: kind, label: kind === "both" ? "労災保険＋雇用保険" : kind === "rousai" ? "労災保険" : "雇用保険" };
+      f.baseR = !isNew && fR ? floor1000(P.wageR) : null;
+      f.baseK = !isNew && fK ? floor1000(P.wageK) : null;
+      f.rates = { Rk: rRk, Rg: rRg, Kk: rKk, Kg: rKg };
+      /* 確定保険料・一般拠出金 */
+      if (!isNew) {
+        var bR = f.baseR || 0, bK = f.baseK || 0;
+        var comb = kind === "both" && bR === bK;
+        f.kakutei = { R: null, K: null, total: premium(bR, bK, rRk, rKk, kind), combined: comb };
+        if (!comb) { f.kakutei.R = fR ? mul(bR, rRk) : null; f.kakutei.K = fK ? mul(bK, rKk) : null; }
+        f.kyo = fR ? mul(bR, KYO_RATE) : null;
+      } else { f.kakutei = null; f.kyo = null; }
+      /* 概算保険料 */
+      var eR = fR && P.estR != null ? floor1000(P.estR) : null, eK = fK && P.estK != null ? floor1000(P.estK) : null;
+      var g = { R: null, K: null, total: 0, baseR: null, baseK: null, judge: { R: null, K: null }, combined: false, alt: null };
+      if (isNew) {
+        g.baseR = fR ? eR : null; g.baseK = fK ? eK : null;
+      } else {
+        var gr = fR ? gaisanBase(f.baseR, eR) : null, gk = fK ? gaisanBase(f.baseK, eK) : null;
+        g.baseR = gr ? gr.b : null; g.baseK = gk ? gk.b : null;
+        g.judge.R = gr ? gr.judge : null; g.judge.K = gk ? gk.judge : null;
+        g.estR = eR; g.estK = eK;
+      }
+      var gbR = g.baseR || 0, gbK = g.baseK || 0;
+      g.total = premium(gbR, gbK, rRg, rKg, kind);
+      g.combined = kind === "both" && gbR === gbK;
+      if (!g.combined) { g.R = fR ? mul(gbR, rRg) : null; g.K = fK ? mul(gbK, rKg) : null; }
+      if (!isNew && kind === "both" && (eR != null || eK != null)) {
+        var prevT = f.baseR + f.baseK, aR = eR != null ? eR : f.baseR, aK = eK != null ? eK : f.baseK;
+        var inR = (aR + aK) * 100 >= prevT * 50 && (aR + aK) * 100 <= prevT * 200;
+        var abR = inR ? f.baseR : aR, abK = inR ? f.baseK : aK;
+        var altTotal = premium(abR, abK, rRg, rKg, "both");
+        if (altTotal !== g.total) g.alt = { total: altTotal, baseR: abR, baseK: abK, judge: inR ? "prev" : "est", estTotal: aR + aK, prevTotal: prevT };
+      }
+      f.gaisan = g;
+      /* 差引 */
+      f.declared = isNew ? null : fd.declared;
+      f.juutou = fd.j;
+      if (isNew) { f.shortage = 0; f.surplus = 0; }
+      else if (f.declared == null) { f.shortage = null; f.surplus = null; }
+      else {
+        var diff = f.kakutei.total - f.declared;
+        f.shortage = diff > 0 ? diff : 0; f.surplus = diff < 0 ? -diff : 0;
+      }
+      /* 延納 */
+      var pl = planInstallments({ fy: fyKey, kind: kind === "both" ? "both" : "single", amount: g.total, kumiai: kumiai, wish: wish, establishedOn: estDate });
+      f.ennou = pl;
+      f.pay = pl.periods.map(function (p, idx) {
+        return { no: p.no, label: pl.n === 1 ? "一括" : "第" + p.no + "期", from: p.from, to: p.to, due: p.due, dueSource: p.dueSource,
+          inst: pl.inst[idx], shortage: idx === 0 ? f.shortage || 0 : 0, kyo: idx === 0 ? f.kyo || 0 : 0, applied: 0, amount: 0, badge: false };
+      });
+      /* 充当 */
+      var refund = 0, s = f.surplus || 0, J = fd.j, k, use;
+      if (s > 0) {
+        if (J === "1") {
+          for (k = 0; k < f.pay.length; k++) { use = Math.min(s, f.pay[k].inst); f.pay[k].applied = use; s -= use; }
+        } else if (J === "2") {
+          use = Math.min(s, f.kyo || 0); f.pay[0].applied = use; s -= use;
+        } else if (J === "3") {
+          use = Math.min(s, f.pay[0].inst + (f.kyo || 0)); f.pay[0].applied = use; s -= use;
+          for (k = 1; k < f.pay.length; k++) { use = Math.min(s, f.pay[k].inst); f.pay[k].applied = use; s -= use; }
+          for (k = 0; k < f.pay.length; k++) if (f.pay[k].applied > 0) f.pay[k].badge = true;
+        }
+        refund = s;
+      }
+      f.refund = refund;
+      f.pay.forEach(function (p) {
+        p.amount = !isNew && f.declared == null ? null : p.inst + p.shortage + p.kyo - p.applied;
+      });
+      /* 増加概算 */
+      var nR = fR ? P.newR : null, nK = fK ? P.newK : null;
+      if (nR == null && nK == null) f.zouka = { status: "none" };
+      else f.zouka = zouka({ kind: kind, rR: rRg, rK: rKg, declR: g.baseR, declK: g.baseK, newR: nR, newK: nK });
+      filings.push(f);
+    });
+
+    /* 合計 */
+    function sum(fn) { var t = 0; for (var a = 0; a < filings.length; a++) { var v = fn(filings[a]); if (v === null) return null; t += v; } return t; }
+    var totals = {
+      kakutei: isNew ? null : sum(function (f) { return f.kakutei.total; }),
+      kyo: isNew ? null : sum(function (f) { return f.kyo || 0; }),
+      gaisan: sum(function (f) { return f.gaisan.total; }),
+      pay: sum(function (f) { return sum2(f.pay); }),
+      refund: sum(function (f) { return f.refund; }),
+      pay1: sum(function (f) { return f.pay[0].amount; })
+    };
+    function sum2(arr) { var t = 0; for (var a = 0; a < arr.length; a++) { if (arr[a].amount === null) return null; t += arr[a].amount; } return t; }
+
+    /* ---------- 要確認・警告 ---------- */
+    var f0 = filings[0];
+    var fmt = formatNumber;
+    if (!dual && mode === "both" && f0.gaisan.alt) {
+      flag("unitJudge", "confirm", "概算の算定基礎を決める判定の単位で、金額が分かれます",
+        "見込が前年度の50%〜200%に入るかを、労災・雇用の区分ごとに見ると概算保険料は" + fmt(f0.gaisan.total) + "円（このツールの既定）、労災と雇用の合計で見ると" + fmt(f0.gaisan.alt.total) + "円です。条文は区分ごとか合計かを分けて書いていないため、どちらが正しいかは断定できません。",
+        CONTACT.kyoku);
+    }
+    if (isNew) flag("newEstablish", "info", "今年度に成立した事業の計算です", "成立した年度は確定保険料・一般拠出金・不足額がなく、概算保険料は今年度の見込賃金で計算します。納期限は成立日の翌日から50日以内です。", "");
+    if (!isNew && fd0declMissing()) flag("declaredMissing", "confirm", "申告済みの概算保険料が未入力です", "前年度に申告した概算保険料が分からないと、確定保険料との差引（不足・超過）と、第1期などの納付額は確定できません。期別額（概算）だけ表示しています。", CONTACT.prev);
+    function fd0declMissing() { return filings.some(function (f) { return f.declared == null; }); }
+    if (filings.some(function (f) { return f.juutou === "3" && f.surplus > 0; })) {
+      var fj = filings.filter(function (f) { return f.juutou === "3" && f.surplus > 0; })[0];
+      flag("juutou3", "confirm", "充当意思「3」の期別の内訳は要確認です",
+        "超過額を概算保険料と一般拠出金の両方に充当する場合、第1期の中でどちらに先に充てるか、第1期を超えた分を第2期・第3期へどう回すかは、記載例からは読み切れません。納付額の合計（" + fmt(fj.pay.reduce(function (a, p) { return a + (p.amount || 0); }, 0)) + "円）は確定ですが、期別の金額は目安です。", CONTACT.kyokuAny);
+    }
+    var zAny = filings.filter(function (f) { return f.zouka.status === "maybe"; })[0];
+    if (zAny) flag("zoukaUnit", "confirm", "増加概算保険料は「該当の可能性・要確認」です",
+      "「2倍を超える」かどうかを、労災・雇用の区分ごとに見ると超えますが、合計で見ると超えません。条文には区分の定めがないため、安全側として該当の可能性として表示します。", CONTACT.kyokuAny);
+    var zNeed = filings.filter(function (f) { return f.zouka.status === "need"; })[0];
+    if (zNeed) flag("zouka", "warn", "増加概算保険料の申告・納付が必要になる見込みです",
+      "増加後の見込賃金が申告済みの算定基礎額の2倍を超え、概算保険料の差額が13万円以上です。要件に当たった日から30日以内に申告・納付します。", "");
+    if (di.trigger) {
+      var dtext = dual ? "建設・農林水産などの二元適用事業は、労災保険と雇用保険を別々に申告・納付します。このツールは労災と雇用を2つの申告として計算しています（料率の合算なし・差引や充当も保険ごと・延納の基準は各20万円・一般拠出金は労災側）。"
+        : "建設・農林水産、港湾労働法の適用港の港湾運送、都道府県・市町村などの事業は二元適用で、労災保険と雇用保険を別々に申告します。清酒製造や船員を雇う事業は一元適用です。このツールの一元・二元の判定は目安です。";
+      flag("dualJudge", "confirm", "一元適用か二元適用かは要確認です", dtext + "「適用方式」で切り替えられます。", CONTACT.dual);
+    }
+    if (di.override) flag("dualOverride", "confirm", "建設・農林水産は通常、二元適用です", "選んだ事業の種類は通常二元適用ですが、手動で一元適用として計算しています。実際の適用方式を確かめてください。", CONTACT.dual);
+    if (kumiai) flag("kumiai", "confirm", "事務組合に委託している場合の期限は要確認です", "事務組合委託の納期限は組合が指定する場合があり、ここに出す日付は公表された標準の日付です。延納は金額に関係なく選べます。", CONTACT.kumiai);
+    if (filings.some(function (f) { return f.pay.some(function (p) { return p.dueSource === "computed"; }); })) {
+      flag("dueProvisional", "confirm", "納期限は仮計算の日付があります", isNew ? "成立日の翌日から50日以内の期限や、公表前の年度の期限は、法定の日を土日祝・年末年始で翌日以降に送った仮計算です。" : "この年度の納期限はまだ公表日を設定していないため、法定の日（7/10・10/31・翌1/31など）を土日祝・年末年始で翌日以降に送った仮計算です。", CONTACT.notice);
+    }
+    if (useR && wageOrderBad()) flag("wageOrder", "warn", "労災の賃金が雇用の賃金より少なくなっています", "労災保険は全労働者、雇用保険は被保険者だけが対象なので、通常は労災の対象賃金が雇用の対象賃金以上になります。入力を見直してください（計算は続けています）。", "");
+    function wageOrderBad() { return mode === "both" && !isNew && P.wageR != null && P.wageK != null && P.wageR < P.wageK; }
+    if (isNew && mode === "both" && P.estR != null && P.estK != null && P.estR < P.estK) flag("wageOrder", "warn", "労災の見込賃金が雇用の見込賃金より少なくなっています", "通常は労災の対象賃金が雇用の対象賃金以上になります。入力を見直してください。", "");
+    if (anyOv) flag("rateOverride", "confirm", "手入力した料率で計算しています", "上書きした料率が正しいか（メリット制の率・公表された料率かどうか）は、通知書などで確認してください。", CONTACT.merit);
+    if (future) flag("futureRate", "confirm", "令和9年度の料率は仮計算です", "令和9年度の雇用保険料率・労災保険率・一般拠出金率はまだ公表されていないため、令和8年度と同じ料率で仮計算しています。公表後に「料率の上書き」で入力してください。", CONTACT.hw);
+    if (fyKey === "2027") flag("u9", "info", "2028年10月の雇用保険の適用拡大について", "2028（令和10）年10月から、雇用保険の加入要件が週20時間以上から週10時間以上に広がる予定です。令和10年度以降の雇用保険の対象賃金に影響するため、その時期の申告では対象者を見直してください。", CONTACT.hw);
+    var constr = (ind && ind.dual === "construction") || kt === "construction";
+    if (constr && useR) flag("lumpSum", "warn", "建設の事業は一括有期事業が多い点に注意してください", "建設の労災保険は、現場ごとの一括有期事業として請負金額×労務費率で計算することが多く、賃金総額で計算するのは賃金を正確に算出できる場合だけです。ここでは一括有期事業の計算はできません。", "");
+
+    /* いつも出す注記 */
+    if (useR) flag("industry", "confirm", "事業の種類（労災保険率）の該当は要確認です", "事業の種類は、実際の仕事の内容を細目表に当てはめて決まります。このツールの業種選択は探すための補助で、該当を判定するものではありません。選んだ種類で率が違えば金額が変わります。", CONTACT.kantoku, { always: true });
+    flag("allowance", "confirm", "賃金に含めるか迷う手当は要確認です", "通勤手当・各種手当・賞与・出張費・見舞金などの扱いは、早見表は例示で、個別の事情で変わることがあります。迷う手当は管轄の労働局に確認してください。", CONTACT.kyokuAny, { always: true, link: { href: "https://jsite.mhlw.go.jp/kanagawa-roudoukyoku/hourei_seido_tetsuzuki/roudou_hoken/hourei_seido/rouho_hayami.html", label: "賃金早見表（神奈川労働局）" } });
+    flag("merit", "confirm", "メリット制が適用される事業は料率が変わります", "労災保険のメリット制が適用される事業は、事業ごとの率に変わります。このツールはメリット制の率を計算せず、標準の率を使います。率が通知されている場合は「料率の上書き」で入力してください。", CONTACT.merit, { always: true });
+    flag("excluded", "warn", "対象外：特別加入・印紙保険料・建設の一括有期事業", "特別加入者の保険料、日雇労働者などの印紙保険料、建設の有期事業（一括有期の労務費率）は、このツールでは計算しません。", "", { always: true });
+    flag("dueHoliday", "confirm", "納期限の休日の繰延べは要確認です", "令和8年度は厚生労働省が公表した納期限を使います。公表前の年度は、法定の日を土日祝・年末年始で翌日以降に送った仮計算で、年末年始の扱いは確認できていません。", CONTACT.notice, { always: true });
+    flag("penalty", "info", "申告・納付が遅れた場合（追徴金・延滞金）", "申告しない・誤りがあるとき政府が保険料を決定します。確定保険料を決定した場合は、納付額の10%の追徴金がかかることがあります（概算保険料の認定決定にはかかりません）。納期限を過ぎると督促と延滞金（年7.3%など）の対象です。ここでは計算しません。", "", { always: true });
+
+    var res = {
+      ok: true, fy: fyKey, fyLabel: fy.label, mode: mode, dual: dual, isNew: isNew, establishedOn: estDate,
+      filings: filings, totals: totals, flags: flags, kumiai: kumiai, industry: ind
+    };
+    res.copyText = copyText(res);
+    return res;
+  }
+
+  /* ---- コピー用の文章（要確認と確認先を残す） ---- */
+  function yen(v) { return v == null ? "（要確認）" : formatNumber(v) + "円"; }
+  function dateJa(s) {
+    var w = "日月火水木金土"[dow(s)], a = s.split("-");
+    return a[0] + "年" + Number(a[1]) + "月" + Number(a[2]) + "日（" + w + "）";
+  }
+  function copyText(r) {
+    var L = [];
+    L.push("労働保険 年度更新の計算結果（" + r.fyLabel + "）");
+    r.filings.forEach(function (f) {
+      if (r.dual) L.push("■" + f.label + "の申告");
+      if (f.kakutei) L.push("確定保険料：" + yen(f.kakutei.total));
+      if (f.kyo != null) L.push("一般拠出金：" + yen(f.kyo));
+      L.push("概算保険料：" + yen(f.gaisan.total) + (f.gaisan.alt ? "（労災・雇用の区分別で判定。既定）" : ""));
+      if (f.gaisan.alt) L.push("概算保険料（労災・雇用の合計で判定した場合）：" + yen(f.gaisan.alt.total) + "　※判定単位が分かれるため両方を表示。どちらかは要確認");
+      if (f.declared != null) L.push(f.shortage > 0 ? "不足額：" + yen(f.shortage) : f.surplus > 0 ? "超過額：" + yen(f.surplus) + "（還付見込 " + yen(f.refund) + "）" : "差引：0円");
+      f.pay.forEach(function (p) {
+        L.push(p.label + "（納期限 " + dateJa(p.due) + (p.dueSource === "computed" ? "・仮計算" : "") + "）：" + yen(p.amount) + (p.badge ? "（内訳は要確認）" : ""));
+      });
+      if (f.zouka.status !== "none") L.push("増加概算：" + (f.zouka.status === "need" ? "該当" : f.zouka.status === "maybe" ? "該当の可能性・要確認" : "不該当"));
+    });
+    L.push("納付額の合計：" + yen(r.totals.pay));
+    var cf = r.flags.filter(function (x) { return x.level === "confirm"; });
+    if (cf.length) {
+      L.push("【要確認】");
+      cf.forEach(function (x) { L.push("・" + x.title + "：" + x.text + (x.contact ? "（確認先：" + x.contact + "）" : "")); });
+    }
+    L.push("※目安です。申告前に管轄の労働局で確認してください。");
+    return L.join("\n");
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, formatNumber: formatNumber, parseYen: parseYen, parseRate: parseRate,
+    floor1000: floor1000, premium: premium, gaisanBase: gaisanBase, planInstallments: planInstallments, zouka: zouka,
+    shiftBusinessDay: shiftBusinessDay, isHoliday: isHoliday, dualInfo: dualInfo, dateJa: dateJa,
+    industries: IND, calc: calc, fys: FYS
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "labor-insurance-annual-renewal-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXT_IDS = ["wageR", "wageK", "declared", "declaredK", "estR", "estK", "newR", "newK", "establishedOn", "rR_k", "rR_g", "rK_k", "rK_g", "industrySearch"];
+  var SEL_IDS = ["fy", "mode", "industry", "koyouType", "dual", "established", "juutou", "juutouK"];
+  var CHK_IDS = ["port", "localGov", "kumiai", "ennou"];
+  var ERR_IDS = ["wageR", "wageK", "declared", "declaredK", "estR", "estK", "newR", "newK", "establishedOn", "rR_k", "rR_g", "rK_k", "rK_g", "juutou", "juutouK", "industry", "fy"];
+  var NAMES = { wageR: "労災保険の対象賃金", wageK: "雇用保険の対象賃金", industry: "事業の種類", estR: "今年度の見込賃金（労災）", estK: "今年度の見込賃金（雇用）" };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(v) { return v == null ? '<span class="badge cf">要確認</span>' : C.formatNumber(v) + "円"; }
+  function plainYen(v) { return C.formatNumber(v) + "円"; }
+  function rateStr(r) { return String(r / 100) + "‰"; }
+  function md(s) { return Number(s.slice(5, 7)) + "/" + Number(s.slice(8, 10)); }
+
+  function readInputs() {
+    var o = { rate: {} };
+    TEXT_IDS.concat(SEL_IDS).forEach(function (id) { o[id] = $(id).value; });
+    CHK_IDS.forEach(function (id) { o[id] = $(id).checked; });
+    ["rR_k", "rR_g", "rK_k", "rK_g"].forEach(function (id) { o.rate[id] = o[id]; });
+    if (o.established !== "new") o.establishedOn = "";
+    return o;
+  }
+
+  /* ---- 入力欄の出し分け ---- */
+  function show(id, on) { var e = $(id); if (e) e.hidden = !on; }
+  function syncFields(o) {
+    var mode = o.mode, isNew = o.established === "new";
+    var di = C.dualInfo(o);
+    var useR = mode !== "koyou", useK = mode !== "rousai";
+    show("f-industry", useR);
+    show("f-koyouType", useK);
+    show("f-dual", mode === "both");
+    var ind = null;
+    C.industries.forEach(function (x) { if (x.key === o.industry) ind = x; });
+    show("f-port", mode === "both" && !!ind && ind.dual === "port");
+    show("f-localGov", mode === "both");
+    show("f-establishedOn", isNew);
+    show("f-wageR", useR && !isNew);
+    show("f-wageK", useK && !isNew);
+    show("f-estR", useR);
+    show("f-estK", useK);
+    show("f-newR", useR);
+    show("f-newK", useK);
+    show("f-declared", !isNew);
+    show("f-declaredK", !isNew && di.dual);
+    show("f-juutou", !isNew);
+    show("f-juutouK", !isNew && di.dual);
+    $("lb-declared").textContent = di.dual ? "労災保険の申告済み概算保険料" : "申告済みの概算保険料";
+    $("lb-juutou").textContent = di.dual ? "労災保険側の充当意思（超過額があるとき）" : "超過額があるときの充当意思";
+    var jSel = $("juutou"), onlyK = mode === "koyou";
+    Array.prototype.forEach.call(jSel.options, function (op) {
+      var bad = onlyK && (op.value === "2" || op.value === "3");
+      op.disabled = bad; op.hidden = bad;
+      if (bad && jSel.value === op.value) jSel.value = "";
+    });
+    $("juutou").options[0].textContent = onlyK ? "自動（保険料に充当）" : "自動（保険料と拠出金に充当）";
+    $("estR").placeholder = "空欄＝前年度と同額";
+    $("h-estR").textContent = isNew ? "成立した年度は、この見込賃金で概算保険料を計算します（必須）。" : "前年度の50%以上200%以下なら、前年度の額で概算を計算します。空欄は前年度と同じとみなします。";
+    $("estR").placeholder = isNew ? "例：30000000" : "空欄＝前年度と同額";
+    $("estK").placeholder = isNew ? "例：25000000" : "空欄＝前年度と同額";
+    var pw = function (id, pid) {
+      var r = C.parseYen($(id).value, id, "");
+      $(pid).textContent = r.ok && !r.empty ? "千円未満切捨て後：" + plainYen(C.floor1000(r.value)) : "";
+    };
+    pw("wageR", "pv-wageR"); pw("wageK", "pv-wageK");
+  }
+
+  /* ---- 事業の種類の絞り込み（検索の補助） ---- */
+  function rebuildIndustry() {
+    var q = C.normalizeNumber($("industrySearch").value).toLowerCase(), sel = $("industry"), cur = sel.value;
+    var h = '<option value="">選んでください</option>';
+    C.industries.forEach(function (x) {
+      var label = x.no + "｜" + String(x.rate / 100) + "‰｜" + x.name;
+      if (!q || label.toLowerCase().indexOf(q) >= 0 || x.key === cur) h += '<option value="' + x.key + '">' + esc(label) + "</option>";
+    });
+    sel.innerHTML = h;
+    sel.value = cur;
+  }
+
+  /* ---- 結果の表示 ---- */
+  var TAG = { confirm: "要確認", warn: "注意", info: "参考" };
+  function flagHtml(f) {
+    var h = '<div class="flag ' + f.level + '"><h3><span class="tag">' + TAG[f.level] + "</span>" + esc(f.title) + "</h3><p>" + esc(f.text) + "</p>";
+    if (f.contact) h += '<p class="who">確認先：' + esc(f.contact) + "</p>";
+    if (f.link) h += '<p><a href="' + esc(f.link.href) + '" rel="noopener">' + esc(f.link.label) + "</a></p>";
+    return h + "</div>";
+  }
+  function pct(e, prev) { return prev > 0 ? (Math.round((e / prev) * 1000) / 10) + "%" : "—"; }
+
+  function judgeText(f, key) {
+    var j = f.gaisan.judge[key], e = f.gaisan[key === "R" ? "estR" : "estK"], prev = key === "R" ? f.baseR : f.baseK;
+    var nm = f.kind === "both" ? (key === "R" ? "労災：" : "雇用：") : "";
+    if (j === "same") return nm + "見込が未入力のため、前年度と同額（" + plainYen(prev) + "）で計算";
+    if (j === "prev") return nm + "見込は前年度の" + pct(e, prev) + "で、50%〜200%の範囲内 → 前年度の額（" + plainYen(prev) + "）";
+    return nm + "見込は前年度の" + pct(e, prev) + "で、範囲外 → 見込額（" + plainYen(e) + "）で計算";
+  }
+
+  function filingHtml(f, res) {
+    var h = '<article class="card fcard"><h3>' + esc(f.label) + (res.dual ? "の申告" : "") + "</h3>";
+    var R = f.kind !== "koyou", K = f.kind !== "rousai";
+    if (f.kakutei) {
+      h += '<div class="sec"><h4>確定保険料（前年度の賃金×' + (res.fy === "2026" ? "令和7年度" : "令和8年度") + "の率）</h4><dl class=\"kv\">";
+      if (f.kakutei.combined) h += "<dt>労災＋雇用（基礎 " + plainYen(f.baseR) + " × 合算率 " + rateStr(f.rates.Rk + f.rates.Kk) + "）</dt><dd>" + plainYen(f.kakutei.total) + "</dd>";
+      else {
+        if (R) h += "<dt>労災（基礎 " + plainYen(f.baseR) + " × " + rateStr(f.rates.Rk) + "）</dt><dd>" + plainYen(f.kakutei.R) + "</dd>";
+        if (K) h += "<dt>雇用（基礎 " + plainYen(f.baseK) + " × " + rateStr(f.rates.Kk) + "）</dt><dd>" + plainYen(f.kakutei.K) + "</dd>";
+      }
+      h += '<dt class="tot">確定保険料</dt><dd>' + plainYen(f.kakutei.total) + "</dd></dl>";
+      if (f.kakutei.combined) h += '<p class="note">労災と雇用の算定基礎が同額のため、料率を合算してから切り捨てています。</p>';
+      h += "</div>";
+    }
+    if (f.kyo != null) h += '<div class="sec"><h4>一般拠出金</h4><dl class="kv"><dt>労災の基礎 ' + plainYen(f.baseR) + " × 0.02‰</dt><dd>" + plainYen(f.kyo) + '</dd></dl><p class="note">延納できません。第1期に納付します。</p></div>';
+    h += '<div class="sec"><h4>概算保険料（今年度の率' + (res.fy === "2027" ? "・仮計算" : "") + "）</h4><dl class=\"kv\">";
+    var g = f.gaisan;
+    if (g.combined) h += "<dt>労災＋雇用（基礎 " + plainYen(g.baseR) + " × 合算率 " + rateStr(f.rates.Rg + f.rates.Kg) + "）</dt><dd>" + plainYen(g.total) + "</dd>";
+    else {
+      if (R) h += "<dt>労災（基礎 " + plainYen(g.baseR) + " × " + rateStr(f.rates.Rg) + "）</dt><dd>" + plainYen(g.R) + "</dd>";
+      if (K) h += "<dt>雇用（基礎 " + plainYen(g.baseK) + " × " + rateStr(f.rates.Kg) + "）</dt><dd>" + plainYen(g.K) + "</dd>";
+    }
+    h += '<dt class="tot">概算保険料</dt><dd>' + plainYen(g.total) + "</dd></dl>";
+    if (!res.isNew) {
+      if (R) h += '<p class="note">' + esc(judgeText(f, "R")) + "</p>";
+      if (K) h += '<p class="note">' + esc(judgeText(f, "K")) + "</p>";
+    } else h += '<p class="note">今年度の見込賃金から計算（成立した年度）。</p>';
+    if (g.alt) {
+      h += '<p class="note"><span class="badge cf">要確認</span> 労災・雇用の合計で見ると（見込の合計は前年度の' + pct(g.alt.estTotal, g.alt.prevTotal) + '）概算保険料は <b>' + plainYen(g.alt.total) + "</b> です。区分別（既定）は " + plainYen(g.total) + "。確認先：管轄の都道府県労働局（労働保険徴収室）</p>";
+    }
+    h += "</div>";
+    if (!res.isNew) {
+      h += '<div class="sec"><h4>差引（確定保険料 − 申告済みの概算保険料）</h4><dl class="kv">';
+      if (f.declared == null) h += "<dt>申告済みの概算保険料</dt><dd>" + yen(null) + "</dd>";
+      else {
+        h += "<dt>申告済みの概算保険料</dt><dd>" + plainYen(f.declared) + "</dd>";
+        if (f.shortage > 0) h += '<dt class="tot">不足額（第1期に加算）</dt><dd>' + plainYen(f.shortage) + "</dd>";
+        else if (f.surplus > 0) {
+          h += '<dt class="tot">超過額</dt><dd>' + plainYen(f.surplus) + "</dd>";
+          var jn = { "1": "1（保険料に充当）", "2": "2（拠出金に充当）", "3": "3（保険料と拠出金）", refund: "還付請求" }[f.juutou];
+          h += "<dt>充当意思</dt><dd>" + jn + "</dd><dt>還付請求の見込</dt><dd>" + plainYen(f.refund) + "</dd>";
+        } else h += '<dt class="tot">差引</dt><dd>0円</dd>';
+      }
+      h += "</dl>";
+      if (f.declared == null) h += '<p class="note">申告済みの概算保険料を入れると、不足・超過と各期の納付額が出ます。</p>';
+      if (f.refund > 0) h += '<p class="note">還付請求の権利は2年で時効になります。「労働保険料・一般拠出金還付請求書」を提出します。</p>';
+      h += "</div>";
+    }
+    var e = f.ennou, why;
+    if (e.applied) why = "延納します（" + e.n + "回）。";
+    else if (e.eligible) why = "延納の条件を満たしますが、「延納を希望する」がオフのため一括です。";
+    else if (e.nMax === 1) why = "10月1日以降の成立のため、延納できません。一括で納付します。";
+    else why = "概算保険料が" + plainYen(e.threshold) + "未満で、事務組合の委託もないため、延納できません。一括で納付します。";
+    h += '<div class="sec"><h4>延納と納付額（期別）</h4><p class="note" style="margin-top:0">' + esc(why) + (e.threshold ? "（基準 " + plainYen(e.threshold) + "以上）" : "") + '</p><ul class="periods">';
+    f.pay.forEach(function (p) {
+      var dsrc = p.dueSource === "published" ? '<span class="badge ok">公表日</span>' : '<span class="badge cf">仮計算・要確認</span>';
+      h += '<li class="period"><div><span class="nm">' + esc(p.label) + '</span> <span class="sub">' + md(p.from) + "〜" + md(p.to) + '</span></div><div class="amt">' + (p.amount == null ? '<span class="badge cf">要確認</span>' : plainYen(p.amount)) + '</div><div class="sub">納期限 ' + esc(C.dateJa(p.due)) + " " + dsrc + (p.badge ? ' <span class="badge cf">内訳は要確認</span>' : "") + "</div><div></div>";
+      var br = "概算 " + C.formatNumber(p.inst);
+      if (p.shortage) br += " ＋ 不足額 " + C.formatNumber(p.shortage);
+      if (p.kyo) br += " ＋ 一般拠出金 " + C.formatNumber(p.kyo);
+      if (p.applied) br += " － 充当 " + C.formatNumber(p.applied);
+      h += '<div class="brk">' + br + "</div></li>";
+    });
+    h += "</ul></div>";
+    var z = f.zouka;
+    if (z.status !== "none") {
+      var zb = z.status === "need" ? '<span class="badge wn">該当</span>' : z.status === "maybe" ? '<span class="badge cf">該当の可能性・要確認</span>' : '<span class="badge ok">不該当</span>';
+      h += '<div class="sec"><h4>増加概算保険料 ' + zb + '</h4><p class="note" style="margin-top:0">' + esc(z.message) + "</p><dl class=\"kv\"><dt>増加後の見込による概算保険料</dt><dd>" + plainYen(z.newG) + "</dd><dt>申告済み概算保険料との差額</dt><dd>" + plainYen(z.diff) + "</dd></dl></div>";
+    }
+    return h + "</article>";
+  }
+
+  function resultHtml(res) {
+    var T = res.totals, h = "";
+    h += '<div class="card"><div class="sumbox"><div class="lbl">' + (res.dual ? "納付額の合計（労災＋雇用）" : "今回の納付額の合計") + '</div><div class="big">' + (T.pay == null ? '<span class="badge cf">要確認</span>' : plainYen(T.pay)) + '</div><div class="sum-grid">';
+    if (T.kakutei != null) h += '<div><div class="lbl">確定保険料</div><div class="v">' + plainYen(T.kakutei) + "</div></div>";
+    if (res.filings.some(function (f) { return f.kyo != null; })) h += '<div><div class="lbl">一般拠出金</div><div class="v">' + plainYen(T.kyo) + "</div></div>";
+    h += '<div><div class="lbl">概算保険料</div><div class="v">' + plainYen(T.gaisan) + '</div></div><div><div class="lbl">第1期（または一括）</div><div class="v">' + (T.pay1 == null ? '<span class="badge cf">要確認</span>' : plainYen(T.pay1)) + "</div></div>";
+    if (T.refund > 0) h += '<div><div class="lbl">還付請求の見込</div><div class="v">' + plainYen(T.refund) + "</div></div>";
+    h += '</div><button type="button" class="copy" id="copy">結果をコピー（要確認つき）</button></div></div>';
+    var now = res.flags.filter(function (f) { return !f.always; });
+    if (now.length) h += now.map(flagHtml).join("");
+    h += res.filings.map(function (f) { return filingHtml(f, res); }).join("");
+    var al = res.flags.filter(function (f) { return f.always; });
+    h += '<details class="always" open><summary>いつも確認したい点（要確認・対象外）</summary>' + al.map(flagHtml).join("") + "</details>";
+    return h;
+  }
+
+  var lastText = "";
+  function render() {
+    var o = readInputs();
+    syncFields(o);
+    ERR_IDS.forEach(function (id) { var e = $("err-" + id); if (e) { e.hidden = true; e.textContent = ""; } var i = $(id); if (i) i.removeAttribute("aria-invalid"); });
+    var res = C.calc(o), box = $("results");
+    lastText = "";
+    if (res.ok) {
+      box.innerHTML = resultHtml(res);
+      lastText = res.copyText;
+    } else if (res.empty) {
+      box.innerHTML = '<div class="card empty" id="placeholder">賃金などを入れると、ここに結果が出ます。</div>';
+    } else if (res.incomplete) {
+      box.innerHTML = '<div class="card empty" id="placeholder">結果を出すには、あと次の入力が必要です：' + res.missing.map(function (m) { return esc(NAMES[m] || m); }).join("、") + "</div>";
+    } else {
+      var el = $("err-" + res.field);
+      if (el) { el.textContent = res.error + res.fix; el.hidden = false; var inp = $(res.field); if (inp) inp.setAttribute("aria-invalid", "true"); }
+      box.innerHTML = '<div class="card empty" id="placeholder">入力の赤字を直すと、結果が出ます。</div>';
+    }
+    save(o);
+  }
+
+  function save(o) {
+    try {
+      var s = {};
+      TEXT_IDS.concat(SEL_IDS).forEach(function (id) { s[id] = o[id]; });
+      CHK_IDS.forEach(function (id) { s[id] = o[id]; });
+      localStorage.setItem(STORE, JSON.stringify(s));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!s) return;
+      TEXT_IDS.forEach(function (id) { if (typeof s[id] === "string") $(id).value = s[id]; });
+      rebuildIndustry();
+      SEL_IDS.forEach(function (id) { if (typeof s[id] === "string" && s[id] !== "") { var el = $(id); el.value = s[id]; } });
+      CHK_IDS.forEach(function (id) { if (typeof s[id] === "boolean") $(id).checked = s[id]; });
+    } catch (e) {}
+  }
+
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target;
+    if (!btn || btn.id !== "copy") return;
+    var text = lastText;
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー（要確認つき）"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  $("industrySearch").addEventListener("input", function () { rebuildIndustry(); render(); });
+  TEXT_IDS.concat(SEL_IDS).concat(CHK_IDS).forEach(function (id) {
+    if (id === "industrySearch") return;
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
