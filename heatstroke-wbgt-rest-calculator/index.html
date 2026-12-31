@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>熱中症 WBGT基準値と休憩時間の判定｜義務化の対象も同時に</title>
+<meta name="description" content="WBGTと作業強度・順化・着衣から、基準値との差と休憩時間の目安を判定。義務化の対象作業（28℃・31℃・1時間・4時間超）も別カードで同時に確認できます。">
+<link rel="canonical" href="https://nhonyx.com/heatstroke-wbgt-rest-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="熱中症 WBGT基準値・休憩時間判定（作業強度・順化・着衣補正／義務化対象の同時判定）">
+<meta property="og:description" content="WBGTと作業強度・順化・着衣から、基準値との差と休憩時間の目安を判定。義務化の対象作業（28℃・31℃・1時間・4時間超）も別カードで同時に確認できます。">
+<meta property="og:url" content="https://nhonyx.com/heatstroke-wbgt-rest-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --law: #4a3aa8; --law-weak: #eeebfb;
+    --guide: #0b57d0; --guide-weak: #e8f0fe;
+    --c0: #3c5a78; --c0-bg: #eaf0f6;
+    --c15: #8a5a00; --c15-bg: #fff4d6;
+    --c30: #a64b00; --c30-bg: #ffe6d0;
+    --c45: #b3261e; --c45-bg: #fde4e1;
+    --c99: #7a0d0d; --c99-bg: #f9d3d3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --law: #b9adff; --law-weak: #25213f;
+      --guide: #8ab4f8; --guide-weak: #1d2a40;
+      --c0: #a9c2dc; --c0-bg: #1f2c3a;
+      --c15: #f2c867; --c15-bg: #3a2f12;
+      --c30: #ffb27a; --c30-bg: #40260f;
+      --c45: #ff9b92; --c45-bg: #461f1c;
+      --c99: #ffb3b3; --c99-bg: #521616;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2.sec { font-size: 18px; margin: 0 0 12px; line-height: 1.4; }
+  .field { margin-bottom: 14px; }
+  .field > label, .field > .lbl, legend { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 12px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 12px; }
+  .band { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--card); }
+  .band.solo { border: 0; padding: 0; margin-bottom: 4px; background: none; }
+  .band-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .band-head h3 { font-size: 17px; margin: 0; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .seg label {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line);
+    border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 15px; background: var(--bg); margin: 0;
+  }
+  .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .seg label:has(input:checked) { background: var(--accent-weak); border-color: var(--accent); color: var(--accent); }
+  .seg label:has(input:focus-visible) { outline: 3px solid var(--accent-weak); }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.ghost { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .opts { display: block; }
+  label.opt {
+    display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 10px; margin: 0 0 6px;
+    border: 1px solid var(--line); border-radius: 10px; cursor: pointer; font-weight: 400; background: var(--bg);
+  }
+  label.opt input { width: 20px; height: 20px; margin: 3px 0 0; flex: none; accent-color: var(--accent); }
+  label.opt .o-main { flex: 1 1 auto; min-width: 0; }
+  label.opt .o-corr { flex: none; font-weight: 700; color: var(--accent); white-space: nowrap; }
+  label.opt:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); }
+  label.opt.disabled { opacity: .55; cursor: not-allowed; }
+  .result-area { margin-top: 4px; }
+  .empty { color: var(--sub); margin: 0; }
+  .rc { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; background: var(--card); }
+  .rc-law { border-left: 6px solid var(--law); }
+  .rc-guide { border-left: 6px solid var(--guide); }
+  .rc h3 { font-size: 17px; line-height: 1.45; margin: 0 0 8px; }
+  .tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 2px; font-weight: 600; }
+  .rc-law .tag { background: var(--law-weak); color: var(--law); }
+  .rc-guide .tag { background: var(--guide-weak); color: var(--guide); }
+  .verdict { font-size: 22px; font-weight: 700; line-height: 1.4; margin: 4px 0 8px; }
+  .rc-law .verdict.yes { color: var(--law); }
+  .verdict.no { color: var(--text); }
+  .facts { margin: 6px 0; padding-left: 20px; }
+  .facts li { margin: 4px 0; }
+  .note { font-size: 14px; color: var(--sub); margin: 6px 0; line-height: 1.65; }
+  .ask { font-size: 14px; margin: 8px 0 0; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; line-height: 1.65; }
+  .cmp-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 10px; }
+  @media (min-width: 640px) { .cmp-grid.two { grid-template-columns: 1fr 1fr; } }
+  .box { border-radius: 12px; padding: 14px; border: 2px solid var(--line); background: var(--bg); }
+  .box.r0 { border-color: var(--c0); background: var(--c0-bg); }
+  .box.r15 { border-color: var(--c15); background: var(--c15-bg); }
+  .box.r30 { border-color: var(--c30); background: var(--c30-bg); }
+  .box.r45 { border-color: var(--c45); background: var(--c45-bg); }
+  .box.r99 { border-color: var(--c99); background: var(--c99-bg); }
+  .box-title { font-weight: 700; font-size: 16px; }
+  .kv { margin: 8px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 15px; }
+  .kv dt { color: var(--sub); }
+  .kv dd { margin: 0; font-weight: 600; }
+  .big { font-size: 26px; font-weight: 700; line-height: 1.3; display: block; margin: 6px 0 2px; overflow-wrap: anywhere; }
+  .big small { font-size: 14px; font-weight: 600; margin-left: 6px; }
+  .lab { font-size: 13px; color: var(--sub); margin: 8px 0 0; display: block; }
+  .rev { margin: 8px 0 0; padding-left: 20px; font-size: 15px; }
+  .rev li { margin: 2px 0; }
+  .tryit { margin: 10px 0 0; padding-left: 20px; font-size: 15px; }
+  .tryit li { margin: 6px 0; }
+  .bandlist { padding-left: 20px; margin: 6px 0; font-size: 15px; }
+  .bandlist li { margin: 6px 0; }
+  .copyrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  .notes { margin: 6px 0 0; padding-left: 20px; font-size: 14px; color: var(--sub); }
+  .notes li { margin: 4px 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .tbl-wrap { overflow-x: auto; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .text th { background: var(--card); }
+  .text a, .related-tools a, .source-links a { color: var(--accent); }
+  .related-tools ul, .source-links ul { padding-left: 20px; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .related-tools a, .source-links a { display: inline; padding: 4px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    h1 { font-size: 21px; }
+    .lead { font-size: 15px; line-height: 1.6; }
+    .card { padding: 16px; }
+    .grid3 { grid-template-columns: 1fr; }
+    .verdict { font-size: 20px; }
+    .big { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>熱中症 WBGT基準値・休憩時間判定</h1>
+  <p class="lead">実測のWBGT（暑さ指数）を入れると、①義務化の対象作業か と ②作業強度別の基準値との差・休憩時間の目安 を、別々のカードで同時に判定します。順化・非順化の比較と、あと何℃下がれば基準値以下かも分かります。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="sec">測定値と作業条件を入力</h2>
+
+    <div id="bands"></div>
+    <div class="copyrow" style="margin-bottom:14px">
+      <button type="button" class="btn ghost" id="add-band">朝・昼・夕など時間帯を追加</button>
+      <span class="hint" style="margin:0">最大4つ。いちばん厳しい時間帯を先頭に出します。</span>
+    </div>
+
+    <div class="field">
+      <label for="cls">身体作業強度（代謝率レベル）</label>
+      <select id="cls" aria-describedby="cls-hint">
+        <option value="0">区分0：安静</option>
+        <option value="1">区分1：低代謝率（軽作業）</option>
+        <option value="2" selected>区分2：中程度代謝率</option>
+        <option value="3">区分3：高代謝率</option>
+        <option value="4">区分4：極高代謝率</option>
+      </select>
+      <p class="hint" id="cls-hint"></p>
+    </div>
+
+    <div class="field">
+      <label for="accl">暑熱順化</label>
+      <select id="accl" aria-describedby="accl-hint">
+        <option value="both" selected>両方を並べて比較する</option>
+        <option value="acc">暑熱順化している人</option>
+        <option value="non">暑熱順化していない人（新規入職・休み明けなど）</option>
+      </select>
+      <p class="hint" id="accl-hint">順化＝評価の1週間以上前から同様の高温作業を続けている人。新規入職者・休み明け・短期就労者は、原則として非順化者として扱うのが望ましいとされています。</p>
+    </div>
+
+    <fieldset class="field">
+      <legend>着衣（実測WBGTに加える補正）</legend>
+      <div class="opts" id="clo-opts" role="radiogroup" aria-label="着衣の組合せ"></div>
+      <label class="opt" id="hood-wrap" for="hood">
+        <input type="checkbox" id="hood">
+        <span class="o-main">フードをかぶる（フードなしの組合せに +1℃）</span>
+        <span class="o-corr">+1</span>
+      </label>
+      <p class="hint" id="hood-hint">「フード付き単層の不透湿つなぎ服」はフード込みの値（+11）なので、重ねて加算しません。</p>
+    </fieldset>
+
+    <div class="field" style="margin-bottom:0">
+      <label class="opt" for="cooling" style="margin:0">
+        <input type="checkbox" id="cooling">
+        <span class="o-main">冷却服・ファン付き作業服など、特段の暑さ対策をしている</span>
+      </label>
+      <p class="hint">基準値や補正は変わりません。休憩を短くできる分数の規定値はないため、休憩の目安は「冷却服なしの場合の参考」として表示します。</p>
+    </div>
+  </section>
+
+  <section class="result-area" aria-labelledby="res-heading" aria-live="polite">
+    <h2 id="res-heading" class="visually-hidden">判定結果</h2>
+    <div id="result"><p class="empty">上の欄にWBGTを入れると、ここに結果が出ます。</p></div>
+    <div class="copyrow">
+      <button type="button" class="btn" id="copy" disabled>結果をコピー</button>
+    </div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 現場で測った<strong>WBGT（暑さ指数）</strong>を入れます。WBGT計の表示をそのまま入れるか、「湿球・黒球・乾球から計算」を選んで自然湿球・黒球・乾球の温度を入れてください（日射がある場合は乾球も必要です）。</p>
+    <p>2. 気温、<strong>継続して作業する時間</strong>、1日の合計作業時間を入れます。時間は「90」（分）、「1:30」、「1時間30分」のどれでも読み取ります。</p>
+    <p>3. 作業の強さ（区分0〜4）、暑熱順化、着衣を選びます。自動で結果が出ます。例：WBGT29.0℃・区分2・順化・作業服なら、基準値28℃を1.0℃超えるため「1時間あたり15分以上の休憩」が目安です。</p>
+    <p>結果は2枚のカードに分かれます。①は法令上の対象作業かどうか（義務）、②は作業強度別の基準値との比較（ガイドラインの推奨）です。2つは別の基準なので、片方だけ見て判断しないでください。</p>
+
+    <h2>計算の仕組み</h2>
+    <h3>①対象作業の判定（安衛則第612条の2）</h3>
+    <p>「WBGT28℃以上または気温31℃以上の場所」で、「継続して1時間以上、または1日あたり4時間を超えて行われる見込み」の作業が対象です。ちょうど28.0℃・31.0℃・1時間は対象、1日ちょうど4時間は「超えて」に当たらないため、4時間要件では対象外です（ただし継続1時間以上なら対象）。判定に使うWBGTは「場所」の測定値で、着衣補正を加える前の値です。</p>
+    <h3>②作業強度別のWBGT基準値（ガイドライン表1-1）</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>区分</th><th>作業の強さ</th><th>順化者</th><th>非順化者</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>安静（楽な座位）</td><td>33℃</td><td>32℃</td></tr>
+        <tr><td>1</td><td>低代謝率（軽い手作業、点検、組立て、通常の運転）</td><td>30℃</td><td>29℃</td></tr>
+        <tr><td>2</td><td>中程度（くぎ打ち、盛土、草むしり、収穫、軽い荷車の押し引き）</td><td>28℃</td><td>26℃</td></tr>
+        <tr><td>3</td><td>高代謝率（重量物の運搬、ショベル・のこぎり作業、草刈り）</td><td>26℃</td><td>23℃</td></tr>
+        <tr><td>4</td><td>極高代謝率（最大速度の激しい活動、斧を振る、階段を昇る、走る）</td><td>25℃</td><td>20℃</td></tr>
+      </tbody>
+    </table></div>
+    <p>現行の表には気流による区分はありません。そのため、このツールは気流を判定に使いません。</p>
+    <h3>着衣補正（表1-2）</h3>
+    <p>測定したWBGTに次の値を<strong>加えた</strong>「補正後WBGT」を、基準値と比べます。作業服・織物のつなぎ服・単層SMS不織布つなぎは0、単層ポリオレフィン不織布つなぎは+2、作業服の上につなぎ服（二重着用）は+3、つなぎ服の上に長袖ロング丈の不透湿エプロンは+4、フードなしの単層不透湿つなぎは+10、フード付きは+11、服の上に着るフードなし不透湿つなぎは+12です。フードは+1（フード付きの+11には重ねません）。</p>
+    <h3>休憩時間の目安（表1-1注3）</h3>
+    <p>補正後WBGTが基準値を超えた幅（超過幅）に応じた、1時間あたりの休憩の目安です。公式は「1℃程度」「2℃程度」「3℃程度」と書かれており、境界は定められていません。このツールは安全側に切り上げ、<strong>0℃超〜1.0℃は15分以上、1.0℃超〜2.0℃は30分以上、2.0℃超〜3.0℃は45分以上、3.0℃を超えると作業中止が望ましい</strong>としています。暑熱順化者の目安で、休憩は法令上の義務ではなく推奨です。</p>
+    <h3>計算例</h3>
+    <p>実測WBGT26.0℃、区分2、順化、着衣は二重着用（+3）の場合、補正後は29.0℃で基準値28℃を1.0℃超え、休憩は15分以上が目安です。作業服なら補正後26.0℃で基準値以下になります。同じ27.0℃でも、区分2は順化者（基準28℃）なら基準値以下、非順化者（基準26℃）なら+1.0℃で15分以上かつ「より長い休憩が望ましい」と判定が分かれます。</p>
+    <p>湿球・黒球・乾球から計算する式は、日射ありが 0.7×自然湿球＋0.2×黒球＋0.1×乾球、日射なしが 0.7×自然湿球＋0.3×黒球です。小数の誤差が出ないよう0.1℃単位の整数で計算し、0.1℃に四捨五入した値で判定します（例：27.95℃は28.0℃）。</p>
+
+    <h2>注意点</h2>
+    <p>・基準値以下でも、熱中症にならないことを保証するものではありません。体調・前提条件によっては、基準値以下でも対策が望ましい場合があります。</p>
+    <p>・休憩の目安は暑熱順化者を前提としたガイドラインの推奨で、法令上の義務ではありません。非順化者は「より長い休憩が望ましい」とされていますが、数値の定めがないため、このツールは分数を作らず「要確認」として表示します。</p>
+    <p>・冷却服などで休憩を短くできる分数の規定値はありません。実験では、ファン付き作業服で同じ体温に達するまでの時間が約15分延び、発汗量が約20％減ったという知見が示されていますが、休憩短縮の基準にはなりません。</p>
+    <p>・WBGTの丸め方に公式の規定はありません。このツールは0.1℃に四捨五入して判定します。境界付近は、測定器の誤差も含めて余裕を見てください。</p>
+    <p>・気温・湿度からWBGTを推定する公式の式はないため、推定はしません。直射日光下、熱源の近く、冷房のない屋内では、JIS規格に適合した黒球付きのWBGT指数計での実測が必要です。</p>
+    <p>・対象作業に当たらなくても、作業強度や着衣によっては、省令に準じた対応を行うよう努めることとされています。迷う場合は、厚生労働省 労働基準局 安全衛生部 労働衛生課、または所轄の都道府県労働局・労働基準監督署にご確認ください。非順化・冷却服等の扱いは、事業場の産業医・衛生管理者にも相談してください。</p>
+
+    <h2>よくある質問</h2>
+    <h3>義務化の対象作業と、作業強度別の基準値は何が違いますか？</h3>
+    <p>対象作業（安衛則第612条の2）は、WBGT28℃以上または気温31℃以上の場所で、継続1時間以上または1日4時間超の作業が見込まれるときに、報告体制の整備や悪化を防ぐ手順の作成・周知が義務になる基準です。作業強度別の基準値は、着衣補正後のWBGTを作業の強さと順化の有無ごとの値と比べる、ガイドラインの推奨です。別の基準なので、このツールは2枚のカードに分けて表示します。</p>
+    <h3>WBGTが28℃未満でも、基準値を超えることはありますか？</h3>
+    <p>あります。区分2の非順化者は26℃、区分3は順化者26℃・非順化者23℃、区分4は25℃・20℃が基準値なので、28℃未満でも超過します。着衣補正を加えると、さらに超えやすくなります。逆に、28℃以上でも区分1の順化者（基準30℃）などは基準値以下になることがあります。</p>
+    <h3>暑熱順化していない新人は、休憩を何分とればよいですか？</h3>
+    <p>ガイドラインには「より長い時間の休憩等が望ましい」とあるだけで、分数の定めはありません。このツールは、順化者と同じ超過幅の目安に加えて、より長い休憩と作業時間の短縮の検討が望ましいことを表示し、具体的な分数は事業場の産業医・衛生管理者や労働局にご確認いただく形にしています。</p>
+    <h3>気流（風）があると基準値は変わりますか？</h3>
+    <p>2026年3月のガイドラインの表1-1には、気流による区分はありません。気流の有無で基準値は変わらないため、このツールには気流の入力欄がありません。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「仕事・事業」の分野で、安全衛生の体制や義務をあわせて確認されることの多いツールです。カテゴリ全体の一覧は<a href="/category-work/">仕事・事業・税金のカテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/safety-health-management-system-calculator/">安全衛生管理体制 選任判定</a>：業種と常時使用する労働者数を入れるだけで、総括安全衛生管理者・安全管理者・衛生管理者・産業医・委員会・推進者の選任要否を一括判定します。</li>
+      <li><a href="/work-chief-appointment-calculator/">作業主任者 選任要否 一括判定</a>：足場・プレス・ボイラーなど令6条31作業を複数選び、作業主任者の選任要否・必要資格・保有資格の不足を一括判定します。</li>
+      <li><a href="/stress-check-obligation-calculator/">ストレスチェック義務化 事業場別判定</a>：事業場の人数から、義務の時期（50人未満は2028年4月）、労基署報告の要否、受検対象者、集団分析の10人判定を確認できます。</li>
+      <li><a href="/health-supervisor-exam-eligibility-calculator/">衛生管理者 受験資格 実務経験到達計算</a>：衛生管理者の受験資格を、学歴コードと実務経験から計算し、必要年数に届く日や申込時期を確認できます。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの判定ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://www.mhlw.go.jp/content/001676299.pdf" rel="noopener" target="_blank">厚生労働省「職場における熱中症防止のためのガイドライン」（PDF）</a></li>
+      <li><a href="https://www.mhlw.go.jp/content/11303000/001704778.pdf" rel="noopener" target="_blank">厚生労働省「職場における熱中症防止のためのガイドライン」概要（PDF）</a></li>
+      <li><a href="https://www.mhlw.go.jp/content/001490909.pdf" rel="noopener" target="_blank">厚生労働省 基発0520第6号「労働安全衛生規則の一部を改正する省令の施行について」（PDF）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/347M50002000032" rel="noopener" target="_blank">e-Gov法令検索「労働安全衛生規則」（第612条の2）</a></li>
+      <li><a href="https://www.wbgt.env.go.jp/pdf/envman/5.pdf" rel="noopener" target="_blank">環境省 熱中症環境保健マニュアル「暑さ指数（WBGT）」（PDF）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "熱中症 WBGT基準値・休憩時間判定",
+   "description": "WBGTと作業強度・順化・着衣から、基準値との差と休憩時間の目安を判定。義務化の対象作業（28℃・31℃・1時間・4時間超）も別カードで同時に確認できます。",
+   "url": "https://nhonyx.com/heatstroke-wbgt-rest-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "義務化の対象作業と、作業強度別の基準値は何が違いますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "対象作業（安衛則第612条の2）は、WBGT28℃以上または気温31℃以上の場所で、継続1時間以上または1日4時間超の作業が見込まれるときに、報告体制の整備や悪化を防ぐ手順の作成・周知が義務になる基準です。作業強度別の基準値は、着衣補正後のWBGTを作業の強さと順化の有無ごとの値と比べる、ガイドラインの推奨です。別の基準なので、このツールは2枚のカードに分けて表示します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "WBGTが28℃未満でも、基準値を超えることはありますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "あります。区分2の非順化者は26℃、区分3は順化者26℃・非順化者23℃、区分4は25℃・20℃が基準値なので、28℃未満でも超過します。着衣補正を加えると、さらに超えやすくなります。逆に、28℃以上でも区分1の順化者（基準30℃）などは基準値以下になることがあります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "暑熱順化していない新人は、休憩を何分とればよいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "ガイドラインには「より長い時間の休憩等が望ましい」とあるだけで、分数の定めはありません。このツールは、順化者と同じ超過幅の目安に加えて、より長い休憩と作業時間の短縮の検討が望ましいことを表示し、具体的な分数は事業場の産業医・衛生管理者や労働局にご確認いただく形にしています。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "気流（風）があると基準値は変わりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "2026年3月のガイドラインの表1-1には、気流による区分はありません。気流の有無で基準値は変わらないため、このツールには気流の入力欄がありません。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   値はすべて 0.1℃単位の整数（10倍）で持つ。小数の誤差を避けるため。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* 表1-1 基準値（順化者, 非順化者）。単位 0.1℃ */
+  var BASE = { "0": [330, 320], "1": [300, 290], "2": [280, 260], "3": [260, 230], "4": [250, 200] };
+  /* 表1-2 着衣補正。単位 0.1℃。フードは +10（C7 には重ねない） */
+  var CLO = { C0: 0, C1: 0, C2: 20, C3: 0, C4: 30, C5: 40, C6: 100, C7: 110, C8: 120 };
+  var HOOD = 10;
+  var CLO_NAME = {
+    C0: "作業服（織物）", C1: "つなぎ服（織物）", C2: "単層ポリオレフィン不織布のつなぎ服", C3: "単層SMS不織布のつなぎ服",
+    C4: "作業服の上につなぎ服（二重着用）", C5: "つなぎ服の上に長袖ロング丈の不透湿エプロン",
+    C6: "フードなしの単層不透湿つなぎ服", C7: "フード付きの単層不透湿つなぎ服", C8: "服の上に着るフードなし不透湿つなぎ服"
+  };
+  var PLACE_WBGT = 280, PLACE_TEMP = 310; /* 場所要件：以上 */
+  var CONT_MIN = 60, TOTAL_OVER = 240;    /* 継続：以上 ／ 合計：超えて */
+  var MAX_BANDS = 4;
+
+  var ORDER = ["WITHIN", "REST15", "REST30", "REST45", "STOP"];
+  var REST_MIN = { WITHIN: null, REST15: 15, REST30: 30, REST45: 45, STOP: null };
+  var REST_UB = { WITHIN: 0, REST15: 10, REST30: 20, REST45: 30 }; /* 区分の上限（超過幅 0.1℃単位） */
+  var REST_TEXT = {
+    WITHIN: "基準値以下", REST15: "1時間あたり15分以上の休憩", REST30: "1時間あたり30分以上の休憩",
+    REST45: "1時間あたり45分以上の休憩", STOP: "作業中止が望ましい"
+  };
+  var REST_SHORT = { WITHIN: "基準値以下", REST15: "15分以上", REST30: "30分以上", REST45: "45分以上", STOP: "作業中止が望ましい" };
+
+  /** 入力の文字を整える：全角→半角、空白・カンマ・単位を除く、いろいろなマイナス記号を "-" に */
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /**
+   * 温度を読み取り、100倍の整数で返す（小数第2位まで）。
+   * opt: { name, min, max }（℃）
+   */
+  function parseHundredths(s, opt) {
+    opt = opt || {};
+    var name = opt.name || "値";
+    var t = normalize(s).replace(/(℃|°C|度)$/, "");
+    if (t === "") return { ok: false, empty: true };
+    if (/^-/.test(t) && /^-\d/.test(t) || /^-\./.test(t)) {
+      return { ok: false, error: name + "に負の数は使えません。", fix: (opt.min === undefined ? 0 : opt.min) + "℃以上で入力してください。" };
+    }
+    var m = /^(\d*)(?:\.(\d*))?$/.exec(t);
+    if (!m || (m[1] === "" && (m[2] === undefined || m[2] === ""))) {
+      return { ok: false, error: name + "が数として読み取れません。", fix: "半角の数字で入力してください（例：28.5）。" };
+    }
+    var ip = m[1] || "0", fp = m[2] || "";
+    if (fp.length > 2) {
+      return { ok: false, error: name + "の小数が多すぎます。", fix: "小数第2位までで入力してください（0.1℃に四捨五入して使います）。" };
+    }
+    if (ip.length > 6) {
+      return { ok: false, error: name + "が大きすぎます。", fix: (opt.max === undefined ? 100 : opt.max) + "℃以下で入力してください。" };
+    }
+    var v = parseInt(ip, 10) * 100 + parseInt((fp + "00").slice(0, 2), 10);
+    if (opt.max !== undefined && v > opt.max * 100) {
+      return { ok: false, error: name + "が大きすぎます。", fix: opt.max + "℃以下で入力してください。" };
+    }
+    if (opt.min !== undefined && v < opt.min * 100) {
+      return { ok: false, error: name + "が小さすぎます。", fix: opt.min + "℃以上で入力してください。" };
+    }
+    return { ok: true, value: v };
+  }
+
+  /** 時間を分で読み取る：「90」「90分」「1:30」「1時間30分」「1時間」 */
+  function parseDuration(s) {
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    var bad = { ok: false, error: "時間が読み取れません。", fix: "分の整数（90）、1:30、1時間30分のどれかで入力してください。" };
+    var m, v;
+    if ((m = /^(\d+)分?$/.exec(t))) v = parseInt(m[1], 10);
+    else if ((m = /^(\d+):(\d{1,2})$/.exec(t))) {
+      if (parseInt(m[2], 10) >= 60) return { ok: false, error: "分が60以上になっています。", fix: "1:30 のように、分は0〜59で入力してください。" };
+      v = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    } else if ((m = /^(\d+)時間(?:(\d+)分?)?$/.exec(t))) {
+      if (m[2] !== undefined && parseInt(m[2], 10) >= 60) return { ok: false, error: "分が60以上になっています。", fix: "1時間30分 のように、分は0〜59で入力してください。" };
+      v = parseInt(m[1], 10) * 60 + (m[2] === undefined ? 0 : parseInt(m[2], 10));
+    } else return bad;
+    if (t.length > 8 || v > 1440) return { ok: false, error: "24時間（1440分）を超えています。", fix: "1日の範囲（1440分以内）で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /** 0.1℃単位の整数を表示用の文字に（例：280 → "28.0"）。signed なら正に + を付ける */
+  function fmt10(v, signed) {
+    var neg = v < 0, a = Math.abs(v);
+    var s = Math.floor(a / 10) + "." + (a % 10);
+    if (neg) return "-" + s;
+    return signed && v > 0 ? "+" + s : s;
+  }
+
+  function restOf(d10) {
+    if (d10 <= 0) return "WITHIN";
+    if (d10 <= 10) return "REST15";
+    if (d10 <= 20) return "REST30";
+    if (d10 <= 30) return "REST45";
+    return "STOP";
+  }
+
+  /** 補正後WBGTを、ある作業強度の基準値と比べる（順化・非順化の両方） */
+  function judgeOne(corrected10, cls) {
+    var out = {};
+    ["acc", "non"].forEach(function (key, idx) {
+      var base10 = BASE[cls][idx];
+      var d10 = corrected10 - base10;
+      var rest = restOf(d10);
+      var lower = [];
+      for (var i = ORDER.indexOf(rest) - 1; i >= 0; i--) {
+        lower.push({ rest: ORDER[i], drop10: d10 - REST_UB[ORDER[i]] });
+      }
+      out[key] = {
+        base10: base10, d10: d10, rest: rest, restMin: REST_MIN[rest],
+        needDrop10: d10 > 0 ? d10 : 0, lower: lower, longerRest: key === "non"
+      };
+    });
+    return out;
+  }
+
+  var FIELD_NAMES = { wbgt: "WBGT", nwb: "自然湿球温度", gt: "黒球温度", db: "乾球温度", temp: "気温", cont: "継続作業時間", total: "1日の合計作業時間" };
+
+  /** 1つの時間帯の入力を読み取る。戻り値：{skip} / {empty} / {error,...} / {band} */
+  function readBand(b, i) {
+    var sensor = b.mode === "sensor";
+    var solar = !!b.solar;
+    var req = sensor ? (solar ? ["nwb", "gt", "db"] : ["nwb", "gt"]) : ["wbgt"];
+    var missing = null, anyFilled = false, k;
+    var all = req.concat(["temp", "cont", "total"]);
+    for (k = 0; k < all.length; k++) if (normalize(b[all[k]]) !== "") anyFilled = true;
+    for (k = 0; k < req.length; k++) if (normalize(b[req[k]]) === "") { missing = req[k]; break; }
+    if (missing) {
+      if (i === 0) return { empty: true };
+      if (!anyFilled) return { skip: true };
+      return { error: "この時間帯の" + FIELD_NAMES[missing] + "が入力されていません。", fix: "測定値を入れるか、使わない時間帯は「この時間帯を消す」で削除してください。", field: "b" + i + "-" + missing };
+    }
+    var lim = { wbgt: [0, 50], nwb: [0, 50], gt: [0, 100], db: [0, 60], temp: [0, 60] };
+    var vals = {};
+    for (k = 0; k < req.length + 1; k++) {
+      var key = k < req.length ? req[k] : (solar && sensor ? null : "temp");
+      if (key === null) { vals.temp = null; continue; }
+      var r = parseHundredths(b[key], { name: FIELD_NAMES[key], min: lim[key][0], max: lim[key][1] });
+      if (!r.ok && !r.empty) { r.field = "b" + i + "-" + key; return r; }
+      vals[key] = r.ok ? r.value : null;
+    }
+    var cont = parseDuration(b.cont), total = parseDuration(b.total);
+    if (!cont.ok && !cont.empty) { cont.field = "b" + i + "-cont"; return cont; }
+    if (!total.ok && !total.empty) { total.field = "b" + i + "-total"; return total; }
+    var c = cont.ok ? cont.value : null, tt = total.ok ? total.value : null;
+    if (c !== null && tt !== null && tt < c) {
+      return { ok: false, error: "合計作業時間が、継続作業時間より短くなっています。", fix: "合計は継続作業時間以上にするか、空にしてください（空なら継続と同じとみなします）。", field: "b" + i + "-total" };
+    }
+    if (tt === null && c !== null) tt = c;
+    var wbgt10;
+    if (!sensor) wbgt10 = Math.floor((vals.wbgt + 5) / 10);
+    else if (solar) wbgt10 = Math.floor((7 * vals.nwb + 2 * vals.gt + vals.db + 50) / 100);
+    else wbgt10 = Math.floor((7 * vals.nwb + 3 * vals.gt + 50) / 100);
+    /* 気温：日射ありの計算モードでは乾球温度＝気温を使う（任意欄は出さず無視）。それ以外は任意欄 */
+    var tempSrc = (sensor && solar) ? vals.db : vals.temp;
+    var temp10 = tempSrc === null || tempSrc === undefined ? null : Math.floor((tempSrc + 5) / 10);
+    return {
+      band: {
+        index: i, mode: sensor ? "sensor" : "direct", solar: sensor && solar, wbgt10: wbgt10, temp10: temp10,
+        placeWbgt: wbgt10 >= PLACE_WBGT, placeTemp: temp10 !== null && temp10 >= PLACE_TEMP,
+        cont: c, total: tt
+      }
+    };
+  }
+
+  /**
+   * 判定する。
+   * input: { cls, accl, clo, hood, cooling, bands:[{mode,wbgt,nwb,gt,db,solar,temp,cont,total}] }
+   */
+  function judge(input) {
+    input = input || {};
+    var cls = String(input.cls === undefined ? "2" : input.cls);
+    var accl = input.accl === undefined ? "both" : input.accl;
+    var clo = input.clo === undefined ? "C0" : input.clo;
+    var bandsIn = input.bands || [];
+    if (!BASE[cls]) return { ok: false, error: "作業強度の区分が正しくありません。", fix: "区分0〜4から選んでください。", field: "cls" };
+    if (accl !== "both" && accl !== "acc" && accl !== "non") return { ok: false, error: "暑熱順化の指定が正しくありません。", fix: "順化・非順化・両方比較から選んでください。", field: "accl" };
+    if (!Object.prototype.hasOwnProperty.call(CLO, clo)) return { ok: false, error: "着衣の指定が正しくありません。", fix: "一覧から選んでください。", field: "clo" };
+    if (!bandsIn.length) return { ok: false, empty: true };
+    if (bandsIn.length > MAX_BANDS) return { ok: false, error: "時間帯は最大" + MAX_BANDS + "つまでです。", fix: "不要な時間帯を消してください。", field: "bands" };
+
+    var bands = [];
+    for (var i = 0; i < bandsIn.length; i++) {
+      var rb = readBand(bandsIn[i], i);
+      if (rb.empty) return { ok: false, empty: true };
+      if (rb.skip) continue;
+      if (rb.error) return { ok: false, error: rb.error, fix: rb.fix, field: rb.field };
+      bands.push(rb.band);
+    }
+    var hood = !!input.hood && clo !== "C7";
+    var corr10 = CLO[clo] + (hood ? HOOD : 0);
+    var worstIndex = 0;
+    bands.forEach(function (b, n) {
+      b.place = b.placeWbgt || b.placeTemp;
+      b.corrected10 = b.wbgt10 + corr10;
+      var j = judgeOne(b.corrected10, cls);
+      b.acc = j.acc; b.non = j.non;
+      if (b.corrected10 > bands[worstIndex].corrected10) worstIndex = n;
+    });
+    var worst = bands[worstIndex];
+
+    /* ① 対象作業：場所要件を満たす時間帯だけを数える。時間帯どうしは自動でつなげない */
+    var used = [], maxCont = null, totalSum = 0, uncertain = false;
+    bands.forEach(function (b, n) {
+      if (!b.place) return;
+      used.push(n);
+      if (b.cont !== null && (maxCont === null || b.cont > maxCont)) maxCont = b.cont;
+      if (b.total !== null) totalSum += b.total;
+      if (b.cont === null && (b.total === null || b.total >= CONT_MIN)) uncertain = true;
+    });
+    var place = used.length > 0;
+    /* 場所の表示に使う時間帯：満たす時間帯があればその中でWBGT最大（同値は気温大）。なければWBGT最大の時間帯 */
+    var placeIdx = worstIndex;
+    if (place) {
+      placeIdx = used[0];
+      used.forEach(function (n) {
+        var a = bands[n], c = bands[placeIdx];
+        if (a.wbgt10 > c.wbgt10 || (a.wbgt10 === c.wbgt10 && (a.temp10 === null ? -1e9 : a.temp10) > (c.temp10 === null ? -1e9 : c.temp10))) placeIdx = n;
+      });
+    }
+    var timeCont = maxCont !== null && maxCont >= CONT_MIN;
+    var timeTotal = totalSum > TOTAL_OVER;
+    var status;
+    if (!place) status = "out";
+    else if (timeCont || timeTotal) status = "target";
+    else status = uncertain ? "unknown" : "out";
+    var target = {
+      status: status, place: place, placeIndex: placeIdx, placeBand: bands[placeIdx],
+      totalEntered: (place ? used.map(function (n) { return bands[n]; }) : bands).some(function (b) { return b.total !== null; }), timeCont: timeCont, timeTotal: timeTotal, maxCont: maxCont, totalSum: totalSum,
+      usedBands: used, tempMissing: bands.some(function (b) { return b.temp10 === null; }),
+      correctedOver28: status !== "target" && worst.corrected10 >= PLACE_WBGT,
+      contAll: bands.reduce(function (m, b) { return b.cont !== null && (m === null || b.cont > m) ? b.cont : m; }, null),
+      totalAll: bands.reduce(function (m, b) { return m + (b.total === null ? 0 : b.total); }, 0)
+    };
+
+    /* 着衣を変えた場合・強度を1区分下げた場合の再判定（最も厳しい時間帯で） */
+    var alt = { clothing: [], classDown: null };
+    if (corr10 > 0 && clo !== "C0") alt.clothing.push(altClo("C0", 0, worst, cls));
+    if (hood) alt.clothing.push(altClo("nohood", CLO[clo], worst, cls));
+    if (cls !== "0") {
+      var lc = String(Number(cls) - 1), jc = judgeOne(worst.corrected10, lc);
+      alt.classDown = { cls: lc, acc: jc.acc, non: jc.non };
+    }
+    return {
+      ok: true, accl: accl, cooling: !!input.cooling, cls: cls, clo: clo, hood: hood, clothingCorr10: corr10,
+      bands: bands, worstIndex: worstIndex, worst: worst, target: target, alt: alt
+    };
+  }
+  function altClo(key, newCorr10, worst, cls) {
+    var corrected10 = worst.wbgt10 + newCorr10, j = judgeOne(corrected10, cls);
+    return { key: key, corr10: newCorr10, corrected10: corrected10, acc: j.acc, non: j.non };
+  }
+
+  function dText(x) { return fmt10(x.d10, true) + "℃（" + REST_SHORT[x.rest] + "）"; }
+
+  /** コピー用の文章 */
+  function summaryText(r) {
+    if (!r || !r.ok) return "";
+    var w = r.worst, tg = r.target, pb = tg.placeBand, L = [];
+    var who = r.accl === "both" ? ["acc", "non"] : [r.accl];
+    L.push("熱中症 WBGT基準値・休憩時間判定の結果（nhonyx.com）");
+    L.push("");
+    L.push("【① 法令上の対象作業か（安衛則第612条の2・義務）】");
+    L.push({ target: "対象作業の要件を満たします", out: "対象作業の要件を満たしません", unknown: "判定できません（作業時間が未入力）" }[tg.status]);
+    L.push("・場所の測定値（着衣補正前" + (r.bands.length > 1 ? "・時間帯" + (tg.placeIndex + 1) : "") + "）：WBGT " + fmt10(pb.wbgt10) + "℃" + (pb.temp10 === null ? "" : "／気温 " + fmt10(pb.temp10) + "℃") + "（基準：WBGT28℃以上または気温31℃以上）");
+    L.push("・時間：継続" + ((tg.place ? tg.maxCont : tg.contAll) === null ? "未入力" : (tg.place ? tg.maxCont : tg.contAll) + "分") + "／" + (!tg.totalEntered ? "合計未入力" : "合計" + (tg.place ? tg.totalSum : tg.totalAll) + "分") + "（基準：継続1時間以上または1日4時間超）");
+    L.push("");
+    L.push("【② 作業強度別の基準値との比較（ガイドライン表1-1・推奨）】");
+    L.push("作業強度区分" + r.cls + "／着衣補正 +" + fmt10(r.clothingCorr10) + "℃／補正後WBGT " + fmt10(w.corrected10) + "℃" + (r.bands.length > 1 ? "（最も厳しい時間帯：時間帯" + (r.worstIndex + 1) + "）" : ""));
+    who.forEach(function (k) {
+      var x = w[k];
+      L.push((k === "acc" ? "・順化者" : "・非順化者") + "：基準値 " + fmt10(x.base10) + "℃／差 " + fmt10(x.d10, true) + "℃／" + REST_TEXT[x.rest] +
+        (x.needDrop10 > 0 ? "／基準値以下まであと" + fmt10(x.needDrop10) + "℃" : ""));
+      if (k === "non") L.push(x.rest === "WITHIN" ? "  非順化者は、基準値以下でも、休憩等をより長めにとることが望ましい場合があります（数値の定めなし・要確認）。作業時間の短縮も検討してください。" : "  非順化者は、より長い休憩が望ましい（数値の定めなし・要確認）。作業時間の短縮も検討してください。");
+    });
+    if (r.cooling) L.push("※冷却服等あり：休憩を短くできる分数の規定値はありません。上の休憩は冷却服なしの場合の参考です（要確認）。");
+    L.push("");
+    L.push("【注記】基準値以下でも安全を保証するものではありません。休憩の目安は推奨で法令上の義務ではありません。公式の「1℃・2℃・3℃程度」の境界は安全側に切り上げています。WBGTは0.1℃に四捨五入した値で判定しています（公式の丸め規定はありません）。法令判定は場所の測定値（着衣補正前）で行っています。");
+    L.push("【確認先】厚生労働省 労働基準局 安全衛生部 労働衛生課、または所轄の都道府県労働局・労働基準監督署。事業場の産業医・衛生管理者にも相談してください。");
+    return L.join("\n");
+  }
+
+  return {
+    BASE: BASE, CLO: CLO, CLO_NAME: CLO_NAME, REST_TEXT: REST_TEXT, REST_SHORT: REST_SHORT, MAX_BANDS: MAX_BANDS,
+    normalize: normalize, parseHundredths: parseHundredths, parseDuration: parseDuration, fmt10: fmt10,
+    judge: judge, summaryText: summaryText
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "heatstroke-wbgt-rest-calculator:v1"; /* 保存するのは作業条件だけ（測定値は保存しない） */
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  var CLS_HINT = {
+    "0": "安静、楽な座位。",
+    "1": "軽い手作業、点検、組立て、乗り物の通常運転、時速2.5km以下の歩き など。",
+    "2": "くぎ打ち、盛土、空気圧ハンマー、草むしり、収穫、軽い荷車の押し引き、時速2.5〜5.5kmの歩き など。",
+    "3": "重量物の運搬、ショベル・ハンマー・のこぎり作業、草刈り、掘る、時速5.5〜7kmの歩き、コンクリートブロック積み など。",
+    "4": "最大速度の激しい活動、斧を振る、激しく掘る、階段を昇る、走る、時速7km以上の歩き。"
+  };
+  var CLO_ORDER = ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"];
+
+  function newBand() { return { mode: "direct", wbgt: "", nwb: "", gt: "", db: "", solar: false, temp: "", cont: "", total: "" }; }
+  var state = { cls: "2", accl: "both", clo: "C0", hood: false, cooling: false, bands: [newBand()] };
+  var lastResult = null;
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ cls: state.cls, accl: state.accl, clo: state.clo, hood: state.hood, cooling: state.cooling })); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      if (C.BASE[v.cls]) state.cls = v.cls;
+      if (v.accl === "both" || v.accl === "acc" || v.accl === "non") state.accl = v.accl;
+      if (C.CLO[v.clo] !== undefined) state.clo = v.clo;
+      state.hood = v.hood === true;
+      state.cooling = v.cooling === true;
+    } catch (e) {}
+  }
+
+  /* ---------- 時間帯の入力欄 ---------- */
+  function field(i, key, label, ph, hint) {
+    var id = "b" + i + "-" + key;
+    return '<div class="field"><label for="' + id + '">' + label + '</label>' +
+      '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" placeholder="' + ph + '" aria-describedby="' + id + '-err' + (hint ? " " + id + "-hint" : "") + '">' +
+      (hint ? '<p class="hint" id="' + id + '-hint">' + hint + '</p>' : "") +
+      '<p class="err" id="' + id + '-err" role="alert" hidden></p></div>';
+  }
+  function buildBands() {
+    var h = "";
+    state.bands.forEach(function (b, i) {
+      var sensor = b.mode === "sensor";
+      h += '<div class="band' + (state.bands.length > 1 ? "" : " solo") + '" data-i="' + i + '">' +
+        (state.bands.length > 1 ? '<div class="band-head"><h3>時間帯' + (i + 1) + '</h3>' +
+        (i > 0 ? '<button type="button" class="btn ghost" id="b' + i + '-del">この時間帯を消す</button>' : "") + '</div>' : "");
+      h += '<div class="seg" role="radiogroup" aria-label="測定値の入れ方">' +
+        '<label><input type="radio" name="b' + i + '-mode" value="direct"' + (sensor ? "" : " checked") + '>WBGTをそのまま入力</label>' +
+        '<label><input type="radio" name="b' + i + '-mode" value="sensor"' + (sensor ? " checked" : "") + '>湿球・黒球・乾球から計算</label></div>';
+      if (!sensor) {
+        h += field(i, "wbgt", "実測のWBGT（℃）", "例：29.0", i === 0 ? "WBGT指数計の表示値。着衣補正を加える前の、作業する場所の値を入れてください。" : "");
+      } else {
+        h += '<div class="grid2">' + field(i, "nwb", "自然湿球温度（℃）", "例：25.0", "") + field(i, "gt", "黒球温度（℃）", "例：40.0", "") + '</div>';
+        h += '<label class="opt" for="b' + i + '-solar"><input type="checkbox" id="b' + i + '-solar"' + (b.solar ? " checked" : "") + '><span class="o-main">日射がある（屋外の日なた・直射日光が当たる場所）</span></label>';
+        if (b.solar) h += field(i, "db", "乾球温度＝気温（℃）", "例：32.0", i === 0 ? "この値を気温としても使い、気温31℃以上の判定にも反映します。" : "");
+      }
+      if (!(sensor && b.solar)) h += field(i, "temp", "気温（℃）・任意", "例：31.0", i === 0 ? "気温31℃以上も、対象作業の場所要件です。空でもWBGTだけで判定します。" : "");
+      h += '<div class="grid2">' + field(i, "cont", "継続作業時間", "例：1:00", i === 0 ? "連続して作業する最長の時間。「90」は90分、「1:30」「1時間30分」も読めます。" : "") +
+        field(i, "total", "1日の合計・任意", "例：4:30", i === 0 ? "その日の作業の合計。空なら継続作業時間と同じとみなします。" : "") + '</div>';
+      h += '</div>';
+    });
+    $("bands").innerHTML = h;
+    state.bands.forEach(function (b, i) {
+      ["wbgt", "nwb", "gt", "db", "temp", "cont", "total"].forEach(function (k) { var el = $("b" + i + "-" + k); if (el) el.value = b[k]; });
+    });
+    $("add-band").disabled = state.bands.length >= C.MAX_BANDS;
+  }
+
+  function buildClothing() {
+    var h = "";
+    CLO_ORDER.forEach(function (k) {
+      var c = C.CLO[k] / 10;
+      h += '<label class="opt"><input type="radio" name="clo" value="' + k + '"' + (state.clo === k ? " checked" : "") + '>' +
+        '<span class="o-main">' + esc(C.CLO_NAME[k]) + '</span><span class="o-corr">+' + c + '</span></label>';
+    });
+    $("clo-opts").innerHTML = h;
+  }
+  function syncControls() {
+    $("cls").value = state.cls;
+    $("accl").value = state.accl;
+    $("cooling").checked = state.cooling;
+    $("cls-hint").textContent = "作業の例：" + CLS_HINT[state.cls];
+    var c7 = state.clo === "C7";
+    $("hood").disabled = c7;
+    $("hood").checked = c7 ? false : state.hood;
+    $("hood-wrap").classList.toggle("disabled", c7);
+    $("hood-hint").hidden = !c7;
+  }
+
+  /* ---------- 結果の表示 ---------- */
+  function showErrors(r) {
+    var errs = document.querySelectorAll(".err");
+    for (var i = 0; i < errs.length; i++) { errs[i].hidden = true; errs[i].textContent = ""; }
+    var ins = document.querySelectorAll('input[aria-invalid="true"]');
+    for (var j = 0; j < ins.length; j++) ins[j].removeAttribute("aria-invalid");
+    if (r && !r.ok && !r.empty && r.field) {
+      var inp = $(r.field), er = $(r.field + "-err");
+      if (er) { er.textContent = r.error + r.fix; er.hidden = false; }
+      if (inp) inp.setAttribute("aria-invalid", "true");
+    }
+  }
+
+  var BOXCLASS = { WITHIN: "r0", REST15: "r15", REST30: "r30", REST45: "r45", STOP: "r99" };
+
+  function box(title, x, r) {
+    var h = '<div class="box ' + BOXCLASS[x.rest] + '"><div class="box-title">' + title + '</div>';
+    h += '<dl class="kv"><dt>基準値</dt><dd>' + C.fmt10(x.base10) + '℃</dd><dt>補正後WBGT</dt><dd>' + C.fmt10(r.worst.corrected10) + '℃</dd></dl>';
+    h += '<span class="lab">基準値との差（補正後−基準値）</span><span class="big">' + C.fmt10(x.d10, true) + '<small>℃</small></span>';
+    h += '<span class="lab">休憩の目安（推奨）</span><span class="big">' + esc(C.REST_SHORT[x.rest]) + (x.restMin ? '<small>1時間あたりの休憩</small>' : "") + '</span>';
+    if (x.rest === "WITHIN") {
+      h += '<p class="note">基準値以下でも、安全を保証するものではありません。</p>';
+    } else {
+      h += '<ul class="rev"><li><strong>基準値以下にするには、補正後WBGTをあと ' + C.fmt10(x.needDrop10) + '℃ 下げる</strong>必要があります。</li>';
+      x.lower.forEach(function (l) {
+        if (l.rest === "WITHIN") return;
+        h += '<li>「' + esc(C.REST_SHORT[l.rest]) + '」の区分にするには、あと ' + C.fmt10(l.drop10) + '℃。</li>';
+      });
+      h += '</ul>';
+      if (x.rest === "STOP") h += '<p class="note">基準値を大きく超えています。原則として作業を行わないことが望ましく、やむを得ず行う場合は単独作業を控え、休憩を長めにとります。</p>';
+    }
+    if (x.longerRest && x.rest === "WITHIN") h += '<p class="ask"><strong>要確認：</strong>非順化者は、基準値以下でも、<strong>休憩等をより長めにとることが望ましい</strong>場合があります（数値の定めなし）。作業時間の短縮も検討してください。確認先は下の「確認先」を参照。</p>';
+    else if (x.longerRest) h += '<p class="ask"><strong>要確認：</strong>非順化者は、上の目安よりも<strong>より長い休憩等が望ましい</strong>とされています（数値の定めなし）。作業時間の短縮も検討してください。確認先は下の「確認先」を参照。</p>';
+    if (r.cooling) h += '<p class="ask"><strong>要確認：</strong>冷却服等ありの場合に休憩を短くできる分数の規定値はありません。上の休憩は「冷却服なしの場合の参考」です。</p>';
+    return h + '</div>';
+  }
+
+  function altLine(label, x, y, r) {
+    var parts = [];
+    if (r.accl !== "non") parts.push("順化者 " + C.fmt10(x.d10, true) + "℃（" + C.REST_SHORT[x.rest] + "）");
+    if (r.accl !== "acc") parts.push("非順化者 " + C.fmt10(y.d10, true) + "℃（" + C.REST_SHORT[y.rest] + "）");
+    return '<li>' + label + parts.join("／") + '</li>';
+  }
+
+  function renderResult(r) {
+    if (!r.ok) {
+      $("result").innerHTML = '<p class="empty">' + (r.empty ? "上の欄にWBGTを入れると、ここに結果が出ます。" : "入力を直すと、ここに結果が出ます。") + '</p>';
+      return;
+    }
+    var tg = r.target, w = r.worst, h = "";
+    /* ① */
+    h += '<section class="rc rc-law" aria-labelledby="rc1"><h3 id="rc1">① 法令上の対象作業か（義務）<span class="tag">安衛則第612条の2</span></h3>';
+    if (tg.status === "target") h += '<p class="verdict yes">対象作業の要件を満たします</p>';
+    else if (tg.status === "out") h += '<p class="verdict no">対象作業の要件を満たしません</p>';
+    else h += '<p class="verdict no">判定できません（作業時間を入力してください）</p>';
+    h += '<ul class="facts"><li>場所：' + (tg.place ? "満たす" : "満たさない") + '（' + (r.bands.length > 1 ? "時間帯" + (tg.placeIndex + 1) + "：" : "") + 'WBGT ' + C.fmt10(tg.placeBand.wbgt10) + '℃' + (tg.placeBand.temp10 === null ? "" : "・気温 " + C.fmt10(tg.placeBand.temp10) + '℃') + '。基準：WBGT28℃以上または気温31℃以上）</li>';
+    var shownCont = tg.place ? tg.maxCont : tg.contAll, shownTotal = tg.place ? tg.totalSum : tg.totalAll;
+    h += '<li>時間：継続' + (shownCont === null ? "未入力" : shownCont + "分") + '、' + (!tg.totalEntered ? "合計未入力" : "合計" + shownTotal + "分") + (tg.place && r.bands.length > 1 ? "（場所要件を満たす時間帯だけを集計）" : "") + '（基準：継続1時間以上、または1日4時間を超える）</li></ul>';
+    if (tg.status === "target") h += '<p class="note">報告体制の整備と周知、熱中症の悪化を防ぐ手順の作成と周知が必要です。違反すると罰則（6か月以下の拘禁刑または50万円以下の罰金）の対象になり得ます。</p>';
+    else h += '<p class="note">対象に当たらなくても、作業強度や着衣によっては、省令に準じた対応に努めることとされています（施行通達）。</p>';
+    h += '<p class="note">法令の判定は、着衣補正を加える前の「場所」の測定値で行います。' + (tg.correctedOver28 ? '<strong>なお、補正後WBGTは28℃以上です。</strong>着衣によって実際の暑さは強くなっているため、対策を検討してください。' : "") + (tg.tempMissing ? ' 気温が未入力の時間帯は、WBGTだけで場所要件を見ています。' : "") + '</p>';
+    h += '</section>';
+    /* ② */
+    h += '<section class="rc rc-guide" aria-labelledby="rc2"><h3 id="rc2">② 作業強度別の基準値との比較（推奨）<span class="tag">ガイドライン表1-1</span></h3>';
+    h += '<p>作業強度 区分' + r.cls + '。WBGT ' + C.fmt10(w.wbgt10) + '℃ ＋ 着衣補正 ' + C.fmt10(r.clothingCorr10) + '℃ ＝ <strong>補正後 ' + C.fmt10(w.corrected10) + '℃</strong>' +
+      (r.bands.length > 1 ? '（最も厳しい時間帯：時間帯' + (r.worstIndex + 1) + '）' : "") + '</p>';
+    var both = r.accl === "both";
+    h += '<div class="cmp-grid' + (both ? " two" : "") + '">';
+    if (r.accl !== "non") h += box("暑熱順化している人", w.acc, r);
+    if (r.accl !== "acc") h += box("暑熱順化していない人", w.non, r);
+    h += '</div>';
+    /* 対策を変えた場合 */
+    var al = [];
+    r.alt.clothing.forEach(function (a) {
+      var label = a.key === "C0" ? "着衣を作業服（補正0）にすると、補正後 " : "フードなしにすると、補正後 ";
+      al.push(altLine(label + C.fmt10(a.corrected10) + "℃：", a.acc, a.non, r));
+    });
+    if (r.alt.classDown) {
+      var cd = r.alt.classDown;
+      al.push(altLine("作業強度を区分" + cd.cls + "に下げると（基準値 " + (r.accl === "non" ? C.fmt10(cd.non.base10) : r.accl === "acc" ? C.fmt10(cd.acc.base10) : C.fmt10(cd.acc.base10) + "／" + C.fmt10(cd.non.base10)) + "℃）：", cd.acc, cd.non, r));
+    }
+    if (al.length) h += '<h4 style="margin:14px 0 0;font-size:15px">対策を変えた場合の目安（最も厳しい時間帯）</h4><ul class="tryit">' + al.join("") + '</ul>';
+    /* 時間帯が複数 */
+    if (r.bands.length > 1) {
+      h += '<h4 style="margin:14px 0 0;font-size:15px">時間帯ごとの結果</h4><ul class="bandlist">';
+      r.bands.forEach(function (b) {
+        var parts = [];
+        if (r.accl !== "non") parts.push("順化者 " + C.fmt10(b.acc.d10, true) + "℃（" + C.REST_SHORT[b.acc.rest] + "）");
+        if (r.accl !== "acc") parts.push("非順化者 " + C.fmt10(b.non.d10, true) + "℃（" + C.REST_SHORT[b.non.rest] + "）");
+        h += '<li><strong>時間帯' + (b.index + 1) + (b.index === r.worstIndex ? "（最も厳しい）" : "") + '</strong>：WBGT ' + C.fmt10(b.wbgt10) + '℃ → 補正後 ' + C.fmt10(b.corrected10) + '℃／' + parts.join("／") + '／場所要件 ' + (b.place ? "あり" : "なし") + '</li>';
+      });
+      h += '</ul>';
+    }
+    h += '</section>';
+    /* 注記 */
+    h += '<div class="rc"><h3 style="font-size:16px">この結果の見方</h3><ul class="notes">' +
+      '<li>基準値以下でも、安全を保証するものではありません。休憩の目安は推奨で、法令上の義務ではありません。</li>' +
+      '<li>公式は「1℃・2℃・3℃程度」としており、境界は定められていません。このツールは安全側に切り上げています（0℃超〜1.0℃は15分、〜2.0℃は30分、〜3.0℃は45分、それ超は中止が望ましい）。</li>' +
+      '<li>WBGTは0.1℃に四捨五入した値で判定しています（公式の丸め規定はありません）。</li>' +
+      '<li><strong>確認先：</strong>厚生労働省 労働基準局 安全衛生部 労働衛生課、または所轄の都道府県労働局・労働基準監督署。非順化・冷却服等の扱いは、事業場の産業医・衛生管理者にも相談してください。</li></ul></div>';
+    $("result").innerHTML = h;
+  }
+
+  function render() {
+    var r = C.judge(state);
+    showErrors(r);
+    renderResult(r);
+    lastResult = r.ok ? r : null;
+    $("copy").disabled = !r.ok;
+    save();
+  }
+
+  /* ---------- イベント ---------- */
+  $("bands").addEventListener("input", function (e) {
+    var m = /^b(\d+)-(wbgt|nwb|gt|db|temp|cont|total)$/.exec(e.target.id || "");
+    if (!m) return;
+    state.bands[+m[1]][m[2]] = e.target.value;
+    render();
+  });
+  $("bands").addEventListener("change", function (e) {
+    var t = e.target, m;
+    if ((m = /^b(\d+)-mode$/.exec(t.name || "")) && t.type === "radio") {
+      state.bands[+m[1]].mode = t.value;
+      buildBands(); render();
+      var f = $("b" + m[1] + "-" + (t.value === "sensor" ? "nwb" : "wbgt")); if (f) f.focus();
+    } else if ((m = /^b(\d+)-solar$/.exec(t.id || ""))) {
+      state.bands[+m[1]].solar = t.checked;
+      buildBands(); render();
+      var s = $("b" + m[1] + "-solar"); if (s) s.focus();
+    }
+  });
+  $("bands").addEventListener("click", function (e) {
+    var m = /^b(\d+)-del$/.exec(e.target.id || "");
+    if (!m) return;
+    state.bands.splice(+m[1], 1);
+    buildBands(); render();
+  });
+  $("add-band").addEventListener("click", function () {
+    if (state.bands.length >= C.MAX_BANDS) return;
+    state.bands.push(newBand());
+    buildBands(); render();
+    var f = $("b" + (state.bands.length - 1) + "-wbgt"); if (f) f.focus();
+  });
+  $("cls").addEventListener("change", function () { state.cls = this.value; syncControls(); render(); });
+  $("accl").addEventListener("change", function () { state.accl = this.value; render(); });
+  $("cooling").addEventListener("change", function () { state.cooling = this.checked; render(); });
+  $("hood").addEventListener("change", function () { state.hood = this.checked; render(); });
+  $("clo-opts").addEventListener("change", function (e) {
+    if (e.target.name === "clo") { state.clo = e.target.value; syncControls(); render(); }
+  });
+  $("copy").addEventListener("click", function () {
+    var text = C.summaryText(lastResult), btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  load();
+  buildClothing();
+  buildBands();
+  syncControls();
+  render();
+})();
+</script>
+</body>
+</html>
