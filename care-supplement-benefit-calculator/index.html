@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>負担限度額認定 段階判定｜第何段階・預貯金あと何円・月額を計算（無料）</title>
+<meta name="description" content="介護保険の負担限度額認定（補足給付）が第何段階か、預貯金の上限まであと何円かを判定。特養・老健の居室別の食費・居住費の月額、軽減額、課税世帯の特例減額、申請月と有効期限まで一画面で計算します。">
+<link rel="canonical" href="https://nhonyx.com/care-supplement-benefit-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="負担限度額認定 段階判定｜第何段階・預貯金あと何円・月額を計算（無料）">
+<meta property="og:description" content="介護保険の負担限度額認定（補足給付）が第何段階か、預貯金の上限まであと何円かを判定。特養・老健の居室別の食費・居住費の月額、軽減額、課税世帯の特例減額、申請月と有効期限まで一画面で計算します。">
+<meta property="og:url" content="https://nhonyx.com/care-supplement-benefit-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --g: #0b6b3a; --g-bg: #e6f4ea; --y: #8a5a00; --y-bg: #fff4d6; --o: #a8321d; --o-bg: #fde8e2; --n-bg: #eceef1;
+    --warn-bg: #fff8e1; --warn-line: #e0b400; --ok-bg: #e1edfb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --g: #81c995; --g-bg: #17301f; --y: #f0c36a; --y-bg: #3a2f14; --o: #f5a08f; --o-bg: #3d221c; --n-bg: #2b3037;
+      --warn-bg: #3a3214; --warn-line: #8a7410; --ok-bg: #1c3250;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 24px; line-height: 1.35; margin: 4px 0 6px; }
+  .lead { color: var(--sub); margin: 0 0 12px; font-size: 15px; line-height: 1.65; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .card-h { font-size: 18px; line-height: 1.4; margin: 0 0 10px; }
+  .sec-h { font-size: 15px; font-weight: 700; margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--accent); }
+  .sec-h:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+  .field { margin-bottom: 12px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; line-height: 1.5; }
+  input, select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 12px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 25px) 50%, calc(100% - 19px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .yen { display: flex; align-items: center; gap: 8px; }
+  .yen input { flex: 1 1 auto; min-width: 0; text-align: right; }
+  .yen span { flex: none; font-size: 15px; color: var(--sub); width: 1.4em; }
+  .hint { font-size: 13.5px; color: var(--sub); margin: 4px 0 0; line-height: 1.55; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  details.opt { border-top: 1px solid var(--line); margin: 8px 0 4px; }
+  details.opt summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; line-height: 1.4; font-size: 15px; list-style: none; }
+  details.opt summary::-webkit-details-marker { display: none; }
+  details.opt summary::before { content: ""; flex: none; width: 8px; height: 8px; margin: 0 14px 0 4px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+  details.opt[open] > summary::before { transform: rotate(45deg); }
+  details.opt[open] summary { margin-bottom: 6px; }
+  .verdict { border-radius: 12px; padding: 14px 16px; margin: 4px 0 12px; }
+  .verdict.v-g { background: var(--g-bg); color: var(--g); }
+  .verdict.v-y { background: var(--y-bg); color: var(--y); }
+  .verdict.v-o { background: var(--o-bg); color: var(--o); }
+  .verdict.v-n { background: var(--n-bg); color: var(--text); }
+  .verdict.v-w { background: var(--accent-weak); color: var(--text); }
+  .v-label { font-size: 13.5px; font-weight: 600; opacity: .9; }
+  .v-main { font-size: 30px; font-weight: 700; line-height: 1.35; }
+  .v-sub { margin: 4px 0 0; font-size: 15px; line-height: 1.65; color: var(--text); }
+  .need { background: var(--warn-bg); border-left: 4px solid var(--warn-line); border-radius: 0 8px 8px 0; padding: 8px 12px; margin: 0 0 10px; font-size: 14.5px; line-height: 1.6; }
+  .kv + .need, .tbl-wrap + .need { margin-top: 10px; }
+  .rh { font-size: 16px; margin: 18px 0 6px; line-height: 1.45; }
+  .kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 15px; margin: 0; }
+  .kv dt { color: var(--sub); }
+  .kv dd { margin: 0; text-align: right; font-weight: 600; }
+  .kv dd.big { font-size: 20px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.5; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  td.num { text-align: right; white-space: nowrap; }
+  tr.cur td, tr.cur th { background: var(--ok-bg); font-weight: 700; }
+  .tbl-wrap { overflow-x: auto; }
+  .notes { margin: 6px 0 0; padding-left: 1.2em; font-size: 14.5px; color: var(--sub); line-height: 1.65; }
+  .notes li { margin-bottom: 4px; }
+  .sm { font-size: 13.5px; color: var(--sub); line-height: 1.6; margin: 4px 0 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 18px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul, .text ol { margin: 8px 0; padding-left: 1.4em; }
+  .text li { margin-bottom: 4px; }
+  .related-tools, .source-links { margin: 28px 0 0; }
+  .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .related-tools ul, .source-links ul { padding-left: 1.3em; margin: 8px 0; }
+  .related-tools li, .source-links li { margin-bottom: 8px; }
+  .related-tools a, .source-links a { color: var(--accent); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; margin-top: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    h1 { font-size: 21px; }
+    .card { padding: 14px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .v-main { font-size: 26px; }
+    input, select { font-size: 16px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "負担限度額認定 段階判定｜第何段階・預貯金あと何円・月額を計算（無料）",
+   "description": "介護保険の負担限度額認定（補足給付）が第何段階か、預貯金の上限まであと何円かを判定。特養・老健の居室別の食費・居住費の月額、軽減額、課税世帯の特例減額、申請月と有効期限まで一画面で計算します。",
+   "url": "https://nhonyx.com/care-supplement-benefit-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "負担限度額認定の段階は、どう決まりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "世帯全員と配偶者が住民税非課税であることが前提です。そのうえで、年金収入等が82.65万円以下なら第2段階、120万円以下なら第3段階①、それを超えると第3段階②です。生活保護と老齢福祉年金の受給者は第1段階です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "預貯金が上限を1円でも超えると、どうなりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "上限は「以下」で判定するため、ちょうどなら対象、1円超えると対象外です。対象外になると、食費・居住費は基準費用額の全額が自己負担です。このツールは、上限まであと何円か、または超過額を表示します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "課税世帯でも軽くなる「特例減額」とは何ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "施設に入所していて世帯が2人以上など、条件を満たすと第3段階②の限度額が使える制度です。年金収入等から介護費用を引いた額が82.65万円以下で、預貯金等が450万円以下であることなどが条件です。ショートステイは対象外です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "有料老人ホームやグループホームでも使えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "使えません。補足給付の対象は、特養・老健・介護医療院・地域密着型特養とショートステイです。自治体が独自に助成する制度は、お住まいの自治体に確認してください。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>負担限度額認定（補足給付）段階判定計算</h1>
+  <p class="lead">特養・老健・介護医療院・ショートステイの食費・居住費が軽くなる「負担限度額認定」。第何段階か、預貯金の上限まであと何円か、居室別の月額までを、入力するだけで自動で出します。2026年8月以降の基準で計算します。</p>
+
+  <section class="card" aria-labelledby="in-h">
+    <h2 id="in-h" class="card-h">条件を入れる</h2>
+
+    <h3 class="sec-h">1. いつから使うか</h3>
+    <div class="field">
+      <span class="lab" id="ym-lab">利用を始める月（申請する月）</span>
+      <div class="grid2" role="group" aria-labelledby="ym-lab">
+        <select id="ymY" aria-label="年"></select>
+        <select id="ymM" aria-label="月"></select>
+      </div>
+      <p class="hint">この月の1日にさかのぼって適用されます。2026年8月以降を選べます。</p>
+      <p class="err" id="err-ym" role="alert" hidden></p>
+    </div>
+
+    <h3 class="sec-h">2. 本人と世帯</h3>
+    <div class="grid2">
+      <div class="field">
+        <label for="age">年齢区分</label>
+        <select id="age">
+          <option value="1">65歳以上（第1号）</option>
+          <option value="2">40〜64歳（第2号）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="kind">受給の区分</label>
+        <select id="kind">
+          <option value="normal">どちらでもない</option>
+          <option value="seiho">生活保護を受給中</option>
+          <option value="rofuku">老齢福祉年金を受給中</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="hhNonTax">同じ世帯の住民税</label>
+        <select id="hhNonTax">
+          <option value="yes">全員が非課税</option>
+          <option value="no">課税の人がいる</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="spouse">配偶者</label>
+        <select id="spouse">
+          <option value="none">いない</option>
+          <option value="yes">いる（別世帯も含む）</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="f-spouseNonTax" hidden>
+      <label for="spouseNonTax">配偶者の住民税</label>
+      <select id="spouseNonTax">
+        <option value="yes">非課税</option>
+        <option value="no">課税</option>
+      </select>
+      <p class="hint">別世帯や事実婚の配偶者も見ます。別世帯の子は見ません。</p>
+    </div>
+
+    <div id="sec-income">
+      <h3 class="sec-h">3. 年金・所得（前年分）</h3>
+      <p class="hint" id="income-year" style="margin-top:0"></p>
+      <div class="field">
+        <label for="taxPension">課税される年金の収入（年額）</label>
+        <div class="yen"><input id="taxPension" type="text" inputmode="numeric" autocomplete="off" placeholder="例：826500" aria-describedby="err-taxPension"><span>円</span></div>
+        <p class="err" id="err-taxPension" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="nonTaxPension">非課税の年金（遺族・障害年金など）</label>
+        <div class="yen"><input id="nonTaxPension" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空のまま" aria-describedby="err-nonTaxPension"><span>円</span></div>
+        <p class="err" id="err-nonTaxPension" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="otherIncome">年金以外の所得（合計所得金額から年金分を除いた額）</label>
+        <div class="yen"><input id="otherIncome" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空のまま" aria-describedby="err-otherIncome"><span>円</span></div>
+        <p class="hint">給与がある人は、給与所得から10万円を引いた額を入れます。</p>
+        <p class="err" id="err-otherIncome" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div id="sec-assets">
+      <h3 class="sec-h">4. 預貯金など</h3>
+      <div class="field">
+        <label for="cash">預貯金・現金（本人）</label>
+        <div class="yen"><input id="cash" type="text" inputmode="numeric" autocomplete="off" placeholder="例：5000000" aria-describedby="err-cash"><span>円</span></div>
+        <p class="err" id="err-cash" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="securities">有価証券・投資信託など（本人）</label>
+        <div class="yen"><input id="securities" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空のまま" aria-describedby="err-securities"><span>円</span></div>
+        <p class="err" id="err-securities" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="debt">差し引ける借入金</label>
+        <div class="yen"><input id="debt" type="text" inputmode="numeric" autocomplete="off" placeholder="住宅ローン残など" aria-describedby="err-debt"><span>円</span></div>
+        <p class="hint">借入金の扱いは保険者で違うため、入れた場合は要確認と表示します。</p>
+        <p class="err" id="err-debt" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-spouseAssets" hidden>
+        <label for="spouseAssets">配偶者の預貯金・有価証券など（合計）</label>
+        <div class="yen"><input id="spouseAssets" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空のまま" aria-describedby="err-spouseAssets"><span>円</span></div>
+        <p class="err" id="err-spouseAssets" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <h3 class="sec-h">5. サービスと居室</h3>
+    <div class="grid2">
+      <div class="field">
+        <label for="service">サービス</label>
+        <select id="service">
+          <option value="facility">施設に入所</option>
+          <option value="short">ショートステイ</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="room">居室のタイプ</label>
+        <select id="room">
+          <option value="unit_private">ユニット型個室</option>
+          <option value="unit_semi">ユニット型個室的多床室</option>
+          <option value="trad_tokuyo">従来型個室（特養等）</option>
+          <option value="trad_roken">従来型個室（老健等）</option>
+          <option value="multi_tokuyo">多床室（特養等）</option>
+          <option value="multi_roken_fee">多床室（老健等・室料あり）</option>
+          <option value="multi_roken_nofee">多床室（老健等・室料なし）</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="daysMode">月の日数</label>
+        <select id="daysMode">
+          <option value="30">30日（国の表示と同じ）</option>
+          <option value="31">31日</option>
+          <option value="custom">実際の日数を入れる</option>
+        </select>
+      </div>
+      <div class="field" id="f-daysCustom" hidden>
+        <label for="daysCustom">実際の日数</label>
+        <div class="yen"><input id="daysCustom" type="text" inputmode="numeric" autocomplete="off" placeholder="例：10" aria-describedby="err-daysCustom"><span>日</span></div>
+        <p class="err" id="err-daysCustom" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="hint">入所日・退所日・外泊日の数え方は施設によって違います。日数は施設に確認してください。</p>
+
+    <details class="opt" id="d-tokurei" hidden>
+      <summary>課税世帯の「特例減額」を確認する</summary>
+      <p class="hint">同じ世帯に課税の人がいても、施設入所で一定の条件を満たすと第3段階②の限度額になることがあります。</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="tkMembers">世帯の人数（本人を含む）</label>
+          <select id="tkMembers">
+            <option value="1">1人</option><option value="2" selected>2人</option><option value="3">3人</option><option value="4">4人</option>
+            <option value="5">5人</option><option value="6">6人以上</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tkSepSpouse">配偶者は別世帯か</label>
+          <select id="tkSepSpouse">
+            <option value="no">いいえ</option>
+            <option value="yes">はい（人数に+1）</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="tkIncome">世帯全員の年金収入等の合計（年額）</label>
+        <div class="yen"><input id="tkIncome" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2400000" aria-describedby="err-tkIncome"><span>円</span></div>
+        <p class="hint">年金収入と合計所得金額（年金分を除く）の合計です。施設に入所して別世帯の家族も含めます。</p>
+        <p class="err" id="err-tkIncome" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="tkCare">介護サービス費の利用者負担見込（年額）</label>
+        <div class="yen"><input id="tkCare" type="text" inputmode="numeric" autocomplete="off" placeholder="例：324000" aria-describedby="err-tkCare"><span>円</span></div>
+        <p class="hint">1〜3割の負担割合を反映し、高額介護サービス費の見込を引いた年額です（月額×12の目安）。</p>
+        <p class="err" id="err-tkCare" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="tkOtherAssets">ほかの世帯員の預貯金など（合計）</label>
+        <div class="yen"><input id="tkOtherAssets" type="text" inputmode="numeric" autocomplete="off" placeholder="なければ空のまま" aria-describedby="err-tkOtherAssets"><span>円</span></div>
+        <p class="hint">本人と配偶者の分は上の欄から自動で足します。</p>
+        <p class="err" id="err-tkOtherAssets" role="alert" hidden></p>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="tkUsable">利用し得る資産（居住用以外）</label>
+          <select id="tkUsable">
+            <option value="unknown">窓口で確認する</option>
+            <option value="no">ない</option>
+            <option value="yes">ある</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tkArrears">介護保険料の滞納</label>
+          <select id="tkArrears">
+            <option value="unknown">窓口で確認する</option>
+            <option value="no">ない</option>
+            <option value="yes">ある</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <details class="opt">
+      <summary>実費・基準額を変える（任意）</summary>
+      <div class="grid2">
+        <div class="field">
+          <label for="actualFood">食費の実費（日額）</label>
+          <div class="yen"><input id="actualFood" type="text" inputmode="numeric" autocomplete="off" placeholder="空なら基準費用額" aria-describedby="err-actualFood"><span>円</span></div>
+          <p class="err" id="err-actualFood" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="actualRoom">居住費の実費（日額）</label>
+          <div class="yen"><input id="actualRoom" type="text" inputmode="numeric" autocomplete="off" placeholder="空なら基準費用額" aria-describedby="err-actualRoom"><span>円</span></div>
+          <p class="err" id="err-actualRoom" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="hint">施設の実際の食費・居住費が国の基準費用額より低い場合に入れます。</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="t1">第2段階の収入の上限</label>
+          <div class="yen"><input id="t1" type="text" inputmode="numeric" autocomplete="off" placeholder="既定 826500" aria-describedby="err-t1"><span>円</span></div>
+          <p class="err" id="err-t1" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="t2">第3段階①の収入の上限</label>
+          <div class="yen"><input id="t2" type="text" inputmode="numeric" autocomplete="off" placeholder="既定 1200000" aria-describedby="err-t2"><span>円</span></div>
+          <p class="err" id="err-t2" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="foodBase">食費の基準費用額（日額）</label>
+        <div class="yen"><input id="foodBase" type="text" inputmode="numeric" autocomplete="off" placeholder="既定 1545" aria-describedby="err-foodBase"><span>円</span></div>
+        <p class="hint">2027年8月以降に基準が改定されたときは、ここで手入力して試算できます。</p>
+        <p class="err" id="err-foodBase" role="alert" hidden></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="res-h" aria-live="polite">
+    <h2 id="res-h" class="card-h">結果</h2>
+    <div id="res"></div>
+    <div class="actions"><button type="button" class="copy" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「利用を始める月」を選びます。申請した月の1日から適用されるので、入所や利用開始の月を選んでください。</li>
+      <li>年齢区分、生活保護・老齢福祉年金の受給、同じ世帯と配偶者の住民税の状況を選びます。</li>
+      <li>前年分の年金収入と預貯金などを円で入れます。「826,500」のようにカンマ付きでも、全角でも読み取ります。</li>
+      <li>施設かショートステイか、居室のタイプと月の日数を選ぶと、結果が自動で出ます。</li>
+    </ol>
+    <p>たとえば、課税される年金が年826,500円、預貯金が500万円、特養のユニット型個室に30日いる場合は、第2段階で、預貯金の上限（650万円）まであと150万円、食費と居住費は月38,100円になります。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>負担限度額認定（補足給付）は、介護保険法第51条の3と施行規則第83条の5にもとづく制度です。所得が低く、預貯金等が一定以下の人の食費・居住費（滞在費）に、居室ごとの負担限度額を設けます。基準費用額との差額が介護保険から施設に支払われるため、本人の負担が軽くなります。</p>
+    <h3>段階の決まり方</h3>
+    <ul>
+      <li>第1段階：生活保護を受けている人、または世帯全員が住民税非課税の老齢福祉年金の受給者。</li>
+      <li>第2段階：世帯全員と配偶者が住民税非課税で、年金収入等（課税年金＋非課税年金＋その他の所得）が82.65万円以下。</li>
+      <li>第3段階①：同じく非課税で、82.65万円を超え120万円以下。</li>
+      <li>第3段階②：同じく非課税で、120万円を超える。</li>
+      <li>世帯に課税の人がいる、または配偶者が課税の場合は対象外（第4段階）です。</li>
+    </ul>
+    <h3>預貯金等の上限（以下で対象）</h3>
+    <ul>
+      <li>第1段階（老齢福祉年金）と第2号被保険者：単身1,000万円、配偶者がいる場合は合算2,000万円。</li>
+      <li>第2段階：単身650万円、配偶者がいる場合は1,650万円。</li>
+      <li>第3段階①：単身550万円、配偶者がいる場合は1,550万円。</li>
+      <li>第3段階②：単身500万円、配偶者がいる場合は1,500万円。</li>
+      <li>生活保護は預貯金の要件がありません。上限ちょうどは対象で、1円でも超えると対象外です。</li>
+    </ul>
+    <h3>食費・居住費の月額</h3>
+    <p>食費の基準費用額は1日1,545円です。施設の食費の限度額は第1段階300円・第2段階390円・第3段階①680円・第3段階②1,420円、ショートステイは300円・600円・1,030円・1,360円です。居住費は居室のタイプごとに基準費用額と限度額が決まっています。本人負担は「実費と限度額の低いほう」、軽減額は「基準費用額と本人負担の差」で計算し、月額は日額に日数を掛けます。国の資料は1か月を30日で示しています。</p>
+    <h3>計算例</h3>
+    <p>第2段階・特養ユニット型個室・30日の場合、日額は食費390円＋居住費880円の1,270円です。月額は1,270円×30日で38,100円。基準費用額は食費1,545円＋居住費2,066円の3,611円で、30日なら108,330円。差額の70,230円が軽減額です。</p>
+    <h3>所得の年と住民税の年度</h3>
+    <p>判定に使うのは、利用する月が8〜12月なら前年、1〜7月なら前々年の所得です。住民税の年度も、1〜7月は前年度、8〜12月は当年度で見るため、判定材料は毎年8月に切り替わります。認定の有効期間は、通常8月1日から翌年7月31日です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>対象は特養・老健・介護医療院・地域密着型特養・ショートステイ（短期入所生活介護・療養介護）です。有料老人ホーム、サービス付き高齢者向け住宅、グループホームは対象外です。</li>
+      <li>40〜64歳（第2号被保険者）の段階判定に使う所得の定義は、国の告示本文を確認できていません。第1号と同じ計算で段階を出しますが、必ず保険者（市区町村）で確認してください。預貯金の上限（1,000万円・2,000万円）は条文で確認しています。</li>
+      <li>預貯金等には、現金・預貯金・有価証券・投資信託などが入ります。貴金属やタンス預金の扱い、借入金の差し引き、通帳の写しの期間（2か月分・3か月分など）、評価日は保険者で違います。</li>
+      <li>特例減額の「負担見込額」の年額の出し方は、保険者の運用に左右されます。このツールは食費と居住費の基準費用額に360日を掛けて見積もり、境目から10万円以内なら窓口確認と表示します。10万円は設計上の目安で、法令の数字ではありません。</li>
+      <li>特例減額で第3段階②が適用される範囲（食費・居住費のいずれかまたは両方）は、収入などによって決まります。このツールでは、両方・食費のみ・居住費のみを並べて表示します。</li>
+      <li>2026年7月以前の利用は、旧基準（第2段階は80.9万円など）のため計算できません。2027年8月以降の基準額・限度額は未確定なので、基準額は手入力で試算できます。</li>
+      <li>要保護者（施行規則第83条の5第2号）は扱っていません。生活保護の受給者とは別の区分で、保険者に確認してください。</li>
+      <li>偽りその他不正の行為で受けた給付は、返還に加えて最大2倍の加算金を求められることがあります。申告は正確にしてください。</li>
+      <li>結果は目安です。認定は申請にもとづき保険者が決めます。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>負担限度額認定の段階は、どう決まりますか？</h3>
+    <p>世帯全員と配偶者が住民税非課税であることが前提です。そのうえで、年金収入等が82.65万円以下なら第2段階、120万円以下なら第3段階①、それを超えると第3段階②です。生活保護と老齢福祉年金の受給者は第1段階です。</p>
+    <h3>預貯金が上限を1円でも超えると、どうなりますか？</h3>
+    <p>上限は「以下」で判定するため、ちょうどなら対象、1円超えると対象外です。対象外になると、食費・居住費は基準費用額の全額が自己負担です。このツールは、上限まであと何円か、または超過額を表示します。</p>
+    <h3>課税世帯でも軽くなる「特例減額」とは何ですか？</h3>
+    <p>施設に入所していて世帯が2人以上など、条件を満たすと第3段階②の限度額が使える制度です。年金収入等から介護費用を引いた額が82.65万円以下で、預貯金等が450万円以下であることなどが条件です。ショートステイは対象外です。</p>
+    <h3>有料老人ホームやグループホームでも使えますか？</h3>
+    <p>使えません。補足給付の対象は、特養・老健・介護医療院・地域密着型特養とショートステイです。自治体が独自に助成する制度は、お住まいの自治体に確認してください。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「年金・給付金・手当」の分野で、あわせて確認されることの多い計算・判定ツールです。カテゴリ全体の一覧は<a href="/category-benefits/">年金・給付金・手当カテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/care-insurance-copay-ratio-calculator/">介護保険 負担割合 判定</a>：介護保険の負担割合（1〜3割）を年金収入・所得から判定。どちらの条件で止まるか、次のラインまであといくらかを表示します。</li>
+      <li><a href="/national-health-insurance-reduction-calculator/">国民健康保険 軽減判定</a>：国民健康保険の7割・5割・2割軽減に当たるかを、世帯員ごとの所得から判定。次の段まであと何円かを逆算します。</li>
+      <li><a href="/national-pension-exemption-calculator/">国民年金保険料 免除・猶予判定</a>：免除・納付猶予・学生納付特例を、本人・配偶者・世帯主の前年所得から判定。次の段階まであと所得いくらかも出します。</li>
+      <li><a href="/public-housing-income-calculator/">政令月収の計算（市営住宅・公営住宅）</a>：世帯員ごとの収入と控除から政令月収と収入分位を計算し、申込基準までの余裕額を出します。</li>
+      <li><a href="/disability-pension-premium-requirement-calculator/">障害年金 納付要件判定</a>：障害年金の納付要件（3分の2・直近1年特例）を生年月日・初診日・月数から判定します。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/411M50000100036" rel="noopener" target="_blank">e-Gov 介護保険法施行規則（第83条の5・第83条の6）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/409AC0000000123" rel="noopener" target="_blank">e-Gov 介護保険法（第51条の3）</a></li>
+      <li><a href="https://www.mhlw.go.jp/content/001706483.pdf" rel="noopener" target="_blank">厚生労働省 介護保険最新情報Vol.1506（食費・居住費の基準費用額と負担限度額）（PDF）</a></li>
+      <li><a href="https://www.city.kyoto.lg.jp/hokenfukushi/cmsfiles/contents/0000352/352859/Vol1513.pdf" rel="noopener" target="_blank">介護保険最新情報Vol.1513（京都市掲載・段階基準額の改定）（PDF）</a></li>
+      <li><a href="https://www.mhlw.go.jp/topics/2005/09/dl/tp0908-1a02.pdf" rel="noopener" target="_blank">厚生労働省 老介発第0908001号（認定の適用日などの運用）（PDF）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* 設定値（2026年8月1日〜の基準。2027年8月以降は未確定のため、画面から上書きできる） */
+  var DEF = { T1: 826500, T2: 1200000, FOOD_BASE: 1545 };
+  var FOOD = {
+    facility: { s1: 300, s2: 390, s3a: 680, s3b: 1420 },
+    short: { s1: 300, s2: 600, s3a: 1030, s3b: 1360 }
+  };
+  var ROOMS = {
+    unit_private: { label: "ユニット型個室", base: 2066, s1: 880, s2: 880, s3a: 1370, s3b: 1470 },
+    unit_semi: { label: "ユニット型個室的多床室", base: 1728, s1: 550, s2: 550, s3a: 1370, s3b: 1470 },
+    trad_tokuyo: { label: "従来型個室（特養等）", base: 1231, s1: 380, s2: 480, s3a: 880, s3b: 980 },
+    trad_roken: { label: "従来型個室（老健・医療院等）", base: 1728, s1: 550, s2: 550, s3a: 1370, s3b: 1470 },
+    multi_tokuyo: { label: "多床室（特養等）", base: 915, s1: 0, s2: 430, s3a: 430, s3b: 530 },
+    multi_roken_fee: { label: "多床室（老健・医療院等、室料あり）", base: 697, s1: 0, s2: 430, s3a: 430, s3b: 530 },
+    multi_roken_nofee: { label: "多床室（老健・医療院等、室料なし）", base: 437, s1: 0, s2: 430, s3a: 430, s3b: 430 }
+  };
+  var ASSET = { s1: [10000000, 20000000], s2: [6500000, 16500000], s3a: [5500000, 15500000], s3b: [5000000, 15000000], go2: [10000000, 20000000] };
+  var STAGES = ["s1", "s2", "s3a", "s3b"];
+  var LABEL = { s1: "第1段階", s2: "第2段階", s3a: "第3段階①", s3b: "第3段階②", none: "対象外" };
+  var MAX_YEN = 10000000000; /* 100億円 */
+  var TOKUREI_ASSET = 4500000;
+  var NEAR_BAND = 100000; /* 窓口確認とする帯（設計上の目安） */
+  var START = 2026 * 12 + 8; /* 2026年8月 */
+  var FUTURE = 2027 * 12 + 8; /* 2027年8月以降は基準が未確定 */
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fmt(n) {
+    var neg = n < 0;
+    var s = String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-" : "") + s;
+  }
+  function yenW(n) {
+    return n % 10000 === 0 ? fmt(n / 10000) + "万円" : fmt(n) + "円";
+  }
+  function bad(field, error, fix) { return { ok: false, field: field, error: error, fix: fix }; }
+
+  /** 円の整数を読む。空は {empty:true}。 */
+  function yen(s, field, label) {
+    var t = normalize(s);
+    if (t === "") return { empty: true };
+    if (/^-\d+(\.\d+)?$/.test(t)) return bad(field, label + "が0円未満です。", "0円以上で入力してください。");
+    if (/^\d+\.\d*$|^\.\d+$/.test(t)) return bad(field, label + "に小数は使えません。", "円の整数で入力してください。");
+    if (!/^\d+$/.test(t)) return bad(field, label + "を数として読み取れません。", "数字だけで入力してください（円は不要です。例：826500）。");
+    var v = Number(t);
+    if (v > MAX_YEN) return bad(field, label + "が大きすぎます。", "100億円以下で入力してください。");
+    return { v: v };
+  }
+
+  function costFor(o, stage) {
+    var f = FOOD[o.service][stage];
+    var room = ROOMS[o.room];
+    var baseF = Math.min(o.foodBase, o.actualFood == null ? Infinity : o.actualFood);
+    var baseR = Math.min(room.base, o.actualRoom == null ? Infinity : o.actualRoom);
+    var payF = Math.min(baseF, f);
+    var payR = Math.min(baseR, room[stage]);
+    var d = o.days;
+    return {
+      foodDay: payF, roomDay: payR, dayPay: payF + payR, dayBase: baseF + baseR,
+      monthPay: (payF + payR) * d, monthBase: (baseF + baseR) * d,
+      foodRelief: (baseF - payF) * d, roomRelief: (baseR - payR) * d,
+      relief: ((baseF - payF) + (baseR - payR)) * d, days: d
+    };
+  }
+  /* 実費を使わない比較用（居室別・段階別の表） */
+  function plainCost(o, stage, roomKey) {
+    return costFor({ service: o.service, room: roomKey, foodBase: o.foodBase, days: o.days, actualFood: null, actualRoom: null }, stage);
+  }
+  function refCostOf(o) {
+    var room = ROOMS[o.room];
+    var baseF = Math.min(o.foodBase, o.actualFood == null ? Infinity : o.actualFood);
+    var baseR = Math.min(room.base, o.actualRoom == null ? Infinity : o.actualRoom);
+    return { foodDay: baseF, roomDay: baseR, dayPay: baseF + baseR, dayBase: baseF + baseR, monthPay: (baseF + baseR) * o.days, monthBase: (baseF + baseR) * o.days, relief: 0, days: o.days };
+  }
+
+  function calc(input) {
+    var i = input || {};
+    var m = /^(\d{4})-(\d{1,2})$/.exec(normalize(i.ym));
+    if (!m || Number(m[2]) < 1 || Number(m[2]) > 12) return bad("ym", "利用する月が選ばれていません。", "年と月を選んでください。");
+    var y = Number(m[1]), mo = Number(m[2]);
+    if (y * 12 + mo < START) return bad("ym", "2026年7月以前は旧基準（第2段階は80.9万円など）のため、このツールでは計算できません。", "2026年8月以降の月を選んでください。");
+
+    var service = i.service === "short" ? "short" : "facility";
+    var roomKey = i.room;
+    if (!ROOMS[roomKey]) return bad("room", "居室のタイプが選ばれていません。", "居室のタイプを選んでください。");
+
+    var days = 30;
+    if (i.daysMode === "31") days = 31;
+    else if (i.daysMode === "custom") {
+      var dt = normalize(i.daysCustom);
+      if (!/^\d+$/.test(dt) || Number(dt) < 1 || Number(dt) > 31) return bad("daysCustom", "日数が1〜31の整数ではありません。", "日数は1〜31の整数で入力してください。");
+      days = Number(dt);
+    }
+
+    var spouse = i.spouse === "yes";
+    var f = {};
+    var checks = [["taxPension", "課税される年金の収入"], ["nonTaxPension", "非課税の年金"], ["otherIncome", "年金以外の所得"],
+      ["cash", "預貯金・現金"], ["securities", "有価証券など"], ["debt", "借入金"], ["actualFood", "食費の実費"], ["actualRoom", "居住費の実費"],
+      ["t1", "第2段階の収入の上限"], ["t2", "第3段階①の収入の上限"], ["foodBase", "食費の基準費用額"]];
+    if (spouse) checks.push(["spouseAssets", "配偶者の預貯金など"]);
+    for (var k = 0; k < checks.length; k++) {
+      var r0 = yen(i[checks[k][0]], checks[k][0], checks[k][1]);
+      if (r0.ok === false) return r0;
+      f[checks[k][0]] = r0.empty ? null : r0.v;
+    }
+    var T1 = f.t1 == null ? DEF.T1 : f.t1, T2 = f.t2 == null ? DEF.T2 : f.t2;
+    var foodBase = f.foodBase == null ? DEF.FOOD_BASE : f.foodBase;
+    if (T1 > T2) return bad("t2", "第2段階の上限が第3段階①の上限より大きくなっています。", "第3段階①の上限を第2段階の上限以上にしてください。");
+    var overridden = (f.t1 != null && f.t1 !== DEF.T1) || (f.t2 != null && f.t2 !== DEF.T2) || (f.foodBase != null && f.foodBase !== DEF.FOOD_BASE);
+
+    var kind = i.kind === "seiho" || i.kind === "rofuku" ? i.kind : "normal";
+    if (kind === "normal" && f.taxPension == null && f.nonTaxPension == null && f.otherIncome == null && f.cash == null && f.securities == null) {
+      return { ok: false, empty: true };
+    }
+
+    var income = (f.taxPension || 0) + (f.nonTaxPension || 0) + Math.max(0, f.otherIncome || 0);
+    var debt = f.debt || 0;
+    var assets = Math.max(0, (f.cash || 0) + (f.securities || 0) - debt + (spouse ? (f.spouseAssets || 0) : 0));
+    var go2 = i.age === "2";
+    var side = spouse ? 1 : 0;
+
+    var o = { service: service, room: roomKey, foodBase: foodBase, days: days, actualFood: f.actualFood, actualRoom: f.actualRoom };
+
+    var stage, reason, limit = null, margin, over;
+    var taxed = i.hhNonTax === "no" || (spouse && i.spouseNonTax === "no");
+    if (kind === "seiho") stage = "s1";
+    else if (taxed) { stage = "none"; reason = "tax"; }
+    else {
+      var st = kind === "rofuku" ? "s1" : income <= T1 ? "s2" : income <= T2 ? "s3a" : "s3b";
+      limit = ASSET[go2 ? "go2" : st][side];
+      if (assets <= limit) { stage = st; margin = limit - assets; }
+      else { stage = "none"; reason = "asset"; over = assets - limit; }
+    }
+
+    var res = {
+      ok: true, stage: stage, stageLabel: LABEL[stage], reason: reason, income: income, assets: assets, limit: limit,
+      spouse: spouse, go2: go2, kind: kind, service: service, room: roomKey, roomLabel: ROOMS[roomKey].label, days: days,
+      tokurei: null, overridden: overridden, confirms: [], T1: T1, T2: T2
+    };
+    if (margin !== undefined) res.margin = margin;
+    if (over !== undefined) res.over = over;
+    if (go2 && kind !== "seiho") res.confirms.push("go2");
+    if (debt > 0) res.confirms.push("debt");
+
+    /* 期間・所得の年・住民税年度 */
+    var ymNum = y * 12 + mo;
+    var endY = mo >= 8 ? y + 1 : y;
+    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+    res.ym = y + "-" + pad(mo);
+    res.period = { start: y + "-" + pad(mo) + "-01", end: endY + "-07-31" };
+    res.incomeYear = mo <= 7 ? y - 2 : y - 1;
+    res.fiscalReiwa = (mo <= 7 ? y - 1 : y) - 2018;
+    res.future = ymNum >= FUTURE;
+
+    /* 比較表（実費を使わない） */
+    res.stageTable = {};
+    STAGES.forEach(function (s) {
+      var c = plainCost(o, s, roomKey);
+      res.stageTable[s] = { dayPay: c.dayPay, monthPay: c.monthPay, relief: c.relief, limitSingle: ASSET[s][0], limitCouple: ASSET[s][1] };
+    });
+
+    if (stage !== "none") {
+      res.cost = costFor(o, stage);
+      res.delayLoss = res.cost.relief;
+      res.roomTable = {};
+      Object.keys(ROOMS).forEach(function (rk) {
+        var c = plainCost(o, stage, rk);
+        res.roomTable[rk] = { label: ROOMS[rk].label, dayPay: c.dayPay, monthPay: c.monthPay, relief: c.relief };
+      });
+      res.stay = null; res.next = null;
+      if (kind === "normal" && (stage === "s2" || stage === "s3a")) {
+        var nx = stage === "s2" ? "s3a" : "s3b";
+        res.stay = (stage === "s2" ? T1 : T2) - income;
+        var cn = plainCost(o, nx, roomKey), cc = plainCost(o, stage, roomKey);
+        res.next = { stage: nx, label: LABEL[nx], monthDiff: cn.monthPay - cc.monthPay, limit: ASSET[go2 ? "go2" : nx][side], limitNow: limit };
+      }
+    } else {
+      res.refCost = refCostOf(o);
+      res.delayLoss = 0;
+    }
+
+    /* 特例減額（課税世帯のみ） */
+    if (stage === "none" && reason === "tax") {
+      if (service === "short") {
+        res.tokurei = { status: "na", eligible: false };
+      } else {
+        var tk = {};
+        var tchecks = [["tkIncome", "世帯の年金収入等"], ["tkCare", "介護サービス費の負担見込"], ["tkOtherAssets", "ほかの世帯員の預貯金など"]];
+        for (var q = 0; q < tchecks.length; q++) {
+          var rt = yen(i[tchecks[q][0]], tchecks[q][0], tchecks[q][1]);
+          if (rt.ok === false) return rt;
+          tk[tchecks[q][0]] = rt.empty ? null : rt.v;
+        }
+        var mt = normalize(i.tkMembers);
+        if (mt !== "" && (!/^\d+$/.test(mt) || Number(mt) < 1 || Number(mt) > 20)) return bad("tkMembers", "世帯の人数が1〜20の整数ではありません。", "1〜20の整数で入力してください。");
+        if (mt === "" || tk.tkIncome == null) {
+          res.tokurei = { status: "input", eligible: false };
+        } else {
+          var members = Number(mt) + (spouse && i.tkSepSpouse === "yes" ? 1 : 0);
+          var dayBase = refCostOf(o).dayBase;
+          var net = tk.tkIncome - (tk.tkCare || 0) - dayBase * 360;
+          var net365 = tk.tkIncome - (tk.tkCare || 0) - dayBase * 365;
+          var tAssets = assets + (tk.tkOtherAssets || 0);
+          var usable = i.tkUsable === "yes" || i.tkUsable === "no" ? i.tkUsable : "unknown";
+          var arrears = i.tkArrears === "yes" || i.tkArrears === "no" ? i.tkArrears : "unknown";
+          var eligible = members >= 2 && net <= T1 && tAssets <= TOKUREI_ASSET && usable !== "yes" && arrears !== "yes";
+          var near = Math.abs(net - T1) <= NEAR_BAND || ((net <= T1) !== (net365 <= T1));
+          var items = [];
+          if (usable === "unknown") items.push("usable");
+          if (arrears === "unknown") items.push("arrears");
+          var sc = function (foodS, roomS) {
+            var c = costFor(o, "s3b");
+            var baseF = c.foodDay + c.foodRelief / days, baseR = c.roomDay + c.roomRelief / days;
+            var pf = foodS ? c.foodDay : baseF, pr = roomS ? c.roomDay : baseR;
+            var mp = (pf + pr) * days;
+            return { dayPay: pf + pr, monthPay: mp, relief: (baseF + baseR) * days - mp };
+          };
+          res.tokurei = {
+            status: "applicable", eligible: eligible, near: near, net: net, net365: net365, alt365Eligible: net365 <= T1,
+            members: members, assets: tAssets, confirmItems: items, usable: usable, arrears: arrears,
+            scenarios: { both: sc(true, true), food: sc(true, false), room: sc(false, true) },
+            checks: { members: members >= 2, income: net <= T1, assets: tAssets <= TOKUREI_ASSET }
+          };
+        }
+      }
+    }
+
+    res.copyText = copyText(res);
+    return res;
+  }
+
+  function copyText(r) {
+    var L = [];
+    var ymTxt = r.ym.replace("-", "年") + "月";
+    L.push("【負担限度額認定（補足給付）の目安】" + ymTxt + "から／" + (r.service === "short" ? "ショートステイ" : "施設入所") + "／" + r.roomLabel);
+    if (r.stage === "none") {
+      L.push("判定：対象外（" + (r.reason === "tax" ? "世帯または配偶者に住民税の課税あり" : "預貯金等が上限を" + fmt(r.over) + "円超過") + "）");
+      L.push("食費・居住費の目安：日額" + fmt(r.refCost.dayBase) + "円、月額" + fmt(r.refCost.monthBase) + "円（基準費用額・" + r.days + "日）");
+      if (r.reason === "asset") L.push("預貯金等：" + fmt(r.assets) + "円（上限" + fmt(r.limit) + "円）");
+      if (r.tokurei && r.tokurei.status === "applicable") {
+        L.push("特例減額：" + (r.tokurei.eligible ? "該当見込" : "非該当") + (r.tokurei.near ? "（境目に近いため窓口で算定方法を確認）" : ""));
+        if (r.tokurei.eligible) L.push("　両方に第3段階②を適用した場合の月額：" + fmt(r.tokurei.scenarios.both.monthPay) + "円");
+      }
+    } else {
+      L.push("判定：" + r.stageLabel + (r.go2 && r.kind !== "seiho" ? "（第2号被保険者のため要確認・保険者）" : ""));
+      if (r.limit != null) L.push("預貯金等：" + fmt(r.assets) + "円／上限" + fmt(r.limit) + "円／あと" + fmt(r.margin) + "円");
+      else L.push("預貯金等：要件なし（生活保護）");
+      L.push("食費・居住費：日額" + fmt(r.cost.dayPay) + "円、月額" + fmt(r.cost.monthPay) + "円（" + r.days + "日）／月額の軽減" + fmt(r.cost.relief) + "円");
+    }
+    L.push("適用：" + r.period.start + "から" + r.period.end + "まで（申請月の1日から）。判定に使う所得は" + r.incomeYear + "年分・令和" + r.fiscalReiwa + "年度住民税");
+    if (r.confirms.indexOf("go2") >= 0) L.push("※第2号被保険者の所得の定義は告示本文を確認できていません。保険者に確認してください。");
+    L.push("※目安です。認定は申請にもとづき保険者が決めます。");
+    return L.join("\n");
+  }
+
+  return { calc: calc, fmt: fmt, yenW: yenW, normalize: normalize, ROOMS: ROOMS, LABEL: LABEL, STAGES: STAGES, DEF: DEF };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "care-supplement-benefit-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var TEXT_IDS = ["taxPension", "nonTaxPension", "otherIncome", "cash", "securities", "debt", "spouseAssets", "daysCustom", "actualFood", "actualRoom", "t1", "t2", "foodBase", "tkIncome", "tkCare", "tkOtherAssets"];
+  var SEL_IDS = ["ymY", "ymM", "age", "kind", "hhNonTax", "spouse", "spouseNonTax", "service", "room", "daysMode", "tkMembers", "tkSepSpouse", "tkUsable", "tkArrears"];
+  var ALL_IDS = TEXT_IDS.concat(SEL_IDS);
+  var res = $("res"), copyBtn = $("copy"), lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var F = C.fmt;
+
+  /* 年・月の選択肢 */
+  (function () {
+    var y = $("ymY"), m = $("ymM"), a = "", b = "", n;
+    for (n = 2026; n <= 2030; n++) a += '<option value="' + n + '">' + n + "年</option>";
+    for (n = 1; n <= 12; n++) b += '<option value="' + n + '">' + n + "月</option>";
+    y.innerHTML = a; m.innerHTML = b;
+    var d = new Date(), yy = d.getFullYear(), mm = d.getMonth() + 1;
+    if (yy * 12 + mm < 2026 * 12 + 8) { yy = 2026; mm = 8; }
+    if (yy > 2030) yy = 2030;
+    y.value = String(yy); m.value = String(mm);
+  })();
+
+  function getInput() {
+    var o = {};
+    ALL_IDS.forEach(function (id) { o[id] = $(id).value; });
+    o.ym = o.ymY + "-" + o.ymM;
+    return o;
+  }
+
+  function save() {
+    try { var o = {}; ALL_IDS.forEach(function (id) { o[id] = $(id).value; }); localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      ALL_IDS.forEach(function (id) {
+        if (typeof v[id] !== "string") return;
+        var el = $(id);
+        if (el.tagName === "SELECT") {
+          for (var k = 0; k < el.options.length; k++) if (el.options[k].value === v[id]) { el.value = v[id]; break; }
+        } else el.value = v[id];
+      });
+    } catch (e) {}
+  }
+
+  function clearErrors() {
+    var els = document.querySelectorAll(".err");
+    for (var k = 0; k < els.length; k++) { els[k].hidden = true; els[k].textContent = ""; }
+    TEXT_IDS.forEach(function (id) { $(id).removeAttribute("aria-invalid"); });
+  }
+
+  function syncVisibility(inp) {
+    var spouse = inp.spouse === "yes";
+    $("f-spouseNonTax").hidden = !spouse;
+    $("f-spouseAssets").hidden = !spouse;
+    $("f-daysCustom").hidden = inp.daysMode !== "custom";
+    $("sec-income").hidden = inp.kind !== "normal";
+    $("sec-assets").hidden = inp.kind === "seiho";
+    var taxed = inp.kind !== "seiho" && (inp.hhNonTax === "no" || (spouse && inp.spouseNonTax === "no"));
+    $("d-tokurei").hidden = !taxed;
+    var ym = inp.ymY * 12 + Number(inp.ymM);
+    var yr = Number(inp.ymM) <= 7 ? inp.ymY - 2 : inp.ymY - 1;
+    $("income-year").textContent = ym >= 2026 * 12 + 8 ? "この月の判定に使うのは、" + yr + "年分（1月〜12月）の年金・所得です。" : "";
+  }
+
+  function row(k, v, big) { return "<dt>" + k + "</dt><dd" + (big ? ' class="big"' : "") + ">" + v + "</dd>"; }
+
+  function render() {
+    var inp = getInput();
+    syncVisibility(inp);
+    clearErrors();
+    var r = C.calc(inp);
+    copyBtn.disabled = true; lastText = "";
+    if (!r.ok) {
+      if (r.empty) {
+        res.innerHTML = '<div class="verdict v-w"><div class="v-label">判定</div><div class="v-main">—</div><p class="v-sub">年金と預貯金などを入れると、第何段階か・預貯金あと何円か・月額が自動で出ます。</p></div>';
+      } else {
+        var el = $("err-" + r.field);
+        if (el) {
+          el.textContent = r.error + r.fix; el.hidden = false;
+          var ie = $(r.field); if (ie && ie.tagName === "INPUT") ie.setAttribute("aria-invalid", "true");
+          res.innerHTML = '<div class="verdict v-w"><div class="v-label">判定</div><div class="v-main">—</div><p class="v-sub">赤字の入力を直すと、結果が出ます。</p></div>';
+        } else {
+          res.innerHTML = '<div class="verdict v-w"><div class="v-label">判定</div><div class="v-main">—</div><p class="err">' + esc(r.error + r.fix) + "</p></div>";
+        }
+      }
+      return;
+    }
+    var h = "", cls, main, sub;
+    var stage = r.stage;
+    if (stage === "none") {
+      cls = "v-n";
+      main = "対象外";
+      sub = r.reason === "tax"
+        ? "同じ世帯または配偶者に住民税の課税があるため、食費・居住費は基準費用額の全額が自己負担になる見込みです。施設入所なら、下の特例減額に当てはまる場合があります。"
+        : "預貯金等が上限を " + F(r.over) + " 円超えているため、対象外になる見込みです。食費・居住費は基準費用額の全額が自己負担です。";
+    } else {
+      cls = stage === "s1" || stage === "s2" ? "v-g" : stage === "s3a" ? "v-y" : "v-o";
+      main = r.stageLabel;
+      sub = "月 " + F(r.cost.monthPay) + " 円（" + r.days + "日・食費と居住費）。基準費用額より月 " + F(r.cost.relief) + " 円軽くなります。";
+    }
+    h += '<div class="verdict ' + cls + '"><div class="v-label">判定（' + esc(r.roomLabel) + "・" + (r.service === "short" ? "ショートステイ" : "施設入所") + '）</div><div class="v-main">' + esc(main) + (r.go2 && stage !== "none" && r.kind !== "seiho" ? "（要確認）" : "") + '</div><p class="v-sub">' + esc(sub) + "</p></div>";
+
+    if (r.go2 && r.kind !== "seiho") h += '<p class="need"><strong>第2号被保険者（40〜64歳）：要確認（保険者）。</strong>段階を決める所得の定義は、国の告示本文を確認できていません。第1号と同じ計算で段階を出しています。預貯金の上限（1,000万円・2,000万円）は条文で確認済みです。確認先は、お住まいの市区町村（保険者）の介護保険窓口です。</p>';
+    if (r.confirms.indexOf("debt") >= 0) h += '<p class="need"><strong>借入金の差し引き：要確認（保険者）。</strong>借入金を預貯金等から引けるかどうかは、保険者によって運用が違います。契約書の写しなどが必要になることがあります。</p>';
+    if (r.future) h += '<p class="need"><strong>2027年8月以降は基準額が未確定です。</strong>この計算は2026年8月の基準を使っています。改定があったときは「実費・基準額を変える」で手入力して試算してください。</p>';
+    if (r.overridden) h += '<p class="need">基準額を手入力で変えた条件で計算しています。</p>';
+
+    /* 預貯金の逆算 */
+    h += '<h3 class="rh">預貯金等の上限まで</h3><dl class="kv">';
+    if (r.kind === "seiho") h += row("上限", "要件なし（生活保護）");
+    else if (stage === "none" && r.reason === "tax") h += row("上限", "課税世帯のため判定しません");
+    else {
+      h += row("上限（" + (r.spouse ? "配偶者あり・合算" : "単身") + "）", C.yenW(r.limit));
+      h += row("あなたの合計", F(r.assets) + "円");
+      if (stage !== "none") h += row("上限まで、あと", F(r.margin) + "円", true);
+      else h += row("上限を超えている額", F(r.over) + "円", true);
+    }
+    h += "</dl>";
+    if (stage !== "none" && r.limit != null) h += '<p class="sm">上限ちょうどは対象で、1円でも超えると対象外になります。</p>';
+
+    /* 費用 */
+    if (stage !== "none") {
+      var c = r.cost;
+      h += '<h3 class="rh">食費・居住費の目安</h3><div class="tbl-wrap"><table><thead><tr><th></th><th>日額</th><th>月額（' + r.days + '日）</th></tr></thead><tbody>' +
+        "<tr><th>食費</th><td class=\"num\">" + F(c.foodDay) + "円</td><td class=\"num\">" + F(c.foodDay * r.days) + "円</td></tr>" +
+        "<tr><th>居住費</th><td class=\"num\">" + F(c.roomDay) + "円</td><td class=\"num\">" + F(c.roomDay * r.days) + "円</td></tr>" +
+        '<tr class="cur"><th>本人負担の合計</th><td class="num">' + F(c.dayPay) + '円</td><td class="num">' + F(c.monthPay) + "円</td></tr>" +
+        "<tr><th>基準費用額（全額）</th><td class=\"num\">" + F(c.dayBase) + "円</td><td class=\"num\">" + F(c.monthBase) + "円</td></tr>" +
+        "<tr><th>軽減される額</th><td class=\"num\">" + F(c.dayBase - c.dayPay) + "円</td><td class=\"num\">" + F(c.relief) + "円</td></tr></tbody></table></div>";
+      if (r.kind === "normal" && r.next) {
+        h += '<h3 class="rh">収入の境目</h3><p>年金収入等が <strong>' + F(r.income) + "円</strong>。あと <strong>" + F(r.stay) + "円</strong>までは今の段階のままです。1円でも超えると<strong>" + esc(r.next.label) + "</strong>になり、月額が " + F(r.next.monthDiff) + " 円増え、預貯金の上限は " + C.yenW(r.next.limitNow) + " から " + C.yenW(r.next.limit) + " になります。</p>";
+      } else if (r.kind === "normal" && stage === "s3b") {
+        h += '<h3 class="rh">収入の境目</h3><p>年金収入等は <strong>' + F(r.income) + "円</strong>で、第3段階②（120万円超）です。</p>";
+      }
+    } else {
+      var rc = r.refCost;
+      h += '<h3 class="rh">食費・居住費の目安（基準費用額）</h3><dl class="kv">' + row("日額", F(rc.dayBase) + "円") + row("月額（" + r.days + "日）", F(rc.monthBase) + "円", true) + "</dl>";
+    }
+
+    /* 特例減額 */
+    if (r.tokurei) {
+      var t = r.tokurei;
+      h += '<h3 class="rh">特例減額（課税世帯の施設入所）</h3>';
+      if (t.status === "na") h += '<p>ショートステイは、特例減額の対象外です。</p>';
+      else if (t.status === "input") h += '<p>上の「課税世帯の特例減額を確認する」を開き、世帯の年金収入等を入れると判定します。</p>';
+      else {
+        h += '<div class="verdict ' + (t.eligible ? "v-y" : "v-n") + '"><div class="v-label">特例減額</div><div class="v-main">' + (t.eligible ? "該当の見込み" : "該当しない見込み") + '</div><p class="v-sub">';
+        var why = [];
+        if (!t.checks.members) why.push("世帯が2人以上ではありません");
+        if (!t.checks.income) why.push("収入から費用を引いた額が82.65万円を超えています");
+        if (!t.checks.assets) why.push("預貯金等が450万円を超えています");
+        if (t.usable === "yes") why.push("利用し得る資産があります");
+        if (t.arrears === "yes") why.push("保険料の滞納があります");
+        h += esc(t.eligible ? "計算できる条件（世帯人数・収入・預貯金等）は満たしています。" : why.join("。") + "。") + "</p></div>";
+        h += '<dl class="kv">' + row("収入−費用見込（360日で計算）", F(t.net) + "円") + row("この額の上限", F(r.T1) + "円") + row("預貯金等の合計", F(t.assets) + "円") + row("預貯金等の上限", "450万円") + "</dl>";
+        if (t.near) h += '<p class="need"><strong>境目に近いため、窓口で算定方法を確認してください。</strong>年額の日数の数え方（360日・365日）や高額介護サービス費の見込は保険者の運用で違います。±10万円の帯は、このツールの設計上の目安です。' + (t.eligible !== t.alt365Eligible ? "365日で数えると結果が変わります。" : "") + "</p>";
+        if (t.confirmItems.length) h += '<p class="need"><strong>窓口で確認する条件：</strong>' + t.confirmItems.map(function (x) { return x === "usable" ? "居住用以外に利用し得る資産がないこと" : "介護保険料の滞納がないこと"; }).join("、") + "。</p>";
+        if (t.eligible) {
+          var s = t.scenarios;
+          h += '<p class="sm">第3段階②が食費・居住費のどちらに適用されるかは、収入などで決まります。両方・食費のみ・居住費のみの月額を並べます（' + r.days + "日）。</p>";
+          h += '<div class="tbl-wrap"><table><thead><tr><th>適用される範囲</th><th>月額</th><th>軽減</th></tr></thead><tbody>' +
+            "<tr><th>両方に適用</th><td class=\"num\">" + F(s.both.monthPay) + "円</td><td class=\"num\">" + F(s.both.relief) + "円</td></tr>" +
+            "<tr><th>食費のみ</th><td class=\"num\">" + F(s.food.monthPay) + "円</td><td class=\"num\">" + F(s.food.relief) + "円</td></tr>" +
+            "<tr><th>居住費のみ</th><td class=\"num\">" + F(s.room.monthPay) + "円</td><td class=\"num\">" + F(s.room.relief) + "円</td></tr></tbody></table></div>";
+        }
+      }
+    }
+
+    /* 比較表 */
+    h += '<h3 class="rh">段階ごとの比べ（' + esc(r.roomLabel) + "・" + r.days + '日）</h3><div class="tbl-wrap"><table><thead><tr><th>段階</th><th>預貯金の上限<br>単身／配偶者あり</th><th>月額</th></tr></thead><tbody>';
+    C.STAGES.forEach(function (s) {
+      var x = r.stageTable[s];
+      h += '<tr' + (s === stage ? ' class="cur"' : "") + "><th>" + C.LABEL[s] + '</th><td class="num">' + C.yenW(x.limitSingle) + "／" + C.yenW(x.limitCouple) + '</td><td class="num">' + F(x.monthPay) + "円</td></tr>";
+    });
+    h += "</tbody></table></div>";
+    h += '<p class="sm">第1段階の上限は老齢福祉年金の場合です。生活保護は預貯金の要件がありません。段階が上がるほど月額は増え、預貯金の上限は下がります。</p>';
+    if (stage !== "none") {
+      h += '<h3 class="rh">居室ごとの比べ（' + esc(r.stageLabel) + "・" + r.days + '日）</h3><div class="tbl-wrap"><table><thead><tr><th>居室</th><th>月額</th><th>軽減</th></tr></thead><tbody>';
+      Object.keys(r.roomTable).forEach(function (k) {
+        var x = r.roomTable[k];
+        h += '<tr' + (k === r.room ? ' class="cur"' : "") + "><th>" + esc(x.label) + '</th><td class="num">' + F(x.monthPay) + '円</td><td class="num">' + F(x.relief) + "円</td></tr>";
+      });
+      h += "</tbody></table></div>";
+    }
+
+    /* 申請・有効期限 */
+    var pl = function (d) { var p = d.split("-"); return p[0] + "年" + Number(p[1]) + "月" + Number(p[2]) + "日"; };
+    h += '<h3 class="rh">申請と有効期限</h3><dl class="kv">' + row("適用の開始", pl(r.period.start)) + row("有効期限", pl(r.period.end)) + row("判定に使う所得", r.incomeYear + "年分") + row("判定に使う住民税", "令和" + r.fiscalReiwa + "年度") + "</dl>";
+    if (stage !== "none") h += '<p class="sm">申請は原則、申請した月の初日から適用されます。申請を1か月遅らせると、その月の軽減額 ' + F(r.delayLoss) + " 円を受けられなくなります。期限が来る前に更新の申請が必要です。更新の案内の時期は保険者によります。保険者が認めれば有効期限が翌々年の7月31日になることもあります。</p>";
+
+    h += '<ul class="notes"><li>目安です。認定は申請にもとづき保険者が決めます。</li><li>偽りその他不正の行為で受けた給付は、返還に加えて最大2倍の加算金を求められることがあります。</li><li>通帳の写しの期間・有価証券の評価日・さかのぼれる範囲・入退所日の数え方は保険者や施設に確認してください。</li><li>要保護者（生活保護を受ける見込みの人）は扱っていません。保険者に確認してください。</li></ul>';
+
+    res.innerHTML = h;
+    lastText = r.copyText;
+    copyBtn.disabled = false;
+  }
+
+  function onChange(ev) {
+    if (ev && ev.target && ev.target.id === "daysMode" && ev.target.value === "custom" && $("daysCustom").value === "") $("daysCustom").value = "30";
+    render(); save();
+  }
+  ALL_IDS.forEach(function (id) {
+    var el = $(id);
+    el.addEventListener("input", onChange);
+    if (el.tagName === "SELECT") el.addEventListener("change", onChange);
+  });
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
