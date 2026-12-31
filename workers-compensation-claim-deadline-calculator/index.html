@@ -1,0 +1,1067 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>労災 時効 請求期限の計算｜給付別の満了日と残り日数（無料）</title>
+<meta name="description" content="労災保険の請求期限・時効を給付別に一括判定。療養費・休業・障害・遺族・介護の満了日と残り日数、休業の請求できる最古の日、2027年4月の5年特例まで無料で計算します。">
+<link rel="canonical" href="https://nhonyx.com/workers-compensation-claim-deadline-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="労災 時効 請求期限の計算｜給付別の満了日と残り日数（無料）">
+<meta property="og:description" content="労災保険の請求期限・時効を給付別に一括判定。療養費・休業・障害・遺族・介護の満了日と残り日数、休業の請求できる最古の日、2027年4月の5年特例まで無料で計算します。">
+<meta property="og:url" content="https://nhonyx.com/workers-compensation-claim-deadline-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #8a4600; --warn-bg: #fff1dc; --warn-line: #f0b36b;
+    --gray: #5f6368; --gray-bg: #eceef1; --ok: #0d652d; --ok-bg: #e6f4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #fbc27a; --warn-bg: #3a2a14; --warn-line: #7a5224;
+      --gray: #b5bbc3; --gray-bg: #2b3036; --ok: #81c995; --ok-bg: #1b2e22;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 860px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  fieldset { border: 0; margin: 0 0 22px; padding: 0; min-width: 0; }
+  legend { font-weight: 700; font-size: 17px; padding: 0; margin-bottom: 8px; width: 100%; }
+  legend .step { display: inline-block; min-width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; background: var(--accent); color: var(--card); font-size: 14px; margin-right: 8px; }
+  .field { margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: clip;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 21px, calc(100% - 18px) 21px; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .check { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 44px; margin: 0; }
+  .check input { width: 22px; height: 22px; flex: none; }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .multi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 4px; margin-bottom: 10px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.sub { border-color: var(--line); color: var(--sub); }
+  .multi .btn { margin-bottom: 10px; }
+  details.set { border: 1px solid var(--line); border-radius: 12px; padding: 4px 14px; margin-top: 8px; }
+  details.set summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  .skip { margin: 0 0 12px; font-size: 14px; }
+  .skip a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+
+  /* 結果 */
+  #result { margin-top: 18px; }
+  .sum { padding: 18px; border-radius: 12px; background: var(--accent-weak); }
+  .sum .lab { font-size: 14px; color: var(--sub); }
+  .sum .date { font-size: 32px; font-weight: 700; line-height: 1.3; }
+  .sum .remain { font-size: 20px; font-weight: 700; }
+  .sum .who { font-size: 15px; }
+  .sum.soon { background: var(--warn-bg); }
+  .sum.soon .remain { color: var(--warn); }
+  .sum.none { background: var(--gray-bg); }
+  .assume { font-size: 14px; color: var(--sub); margin: 8px 0; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+  table.rt { width: 100%; border-collapse: collapse; margin-top: 8px; }
+  table.rt th { text-align: left; font-size: 14px; color: var(--sub); padding: 8px 8px; border-bottom: 2px solid var(--line); }
+  table.rt td { padding: 10px 8px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  table.rt tbody.item tr.detail td { border-bottom: 1px solid var(--line); padding-top: 0; }
+  table.rt tbody.item tr.main td { border-bottom: 0; }
+  table.rt tbody.item.nodetail tr.main td { border-bottom: 1px solid var(--line); }
+  .nm { font-weight: 700; display: block; }
+  .small { font-size: 14px; color: var(--sub); display: block; line-height: 1.55; }
+  .xd { font-weight: 700; display: block; }
+  .ref { display: block; font-size: 14px; color: var(--warn); line-height: 1.5; margin-top: 2px; }
+  .badge { display: inline-block; font-size: 14px; font-weight: 700; padding: 3px 10px; border-radius: 12px; line-height: 1.5; }
+  .st-ok .badge { background: var(--ok-bg); color: var(--ok); }
+  .st-soon .badge { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .st-soon .xd, .st-soon .rem { color: var(--warn); }
+  .st-possible .badge { background: var(--warn-bg); color: var(--warn); border: 1px dashed var(--warn-line); }
+  .st-expired { color: var(--gray); }
+  .st-expired .badge { background: var(--gray-bg); color: var(--gray); }
+  .st-expired .nm, .st-expired .xd { color: var(--gray); }
+  .st-lapsed .badge { background: var(--gray-bg); color: var(--gray); border: 1px dashed var(--line); }
+  .st-nolimit .badge { background: var(--accent-weak); color: var(--accent); }
+  .rem, .nw { font-weight: inherit; white-space: nowrap; }
+  .rem { font-weight: 700; }
+  table.rt th:nth-child(1) { width: 22%; } table.rt th:nth-child(2) { width: 19%; } table.rt th:nth-child(3) { width: 23%; } table.rt th:nth-child(4) { width: 13%; } table.rt th:nth-child(5) { width: 23%; }
+  ul.notes { margin: 4px 0 6px; padding: 10px 12px 10px 28px; background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  ul.notes li { margin: 4px 0; }
+  ul.notes .who { display: block; color: var(--sub); font-weight: 600; }
+  .lcard { margin-top: 18px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .lcard h3 { margin: 0 0 8px; font-size: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+  .stat { background: var(--bg); border-radius: 10px; padding: 10px; }
+  .stat b { display: block; font-size: 17px; line-height: 1.4; }
+  .stat span { font-size: 14px; color: var(--sub); }
+  .stat.gray b { color: var(--gray); }
+  .stat.soon b { color: var(--warn); }
+  .lref { font-size: 15px; background: var(--warn-bg); border: 1px dashed var(--warn-line); border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+  .extra { margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; font-size: 15px; }
+  .extra b { display: block; }
+
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .text th { background: var(--bg); }
+  .related-tools a, .source-links a { color: var(--accent); }
+  .related-tools ul, .source-links ul { padding-left: 20px; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 680px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    .sum .date { font-size: 28px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    table.rt, table.rt thead, table.rt tbody, table.rt tr, table.rt td { display: block; width: 100%; }
+    table.rt thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    table.rt tbody.item { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; background: var(--card); }
+    table.rt td { border: 0 !important; padding: 4px 0; }
+    table.rt td[data-l]::before { content: attr(data-l) "　"; font-size: 13px; color: var(--sub); font-weight: 600; }
+    table.rt td.c-name::before { content: none; }
+    table.rt tbody.item.st-expired { background: var(--gray-bg); }
+    table.rt tr.detail td { padding-top: 6px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "労災 時効 請求期限の計算｜給付別の満了日と残り日数（無料）",
+   "description": "労災保険の請求期限・時効を給付別に一括判定。療養費・休業・障害・遺族・介護の満了日と残り日数、休業の請求できる最古の日、2027年4月の5年特例まで無料で計算します。",
+   "url": "https://nhonyx.com/workers-compensation-claim-deadline-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "労災の時効は何年ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "療養の費用・休業・葬祭料・介護の給付は2年、障害給付と遺族給付は5年です。起算日は給付ごとに違い、休業は賃金を受けない日ごとにその翌日から数えます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "休業補償は何日分までさかのぼって請求できますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "休業は日ごとに2年で時効になるため、今日から2年前の日までの分が請求の目安です。待期の3日は対象外で、4日目からが給付の対象です。結果の休業カードで、請求できる最も古い日と時効済みの日数を確かめられます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "2027年4月から5年になるのはどんな場合ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "脳血管疾患・心臓疾患、精神疾患、石綿による疾病など、政令で定める対象疾病で、2027年4月1日以後に生じた場合に、療養の費用・休業・葬祭料・介護が2年から5年になります。対象になる疾病の範囲を定める省令は未公布のため、このツールは2年を主表示、5年を参考にしています。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "時効が過ぎていたら、もう請求できませんか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "時効にかかった給付は原則として請求できません。ただし、疾病区分や休日の扱いなど、解釈で期限が変わる場合は「時効の可能性あり（要確認）」と表示します。判断は所轄の労働基準監督署に確認してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "満了日が土日や祝日のときは、翌日まで請求できますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "公式資料には当てはめた記載が見当たりません。安全側として、延びないものとして満了日を主表示し、休日を除いた日付を参考に出します。早めの請求をおすすめします。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>労災保険 請求期限・時効 一括判定計算</h1>
+  <p class="lead">事故や発病の日、休業の期間、症状固定日などを入れると、給付ごとの満了日・残り日数・時効済みかどうかをまとめて出します。2027年4月からの対象疾病の5年特例も安全側で並べて表示します。</p>
+  <p class="skip"><a href="#result">結果へ移動</a></p>
+
+  <section class="card" aria-labelledby="tool-heading" id="inputs">
+    <h2 id="tool-heading" class="visually-hidden">入力</h2>
+
+    <fieldset>
+      <legend><span class="step">1</span>事故・疾病について</legend>
+      <div class="grid2">
+        <div class="field">
+          <label for="accident">災害の種類</label>
+          <select id="accident">
+            <option value="work">業務災害</option>
+            <option value="multi">複数業務要因災害</option>
+            <option value="commute">通勤災害</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="category">疾病・けがの区分</label>
+          <select id="category">
+            <option value="general">一般のけが・病気</option>
+            <option value="brain-heart">脳・心臓の疾患</option>
+            <option value="mental">精神障害</option>
+            <option value="asbestos">石綿による疾病</option>
+            <option value="unknown">まだ分からない</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-onset">事故・発病の日</label>
+          <input id="f-onset" data-k="onset" type="text" inputmode="text" autocomplete="off" placeholder="例：2025-06-10" aria-describedby="e-onset">
+          <p class="err" id="e-onset" role="alert" hidden></p>
+        </div>
+        <div class="field" id="dx-wrap" hidden>
+          <label for="f-diagnosis">診断を受けた日（任意）</label>
+          <input id="f-diagnosis" data-k="diagnosis" type="text" inputmode="text" autocomplete="off" placeholder="例：2027-03-31" aria-describedby="e-diagnosis">
+          <p class="err" id="e-diagnosis" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="hint" id="onset-hint">脳・心臓の疾患、精神障害、石綿による疾病は、発病日（と診断日）が2027年4月1日の前か後かで期間が変わります。日付は 2025-06-10・20250610・令和7年6月10日 などで入れられます。</p>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">2</span>給付ごとの日付（あてはまるものだけ）</legend>
+      <div id="medical-list"></div>
+      <p><button type="button" class="btn sub" id="add-medical">＋ 療養の費用の行を追加</button></p>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-cure">症状固定（治ゆ）の日</label>
+          <input id="f-cure" data-k="cure" type="text" inputmode="text" autocomplete="off" placeholder="例：2022-08-31" aria-describedby="e-cure">
+          <p class="err" id="e-cure" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-death">亡くなった日</label>
+          <input id="f-death" data-k="death" type="text" inputmode="text" autocomplete="off" placeholder="例：2025-03-10" aria-describedby="e-death">
+          <p class="err" id="e-death" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-lossDate">遺族年金の受給権者が全員失権した日（任意）</label>
+        <input id="f-lossDate" data-k="lossDate" type="text" inputmode="text" autocomplete="off" placeholder="例：2028-06-01" aria-describedby="e-lossDate">
+        <p class="err" id="e-lossDate" role="alert" hidden></p>
+        <p class="hint">失権後に遺族一時金を請求する場合だけ入れます。</p>
+      </div>
+      <div id="care-list"></div>
+      <p><button type="button" class="btn sub" id="add-care">＋ 介護を受けた月の行を追加</button></p>
+      <div class="grid2">
+        <div class="field">
+          <label class="check" for="sickPension"><input id="sickPension" data-k="sickPension" type="checkbox">療養1年6か月超（傷病年金）</label>
+        </div>
+        <div class="field">
+          <label for="f-sickDate">傷病年金の要件に当てはまった日（任意）</label>
+          <input id="f-sickDate" data-k="sickDate" type="text" inputmode="text" autocomplete="off" placeholder="例：2025-12-01" aria-describedby="e-sickDate">
+          <p class="err" id="e-sickDate" role="alert" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">3</span>休業した期間</legend>
+      <div class="grid3">
+        <div class="field">
+          <label for="f-leaveStart">休業の開始日</label>
+          <input id="f-leaveStart" data-k="leaveStart" type="text" inputmode="text" autocomplete="off" placeholder="例：2025-06-10" aria-describedby="e-leaveStart">
+          <p class="err" id="e-leaveStart" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-leaveEnd">休業の終了日</label>
+          <input id="f-leaveEnd" data-k="leaveEnd" type="text" inputmode="text" autocomplete="off" placeholder="空なら今日まで" aria-describedby="e-leaveEnd">
+          <p class="err" id="e-leaveEnd" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-leaveFirstPay">給付の最初の日（任意）</label>
+          <input id="f-leaveFirstPay" data-k="leaveFirstPay" type="text" inputmode="text" autocomplete="off" placeholder="空なら4日目" aria-describedby="e-leaveFirstPay">
+          <p class="err" id="e-leaveFirstPay" role="alert" hidden></p>
+        </div>
+      </div>
+      <p class="hint">賃金を受けない日が続く休業として、最初の3日（待期）を除いた4日目から日ごとに数えます。断続した休業などで最初の日が違うときは「給付の最初の日」を入れてください。</p>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">4</span>決定通知・健康診断</legend>
+      <div class="grid2">
+        <div class="field">
+          <label for="f-denial">不支給などの決定を知った日</label>
+          <input id="f-denial" data-k="denial" type="text" inputmode="text" autocomplete="off" placeholder="例：2027-03-10" aria-describedby="e-denial">
+          <p class="err" id="e-denial" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-reviewSent">審査決定書の謄本が送られた日</label>
+          <input id="f-reviewSent" data-k="reviewSent" type="text" inputmode="text" autocomplete="off" placeholder="例：2027-09-30" aria-describedby="e-reviewSent">
+          <p class="err" id="e-reviewSent" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-checkupDate">一次健康診断を受けた日</label>
+          <input id="f-checkupDate" data-k="checkupDate" type="text" inputmode="text" autocomplete="off" placeholder="例：2027-04-20" aria-describedby="e-checkupDate">
+          <p class="err" id="e-checkupDate" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-checkupKnown">一次健診の結果を知った日</label>
+          <input id="f-checkupKnown" data-k="checkupKnown" type="text" inputmode="text" autocomplete="off" placeholder="例：2027-04-27" aria-describedby="e-checkupKnown">
+          <p class="err" id="e-checkupKnown" role="alert" hidden></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="step">5</span>今日の日付</legend>
+      <div class="field">
+        <label for="f-today">基準にする日（初期値は今日）</label>
+        <input id="f-today" data-k="today" type="text" inputmode="text" autocomplete="off" aria-describedby="e-today">
+        <p class="err" id="e-today" role="alert" hidden></p>
+        <p class="hint">過去や将来の日付に変えて、「その日に請求したら間に合うか」も確かめられます。</p>
+      </div>
+      <details class="set">
+        <summary>対象疾病の省令の公布状況（設定）</summary>
+        <label class="check" for="ordPublished"><input id="ordPublished" data-k="ordPublished" type="checkbox">対象疾病の省令が公布された（5年を主表示にする）</label>
+        <p class="hint" id="ord-info"></p>
+      </details>
+    </fieldset>
+  </section>
+
+  <section id="result" aria-live="polite" aria-label="判定結果"></section>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1. 事故や発病の日と、疾病の区分を選びます。脳・心臓の疾患、精神障害、石綿による疾病を選ぶと、2027年4月以後の発病かどうかを見て期間を判定します。区分が分からないときは「まだ分からない」のままで、2年で計算します。</p>
+    <p>2. 請求したい給付に当てはまる日付だけを入れます。療養の費用は支出した日、障害は症状固定の日、遺族と葬祭は亡くなった日、介護は介護を受けた月です。休業は開始日と終了日を入れると、待期3日を除いた日ごとに満了日を計算します。</p>
+    <p>3. 結果の上に「最も近い満了日」が出ます。下の一覧で給付ごとの満了日・残り日数・状態を確かめてください。満了日の当日は請求できる日で、残り0日と表示します。確認が必要な点は、該当する行のすぐ下に理由と確認先を出します。</p>
+    <p>入力例：療養の費用の支出が2025年6月20日、今日が2027年6月15日なら、満了日は2027年6月20日で残り5日です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>労災保険の給付は、労働者災害補償保険法42条により、療養の費用・休業・葬祭料・介護・二次健康診断等給付は2年、障害・遺族は5年で時効にかかります。期間の数え方は民法の規定を準用します（同法43条）。初日は数えず（民法140条）、起算日の応当日の前日に満了し、応当日がなければその月の末日が満了日です（同143条2項）。</p>
+    <table>
+      <thead><tr><th>給付</th><th>期間</th><th>数え始め</th></tr></thead>
+      <tbody>
+        <tr><td>療養の費用</td><td>2年</td><td>費用を支出した日（支出が確定した日）の翌日</td></tr>
+        <tr><td>休業（補償）等給付</td><td>2年</td><td>賃金を受けない日ごと、その翌日（4日目から支給）</td></tr>
+        <tr><td>障害（補償）等給付</td><td>5年</td><td>症状固定（治ゆ）の日の翌日</td></tr>
+        <tr><td>遺族（補償）等年金・一時金</td><td>5年</td><td>亡くなった日の翌日</td></tr>
+        <tr><td>葬祭料等</td><td>2年</td><td>亡くなった日の翌日</td></tr>
+        <tr><td>介護（補償）等給付</td><td>2年</td><td>介護を受けた月の翌月1日</td></tr>
+        <tr><td>二次健康診断等給付</td><td>2年（請求期間は一次健診から3か月）</td><td>結果を知り得る日の翌日／一次健診を受けた日</td></tr>
+        <tr><td>傷病（補償）等年金</td><td>請求の時効はありません</td><td>監督署長の職権で決まります</td></tr>
+      </tbody>
+    </table>
+    <p>計算例：2025年7月に介護を受けた場合、起算日は2025年8月1日、満了日は2027年7月31日です。症状固定が2022年8月31日なら、障害給付の満了日は5年後の2027年8月31日です。休業が2025年6月10日から25日まで、今日が2027年6月15日なら、給付の対象は6月13日〜25日の13日で、6月13日・14日分は時効済み、請求できる最も古い日は6月15日分（今日が満了日）です。</p>
+    <p>2027年4月1日からは、政令で定める対象疾病（脳血管疾患・心臓疾患、精神疾患、石綿による疾病）について、療養の費用・休業・葬祭料・介護が2年から5年になります。二次健康診断等給付は対象外です。施行日より前に生じた疾病は従前の例（2年）です。対象疾病の範囲を定める省令がまだ公布されていないため、このツールは設定が「未公布」の間、2年を主表示、5年を参考として並べます。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは請求できる期限の目安を出すもので、請求が認められるかどうかは判断しません。業務上かどうか、症状固定の日、休業の対象になる日などは、労働基準監督署が判断します。</p>
+    <p>満了日が土日・祝日・年末年始に当たるとき、翌開庁日まで延びるかどうかを示す公式の記載が見つからないため、延びないものとして主表示し、延びた場合の日付を参考に出します。請求書は満了日までに労働基準監督署へ届く前提です。祝日は2022〜2027年分を登録しています。</p>
+    <p>時効の期間内に請求した分は、請求した給付や費用についてだけ時効が止まります。休業は日ごとに時効が進むので、請求していない日分は個別に進みます。審査請求は決定を知った日の翌日から3か月、再審査請求は決定書の謄本が送られた日の翌日から2か月です。</p>
+    <p>会社への損害賠償（安全配慮義務など）、通勤災害の自賠責保険の請求（損害と加害者を知った時から3年）、事業主の労働者死傷病報告は、別の期限です。このツールでは計算せず、注記だけ出します。</p>
+    <p>入力した日付はブラウザの中だけで処理し、外部には送信しません。入力の内容は、この端末のブラウザに保存されます。</p>
+
+    <h2>よくある質問</h2>
+    <h3>労災の時効は何年ですか？</h3>
+    <p>療養の費用・休業・葬祭料・介護の給付は2年、障害給付と遺族給付は5年です。起算日は給付ごとに違い、休業は賃金を受けない日ごとにその翌日から数えます。</p>
+    <h3>休業補償は何日分までさかのぼって請求できますか？</h3>
+    <p>休業は日ごとに2年で時効になるため、今日から2年前の日までの分が請求の目安です。待期の3日は対象外で、4日目からが給付の対象です。結果の休業カードで、請求できる最も古い日と時効済みの日数を確かめられます。</p>
+    <h3>2027年4月から5年になるのはどんな場合ですか？</h3>
+    <p>脳血管疾患・心臓疾患、精神疾患、石綿による疾病など、政令で定める対象疾病で、2027年4月1日以後に生じた場合に、療養の費用・休業・葬祭料・介護が2年から5年になります。対象になる疾病の範囲を定める省令は未公布のため、このツールは2年を主表示、5年を参考にしています。</p>
+    <h3>時効が過ぎていたら、もう請求できませんか？</h3>
+    <p>時効にかかった給付は原則として請求できません。ただし、疾病区分や休日の扱いなど、解釈で期限が変わる場合は「時効の可能性あり（要確認）」と表示します。判断は所轄の労働基準監督署に確認してください。</p>
+    <h3>満了日が土日や祝日のときは、翌日まで請求できますか？</h3>
+    <p>公式資料には当てはめた記載が見当たりません。安全側として、延びないものとして満了日を主表示し、休日を除いた日付を参考に出します。早めの請求をおすすめします。</p>
+  </section>
+
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「年金・給付金・手当」の分野で、あわせて確認されることの多い計算・判定ツールです。カテゴリ全体の一覧は<a href="/category-benefits/">年金・給付金・手当カテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/labor-insurance-annual-renewal-calculator/">労働保険 年度更新 計算</a>：労働保険の年度更新を計算。労災・雇用の賃金から確定保険料・一般拠出金・概算保険料・差引充当・延納3期の金額と納期限、増加概算の要否まで1画面で確認できます。</li>
+      <li><a href="/education-training-benefit-calculator/">教育訓練給付金 受給資格・支給額計算</a>：教育訓練給付金（一般・特定一般・専門実践）の受給資格を雇用保険の加入履歴から判定。最速の受講開始日、給付額と自己負担、申請期限を無料で逆算します。</li>
+      <li><a href="/senior-employment-benefit-calculator/">高年齢雇用継続給付金 計算</a>：生年月日と賃金を入れるだけで、高年齢雇用継続給付金の月額・10%／15%の判定・65歳までの総額・年金調整後の実質まで自動で計算します。</li>
+      <li><a href="/disability-pension-premium-requirement-calculator/">障害年金 納付要件判定</a>：障害年金の納付要件（3分の2・直近1年特例）を生年月日・初診日・月数から判定。必要月数とあと何か月、判定対象期間も一画面で確認できます。</li>
+    </ul>
+    <h3>関連する解説記事</h3>
+    <ul>
+      <li><a href="/guides/guide-deadline-calculation-mistakes/">期限・期日の計算で間違えやすい点｜通知期限・時効・更新期限</a></li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000154480.html" rel="noopener" target="_blank">７－５　労災保険の各種給付の請求はいつまでできますか。（厚生労働省）</a></li>
+      <li><a href="https://www.mhlw.go.jp/stf/newpage_74735.html" rel="noopener" target="_blank">労働者災害補償保険法等の一部を改正する法律（令和８年法律第60号）について（厚生労働省）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/322AC0000000050" rel="noopener" target="_blank">労働者災害補償保険法（e-Gov法令検索）</a></li>
+      <li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000127192.html" rel="noopener" target="_blank">労災保険審査請求制度（厚生労働省）</a></li>
+      <li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/sekimen/izoku/index.html" rel="noopener" target="_blank">特別遺族給付金（厚生労働省）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---- 設定値（省令が公布されたら、ここを更新する） ---- */
+  var CONFIG = {
+    ordinancePublished: false,
+    ordinanceDate: "",
+    updated: "2026-12-26",
+    sourceUrl: "https://www.mhlw.go.jp/stf/newpage_74735.html",
+    ranges: {
+      "brain-heart": "脳血管疾患・心臓疾患（労働基準法施行規則 別表第1の2 第8号の疾病とこれに付随する疾病の案）",
+      mental: "精神疾患（同 第9号の精神及び行動の障害とこれに付随する疾病の案）",
+      asbestos: "石綿にさらされる業務による中皮腫・肺がん・びまん性胸膜肥厚・石綿肺・良性石綿胸水など（案）"
+    }
+  };
+  var MIN_Y = 1950, MAX_Y = 2100, MAX_LEAVE_DAYS = 3660;
+  var KAN = "所轄労働基準監督署";
+  var KAN_KANRI = "厚生労働省 労災管理課・所轄労働基準監督署";
+  var KAN_HOLIDAY = "所轄労働基準監督署・労働局 労災補償課";
+  var KAN_APPEAL = "労働局 労働保険審査官";
+  var KAN_BUREAU = "所轄都道府県労働局";
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+
+  /* ---- 日付（通し日数で扱う。時差に依存しない） ---- */
+  function ser(y, m, d) { return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
+  function ymd(s) { var t = new Date(s * 86400000); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() }; }
+  function pad(n, w) { var t = String(n); while (t.length < w) t = "0" + t; return t; }
+  function toIso(s) { var p = ymd(s); return pad(p.y, 4) + "-" + pad(p.m, 2) + "-" + pad(p.d, 2); }
+  function dim(y, m) { return ymd(ser(y, m + 1, 1) - 1).d; }
+  function dow(s) { return (((s % 7) + 7) % 7 + 4) % 7; }
+  function fmtJa(iso) {
+    var s = typeof iso === "number" ? iso : parseDate(iso).serial;
+    var p = ymd(s);
+    return p.y + "年" + p.m + "月" + p.d + "日（" + WD[dow(s)] + "）";
+  }
+
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[‐-―−ー]/g, "-").replace(/^\s+|\s+$/g, "");
+  }
+  var ERA = { "令和": 2018, "平成": 1988, "昭和": 1925, "R": 2018, "H": 1988, "S": 1925 };
+  function eraYear(name, n) { var k = ERA[name] != null ? name : name.toUpperCase(); return ERA[k] + (n === "元" ? 1 : parseInt(n, 10)); }
+
+  function parseDate(input) {
+    var t = norm(input);
+    if (t === "") return { ok: false, empty: true };
+    var y, m, d, mt;
+    if ((mt = t.match(/^(令和|平成|昭和|[RrHhSs])\s*(元|\d{1,2})\s*[年.\-\/\s]\s*(\d{1,2})\s*[月.\-\/\s]\s*(\d{1,2})\s*日?$/))) {
+      y = eraYear(mt[1], mt[2]); m = +mt[3]; d = +mt[4];
+    } else if ((mt = t.match(/^(\d{4})\s*[年.\-\/\s]\s*(\d{1,2})\s*[月.\-\/\s]\s*(\d{1,2})\s*日?$/))) {
+      y = +mt[1]; m = +mt[2]; d = +mt[3];
+    } else if ((mt = t.match(/^(\d{4})(\d{2})(\d{2})$/))) {
+      y = +mt[1]; m = +mt[2]; d = +mt[3];
+    } else {
+      return { ok: false, error: "日付として読み取れません。", fix: "2025-06-20 のように、年・月・日を入れてください（令和7年6月20日も使えます）。" };
+    }
+    if (y < MIN_Y || y > MAX_Y) return { ok: false, error: "年が範囲外です（" + y + "年）。", fix: MIN_Y + "〜" + MAX_Y + "年の範囲で入れてください。" };
+    if (m < 1 || m > 12) return { ok: false, error: m + "月はありません。", fix: "月は1〜12で入れてください。" };
+    var last = dim(y, m);
+    if (d < 1 || d > last) {
+      if (m === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではないため、2月29日はありません。", fix: "2月は28日までです。日付を見直してください。" };
+      return { ok: false, error: y + "年" + m + "月は" + last + "日までで、" + d + "日はありません。", fix: "1〜" + last + "日の範囲で入れてください。" };
+    }
+    var s = ser(y, m, d);
+    return { ok: true, serial: s, iso: toIso(s), y: y, m: m, d: d };
+  }
+
+  function parseYearMonth(input) {
+    var t = norm(input);
+    if (t === "") return { ok: false, empty: true };
+    var y, m, mt;
+    if ((mt = t.match(/^(令和|平成|昭和|[RrHhSs])\s*(元|\d{1,2})\s*[年.\-\/\s]\s*(\d{1,2})\s*月?$/))) {
+      y = eraYear(mt[1], mt[2]); m = +mt[3];
+    } else if ((mt = t.match(/^(\d{4})\s*[年.\-\/\s]\s*(\d{1,2})\s*月?$/))) {
+      y = +mt[1]; m = +mt[2];
+    } else if ((mt = t.match(/^(\d{4})(\d{2})$/))) {
+      y = +mt[1]; m = +mt[2];
+    } else {
+      return { ok: false, error: "年月として読み取れません。", fix: "2025-07 の形で入力してください（2025年7月も使えます）。" };
+    }
+    if (y < MIN_Y || y > MAX_Y) return { ok: false, error: "年が範囲外です（" + y + "年）。", fix: MIN_Y + "〜" + MAX_Y + "年の範囲で入れてください。" };
+    if (m < 1 || m > 12) return { ok: false, error: m + "月はありません。", fix: "月は1〜12で入れてください。" };
+    return { ok: true, y: y, m: m, iso: pad(y, 4) + "-" + pad(m, 2) };
+  }
+
+  /* ---- 期間計算（民法140条・143条） ---- */
+  /** 起算日 S から months か月後の応当日の前日に満了。応当日がなければその月の末日 */
+  function expiryFromStart(S, months) {
+    var p = ymd(S), tm = p.m - 1 + months;
+    var ty = p.y + Math.floor(tm / 12), tmo = ((tm % 12) + 12) % 12 + 1;
+    var last = dim(ty, tmo);
+    return p.d <= last ? ser(ty, tmo, p.d) - 1 : ser(ty, tmo, last);
+  }
+  /** 「x の翌日から起算して N年Mか月」 */
+  function expiryFromEvent(x, years, months) { return expiryFromStart(x + 1, (years || 0) * 12 + (months || 0)); }
+
+  /* ---- 休日（内閣府の国民の祝日。2022〜2027年。振替休日・国民の休日を含む） ---- */
+  var HOL = {
+    2022: "01-01 01-10 02-11 02-23 03-21 04-29 05-03 05-04 05-05 07-18 08-11 09-19 09-23 10-10 11-03 11-23",
+    2023: "01-01 01-02 01-09 02-11 02-23 03-21 04-29 05-03 05-04 05-05 07-17 08-11 09-18 09-23 10-09 11-03 11-23",
+    2024: "01-01 01-08 02-11 02-12 02-23 03-20 04-29 05-03 05-04 05-05 05-06 07-15 08-11 08-12 09-16 09-22 09-23 10-14 11-03 11-04 11-23",
+    2025: "01-01 01-13 02-11 02-23 02-24 03-20 04-29 05-03 05-04 05-05 05-06 07-21 08-11 09-15 09-23 10-13 11-03 11-23 11-24",
+    2026: "01-01 01-12 02-11 02-23 03-20 04-29 05-03 05-04 05-05 05-06 07-20 08-11 09-21 09-22 09-23 10-12 11-03 11-23",
+    2027: "01-01 01-11 02-11 02-23 03-21 03-22 04-29 05-03 05-04 05-05 07-19 08-11 09-20 09-23 10-11 11-03 11-23"
+  };
+  var HOLSET = {};
+  Object.keys(HOL).forEach(function (y) { HOL[y].split(" ").forEach(function (md) { HOLSET[y + "-" + md] = true; }); });
+  function holidayCovered(y) { return !!HOL[y]; }
+  function toSer(x) { return typeof x === "number" ? x : parseDate(x).serial; }
+  function isOpenSer(s) {
+    var w = dow(s), p = ymd(s);
+    if (w === 0 || w === 6) return false;
+    if ((p.m === 12 && p.d >= 29) || (p.m === 1 && p.d <= 3)) return false;
+    return !HOLSET[toIso(s)];
+  }
+  function isOpenDay(x) { return isOpenSer(toSer(x)); }
+  function rollSer(s) { var n = 0; while (!isOpenSer(s) && n < 20) { s += 1; n++; } return s; }
+  function rollToOpenDay(x) { return toIso(rollSer(toSer(x))); }
+
+  /* ---- 文言 ---- */
+  function N(code, text, confirm) { return { code: code, text: text, confirm: confirm || "" }; }
+  var STATUS_TEXT = { ok: "請求できます", soon: "30日以内に満了", expired: "時効済み", possible: "時効の可能性あり（要確認）", lapsed: "期間経過", nolimit: "請求時効なし" };
+
+  var FORMS = {
+    medical: ["7号", "16号の5"], leave: ["8号", "16号の6"], disability: ["10号", "16号の7"],
+    survivor: ["12号（一時金は15号）", "16号の8（一時金は16号の9）"], funeral: ["16号", "16号の10"],
+    care: ["16号の2の2", "16号の2の2"], checkup: ["16号の10の2", "16号の10の2"]
+  };
+
+  function isBlank(s) { return norm(s) === ""; }
+
+  function judge(inp) {
+    inp = inp || {};
+    var td = parseDate(inp.today);
+    if (!td.ok) return td.empty ? { ok: false, error: "今日の日付が空です。", fix: "今日の日付を入れてください。", field: "today" } : { ok: false, error: td.error, fix: td.fix, field: "today" };
+    var today = td.serial, errors = [];
+    function D(field, v) {
+      var r = parseDate(v);
+      if (r.ok) return r;
+      if (!r.empty) errors.push({ field: field, error: r.error, fix: r.fix });
+      return null;
+    }
+    var cat = ({ "brain-heart": 1, mental: 1, asbestos: 1, unknown: 1 })[inp.category] ? inp.category : "general";
+    var candidate = cat === "brain-heart" || cat === "mental" || cat === "asbestos";
+    var published = !!(inp.settings && inp.settings.ordinancePublished);
+    var ai = inp.accidentType === "commute" ? 1 : 0;
+    var REFORM = ser(2027, 4, 1);
+
+    var onset = D("onset", inp.onset), dx = D("diagnosis", inp.diagnosis);
+
+    /* 2年か5年か */
+    var T;
+    if (!candidate) T = { main: 2, ref5: false, kind: cat === "unknown" ? "unknown" : "general" };
+    else {
+      var ds = [];
+      if (onset) ds.push(onset.serial);
+      if (dx) ds.push(dx.serial);
+      if (!ds.length) T = { main: 2, ref5: true, kind: "noonset" };
+      else {
+        var mn = Math.min.apply(null, ds), mx = Math.max.apply(null, ds);
+        if (mx < REFORM) T = { main: 2, ref5: false, kind: "pre" };
+        else if (mn < REFORM) T = { main: 2, ref5: true, kind: "straddle" };
+        else T = published ? { main: 5, ref5: false, kind: "published" } : { main: 2, ref5: true, kind: "unpublished" };
+      }
+    }
+    function termNotes() {
+      var n = [];
+      if (T.kind === "unknown") n.push(N("unknown-category", "疾病区分が分からない場合は2年で計算しています。脳・心臓の疾患、精神障害、石綿による疾病に当たるときは、区分を選び直すと2027年4月以後の発病で5年の参考が出ます。", KAN));
+      if (T.kind === "pre") n.push(N("pre-reform", "疾病が2027年4月1日より前に生じているため、従前の例（2年）で計算しています（改正法の附則）。"));
+      if (T.kind === "noonset") n.push(N("onset-missing", "事故・発病の日が未入力のため、2年を主表示、5年を参考にしています。発病日を入れると判定が絞れます。", KAN));
+      if (T.kind === "straddle") n.push(N("onset-straddle", "発病日と診断日のどちらかが2027年4月1日より前のため、2年を主表示、5年を「施行日以後に生じたと判断された場合」の参考にしています。疾病が「生じた」日の基準は公表されていません。", KAN));
+      if (T.kind === "unpublished" || T.kind === "noonset" || (T.kind === "straddle" && !published)) n.push(N("ordinance", "対象疾病の範囲を定める省令がまだ公布されていないため、主表示は2年（安全側）、5年は参考です。公布後は設定で切り替えられます。", KAN_KANRI));
+      if (T.kind === "published" || (T.kind === "straddle" && published)) n.push(N("ordinance-range", "省令の公布を前提に計算しています。疾病が省令の範囲に当たるか、発病日の認定は監督署が判断します。", KAN));
+      return n;
+    }
+
+    function mkRow(o) {
+      var r = { id: o.id, label: o.label, group: o.group || "benefit", period: o.period || "", form: o.form || "", office: o.office || KAN + "長",
+        start: o.start != null ? toIso(o.start) : null, expiry: o.expiry != null ? toIso(o.expiry) : null, remain: null,
+        holidayAlt: null, refs: [], notes: o.notes || [], basis: o.basis || "", lapsedText: o.lapsedText || "", noNearest: !!o.noNearest };
+      if (o.expiry == null) { r.status = o.status || "nolimit"; return r; }
+      r.remain = o.expiry - today;
+      var altSer = null, p = ymd(o.expiry);
+      var rolled = rollSer(o.expiry);
+      if (rolled !== o.expiry) {
+        altSer = rolled; r.holidayAlt = toIso(rolled);
+        var hn = o.holidayConfirm || KAN_HOLIDAY;
+        r.notes = r.notes.concat([N("holiday", "満了日が休日（土日祝日・12月29日〜1月3日）です。休日に延びるかどうか公式の記載がないため、延びないものとして主表示にしています。休日を除くと" + fmtJa(rolled) + "です。満了日までに届く前提で、早めに出してください。", hn)]);
+        if (!holidayCovered(p.y)) r.notes.push(N("holiday-nodata", "祝日の登録は2022〜2027年分です。この年は土日と年末年始だけで判定しているため、祝日に当たる場合は別途確認してください。"));
+      }
+      (o.refs || []).forEach(function (q) {
+        r.refs.push({ id: q.id, label: q.label, expiry: toIso(q.expiry), remain: q.expiry - today });
+      });
+      var rescue = (o.refs || []).some(function (q) { return q.expiry >= today; }) || (altSer != null && altSer >= today);
+      if (r.remain >= 0) r.status = r.remain <= 30 ? "soon" : "ok";
+      else if (rescue) r.status = "possible";
+      else r.status = o.lapsedText ? "lapsed" : "expired";
+      return r;
+    }
+
+    var rows = [], rowsSp = [], rowsAp = [];
+    function ext(base, years, mode) { return mode === "start" ? expiryFromStart(base, years * 12) : expiryFromEvent(base, years, 0); }
+    var ref5label = "施行日以後・対象疾病と判断された場合（5年）";
+
+    /* 療養の費用 */
+    var med = inp.medical || [];
+    for (var i = 0; i < med.length; i++) {
+      var m = med[i] || {};
+      var pd = D("medical-" + i + "-paid", m.paid), rf = D("medical-" + i + "-refund", m.refund);
+      var b = rf || pd;
+      if (!b) continue;
+      var notes = [N("medical-date", "「支出が具体的に確定した日」を入れてください。分割払い・後日精算は確定した日で、迷うときは早い日で計算します。厚生労働省のFAQは「支出した日」、パンフレットは「支出が具体的に確定した日」と表現が異なります。", KAN)];
+      if (rf) notes.push(N("medical-switch", "健保などから労災へ切り替える場合は、保険者からの返還通知があった日の翌日から数えます（返還通知日を入れた行）。"));
+      notes = notes.concat(termNotes());
+      var refs = T.ref5 ? [{ id: "ref5", label: ref5label, expiry: ext(b.serial, 5) }] : [];
+      rows.push(mkRow({ id: "medical-" + i, label: "療養（補償）等給付の費用" + (med.length > 1 ? "（" + (i + 1) + "件目）" : ""), period: T.main + "年", start: b.serial + 1,
+        expiry: ext(b.serial, T.main), refs: refs, notes: notes, form: FORMS.medical[ai], basis: (rf ? "返還通知日" : "支出日") + "の翌日から" }));
+    }
+
+    /* 休業 */
+    var ls = D("leaveStart", inp.leaveStart), le = D("leaveEnd", inp.leaveEnd), lf = D("leaveFirstPay", inp.leaveFirstPay);
+    var leaveEndBlank = isBlank(inp.leaveEnd), leave = null;
+    if (!ls && (le || lf) && isBlank(inp.leaveStart)) errors.push({ field: "leaveStart", error: "休業の開始日が入っていません。", fix: "開始日を入れてください。" });
+    if (ls && (le || leaveEndBlank)) {
+      var endS = le ? le.serial : today;
+      var okLeave = true;
+      if (!le && endS < ls.serial) { errors.push({ field: "leaveStart", error: "休業の開始日が今日より後です。", fix: "終了日を入れるか、今日の日付を休業の期間に合わせてください。" }); okLeave = false; }
+      else if (le && le.serial < ls.serial) { errors.push({ field: "leaveEnd", error: "休業の終了日が開始日より前です。", fix: "終了日を開始日以後の日付にしてください。" }); okLeave = false; }
+      else if (endS - ls.serial + 1 > MAX_LEAVE_DAYS) { errors.push({ field: "leaveEnd", error: "休業の期間が10年を超えています。", fix: "10年以内の期間に分けて入力してください。" }); okLeave = false; }
+      if (okLeave && lf && (lf.serial < ls.serial || lf.serial > endS)) { errors.push({ field: "leaveFirstPay", error: "給付の最初の日が休業の期間の外です。", fix: "開始日〜終了日の間の日付にしてください。" }); okLeave = false; }
+      if (okLeave) leave = buildLeave(ls.serial, endS, lf ? lf.serial : null, leaveEndBlank);
+    }
+    function stats(first, last, years) {
+      var o = { years: years, expired: 0, alive: 0, oldestAlive: null, nextExpiry: null, nextExpiryCount: 0, lastExpiry: null };
+      if (last < first) return o;
+      var nextS = null;
+      for (var d = first; d <= last; d++) {
+        var e = expiryFromEvent(d, years, 0);
+        o.lastExpiry = toIso(e);
+        if (e < today) o.expired++;
+        else {
+          o.alive++;
+          if (o.oldestAlive == null) { o.oldestAlive = toIso(d); nextS = e; o.nextExpiry = toIso(e); }
+          if (e === nextS) o.nextExpiryCount++;
+        }
+      }
+      return o;
+    }
+    function buildLeave(sS, eS, fS, ongoing) {
+      var first = fS != null ? fS : sS + 3;
+      var total = eS - sS + 1;
+      var benefitCount = Math.max(0, eS - first + 1);
+      var waitCount = total - benefitCount;
+      var waitDates = [];
+      for (var d = sS; d < first && d <= eS; d++) waitDates.push(toIso(d));
+      var main = stats(first, eS, T.main);
+      var L = { total: total, waitCount: waitCount, benefitCount: benefitCount, waitDates: waitDates, allWait: benefitCount === 0,
+        firstBenefitDate: benefitCount > 0 ? toIso(first) : null, startIso: toIso(sS), endIso: toIso(eS), ongoing: ongoing, overridden: fS != null,
+        years: T.main, expired: main.expired, alive: main.alive, oldestAlive: main.oldestAlive, nextExpiry: main.nextExpiry, nextExpiryCount: main.nextExpiryCount, lastExpiry: main.lastExpiry,
+        ref: T.ref5 ? stats(first, eS, 5) : null, special: stats(first, eS, 2), special5: (T.ref5 || T.kind === "published") ? stats(first, eS, 5) : null, kind: T.kind };
+      return L;
+    }
+    if (leave && leave.benefitCount > 0) {
+      var ln = [N("wait-count", "待期3日の数え方（断続した休業・負傷当日の扱い）で、給付の最初の日が変わることがあります。違うときは「給付の最初の日」を入れ直してください。", KAN)];
+      if (leave.overridden) ln.push(N("wait-override", "給付の最初の日を入力した " + fmtJa(leave.firstBenefitDate) + " にして計算しています。"));
+      if (leave.ongoing) ln.push(N("leave-ongoing", "休業の終了日が空なので、今日までの休業として計算しています。"));
+      ln = ln.concat(termNotes());
+      var lrefs = [];
+      if (leave.ref) lrefs.push({ id: "ref5", label: ref5label, expiry: toSer2(leave.ref.nextExpiry || leave.ref.lastExpiry) });
+      var lex = leave.nextExpiry || leave.lastExpiry;
+      var lrow = mkRow({ id: "leave", label: "休業（補償）等給付（日ごと）", period: leave.years + "年", start: toSer2(leave.oldestAlive || leave.lastExpiry) + (leave.oldestAlive ? 1 : 0),
+        expiry: toSer2(lex), refs: lrefs, notes: ln, form: FORMS.leave[ai], basis: "賃金を受けない日の翌日から（日ごと）" });
+      if (!leave.nextExpiry) lrow.start = null;
+      rows.push(lrow);
+      var sp = leave.special, sn = [];
+      var srefs = [];
+      if (leave.special5) srefs.push({ id: "ref5", label: ref5label, expiry: toSer2(leave.special5.nextExpiry || leave.special5.lastExpiry) });
+      if (T.kind === "straddle" || T.kind === "unpublished" || T.kind === "published" || T.kind === "noonset") sn.push(N("special-5y", "対象疾病の5年化が休業特別支給金にも及ぶかは確認できていないため、2年で計算しています。改正省令の公布後に確認してください。", KAN_KANRI));
+      rowsSp.push(mkRow({ id: "leave-special", group: "special", label: "休業特別支給金（日ごと）", period: "2年", start: sp.oldestAlive ? toSer2(sp.oldestAlive) + 1 : null,
+        expiry: toSer2(sp.nextExpiry || sp.lastExpiry), refs: srefs, notes: sn, form: FORMS.leave[ai] + "（同じ請求書）", basis: "支給対象日の翌日から（日ごと）" }));
+    }
+    function toSer2(iso) { return parseDate(iso).serial; }
+
+    /* 障害 */
+    var cure = D("cure", inp.cure);
+    if (cure) {
+      rows.push(mkRow({ id: "disability", label: "障害（補償）等給付", period: "5年", start: cure.serial + 1, expiry: expiryFromEvent(cure.serial, 5, 0),
+        notes: [N("cure-date", "症状固定（治ゆ）の日は医師の診断と監督署の判断で決まります。認定された日が違うときは入れ直してください。", KAN)], form: FORMS.disability[ai], basis: "症状固定の日の翌日から" }));
+      rowsSp.push(mkRow({ id: "disability-special", group: "special", label: "障害特別支給金・障害特別年金", period: "5年", start: cure.serial + 1, expiry: expiryFromEvent(cure.serial, 5, 0),
+        notes: [], form: FORMS.disability[ai] + "（同じ請求書）", basis: "症状固定の日の翌日から（受給権者となった日が違えば再計算）" }));
+    }
+    /* 傷病 */
+    var sick = D("sickDate", inp.sickDate);
+    if (inp.sickPension === true || sick) {
+      rows.push(mkRow({ id: "sick-pension", label: "傷病（補償）等年金", period: "時効なし", expiry: null, status: "nolimit", form: "", office: KAN + "長（職権で決定）",
+        notes: [N("sick-report", "傷病（補償）等年金は請求の時効がなく、監督署長の職権で決まります。療養開始後1年6か月たっても治っていないときは、その日以後1か月以内に傷病の状態等に関する届書を出します。", KAN)] }));
+    }
+    if (sick) rowsSp.push(mkRow({ id: "sick-special", group: "special", label: "傷病特別支給金・傷病特別年金", period: "5年", start: sick.serial + 1, expiry: expiryFromEvent(sick.serial, 5, 0), notes: [], form: "", basis: "要件に当てはまった日の翌日から" }));
+
+    /* 遺族・葬祭 */
+    var death = D("death", inp.death), loss = D("lossDate", inp.lossDate), survRow = null;
+    if (death) {
+      var srefs = loss ? [{ id: "loss", label: "失権日から数える場合", expiry: expiryFromEvent(loss.serial, 5, 0) }] : [];
+      survRow = mkRow({ id: "survivor", label: "遺族（補償）等年金・一時金", period: "5年", start: death.serial + 1, expiry: expiryFromEvent(death.serial, 5, 0), refs: srefs,
+        notes: [N("survivor-loss", "遺族（補償）等年金の受給権者が全員失権したあとの遺族一時金は、起算日が失権日になる可能性があります。公式資料は「年金と同様」としか書いていないため、死亡日の翌日からを主表示にしています。", KAN)],
+        form: FORMS.survivor[ai], basis: "亡くなった日の翌日から" });
+      rows.push(survRow);
+      var frefs = T.ref5 ? [{ id: "ref5", label: ref5label, expiry: ext(death.serial, 5) }] : [];
+      rows.push(mkRow({ id: "funeral", label: "葬祭料等（葬祭給付）", period: T.main + "年", start: death.serial + 1, expiry: ext(death.serial, T.main), refs: frefs, notes: termNotes(), form: FORMS.funeral[ai], basis: "亡くなった日の翌日から" }));
+      rowsSp.push(mkRow({ id: "survivor-special", group: "special", label: "遺族特別支給金（遺族特別年金・一時金）", period: "5年", start: death.serial + 1, expiry: expiryFromEvent(death.serial, 5, 0), notes: [], form: FORMS.survivor[ai] + "（同じ請求書）", basis: "亡くなった日の翌日から" }));
+    }
+
+    /* 介護 */
+    var care = inp.care || [];
+    for (var ci = 0; ci < care.length; ci++) {
+      var ym = parseYearMonth(care[ci]);
+      if (!ym.ok) { if (!ym.empty) errors.push({ field: "care-" + ci, error: ym.error, fix: ym.fix }); continue; }
+      var S = ser(ym.y, ym.m + 1, 1);
+      var altE = expiryFromEvent(S, T.main, 0), mainE = expiryFromStart(S, T.main * 12);
+      var crefs = [{ id: "care-alt", label: "翌月1日を数えに入れない解釈", expiry: altE }];
+      if (T.ref5) crefs.push({ id: "ref5", label: ref5label, expiry: expiryFromStart(S, 60) });
+      var cn = [N("care-day1", "介護は「介護を受けた月の翌月1日から」数えます。1日を数えに入れる解釈で、" + T.main + "年後の同月末日を主表示にしました。1日を数えに入れない解釈では" + fmtJa(altE) + "です。", KAN)].concat(termNotes());
+      rows.push(mkRow({ id: "care-" + ci, label: "介護（補償）等給付（" + ym.y + "年" + ym.m + "月分）", period: T.main + "年", start: S, expiry: mainE, refs: crefs, notes: cn, form: FORMS.care[ai], basis: "介護を受けた月の翌月1日から" }));
+    }
+
+    /* 二次健診 */
+    var cd = D("checkupDate", inp.checkupDate), ck = D("checkupKnown", inp.checkupKnown), perRow = null;
+    if (cd) {
+      perRow = mkRow({ id: "checkup-period", label: "二次健康診断等給付（請求期間）", period: "3か月", start: cd.serial + 1, expiry: expiryFromEvent(cd.serial, 0, 3), lapsedText: "請求期間経過（やむを得ない理由の例外あり）",
+        notes: [N("checkup-exception", "請求期間（一次健診を受けた日から3か月）を過ぎても、天災などやむを得ない理由があれば請求できる場合があります。該当するかは労働局が判断します。", KAN_BUREAU)],
+        form: FORMS.checkup[0], office: "病院・診療所を経て所轄都道府県労働局長", basis: "一次健診を受けた日の翌日から" });
+      rows.push(perRow);
+    }
+    if (ck) {
+      var kn = candidate ? [N("checkup-no5y", "二次健康診断等給付は、対象疾病でも5年にはなりません（2年のままです）。")] : [];
+      rows.push(mkRow({ id: "checkup-limit", label: "二次健康診断等給付（時効）", period: "2年", start: ck.serial + 1, expiry: expiryFromEvent(ck.serial, 2, 0), notes: kn, noNearest: !!(perRow && perRow.remain < 0),
+        form: FORMS.checkup[0], office: "病院・診療所を経て所轄都道府県労働局長", basis: "結果を知り得る日の翌日から" }));
+    }
+
+    /* 不服申立 */
+    var dn = D("denial", inp.denial), rv = D("reviewSent", inp.reviewSent);
+    var appealNote = N("appeal-post", "郵送で出した場合は、送付に要した日数が数えられません（労働保険審査官及び労働保険審査会法8条2項）。正当な理由を示せるときは、期間後でも認められる例外があります。", KAN_APPEAL);
+    if (dn) rowsAp.push(mkRow({ id: "appeal-1", group: "appeal", label: "審査請求（不支給などの決定への不服）", period: "3か月", start: dn.serial + 1, expiry: expiryFromEvent(dn.serial, 0, 3), notes: [appealNote],
+      lapsedText: "期間経過（正当な理由の例外あり）", form: "審査請求書", office: "労働局 労働保険審査官（監督署経由も可）", basis: "決定を知った日の翌日から", holidayConfirm: KAN_APPEAL }));
+    if (rv) rowsAp.push(mkRow({ id: "appeal-2", group: "appeal", label: "再審査請求", period: "2か月", start: rv.serial + 1, expiry: expiryFromEvent(rv.serial, 0, 2), notes: [appealNote],
+      lapsedText: "期間経過（正当な理由の例外あり）", form: "再審査請求書", office: "労働保険審査会", basis: "決定書の謄本が送られた日の翌日から", holidayConfirm: KAN_APPEAL }));
+
+    rows = rows.concat(rowsSp, rowsAp);
+
+    var nearest = null;
+    rows.forEach(function (r) { if (r.expiry != null && r.remain >= 0 && !r.noNearest && (!nearest || r.expiry < nearest.expiry)) nearest = r; });
+
+    var extras = [];
+    if (ai === 1 && (rows.length || leave)) extras.push({ id: "jibaiseki", label: "自賠責保険の被害者請求", text: "通勤災害が交通事故のときは、自動車損害賠償保障法19条の被害者請求（損害と加害者を知った時から3年）が別にあります。このツールでは計算しません。" });
+    if (cat === "asbestos" && death && death.serial <= ser(2026, 3, 26) && survRow && (survRow.status === "expired" || survRow.status === "possible")) {
+      var dl = ser(2032, 3, 27);
+      extras.push({ id: "special-survivor", label: "特別遺族給付金（石綿救済法）", deadline: toIso(dl), remain: dl - today,
+        text: "2026年3月26日以前に亡くなり、労災の遺族補償給付が時効（5年）で消滅した遺族は、特別遺族給付金を請求できる場合があります。請求期限は2032年3月27日です。対象になるかは厚生労働省のページや監督署で確認してください。" });
+    }
+
+    if (!rows.length && !leave && !errors.length) return { ok: false, empty: true };
+    return { ok: true, today: td.iso, rows: rows, leave: leave, nearest: nearest, extras: extras, errors: errors, term: T };
+  }
+
+  function makeCopyText(r) {
+    if (!r || !r.ok) return "";
+    var L = ["【労災保険 請求期限・時効の目安】基準日：" + fmtJa(r.today).replace(/（.）/, "")];
+    if (r.nearest) L.push("最も近い満了日：" + fmtJa(r.nearest.expiry) + "（" + r.nearest.label + "・" + (r.nearest.remain === 0 ? "当日" : "残り" + r.nearest.remain + "日") + "）");
+    var conf = {};
+    function addNotes(arr) { (arr || []).forEach(function (n) { if (n.confirm) L.push("　要確認：" + n.text + "（確認先：" + n.confirm + "）"); }); }
+    r.rows.forEach(function (x) {
+      if (x.expiry == null) { L.push("・" + x.label + "：" + STATUS_TEXT[x.status]); addNotes(x.notes); return; }
+      var st = x.status === "lapsed" && x.lapsedText ? x.lapsedText : STATUS_TEXT[x.status];
+      L.push("・" + x.label + "：満了 " + fmtJa(x.expiry) + "（" + (x.remain >= 0 ? (x.remain === 0 ? "当日" : "残り" + x.remain + "日") : Math.abs(x.remain) + "日経過") + "）" + st);
+      x.refs.forEach(function (q) { L.push("　参考：" + q.label + " " + fmtJa(q.expiry)); });
+      if (x.holidayAlt) L.push("　参考：休日を除くと " + fmtJa(x.holidayAlt));
+      addNotes(x.notes);
+    });
+    if (r.leave) {
+      var l = r.leave;
+      L.push("休業：給付対象" + l.benefitCount + "日（待期" + l.waitCount + "日）／時効済み" + l.expired + "日／請求可能" + l.alive + "日" + (l.oldestAlive ? "／請求できる最古日 " + fmtJa(l.oldestAlive) : ""));
+    }
+    r.extras.forEach(function (e) { L.push("・" + e.label + "：" + e.text); });
+    L.push("※ 目安です。最終的な判断は所轄労働基準監督署に確認してください。");
+    return L.join("\n");
+  }
+
+  return {
+    CONFIG: CONFIG, STATUS_TEXT: STATUS_TEXT, parseDate: parseDate, parseYearMonth: parseYearMonth, toIso: toIso, fmtJa: fmtJa,
+    expiryFromStart: expiryFromStart, expiryFromEvent: expiryFromEvent, isOpenDay: isOpenDay, rollToOpenDay: rollToOpenDay, holidayCovered: holidayCovered,
+    judge: judge, makeCopyText: makeCopyText
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "workers-compensation-claim-deadline-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var STATIC = ["onset", "diagnosis", "cure", "death", "lossDate", "sickDate", "leaveStart", "leaveEnd", "leaveFirstPay", "denial", "reviewSent", "checkupDate", "checkupKnown", "today"];
+  var state = { medical: [{ paid: "", refund: "" }], care: [""] };
+  var last = null;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function localToday() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+
+  /* ---- 行の描画（療養の費用・介護） ---- */
+  function renderMedical() {
+    var h = "";
+    state.medical.forEach(function (m, i) {
+      h += '<div class="multi"><div class="grid2">' +
+        '<div class="field"><label for="f-medical-' + i + '-paid">療養の費用：支出した日（支払いが確定した日）</label>' +
+        '<input id="f-medical-' + i + '-paid" data-med="' + i + '" data-f="paid" type="text" inputmode="text" autocomplete="off" placeholder="例：2025-06-20" value="' + esc(m.paid) + '" aria-describedby="e-medical-' + i + '-paid">' +
+        '<p class="err" id="e-medical-' + i + '-paid" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="f-medical-' + i + '-refund">健保などからの返還通知があった日（任意）</label>' +
+        '<input id="f-medical-' + i + '-refund" data-med="' + i + '" data-f="refund" type="text" inputmode="text" autocomplete="off" placeholder="切り替えた場合だけ" value="' + esc(m.refund) + '" aria-describedby="e-medical-' + i + '-refund">' +
+        '<p class="err" id="e-medical-' + i + '-refund" role="alert" hidden></p></div></div>' +
+        (state.medical.length > 1 ? '<button type="button" class="btn sub" data-rm-med="' + i + '">この行を削除</button>' : "") + "</div>";
+    });
+    $("medical-list").innerHTML = h;
+  }
+  function renderCare() {
+    var h = "";
+    state.care.forEach(function (v, i) {
+      h += '<div class="multi"><div class="field"><label for="f-care-' + i + '">介護を受けた月' + (state.care.length > 1 ? "（" + (i + 1) + "）" : "") + '</label>' +
+        '<input id="f-care-' + i + '" data-care="' + i + '" type="text" inputmode="text" autocomplete="off" placeholder="例：2025-07" value="' + esc(v) + '" aria-describedby="e-care-' + i + '">' +
+        '<p class="err" id="e-care-' + i + '" role="alert" hidden></p></div>' +
+        (state.care.length > 1 ? '<button type="button" class="btn sub" data-rm-care="' + i + '">この行を削除</button>' : "") + "</div>";
+    });
+    $("care-list").innerHTML = h;
+  }
+
+  /* ---- 入力の集め方と保存 ---- */
+  function gather() {
+    var o = { accidentType: $("accident").value, category: $("category").value, medical: state.medical.slice(), care: state.care.slice(), sickPension: $("sickPension").checked,
+      settings: { ordinancePublished: $("ordPublished").checked } };
+    STATIC.forEach(function (k) { o[k] = $("f-" + k).value; });
+    return o;
+  }
+  function save() {
+    try {
+      var o = gather();
+      delete o.today;
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      if (v.accidentType) $("accident").value = v.accidentType;
+      if (v.category) $("category").value = v.category;
+      STATIC.forEach(function (k) { if (k !== "today" && typeof v[k] === "string") $("f-" + k).value = v[k]; });
+      if (Array.isArray(v.medical) && v.medical.length) state.medical = v.medical.slice(0, 20).map(function (m) { return { paid: String(m.paid || ""), refund: String(m.refund || "") }; });
+      if (Array.isArray(v.care) && v.care.length) state.care = v.care.slice(0, 24).map(String);
+      $("sickPension").checked = !!v.sickPension;
+      $("ordPublished").checked = !!(v.settings && v.settings.ordinancePublished);
+    } catch (e) {}
+  }
+
+  /* ---- 結果の描画 ---- */
+  function remainText(x) {
+    if (x.remain == null) return "—";
+    if (x.remain === 0) return "残り0日（当日）";
+    return x.remain > 0 ? "残り" + x.remain + "日" : Math.abs(x.remain) + "日経過";
+  }
+  function notesHtml(notes) {
+    if (!notes || !notes.length) return "";
+    return '<ul class="notes">' + notes.map(function (n) {
+      return "<li>" + esc(n.text) + (n.confirm ? '<span class="who">確認先：' + esc(n.confirm) + "</span>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function badge(x) {
+    var t = x.status === "lapsed" && x.lapsedText ? x.lapsedText : C.STATUS_TEXT[x.status];
+    var m = /^(.*?)(（[^）]*）)$/.exec(t);
+    return '<span class="badge">' + (m ? esc(m[1]) + '<span class="nw">' + esc(m[2]) + "</span>" : esc(t)) + "</span>";
+  }
+  function rowHtml(x) {
+    var h = '<tbody class="item st-' + x.status + (x.notes.length ? "" : " nodetail") + '"><tr class="main">';
+    h += '<td class="c-name"><span class="nm">' + esc(x.label) + "</span>" +
+      (x.form || x.office ? '<span class="small">' + (x.form ? "様式 " + esc(x.form) + "／" : "") + "提出先：" + esc(x.office) + "</span>" : "") + "</td>";
+    h += '<td data-l="期間・起算">' + esc(x.period) + (x.start ? '<span class="small">起算日 <span class="nw">' + esc(C.fmtJa(x.start)) + "</span></span>" : (x.basis ? '<span class="small">' + esc(x.basis) + "</span>" : "")) + "</td>";
+    var d = x.expiry ? '<span class="xd nw">' + esc(C.fmtJa(x.expiry)) + "</span>" : "—";
+    x.refs.forEach(function (q) { d += '<span class="ref">参考：' + esc(q.label) + " " + esc(C.fmtJa(q.expiry)) + "</span>"; });
+    if (x.holidayAlt) d += '<span class="ref">参考：休日を除くと ' + esc(C.fmtJa(x.holidayAlt)) + "</span>";
+    h += '<td data-l="満了日">' + d + "</td>";
+    h += '<td data-l="残り日数"><span class="rem">' + esc(remainText(x)) + "</span></td>";
+    h += '<td data-l="状態">' + badge(x) + "</td></tr>";
+    if (x.notes.length) h += '<tr class="detail"><td colspan="5">' + notesHtml(x.notes) + "</td></tr>";
+    return h + "</tbody>";
+  }
+  function statHtml(cls, b, s) { return '<div class="stat ' + cls + '"><b>' + esc(b) + "</b><span>" + esc(s) + "</span></div>"; }
+  function leaveHtml(r) {
+    var l = r.leave, lr = r.rows.filter(function (x) { return x.id === "leave"; })[0];
+    var h = '<div class="lcard"><h3>休業（補償）等給付：日ごとの時効</h3>';
+    h += '<p class="small" style="margin:0">休業 ' + esc(C.fmtJa(l.startIso)) + " 〜 " + esc(C.fmtJa(l.endIso)) + "（" + l.total + "日）。待期 " + l.waitCount + "日（" +
+      (l.waitDates.length ? esc(l.waitDates.map(function (d) { return C.fmtJa(d); }).join("・")) + "は労災の休業給付の対象外" : "なし") + "）。</p>";
+    if (l.allWait) {
+      h += '<p>休業日がすべて待期（3日以内）のため、休業給付の対象になる日はまだありません。4日目以降の休業が続いた場合に日ごとの時効を出します。</p></div>';
+      return h;
+    }
+    h += '<div class="stats">' +
+      statHtml("", l.oldestAlive ? C.fmtJa(l.oldestAlive) : "なし", "請求できる最も古い日") +
+      statHtml("gray", l.expired + "日", "時効済みの日数") +
+      statHtml("", l.alive + "日", "請求できる日数") +
+      statHtml(lr && lr.status === "soon" ? "soon" : "", l.nextExpiry ? C.fmtJa(l.nextExpiry) : "—", "次に時効になる日" + (l.nextExpiryCount > 1 ? "（" + l.nextExpiryCount + "日分）" : "")) + "</div>";
+    if (l.oldestAlive) h += '<p class="small">給付の対象は ' + esc(C.fmtJa(l.firstBenefitDate)) + " から " + l.benefitCount + "日分です。日ごとに" + l.years + "年で時効になります。</p>";
+    if (l.ref) {
+      h += '<div class="lref"><b>参考：施行日以後・対象疾病と判断された場合（5年）</b><br>時効済み ' + l.ref.expired + "日／請求できる " + l.ref.alive + "日" +
+        (l.ref.oldestAlive ? "／請求できる最古日 " + esc(C.fmtJa(l.ref.oldestAlive)) : "") + (l.ref.nextExpiry ? "／次の時効 " + esc(C.fmtJa(l.ref.nextExpiry)) : "") + "</div>";
+    }
+    if (lr) h += notesHtml(lr.notes);
+    return h + "</div>";
+  }
+  function render() {
+    var el = $("result");
+    var r = C.judge(gather());
+    last = r;
+    // エラー表示
+    var all = document.querySelectorAll(".err[id^='e-']");
+    for (var i = 0; i < all.length; i++) { all[i].hidden = true; all[i].textContent = ""; }
+    var inv = document.querySelectorAll("input[aria-invalid]");
+    for (var j = 0; j < inv.length; j++) inv[j].removeAttribute("aria-invalid");
+    var errs = r.errors || (r.field ? [{ field: r.field, error: r.error, fix: r.fix }] : []);
+    errs.forEach(function (e) {
+      var p = $("e-" + e.field), inp = $("f-" + e.field);
+      if (p) { p.textContent = e.error + e.fix; p.hidden = false; }
+      if (inp) inp.setAttribute("aria-invalid", "true");
+    });
+    $("dx-wrap").hidden = !(["brain-heart", "mental", "asbestos"].indexOf($("category").value) >= 0);
+    $("ord-info").textContent = "設定の更新日：" + C.CONFIG.updated + "。省令は" + (C.CONFIG.ordinancePublished ? "公布済み" : "未公布（案）") + "です。公布されたらここをオンにすると、2027年4月以後に生じた対象疾病を5年で計算します。範囲（案）：" +
+      Object.keys(C.CONFIG.ranges).map(function (k) { return C.CONFIG.ranges[k]; }).join("／");
+    if (!r.ok) {
+      el.innerHTML = r.empty ? '<div class="sum none"><div class="lab">最も近い満了日</div><div class="who">給付に当てはまる日付を入れると、ここに結果が出ます。</div></div>' : "";
+      save();
+      return;
+    }
+    var h = "";
+    if (r.nearest) {
+      var n = r.nearest, soon = n.remain <= 30;
+      h += '<div class="sum' + (soon ? " soon" : "") + '"><div class="lab">最も近い満了日（' + esc(C.fmtJa(r.today)) + " 時点）</div><div class=\"date\">" + esc(C.fmtJa(n.expiry)) + '</div><div class="remain">' +
+        (n.remain === 0 ? "今日が満了日（残り0日）" : "あと" + n.remain + "日") + '</div><div class="who">' + esc(n.label) + "</div></div>";
+    } else {
+      h += '<div class="sum none"><div class="lab">最も近い満了日</div><div class="who">' + (r.rows.length ? "期限内の項目はありません（時効済み・請求期間経過、または期限のない項目だけです）。下の一覧で確認してください。" : "期限を出せる項目がまだありません。休業の対象になる日（4日目以降）や、ほかの給付の日付を入れてください。") + "</div></div>";
+    }
+    h += '<p class="assume">満了日までに所轄労働基準監督署へ請求書が届く前提で表示しています。休日にかかる場合は主表示を繰り延べず、参考として別に出します。</p>';
+    if (r.rows.length) {
+      h += '<div class="tools"><button type="button" class="btn" id="copy">結果をコピー</button></div>';
+      h += '<table class="rt"><thead><tr><th>給付</th><th>期間・起算</th><th>満了日</th><th>残り日数</th><th>状態</th></tr></thead>' + r.rows.map(rowHtml).join("") + "</table>";
+    } else if (r.leave && !r.leave.allWait) {
+      h += '<div class="tools"><button type="button" class="btn" id="copy">結果をコピー</button></div>';
+    }
+    if (r.leave) h += leaveHtml(r);
+    r.extras.forEach(function (e) { h += '<div class="extra"><b>' + esc(e.label) + (e.deadline ? "：期限 " + esc(C.fmtJa(e.deadline)) + (e.remain >= 0 ? "（残り" + e.remain + "日）" : "（期限経過）") : "") + "</b>" + esc(e.text) + "</div>"; });
+    el.innerHTML = h;
+    save();
+  }
+
+  /* ---- イベント ---- */
+  function readRows(t) {
+    if (t.hasAttribute("data-med")) state.medical[+t.getAttribute("data-med")][t.getAttribute("data-f")] = t.value;
+    else if (t.hasAttribute("data-care")) state.care[+t.getAttribute("data-care")] = t.value;
+  }
+  $("inputs").addEventListener("input", function (e) { readRows(e.target); render(); });
+  $("inputs").addEventListener("change", function (e) { readRows(e.target); render(); });
+  $("inputs").addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.id === "add-medical") { if (state.medical.length < 20) { state.medical.push({ paid: "", refund: "" }); renderMedical(); render(); } }
+    else if (t.id === "add-care") { if (state.care.length < 24) { state.care.push(""); renderCare(); render(); } }
+    else if (t.hasAttribute && t.hasAttribute("data-rm-med")) { state.medical.splice(+t.getAttribute("data-rm-med"), 1); renderMedical(); render(); }
+    else if (t.hasAttribute && t.hasAttribute("data-rm-care")) { state.care.splice(+t.getAttribute("data-rm-care"), 1); renderCare(); render(); }
+  });
+  $("result").addEventListener("click", function (e) {
+    if (e.target.id !== "copy") return;
+    var btn = e.target, text = C.makeCopyText(last);
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (x) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  load();
+  $("f-today").value = localToday();
+  renderMedical();
+  renderCare();
+  render();
+})();
+</script>
+</body>
+</html>
