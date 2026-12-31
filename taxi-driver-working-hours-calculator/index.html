@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>タクシー拘束時間の判定計算｜日勤288時間・隔勤262時間（無料）</title>
+<meta name="description" content="タクシー運転者の1か月分の始業・終業を入れるだけで、日勤（月288時間）と隔日勤務（月262時間・2回平均21時間）の拘束時間・休息期間を一括判定。月の残りと次回最速始業も分かります。">
+<link rel="canonical" href="https://nhonyx.com/taxi-driver-working-hours-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="タクシー拘束時間・休息期間の判定計算（改善基準告示）">
+<meta property="og:description" content="タクシー運転者の1か月分の始業・終業を入れるだけで、日勤（月288時間）と隔日勤務（月262時間・2回平均21時間）の拘束時間・休息期間を一括判定。月の残りと次回最速始業も分かります。">
+<meta property="og:url" content="https://nhonyx.com/taxi-driver-working-hours-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --caution: #8a5a00; --caution-bg: #fef3d6;
+    --confirm: #6b3fa0; --confirm-bg: #f1e8fb; --viol: #b3261e; --viol-bg: #fdecea; --unk: #4a525c; --unk-bg: #e4e8ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --caution: #fdd663; --caution-bg: #3a3118;
+      --confirm: #d0b4f5; --confirm-bg: #2f2240; --viol: #f28b82; --viol-bg: #3b1f1e; --unk: #a4acb6; --unk-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 25px; line-height: 1.35; margin: 8px 0 4px; text-wrap: balance; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card > h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  #set-details > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; list-style: none; }
+  #set-details > summary::-webkit-details-marker { display: none; }
+  #set-details > summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 8px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); }
+  #set-details[open] > summary::after { transform: rotate(225deg); }
+  .sum-h { display: inline; font-size: 18px; line-height: 1.4; margin: 0; color: var(--text); }
+  #set-details[open] > summary { margin-bottom: 12px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 4px; font-size: 15px; }
+  input[type="text"], input[type="date"], input[type="month"], input[type="datetime-local"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 8px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"], input[type="month"], input[type="datetime-local"] { padding-right: 14px; }
+  input::-webkit-calendar-picker-indicator { margin-left: 6px; margin-right: 0; cursor: pointer; }
+  .sel { position: relative; }
+  select { -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: ellipsis; cursor: pointer; }
+  .sel::after {
+    content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; margin-top: -7px;
+    border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); pointer-events: none;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 4px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid { display: grid; gap: 0 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .grid-past { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; }
+  .check input { width: 22px; height: 22px; flex: none; margin: 0; }
+  details.more { margin-top: 4px; }
+  summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent); }
+  .shift { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 4px; margin-bottom: 12px; background: var(--card); }
+  .shift-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .shift-head strong { font-size: 16px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.primary { background: var(--accent); color: var(--bg); font-weight: 700; }
+  .btn.quiet { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .mini { font: inherit; font-size: 14px; padding: 6px 12px; min-height: 36px; border-radius: 999px; cursor: pointer; border: 1px solid var(--line); background: var(--card); color: var(--sub); }
+  .row-actions { display: flex; gap: 8px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; line-height: 1; padding: 5px 10px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .s-ok { color: var(--ok); background: var(--ok-bg); }
+  .s-caution { color: var(--caution); background: var(--caution-bg); }
+  .s-confirm { color: var(--confirm); background: var(--confirm-bg); }
+  .s-violation { color: var(--viol); background: var(--viol-bg); }
+  .s-hold { color: var(--unk); background: var(--unk-bg); }
+  .summary { border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; border: 1px solid currentColor; }
+  .summary b { color: var(--text); }
+  .summary .big { font-size: 18px; font-weight: 700; color: var(--text); margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; line-height: 1.5; }
+  .summary .big .msg { flex: 1 1 12em; min-width: 0; }
+  .summary .counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .next-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-bottom: 14px; }
+  .next { background: var(--accent-weak); border-radius: 12px; padding: 14px 16px; }
+  .next .k { font-size: 14px; color: var(--sub); }
+  .next .v { font-size: 26px; font-weight: 700; line-height: 1.3; margin: 2px 0; overflow-wrap: anywhere; }
+  .next .n { font-size: 14px; color: var(--sub); line-height: 1.6; }
+  h3.sec { font-size: 17px; margin: 20px 0 8px; }
+  .meter { margin: 8px 0 22px; }
+  .meter .mt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: center; font-size: 15px; }
+  .bar { position: relative; height: 16px; background: var(--line); border-radius: 8px; margin: 6px 0 24px; }
+  .bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: var(--ok); min-width: 3px; }
+  .bar.b-confirm > i { background: var(--confirm); } .bar.b-violation > i { background: var(--viol); } .bar.b-hold > i { background: var(--unk); } .bar.b-caution > i { background: var(--caution); }
+  .bar.nolabel { margin-bottom: 10px; }
+  .bar .mk { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
+  .bar .ml { position: absolute; top: 20px; font-size: 12px; color: var(--sub); white-space: nowrap; }
+  .bar .ml.l { transform: translateX(-100%); padding-right: 4px; } .bar .ml.r { padding-left: 4px; }
+  .item { border-top: 1px solid var(--line); padding: 8px 0; display: grid; grid-template-columns: 9.5em 1fr; gap: 4px 10px; align-items: start; }
+  .item .nm { font-weight: 600; font-size: 14px; color: var(--sub); }
+  .item .tx { font-size: 15px; line-height: 1.65; min-width: 0; }
+  .item .tx .ct { display: block; font-size: 14px; color: var(--confirm); margin-top: 2px; }
+  .scard { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .scard-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-weight: 700; }
+  .confirm-list { margin: 0; padding: 0; list-style: none; }
+  .confirm-list li { border: 1px solid var(--confirm); background: var(--confirm-bg); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; font-size: 15px; line-height: 1.65; }
+  .confirm-list b { display: block; color: var(--confirm); }
+  .confirm-list .ct { display: block; font-size: 14px; color: var(--text); margin-top: 2px; font-weight: 600; }
+  .notes { margin: 8px 0 0; padding-left: 1.2em; font-size: 14px; color: var(--sub); line-height: 1.7; }
+  .resbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .shift.out { opacity: .72; border-style: dashed; }
+  .out-note { font-size: 14px; color: var(--sub); margin: 0 0 8px; }
+  .plan { background: var(--card); border: 1px dashed var(--line); border-radius: 12px; padding: 10px 14px; margin: 0 0 14px; font-size: 15px; }
+  .warns { margin: 4px 0 8px; padding-left: 1.2em; font-size: 14px; color: var(--caution); }
+  .item .tx .note { display: block; font-size: 13px; color: var(--sub); margin-top: 2px; line-height: 1.6; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .rel-list { margin: 8px 0; padding-left: 0; list-style: none; }
+  .rel-list li { margin: 0; }
+  .rel-list a { color: var(--accent); display: inline-block; padding: 11px 0; min-height: 44px; box-sizing: border-box; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .nw { white-space: nowrap; }
+  .text table th:first-child, .text table td:first-child { white-space: nowrap; }
+  .text th { background: var(--accent-weak); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 14px; }
+    .item { grid-template-columns: 1fr; }
+    .next .v { font-size: 24px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "タクシー拘束時間の判定計算｜日勤288時間・隔勤262時間（無料）", "description": "タクシー運転者の1か月分の始業・終業を入れるだけで、日勤（月288時間）と隔日勤務（月262時間・2回平均21時間）の拘束時間・休息期間を一括判定。月の残りと次回最速始業も分かります。", "url": "https://nhonyx.com/taxi-driver-working-hours-calculator/", "applicationCategory": "BusinessApplication", "operatingSystem": "Any", "inLanguage": "ja", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "月288時間をこえたら、すぐ基準超過ですか？", "acceptedAnswer": {"@type": "Answer", "text": "日勤だけの月は、288時間を1分でも超えると基準を超えます。車庫待ち等で労使協定がある場合は300時間までです。隔日勤務の月は262時間（協定で年6か月まで270時間）が上限で、日勤と混在する月は262時間で判定します。"}}, {"@type": "Question", "name": "隔日勤務の「21時間」と「22時間」はどちらですか？", "acceptedAnswer": {"@type": "Answer", "text": "告示本文は、2暦日で22時間以内、かつ前後2回の平均で21時間以内です。Q&A問2-3には「上限21時間」という書き方があり、食い違いがあるため、このツールは告示本文で判定し、記載を並べて示します。平均は、前後どちらの組も合計42時間を超えた場合に基準超過です。"}}, {"@type": "Question", "name": "休息9時間と11時間は何が違いますか？", "acceptedAnswer": {"@type": "Answer", "text": "日勤は継続11時間以上を与えるよう努めることが基本（努力義務）で、9時間は下回ってはならない下限です。9時間でも基準超過にはなりませんが、「努力義務未達」と表示します。隔日勤務は24時間が基本、22時間が下限です。"}}, {"@type": "Question", "name": "14時間をこえる勤務は違反ですか？", "acceptedAnswer": {"@type": "Answer", "text": "最大は15時間です。14時間を超える回数はできるだけ少なくする努力義務があり、1週間に3回以内が目安です。超えても基準超過とは表示せず、「目安超過（努力義務）」として示します。"}}, {"@type": "Question", "name": "車庫待ちの勤務はどう判定しますか？", "acceptedAnswer": {"@type": "Answer", "text": "設定で「車庫待ち等に該当する」を選ぶと、日勤は休息20時間以上・拘束16時間超は月7回以内・18時間超は夜間仮眠4時間以上・1回24時間以内、隔日勤務は夜間仮眠4時間と協定回数（月7回以内）の要件を判定します。該当するかどうかは実態による判断のため、要確認として確認先を添えます。"}}]}</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>タクシー拘束時間・休息期間の判定計算（改善基準告示）</h1>
+  <p class="lead">1か月分の始業・終業を入れるだけで、日勤（月288時間・1日13/15時間・休息9/11時間）と隔日勤務（月262/270時間・2暦日22時間・前後2回平均21時間・休息22/24時間）を一括判定し、月の残り時間と次回最速の始業を逆算します。</p>
+
+  <section class="card" aria-labelledby="set-heading">
+    <details id="set-details">
+    <summary><h2 id="set-heading" class="sum-h">1. 設定（対象月・起算日・協定・車庫待ち等）</h2></summary>
+    <div class="grid">
+      <div class="field">
+        <label for="targetMonth">対象月</label>
+        <input id="targetMonth" type="month" aria-describedby="set-hint">
+      </div>
+      <div class="field">
+        <label for="monthStartDay">月の起算日</label>
+        <div class="sel"><select id="monthStartDay"></select></div>
+      </div>
+      <div class="field">
+        <label for="weekStart">週の起算曜日（14時間超の目安用）</label>
+        <div class="sel"><select id="weekStart"></select></div>
+      </div>
+      <div class="field">
+        <label for="defaultType">新しい勤務の既定の形態</label>
+        <div class="sel"><select id="defaultType"><option value="day">日勤</option><option value="kakkin">隔日勤務</option></select></div>
+      </div>
+      <div class="field">
+        <label for="planH">予定の1回の拘束（任意）</label>
+        <input id="planH" type="text" inputmode="text" autocomplete="off" placeholder="例：13:00">
+      </div>
+    </div>
+    <p class="hint" id="set-hint">対象月を空にすると、始業が最も多い月で計算します。月の起算日は、就業規則・勤務割表で定めた日です（29〜31日は月末に丸めます）。予定の1回の拘束は、月の残りで「あと何回入れられるか」を出す時に使います（空なら日勤13:00・隔日勤務21:00）。</p>
+    <p class="err" id="set-err" role="alert" hidden></p>
+    <label class="check"><input type="checkbox" id="agree270"> 隔日勤務の270時間協定あり（地域的事情などで、年6か月まで）</label>
+    <div class="field">
+      <label for="months270">この月を含む、年の270時間延長月数（任意）</label>
+      <input id="months270" type="text" inputmode="numeric" autocomplete="off" placeholder="例：3">
+    </div>
+    <label class="check"><input type="checkbox" id="garage"> 車庫待ち等に該当する（会社・労基署で確認済み）</label>
+    <div class="grid">
+      <label class="check"><input type="checkbox" id="garageDay300"> 車庫待ち等の日勤：300時間協定あり</label>
+      <label class="check"><input type="checkbox" id="garage270"> 車庫待ち等の隔日勤務：270時間協定あり</label>
+      <div class="field">
+        <label for="garageCount">隔日勤務の協定回数（22時間超と平均21時間超の合計、月7回以内）</label>
+        <div class="sel"><select id="garageCount"></select></div>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="individual"> 個人タクシー事業者本人（参考表示）</label>
+    <label class="check"><input type="checkbox" id="welfare"> 福祉輸送限定（介護タクシー）</label>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="shift-heading">
+    <h2 id="shift-heading">2. 勤務リスト（始業から終業まで）</h2>
+    <div class="toolbar">
+      <button type="button" class="btn primary" id="btn-add">＋ 勤務を追加</button>
+      <button type="button" class="btn quiet" id="btn-clear">すべて消す</button>
+    </div>
+    <details class="more" id="ex-details">
+      <summary id="ex-summary">入力例を試す（5種類）</summary>
+      <div class="toolbar">
+        <button type="button" class="btn" id="btn-ex1">日勤の例</button>
+        <button type="button" class="btn" id="btn-ex2">隔日勤務の例</button>
+        <button type="button" class="btn" id="btn-ex3">月またぎ・前後未入力の例</button>
+        <button type="button" class="btn" id="btn-ex4">車庫待ち（日勤）の例</button>
+        <button type="button" class="btn" id="btn-ex5">車庫待ち（隔勤）の例</button>
+      </div>
+    </details>
+    <div id="shifts"></div>
+    <p class="hint">始業・終業は、点呼などを含めた拘束の始まりと終わりの時刻です（休憩・仮眠は引きません）。日をまたぐ勤務は、終業の日付を翌日にします。対象月の前月末・翌月初の勤務も入れると、休息と2回平均が確定します（対象月の外の勤務は判定せず、参照だけにします）。</p>
+  </section>
+
+  <section class="card" aria-labelledby="res-heading">
+    <h2 id="res-heading">3. 判定結果</h2>
+    <div id="out" aria-live="polite"><p class="hint">勤務の始業・終業を入れると、ここに結果が出ます。</p></div>
+    <div class="resbar"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「設定」で対象月・協定の有無・車庫待ち等の該当を選びます（空のままなら、勤務が最も多い月で、協定なしとして計算します）。</li>
+      <li>「勤務リスト」に、勤務ごとの始業・終業を入れ、日勤・隔日勤務・ハイヤーから形態を選びます。「勤務を追加」で行を増やし、「例」のボタンで入力例を試せます。</li>
+      <li>「判定結果」で、月の合計・上限・残り、次回最速の始業（下限と基本の2つ）、勤務ごとの判定を確かめます。要確認の点には確認先を添えています。</li>
+      <li>「結果をコピー」で、要確認の点と確認先も含めた文章をコピーできます。</li>
+    </ol>
+    <p>たとえば月曜 8:00〜21:00、火曜 6:00〜19:00 と入れると、月曜の1日の拘束は13時間に火曜の重なり2時間を足した15時間（上限ちょうどで適合）、休息は9時間（下限ちょうどで適合。11時間には届かないので努力義務未達）です。最後の勤務が 12/10 8:00〜23:00 なら、次回最速の始業は、休息9時間で 12/11 8:00、11時間で 12/11 10:00 です。隔日勤務で 12/10 8:00〜12/11 6:00（22時間）なら、次回最速は 12/12 4:00（休息22時間）と 6:00（休息24時間）です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>根拠は、改善基準告示（平成元年労働省告示第7号。令和4年厚生労働省告示第367号で改正、令和6年4月1日適用）の第2条（タクシー）です。時間はすべて分に直して比べ、丸めません。上限は「超えない」、休息は「下回らない」ので、ちょうどの時間は適合です。</p>
+    <table>
+      <tr><th>項目</th><th>日勤</th><th>隔日勤務</th></tr>
+      <tr><td>1か月の拘束時間</td><td>288時間以内（車庫待ち等は協定で300時間）</td><td>262時間以内（協定で年6か月まで270時間）</td></tr>
+      <tr><td>1日・2暦日</td><td>始業から24時間で13時間以内、最大15時間。14時間超は週3回以内が目安</td><td>2暦日で22時間以内、かつ前後の2回平均で21時間以内</td></tr>
+      <tr><td>休息期間</td><td>継続11時間以上が基本、9時間を下回らない</td><td>継続24時間以上が基本、22時間を下回らない</td></tr>
+    </table>
+    <p>拘束時間は始業から終業までで、休憩・仮眠・点呼の時間も引きません。日勤の1日は、翌日の始業が早まって24時間の中に入った分も前日に足します（月の合計では二重に数えません）。隔日勤務の2回平均は、前後どちらの組も合計42時間を超えた場合に基準超過とします。次回最速の始業は、最後の勤務の終業に休息の下限（9時間・22時間）と基本（11時間・24時間）を足して求めます。</p>
+    <p>日勤と隔日勤務が混在する月は、Q&amp;A（問2-2）の4要件（1か月262時間以内・日勤は15時間以内・日勤後に休息11時間以上・休日労働は2週に1回）で判定します。車庫待ち等の特例（日勤の15時間超、隔日勤務の2暦日24時間）と、予期し得ない事象で延びた時間の除外は、入力に応じて要件を判定し、該当性などは要確認として表示します。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この判定は拘束時間と休息期間だけです。時間外労働の上限（36協定）・休憩・賃金は判定しません。結果は目安で、実際の扱いは会社の運行管理者、都道府県労働局・労働基準監督署が判断します。</li>
+      <li>公式資料で食い違い・記載がない点は、断定せず「要確認」にします。隔日勤務の上限は、Q&amp;A問2-3の「21時間」の記載と告示本文（2暦日22時間＋2回平均21時間）が異なるため、告示本文で判定し、記載を並べて示します。</li>
+      <li>月をまたぐ勤務は、暦で按分した合計と、始業した月にまとめた合計の両方を出し、大きい方で判定します。2回平均で前後の勤務が未入力の場合は「判定保留」とし、前月末・翌月初の勤務を入れると確定します。</li>
+      <li>車庫待ち等・福祉輸送限定（介護タクシー）の該当性は自動判定しません。チェックに従って計算し、要確認として確認先を添えます。ハイヤーには数値基準が適用されないため判定せず、注記だけを出します。個人タクシー本人は参考表示です。</li>
+      <li>厚生労働省の遵守状況確認ソフトとは、月またぎ・週の起算・休息の努力義務の扱いなどで結果が異なる場合があります。</li>
+    </ul>
+    <p>出典：厚生労働省「自動車運転者の労働時間等の改善のための基準（改善基準告示）」、施行通達（基発1223第3号）、Q&amp;A（基発0331第49号）、Q&amp;A追補（基発0311第79号）、パンフレット「タクシー・ハイヤー運転者の労働時間等の改善基準のポイント」。</p>
+
+    <h2>よくある質問</h2>
+    <h3>月288時間をこえたら、すぐ基準超過ですか？</h3>
+    <p>日勤だけの月は、288時間を1分でも超えると基準を超えます。車庫待ち等で労使協定がある場合は300時間までです。隔日勤務の月は262時間（協定で年6か月まで270時間）が上限で、日勤と混在する月は262時間で判定します。</p>
+    <h3>隔日勤務の「21時間」と「22時間」はどちらですか？</h3>
+    <p>告示本文は、2暦日で22時間以内、かつ前後2回の平均で21時間以内です。Q&amp;A問2-3には「上限21時間」という書き方があり、食い違いがあるため、このツールは告示本文で判定し、記載を並べて示します。平均は、前後どちらの組も合計42時間を超えた場合に基準超過です。</p>
+    <h3>休息9時間と11時間は何が違いますか？</h3>
+    <p>日勤は継続11時間以上を与えるよう努めることが基本（努力義務）で、9時間は下回ってはならない下限です。9時間でも基準超過にはなりませんが、「努力義務未達」と表示します。隔日勤務は24時間が基本、22時間が下限です。</p>
+    <h3>14時間をこえる勤務は違反ですか？</h3>
+    <p>最大は15時間です。14時間を超える回数はできるだけ少なくする努力義務があり、1週間に3回以内が目安です。超えても基準超過とは表示せず、「目安超過（努力義務）」として示します。</p>
+    <h3>車庫待ちの勤務はどう判定しますか？</h3>
+    <p>設定で「車庫待ち等に該当する」を選ぶと、日勤は休息20時間以上・拘束16時間超は月7回以内・18時間超は夜間仮眠4時間以上・1回24時間以内、隔日勤務は夜間仮眠4時間と協定回数（月7回以内）の要件を判定します。該当するかどうかは実態による判断のため、要確認として確認先を添えます。</p>
+
+    <!-- related-tools:start -->
+    <h2>関連ツール</h2>
+    <ul class="rel-list">
+      <li><a href="/truck-driver-working-hours-calculator/">トラック運転者の改善基準告示 計算（拘束時間・休息・月284時間の残り）</a></li>
+      <li><a href="/bus-driver-working-hours-calculator/">バス運転者の改善基準告示 計算（拘束時間・休息・月281時間の残り）</a></li>
+      <li><a href="/care-taxi-permit-funds-calculator/">介護タクシー開業 必要自己資金・所要資金計算</a></li>
+      <li><a href="/designated-driver-certification-calculator/">運転代行 認定要件計算（保険不足額・管理者人数・申請期限）</a></li>
+    </ul>
+    <!-- related-tools:end -->
+
+    <!-- source-links:start -->
+    <h2>出典・公式情報</h2>
+    <ul class="rel-list">
+      <li><a href="https://driver-roudou-jikan.mhlw.go.jp/taxi/notice" target="_blank" rel="noopener noreferrer">ハイヤー・タクシー運転者の改善基準告示（厚生労働省 ポータルサイト）</a></li>
+      <li><a href="https://driver-roudou-jikan.mhlw.go.jp/pdf/ltxt-taxi.pdf" target="_blank" rel="noopener noreferrer">タクシー・ハイヤー運転者の労働時間等の改善基準のポイント（厚生労働省 パンフレット・PDF）</a></li>
+      <li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/gyosyu/roudoujouken05" target="_blank" rel="noopener noreferrer">自動車運転者の労働時間等の改善のための基準（改善基準告示）（厚生労働省）</a></li>
+    </ul>
+    <!-- source-links:end -->
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var DAY = 1440;
+  var CT_ALL = "会社の運行管理者、都道府県労働局・労働基準監督署";
+  var CT_LABOR = "都道府県労働局・労働基準監督署";
+  var STATUS_LABEL = { ok: "適合", caution: "努力義務未達", hold: "判定保留", confirm: "要確認", violation: "基準超過" };
+  var ORDER = { ok: 0, caution: 1, hold: 2, confirm: 3, violation: 4 };
+  var Q23 = "Q&A問2-3は「隔日勤務の拘束時間の上限（21時間）」と書いていますが、告示本文は「2暦日22時間以内かつ2回平均21時間以内」です。このツールは告示本文で判定しています。";
+
+  function worst(list) {
+    var w = "ok";
+    list.forEach(function (x) { if (x && ORDER[x] > ORDER[w]) w = x; });
+    return w;
+  }
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s;
+  }
+  function blank(s) { return norm(s).trim() === ""; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function truthy(v) { return v === true || v === "1" || v === "true" || v === 1; }
+
+  /* ---------- 日付（通し日数。Date は使わない） ---------- */
+  function daysFromCivil(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function civilFromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp < 10 ? mp + 3 : mp - 9;
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function dateErr(y, m, d) {
+    if (y < 1970 || y > 2100) return { ok: false, error: "年は1970〜2100の範囲で入力してください。", fix: "年を確かめてください。" };
+    if (m < 1 || m > 12) return { ok: false, error: m + "月はありません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > daysInMonth(y, m)) {
+      var why = (m === 2 && d === 29) ? y + "年はうるう年ではありません。" : y + "年" + m + "月に" + d + "日は存在しません。";
+      return { ok: false, error: why, fix: "日付を確かめてください（" + y + "年" + m + "月は" + daysInMonth(y, m) + "日までです）。" };
+    }
+    return null;
+  }
+  function parseDateTime(s) {
+    s = norm(s).trim();
+    if (s === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?(?:[T\s]+(\d{1,2})[:時](\d{1,2})分?)$/.exec(s);
+    if (!m) return { ok: false, error: "日時として読み取れません。", fix: "2026-12-01 08:00 のように入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3], hh = +m[4], mi = +m[5], e = dateErr(y, mo, d);
+    if (e) return e;
+    if (hh > 23 || mi > 59) return { ok: false, error: "時刻が正しくありません。", fix: "時は0〜23、分は0〜59で入力してください（24:00 は翌日の 0:00 と入力します）。" };
+    return { ok: true, min: daysFromCivil(y, mo, d) * DAY + hh * 60 + mi };
+  }
+  function formatDateTime(min) {
+    var d = Math.floor(min / DAY), r = min - d * DAY, c = civilFromDays(d);
+    return c.y + "-" + pad2(c.m) + "-" + pad2(c.d) + " " + pad2(Math.floor(r / 60)) + ":" + pad2(r % 60);
+  }
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  function dow(dayIdx) { return (((dayIdx + 4) % 7) + 7) % 7; }
+  function md(dayIdx) { var c = civilFromDays(dayIdx); return c.m + "/" + c.d + "（" + WD[dow(dayIdx)] + "）"; }
+  function fmtShort(min) {
+    var d = Math.floor(min / DAY), r = min - d * DAY;
+    return md(d) + " " + Math.floor(r / 60) + ":" + pad2(r % 60);
+  }
+
+  /* ---------- 時間 ---------- */
+  function parseDuration(s) {
+    s = norm(s).replace(/[\s,]/g, "");
+    if (s === "") return { ok: false, empty: true };
+    if (/^[-−‐]/.test(s)) return { ok: false, error: "負の数は使えません。", fix: "0以上で入力してください（例：8:30）。" };
+    var h, mi, m;
+    if ((m = /^(\d+):(\d{1,2})$/.exec(s))) { h = +m[1]; mi = +m[2]; if (mi > 59) return { ok: false, error: "分は0〜59で入力してください。", fix: "8:30 のように入力してください。" }; }
+    else if ((m = /^(\d+)時間(?:(\d+)分)?$/.exec(s))) { h = +m[1]; mi = m[2] ? +m[2] : 0; if (mi > 59) return { ok: false, error: "分は0〜59で入力してください。", fix: "8時間30分 のように入力してください。" }; }
+    else if ((m = /^(\d+)分$/.exec(s))) { h = 0; mi = +m[1]; }
+    else if (/^(\d+\.?\d*|\.\d+)$/.test(s)) { var tot = Math.round(Number(s) * 60); h = Math.floor(tot / 60); mi = tot % 60; }
+    else return { ok: false, error: "時間として読み取れません。", fix: "8:30 または 8.5 のように入力してください。" };
+    var min = h * 60 + mi;
+    if (min > 9999 * 60) return { ok: false, error: "大きすぎます。", fix: "9999時間以下で入力してください。" };
+    return { ok: true, min: min };
+  }
+  /** 分の入力。数字だけは「分」。60 でも 1:00 でもよい */
+  function parseMinutes(s) {
+    var t = norm(s).replace(/[\s,]/g, "");
+    if (t === "") return { ok: false, empty: true };
+    if (/^\d+$/.test(t)) {
+      var v = +t;
+      if (v > 2880) return { ok: false, error: "大きすぎます。", fix: "2880分（48時間）以下で入力してください。" };
+      return { ok: true, min: v };
+    }
+    if (/^[-−‐]/.test(t)) return { ok: false, error: "負の数は使えません。", fix: "0以上の分で入力してください（例：240）。" };
+    var d = parseDuration(t);
+    if (d.ok && d.min > 2880) return { ok: false, error: "大きすぎます。", fix: "2880分（48時間）以下で入力してください。" };
+    return d.ok || d.empty ? d : { ok: false, error: "分として読み取れません。", fix: "240 または 4:00 のように入力してください。" };
+  }
+  function formatDuration(min) { var m = Math.abs(min); return (min < 0 ? "-" : "") + Math.floor(m / 60) + ":" + pad2(m % 60); }
+  function fmtJa(min) {
+    var m = Math.abs(min), h = Math.floor(m / 60), r = m % 60;
+    return (min < 0 ? "-" : "") + h + "時間" + (r ? pad2(r) + "分" : "");
+  }
+  var fd = formatDuration;
+
+  /* ---------- 設定 ---------- */
+  function readSettings(set) {
+    var errors = [], v = {};
+    function bad(field, error, fix) { errors.push({ row: -1, field: field, error: error, fix: fix }); }
+    var tm = norm(set.targetMonth).trim();
+    v.ym = null;
+    if (tm !== "") {
+      var m = /^(\d{4})[-\/.年](\d{1,2})月?$/.exec(tm);
+      if (!m || +m[2] < 1 || +m[2] > 12 || +m[1] < 1970 || +m[1] > 2100) bad("targetMonth", "対象月が正しくありません。", "2026-12 のように、年と月（1〜12）で入力してください。");
+      else v.ym = { y: +m[1], m: +m[2] };
+    }
+    var sd = norm(set.monthStartDay).trim();
+    v.startDay = 1;
+    if (sd !== "") {
+      if (!/^\d+$/.test(sd) || +sd < 1 || +sd > 31) bad("monthStartDay", "月の起算日が正しくありません。", "1〜31 の整数で入力してください（29〜31日は月末に丸めます）。");
+      else v.startDay = +sd;
+    }
+    var ws = norm(set.weekStart).trim();
+    v.weekStart = 0;
+    if (ws !== "") {
+      if (!/^[0-6]$/.test(ws)) bad("weekStart", "週の起算曜日が正しくありません。", "日曜〜土曜から選んでください。");
+      else v.weekStart = +ws;
+    }
+    var m270 = norm(set.months270).trim();
+    v.months270 = null;
+    if (m270 !== "") {
+      if (!/^\d+$/.test(m270) || +m270 > 12) bad("months270", "年の延長月数が正しくありません。", "この月を含めて年に何か月、270時間まで延ばすか（0〜12の整数）を入力してください。");
+      else v.months270 = +m270;
+    }
+    var gc = norm(set.garageCount).trim();
+    v.garageCount = null;
+    if (gc !== "") {
+      if (!/^\d+$/.test(gc) || +gc > 7) bad("garageCount", "協定回数が正しくありません。", "車庫待ち等の隔日勤務の協定回数は0〜7回で入力してください（1か月7回以内）。");
+      else v.garageCount = +gc;
+    }
+    var ph = norm(set.planH).trim();
+    v.planH = null;
+    if (ph !== "") {
+      var pd = parseDuration(ph);
+      if (!pd.ok) bad("planH", "予定の拘束時間が正しくありません。", pd.fix || "8:30 または 13 のように入力してください。");
+      else if (pd.min <= 0 || pd.min > 2880) bad("planH", "予定の拘束時間が範囲外です。", "0より大きく48時間以内で入力してください（例：13:00）。");
+      else v.planH = pd.min;
+    }
+    ["agree270", "garage", "garageDay300", "garage270", "individual", "welfare"].forEach(function (k) { v[k] = truthy(set[k]); });
+    return { errors: errors, v: v };
+  }
+
+  /* ---------- 勤務の読み取り ---------- */
+  function normShifts(inShifts) {
+    var errors = [], list = [];
+    inShifts.forEach(function (s, row) {
+      var sb = blank(s.start), eb = blank(s.end);
+      if (sb && eb) return;
+      var ok = true;
+      function bad(field, error, fix) { errors.push({ row: row, field: field, error: error, fix: fix }); ok = false; }
+      var a = parseDateTime(s.start), b = parseDateTime(s.end);
+      if (sb) bad("start", "始業日時が未入力です。", "始業日時を入れてください。");
+      else if (!a.ok) bad("start", a.error, a.fix);
+      if (eb) bad("end", "終業日時が未入力です。", "終業日時を入れてください。");
+      else if (!b.ok) bad("end", b.error, b.fix);
+      var nap = { ok: true, min: 0 }, exc = { ok: true, min: 0 };
+      var np = parseMinutes(s.nap), ex = parseMinutes(s.exclude);
+      if (!np.empty) { if (np.ok) nap = np; else bad("nap", "夜間仮眠：" + np.error, np.fix); }
+      if (!ex.empty) { if (ex.ok) exc = ex; else bad("exclude", "予期し得ない事象：" + ex.error, ex.fix); }
+      if (ok) {
+        var K = b.min - a.min;
+        if (K <= 0) bad("end", "終業が始業以前です。", "終業は始業より後の日時にしてください。日をまたぐ場合は終業の日付を翌日にします。");
+        else if (K > 2880) bad("end", "1勤務が48時間を超えています。", "始業と終業の日付を確かめてください。");
+        else {
+          if (nap.min > K) bad("nap", "夜間仮眠が拘束時間を超えています。", "拘束時間（" + fd(K) + "）以内で入力してください。");
+          if (exc.min > K) bad("exclude", "除外する時間が拘束時間を超えています。", "拘束時間（" + fd(K) + "）以内で入力してください。");
+        }
+      }
+      if (!ok) return;
+      var K2 = b.min - a.min;
+      list.push({
+        row: row, type: s.type === "kakkin" || s.type === "hire" ? s.type : "day",
+        start: a.min, end: b.min, K: K2, nap: nap.min, exclude: exc.min, Kx: K2 - exc.min, holiday: truthy(s.holiday)
+      });
+    });
+    list.sort(function (p, q) { return p.start - q.start || p.row - q.row; });
+    for (var i = 1; i < list.length; i++) {
+      if (list[i].start < list[i - 1].end) {
+        errors.push({ row: list[i].row, field: "start", error: "勤務 " + (list[i - 1].row + 1) + " と重なっています。", fix: "始業を前の勤務の終業以降にするか、前の勤務の終業を直してください。" });
+      }
+    }
+    return { errors: errors, list: list };
+  }
+
+  /* ---------- 月の期間 ---------- */
+  function periodOf(y, m, sd) {
+    var a = daysFromCivil(y, m, Math.min(sd, daysInMonth(y, m)));
+    var y2 = m === 12 ? y + 1 : y, m2 = m === 12 ? 1 : m + 1;
+    var b = daysFromCivil(y2, m2, Math.min(sd, daysInMonth(y2, m2)));
+    return { start: a * DAY, end: b * DAY, ym: y + "-" + pad2(m), y: y, m: m };
+  }
+  function periodOfMinute(min, sd) {
+    var c = civilFromDays(Math.floor(min / DAY));
+    var p = periodOf(c.y, c.m, sd);
+    if (min < p.start) p = periodOf(c.m === 1 ? c.y - 1 : c.y, c.m === 1 ? 12 : c.m - 1, sd);
+    else if (min >= p.end) p = periodOf(c.m === 12 ? c.y + 1 : c.y, c.m === 12 ? 1 : c.m + 1, sd);
+    return p;
+  }
+  function overlap(a0, a1, b0, b1) { return Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)); }
+
+  /* ---------- 判定の本体 ---------- */
+  function judge(input) {
+    var rs = readSettings(input.settings || {});
+    var sh = normShifts(input.shifts || []);
+    var errors = sh.errors.concat(rs.errors);
+    if (errors.length) return { ok: false, errors: errors };
+    if (!sh.list.length) return { ok: false, empty: true };
+    var set = rs.v, all = sh.list;
+    var confirms = [], notes = [];
+    function addConfirm(what, reason, contact) { confirms.push({ what: what, reason: reason, contact: contact }); }
+
+    /* 期間 */
+    var period;
+    if (set.ym) period = periodOf(set.ym.y, set.ym.m, set.startDay);
+    else {
+      var cnt = {}, best = null;
+      all.forEach(function (s) { var p = periodOfMinute(s.start, set.startDay); cnt[p.ym] = cnt[p.ym] || { n: 0, p: p }; cnt[p.ym].n++; });
+      Object.keys(cnt).sort().forEach(function (k) { if (!best || cnt[k].n > best.n) best = cnt[k]; });
+      period = best.p;
+    }
+    var ps = period.start, pe = period.end;
+    all.forEach(function (s) { s.inPeriod = s.end > ps && s.start < pe; });
+    var core = all.filter(function (s) { return s.type !== "hire"; });
+    var inP = core.filter(function (s) { return s.inPeriod; });
+    var hasDay = inP.some(function (s) { return s.type === "day"; });
+    var hasKk = inP.some(function (s) { return s.type === "kakkin"; });
+    var kind = hasDay && hasKk ? "mixed" : hasDay ? "day" : hasKk ? "kakkin" : "none";
+    var garage = set.garage;
+
+    core.forEach(function (s, k) {
+      s.k = k;
+      s.next = core[k + 1] || null;
+      s.prev = core[k - 1] || null;
+      s.R = s.next ? s.next.start - s.end : null;
+    });
+
+    /* 日勤の1日（始業から24時間の枠。次の勤務が日勤でも隔勤でも、重複分は除外を引かずに足す） */
+    function dayWindow(s) {
+      var w1 = s.start + DAY, sum = s.Kx;
+      for (var j = s.k + 1; j < core.length && core[j].start < w1; j++) sum += Math.min(core[j].end, w1) - core[j].start;
+      return sum;
+    }
+    var cnt16 = 0;
+    core.forEach(function (s) {
+      if (s.type !== "day") return;
+      s.D = dayWindow(s);
+      s.rank16 = 0;
+      if (garage && s.inPeriod && s.D > 900 && s.D > 960) s.rank16 = ++cnt16;
+    });
+
+    /* 隔勤：通常判定 → 回数集計 → 特例の成否 → 再判定 */
+    var kks = core.filter(function (s) { return s.type === "kakkin"; });
+    kks.forEach(function (s, i) {
+      s.kp = kks[i - 1] || null; s.kn = kks[i + 1] || null;
+      s.P = s.kp ? s.kp.Kx : null; s.N = s.kn ? s.kn.Kx : null;
+      s.prevOver = s.P !== null && s.P + s.Kx > 2520;
+      s.nextOver = s.N !== null && s.Kx + s.N > 2520;
+      if (s.prevOver && s.nextOver) s.avgKind = "violation";
+      else if ((s.P === null && s.nextOver) || (s.N === null && s.prevOver)) s.avgKind = "hold";
+      else s.avgKind = "ok";
+    });
+    var kIn = kks.filter(function (s) { return s.inPeriod; });
+    var over22 = kIn.filter(function (s) { return s.Kx > 1320; }).length;
+    var cA = kIn.filter(function (s) { return s.avgKind === "violation"; }).length;
+    var cB = 0, cHold = kIn.filter(function (s) { return s.avgKind === "hold"; }).length;
+    kks.forEach(function (s) { if (s.kn && s.Kx + s.kn.Kx > 2520 && (s.inPeriod || s.kn.inPeriod)) cB++; });
+    var basisA = over22 + cA, basisB = over22 + cB, basis = Math.max(basisA, basisB);
+    var reqNap = kIn.filter(function (s) { return s.Kx > 1320; }).every(function (s) { return s.nap >= 240; });
+    var specialOK = garage && kIn.length > 0 && reqNap && set.garageCount !== null && set.garageCount <= 7 && basis <= set.garageCount;
+    var base270 = set.agree270 || (garage && set.garage270);
+
+    /* 勤務ごとの結果 */
+    var shifts = all.map(function (s) {
+      var o = { row: s.row, type: s.type, start: s.start, end: s.end, K: s.K, inPeriod: s.inPeriod, hire: s.type === "hire",
+        label: fmtShort(s.start) + " → " + fmtShort(s.end), day: null, rest: null, kk: null, over14: false, over14Week: null, consec14: false, warns: [], status: null };
+      if (s.type === "hire") return o;
+      s.out = o;
+      var sd = Math.floor(s.start / DAY), ed = Math.floor(s.end / DAY);
+      /* 勤務形態の警告（日付から自動推定はしない） */
+      if (s.type === "kakkin") {
+        if (s.K <= 900) o.warns.push("拘束が15時間以内の勤務です。22:00〜翌4:00のような単なる夜間勤務は原則日勤扱いです（隔日勤務に当たらず、日勤の基準が適用されます。Q&A問2-3）。勤務形態を確かめてください。");
+        else if (sd === ed) o.warns.push("始業と終業が同じ日です。2労働日を1つの勤務にまとめている場合は隔日勤務の規定を適用できます（Q&A問2-3-2）。同日内の勤務か確かめてください。");
+      } else if (s.K > 900 && sd !== ed) {
+        o.warns.push("拘束が15時間を超え、日をまたいでいます。2労働日をまとめた隔日勤務ではありませんか（Q&A問2-3）。");
+      }
+      var R = s.R;
+      /* 休息（日勤） */
+      if (s.type === "day") {
+        var D = s.D, d = { win: D, K: s.K, Kx: s.Kx, status: "ok", text: "", special: false };
+        var head = "1日（始業から24時間）の拘束は " + fd(D) + "。";
+        if (garage && D > 900) {
+          d.special = true;
+          var ng = [], pend = R === null;
+          if (D > 1440 || s.K > 1440) ng.push("1回の勤務の拘束が24時間を超えています");
+          if (!pend && R < 1200) ng.push("勤務終了後の休息が20時間未満です（特例は継続20時間以上）");
+          if (D > 1080 && s.nap < 240) ng.push("拘束が18時間を超えるのに夜間の仮眠が4時間未満です");
+          if (s.rank16 > 7) ng.push("拘束16時間超が月" + s.rank16 + "回目です（特例は月7回以内）");
+          if (ng.length) { d.status = "violation"; d.text = head + "最大拘束時間15時間を超えており、車庫待ち等の特例の要件を満たしていません：" + ng.join("／") + "。"; }
+          else if (cnt16 >= 8) { d.status = "confirm"; d.text = head + "車庫待ち等の特例として15時間を超えられる範囲ですが、この月は拘束16時間超が" + cnt16 + "回あり、特例（月7回以内）の要件不充足の可能性があります。適合とは断定していません。"; d.contact = CT_ALL; }
+          else if (pend) { d.status = "hold"; d.text = head + "車庫待ち等の特例で15時間を超えています。次の勤務が未入力のため、休息20時間以上の要件を確認できません。"; }
+          else d.text = head + "適合（車庫待ち等の特例：最大拘束15時間超。休息 " + fd(R) + "・拘束16時間超は月" + Math.min(cnt16, 7) + "/7回の範囲）。";
+        } else if (D > 900) { d.status = "violation"; d.text = head + "最大拘束時間15時間を超えています。"; }
+        else if (D > 780) d.text = head + "13時間を超えていますが、最大拘束時間15時間以内（延長の範囲）です。";
+        else d.text = head + "13時間以内です。";
+        o.day = d; o.over14 = D > 840;
+        /* 休息 */
+        var rr = { R: R, status: "ok", text: "" };
+        var mixed = kind === "mixed";
+        if (R === null) { rr.status = "hold"; rr.text = "次の勤務が入力されていないため、休息は判定保留です。翌月初などの次の勤務を追加すると確定します。"; }
+        else if (s.K > 900 && s.exclude > 0 && R < 660) { rr.status = "violation"; rr.text = "休息は " + fd(R) + "。予期し得ない事象を除く前の拘束が最大拘束時間15時間を超えているため、継続11時間以上が必要です。"; }
+        else if (R < 540) { rr.status = "violation"; rr.text = "休息は " + fd(R) + "。継続9時間を下回っています。"; }
+        else if (mixed && R < 660) { rr.status = "violation"; rr.text = "休息は " + fd(R) + "。日勤と隔日勤務が混在する月は、日勤の後に継続11時間以上の休息が必要です（混在月の要件③、Q&A問2-2）。"; }
+        else if (R < 660) { rr.status = "caution"; rr.text = "休息は " + fd(R) + "。継続9時間の下限は守っていますが、基本の11時間（努力義務）に届いていません。"; }
+        else rr.text = "休息は " + fd(R) + "。継続11時間以上です。";
+        o.rest = rr;
+      } else {
+        /* 隔日勤務 */
+        var T = s.Kx, lim2 = 1320, k = { T: T, P: s.P, N: s.N, special: false };
+        var inSpecial = specialOK && s.inPeriod;
+        var tdText = "2暦日の拘束は " + fd(T) + "。", tdSt = "ok";
+        if (T > 1440) { tdSt = "violation"; tdText += "特例の上限24時間も超えています。"; }
+        else if (T > lim2) {
+          if (inSpecial) { k.special = true; tdText += "22時間を超えていますが、車庫待ち等の特例（24時間以内・夜間仮眠4時間以上）で適合です。協定回数 " + set.garageCount + " 回のうち " + basis + " 回を使う計算です。"; }
+          else { tdSt = "violation"; tdText += "2暦日22時間を超えています。" + (garage ? "車庫待ち等の特例の要件（夜間仮眠・協定回数の合計）を満たしていないため通常の基準で判定しています。" : ""); }
+        } else tdText += "22時間以内です。";
+        k.twoDay = { status: tdSt, text: tdText, note: Q23 + "（確認先：" + CT_ALL + "）", contact: tdSt === "violation" ? "" : CT_ALL };
+        var av = s.avgKind, avSt = "ok", avText = "";
+        var pairTxt = (s.P !== null ? "前の隔日勤務との合計 " + fd(s.P + T) + (s.prevOver ? "（42時間超）" : "") : "前の隔日勤務は未入力") + "／" + (s.N !== null ? "次の隔日勤務との合計 " + fd(T + s.N) + (s.nextOver ? "（42時間超）" : "") : "次の隔日勤務は未入力");
+        if (av === "violation") {
+          if (inSpecial) { avSt = "ok"; avText = "前後どちらの2回平均も21時間を超えていますが、車庫待ち等の特例の回数（協定回数の範囲）に入るため適合です。（" + pairTxt + "）"; k.special = true; }
+          else { avSt = "violation"; avText = "前後どちらの2回平均も21時間（合計42時間）を超えています。（" + pairTxt + "）"; }
+        } else if (av === "hold") {
+          avSt = "hold"; avText = "前または次の隔日勤務が入力されていないため判定保留です（片側はすでに21時間超）。前月末・翌月初の勤務を勤務リストに追加すると確定します。（" + pairTxt + "）";
+        } else avText = (s.P === null && s.N === null ? "前後の隔日勤務がなく、平均の判定対象はありません。" : "前後の2回平均は、どちらかが21時間以内です（前後とも超えた場合のみ基準超過）。") + "（" + pairTxt + "）";
+        k.avg = { kind: av, status: avSt, text: avText, contact: avSt === "hold" ? CT_ALL : "" };
+        o.kk = k;
+        /* 2暦日の重複計上（次の隔勤が同じ2暦日の中に入るか） */
+        var winEnd = (Math.floor(s.start / DAY) + 2) * DAY;
+        if (s.next && s.next.start < winEnd && s.next.type === "kakkin" && s.inPeriod) {
+          var ov = Math.min(s.next.end, winEnd) - s.next.start;
+          if (T <= lim2 && T + ov > lim2) {
+            addConfirm("2暦日の拘束を重複して数えるか", "勤務 " + (s.row + 1) + " の2暦日の中に、次の隔日勤務が " + fd(ov) + " 入っています。重複して数えると " + fd(T + ov) + " となり22時間を超えます。公式資料に重複計上の定めがないため、1回の勤務の拘束時間（" + fd(T) + "）で判定しています。", CT_LABOR);
+          }
+        }
+        var rr2 = { R: R, status: "ok", text: "" };
+        if (R === null) { rr2.status = "hold"; rr2.text = "次の勤務が入力されていないため、休息は判定保留です。"; }
+        else if (s.K > 1320 && s.exclude > 0 && R < 1440) { rr2.status = "violation"; rr2.text = "休息は " + fd(R) + "。予期し得ない事象を除く前の拘束が22時間を超えているため、継続24時間以上が必要です。"; }
+        else if (R < 1320) { rr2.status = "violation"; rr2.text = "休息は " + fd(R) + "。継続22時間を下回っています。"; }
+        else if (R < 1440) { rr2.status = "caution"; rr2.text = "休息は " + fd(R) + "。継続22時間の下限は守っていますが、基本の24時間（努力義務）に届いていません。"; }
+        else rr2.text = "休息は " + fd(R) + "。継続24時間以上です。";
+        o.rest = rr2;
+      }
+      return o;
+    });
+
+    /* 14時間超の目安（努力義務）：週ごとの回数・連続・連続7日の最大 */
+    function weekKey(s) { return Math.floor((Math.floor(s.start / DAY) + 4 - set.weekStart) / 7); }
+    var wk = {};
+    core.forEach(function (s) { if (s.type === "day" && s.out.over14) { var w = weekKey(s); wk[w] = (wk[w] || 0) + 1; } });
+    var weeksOver = [];
+    core.forEach(function (s, j) {
+      if (s.type !== "day" || !s.out.over14) return;
+      var n = wk[weekKey(s)];
+      if (n > 3) s.out.over14Week = { count: n, status: "caution", text: "この週の14時間超は " + n + " 回で、1週間3回以内の目安を超えています（目安超過・努力義務。基準超過ではありません）。" };
+      var nx = core[j + 1];
+      if (nx && nx.type === "day" && nx.out.over14 && Math.floor(nx.start / DAY) - Math.floor(s.start / DAY) === 1) { s.out.consec14 = true; nx.out.consec14 = true; }
+    });
+    Object.keys(wk).forEach(function (w) { if (wk[w] > 3) weeksOver.push({ week: +w, count: wk[w] }); });
+    var over14Days = inP.filter(function (s) { return s.type === "day" && s.out.over14; }).map(function (s) { return Math.floor(s.start / DAY); });
+    var max7 = 0;
+    over14Days.forEach(function (d0) { var c = over14Days.filter(function (d) { return d >= d0 && d < d0 + 7; }).length; if (c > max7) max7 = c; });
+
+    /* 月の拘束時間 */
+    var P = 0, Sx = 0, crossing = [];
+    inP.forEach(function (s) {
+      P += overlap(s.start, s.end, ps, pe);
+      if (s.start >= ps && s.start < pe) Sx += s.K;
+      if (s.start < ps || s.end > pe) crossing.push(s);
+    });
+    var total = Math.max(P, Sx), differ = crossing.length > 0;
+    var limit, mNotes = [], mSt = "ok";
+    if (kind === "day") limit = garage && set.garageDay300 ? 18000 : 17280;
+    else if (kind === "kakkin") limit = (base270 ? 16200 : 15720) + (specialOK ? 600 : 0);
+    else if (kind === "mixed") limit = 15720;
+    else limit = null;
+    var remain = limit === null ? null : limit - total;
+    var lim262 = kind === "kakkin" ? (base270 ? 16200 : 15720) : null;
+    if (limit !== null) {
+      if (remain < 0) mSt = "violation";
+      if (kind === "day" && garage && set.garageDay300) mNotes.push("車庫待ち等の300時間協定ありとして計算しています。");
+      if (kind === "kakkin") {
+        if (specialOK) mNotes.push("車庫待ち等の特例（2暦日24時間まで・1か月は" + (base270 ? "270" : "262") + "時間＋10時間まで）が成立する条件で計算しています。");
+        if (set.agree270 && total > 15720 && mSt !== "violation") {
+          if (set.months270 === null) { mSt = "confirm"; mNotes.push("262時間を超える月は、270時間までの延長が年6か月までです。この月を含む年の延長月数が未入力のため、要確認です。"); }
+          else if (set.months270 > 6) { mSt = "violation"; mNotes.push("この月を含む年の延長月数が " + set.months270 + " か月で、年6か月までを超えています。"); }
+          else mNotes.push("270時間までの延長は年6か月までです（この月を含め " + set.months270 + " か月として計算）。");
+        }
+        if (set.agree270 && total > 15720) {
+          if (set.months270 === null) addConfirm("隔日勤務270時間協定：年6か月までの延長か", "262時間を超える月は、地域的事情その他の特別の事情があり労使協定を結んでいる場合に限り、年6か月までは270時間まで延ばせます。年の起算日は公式資料に定めがなく、延長月数を入力欄に入れると判定できます。", CT_LABOR);
+          else addConfirm("隔日勤務270時間協定：年6か月までの延長か", "年6か月までの延長月数は手入力の " + set.months270 + " か月で計算しています。年の起算日（いつから数えるか）は公式資料に定めがないため、実施機関に確認してください。", CT_LABOR);
+        }
+      }
+      if (kind === "mixed") {
+        mNotes.push("日勤と隔日勤務が混在する月は、Q&A問2-2の4要件（1か月262時間以内・日勤15時間以内・日勤後11時間以上の休息・休日労働は合わせて2週に1回）で判定しています。");
+        if (set.agree270 || (garage && (set.garage270 || set.garageDay300)) || specialOK) {
+          addConfirm("混在月と270時間協定・車庫待ち等の特例の重なり", "混在月は262時間（Q&A問2-2）で判定しています。270時間協定・車庫待ち等の特例と重なる場合の扱いは公式資料に記載がなく、安全側に262時間で判定しています。", CT_LABOR);
+        }
+      }
+    }
+    var lbl = limit === null ? "" : "月の拘束時間は " + fd(total) + "（上限 " + fd(limit) + "、" + (remain >= 0 ? "残り " + fd(remain) : fd(-remain) + " 超過") + "）。";
+    var month = { P: P, S: Sx, total: total, differ: differ, kind: kind, limit: limit, remain: remain, status: limit === null ? "ok" : mSt, text: lbl + (mNotes.length ? mNotes.join("") : ""), notes: mNotes, lim262: lim262, crossing: crossing.length };
+
+    /* 次回最速始業 */
+    var nextInfo = null, last = core[core.length - 1];
+    if (last) {
+      var lE = last.end, ni = { kind: last.type, lastEnd: lE, row: last.row };
+      if (last.type === "day") {
+        var mn = lE + 540, bs = lE + 660, why = "";
+        if (kind === "mixed") { mn = lE + 660; why = "日勤と隔日勤務が混在する月は、日勤の後に継続11時間以上の休息が必要なため、下限も11時間です（混在月の要件③）。"; }
+        if (last.K > 900 && last.exclude > 0) { mn = lE + 660; why = "予期し得ない事象を除く前の拘束が最大拘束時間15時間を超えているため、下限も11時間です。"; }
+        if (garage && last.D > 900) { mn = bs = lE + 1200; why = "車庫待ち等の特例で15時間を超えた勤務の後は、継続20時間以上の休息が必要です。"; }
+        ni.min = mn; ni.base = bs; ni.why = why;
+        ni.minH = (mn - lE) / 60; ni.baseH = (bs - lE) / 60;
+        ni.winMin = last.Kx + Math.max(0, last.start + DAY - mn);
+        ni.winBase = last.Kx + Math.max(0, last.start + DAY - bs);
+        ni.holiday = lE + 33 * 60;
+      } else {
+        var mn2 = lE + 1320, bs2 = lE + 1440, why2 = "";
+        if (last.K > 1320 && last.exclude > 0) { mn2 = lE + 1440; why2 = "予期し得ない事象を除く前の拘束が22時間を超えているため、下限も24時間です。"; }
+        ni.min = mn2; ni.base = bs2; ni.why = why2;
+        ni.minH = (mn2 - lE) / 60; ni.baseH = (bs2 - lE) / 60;
+        ni.cap = Math.max(0, Math.min(specialOK ? 1440 : 1320, 2520 - last.Kx));
+        ni.holiday = lE + 46 * 60;
+      }
+      nextInfo = ni;
+    }
+
+    /* 月の残りの計画 */
+    var plan = null;
+    if (limit !== null && remain >= 0 && nextInfo) {
+      var pk = nextInfo.kind, per = set.planH !== null ? set.planH : (pk === "kakkin" ? 1260 : 780);
+      var cap = pk === "kakkin" ? (specialOK ? 1440 : 1320) : 900;
+      var n = Math.floor(remain / per), left = remain - n * per;
+      var maxOne = n > 0 ? Math.min(cap, per + left) : Math.min(cap, left);
+      plan = { perShift: per, count: n, leftover: left, maxOne: maxOne, kind: pk, cap: cap,
+        text: "予定の1回が " + fd(per) + " なら、あと " + n + " 回入れられます。回数に使い切れない余りは " + fd(left) + " です。" + (left > 0 && maxOne > per ? "1回を長くする場合は、最大 " + fd(maxOne) + " まで延ばせます（余りを1回に足した場合）。" : "") };
+    }
+
+    /* 要確認の一覧 */
+    if (hasKk || kks.length) {
+      addConfirm("隔日勤務の上限の書き方（公式資料の食い違い）", Q23 + "Q&Aの記載と並べて確認してください。", CT_ALL);
+    }
+    if (crossing.length) {
+      addConfirm("月をまたぐ勤務の数え方", "月（期間）をまたぐ勤務の帰属は、公式資料に記載がありません。暦で按分した合計 " + fd(P) + " と、始業した月にまとめた合計 " + fd(Sx) + " の両方を出し、大きい方（" + fd(total) + "）で判定しています。会社の締め方（就業規則・勤務割表）を確認してください。", CT_ALL);
+    }
+    if (cHold > 0) {
+      addConfirm("隔日勤務の2回平均：前後の勤務が未入力", "前の勤務または次の勤務が入力されていないため、前後の2回平均21時間超の判定を保留しています（片側はすでに21時間超）。前月末・翌月初の勤務を勤務リストに追加すると確定します。未入力のままでは適合・基準超過を断定しません。", CT_ALL);
+    }
+    if (garage && cnt16 >= 8) {
+      addConfirm("車庫待ち等の日勤：拘束16時間超が月" + cnt16 + "回", "拘束16時間超が月8回以上あります。8回目以降を基準超過とし、1〜7回目も適合と断定せず、この月は特例の要件不充足の可能性があります。1〜7回目の扱いは公式資料に記載がありません。", CT_ALL);
+    }
+    if (garage && kIn.length && (over22 + cA + cB) > 0) {
+      addConfirm("車庫待ち等の隔日勤務：回数の数え方", "22時間超が" + over22 + "回、2回平均21時間超は「前後とも超えた勤務の数」で" + cA + "回、「超えた組の数」で" + cB + "回です。公式資料に数え方の定めがなく、前者で合計" + basisA + "回、後者で合計" + basisB + "回になります。多い方（" + basis + "回）で協定回数（" + (set.garageCount === null ? "未入力" : set.garageCount + "回") + "、1か月7回以内）と照らしています。" + (cHold ? "判定保留の勤務 " + cHold + " 件は数えていません。" : ""), CT_ALL);
+    }
+    if (garage) {
+      addConfirm("車庫待ち等の該当性", "車庫待ち等（人口30万人未満の都市に所在し、流し営業でなく、夜間に4時間以上の仮眠ができる等）に当たるかは実態による判断です。このツールは自動判定せず、チェックに従って特例を適用しています。駅前ロータリー・病院・路上での客待ちは該当しません（Q&A追補 問2-6）。", CT_ALL);
+      addConfirm("夜間の仮眠の時間帯", "特例の「夜間」の時間帯は公式資料に定義が見つかりません。入力された夜間仮眠分をそのまま使っています。夜間の仮眠かどうかを確認してください。", CT_ALL);
+    }
+    if (inP.some(function (s) { return s.exclude > 0; })) {
+      addConfirm("予期し得ない事象による除外", "除外できるのは1日・2暦日の拘束時間の判定だけで、1か月の拘束時間からは除けません。除外には修理明細・運行情報・気象情報などの客観的な記録が必要で、自然渋滞などは対象外です。除外できるかは実施機関の判断です。", CT_ALL);
+    }
+    if (set.welfare) {
+      addConfirm("福祉輸送限定（介護タクシー）の扱い", "福祉輸送限定の許可（介護タクシー）は一般乗用旅客自動車運送事業の一形態として、タクシーの基準で判定しています。公式資料に直接の記載が見つからないため、実際の扱いを確認してください。", CT_ALL);
+    }
+    var hol = inP.filter(function (s) { return s.holiday; });
+    var holClose = hol.some(function (a, i) { return hol.some(function (b, j) { return j > i && b.start - a.start < 14 * DAY; }); });
+    if (kind === "mixed" || holClose) {
+      addConfirm("休日労働（2週間に1回まで）", (kind === "mixed" ? "混在月の要件④：休日労働は日勤・隔日勤務を合わせて2週間に1回までです。" : "休日労働は2週間に1回までです。") + (holClose ? "休日労働にチェックした勤務が2週間に2回以上あります（法定休日の場合）。" : "休日労働のチェックがない場合は判定できません。") + "法定休日か所定休日かは就業規則によるため、断定していません。", CT_ALL);
+    }
+
+    /* 注記 */
+    notes.push("この判定は改善基準告示の拘束時間・休息期間だけです。時間外労働の上限（36協定。原則月45時間・年360時間、特別条項でも年960時間以内）・休憩（労働基準法第34条：6時間超で45分、8時間超で1時間）・賃金は判定の対象外です。");
+    notes.push("厚生労働省の遵守状況確認ソフトと結果が異なる場合があります（月またぎ・週の起算・端数・休息の努力義務の扱いなど）。実際の扱いは、" + CT_ALL + "に確認してください。");
+    notes.push("拘束時間は始業から終業までで、休憩・仮眠・点呼の時間も引きません。時間は分単位で計算し、丸めません。上限は「超えない」、休息は「下回らない」なので、ちょうどは適合です。");
+    if (kks.length) notes.push("隔日勤務の2暦日の拘束は、1回の勤務の拘束時間で判定しています。次の隔日勤務が同じ2暦日に入った場合の重複計上の扱いは公式資料に記載がなく、都道府県労働局・労働基準監督署に確認してください。");
+    if (hasDay) notes.push("14時間超は、1週間に3回以内が目安の努力義務です。超えても基準超過とは表示しません。休日・休日労働は参考表示で、判定しません。");
+    if (set.individual) notes.push("個人タクシー事業者本人は、改善基準告示の直接の対象ではありませんが、道路運送法等に基づく国土交通大臣告示の基準として実質的に遵守が求められます。この結果は参考表示です。");
+    if (all.some(function (s) { return s.type === "hire"; })) notes.push("ハイヤー（運送の引受けが営業所のみで行われる自動車）の運転者には、拘束時間・休息期間の数値基準は適用されません。時間外労働は36協定の限度（月45時間・年360時間、特別条項でも年960時間以内）が適用され、勤務終了後に一定の休息期間を与える必要があります。ハイヤーの勤務は判定していません。");
+
+    /* 件数と全体の状態 */
+    var counts = { ok: 0, caution: 0, hold: 0, confirm: 0, violation: 0 }, allSt = [];
+    function tally(st) { if (st) { counts[st]++; allSt.push(st); } }
+    shifts.forEach(function (o) {
+      if (o.hire || !o.inPeriod) return;
+      var sts = [];
+      if (o.day) sts.push(o.day.status);
+      if (o.rest) sts.push(o.rest.status);
+      if (o.kk) { sts.push(o.kk.twoDay.status); sts.push(o.kk.avg.status); }
+      if (o.over14Week) sts.push(o.over14Week.status);
+      sts.forEach(tally);
+      o.status = worst(sts);
+    });
+    if (limit !== null) tally(month.status);
+    var status = worst(allSt);
+
+    return {
+      ok: true, status: status, counts: counts, period: { start: ps, end: pe, ym: period.ym, label: md(Math.floor(ps / DAY)) + "〜" + md(Math.floor(pe / DAY) - 1) },
+      settings: set, individual: set.individual, shifts: shifts, month: month, next: nextInfo, plan: plan,
+      garage: { cnt16: cnt16, over22: over22, A: cA, B: cB, basisA: basisA, basisB: basisB, basis: basis, specialOK: !!specialOK },
+      weeks: { over14: weeksOver, max7: max7 }, confirms: confirms, notes: notes
+    };
+  }
+
+  /* ---------- コピー用の文章 ---------- */
+  function summaryText(r) {
+    var L = [], c = r.counts;
+    L.push("【タクシー運転者の拘束時間・休息期間 判定（改善基準告示）" + (r.individual ? "・参考表示" : "") + "】");
+    L.push("対象期間：" + r.period.label);
+    L.push("判定の件数：基準超過 " + c.violation + "／要確認 " + c.confirm + "／判定保留 " + c.hold + "／努力義務未達・目安超過 " + c.caution + "／適合 " + c.ok);
+    L.push("");
+    if (r.next) {
+      var n = r.next;
+      L.push("■ 次回最速の始業（最後の勤務の終業 " + fmtShort(n.lastEnd) + " から）");
+      L.push("・下限（義務）：" + fmtShort(n.min) + " から" + (n.kind === "day" ? "（休息" + n.minH + "時間・前日の1日拘束は最大 " + fmtJa(n.winMin) + "）" : "（休息" + n.minH + "時間）"));
+      L.push("・基本（努力義務）：" + fmtShort(n.base) + " から" + (n.kind === "day" ? "（休息" + n.baseH + "時間・前日の1日拘束は " + fmtJa(n.winBase) + "）" : "（休息" + n.baseH + "時間）"));
+      if (n.kind === "kakkin") L.push("・次回の拘束の目安：" + fd(n.cap) + " 以内（前回と合わせて2回平均21時間以内）");
+      if (n.why) L.push("・" + n.why);
+      L.push("");
+    }
+    var m = r.month;
+    if (m.limit !== null) {
+      L.push("■ 月の拘束時間：" + STATUS_LABEL[m.status]);
+      L.push("・" + fd(m.total) + "／上限 " + fd(m.limit) + "／" + (m.remain >= 0 ? "残り " + fd(m.remain) : fd(-m.remain) + " 超過") + (m.differ ? "（月をまたぐ勤務あり：按分 " + fd(m.P) + "・始業月 " + fd(m.S) + " の大きい方で判定）" : ""));
+      m.notes.forEach(function (t) { L.push("・" + t); });
+      if (r.plan) L.push("・" + r.plan.text);
+      L.push("");
+    }
+    L.push("■ 勤務ごとの判定");
+    r.shifts.forEach(function (s) {
+      if (s.hire) { L.push("・" + s.label + "：ハイヤー（数値基準は適用外・判定しません）"); return; }
+      if (!s.inPeriod) { L.push("・" + s.label + "：対象期間の外（前後の参照用）"); return; }
+      var parts = [];
+      if (s.day) parts.push("1日拘束 " + fd(s.day.win) + "：" + STATUS_LABEL[s.day.status]);
+      if (s.kk) { parts.push("2暦日 " + fd(s.kk.T) + "：" + STATUS_LABEL[s.kk.twoDay.status]); parts.push("2回平均：" + STATUS_LABEL[s.kk.avg.status]); }
+      if (s.rest) parts.push("休息 " + (s.rest.R === null ? "なし" : fd(s.rest.R)) + "：" + STATUS_LABEL[s.rest.status]);
+      if (s.over14Week) parts.push("14時間超の目安超過（努力義務）");
+      L.push("・" + s.label + "（" + (s.type === "kakkin" ? "隔日勤務" : "日勤") + "）：" + STATUS_LABEL[s.status] + "（" + parts.join("／") + "）");
+    });
+    if (r.confirms.length) {
+      L.push("");
+      L.push("■ 要確認（適合・基準超過を断定していません）");
+      r.confirms.forEach(function (x) { L.push("・" + x.what + "：" + x.reason + "［確認先：" + x.contact + "］"); });
+    }
+    L.push("");
+    L.push("※ " + r.notes[0]);
+    L.push("※ 確認先：" + CT_ALL + "。結果は目安です。");
+    L.push("※ 出典：改善基準告示（平成元年労働省告示第7号、令和4年厚生労働省告示第367号改正）第2条・第3条。nhonyx.com");
+    return L.join("\n");
+  }
+
+  return {
+    parseDateTime: parseDateTime, formatDateTime: formatDateTime, parseDuration: parseDuration, parseMinutes: parseMinutes,
+    formatDuration: formatDuration, fmtJa: fmtJa, fmtShort: fmtShort, md: md, judge: judge, summaryText: summaryText,
+    STATUS_LABEL: STATUS_LABEL, CT_ALL: CT_ALL, daysFromCivil: daysFromCivil, civilFromDays: civilFromDays, daysInMonth: daysInMonth
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "taxi-driver-working-hours-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var ICON = { ok: "✓", caution: "！", confirm: "？", violation: "✕", hold: "－" };
+  function badge(s) { return '<span class="badge s-' + s + '"><span aria-hidden="true">' + ICON[s] + "</span>" + C.STATUS_LABEL[s] + "</span>"; }
+  var TYPE_LABEL = { day: "日勤", kakkin: "隔日勤務", hire: "ハイヤー" };
+
+  var state = { settings: { targetMonth: "", monthStartDay: "1", weekStart: "0", defaultType: "day", planH: "", agree270: false, months270: "", garage: false, garageDay300: false, garage270: false, garageCount: "", individual: false, welfare: false }, shifts: [] };
+  var lastResult = null;
+
+  function blankShift() { return { start: "", end: "", type: state.settings.defaultType === "kakkin" ? "kakkin" : "day", nap: "", exclude: "", holiday: false }; }
+
+  /* ---------- 設定欄の準備 ---------- */
+  (function () {
+    var s = "", i;
+    for (i = 1; i <= 31; i++) s += '<option value="' + i + '">' + i + "日" + (i === 1 ? "（暦の月）" : i > 28 ? "（月末に丸める）" : "") + "</option>";
+    $("monthStartDay").innerHTML = s;
+    $("weekStart").innerHTML = ["日", "月", "火", "水", "木", "金", "土"].map(function (w, k) { return '<option value="' + k + '">' + w + "曜日" + (k === 0 ? "（既定）" : "") + "</option>"; }).join("");
+    s = '<option value="">未入力（特例を使わない）</option>';
+    for (i = 0; i <= 7; i++) s += '<option value="' + i + '">' + i + "回</option>";
+    $("garageCount").innerHTML = s;
+  })();
+
+  /* ---------- 勤務の行 ---------- */
+  function shiftHTML(i) {
+    var id = "s" + i + "-";
+    return '<div class="shift" data-i="' + i + '">' +
+      '<div class="shift-head"><strong>勤務 ' + (i + 1) + '</strong><span class="row-actions"><button type="button" class="mini" data-act="dup">複製（次の日）</button><button type="button" class="mini" data-act="del">削除</button></span></div>' +
+      '<div class="grid">' +
+      '<div class="field"><label for="' + id + 'start">始業日時</label><input type="datetime-local" id="' + id + 'start" data-f="start"></div>' +
+      '<div class="field"><label for="' + id + 'end">終業日時</label><input type="datetime-local" id="' + id + 'end" data-f="end"></div>' +
+      '<div class="field"><label for="' + id + 'type">勤務形態</label><div class="sel"><select id="' + id + 'type" data-f="type"><option value="day">日勤</option><option value="kakkin">隔日勤務</option><option value="hire">ハイヤー（判定しない）</option></select></div></div>' +
+      "</div>" +
+      '<p class="err" id="' + id + 'err" role="alert" hidden></p>' +
+      '<details class="more"><summary>くわしく：夜間仮眠・予期し得ない事象・休日労働</summary>' +
+      '<div class="grid">' +
+      '<div class="field"><label for="' + id + 'nap">夜間の仮眠（分）</label><input type="text" id="' + id + 'nap" data-f="nap" inputmode="numeric" autocomplete="off" placeholder="例：240"><p class="hint">車庫待ち等の特例の判定にだけ使います。拘束時間からは引きません。</p></div>' +
+      '<div class="field"><label for="' + id + 'exclude">予期し得ない事象で延びた時間（分）</label><input type="text" id="' + id + 'exclude" data-f="exclude" inputmode="numeric" autocomplete="off" placeholder="例：180"><p class="hint">事故渋滞・車両故障など。1日・2暦日の判定からだけ除きます（客観的な記録が必要）。</p></div>' +
+      "</div>" +
+      '<label class="check"><input type="checkbox" data-f="holiday"> 休日労働（休日に働いた勤務）</label>' +
+      "</details></div>";
+  }
+  function buildShifts() {
+    $("shifts").innerHTML = state.shifts.map(function (_, i) { return shiftHTML(i); }).join("");
+    state.shifts.forEach(function (sh, i) {
+      var box = $("shifts").children[i];
+      Array.prototype.forEach.call(box.querySelectorAll("[data-f]"), function (el) {
+        var f = el.getAttribute("data-f");
+        if (el.type === "checkbox") el.checked = !!sh[f];
+        else el.value = sh[f] || "";
+      });
+      if (sh.nap || sh.exclude || sh.holiday) box.querySelector("details").open = true;
+    });
+  }
+  function readShifts() {
+    Array.prototype.forEach.call($("shifts").children, function (box, i) {
+      Array.prototype.forEach.call(box.querySelectorAll("[data-f]"), function (el) {
+        var f = el.getAttribute("data-f");
+        state.shifts[i][f] = el.type === "checkbox" ? el.checked : el.value;
+      });
+    });
+  }
+
+  /* ---------- 設定の読み書き ---------- */
+  var SET_TEXT = ["targetMonth", "monthStartDay", "weekStart", "defaultType", "planH", "months270", "garageCount"];
+  var SET_BOOL = ["agree270", "garage", "garageDay300", "garage270", "individual", "welfare"];
+  function readSettings() {
+    SET_TEXT.forEach(function (k) { state.settings[k] = $(k).value; });
+    SET_BOOL.forEach(function (k) { state.settings[k] = $(k).checked; });
+  }
+  function writeSettings() {
+    SET_TEXT.forEach(function (k) { $(k).value = state.settings[k] == null ? "" : state.settings[k]; });
+    SET_BOOL.forEach(function (k) { $(k).checked = !!state.settings[k]; });
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && v.settings && Array.isArray(v.shifts)) {
+        Object.keys(state.settings).forEach(function (k) { if (v.settings[k] !== undefined) state.settings[k] = v.settings[k]; });
+        state.shifts = v.shifts.map(function (s) { return Object.assign(blankShift(), s); });
+      }
+    } catch (e) {}
+    if (!state.shifts.length) state.shifts.push(blankShift());
+  }
+
+  /* ---------- 結果の描画 ---------- */
+  function remainTxt(v) { return v >= 0 ? "残り " + C.formatDuration(v) : C.formatDuration(-v) + " 超過"; }
+  function bar(total, limit, st) {
+    var max = Math.max(limit, total) * 1.04, pct = function (x) { return Math.min(100, x / max * 100); };
+    return '<div class="bar b-' + st + '" role="img" aria-label="' + esc(C.formatDuration(total) + "／上限 " + C.formatDuration(limit)) + '"><i style="width:' + pct(total).toFixed(2) + '%"></i>' +
+      '<span class="mk" style="left:' + pct(limit).toFixed(2) + '%"></span><span class="ml l" style="left:' + pct(limit).toFixed(2) + '%">上限 ' + C.formatDuration(limit) + "</span></div>";
+  }
+  function item(nm, st, text, contact, note) {
+    return '<div class="item"><div class="nm">' + nm + '</div><div class="tx">' + badge(st) + " " + esc(text) +
+      (contact ? '<span class="ct">確認先：' + esc(contact) + "</span>" : "") + (note ? '<span class="note">' + esc(note) + "</span>" : "") + "</div></div>";
+  }
+  function monthBlock(r) {
+    var m = r.month, h = "";
+    if (m.limit === null) return '<h3 class="sec">月の拘束時間</h3><p class="hint">数値で判定する勤務がありません（ハイヤーは判定しません）。</p>';
+    function one(name, total) {
+      var rem = m.limit - total, st = rem < 0 ? "violation" : m.status === "confirm" ? "confirm" : "ok";
+      return '<div class="meter"><div class="mt"><span>' + (name ? "<b>" + name + "</b>：" : "") + "<b>" + C.formatDuration(total) + "</b>（上限 " + C.formatDuration(m.limit) + "／" + remainTxt(rem) + "）</span></div>" + bar(total, m.limit, st) + "</div>";
+    }
+    h += '<h3 class="sec">月の拘束時間（' + esc(r.period.label) + "）：" + badge(m.status) + "</h3>";
+    if (m.differ) {
+      h += '<p class="hint">月をまたぐ勤務があり、数え方で合計が変わります。両方を出し、大きい方（' + C.formatDuration(m.total) + "）で判定しています。</p>";
+      h += one("暦で按分", m.P) + one("始業月にまとめる", m.S);
+    } else h += one("", m.total);
+    if (m.notes.length) h += '<p class="hint">' + esc(m.notes.join(" ")) + "</p>";
+    return h;
+  }
+  function draw(r) {
+    var h = "", c = r.counts;
+    var msg = { ok: "入力された範囲では、基準内です。" + (r.confirms.length ? "ただし、確認が必要な点があります（下の一覧）。" : ""), caution: "努力義務の目安に届かない点があります（基準超過ではありません）。", hold: "判定保留の項目があります（前後の勤務を入れると確定します）。", confirm: "要確認の点があります（適合・基準超過は断定していません）。", violation: "基準を超えている点があります。" }[r.status];
+    h += '<div class="summary s-' + r.status + '"><p class="big">' + badge(r.status) + '<span class="msg">' + msg + (r.individual ? "（個人タクシー本人：参考表示）" : "") + "</span></p>" +
+      '<div class="counts">' + ["violation", "hold", "caution"].map(function (s) { return '<span class="badge s-' + s + '">' + C.STATUS_LABEL[s] + " " + c[s] + "件</span>"; }).join("") + '<span class="badge s-confirm">確認事項 ' + r.confirms.length + "件</span>" + "</div></div>";
+    h += monthBlock(r);
+    if (r.plan) h += '<p class="plan"><b>月の残り：</b>' + esc(r.plan.text) + "</p>";
+    var n = r.next;
+    if (n) {
+      h += '<h3 class="sec">次回最速の始業（最後の勤務の終業 <span class="nw">' + esc(C.fmtShort(n.lastEnd)) + "</span> から）</h3><div class=\"next-grid\">";
+      if (n.kind === "day") {
+        h += '<div class="next"><div class="k">下限（休息' + n.minH + '時間）で始める場合</div><div class="v">' + esc(C.fmtShort(n.min)) + '</div><div class="n">この日の前の勤務の1日拘束は最大 ' + esc(C.formatDuration(n.winMin)) + (n.minH < 20 ? "（15時間が上限）" : "（車庫待ち等の特例の勤務は、1日の拘束が15時間を超える場合があります）") + "。" + esc(n.why) + "</div></div>" +
+          '<div class="next"><div class="k">基本（休息' + n.baseH + '時間）で始める場合</div><div class="v">' + esc(C.fmtShort(n.base)) + '</div><div class="n">前の勤務の1日拘束は ' + esc(C.formatDuration(n.winBase)) + "。休日を与えるなら終業から33時間後（" + esc(C.fmtShort(n.holiday)) + "）が目安です。</div></div>";
+      } else {
+        h += '<div class="next"><div class="k">下限（休息' + n.minH + '時間）で始める場合</div><div class="v">' + esc(C.fmtShort(n.min)) + '</div><div class="n">次回の拘束は、前回と合わせた2回平均21時間以内なら ' + esc(C.formatDuration(n.cap)) + " 以内が目安です。" + esc(n.why) + "</div></div>" +
+          '<div class="next"><div class="k">基本（休息' + n.baseH + '時間）で始める場合</div><div class="v">' + esc(C.fmtShort(n.base)) + '</div><div class="n">休日を与えるなら終業から46時間後（' + esc(C.fmtShort(n.holiday)) + "）が目安です。</div></div>";
+      }
+      h += "</div>";
+    }
+    if (r.confirms.length) {
+      h += '<h3 class="sec">確認が必要な点と確認先</h3><ul class="confirm-list">' + r.confirms.map(function (x) {
+        return "<li><b>" + esc(x.what) + "</b>" + esc(x.reason) + '<span class="ct">確認先：' + esc(x.contact) + "</span></li>";
+      }).join("") + "</ul>";
+    }
+    h += '<h3 class="sec">勤務ごとの判定</h3>';
+    r.shifts.forEach(function (s) {
+      var head = "勤務 " + (s.row + 1) + "：" + esc(s.label) + "（" + TYPE_LABEL[s.type] + "）";
+      if (s.hire) { h += '<div class="scard"><div class="scard-h"><span>' + head + '</span></div><p class="hint">ハイヤーには拘束時間・休息期間の数値基準が適用されないため、判定していません。</p></div>'; return; }
+      if (!s.inPeriod) { h += '<div class="scard" style="opacity:.75"><div class="scard-h"><span>' + head + '</span></div><p class="hint">対象月の外の勤務です。判定せず、休息と2回平均の参照だけに使います。</p></div>'; return; }
+      h += '<div class="scard"><div class="scard-h"><span>' + head + "</span>" + badge(s.status) + "</div>";
+      if (s.warns.length) h += '<ul class="warns">' + s.warns.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>";
+      if (s.day) h += item("1日の拘束", s.day.status, s.day.text, s.day.status === "confirm" ? s.day.contact : "");
+      if (s.kk) {
+        h += item("2暦日の拘束", s.kk.twoDay.status, s.kk.twoDay.text, "", s.kk.twoDay.note);
+        h += item("前後の2回平均", s.kk.avg.status, s.kk.avg.text, s.kk.avg.contact);
+      }
+      if (s.rest) h += item("次の勤務までの休息", s.rest.status, s.rest.text, "");
+      if (s.over14Week) h += item("14時間超の回数", s.over14Week.status, s.over14Week.text);
+      if (s.consec14) h += '<p class="hint">14時間超の勤務が2日続いています（連続は望ましくない：努力義務の目安。基準超過ではありません）。</p>';
+      h += "</div>";
+    });
+    if (r.weeks.max7 > 0) h += '<p class="hint">参考：連続7日の中での14時間超の最多回数は ' + r.weeks.max7 + " 回です（週の起算日が事業場の定めと違う場合の目安）。</p>";
+    h += '<h3 class="sec">この判定について</h3><ul class="notes">' + r.notes.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>";
+    $("out").innerHTML = h;
+  }
+
+  /* ---------- 全体の描画 ---------- */
+  var SET_FIELD_ID = { targetMonth: "targetMonth", monthStartDay: "monthStartDay", weekStart: "weekStart", months270: "months270", garageCount: "garageCount", planH: "planH" };
+  function showErrors(r) {
+    var rows = {}, setErr = [], badSet = {};
+    (r.errors || []).forEach(function (e) {
+      if (e.row < 0) { setErr.push(e.error + e.fix); badSet[e.field] = true; } else (rows[e.row] = rows[e.row] || []).push(e);
+    });
+    $("set-err").hidden = !setErr.length; $("set-err").textContent = setErr.join(" ");
+    Object.keys(SET_FIELD_ID).forEach(function (k) {
+      var el = $(SET_FIELD_ID[k]);
+      if (badSet[k]) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "set-err"); } else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
+    });
+    if (setErr.length) $("set-details").open = true;
+    Array.prototype.forEach.call($("shifts").children, function (box, i) {
+      var p = $("s" + i + "-err"), list = rows[i] || [];
+      p.hidden = !list.length;
+      p.textContent = list.map(function (e) { return e.error + e.fix; }).join(" ");
+      Array.prototype.forEach.call(box.querySelectorAll("[data-f]"), function (el) {
+        var bad = list.some(function (e) { return e.field === el.getAttribute("data-f"); });
+        if (bad) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "s" + i + "-err"); } else { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); }
+      });
+    });
+  }
+  function render() {
+    var r = C.judge({ shifts: state.shifts, settings: state.settings });
+    var copy = $("copy");
+    showErrors(r);
+    lastResult = null;
+    if (r.ok) { lastResult = r; draw(r); copy.disabled = false; }
+    else if (r.empty) { $("out").innerHTML = '<p class="hint">勤務の始業・終業を入れると、ここに結果が出ます。</p>'; copy.disabled = true; }
+    else { $("out").innerHTML = '<p class="hint">入力に誤りがあります。赤字の欄を直すと、結果が出ます。</p>'; copy.disabled = true; }
+    save();
+  }
+
+  /* ---------- 操作 ---------- */
+  function structural(fn) { readShifts(); fn(); buildShifts(); render(); }
+  $("shifts").addEventListener("input", function () { readShifts(); render(); });
+  $("shifts").addEventListener("change", function () { readShifts(); render(); });
+  $("shifts").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-act]");
+    if (!b) return;
+    var i = +b.closest(".shift").getAttribute("data-i"), act = b.getAttribute("data-act");
+    structural(function () {
+      if (act === "del") { state.shifts.splice(i, 1); if (!state.shifts.length) state.shifts.push(blankShift()); }
+      else {
+        var src = state.shifts[i], cp = Object.assign({}, src), step = src.type === "kakkin" ? 2880 : 1440;
+        var plus = function (v) { var p = C.parseDateTime(v); return p.ok ? C.formatDateTime(p.min + step).replace(" ", "T") : ""; };
+        cp.start = plus(src.start); cp.end = plus(src.end);
+        state.shifts.splice(i + 1, 0, cp);
+      }
+    });
+  });
+  $("btn-add").addEventListener("click", function () { structural(function () { state.shifts.push(blankShift()); }); });
+  $("btn-clear").addEventListener("click", function () { structural(function () { state.shifts = [blankShift()]; }); });
+
+  /* 入力例（2026年12月。12/1 は火曜） */
+  function sh(start, end, type, x) { return Object.assign(blankShift(), { start: start, end: end, type: type || "day" }, x || {}); }
+  function setExample(settings, shifts) {
+    state.settings = Object.assign({ targetMonth: "2026-12", monthStartDay: "1", weekStart: "0", defaultType: "day", planH: "", agree270: false, months270: "", garage: false, garageDay300: false, garage270: false, garageCount: "", individual: false, welfare: false }, settings);
+    state.shifts = shifts; writeSettings(); buildShifts(); render();
+  }
+  function z(n) { return (n < 10 ? "0" : "") + n; }
+  function dt(d, hm) { return "2026-12-" + z(d) + "T" + hm; }
+  $("btn-ex1").addEventListener("click", function () {
+    setExample({}, [
+      sh(dt(1, "08:00"), dt(1, "21:00")), sh(dt(2, "06:00"), dt(2, "19:00")), sh(dt(3, "08:00"), dt(3, "20:00")),
+      sh(dt(4, "08:00"), dt(4, "22:30")), sh(dt(7, "08:00"), dt(7, "21:00")), sh(dt(8, "08:00"), dt(8, "20:30")),
+      sh(dt(9, "09:00"), dt(9, "21:00")), sh(dt(10, "08:00"), dt(10, "23:00")), sh(dt(11, "08:00"), dt(11, "20:00"))
+    ]);
+  });
+  $("btn-ex2").addEventListener("click", function () {
+    function kk(d, hm, hours, min) { var s = Date.UTC(2026, 11, d, +hm.slice(0, 2), +hm.slice(3)); var e = new Date(s + (hours * 60 + (min || 0)) * 60000); return sh(dt(d, hm), "2026-12-" + z(e.getUTCDate()) + "T" + z(e.getUTCHours()) + ":" + z(e.getUTCMinutes()), "kakkin"); }
+    setExample({ defaultType: "kakkin" }, [kk(1, "08:00", 20, 30), kk(3, "08:00", 21, 30), kk(5, "08:00", 20), kk(8, "08:00", 21), kk(10, "08:00", 20, 30), kk(12, "08:00", 21, 30)]);
+  });
+  $("btn-ex3").addEventListener("click", function () {
+    setExample({ defaultType: "kakkin" }, [
+      sh(dt(2, "08:00"), dt(3, "06:00"), "kakkin"), sh(dt(4, "08:00"), dt(5, "06:00"), "kakkin"),
+      sh(dt(29, "08:00"), dt(30, "04:00"), "kakkin"), sh(dt(31, "08:00"), "2027-01-01T06:00", "kakkin")
+    ]);
+  });
+  $("btn-ex4").addEventListener("click", function () {
+    var a = [], i;
+    for (i = 0; i < 8; i++) a.push(sh(dt(1 + i * 2, "06:00"), dt(1 + i * 2, "23:00")));
+    a.push(sh(dt(17, "08:00"), dt(17, "18:00")));
+    setExample({ garage: true }, a);
+  });
+  $("btn-ex5").addEventListener("click", function () {
+    var hours = [23, 19, 23, 19, 23, 19, 23, 19, 23, 19, 23, 16.5, 21.5, 21.5, 21.5], a = [];
+    hours.forEach(function (h, i) {
+      var s = Date.UTC(2026, 11, 1 + i * 2, 6, 0), e = new Date(s + h * 3600000);
+      a.push(sh(dt(1 + i * 2, "06:00"), "2026-12-" + z(e.getUTCDate()) + "T" + z(e.getUTCHours()) + ":" + z(e.getUTCMinutes()), "kakkin", h > 22 ? { nap: "240" } : {}));
+    });
+    setExample({ garage: true, garageCount: "7", defaultType: "kakkin" }, a);
+  });
+  SET_TEXT.concat(SET_BOOL).forEach(function (k) {
+    $(k).addEventListener("input", function () { readSettings(); render(); });
+    $(k).addEventListener("change", function () { readSettings(); render(); });
+  });
+
+  var copyBtn = $("copy");
+  copyBtn.addEventListener("click", function () {
+    if (!lastResult) return;
+    var text = C.summaryText(lastResult);
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  load(); writeSettings(); buildShifts(); readSettings(); render();
+})();
+</script>
+</body>
+</html>
