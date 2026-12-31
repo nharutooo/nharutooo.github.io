@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>育成就労 人数枠・転籍期間の判定計算｜優良・指定区域・補填（無料）</title>
+<meta name="description" content="育成就労の受入れ人数枠（常勤職員数・優良・指定区域・18分野）と空き枠、転籍可能日、転籍者割合1/3・1/6、初期費用補填の按分額を一画面で計算。要確認点と確認先も表示。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/ikusei-shuro-quota-transfer-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="育成就労 受入れ人数枠・転籍制限期間 判定計算">
+<meta property="og:description" content="育成就労の受入れ人数枠（常勤職員数・優良・指定区域・18分野）と空き枠、転籍可能日、転籍者割合1/3・1/6、初期費用補填の按分額を一画面で計算。要確認点と確認先も表示。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/ikusei-shuro-quota-transfer-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #7a4a00; --warn-bg: #fff4d6; --warn-line: #e8c775; --ok: #146c2e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f3d27a; --warn-bg: #3a2f12; --warn-line: #6b5520; --ok: #81c995;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; word-break: auto-phrase; text-wrap: balance; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .field { margin-bottom: 14px; }
+  [hidden] { display: none !important; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input, select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  .sel { position: relative; }
+  .sel select { appearance: none; -webkit-appearance: none; padding-right: 44px; text-overflow: ellipsis; }
+  .sel::after {
+    content: ""; position: absolute; right: 18px; top: 50%; width: 8px; height: 8px; margin-top: -6px;
+    border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); pointer-events: none;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  [aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .card > .hint { margin-bottom: 14px; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .grid2 .field { min-width: 0; }
+  .res { margin-top: 8px; padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .res:empty { display: none; }
+  .res-title { font-size: 14px; color: var(--sub); margin: 0 0 6px; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 10px; margin: 0 0 8px; }
+  .metric { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .m-label { display: block; font-size: 13px; color: var(--sub); line-height: 1.4; }
+  .m-val { display: block; font-size: 30px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .m-val small { font-size: 15px; font-weight: 600; margin-left: 2px; }
+  .m-sub { display: block; font-size: 13px; color: var(--sub); line-height: 1.5; }
+  .res p { margin: 6px 0; }
+  .res ul { margin: 6px 0; padding-left: 1.3em; }
+  .res li { margin: 3px 0; }
+  .confirm { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--text); font-size: 15px; }
+  .confirm ul { margin: 6px 0 0; padding-left: 1.3em; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--warn); color: var(--bg); margin-right: 6px; }
+  .sum { background: var(--accent-weak); border-radius: 12px; padding: 16px; }
+  .sum pre { margin: 0 0 12px; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 15px; line-height: 1.7; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .text, .related-tools, .source-links { margin: 28px 0 32px; }
+  .text h2, .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li, .related-tools p, .related-tools li, .source-links p, .source-links li { margin: 8px 0; }
+  .text ul, .text ol, .related-tools ul, .source-links ul { padding-left: 1.4em; }
+  .text a, .related-tools a, .source-links a { color: var(--accent); }
+  .tbl { overflow-x: auto; }
+  .tbl table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+  .tbl th, .tbl td { border: 1px solid var(--line); padding: 4px 8px; text-align: center; white-space: nowrap; }
+  .tbl th { background: var(--accent-weak); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .m-val { font-size: 28px; }
+    .metrics.dates { grid-template-columns: 1fr; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "育成就労 人数枠・転籍期間の判定計算｜優良・指定区域・補填（無料）",
+   "description": "育成就労の受入れ人数枠（常勤職員数・優良・指定区域・18分野）と空き枠、転籍可能日、転籍者割合1/3・1/6、初期費用補填の按分額を一画面で計算。要確認点と確認先も表示。無料・登録不要。",
+   "url": "https://nhonyx.com/ikusei-shuro-quota-transfer-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "育成就労の人数枠は、何で決まりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "常勤職員の総数、受入れの型（監理型・単独型）、優良かどうか、本店が指定区域かどうかで決まります。介護・建設・漁業・林業は、分野ごとの特例も重なります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "技能実習生は、人数枠に数えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "経過措置で技能実習1号・2号の人は、育成就労外国人の数とみなして枠に数えます。3号は数えません。技能実習生は、常勤職員の人数にも含めません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "育成就労の転籍は、いつからできますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "分野ごとに、1年または2年の制限期間を過ぎてからです。2年の分野でも、育成就労計画に1年と定めていれば1年になります。このツールは、開始日からの最短日を「以降（要確認）」と表示します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "転籍者の割合の上限は、どう数えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "本人意向の転籍者が、総数（今回受け入れる人を含む）の3分の1を超えないことが条件です。指定区域外の会社が区域内から転籍者を受ける場合は、6分の1の上限もあります。1人となる場合は6分の1の対象外です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "初期費用の補填は、いくらになりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "告示で定める額に、転籍元での期間に応じた比率を掛けた額です。告示額は未公表のため、このツールでは手入力した額での仮計算になります。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>育成就労 受入れ人数枠・転籍制限期間 判定計算</h1>
+  <p class="lead">2027年4月施行の育成就労について、受入れ人数の上限と空き枠、転籍が可能になる日、転籍者を受け入れられる人数、初期費用補填の額を、分野・優良・指定区域から一画面で計算します（18分野対応）。</p>
+
+  <section class="card" aria-labelledby="h-basic">
+    <h2 id="h-basic">1　分野と受入れの型</h2>
+    <div class="field">
+      <label for="field">分野</label>
+      <div class="sel"><select id="field"></select></div>
+      <p class="hint" id="field-hint">航空分野の追加（2026年12月15日）で、育成就労産業分野は18分野です。</p>
+    </div>
+    <div class="field">
+      <label for="type">受入れの型</label>
+      <div class="sel"><select id="type">
+        <option value="kanri">監理型（監理支援機関を通す）</option>
+        <option value="tandoku">単独型（自社で海外から受け入れる）</option>
+      </select></div>
+      <p class="hint">労働者派遣等監理型は、人数枠が別に定められているため、このツールでは扱いません。</p>
+    </div>
+    <div class="field" id="w-stable" hidden>
+      <label for="stable">継続安定体制</label>
+      <div class="sel"><select id="stable">
+        <option value="no">なし（認められていない）</option>
+        <option value="yes">あり（認められている）</option>
+      </select></div>
+      <p class="hint">資本金と常勤職員数などの基準で認められた場合です。認められると3年間有効です。</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-people">
+    <h2 id="h-people">2　常勤職員と、いま在籍している人数</h2>
+    <div class="field" id="w-staff">
+      <label for="staff">常勤職員の総数（人）</label>
+      <input id="staff" type="text" inputmode="numeric" autocomplete="off" placeholder="例：45" aria-describedby="staff-hint">
+      <p class="hint" id="staff-hint">本社・支店を含む法人全体の常勤職員です。外国にある事業所の職員、育成就労外国人、技能実習生は数えません。</p>
+    </div>
+    <div class="field" id="w-kaigoStaff" hidden>
+      <label for="kaigoStaff">育成就労を行わせる事業所の常勤介護職員（人）</label>
+      <input id="kaigoStaff" type="text" inputmode="numeric" autocomplete="off" placeholder="例：30">
+      <p class="hint">介護は法人全体ではなく、事業所ごとの常勤介護職員が母数です。経過措置中の技能実習生は含めません。</p>
+    </div>
+    <div class="field" id="w-ssw1" hidden>
+      <label for="ssw1">うち1号特定技能外国人（人）</label>
+      <input id="ssw1" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0">
+      <p class="hint">建設と林業では、常勤職員から1号特定技能外国人を除いた人数が母数です。</p>
+    </div>
+    <div id="g-fish" hidden>
+      <div class="field">
+        <label for="fishKind">漁業の業務区分</label>
+        <div class="sel"><select id="fishKind">
+          <option value="boat">漁船（漁船ごとに乗組員数で決まる）</option>
+          <option value="aqua-ind">養殖（個人・漁業協同組合の監理）</option>
+          <option value="aqua-corp">養殖（法人）</option>
+        </select></div>
+      </div>
+      <div class="field" id="w-boats">
+        <label for="boats">漁船ごとの乗組員数（育成就労外国人を除く）</label>
+        <input id="boats" type="text" inputmode="numeric" autocomplete="off" placeholder="例：4, 15（2隻の場合）">
+        <p class="hint">漁船が複数なら、カンマかスペースで区切って入力します。</p>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="current">育成就労外国人（人）</label>
+        <input id="current" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="outside">うち枠外の人（人）</label>
+        <input id="outside" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="tit1">技能実習1号（人）</label>
+        <input id="tit1" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="tit2">技能実習2号（人）</label>
+        <input id="tit2" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      </div>
+      <div class="field">
+        <label for="tit3">技能実習3号（人）</label>
+        <input id="tit3" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="tit3-hint">
+      </div>
+    </div>
+    <p class="hint" id="tit3-hint">枠に数えるのは、育成就労外国人と技能実習1号・2号です。3号は数えません。枠外は、やむを得ない事情による転籍者、期間延長中の人などです。</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-good">
+    <h2 id="h-good">3　優良・指定区域</h2>
+    <div class="field">
+      <label for="good">実施者（受け入れる会社）の優良認定</label>
+      <div class="sel"><select id="good">
+        <option value="no">優良ではない</option>
+        <option value="yes">優良と認められている</option>
+      </select></div>
+    </div>
+    <div class="field" id="w-pref">
+      <label for="pref" id="pref-label">本店の所在地（都道府県）</label>
+      <div class="sel"><select id="pref"></select></div>
+    </div>
+    <div class="field" id="w-city" hidden>
+      <label for="city">市区町村（指定区域の判定用）</label>
+      <div class="sel"><select id="city"></select></div>
+    </div>
+    <p class="hint" id="area-text">東京・神奈川・千葉・埼玉・愛知・京都・大阪・兵庫の8都府県以外は指定区域です。未選択のときは区域外として計算します。</p>
+    <div class="field" id="w-goodKanri" hidden>
+      <label for="goodKanri">監理支援機関の優良</label>
+      <div class="sel"><select id="goodKanri">
+        <option value="no">優良と確認できていない</option>
+        <option value="yes">優良と確認できた</option>
+      </select></div>
+      <p class="hint">3倍の枠（表5）は、監理支援機関も優良な場合です。基準はまだ確認できないため、選択式にしています。</p>
+    </div>
+    <div class="res" id="res-cap" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-date">
+    <h2 id="h-date">4　転籍できるようになる日</h2>
+    <div class="field">
+      <label for="start">育成就労の開始日</label>
+      <input id="start" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027-04-01" aria-describedby="start-hint">
+      <p class="hint" id="start-hint">転籍元の実施者のもとで育成就労を始めた日です。2027年4月1日以降の日付を入れます。</p>
+    </div>
+    <div class="field" id="w-plan1y" hidden>
+      <label for="plan1y">制限期間の定め</label>
+      <div class="sel"><select id="plan1y">
+        <option value="no">2年（分野の定めどおり）</option>
+        <option value="yes">1年（育成就労計画に1年と定めている）</option>
+      </select></div>
+      <p class="hint">2年の分野でも、計画に1年と定めていれば1年になります（施行規則26条）。</p>
+    </div>
+    <div class="grid2" id="g-raise" hidden>
+      <div class="field">
+        <label for="wage">1年目の月額賃金（円）</label>
+        <input id="wage" type="text" inputmode="numeric" autocomplete="off" placeholder="例：200000">
+      </div>
+      <div class="field">
+        <label for="rate">協議会が公表した昇給率（%）</label>
+        <input id="rate" type="text" inputmode="decimal" autocomplete="off" placeholder="例：3.5">
+      </div>
+    </div>
+    <div class="res" id="res-date" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-ratio">
+    <h2 id="h-ratio">5　転籍者を受け入れられる人数（割合 1/3・1/6）</h2>
+    <p class="hint" style="margin-top:0">自社が本人意向の転籍者を受け入れる場合の判定です。上の「3　優良・指定区域」の住所を、転籍先（自社）の住所として使います。</p>
+    <div class="field">
+      <label for="destN">総数：今回の受入れを含む育成就労外国人（人・枠外を除く）</label>
+      <input id="destN" type="text" inputmode="numeric" autocomplete="off" placeholder="例：9">
+      <p class="hint">今回受け入れる転籍者も、総数に入れて数えます。</p>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="destT">うち既存の転籍者（人）</label>
+        <input id="destT" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2">
+      </div>
+      <div class="field" id="w-destS" hidden>
+        <label for="destS">うち転籍元が区域内だった人（人）</label>
+        <input id="destS" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+      </div>
+    </div>
+    <div class="field" id="w-fromArea" hidden>
+      <label for="fromArea">今回受け入れる転籍者の、転籍元の実施者の住所</label>
+      <div class="sel"><select id="fromArea">
+        <option value="out">指定区域外</option>
+        <option value="in">指定区域内</option>
+      </select></div>
+      <p class="hint">自社が指定区域外のときだけ、区域内から来る転籍者に1/6の上限がかかります。</p>
+    </div>
+    <div class="res" id="res-ratio" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-sub">
+    <h2 id="h-sub">6　初期費用の補填（転籍先が転籍元に払う額）</h2>
+    <div class="field">
+      <label for="sbMode">計算する回</label>
+      <div class="sel"><select id="sbMode">
+        <option value="first">1回目（転籍元が当初の認定を受けていた場合）</option>
+        <option value="second">2回目（直近の転籍が本人意向で、1回目の額を払う約束があった場合）</option>
+      </select></div>
+    </div>
+    <div class="field">
+      <label for="sbAmount">告示で定められる額（円・手入力）</label>
+      <input id="sbAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1234567" aria-describedby="sb-hint">
+      <p class="hint" id="sb-hint">補填の基準となる告示額は、まだ公表を確認できていません。入力した額での仮計算です。</p>
+    </div>
+    <p class="hint" id="sbA-title" style="margin-bottom:6px;font-weight:600;color:var(--text)">転籍元での育成就労の期間</p>
+    <div class="grid2">
+      <div class="field">
+        <label for="sbAY">年</label>
+        <input id="sbAY" type="text" inputmode="numeric" autocomplete="off" placeholder="例：1">
+      </div>
+      <div class="field">
+        <label for="sbAM">か月</label>
+        <input id="sbAM" type="text" inputmode="numeric" autocomplete="off" placeholder="例：6">
+      </div>
+    </div>
+    <div id="g-sbB" hidden>
+      <p class="hint" style="margin-bottom:6px;font-weight:600;color:var(--text)">通算の期間（1社目と2社目の合計）</p>
+      <div class="grid2">
+        <div class="field">
+          <label for="sbBY">年</label>
+          <input id="sbBY" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2">
+        </div>
+        <div class="field">
+          <label for="sbBM">か月</label>
+          <input id="sbBM" type="text" inputmode="numeric" autocomplete="off" placeholder="例：6">
+        </div>
+      </div>
+    </div>
+    <div class="res" id="res-sub" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-sum">
+    <h2 id="h-sum">結果のまとめ</h2>
+    <div class="sum">
+      <pre id="summary" aria-live="polite">入力すると、ここに結果がまとまります。</pre>
+      <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+    </div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「1」で分野と受入れの型（監理型・単独型）を選びます。</li>
+      <li>「2」で常勤職員の総数と、いま在籍している人数を入れます。技能実習1号・2号は枠に数えます。</li>
+      <li>「3」で優良かどうかと本店の所在地を選ぶと、上限・空き枠・あと何人で次の区分になるかが出ます。</li>
+      <li>転籍や補填を調べたい場合は、「4」から「6」に開始日・総数・告示額などを入れます。必要なところだけで構いません。</li>
+    </ol>
+    <p>入力例：監理型・ビルクリーニング・常勤職員45人・技能実習2号が6人・優良でない場合は、上限15人・空き9人です。常勤が51人になると上限は18人に増えるので、あと6人です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>人数枠は、育成就労法の施行規則第19条の表を使います。受入れの型と優良・指定区域の組み合わせで、基本の表（表2）、実施者が優良の表（表4）、優良かつ指定区域の表（表5）のいずれかになります。監理型で表5を使うには、監理支援機関も優良であることが条件です。単独型で継続安定体制が認められている場合は、実施者が優良で本店が指定区域なら、監理支援機関を通さなくても表5になります。</p>
+    <div class="tbl" role="region" aria-label="人数枠の表（一般）" tabindex="0">
+      <table>
+        <thead><tr><th>常勤職員</th><th>基本</th><th>優良</th><th>優良＋指定区域</th></tr></thead>
+        <tbody>
+          <tr><td>1人</td><td>3</td><td>4</td><td>5</td></tr>
+          <tr><td>3人</td><td>9</td><td>10</td><td>11</td></tr>
+          <tr><td>5人</td><td>9</td><td>15</td><td>16</td></tr>
+          <tr><td>8人</td><td>9</td><td>18</td><td>24</td></tr>
+          <tr><td>9〜30人</td><td>9</td><td>18</td><td>27</td></tr>
+          <tr><td>31〜40人</td><td>12</td><td>24</td><td>36</td></tr>
+          <tr><td>51〜100人</td><td>18</td><td>36</td><td>54</td></tr>
+          <tr><td>201〜300人</td><td>45</td><td>90</td><td>135</td></tr>
+          <tr><td>301人以上</td><td>×3/20</td><td>×3/10</td><td>×9/20</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>小さい会社では、単純な2倍・3倍にはなりません。たとえば常勤5人は、9人・15人・16人です。単独型で継続安定体制がない場合は、常勤職員数に3/20（優良は3/10）を掛け、3人未満は0人です。計算は整数で行い、端数は切り捨てて表示します。</p>
+    <p>在籍数は、育成就労外国人と技能実習1号・2号の合計から枠外の人を除いて数えます。空き枠は「上限−在籍数」で、マイナスにはしません。介護・建設・漁業・林業には分野ごとの特例があり、画面の結果にも表示します。</p>
+    <p>転籍可能日は、分野ごとに決まる制限期間（1年または2年）を開始日に足して求めます。初日を数えるかどうかで1日ずれる可能性があるため、両方の日付を出します。転籍先が受け入れられる本人意向の転籍者は、総数（今回の受入れを含む）の1/3までです。自社が指定区域外で、区域内から来る転籍者には、さらに1/6の上限があります。補填は告示額に、転籍元での期間に応じた比率（5/6・2/3・1/2・1/4）を掛け、千円未満を切り捨てます。</p>
+    <p>計算例：告示額を仮に1,234,567円とすると、転籍元での期間が1年6か月のとき、1,234,567×2/3＝823,044円となり、千円未満を切り捨てて823,000円です。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。認定・許可の判断は外国人育成就労機構と出入国在留管理庁が行います。最終的な人数や日付は、外国人育成就労機構または監理支援機関に確認してください。</li>
+      <li>確認できていない点は「要確認」と表示します。301人以上の端数処理、転籍可能日の数え方と判定の時点、建設の優良・3倍の表、漁業の上限と一般表の関係、林業の上限が該当します。</li>
+      <li>補填の告示額、優良な監理支援機関の基準、協議会が定める昇給率は、まだ確認できていません。手入力か選択式にして、仮計算として表示します。</li>
+      <li>期間延長中の人の転籍は、計算の対象外です。やむを得ない事情による転籍は、割合・制限期間・優良の要件がかからず、受入れ側では枠外として扱います。</li>
+      <li>常勤職員の数え方は、令和8年4月版の運用要領の要旨に基づきます。最新版で変わっている場合があるため、運用要領をご確認ください。</li>
+      <li>転籍の要件には、人数や日付のほかに、技能と日本語（A2.1相当以上）の試験の合格も含まれます。日本語講習の時間数は確認できていません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>育成就労の人数枠は、何で決まりますか？</h3>
+    <p>常勤職員の総数、受入れの型（監理型・単独型）、優良かどうか、本店が指定区域かどうかで決まります。介護・建設・漁業・林業は、分野ごとの特例も重なります。</p>
+    <h3>技能実習生は、人数枠に数えますか？</h3>
+    <p>経過措置で技能実習1号・2号の人は、育成就労外国人の数とみなして枠に数えます。3号は数えません。技能実習生は、常勤職員の人数にも含めません。</p>
+    <h3>育成就労の転籍は、いつからできますか？</h3>
+    <p>分野ごとに、1年または2年の制限期間を過ぎてからです。2年の分野でも、育成就労計画に1年と定めていれば1年になります。このツールは、開始日からの最短日を「以降（要確認）」と表示します。</p>
+    <h3>転籍者の割合の上限は、どう数えますか？</h3>
+    <p>本人意向の転籍者が、総数（今回受け入れる人を含む）の3分の1を超えないことが条件です。指定区域外の会社が区域内から転籍者を受ける場合は、6分の1の上限もあります。1人となる場合は6分の1の対象外です。</p>
+    <h3>初期費用の補填は、いくらになりますか？</h3>
+    <p>告示で定める額に、転籍元での期間に応じた比率を掛けた額です。告示額は未公表のため、このツールでは手入力した額での仮計算になります。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>外国人材の受入れや、人の雇用・派遣に関する制度で、あわせて使われることの多い計算・判定ツールです。カテゴリ全体の一覧は<a href="/category-work/">仕事・事業・税金のカテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/business-manager-visa-new-standard-calculator/">経営・管理ビザ 新基準判定｜資本金不足額・経過措置を計算（無料）</a>：経営・管理ビザの新基準を項目別に判定。資本金3,000万円の不足額、常勤職員、日本語、経験3年の不足月数、更新で経過措置の対象になる申請期間を在留期限から逆算します。</li>
+      <li><a href="/dispatch-conflict-date-calculator/">派遣 抵触日計算｜事業所・個人の3年と空白3か月（無料）</a>：派遣の抵触日を事業所単位・個人単位の両方で計算。空白3か月、派遣会社や部署の変更、延長と意見聴取の期限、60歳・無期などの対象外も一画面で判定します。</li>
+      <li><a href="/paid-placement-fee-cap-calculator/">有料職業紹介 手数料上限の計算｜届出制の要否も判定</a>：有料職業紹介の紹介手数料の上限（11%・無期6か月超は14.8%）と差額、届出制が必要かを逆算。求職者手数料の700万円要件、平均手数料率と掲載要否も一括判定します。</li>
+      <li><a href="/worker-dispatch-employment-placement-asset-calculator/">派遣・職業紹介 許可の資産要件 計算｜不足額と増資額を一括判定</a>：労働者派遣と有料職業紹介の許可の資産要件を、貸借対照表の数字から同時に判定。基準資産額・現預金の不足額、増資・借入・債務免除の必要額、事業所数の上限を計算します。</li>
+      <li><a href="/disability-employment-rate-calculator/">障害者雇用率の計算｜法定雇用人数・あと何人・納付金（2.7%対応）</a>：障害者雇用率2.7%の法定雇用人数・実雇用率・不足人数を計算。重度のダブルカウント、除外率、採用あと何人、納付金・調整金・報奨金の年額見込みまで一画面でわかります。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの判定ルールは、以下の公式情報をもとに組み立てています。制度の詳細や最新の内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/428AC0000000089" rel="noopener" target="_blank">育成就労法（外国人の育成就労の適正な実施及び育成就労外国人の保護に関する法律）（e-Gov法令検索）</a></li>
+      <li><a href="https://www.moj.go.jp/isa/applications/nyuukokukanri07_00002.html" rel="noopener" target="_blank">育成就労制度運用要領（出入国在留管理庁）</a></li>
+      <li><a href="https://www.moj.go.jp/isa/content/001467911.pdf" rel="noopener" target="_blank">育成就労制度運用要領 第4章（出入国在留管理庁・PDF）</a></li>
+      <li><a href="https://www.moj.go.jp/isa/applications/ssw/nyuukokukanri01_00132.html" rel="noopener" target="_blank">分野別運用方針（出入国在留管理庁）</a></li>
+      <li><a href="https://www.moj.go.jp/isa/content/001460282.pdf" rel="noopener" target="_blank">育成就労産業分野・業務区分の一覧（出入国在留管理庁・PDF）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /** 分野（18）。years＝分野別の転籍制限期間（年） */
+  var FIELDS = [
+    { id: "kaigo", label: "介護", years: 2 },
+    { id: "bc", label: "ビルクリーニング", years: 1 },
+    { id: "linen", label: "リネンサプライ", years: 1 },
+    { id: "kogyo", label: "工業製品製造業", years: 2 },
+    { id: "kensetsu", label: "建設", years: 2 },
+    { id: "zosen", label: "造船・舶用工業", years: 2 },
+    { id: "jidosha", label: "自動車整備", years: 2 },
+    { id: "kokuu", label: "航空", years: 1 },
+    { id: "shukuhaku", label: "宿泊", years: 1 },
+    { id: "tetsudo", label: "鉄道", years: 1 },
+    { id: "butsuryu", label: "物流倉庫", years: 1 },
+    { id: "nogyo", label: "農業", years: 1 },
+    { id: "gyogyo", label: "漁業", years: 1 },
+    { id: "inshoku", label: "飲食料品製造業", years: 2 },
+    { id: "gaishoku", label: "外食業", years: 2 },
+    { id: "ringyo", label: "林業", years: 1 },
+    { id: "mokuzai", label: "木材産業", years: 1 },
+    { id: "shigen", label: "資源循環", years: 2 }
+  ];
+  function fieldById(id) {
+    for (var i = 0; i < FIELDS.length; i++) if (FIELDS[i].id === id) return FIELDS[i];
+    return null;
+  }
+
+  /** 指定区域に当たる8都府県内の市町村（8都府県以外は全域が指定区域） */
+  var AREA_CITIES = {
+    "埼玉県": ["秩父市", "ときがわ町", "皆野町", "長瀞町", "小鹿野町", "東秩父村", "神川町"],
+    "千葉県": ["旭市", "勝浦市", "鴨川市", "南房総市", "匝瑳市", "香取市", "山武市", "いすみ市", "東庄町", "九十九里町", "長南町", "大多喜町", "鋸南町"],
+    "東京都": ["檜原村", "奥多摩町", "大島町", "新島村", "三宅村", "八丈町", "青ヶ島村"],
+    "神奈川県": ["真鶴町"],
+    "愛知県": ["新城市", "設楽町", "東栄町", "豊根村"],
+    "京都府": ["福知山市", "綾部市", "宮津市", "京丹後市", "南丹市", "木津川市", "笠置町", "和束町", "南山城村", "京丹波町", "伊根町", "与謝野町"],
+    "大阪府": ["豊能町", "能勢町", "岬町", "千早赤阪村"],
+    "兵庫県": ["洲本市", "豊岡市", "丹波篠山市", "養父市", "丹波市", "南あわじ市", "朝来市", "淡路市", "宍粟市", "たつの市", "多可町", "市川町", "神河町", "佐用町", "香美町", "新温泉町"]
+  };
+  var PREFS = ["北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県", "埼玉県", "千葉県", "東京都", "神奈川県", "新潟県", "富山県", "石川県", "福井県", "山梨県", "長野県", "岐阜県", "静岡県", "愛知県", "三重県", "滋賀県", "京都府", "大阪府", "兵庫県", "奈良県", "和歌山県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"];
+
+  /** true＝指定区域内、false＝区域外、null＝未選択 */
+  function designatedArea(pref, city) {
+    if (!pref) return null;
+    if (!AREA_CITIES[pref]) return true;
+    return !!city && AREA_CITIES[pref].indexOf(city) >= 0;
+  }
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function formatNumber(v) { return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 }); }
+
+  /** 整数を読む。空は {empty}。失敗は {error, fix, at} */
+  function int(s, label, at, min, max) {
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { ok: false, error: label + "が数として読み取れません。", fix: "半角の整数で入力してください（例：45）。", at: at };
+    if (t.indexOf(".") >= 0) return { ok: false, error: label + "に小数は使えません。", fix: "整数で入力してください。", at: at };
+    var v = Number(t);
+    if (v < min) return { ok: false, error: label + "は" + min + "以上の整数にしてください。", fix: min + "以上の整数で入力してください。", at: at };
+    if (v > max) return { ok: false, error: label + "が大きすぎます。", fix: formatNumber(max) + "以下の整数で入力してください。", at: at };
+    return { ok: true, value: v };
+  }
+  /** 任意入力（空は0） */
+  function optInt(s, label, at, max) {
+    var r = int(s, label, at, 0, max);
+    if (r.empty) return { ok: true, value: 0 };
+    return r;
+  }
+
+  /* ---------- 人数枠 ---------- */
+  var ROWS = [ /* [常勤の上限, 基本, 優良, 優良＋指定区域] */
+    [1, 3, 4, 5], [2, 6, 7, 8], [3, 9, 10, 11], [4, 9, 12, 13], [5, 9, 15, 16], [6, 9, 18, 19], [7, 9, 18, 21], [8, 9, 18, 24],
+    [30, 9, 18, 27], [40, 12, 24, 36], [50, 15, 30, 45], [100, 18, 36, 54], [200, 30, 60, 90], [300, 45, 90, 135]
+  ];
+  var KAIGO_ROWS = [[10, 3], [20, 6], [30, 9], [40, 12], [50, 15], [100, 18], [200, 30], [300, 45]];
+  var FRAC = [[3, 20], [3, 10], [9, 20]];
+  var TABLE_NAME = ["表2 基本", "表4 実施者が優良", "表5 優良＋指定区域"];
+
+  function divide(base, num, den, rounding) {
+    var raw = base * num;
+    var q = rounding === "round" ? Math.floor((2 * raw + den) / (2 * den)) : Math.floor(raw / den);
+    return { q: q, frac: raw % den !== 0 };
+  }
+  function generalCap(c, rounding) {
+    var base = c.base;
+    if (c.type === "tandoku" && !c.stable) {
+      var f = divide(base, 3, c.good ? 10 : 20, rounding);
+      return { cap: f.q < 3 ? 0 : f.q, table: c.good ? "表3 単独型・優良" : "表1 単独型", frac: f.frac };
+    }
+    var lvl = c.lvl;
+    if (base <= 0) return { cap: 0, table: TABLE_NAME[lvl], frac: false };
+    if (base >= 301) {
+      var g = divide(base, FRAC[lvl][0], FRAC[lvl][1], rounding);
+      return { cap: g.q, table: TABLE_NAME[lvl], frac: g.frac };
+    }
+    for (var i = 0; i < ROWS.length; i++) if (base <= ROWS[i][0]) return { cap: ROWS[i][1 + lvl], table: TABLE_NAME[lvl], frac: false };
+    return { cap: 0, table: TABLE_NAME[lvl], frac: false };
+  }
+  /** 上限を求める。c: field,type,stable,base,good,lvl,crewCap(漁業) */
+  function computeCap(c, rounding) {
+    var g = generalCap(c, rounding);
+    var cap = g.cap, table = g.table, frac = g.frac, limitedBy = "general";
+    var tandokuNo = c.type === "tandoku" && !c.stable;
+    if (c.field === "kaigo") {
+      if (!tandokuNo) {
+        if (c.base >= 301) { cap = g.cap; }
+        else {
+          var k = 0;
+          for (var i = 0; i < KAIGO_ROWS.length; i++) if (c.base <= KAIGO_ROWS[i][0]) { k = KAIGO_ROWS[i][1]; break; }
+          cap = c.base <= 0 ? 0 : k * (c.lvl + 1);
+        }
+        table = "介護の表";
+      }
+      if (cap > c.base) { cap = c.base; limitedBy = "sosu"; }
+    } else if (c.field === "kensetsu") {
+      if (!tandokuNo && c.lvl === 0 && c.base < 301) {
+        cap = c.base <= 9 ? Math.max(0, c.base) : (c.base <= 30 ? 9 : g.cap);
+        table = "建設の表 基本";
+      }
+      if (c.lvl === 0 && cap > c.base) { cap = c.base; limitedBy = "sosu"; }
+    } else if (c.field === "ringyo") {
+      if (cap > c.base) { cap = c.base; limitedBy = "sosu"; }
+    } else if (c.field === "gyogyo" && c.fishCap != null) {
+      if (c.fishCap < cap) { cap = c.fishCap; limitedBy = "boat"; }
+    }
+    return { cap: cap, table: table, frac: frac, limitedBy: limitedBy, generalCap: g.cap };
+  }
+
+  function parseCrews(s) {
+    var t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    var parts = t.split(/[,、\s]+/).filter(function (x) { return x !== ""; });
+    if (!parts.length) return { ok: false, empty: true };
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var r = int(parts[i], "漁船の乗組員数", "boats", 0, 10000);
+      if (!r.ok) return r;
+      out.push(r.value);
+    }
+    return { ok: true, value: out };
+  }
+
+  var CONFIRM_TEXT = {
+    fraction: "301人以上・単独型の割合計算は、端数を切り捨てて表示しています。規則に端数処理の定めを確認できていません。",
+    kensetsu: "建設の優良・3倍の表は、一般の表と同じ値で仮置きしています。建設分野の運用要領で数値を確認してください。",
+    gyogyo: "漁業は、漁船1隻あたりの上限（6人・優良12人・乗組員数まで）と一般の表の小さい方で表示しています。両者の関係は確認できていません。",
+    ringyo: "林業は、一般の表と常勤職員数（1号特定技能外国人を除く）の小さい方で表示しています。上限の定めは案の段階の資料でしか確認できていません。",
+    kanriGood: "監理型の3倍の枠は、監理支援機関も優良と確認できた場合の値です。優良な監理支援機関の基準は、まだ確認できていません。",
+    bunya: "分野別の運用要領は、公表の状況が分野ごとに異なります。最新の運用要領で、この分野の特例を確認してください。"
+  };
+
+  function capacity(o) {
+    if (!o.field) return { ok: false, empty: true };
+    var f = fieldById(o.field);
+    if (!f) return { ok: false, error: "分野を読み取れません。", fix: "分野を選び直してください。", at: "field" };
+    var isKaigo = o.field === "kaigo";
+    var staffR = isKaigo
+      ? int(o.kaigoStaff, "事業所の常勤介護職員", "kaigoStaff", 0, 1000000)
+      : int(o.staff, "常勤職員の総数", "staff", 0, 1000000);
+    if (!staffR.ok) return staffR;
+    var staff = staffR.value, base = staff;
+    var usesSsw = o.field === "kensetsu" || o.field === "ringyo";
+    if (usesSsw) {
+      var sr = optInt(o.ssw1, "1号特定技能外国人の数", "ssw1", 1000000);
+      if (!sr.ok) return sr;
+      if (sr.value > staff) return { ok: false, error: "1号特定技能外国人の数が、常勤職員の総数を超えています。", fix: "常勤職員の総数以下で入力してください。", at: "ssw1" };
+      base = staff - sr.value;
+    }
+    var crews = null, fishKind = o.fishKind || "boat";
+    if (o.field === "gyogyo" && fishKind === "boat") {
+      var cr = parseCrews(o.boats);
+      if (!cr.ok) return cr;
+      crews = cr.value;
+    }
+    var names = [["current", "育成就労外国人の数"], ["tit1", "技能実習1号の数"], ["tit2", "技能実習2号の数"], ["tit3", "技能実習3号の数"], ["outside", "枠外の人数"]];
+    var v = {};
+    for (var i = 0; i < names.length; i++) {
+      var r = optInt(o[names[i][0]], names[i][1], names[i][0], 1000000);
+      if (!r.ok) return r;
+      v[names[i][0]] = r.value;
+    }
+    if (v.outside > v.current) return { ok: false, error: "枠外の人数が、育成就労外国人の数を超えています。", fix: "枠外は育成就労外国人のうちの人数です。数を見直してください。", at: "outside" };
+
+    var type = o.type === "tandoku" ? "tandoku" : "kanri";
+    var good = o.good === "yes", area = o.area === "in", goodKanri = o.goodKanri === "yes";
+    var stable = type === "tandoku" && o.stable === "yes";
+    function ctx(b, gk) {
+      var lvl = !good ? 0 : ((area && (type === "tandoku" || gk)) ? 2 : 1);
+      var boatLimit = (good && (type === "tandoku" || gk)) ? 12 : 6;
+      var fishCap = null;
+      if (o.field === "gyogyo") {
+        if (fishKind === "boat") { fishCap = 0; for (var j = 0; j < crews.length; j++) fishCap += Math.min(crews[j], boatLimit); }
+        else if (fishKind === "aqua-ind") fishCap = boatLimit;
+      }
+      return { field: o.field, type: type, stable: stable, base: b, good: good, lvl: lvl, fishCap: fishCap };
+    }
+    var main = computeCap(ctx(base, goodKanri), "floor");
+    var cap = main.cap;
+    var alt = main.frac ? computeCap(ctx(base, goodKanri), "round") : null;
+    var roundAlt = alt && alt.cap !== cap ? { cap: alt.cap } : null;
+    var kanriAlt = null;
+    if (type === "kanri" && good && area && !goodKanri) {
+      var ka = computeCap(ctx(base, true), "floor");
+      if (ka.cap !== cap) kanriAlt = { cap: ka.cap };
+    }
+    var count = v.current + v.tit1 + v.tit2 - v.outside;
+    var free = Math.max(0, cap - count), over = Math.max(0, count - cap);
+
+    var next = null;
+    for (var m = base + 1; m <= base + 5000; m++) {
+      var nc = computeCap(ctx(m, goodKanri), "floor").cap;
+      if (nc > cap) { next = { newStaff: m, newCap: nc, need: m - base }; break; }
+    }
+    var confirm = [];
+    if (main.frac) confirm.push("fraction");
+    if (o.field === "kensetsu" && good) confirm.push("kensetsu");
+    if (o.field === "gyogyo") confirm.push("gyogyo");
+    if (o.field === "ringyo") confirm.push("ringyo");
+    if (kanriAlt) confirm.push("kanriGood");
+    confirm.push("bunya");
+    return {
+      ok: true, cap: cap, table: main.table, base: base, staff: staff, count: count, free: free, over: over, next: next,
+      roundAlt: roundAlt, kanriAlt: kanriAlt, confirm: confirm, limitedBy: main.limitedBy, fieldLabel: f.label, outside: v.outside
+    };
+  }
+
+  /* ---------- 転籍可能日 ---------- */
+  function daysIn(y, m) { return [31, (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function iso(y, m, d) { return y + "-" + pad(m) + "-" + pad(d); }
+  function parseDate(s) {
+    var t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    t = t.replace(/\s/g, "");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2027-04-01 や 2027/4/1 の形で入力してください。", at: "start" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > daysIn(y, mo)) return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しない日付です。", fix: "月と日を確かめて入力し直してください。", at: "start" };
+    return { ok: true, y: y, m: mo, d: d };
+  }
+  function transferDate(o) {
+    if (!o.field) return { ok: false, empty: true };
+    var f = fieldById(o.field);
+    if (!f) return { ok: false, error: "分野を読み取れません。", fix: "分野を選び直してください。", at: "field" };
+    var p = parseDate(o.start);
+    if (!p.ok) return p;
+    if (p.y > 2100) return { ok: false, error: "2100年より後の日付は使えません。", fix: "開始日を見直してください。", at: "start" };
+    if (iso(p.y, p.m, p.d) < "2027-04-01") return { ok: false, error: "育成就労の開始は、2027年4月1日以降です。", fix: "2027年4月1日以降の日付を入力してください。", at: "start" };
+    var chosen1 = f.years === 2 && o.plan1y === "yes";
+    var years = chosen1 ? 1 : f.years;
+    var y2 = p.y + years, d2 = Math.min(p.d, daysIn(y2, p.m));
+    var earliest = iso(y2, p.m, d2);
+    var nd = new Date(Date.UTC(y2, p.m - 1, d2 + 1));
+    var later = iso(nd.getUTCFullYear(), nd.getUTCMonth() + 1, nd.getUTCDate());
+    return { ok: true, earliest: earliest, later: later, years: years, fieldYears: f.years, chosen1: chosen1, confirm: true, fieldLabel: f.label };
+  }
+
+  /* ---------- 転籍者割合 ---------- */
+  function transferRatio(o) {
+    var n = int(o.n, "総数（今回の受入れを含む）", "destN", 1, 1000000);
+    if (!n.ok) {
+      if (!n.empty && /0以上/.test(n.error || "") === false) return n;
+      if (n.empty) return n;
+      return n;
+    }
+    var N = n.value;
+    var t = optInt(o.t, "既存の転籍者の数", "destT", 1000000);
+    if (!t.ok) return t;
+    if (t.value > N - 1) return { ok: false, error: "既存の転籍者の数が、総数（今回の受入れを含む）から今回の1人を引いた数を超えています。", fix: "総数は今回受け入れる人も含めて数えます。数を見直してください。", at: "destT" };
+    var s = optInt(o.s, "転籍元が区域内だった人の数", "destS", 1000000);
+    if (!s.ok) return s;
+    if (s.value > t.value) return { ok: false, error: "転籍元が区域内だった人の数が、既存の転籍者の数を超えています。", fix: "既存の転籍者のうちの人数で入力してください。", at: "destS" };
+    var max13 = Math.floor(N / 3);
+    var by13 = Math.max(0, max13 - t.value);
+    var apply16 = o.destArea === "out" && o.fromArea === "in";
+    var max16 = apply16 ? Math.max(1, Math.floor(N / 6)) : null;
+    var by16 = apply16 ? Math.max(0, max16 - s.value) : null;
+    var byRatio = apply16 ? Math.min(by13, by16) : by13;
+    var allowed = byRatio, hasFree = o.free !== undefined && o.free !== null;
+    if (hasFree) allowed = Math.min(byRatio, o.free);
+    return {
+      ok: true, allowed: allowed, byRatio: byRatio, by13: by13, by16: by16, max13: max13, max16: max16, apply16: apply16,
+      exception16: apply16 && Math.floor(N / 6) === 0, freeLimited: hasFree && o.free < byRatio, n: N, t: t.value, s: s.value
+    };
+  }
+
+  /* ---------- 補填 ---------- */
+  function months(y, m) {
+    var yr = int(y, "年", "y", 0, 10), mr = int(m, "か月", "m", 0, 11);
+    if (yr.empty && mr.empty) return { ok: false, empty: true };
+    if (yr.empty) yr = { ok: true, value: 0 };
+    if (mr.empty) mr = { ok: true, value: 0 };
+    if (!yr.ok) return yr;
+    if (!mr.ok) return mr;
+    return { ok: true, value: yr.value * 12 + mr.value };
+  }
+  function ratio1(a) {
+    if (a >= 30) return [1, 4];
+    if (a >= 24) return [1, 2];
+    if (a >= 18) return [2, 3];
+    if (a >= 12) return [5, 6];
+    return null;
+  }
+  function ratio2(a, b) {
+    if (a >= 12 && a < 18 && b >= 24 && b < 30) return [3, 5];
+    if (a >= 12 && a < 18 && b >= 30) return [3, 10];
+    if (a >= 18 && a < 24 && b >= 30) return [3, 8];
+    return null;
+  }
+  function floorK(x, num, den) { return Math.floor(x * num / (den * 1000)) * 1000; }
+  function subsidy(o) {
+    var amt = int(o.amount, "告示額", "sbAmount", 0, 10000000000);
+    if (!amt.ok) return amt;
+    var a = o.aMonths;
+    if (a == null || a === "") return { ok: false, empty: true };
+    var r1 = ratio1(a);
+    if (!r1) return { ok: false, notApplicable: true, error: "転籍元での期間が1年未満のため、補填の対象になりません。", fix: "補填は、転籍元での期間が1年以上の場合の定めです。", at: "sbAY", a: a };
+    var first = floorK(amt.value, r1[0], r1[1]);
+    if (o.mode !== "second") return { ok: true, amount: first, first: first, ratio: r1, provisional: true, a: a };
+    var b = o.bMonths;
+    if (b == null || b === "") return { ok: false, empty: true };
+    if (b < a) return { ok: false, error: "通算の期間が、転籍元での期間より短くなっています。", fix: "通算は、1社目と2社目の期間の合計です。見直してください。", at: "sbBY" };
+    var r2 = ratio2(a, b);
+    if (!r2) return { ok: false, noRule: true, first: first, ratio1: r1, secondCompanyMonths: b - a };
+    return { ok: true, amount: floorK(first, r2[0], r2[1]), first: first, ratio: r2, ratio1: r1, secondCompanyMonths: b - a, provisional: true, a: a, b: b };
+  }
+
+  /* ---------- 昇給の目安 ---------- */
+  function wageRaise(o) {
+    var w = int(o.wage, "1年目の月額賃金", "wage", 0, 100000000);
+    if (!w.ok) return w;
+    var t = normalizeNumber(o.rate);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^\d+(\.\d{1,2})?$/.test(t)) {
+      return { ok: false, error: "昇給率は小数第2位までの数で入力してください。", fix: "0〜100 の数で入力してください（例：3.5）。", at: "rate" };
+    }
+    var parts = t.split(".");
+    var rp = Number(parts[0]) * 100 + Number((parts[1] || "") + "00".slice((parts[1] || "").length) || 0);
+    if (rp > 10000) return { ok: false, error: "昇給率は100%以下で入力してください。", fix: "0〜100 の数で入力してください。", at: "rate" };
+    return { ok: true, next: Math.floor((w.value * (10000 + rp) + 9999) / 10000), wage: w.value };
+  }
+
+  /* ---------- コピー文 ---------- */
+  function summaryText(p) {
+    var L = [];
+    var c = p.capacity, tr = p.transfer, rt = p.ratio, sb = p.subsidy;
+    var f = fieldById(p.field);
+    L.push("【育成就労 判定の目安】" + (f ? "（" + f.label + "）" : ""));
+    var hasConfirm = false;
+    if (c && c.ok) {
+      L.push("人数枠：上限" + c.cap + "人／在籍" + c.count + "人／空き" + c.free + "人（" + c.table + "）");
+      if (c.over > 0) L.push("　在籍が上限を" + c.over + "人超えています。");
+      if (c.next) L.push("　常勤" + c.next.newStaff + "人（あと" + c.next.need + "人）で上限" + c.next.newCap + "人");
+      if (c.roundAlt) L.push("　端数を四捨五入した場合は" + c.roundAlt.cap + "人");
+      if (c.kanriAlt) L.push("　監理支援機関も優良と確認できた場合は" + c.kanriAlt.cap + "人");
+      for (var i = 0; i < c.confirm.length; i++) if (c.confirm[i] !== "bunya") { L.push("　要確認：" + CONFIRM_TEXT[c.confirm[i]]); hasConfirm = true; }
+    }
+    if (tr && tr.ok) {
+      L.push("転籍可能日：" + tr.earliest + " 以降（初日を数えない数え方なら " + tr.later + " 以降）。制限期間" + tr.years + "年");
+      L.push("　要確認：数え方と判定の時点は確認できていません。");
+      hasConfirm = true;
+    }
+    if (rt && rt.ok) {
+      L.push("転籍者の受入れ：あと" + rt.allowed + "人まで（総数" + rt.n + "人・既存の転籍者" + rt.t + "人）");
+    }
+    if (sb && sb.ok) {
+      L.push("初期費用補填：" + formatNumber(sb.amount) + "円（告示額は手入力の仮計算）");
+    } else if (sb && sb.noRule) {
+      L.push("初期費用補填（2回目）：この期間の組み合わせは、規定が確認できません。");
+      L.push("　要確認：表にない期間の組み合わせの扱いは確認できていません。");
+      hasConfirm = true;
+    }
+    if (L.length === 1) return "";
+    if (hasConfirm || (c && c.ok)) L.push("確認先：外国人育成就労機構、監理支援機関。この結果は目安です。");
+    return L.join("\n");
+  }
+
+  return {
+    FIELDS: FIELDS, AREA_CITIES: AREA_CITIES, PREFS: PREFS, CONFIRM_TEXT: CONFIRM_TEXT,
+    designatedArea: designatedArea, normalizeNumber: normalizeNumber, formatNumber: formatNumber,
+    capacity: capacity, transferDate: transferDate, transferRatio: transferRatio, months: months,
+    subsidy: subsidy, wageRaise: wageRaise, summaryText: summaryText, fieldById: fieldById
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "ikusei-shuro-quota-transfer-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var IDS = ["field", "type", "stable", "staff", "kaigoStaff", "ssw1", "fishKind", "boats", "current", "outside", "tit1", "tit2", "tit3",
+    "good", "pref", "city", "goodKanri", "start", "plan1y", "wage", "rate", "destN", "destT", "destS", "fromArea",
+    "sbMode", "sbAmount", "sbAY", "sbAM", "sbBY", "sbBM"];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function val(id) { return $(id).value; }
+  function show(id, on) { $(id).hidden = !on; }
+  var CONTACT = "確認先：外国人育成就労機構・監理支援機関";
+
+  // 選択肢を作る
+  (function () {
+    var h = '<option value="">分野を選んでください</option>';
+    C.FIELDS.forEach(function (f) { h += '<option value="' + f.id + '">' + esc(f.label) + "（転籍制限 " + f.years + "年）</option>"; });
+    $("field").innerHTML = h;
+    var p = '<option value="">都道府県を選んでください</option>';
+    C.PREFS.forEach(function (x) { p += '<option value="' + x + '">' + x + "</option>"; });
+    $("pref").innerHTML = p;
+  })();
+  // 入力欄ごとに赤字の置き場所を作る
+  IDS.forEach(function (id) {
+    var el = $(id), host = el.closest(".sel") || el;
+    var p = document.createElement("p");
+    p.className = "err"; p.id = "e-" + id; p.setAttribute("role", "alert"); p.hidden = true;
+    host.parentNode.insertBefore(p, host.nextSibling);
+    if (el.tagName === "INPUT") el.setAttribute("aria-describedby", ((el.getAttribute("aria-describedby") || "") + " e-" + id).trim());
+  });
+  function clearErrs() {
+    IDS.forEach(function (id) { $("e-" + id).hidden = true; $("e-" + id).textContent = ""; $(id).removeAttribute("aria-invalid"); });
+  }
+  function setErr(r) {
+    if (!r || r.ok || r.empty || !r.error) return;
+    var at = r.at && $("e-" + r.at) ? r.at : null;
+    if (!at) return;
+    $("e-" + at).textContent = r.error + (r.fix || "");
+    $("e-" + at).hidden = false;
+    $(at).setAttribute("aria-invalid", "true");
+  }
+  function monthsErr(r, pre) {
+    if (r && !r.ok && !r.empty && r.error) { r.at = pre + (r.at === "y" ? "Y" : "M"); setErr(r); }
+  }
+
+  function cityOptions() {
+    var pref = val("pref"), list = C.AREA_CITIES[pref];
+    show("w-city", !!list);
+    if (!list) return;
+    var cur = val("city"), h = '<option value="">下の市町村以外（指定区域外）</option>';
+    list.forEach(function (x) { h += '<option value="' + x + '">' + x + "</option>"; });
+    $("city").innerHTML = h;
+    if (list.indexOf(cur) >= 0) $("city").value = cur;
+  }
+
+  function save() {
+    var o = {};
+    IDS.forEach(function (id) { o[id] = val(id); });
+    try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      IDS.forEach(function (id) { if (typeof v[id] === "string" && id !== "city") { try { $(id).value = v[id]; } catch (e) {} } });
+      cityOptions();
+      if (typeof v.city === "string") $("city").value = v.city;
+    } catch (e) {}
+  }
+
+  function confirmBox(keys, extra) {
+    var items = [];
+    keys.forEach(function (k) { if (C.CONFIRM_TEXT[k]) items.push(C.CONFIRM_TEXT[k]); });
+    (extra || []).forEach(function (x) { items.push(x); });
+    var h = '<div class="confirm"><span class="badge">要確認</span><strong>' + esc(CONTACT) + "</strong>";
+    if (items.length) h += "<ul>" + items.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+    return h + "</div>";
+  }
+  function metric(label, value, unit, sub) {
+    return '<div class="metric"><span class="m-label">' + esc(label) + '</span><span class="m-val">' + esc(value) + (unit ? "<small>" + unit + "</small>" : "") + "</span>" + (sub ? '<span class="m-sub">' + esc(sub) + "</span>" : "") + "</div>";
+  }
+
+  function render() {
+    clearErrs();
+    var field = val("field"), type = val("type"), good = val("good"), pref = val("pref");
+    var f = C.fieldById(field);
+    var isKaigo = field === "kaigo";
+    show("w-stable", type === "tandoku");
+    show("w-staff", !isKaigo);
+    show("w-kaigoStaff", isKaigo);
+    show("w-ssw1", field === "kensetsu" || field === "ringyo");
+    show("g-fish", field === "gyogyo");
+    show("w-boats", field === "gyogyo" && val("fishKind") === "boat");
+    show("w-goodKanri", type === "kanri" && good === "yes");
+    $("pref-label").textContent = isKaigo ? "事業所の所在地（都道府県）" : "本店の所在地（都道府県）";
+    cityOptions();
+    var da = C.designatedArea(pref, val("city"));
+    var area = da === true ? "in" : "out";
+    $("area-text").textContent = da === null
+      ? "東京・神奈川・千葉・埼玉・愛知・京都・大阪・兵庫の8都府県以外は指定区域です。未選択のときは区域外として計算します。"
+      : "この住所は、指定区域の" + (da ? "内" : "外") + "として計算します。";
+    var years = f ? f.years : 0, plan1y = years === 2 ? val("plan1y") : "no";
+    show("w-plan1y", years === 2);
+    show("g-raise", years === 2 && plan1y !== "yes");
+    show("w-destS", area === "out" && val("fromArea") === "in");
+    show("w-fromArea", area === "out");
+    if (f) $("field-hint").textContent = f.label + "：転籍の制限期間は" + f.years + "年です。";
+
+    var input = {
+      field: field, type: type, stable: val("stable"), staff: val("staff"), kaigoStaff: val("kaigoStaff"), ssw1: val("ssw1"),
+      fishKind: val("fishKind"), boats: val("boats"), current: val("current"), tit1: val("tit1"), tit2: val("tit2"), tit3: val("tit3"),
+      outside: val("outside"), good: good, goodKanri: val("goodKanri"), area: area
+    };
+
+    // 1) 人数枠
+    var cap = C.capacity(input), resCap = $("res-cap");
+    setErr(cap);
+    if (!field) {
+      resCap.innerHTML = '<p class="res-title">分野を選ぶと、人数枠の結果がここに出ます。</p>';
+    } else if (cap.ok) {
+      var baseWord = isKaigo ? "事業所の常勤介護職員" : (cap.base !== cap.staff ? "常勤職員（1号特定技能を除く）" : "常勤職員");
+      var h = '<p class="res-title">人数枠の結果：' + esc(cap.fieldLabel) + "／" + esc(cap.table) + "</p><div class=\"metrics\">";
+      h += metric("受入れ人数の上限", cap.cap, "人", baseWord + cap.base + "人");
+      h += metric("在籍（枠に数える人）", cap.count, "人", cap.over > 0 ? "上限を" + cap.over + "人超えています" : "技能実習3号は数えません");
+      h += metric("空き枠", cap.free, "人", cap.free === 0 ? "追加の受入れはできません" : "追加で受け入れられる人数");
+      h += "</div>";
+      if (cap.next) h += "<p>次の区分：" + baseWord + "があと<strong>" + cap.next.need + "人</strong>増えて" + cap.next.newStaff + "人になると、上限が" + cap.next.newCap + "人になります。</p>";
+      else if (cap.limitedBy === "boat") h += "<p>次の区分：漁船ごとの上限が決めているため、常勤職員が増えても上限は増えません。</p>";
+      else h += "<p>次の区分：この条件では、常勤職員が増えても上限は増えません。</p>";
+      if (cap.limitedBy === "sosu") h += "<p>育成就労外国人の総数が" + (isKaigo ? "常勤介護職員" : "常勤職員") + "の総数を超えない、という上限が効いています。</p>";
+      if (cap.roundAlt) h += "<p>端数を四捨五入する扱いだった場合は、" + cap.roundAlt.cap + "人です。</p>";
+      if (cap.kanriAlt) h += "<p>監理支援機関も優良と確認できた場合は、上限が" + cap.kanriAlt.cap + "人になります。</p>";
+      resCap.innerHTML = h + confirmBox(cap.confirm);
+    } else {
+      resCap.innerHTML = '<p class="res-title">' + (cap.empty ? "人数を入力すると、人数枠の結果がここに出ます。" : "入力を見直してください。") + "</p>";
+    }
+
+    // 2) 転籍可能日
+    var tr = C.transferDate({ field: field, start: val("start"), plan1y: plan1y }), resDate = $("res-date");
+    setErr(tr);
+    var wr = C.wageRaise({ wage: val("wage"), rate: val("rate") });
+    setErr(wr);
+    if (tr.ok) {
+      var h2 = '<p class="res-title">転籍が可能になる最短の日（' + esc(tr.fieldLabel) + "・制限期間" + tr.years + "年" + (tr.chosen1 ? "（計画で1年と定めた場合）" : "") + "）</p>";
+      h2 += '<div class="metrics dates">' + metric("最短日", tr.earliest, "", "以降（要確認）") + metric("初日を数えない場合", tr.later, "", "以降（要確認）") + "</div>";
+      h2 += "<p>転籍できるかどうかの判定は、申出の時か新しい計画の認定の時かが確認できていません。技能と日本語（A2.1相当以上）の試験の合格も必要です。</p>";
+      if (tr.fieldYears === 2 && !tr.chosen1) {
+        h2 += "<p>制限期間を1年超とする分野では、1年目から2年目に協議会が公表する率以上の昇給が求められます（分野によって文言が異なります）。</p>";
+        if (wr.ok) h2 += "<p>昇給率の目安：1年目の月額" + C.formatNumber(wr.wage) + "円なら、2年目は<strong>" + C.formatNumber(wr.next) + "円</strong>以上（円未満切り上げ）です。</p>";
+      }
+      resDate.innerHTML = h2 + confirmBox([], ["転籍可能日の数え方（初日を数えるか）と判定の時点", "期間延長中の人の転籍は、計算の対象外です"]);
+    } else {
+      resDate.innerHTML = tr.empty ? "" : '<p class="res-title">入力を見直してください。</p>';
+    }
+
+    // 3) 転籍者割合
+    var free = cap.ok ? cap.free : undefined;
+    var rt = C.transferRatio({ n: val("destN"), t: val("destT"), s: val("destS"), destArea: area, fromArea: val("fromArea"), free: free }), resRatio = $("res-ratio");
+    setErr(rt);
+    if (rt.ok) {
+      var h3 = '<p class="res-title">今回受け入れられる本人意向の転籍者</p><div class="metrics">' + metric("あと", rt.allowed, "人まで", rt.freeLimited ? "人数枠の空きに合わせています" : "割合の上限による") + "</div>";
+      h3 += "<ul><li>1/3の上限：総数" + rt.n + "人の1/3は" + rt.max13 + "人まで。既存" + rt.t + "人を引いて" + rt.by13 + "人です。</li>";
+      if (rt.apply16) {
+        h3 += "<li>1/6の上限（区域内から来る転籍者）：" + rt.max16 + "人まで。既存" + rt.s + "人を引いて" + rt.by16 + "人です。" + (rt.exception16 ? "1/6が1人に満たなくても、1人となる場合は除かれます。" : "") + "</li>";
+      } else h3 += "<li>1/6の上限は、自社が指定区域外で、転籍元が区域内の場合だけかかります。今回はかかりません。</li>";
+      if (rt.freeLimited) h3 += "<li>人数枠の空きが" + free + "人のため、そちらに合わせました。</li>";
+      h3 += "</ul>";
+      resRatio.innerHTML = h3;
+    } else {
+      resRatio.innerHTML = rt.empty ? "" : '<p class="res-title">入力を見直してください。</p>';
+    }
+
+    // 4) 補填
+    var mode = val("sbMode");
+    show("g-sbB", mode === "second");
+    $("sbA-title").textContent = mode === "second" ? "1社目（転籍元）での育成就労の期間" : "転籍元での育成就労の期間";
+    var am = C.months(val("sbAY"), val("sbAM")), bm = mode === "second" ? C.months(val("sbBY"), val("sbBM")) : { ok: false, empty: true };
+    monthsErr(am, "sbA"); monthsErr(bm, "sbB");
+    var sb = null, resSub = $("res-sub");
+    if (am.ok && (mode !== "second" || bm.ok)) {
+      sb = C.subsidy({ mode: mode, amount: val("sbAmount"), aMonths: am.value, bMonths: bm.ok ? bm.value : null });
+      setErr(sb);
+    } else if (val("sbAmount") !== "") {
+      setErr(C.subsidy({ mode: mode, amount: val("sbAmount"), aMonths: 12 }));
+    }
+    if (sb && sb.ok) {
+      var h4 = '<p class="res-title">補填する額（仮計算）</p><div class="metrics">' + metric("補填額", C.formatNumber(sb.amount), "円", "千円未満切り捨て") + "</div>";
+      if (mode === "second") h4 += "<p>1回目の額" + C.formatNumber(sb.first) + "円（比率" + sb.ratio1[0] + "/" + sb.ratio1[1] + "）に、比率" + sb.ratio[0] + "/" + sb.ratio[1] + "を掛けています。2社目での期間は" + Math.floor(sb.secondCompanyMonths / 12) + "年" + (sb.secondCompanyMonths % 12) + "か月です。</p>";
+      else h4 += "<p>告示額に、比率" + sb.ratio[0] + "/" + sb.ratio[1] + "を掛けています。</p>";
+      h4 += '<div class="confirm"><span class="badge">仮計算</span>補填の基準となる告示額は、まだ公表を確認できていません。入力した額での仮計算です。告示が出たら見直してください。</div>';
+      resSub.innerHTML = h4;
+    } else if (sb && sb.noRule) {
+      resSub.innerHTML = '<p class="res-title">この期間の組み合わせは、規定が確認できません。</p><p>2回目の補填は、1社目の期間が1年〜1年6か月未満で通算2年〜2年6か月未満（3/5）、1社目が1年〜1年6か月未満で通算2年6か月以上（3/10）、1社目が1年6か月〜2年未満で通算2年6か月以上（3/8）の場合です。1回目の額（' + esc(C.formatNumber(sb.first)) + "円）は上の期間で計算できます。</p>" + confirmBox([], ["表にない期間の組み合わせの扱い"]);
+    } else if (sb && sb.notApplicable) {
+      resSub.innerHTML = '<p class="res-title">転籍元での期間が1年未満のため、補填の対象になりません。</p>';
+    } else resSub.innerHTML = "";
+
+    // まとめ
+    var text = C.summaryText({ field: field, capacity: cap, transfer: tr, ratio: rt, subsidy: sb });
+    $("summary").textContent = text || "入力すると、ここに結果がまとまります。";
+    $("copy").disabled = !text;
+    save();
+  }
+
+  $("copy").addEventListener("click", function () {
+    var text = $("summary").textContent, btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  IDS.forEach(function (id) { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
