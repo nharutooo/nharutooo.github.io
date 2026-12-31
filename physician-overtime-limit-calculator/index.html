@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>医師の時間外労働 上限判定｜960・1860時間・面接指導・休息（無料）</title>
+<meta name="description" content="医師の時間外・休日労働の上限を、自院と外勤先を通算して判定。A・連携B・B・C水準の年960・1,860時間、月100時間、面接指導、休息・代償休息の期限、外勤あと何時間かまで計算します。">
+<link rel="canonical" href="https://nhonyx.com/physician-overtime-limit-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="医師の時間外・休日労働 上限判定計算">
+<meta property="og:description" content="医師の時間外・休日労働の上限を、自院と外勤先を通算して判定。A・連携B・B・C水準の年960・1,860時間、月100時間、面接指導、休息・代償休息の期限、外勤あと何時間かまで計算します。">
+<meta property="og:url" content="https://nhonyx.com/physician-overtime-limit-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "医師の時間外・休日労働 上限判定計算（A・連携B・B・C水準）",
+   "description": "医師の時間外・休日労働の上限を、自院と外勤先を通算して判定。A・連携B・B・C水準の年960・1,860時間、月100時間、面接指導、休息・代償休息の期限、外勤あと何時間かまで計算します。",
+   "url": "https://nhonyx.com/physician-overtime-limit-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "副業・外勤先の時間は通算しますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "はい。労働時間は事業場が異なっても通算します。年の上限では、自院の協定の枠とは別に、本人の通算枠（960時間、特例水準や連携Bの派遣があれば1,860時間）があります。外勤先の年の累計は、自院の36協定の起算日にそろえて入力してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "月100時間ちょうどは違反になりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "原則は「100時間未満」なので、100時間ちょうどは未満に当たりません。ただし、36協定に面接指導等を定め、本人に面接指導を実施して措置も講じた場合は、月の上限はなくなり、年の上限だけになります。面接指導の対象は100時間「以上」です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "月155時間ちょうどは、労働時間短縮の措置の対象ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "対象外です。155時間を「超えた」場合が対象で、155時間1分から該当します。水準（A・B・C）を問わず、通算した時間で見ます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "休息確保の「義務」と「努力義務」は、何が違いますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "義務は、B・連携Bの派遣・C水準の指定業務に従事し、年の時間外・休日労働が960時間を超える見込みの医師です。960時間ちょうどは対象外です。努力義務は、年の時間外が720時間を超える見込み、または月45時間超が6か月を超える見込みの医師で、休日労働は含めずに数えます。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #0b6b3a; --ok-bg: #e3f4ea; --warn: #8a5300; --warn-bg: #fff3d6; --bar: #d5dae1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3326; --warn: #f1c26b; --warn-bg: #3a2e12; --bar: #3a4047;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 25px; line-height: 1.35; margin: 8px 0 6px; }
+  .lead { color: var(--sub); margin: 0 0 14px; font-size: 15px; line-height: 1.65; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  .card > h2 { font-size: 19px; line-height: 1.4; margin: 0 0 4px; }
+  .step-lead { color: var(--sub); font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
+  .field { margin-bottom: 12px; min-width: 0; }
+  label { display: block; font-weight: 600; font-size: 15px; line-height: 1.45; margin-bottom: 5px; }
+  input[type="text"], input[type="datetime-local"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 16px; padding: 8px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="datetime-local"], input[type="date"] { padding-right: 14px; }
+  input::-webkit-calendar-picker-indicator { margin-left: 6px; margin-right: 0; cursor: pointer; }
+  .sel { position: relative; }
+  select { -webkit-appearance: none; appearance: none; padding-right: 48px; cursor: pointer; }
+  .sel::after {
+    content: ""; position: absolute; right: 20px; top: 50%; width: 8px; height: 8px; margin-top: -7px;
+    border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); pointer-events: none;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 13px; color: var(--sub); margin: 4px 0 0; line-height: 1.5; }
+  .err { color: var(--err); font-size: 14px; font-weight: 600; margin: 5px 0 0; line-height: 1.5; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: end; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin-bottom: 12px; }
+  .pair .pt { grid-column: 1 / -1; margin: 0 0 4px; font-weight: 600; font-size: 15px; line-height: 1.45; }
+  .pair label { font-weight: 500; font-size: 13px; color: var(--sub); margin-bottom: 3px; }
+  .pair .err { grid-column: 1 / -1; }
+  .pc { min-width: 0; }
+  h1, label, summary, .pt { text-wrap: balance; }
+  .site { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  .site-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .site-head h3 { font-size: 16px; margin: 0; }
+  .sub-h { font-size: 14px; font-weight: 700; color: var(--sub); margin: 12px 0 6px; }
+  .mini, .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .mini { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  details.opt { border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; margin: 10px 0; }
+  details.opt > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; gap: 8px; list-style: none; }
+  details.opt > summary::-webkit-details-marker, .cf summary::-webkit-details-marker { display: none; }
+  details.opt > summary::after, .cf summary::after { content: ""; flex: none; width: 8px; height: 8px; margin-left: auto; margin-right: 4px; border-right: 2px solid var(--sub); border-bottom: 2px solid var(--sub); transform: rotate(45deg); transition: transform .15s; }
+  details.opt[open] > summary::after, .cf[open] > summary::after { transform: rotate(-135deg); }
+  details.opt[open] { padding-bottom: 10px; }
+  .results { margin-top: 14px; }
+  .rc { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 10px 0; background: var(--card); }
+  .rc h3 { font-size: 16px; line-height: 1.4; margin: 0 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .rc p { margin: 6px 0; font-size: 15px; line-height: 1.65; }
+  .rc .big { font-size: 28px; font-weight: 700; line-height: 1.25; margin: 4px 0; overflow-wrap: anywhere; }
+  .rc .meta { font-size: 13px; color: var(--sub); }
+  .empty { color: var(--sub); font-size: 15px; margin: 10px 0; }
+  .chip { display: inline-block; font-size: 13px; font-weight: 700; padding: 1px 10px; border-radius: 999px; line-height: 1.7; }
+  .chip.ok { color: var(--ok); background: var(--ok-bg); }
+  .chip.bad { color: var(--err); background: var(--err-bg); }
+  .chip.warn { color: var(--warn); background: var(--warn-bg); }
+  .chip.info { color: var(--accent); background: var(--accent-weak); }
+  .cap-row { margin: 10px 0 12px; }
+  .cap-row .t { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; font-size: 15px; font-weight: 600; }
+  .bar { height: 12px; border-radius: 6px; background: var(--bar); overflow: hidden; margin: 6px 0 4px; }
+  .bar span { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+  .bar span.over { background: var(--err); }
+  .cap-row .n { font-size: 14px; color: var(--sub); line-height: 1.55; }
+  .cf { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0 2px; background: var(--bg); padding: 0 12px; }
+  .cf summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; line-height: 1.45; padding: 4px 0; }
+  .cf p { font-size: 14px; margin: 4px 0 8px; line-height: 1.6; }
+  .cf.strong { border-color: var(--warn); border-width: 2px; }
+  .badge { flex: none; font-size: 12px; font-weight: 700; color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 0 8px; line-height: 1.7; }
+  .pat { border-top: 1px solid var(--line); padding: 10px 0 2px; margin-top: 8px; }
+  .pat:first-of-type { border-top: 0; }
+  .pat p { margin: 4px 0; }
+  .copyrow { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .note { font-size: 13px; color: var(--sub); line-height: 1.6; margin: 8px 0 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 22px; }
+  .text dt { font-weight: 700; margin-top: 10px; }
+  .text dd { margin: 2px 0 6px 0; }
+  .related-tools ul, .source-links ul { padding-left: 20px; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .related-tools a, .source-links a { display: inline; padding: 4px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 21px; }
+    .card { padding: 14px; }
+    .site { padding: 12px; }
+    .grid2 { grid-template-columns: 1fr; }
+    .grid2.keep2 { grid-template-columns: 1fr 1fr; }
+    .rc .big { font-size: 25px; }
+    label { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>医師の時間外・休日労働 上限判定計算（A・連携B・B・C水準）</h1>
+  <p class="lead">自院と外勤先を通算して、年960・1,860時間、月100時間、面接指導、月155時間、休息・代償休息の期限、外勤をあと何時間できるかまで判定します。</p>
+
+<section class="card" id="step1" aria-labelledby="h-step1"><h2 id="h-step1">① 勤務先と時間を入れる</h2><p class="step-lead">時間は「99:30」か「99.5」のように入力します。入力しなかった欄は、その項目の結果を出しません。下の折りたたみ枠は、必要なときだけ開いて入力します。</p><div class="grid2 keep2"><div class="field"><label for="clinical">診療業務への従事</label><div class="sel"><select id="clinical" data-save><option value="yes">している</option><option value="no">していない</option></select></div><p class="err" id="clinical-err" role="alert" hidden></p></div><div class="field"><label for="trainee">臨床研修医ですか</label><div class="sel"><select id="trainee" data-save><option value="no">いいえ</option><option value="yes">はい</option></select></div><p class="err" id="trainee-err" role="alert" hidden></p></div></div><p class="hint">診療を直接の目的とする業務に従事しない医師（研究専従など）は、この特例の対象外です。</p><div class="site" id="site-own"><div class="site-head"><h3>自院（いちばん長く勤める勤務先）</h3></div><div class="field"><label for="own-level">自院での適用水準</label><div class="sel"><select id="own-level" data-save><option value="A">A水準</option><option value="renkeiB">連携B水準（派遣元）</option><option value="B">B水準</option><option value="C1">C-1水準</option><option value="C2">C-2水準</option></select></div><p class="hint">指定機関でも、指定された業務に従事しない医師はA水準です。勤務先に確認した水準を選びます。</p><p class="err" id="own-level-err" role="alert" hidden></p></div><div class="field"><label for="own-clause">36協定に面接指導等の定めがありますか</label><div class="sel"><select id="own-clause" data-save><option value="no">ない・分からない</option><option value="yes">ある</option></select></div><p class="err" id="own-clause-err" role="alert" hidden></p></div><div class="field"><label for="own-cap">36協定の年上限（任意・時間）</label><input id="own-cap" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 960" aria-describedby="own-cap-err"><p class="hint">協定で法定上限より低く定めている場合だけ入力します。</p><p class="err" id="own-cap-err" role="alert" hidden></p></div><div class="pair"><p class="pt">当月（時間外＋休日労働の合計）</p><div class="pc"><label for="own-month">合計（時:分）</label><input id="own-month" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 99:30" aria-describedby="own-month-err"></div><div class="pc"><label for="own-monthHol">うち休日労働</label><input id="own-monthHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 10:00" aria-describedby="own-monthHol-err"></div><p class="err" id="own-month-err" role="alert" hidden></p><p class="err" id="own-monthHol-err" role="alert" hidden></p></div><div class="pair"><p class="pt">年の累計（当月を含む）</p><div class="pc"><label for="own-year">合計（時:分）</label><input id="own-year" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 780:00" aria-describedby="own-year-err"></div><div class="pc"><label for="own-yearHol">うち休日労働</label><input id="own-yearHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 100:00" aria-describedby="own-yearHol-err"></div><p class="err" id="own-year-err" role="alert" hidden></p><p class="err" id="own-yearHol-err" role="alert" hidden></p></div><div class="pair"><p class="pt">年の見込み（年度末まで）</p><div class="pc"><label for="own-fc">合計（時:分）</label><input id="own-fc" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 900:00" aria-describedby="own-fc-err"></div><div class="pc"><label for="own-fcHol">うち休日労働</label><input id="own-fcHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 120:00" aria-describedby="own-fcHol-err"></div><p class="err" id="own-fc-err" role="alert" hidden></p><p class="err" id="own-fcHol-err" role="alert" hidden></p></div></div><div class="site" id="site-ext0" hidden><div class="site-head"><h3>外勤先①</h3><button type="button" class="mini ext-remove" data-i="0">この外勤先を削除</button></div><div class="field"><label for="ext0-level">外勤先での水準</label><div class="sel"><select id="ext0-level" data-save><option value="A">A水準（希望の外勤）</option><option value="renkeiB">連携B（派遣で外勤）</option><option value="B">B水準</option><option value="C1">C-1水準</option><option value="C2">C-2水準</option></select></div><p class="hint">個人の希望による外勤は連携Bに当たりません。派遣に係るものだけが連携Bです。</p><p class="err" id="ext0-level-err" role="alert" hidden></p></div><div class="pair"><p class="pt">当月（時間外＋休日労働の合計）</p><div class="pc"><label for="ext0-month">合計（時:分）</label><input id="ext0-month" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 99:30" aria-describedby="ext0-month-err"></div><div class="pc"><label for="ext0-monthHol">うち休日労働</label><input id="ext0-monthHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 10:00" aria-describedby="ext0-monthHol-err"></div><p class="err" id="ext0-month-err" role="alert" hidden></p><p class="err" id="ext0-monthHol-err" role="alert" hidden></p></div><div class="pair"><p class="pt">年の累計（当月を含む）</p><div class="pc"><label for="ext0-year">合計（時:分）</label><input id="ext0-year" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 780:00" aria-describedby="ext0-year-err"></div><div class="pc"><label for="ext0-yearHol">うち休日労働</label><input id="ext0-yearHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 100:00" aria-describedby="ext0-yearHol-err"></div><p class="err" id="ext0-year-err" role="alert" hidden></p><p class="err" id="ext0-yearHol-err" role="alert" hidden></p></div><div class="pair"><p class="pt">年の見込み（年度末まで）</p><div class="pc"><label for="ext0-fc">合計（時:分）</label><input id="ext0-fc" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 900:00" aria-describedby="ext0-fc-err"></div><div class="pc"><label for="ext0-fcHol">うち休日労働</label><input id="ext0-fcHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 120:00" aria-describedby="ext0-fcHol-err"></div><p class="err" id="ext0-fc-err" role="alert" hidden></p><p class="err" id="ext0-fcHol-err" role="alert" hidden></p></div></div><div class="site" id="site-ext1" hidden><div class="site-head"><h3>外勤先②</h3><button type="button" class="mini ext-remove" data-i="1">この外勤先を削除</button></div><div class="field"><label for="ext1-level">外勤先での水準</label><div class="sel"><select id="ext1-level" data-save><option value="A">A水準（希望の外勤）</option><option value="renkeiB">連携B（派遣で外勤）</option><option value="B">B水準</option><option value="C1">C-1水準</option><option value="C2">C-2水準</option></select></div><p class="hint">個人の希望による外勤は連携Bに当たりません。派遣に係るものだけが連携Bです。</p><p class="err" id="ext1-level-err" role="alert" hidden></p></div><div class="pair"><p class="pt">当月（時間外＋休日労働の合計）</p><div class="pc"><label for="ext1-month">合計（時:分）</label><input id="ext1-month" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 99:30" aria-describedby="ext1-month-err"></div><div class="pc"><label for="ext1-monthHol">うち休日労働</label><input id="ext1-monthHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 10:00" aria-describedby="ext1-monthHol-err"></div><p class="err" id="ext1-month-err" role="alert" hidden></p><p class="err" id="ext1-monthHol-err" role="alert" hidden></p></div><div class="pair"><p class="pt">年の累計（当月を含む）</p><div class="pc"><label for="ext1-year">合計（時:分）</label><input id="ext1-year" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 780:00" aria-describedby="ext1-year-err"></div><div class="pc"><label for="ext1-yearHol">うち休日労働</label><input id="ext1-yearHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 100:00" aria-describedby="ext1-yearHol-err"></div><p class="err" id="ext1-year-err" role="alert" hidden></p><p class="err" id="ext1-yearHol-err" role="alert" hidden></p></div><div class="pair"><p class="pt">年の見込み（年度末まで）</p><div class="pc"><label for="ext1-fc">合計（時:分）</label><input id="ext1-fc" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 900:00" aria-describedby="ext1-fc-err"></div><div class="pc"><label for="ext1-fcHol">うち休日労働</label><input id="ext1-fcHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 120:00" aria-describedby="ext1-fcHol-err"></div><p class="err" id="ext1-fc-err" role="alert" hidden></p><p class="err" id="ext1-fcHol-err" role="alert" hidden></p></div></div><div class="site" id="site-ext2" hidden><div class="site-head"><h3>外勤先③</h3><button type="button" class="mini ext-remove" data-i="2">この外勤先を削除</button></div><div class="field"><label for="ext2-level">外勤先での水準</label><div class="sel"><select id="ext2-level" data-save><option value="A">A水準（希望の外勤）</option><option value="renkeiB">連携B（派遣で外勤）</option><option value="B">B水準</option><option value="C1">C-1水準</option><option value="C2">C-2水準</option></select></div><p class="hint">個人の希望による外勤は連携Bに当たりません。派遣に係るものだけが連携Bです。</p><p class="err" id="ext2-level-err" role="alert" hidden></p></div><div class="pair"><p class="pt">当月（時間外＋休日労働の合計）</p><div class="pc"><label for="ext2-month">合計（時:分）</label><input id="ext2-month" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 99:30" aria-describedby="ext2-month-err"></div><div class="pc"><label for="ext2-monthHol">うち休日労働</label><input id="ext2-monthHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 10:00" aria-describedby="ext2-monthHol-err"></div><p class="err" id="ext2-month-err" role="alert" hidden></p><p class="err" id="ext2-monthHol-err" role="alert" hidden></p></div><div class="pair"><p class="pt">年の累計（当月を含む）</p><div class="pc"><label for="ext2-year">合計（時:分）</label><input id="ext2-year" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 780:00" aria-describedby="ext2-year-err"></div><div class="pc"><label for="ext2-yearHol">うち休日労働</label><input id="ext2-yearHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 100:00" aria-describedby="ext2-yearHol-err"></div><p class="err" id="ext2-year-err" role="alert" hidden></p><p class="err" id="ext2-yearHol-err" role="alert" hidden></p></div><div class="pair"><p class="pt">年の見込み（年度末まで）</p><div class="pc"><label for="ext2-fc">合計（時:分）</label><input id="ext2-fc" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 900:00" aria-describedby="ext2-fc-err"></div><div class="pc"><label for="ext2-fcHol">うち休日労働</label><input id="ext2-fcHol" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 120:00" aria-describedby="ext2-fcHol-err"></div><p class="err" id="ext2-fc-err" role="alert" hidden></p><p class="err" id="ext2-fcHol-err" role="alert" hidden></p></div></div><p><button type="button" class="mini" id="ext-add">＋ 外勤先を追加（副業・派遣）</button></p><details class="opt"><summary>月末の見込み・面接指導・疲労確認</summary><div class="field"><label for="mfc">当月の月末までの見込み（外勤先を含む通算）</label><input id="mfc" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 100:00" aria-describedby="mfc-err"><p class="hint">面接指導は、月100時間以上になる見込みでも対象です。</p><p class="err" id="mfc-err" role="alert" hidden></p></div><div class="grid2 keep2"><div class="field"><label for="mensetsuDone">面接指導の実施</label><div class="sel"><select id="mensetsuDone" data-save><option value="no">まだ</option><option value="yes">実施した</option></select></div><p class="err" id="mensetsuDone-err" role="alert" hidden></p></div><div class="field"><label for="measuresDone">医師の意見を聴いた措置</label><div class="sel"><select id="measuresDone" data-save><option value="no">まだ</option><option value="yes">講じた</option></select></div><p class="err" id="measuresDone-err" role="alert" hidden></p></div></div><p class="sub-h">疲労の蓄積の確認（面接指導の時期の例外は、A水準で疲労の蓄積がない場合だけです）</p><div class="grid2"><div class="field"><label for="fatigue-prev">前月の時間外＋休日労働</label><input id="fatigue-prev" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 80:00" aria-describedby="fatigue-prev-err"><p class="err" id="fatigue-prev-err" role="alert" hidden></p></div><div class="field"><label for="fatigue-sleep">直近2週間の1日平均睡眠（時間）</label><input id="fatigue-sleep" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 6.5" aria-describedby="fatigue-sleep-err"><p class="err" id="fatigue-sleep-err" role="alert" hidden></p></div></div><div class="grid2 keep2"><div class="field"><label for="fatigue-wants">面接指導の希望</label><div class="sel"><select id="fatigue-wants" data-save><option value="no">なし</option><option value="yes">あり</option></select></div><p class="err" id="fatigue-wants-err" role="alert" hidden></p></div><div class="field"><label for="fatigue-symptom">疲労蓄積度の自覚症状</label><div class="sel"><select id="fatigue-symptom" data-save><option value="">未入力</option><option value="1">Ⅰ</option><option value="2">Ⅱ</option><option value="3">Ⅲ</option><option value="4">Ⅳ</option></select></div><p class="err" id="fatigue-symptom-err" role="alert" hidden></p></div></div><div class="field"><label for="fatigue-score">疲労蓄積度の点数（0〜7）</label><input id="fatigue-score" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 3" aria-describedby="fatigue-score-err"><p class="err" id="fatigue-score-err" role="alert" hidden></p></div></details><details class="opt"><summary>休息区分に使う月数</summary><div class="grid2"><div class="field"><label for="m45">月の時間外が45時間を超える月数（見込み・通算）</label><input id="m45" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 3" aria-describedby="m45-err"><p class="err" id="m45-err" role="alert" hidden></p></div><div class="field"><label for="m45own">うち自院だけで数えた月数</label><input id="m45own" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 3" aria-describedby="m45own-err"><p class="err" id="m45own-err" role="alert" hidden></p></div></div><p class="hint">45時間ちょうどの月は「超える月」に数えません。努力義務の判定は、休日労働を除いた時間外労働で行います。</p></details><details class="opt"><summary>年のペース予測・外勤あと何時間</summary><div class="grid2 keep2"><div class="field"><label for="start-month">自院の36協定の起算月</label><div class="sel"><select id="start-month" data-save><option value="">未選択</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select></div><p class="err" id="start-month-err" role="alert" hidden></p></div><div class="field"><label for="start-day">起算日</label><input id="start-day" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 1" aria-describedby="start-day-err"><p class="err" id="start-day-err" role="alert" hidden></p></div></div><div class="field"><label for="nowMonth">年の累計は何月末までの分ですか</label><div class="sel"><select id="nowMonth" data-save><option value="">未選択</option><option value="1">1月末まで</option><option value="2">2月末まで</option><option value="3">3月末まで</option><option value="4">4月末まで</option><option value="5">5月末まで</option><option value="6">6月末まで</option><option value="7">7月末まで</option><option value="8">8月末まで</option><option value="9">9月末まで</option><option value="10">10月末まで</option><option value="11">11月末まで</option><option value="12">12月末まで</option></select></div><p class="err" id="nowMonth-err" role="alert" hidden></p></div><div class="field"><label for="gaikinAgRemain">外勤先の36協定の年上限の残り（任意）</label><input id="gaikinAgRemain" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 120:00" aria-describedby="gaikinAgRemain-err"><p class="err" id="gaikinAgRemain-err" role="alert" hidden></p></div><div class="field"><label for="extStartDiffers">外勤先の36協定の起算日</label><div class="sel"><select id="extStartDiffers" data-save><option value="no">自院と同じ・分からない</option><option value="yes">自院と違う</option></select></div><p class="err" id="extStartDiffers-err" role="alert" hidden></p></div></details><details class="opt"><summary>上限値の設定（改定時のみ）</summary><p class="hint">空欄＝2026年12月31日時点の値です。書き換えた結果は「仮計算」と表示します。単位は時間（月数だけ「か月」）。</p><div class="grid2"><div class="field"><label for="cfg-aYear">A水準の年の上限</label><input id="cfg-aYear" data-save type="text" inputmode="text" autocomplete="off" placeholder="初期値 960" aria-describedby="cfg-aYear-err"><p class="err" id="cfg-aYear-err" role="alert" hidden></p></div><div class="field"><label for="cfg-tokureiYear">特例水準の年の上限</label><input id="cfg-tokureiYear" data-save type="text" inputmode="text" autocomplete="off" placeholder="初期値 1860" aria-describedby="cfg-tokureiYear-err"><p class="err" id="cfg-tokureiYear-err" role="alert" hidden></p></div><div class="field"><label for="cfg-monthLt">月の上限（未満）</label><input id="cfg-monthLt" data-save type="text" inputmode="text" autocomplete="off" placeholder="初期値 100" aria-describedby="cfg-monthLt-err"><p class="err" id="cfg-monthLt-err" role="alert" hidden></p></div><div class="field"><label for="cfg-m155">月の短縮措置（超）</label><input id="cfg-m155" data-save type="text" inputmode="text" autocomplete="off" placeholder="初期値 155" aria-describedby="cfg-m155-err"><p class="err" id="cfg-m155-err" role="alert" hidden></p></div><div class="field"><label for="cfg-tokutei960">休息義務の年の基準（超）</label><input id="cfg-tokutei960" data-save type="text" inputmode="text" autocomplete="off" placeholder="初期値 960" aria-describedby="cfg-tokutei960-err"><p class="err" id="cfg-tokutei960-err" role="alert" hidden></p></div><div class="field"><label for="cfg-doryoku720">努力義務の年の基準（超）</label><input id="cfg-doryoku720" data-save type="text" inputmode="text" autocomplete="off" placeholder="初期値 720" aria-describedby="cfg-doryoku720-err"><p class="err" id="cfg-doryoku720-err" role="alert" hidden></p></div><div class="field"><label for="cfg-m45">月の時間外の基準（超）</label><input id="cfg-m45" data-save type="text" inputmode="text" autocomplete="off" placeholder="初期値 45" aria-describedby="cfg-m45-err"><p class="err" id="cfg-m45-err" role="alert" hidden></p></div><div class="field"><label for="cfg-months6">上の基準を超える月数（超）</label><input id="cfg-months6" data-save type="text" inputmode="text" autocomplete="off" placeholder="初期値 6" aria-describedby="cfg-months6-err"><p class="err" id="cfg-months6-err" role="alert" hidden></p></div></div></details><div class="results" id="res1" aria-live="polite"></div><div class="copyrow"><button type="button" class="btn" id="copy1" disabled>結果をコピー</button></div></section><section class="card" id="step2" aria-labelledby="h-step2"><h2 id="h-step2">② 休息の確保（勤務間インターバル）を確かめる</h2><p class="step-lead">休息の区分は、①で入力した年の見込みから決まります。勤務の予定と実際の終わりの日時を入れると、休息の要件を満たすか、次回の最速始業がいつかが出ます。</p><div class="results" id="res2a" aria-live="polite"></div><div class="grid2"><div class="field"><label for="rest-start">事前に予定された業務の開始</label><input id="rest-start" data-save type="datetime-local" aria-describedby="rest-start-err"><p class="err" id="rest-start-err" role="alert" hidden></p></div><div class="field"><label for="rest-end">実際の業務の終了</label><input id="rest-end" data-save type="datetime-local" aria-describedby="rest-end-err"><p class="err" id="rest-end-err" role="alert" hidden></p></div></div><div class="field"><label for="rest-duty">宿日直</label><div class="sel"><select id="rest-duty" data-save><option value="none">なし</option><option value="permit">許可ありの宿日直</option><option value="nopermit">許可なしの宿日直</option></select></div><p class="hint">宿日直の許可の有無は、勤務先に確認した内容を選びます。</p><p class="err" id="rest-duty-err" role="alert" hidden></p></div><div id="rest-duty-box" hidden><div class="grid2"><div class="field"><label for="rest-pstart">宿日直の開始</label><input id="rest-pstart" data-save type="datetime-local" aria-describedby="rest-pstart-err"><p class="err" id="rest-pstart-err" role="alert" hidden></p></div><div class="field"><label for="rest-pend">宿日直の終了</label><input id="rest-pend" data-save type="datetime-local" aria-describedby="rest-pend-err"><p class="err" id="rest-pend-err" role="alert" hidden></p></div></div><div class="field" id="rest-dutywork-box" hidden><label for="rest-dutywork">宿日直中に労働した時間</label><input id="rest-dutywork" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 2:00" aria-describedby="rest-dutywork-err"><p class="hint">許可ありの宿日直中に、通常勤務と同じ業務をした時間です。</p><p class="err" id="rest-dutywork-err" role="alert" hidden></p></div></div><div class="results" id="res2" aria-live="polite"></div><div class="copyrow"><button type="button" class="btn" id="copy2" disabled>結果をコピー</button></div></section><section class="card" id="step3" aria-labelledby="h-step3"><h2 id="h-step3">③ 代償休息の量と期限を逆算する</h2><p class="step-lead">休息の予定時間中に、やむを得ず働いたときに必要な代償休息の量と期限です。区分が「なし」の場合は出ません。</p><div class="field"><label for="comp-kind">きっかけ</label><div class="sel"><select id="comp-kind" data-save><option value="emergency">休息予定時間中の緊急労働</option><option value="long15">15時間超の同一業務</option><option value="dutyWork">許可あり宿日直中の労働</option></select></div><p class="err" id="comp-kind-err" role="alert" hidden></p></div><div class="grid2"><div class="field"><label for="comp-date">労働した日</label><input id="comp-date" data-save type="date" aria-describedby="comp-date-err"><p class="err" id="comp-date-err" role="alert" hidden></p></div><div id="comp-time-box"><div class="field"><label for="comp-time">労働した時間</label><input id="comp-time" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 3:00" aria-describedby="comp-time-err"><p class="err" id="comp-time-err" role="alert" hidden></p></div></div><div id="comp-plan-box" hidden><div class="field"><label for="comp-plan">予定された業務の時間</label><input id="comp-plan" data-save type="text" inputmode="text" autocomplete="off" placeholder="例 18:00" aria-describedby="comp-plan-err"><p class="err" id="comp-plan-err" role="alert" hidden></p></div></div></div><div id="comp-kenshu-box" hidden><div class="field"><label for="comp-kenshu">診療科ごとの研修期間の末日（臨床研修医）</label><input id="comp-kenshu" data-save type="date" aria-describedby="comp-kenshu-err"><p class="err" id="comp-kenshu-err" role="alert" hidden></p></div></div><div class="results" id="res3" aria-live="polite"></div><div class="copyrow"><button type="button" class="btn" id="copy3" disabled>結果をコピー</button></div></section>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「診療業務への従事」と「臨床研修医ですか」を選びます（診療を直接の目的とする業務に従事しない医師は、この特例の対象外です）。</li>
+      <li>自院の適用水準を選び、当月と年の累計、年度末までの見込みを「時:分」で入力します。副業・派遣の外勤先があるときは「外勤先を追加」で、同じ項目を入れます。</li>
+      <li>結果のカードで、年の上限（自院の協定枠と本人の通算枠）、月100時間、面接指導、月155時間、外勤をあと何時間できるかを確認します。</li>
+      <li>②に予定された業務の開始と実際の終了を入れると、休息の要件と次回の最速始業が出ます。③では、緊急で働いた日と時間から、代償休息の量と期限が出ます。</li>
+    </ol>
+    <p>入力例：A水準で自院の年の累計が780時間、A水準の外勤先が240時間なら、自院の協定枠は残り180時間、通算は1,020時間で、通算枠（960時間）を60時間超えていると表示されます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>医師の時間外・休日労働の上限は、労働基準法の附則第141条、同法施行規則の附則第69条の2〜69条の5、令和4年厚生労働省令第6号、医療法の附則、医療法施行規則の附則に基づいて組み立てています。計算は分の整数で行い、「未満」「以上」「超える」は法令の文言どおりに比べます。</p>
+    <ul>
+      <li><strong>年の上限は二重です。</strong>自院の36協定の枠（A・連携Bは960時間、B・C-1・C-2は1,860時間）と、本人の通算枠（特例水準の業務や連携Bの派遣があれば1,860時間、なければ960時間）を別々に比べます。</li>
+      <li><strong>月は「100時間未満」</strong>が原則です。100時間ちょうどは未満に当たりません。36協定に面接指導等を定め、本人に面接指導を実施して措置も講じた場合は、年の上限だけになります。協定の定めと本人の実施・措置は別々の条件として扱います。</li>
+      <li><strong>面接指導</strong>は、月100時間以上（通算）になる見込みで対象です。時期は100時間に達するまでが原則で、A水準で疲労の蓄積がない場合だけ、到達後に遅滞なく実施できます。</li>
+      <li><strong>月155時間の措置</strong>は、155時間を超えたとき（水準を問わない）です。155時間ちょうどは対象外です。</li>
+      <li><strong>休息確保の区分</strong>は、特例水準の指定業務に従事し、年の時間外・休日労働が960時間を超える見込みなら「義務」。それ以外で、年の時間外（休日を除く）が720時間を超える見込み、または月45時間超が6か月を超える見込みなら「努力義務」です。</li>
+      <li><strong>休息の要件</strong>は、事前に予定された業務の開始から24時間以内に9時間（連続勤務は最長15時間）。許可のない宿日直がある場合に限り、46時間以内に18時間（最長28時間）も選べます。臨床研修医は24時間以内に9時間が原則で、やむを得ない場合だけ48時間以内に24時間です。</li>
+      <li><strong>代償休息</strong>は、休息予定時間中に働いた時間に相当する休息を、労働した月の翌月末日まで（臨床研修医は研修期間の末日と翌月末日の早い方）に付与します。15時間を超える同一業務は、超えた分を次の業務の開始までに付与します。</li>
+    </ul>
+    <p>計算例：自院の当月が70時間、外勤先が20時間で、年の通算が700時間のA水準の場合、月の残りは100時間未満までの9時間59分、年の残りは260時間なので、外勤はあと9時間59分までです。</p>
+
+    <h2>注意点</h2>
+    <p>このツールは入力された数字を前提にした目安の計算で、法的な助言や判定ではありません。水準が実際に適用されるか、宿日直の許可が取れているか、研鑽・オンコール・移動の時間が労働時間に当たるかは、勤務先で確認した内容を入力してください。ツールは判断しません。</p>
+    <p>公式の資料だけでは決めきれない点は、断定せずに「要確認」として表示し、確認先を添えています。</p>
+    <dl>
+      <dt>年960時間を超える見込みや、努力義務の720時間・月45時間を、外勤先と通算で数えるか</dt>
+      <dd>安全側に通算で判定し、自院だけの結果も並べます。確認先：勤務先（労務担当）・都道府県の医療勤務環境改善支援センター。</dd>
+      <dt>努力義務の2つの要件が「どちらか」か「両方」か</dt>
+      <dd>法令の本文に従い「どちらか」で判定します。厚生労働省のFAQの要約と表現が分かれています。確認先：厚生労働省 医政局 医師等医療従事者働き方改革推進室。</dd>
+      <dt>外勤先の36協定の起算日が自院と違う場合の通算の年</dt>
+      <dd>自院の起算日にそろえて計算します。確認先：勤務先・労働基準監督署。</dd>
+      <dt>代償休息の機関どうしの調整、研修医の「やむを得ない理由」、病院管理者である勤務医の扱い</dt>
+      <dd>それぞれ勤務先・研修病院・労働基準監督署に確認してください。</dd>
+    </dl>
+    <p>上限値は2026年12月31日時点の法令の値です。B・連携B水準の上限は将来縮める方針が示されていますが、見直しの値は未定です。法令が改定されたら、「上限値の設定」で書き換えて計算できます（仮計算と表示します）。専攻医の扱いを明示した通知は確認できていないため、研修医以外の一般の医師として計算します。入力した内容は端末の中だけで計算し、外部には送信しません。</p>
+
+    <h2>よくある質問</h2>
+    <h3>副業・外勤先の時間は通算しますか？</h3>
+    <p>はい。労働時間は事業場が異なっても通算します。年の上限では、自院の協定の枠とは別に、本人の通算枠（960時間、特例水準や連携Bの派遣があれば1,860時間）があります。外勤先の年の累計は、自院の36協定の起算日にそろえて入力してください。</p>
+    <h3>月100時間ちょうどは違反になりますか？</h3>
+    <p>原則は「100時間未満」なので、100時間ちょうどは未満に当たりません。ただし、36協定に面接指導等を定め、本人に面接指導を実施して措置も講じた場合は、月の上限はなくなり、年の上限だけになります。面接指導の対象は100時間「以上」です。</p>
+    <h3>月155時間ちょうどは、労働時間短縮の措置の対象ですか？</h3>
+    <p>対象外です。155時間を「超えた」場合が対象で、155時間1分から該当します。水準（A・B・C）を問わず、通算した時間で見ます。</p>
+    <h3>休息確保の「義務」と「努力義務」は、何が違いますか？</h3>
+    <p>義務は、B・連携Bの派遣・C水準の指定業務に従事し、年の時間外・休日労働が960時間を超える見込みの医師です。960時間ちょうどは対象外です。努力義務は、年の時間外が720時間を超える見込み、または月45時間超が6か月を超える見込みの医師で、休日労働は含めずに数えます。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「仕事・事業」の分野で、医療・労務・労働時間の確認とあわせて使われることの多いツールです。カテゴリ全体の一覧は<a href="/category-work/">仕事・事業・税金のカテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/hospital-nurse-staffing-night-shift-calculator/">看護配置・夜勤72時間 判定計算</a>：7対1・10対1などの看護職員配置と、月平均夜勤72時間を一画面で判定します。</li>
+      <li><a href="/stress-check-obligation-calculator/">ストレスチェック義務化 事業場別判定</a>：義務の時期、受検対象者、集団分析の10人判定、面接指導の目安日までまとめて判定します。</li>
+      <li><a href="/safety-health-management-system-calculator/">安全衛生管理体制 選任判定</a>：業種と労働者数から、産業医・衛生管理者などの選任要否を一括判定します。</li>
+      <li><a href="/truck-driver-working-hours-calculator/">トラック拘束時間・休息期間の判定計算</a>：拘束時間・休息期間・月の残りを判定し、次回最速の始業時刻まで逆算します。</li>
+      <li><a href="/pharmacy-pharmacist-staffing-calculator/">薬局 薬剤師人員体制判定計算</a>：処方箋枚数と勤務時間から、必要員数と不足時間を判定します。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの判定ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/323AC0000000205" rel="noopener" target="_blank">e-Gov法令検索「医療法」（附則 第108条・第110条・第123条など）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/323M40000100050" rel="noopener" target="_blank">e-Gov法令検索「医療法施行規則」（附則 第62条・第63条・第70条・第73条・第110条〜第117条）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/504M60000100006" rel="noopener" target="_blank">e-Gov法令検索「令和4年厚生労働省令第6号」（B・連携B・C水準の時間）</a></li>
+      <li><a href="https://www.mhlw.go.jp/content/10800000/001256566.pdf" rel="noopener" target="_blank">厚生労働省「医療法等の一部改正の施行について（施行通知 医政発0401第12号）」（PDF）</a></li>
+      <li><a href="https://www.mhlw.go.jp/content/001386603.pdf" rel="noopener" target="_blank">厚生労働省「医師の時間外労働の上限規制に関するQ&amp;A」（PDF）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 設定値（法令の数値。将来の改定に備えてここにまとめる） ----------
+     単位：時間（month6 だけ「か月」）。適用日＝この値が現行だと確認した日。 */
+  var CFG_EFFECTIVE = "2026-12-31";
+  var CFG_DEFAULT = { aYear: 960, tokureiYear: 1860, monthLt: 100, m155: 155, tokutei960: 960, doryoku720: 720, m45: 45, months6: 6 };
+  var CFG_KEYS = ["aYear", "tokureiYear", "monthLt", "m155", "tokutei960", "doryoku720", "m45", "months6"];
+
+  var MAX_MONTH_MIN = 744 * 60;   /* 31日×24時間 */
+  var MAX_YEAR_MIN = 8784 * 60;   /* 366日×24時間 */
+  var TOKUREI = { B: 1, C1: 1, C2: 1 };
+
+  /* ---------- 文字の整え ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function str(v) { return v == null ? "" : String(v); }
+  function fail(error, fix) { return { ok: false, error: error, fix: fix }; }
+
+  /** 時間の入力（時:分／時間（小数可））を分の整数にする */
+  function parseHM(s, opt) {
+    opt = opt || {};
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/時間/g, ":").replace(/h/gi, ":").replace(/分/g, "").replace(/m$/i, "");
+    if (/^-/.test(t)) return fail("負の数は使えません。", "0以上の時間を入力してください（例 99:30）。");
+    var min, m = /^(\d+):(\d*)$/.exec(t);
+    if (m) {
+      if (m[2] === "") min = Number(m[1]) * 60;
+      else {
+        if (m[2].length !== 2) return fail("分は2桁で入力します。", "分は0〜59で入力してください（例 9:05）。");
+        if (Number(m[2]) > 59) return fail("分が60以上になっています。", "分は0〜59で入力してください（例 9:05）。");
+        min = Number(m[1]) * 60 + Number(m[2]);
+      }
+    } else if (/^(\d+\.?\d*|\.\d+)$/.test(t)) {
+      min = Math.round(parseFloat(t) * 60);
+    } else {
+      return fail("時間として読み取れません。", "時:分（例 99:30）か、時間（例 99.5）で入力してください。");
+    }
+    if (opt.maxMin !== undefined && min > opt.maxMin) {
+      return fail(opt.maxLabel || "大きすぎます。", fmtHM(opt.maxMin) + " 以下で入力してください。");
+    }
+    return { ok: true, min: min };
+  }
+
+  function fmtHM(min) {
+    var neg = min < 0;
+    min = Math.abs(Math.round(min));
+    var h = Math.floor(min / 60), m = min % 60;
+    return (neg ? "−" : "") + h.toLocaleString("ja-JP") + ":" + (m < 10 ? "0" : "") + m;
+  }
+
+  /** 整数（月数など）を読む */
+  function parseInt0(s, lo, hi, what) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return fail(what + "が数として読み取れません。", lo + "〜" + hi + "の整数で入力してください。");
+    var v = Number(t);
+    if (Math.floor(v) !== v) return fail(what + "に小数は使えません。", lo + "〜" + hi + "の整数で入力してください。");
+    if (v < lo || v > hi) return fail(what + "は" + lo + "〜" + hi + "の範囲で入力します。", lo + "〜" + hi + "の整数で入力してください。");
+    return { ok: true, value: v };
+  }
+
+  /* ---------- 日付・日時（Date を使わず通し日数で数える） ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function dfc(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function cfd(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp + (mp < 10 ? 3 : -9);
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(z) { var c = cfd(z); return c.y + "-" + p2(c.m) + "-" + p2(c.d); }
+  function fmtDT(min) {
+    var z = Math.floor(min / 1440), r = min - z * 1440;
+    return fmtDate(z) + " " + p2(Math.floor(r / 60)) + ":" + p2(r % 60);
+  }
+  function parseDate(s) {
+    var t = norm(s).replace(/\//g, "-");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return fail("日付として読み取れません。", "年-月-日（例 2027-01-31）で入力してください。");
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > dim(y, mo)) return fail("その日付は存在しません。", "実在する日付を入力してください（" + y + "年" + mo + "月は" + (mo >= 1 && mo <= 12 ? dim(y, mo) + "日まで" : "1〜12月") + "です）。");
+    return { ok: true, days: dfc(y, mo, d), y: y, m: mo, d: d };
+  }
+  function parseDT(s) {
+    var raw = String(s == null ? "" : s).trim().replace(/\s+/, "T");
+    var t = norm(raw).replace(/\//g, "-");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4}-\d{1,2}-\d{1,2})T(\d{1,2}):(\d{2})$/.exec(t);
+    if (!m) return fail("日時として読み取れません。", "年-月-日 時:分（例 2027-01-10 08:30）で入力してください。");
+    var d = parseDate(m[1]);
+    if (!d.ok) return d;
+    if (+m[2] > 23 || +m[3] > 59) return fail("時刻が正しくありません。", "時は0〜23、分は0〜59で入力してください。");
+    return { ok: true, min: d.days * 1440 + Number(m[2]) * 60 + Number(m[3]) };
+  }
+  function endOfNextMonth(s) {
+    var d = parseDate(s);
+    if (!d.ok) return null;
+    var y = d.m === 12 ? d.y + 1 : d.y, mo = d.m === 12 ? 1 : d.m + 1;
+    return y + "-" + p2(mo) + "-" + p2(dim(y, mo));
+  }
+
+  /* ---------- 要確認（画面では断定しない） ---------- */
+  var WHERE_CENTER = "勤務先（労務担当）・都道府県の医療勤務環境改善支援センター";
+  var CONFIRM = {
+    tsusan960: {
+      label: "義務の判定（年960時間超）は通算で見ています",
+      text: "「年960時間を超える見込み」かどうかは、外勤先の時間も合わせた通算の値で判定しています。通算で判定するのかどうかを、公式資料ではっきり書いたものが見当たらないため、安全側の取り扱いです。自院だけの値で見た場合も並べて表示しています。",
+      where: WHERE_CENTER
+    },
+    tsusanDoryoku: {
+      label: "努力義務の判定（年720時間・月45時間）も通算で見ています",
+      text: "年720時間・月45時間の判定も、外勤先を含めた通算の値で行っています。通算で数えるのかどうかは公式資料に明記が見当たらないため、安全側の取り扱いです。自院だけの値で見た場合も並べています。",
+      where: WHERE_CENTER
+    },
+    andOr: {
+      label: "努力義務の2つの要件は「どちらか」で判定しています",
+      text: "医療法施行規則附則73条の本文は「いずれか」の要件に当たれば努力義務です。一方、厚生労働省のFAQ（2023年6月7日版）の要約は「かつ」とも読める書き方で、公式資料どうしで表現が分かれています。このツールは法令の本文に従い、年720時間超の見込み、または月45時間超が6か月超の見込みの、どちらかに当たれば努力義務としています。",
+      where: "厚生労働省 医政局 医師等医療従事者働き方改革推進室"
+    },
+    kisan: {
+      label: "年の累計は自院の36協定の起算日にそろえた値です",
+      text: "外勤先の年の累計も、自院の36協定の起算日から数えた時間を入力してください。外勤先の36協定の起算日が自院と違うときに、通算の年をどう取るかは、公式資料に明記が見当たりません。",
+      strongText: "外勤先の36協定の起算日が自院と違うため、通算の年の数字がずれている可能性があります。このツールは自院の起算日にそろえて計算しているだけで、安全側になるとは言い切れません。必ず確認してください。",
+      where: "勤務先・労働基準監督署"
+    },
+    workTime: {
+      label: "労働時間に数える時間は入力のとおりに計算しています",
+      text: "宿日直の許可が取れているか、研鑽・オンコール・移動の時間が労働時間に当たるかは、このツールでは判断しません。労働時間として数える時間を入力してください。判断に迷うときは確認先へ。",
+      where: "勤務先・労働基準監督署"
+    },
+    future: {
+      label: "上限値を初期値から変更しています（仮計算）",
+      text: "上限値は2026年12月31日時点の法令の値が初期値です。厚生労働省の検討会で見直しが議論されており、改定があれば設定値を書き換えて計算できます。変更した値での結果は仮計算です。",
+      where: "厚生労働省「医師の働き方改革の推進等に関する検討会」のページ"
+    }
+  };
+  function confirmItem(id, strong) {
+    var c = CONFIRM[id];
+    return { id: id, label: c.label, text: strong && c.strongText ? c.strongText : c.text, where: c.where, strong: !!strong };
+  }
+
+  /* ---------- 設定値の読み取り ---------- */
+  function readCfg(raw, errors) {
+    raw = raw || {};
+    var out = {}, modified = false;
+    CFG_KEYS.forEach(function (k) {
+      var v = CFG_DEFAULT[k], t = norm(raw[k]);
+      if (t !== "") {
+        if (!/^\d+(\.\d+)?$/.test(t) || Number(t) <= 0) {
+          errors["cfg." + k] = { error: "設定値が数として読み取れません。", fix: "0より大きい数で入力してください（空にすると初期値に戻ります）。" };
+        } else {
+          v = Number(t);
+        }
+      }
+      if (v !== CFG_DEFAULT[k]) modified = true;
+      out[k] = k === "months6" ? v : Math.round(v * 60);
+    });
+    return { v: out, modified: modified };
+  }
+
+  /* ---------- 勤務先ごとの入力 ---------- */
+  var SITE_FIELDS = [["month", MAX_MONTH_MIN, "1か月は最大744時間です。"], ["monthHol", MAX_MONTH_MIN, "1か月は最大744時間です。"],
+    ["year", MAX_YEAR_MIN, "1年は最大8,784時間です。"], ["yearHol", MAX_YEAR_MIN, "1年は最大8,784時間です。"],
+    ["fc", MAX_YEAR_MIN, "1年は最大8,784時間です。"], ["fcHol", MAX_YEAR_MIN, "1年は最大8,784時間です。"]];
+
+  function readSite(o, key, errors) {
+    o = o || {};
+    var v = {};
+    SITE_FIELDS.forEach(function (f) {
+      var r = parseHM(o[f[0]], { maxMin: f[1], maxLabel: f[2] });
+      if (r.ok) v[f[0]] = r.min;
+      else {
+        v[f[0]] = null;
+        if (!r.empty) errors[key + "." + f[0]] = { error: r.error, fix: r.fix };
+      }
+    });
+    function chk(hol, tot, what) {
+      if (v[hol] != null && v[tot] != null && v[hol] > v[tot] && !errors[key + "." + hol]) {
+        errors[key + "." + hol] = { error: "休日労働が合計より大きくなっています。", fix: "「うち休日」は" + what + "の合計以下で入力してください。" };
+        v[hol] = null;
+      }
+    }
+    chk("monthHol", "month", "当月");
+    chk("yearHol", "year", "年累計");
+    chk("fcHol", "fc", "年の見込み");
+    if (v.month != null && v.year != null && v.year < v.month && !errors[key + ".year"]) {
+      errors[key + ".year"] = { error: "年累計が当月より小さくなっています。", fix: "年累計は当月分を含む数字です。当月以上で入力してください。" };
+      v.year = null;
+    }
+    if (v.year != null && v.fc != null && v.fc < v.year && !errors[key + ".fc"]) {
+      errors[key + ".fc"] = { error: "年の見込みが今の累計より小さくなっています。", fix: "年の見込みは、今の年累計以上で入力してください。" };
+      v.fc = null;
+    }
+    return { level: o.level || "A", clause: !!o.clause, v: v };
+  }
+  function sumField(sites, f) {
+    var s = 0;
+    for (var i = 0; i < sites.length; i++) {
+      if (sites[i].v[f] == null) return null;
+      s += sites[i].v[f];
+    }
+    return s;
+  }
+
+  /* ---------- メインの判定 ---------- */
+  function limits(input) {
+    var inp = input || {}, errors = {};
+    var cfgR = readCfg(inp.cfg, errors), cfg = cfgR.v;
+    var ownIn = inp.own || {}, extIn = (inp.ext || []);
+    var own = readSite(ownIn, "own", errors);
+    var ext = extIn.map(function (e, i) { return readSite(e, "ext" + i, errors); });
+    var sites = [own].concat(ext);
+    var res = { ok: true, errors: errors, scope: inp.clinical === false ? "out" : "in", cfgModified: cfgR.modified, cfg: cfg };
+
+    var tokurei = !!TOKUREI[own.level];
+    ext.forEach(function (e) { if (TOKUREI[e.level] || e.level === "renkeiB") tokurei = true; });
+    res.tokurei = tokurei;
+
+    /* 年：二重枠 */
+    var legalOwn = TOKUREI[own.level] ? cfg.tokureiYear : cfg.aYear;
+    var ownCap = legalOwn;
+    var capR = parseHM(ownIn.cap, { maxMin: MAX_YEAR_MIN });
+    if (capR.ok) {
+      if (capR.min > legalOwn) errors["own.cap"] = { error: "法定の年上限（" + fmtHM(legalOwn).replace(/:00$/, "") + "時間）を超える協定は定められません。", fix: "協定の年上限は" + fmtHM(legalOwn).replace(/:00$/, "") + "時間以下で入力してください。" };
+      else ownCap = capR.min;
+    } else if (!capR.empty) errors["own.cap"] = { error: capR.error, fix: capR.fix };
+    var personCap = tokurei ? cfg.tokureiYear : cfg.aYear;
+    var ownUsed = own.v.year;
+    var personUsed = sumField(sites, "year");
+    var y = { ownCap: ownCap, personCap: personCap, ownUsed: ownUsed, personUsed: personUsed };
+    y.ownRemain = ownUsed == null ? null : ownCap - ownUsed;
+    y.ownStatus = y.ownRemain == null ? null : (y.ownRemain >= 0 ? "in" : "over");
+    y.personRemain = personUsed == null ? null : personCap - personUsed;
+    y.personStatus = y.personRemain == null ? null : (y.personRemain >= 0 ? "in" : "over");
+    y.missingExt = ownUsed != null && personUsed == null;
+    res.year = y;
+
+    /* 月：100時間未満 */
+    var mTotal = sumField(sites, "month");
+    var exempt = !!(own.clause && inp.mensetsuDone && inp.measuresDone);
+    var mo = { total: mTotal, exempt: exempt };
+    if (mTotal == null) { mo.status = "unknown"; mo.remain = null; }
+    else {
+      mo.status = mTotal < cfg.monthLt ? "ok" : (exempt ? "exempt" : "violation");
+      mo.remain = exempt ? null : cfg.monthLt - mTotal - 1;
+    }
+    res.month = mo;
+
+    /* 面接指導 */
+    var mf = parseHM(inp.mfc, { maxMin: MAX_MONTH_MIN, maxLabel: "1か月は最大744時間です。" });
+    if (!mf.ok && !mf.empty) errors.mfc = { error: mf.error, fix: mf.fix };
+    var fcReach = mf.ok && mf.min >= cfg.monthLt;
+    var reached = mTotal != null && mTotal >= cfg.monthLt;
+    var me = { reached: reached };
+    me.needed = (mTotal == null && !mf.ok) ? null : (reached || fcReach);
+    var fa = inp.fatigue || {};
+    var prev = parseHM(fa.prev, { maxMin: MAX_MONTH_MIN, maxLabel: "1か月は最大744時間です。" });
+    if (!prev.ok && !prev.empty) errors["fatigue.prev"] = { error: prev.error, fix: prev.fix };
+    var sleep = parseHM(fa.sleep, { maxMin: 24 * 60, maxLabel: "1日は24時間です。" });
+    if (!sleep.ok && !sleep.empty) errors["fatigue.sleep"] = { error: sleep.error, fix: sleep.fix };
+    var score = parseInt0(fa.score, 0, 7, "点数");
+    if (!score.ok && !score.empty) errors["fatigue.score"] = { error: score.error, fix: score.fix };
+    var sym = str(fa.symptom);
+    var yes = (prev.ok && prev.min >= 6000) || (sleep.ok && sleep.min < 360) || !!fa.wants || sym === "4" || (score.ok && score.value >= 4);
+    me.fatigue = yes ? "yes" : ((prev.ok && sleep.ok && sym !== "" && score.ok) ? "no" : "unknown");
+    me.exceptionAllowed = !tokurei && me.fatigue === "no";
+    me.timing = me.needed ? (me.exceptionAllowed ? "beforeOrAfter" : "before") : null;
+    res.mensetsu = me;
+
+    /* 155 */
+    res.m155 = { needed: mTotal == null ? null : mTotal > cfg.m155 };
+
+    /* 休息の区分（義務・努力義務・なし）。通算と自院のみを並べる */
+    var m45 = parseInt0(inp.m45, 0, 12, "月数");
+    if (!m45.ok && !m45.empty) errors.m45 = { error: m45.error, fix: m45.fix };
+    var m45o = parseInt0(inp.m45own, 0, 12, "月数");
+    if (!m45o.ok && !m45o.empty) errors.m45own = { error: m45o.error, fix: m45o.fix };
+    if (m45.ok && m45o.ok && m45o.value > m45.value) errors.m45own = { error: "自院だけの月数が通算の月数より多くなっています。", fix: "通算以下の月数を入力してください。" };
+    function otOf(list) {
+      var fcT = sumField(list, "fc");
+      if (fcT == null) return { fc: null, ot: null };
+      var hol = 0;
+      list.forEach(function (s) { hol += s.v.fcHol || 0; });
+      return { fc: fcT, ot: fcT - hol };
+    }
+    function cls(fcOt, months) {
+      var v = months && months.ok ? months.value : null;
+      if (tokurei && fcOt.fc != null && fcOt.fc > cfg.tokutei960) return "duty";
+      if ((fcOt.ot != null && fcOt.ot > cfg.doryoku720) || (v != null && v > cfg.months6)) return "effort";
+      return fcOt.fc != null ? "none" : "unknown";
+    }
+    var total = otOf(sites), ownOnly = otOf([own]);
+    var ownMonths = ext.length === 0 ? m45 : m45o;
+    res.restDetail = { total: cls(total, m45), ownOnly: cls(ownOnly, ownMonths), totalFc: total.fc, totalOt: total.ot, ownFc: ownOnly.fc, ownOt: ownOnly.ot };
+    res.restClass = res.restDetail.total;
+    res.trainee = !!inp.trainee && own.level === "C1" && res.restClass === "duty";
+
+    /* あと何時間外勤できるか */
+    var ag = parseHM(inp.gaikinAgRemain, { maxMin: MAX_YEAR_MIN });
+    if (!ag.ok && !ag.empty) errors.gaikinAgRemain = { error: ag.error, fix: ag.fix };
+    var cands = [];
+    if (mo.remain != null) cands.push([mo.remain, "month"]);
+    if (y.personRemain != null) cands.push([y.personRemain, "year"]);
+    if (ag.ok) cands.push([ag.min, "agreement"]);
+    var g = { max: null, basis: null, partial: y.personRemain == null };
+    if (cands.length) {
+      var best = cands[0];
+      cands.forEach(function (c) { if (c[0] < best[0]) best = c; });
+      g.max = Math.max(0, best[0]);
+      g.basis = best[1];
+    }
+    res.gaikin = g;
+
+    /* ペース予測 */
+    res.pace = null;
+    var sm = parseInt0((inp.start || {}).month, 1, 12, "起算月");
+    var sdRaw = norm((inp.start || {}).day);
+    var nm = parseInt0(inp.nowMonth, 1, 12, "月");
+    if (!sm.ok && !sm.empty) errors["start.month"] = { error: sm.error, fix: sm.fix };
+    if (!nm.ok && !nm.empty) errors.nowMonth = { error: nm.error, fix: nm.fix };
+    var sd = 1;
+    if (sm.ok && sdRaw !== "") {
+      var sdr = parseInt0(sdRaw, 1, 31, "起算日");
+      if (!sdr.ok) errors["start.day"] = { error: sdr.error, fix: sdr.fix };
+      else if (sm.value === 2 && sdr.value === 29) errors["start.day"] = { error: "2月29日は起算日にできません。", fix: "2月28日か3月1日にしてください。" };
+      else if (sdr.value > dim(2001, sm.value)) errors["start.day"] = { error: sm.value + "月は" + dim(2001, sm.value) + "日までです。", fix: "実在する日を入力してください。" };
+      else sd = sdr.value;
+    }
+    if (sm.ok && nm.ok && ownUsed != null && !errors["start.day"]) {
+      var el = ((nm.value - sm.value + 12) % 12) + 1, rem = 12 - el;
+      var mkp = function (used, cap) {
+        if (used == null) return null;
+        var o = { used: used, cap: cap, overMonth: null, overIndex: null, series: [] };
+        for (var k = 1; k <= rem; k++) {
+          var mon = ((nm.value - 1 + k) % 12) + 1;
+          o.series.push({ month: mon, cum: Math.ceil(used * (el + k) / el) });
+          if (o.overMonth === null && used * (el + k) > cap * el) { o.overMonth = mon; o.overIndex = k; }
+        }
+        o.forecastEnd = Math.ceil(used * 12 / el);
+        o.perMonth = Math.ceil(used / el);
+        o.alreadyOver = used > cap;
+        return o;
+      };
+      var pp = mkp(personUsed, personCap), po = mkp(ownUsed, ownCap);
+      var base = pp || po;
+      res.pace = { elapsed: el, remaining: rem, approx: sd !== 1, startMonth: sm.value, startDay: sd, nowMonth: nm.value,
+        perMonth: base.perMonth, forecastEnd: base.forecastEnd, series: base.series, person: pp, own: po };
+    }
+
+    /* 要確認 */
+    var cf = [];
+    if (ext.length > 0 && tokurei) cf.push(confirmItem("tsusan960"));
+    if (ext.length > 0) cf.push(confirmItem("tsusanDoryoku"));
+    var anyFc = total.fc != null || ownOnly.fc != null || m45.ok;
+    if (anyFc) cf.push(confirmItem("andOr"));
+    if (ext.length > 0) cf.push(confirmItem("kisan", !!inp.extStartDiffers));
+    cf.push(confirmItem("workTime"));
+    if (cfgR.modified) cf.push(confirmItem("future"));
+    res.confirm = cf;
+    return res;
+  }
+
+  /* ---------- 休息の要件（24時間以内9時間など） ---------- */
+  function restCheck(o) {
+    o = o || {};
+    var cls = o.cls;
+    if (cls !== "duty" && cls !== "effort") return { applicable: false };
+    var out = { applicable: true, label: cls === "duty" ? "義務" : "努力義務", errors: {} };
+    var trainee = !!o.trainee && cls === "duty";
+    var ps = parseDT(o.plannedStart), we = parseDT(o.workEnd);
+    if (!ps.ok && !ps.empty) out.errors.plannedStart = { error: ps.error, fix: ps.fix };
+    if (!we.ok && !we.empty) out.errors.workEnd = { error: we.error, fix: we.fix };
+    if (ps.empty || we.empty || Object.keys(out.errors).length) { out.empty = !!(ps.empty || we.empty); out.verdict = null; return out; }
+    if (we.min < ps.min) {
+      out.errors.workEnd = { error: "業務の終了が開始より前になっています。", fix: "終了の日時を開始より後にしてください（日付をまたぐ場合は日付も確認）。" };
+      out.verdict = null;
+      return out;
+    }
+    var duty = o.duty || "none", pS = null, pE = null;
+    if (duty === "permit") {
+      var a = parseDT(o.permitStart), b = parseDT(o.permitEnd);
+      if (a.ok && b.ok) {
+        if (b.min > a.min) { pS = a.min; pE = b.min; }
+        else out.errors.permitEnd = { error: "宿日直の終了が開始より前になっています。", fix: "終了の日時を開始より後にしてください。" };
+      }
+    }
+    var workMin = 0, wk = duty === "permit" ? parseHM(o.dutyWork, { maxMin: MAX_MONTH_MIN }) : { empty: true };
+    if (wk.ok) workMin = wk.min;
+    else if (!wk.empty) out.errors.dutyWork = { error: wk.error, fix: wk.fix };
+    /* 許可あり宿日直：開始から24時間以内に継続9時間あれば休息とみなす */
+    if (pS != null) {
+      var overlap = Math.min(pE, ps.min + 1440) - Math.max(pS, ps.min);
+      if (overlap >= 540) {
+        out.mode = "permit9";
+        out.verdict = "ok";
+        out.patterns = [];
+        out.chosen = "permit9";
+        out.nextStart = null;
+        out.care = workMin > 0 ? { minutes: workMin, level: trainee ? "義務" : (cls === "duty" ? "配慮" : "努力") } : null;
+        return out;
+      }
+    }
+    var eff = we.min;
+    if (pE != null && pE > eff) eff = pE;
+    out.mode = "patterns";
+    out.care = null;
+    var defs = [{ id: "9h", win: 1440, rest: 540, cond: false }];
+    if (trainee) defs.push({ id: "24h", win: 2880, rest: 1440, cond: true });
+    else if (duty === "nopermit") defs.push({ id: "18h", win: 2760, rest: 1080, cond: false });
+    out.patterns = defs.map(function (d) {
+      var latest = ps.min + d.win - d.rest;
+      var fits = eff <= latest;
+      return { id: d.id, windowH: d.win / 60, restH: d.rest / 60, maxWorkH: (d.win - d.rest) / 60, conditional: d.cond,
+        fits: fits, overMin: fits ? 0 : eff - latest, latestEnd: fmtDT(latest), nextStart: fmtDT(eff + d.rest) };
+    });
+    var pick = null, pickCond = null;
+    out.patterns.forEach(function (p) {
+      if (!p.fits) return;
+      if (!p.conditional && !pick) pick = p;
+      if (p.conditional && !pickCond) pickCond = p;
+    });
+    var ch = pick || pickCond;
+    out.verdict = pick ? "ok" : (pickCond ? "ok-conditional" : "ng");
+    out.chosen = ch ? ch.id : null;
+    out.nextStart = ch ? ch.nextStart : null;
+    out.effectiveEnd = fmtDT(eff);
+    out.extendedByDuty = eff !== we.min;
+    return out;
+  }
+
+  /* ---------- 代償休息 ---------- */
+  function compensation(o) {
+    o = o || {};
+    var cls = o.cls;
+    if (cls !== "duty" && cls !== "effort") return { applicable: false };
+    var kind = o.kind || "emergency";
+    var trainee = !!o.trainee && cls === "duty";
+    var out = { applicable: true, kind: kind, errors: {}, noteKenshu: false };
+    if (kind === "long15" && (trainee || cls !== "duty")) {
+      out.applicable = false;
+      out.reason = trainee ? "臨床研修医には、15時間を超える同一業務の特則はありません。休息予定時間中に労働した時間として入力してください。" : "15時間を超える同一業務の特則は、休息確保が義務の医師（研修医以外）だけに当たります。休息予定時間中に労働した時間として入力してください。";
+      return out;
+    }
+    var wd = parseDate(o.workDate);
+    if (!wd.ok && !wd.empty) out.errors.workDate = { error: wd.error, fix: wd.fix };
+    var amount;
+    if (kind === "long15") amount = parseHM(o.planned, { maxMin: MAX_MONTH_MIN });
+    else amount = parseHM(o.workTime, { maxMin: MAX_MONTH_MIN });
+    var amKey = kind === "long15" ? "planned" : "workTime";
+    if (!amount.ok && !amount.empty) out.errors[amKey] = { error: amount.error, fix: amount.fix };
+    if (wd.empty || amount.empty) { out.empty = true; return out; }
+    if (Object.keys(out.errors).length) return out;
+    out.owedMin = kind === "long15" ? Math.max(0, amount.min - 900) : amount.min;
+    out.level = kind === "long15" ? "義務" : (kind === "dutyWork" ? (trainee ? "義務" : (cls === "duty" ? "配慮" : "努力")) : (cls === "duty" ? "義務" : "努力"));
+    if (kind === "long15") { out.due = { type: "nextDuty" }; return out; }
+    var nme = endOfNextMonth(fmtDate(wd.days));
+    out.due = { type: "date", date: nme, basis: "nextMonthEnd" };
+    if (trainee) {
+      var ke = parseDate(o.kenshuEnd);
+      if (ke.empty) out.noteKenshu = true;
+      else if (!ke.ok) { out.errors.kenshuEnd = { error: ke.error, fix: ke.fix }; return out; }
+      else if (ke.days < wd.days) { out.errors.kenshuEnd = { error: "研修期間の末日が労働した日より前になっています。", fix: "労働した日以後の日付を入力してください。" }; return out; }
+      else if (fmtDate(ke.days) < nme) out.due = { type: "date", date: fmtDate(ke.days), basis: "kenshu" };
+    }
+    return out;
+  }
+
+  /* ---------- 宿日直を労働時間に数える時間 ---------- */
+  function dutyCount(o) {
+    o = o || {};
+    var a = parseDT(o.start), b = parseDT(o.end);
+    if (a.empty || b.empty) return { empty: true };
+    if (!a.ok || !b.ok) return { errors: { start: a.ok ? undefined : { error: a.error, fix: a.fix }, end: b.ok ? undefined : { error: b.error, fix: b.fix } } };
+    if (b.min < a.min) return { errors: { end: { error: "終了が開始より前になっています。", fix: "終了の日時を開始より後にしてください。" } } };
+    if (!o.permit) return { countedMin: b.min - a.min, spanMin: b.min - a.min };
+    var w = parseHM(o.work, { maxMin: b.min - a.min, maxLabel: "宿日直の時間より長くなっています。" });
+    if (!w.ok && !w.empty) return { errors: { work: { error: w.error, fix: w.fix } } };
+    return { countedMin: w.ok ? w.min : 0, spanMin: b.min - a.min };
+  }
+
+  return { CFG_DEFAULT: CFG_DEFAULT, CFG_EFFECTIVE: CFG_EFFECTIVE, CFG_KEYS: CFG_KEYS, parseHM: parseHM, fmtHM: fmtHM, parseDate: parseDate, parseDT: parseDT, fmtDate: fmtDate, fmtDT: fmtDT, dim: dim,
+    endOfNextMonth: endOfNextMonth, limits: limits, restCheck: restCheck, compensation: compensation, dutyCount: dutyCount, CONFIRM: CONFIRM };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "physician-overtime-limit-calculator:v1"; /* localStorage のキーはツール名で始める */
+  var $ = function (id) { return document.getElementById(id); };
+  var H = C.fmtHM;
+  var EXT_N = 3;
+  var CIRC = ["①", "②", "③"];
+  var texts = { 1: "", 2: "", 3: "" };
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function val(id) { var e = $(id); return e ? e.value : ""; }
+  function jpDate(s) { var m = /^(\d+)-(\d+)-(\d+)$/.exec(s); return m ? m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日" : s; }
+  function jpDT(s) { var m = /^(\d+)-(\d+)-(\d+) (\d+):(\d+)$/.exec(s); return m ? m[1] + "年" + Number(m[2]) + "月" + Number(m[3]) + "日 " + Number(m[4]) + ":" + m[5] : s; }
+  function hrs(min) { return H(min); }
+
+  /* ---------- 入力を集める ---------- */
+  var SITE_KEYS = ["month", "monthHol", "year", "yearHol", "fc", "fcHol"];
+  function readSite(p, extra) {
+    var o = { level: val(p + "-level") };
+    SITE_KEYS.forEach(function (k) { o[k] = val(p + "-" + k); });
+    if (extra) { o.clause = val(p + "-clause") === "yes"; o.cap = val(p + "-cap"); }
+    return o;
+  }
+  function readInput() {
+    var inp = {
+      clinical: val("clinical") !== "no", trainee: val("trainee") === "yes",
+      own: readSite("own", true), ext: [], slotMap: [],
+      mfc: val("mfc"), m45: val("m45"), m45own: val("m45own"),
+      mensetsuDone: val("mensetsuDone") === "yes", measuresDone: val("measuresDone") === "yes",
+      fatigue: { prev: val("fatigue-prev"), sleep: val("fatigue-sleep"), wants: val("fatigue-wants") === "yes", symptom: val("fatigue-symptom"), score: val("fatigue-score") },
+      start: { month: val("start-month"), day: val("start-day") }, nowMonth: val("nowMonth"),
+      gaikinAgRemain: val("gaikinAgRemain"), extStartDiffers: val("extStartDiffers") === "yes", cfg: {}
+    };
+    for (var i = 0; i < EXT_N; i++) {
+      if (!$("site-ext" + i).hidden) { inp.ext.push(readSite("ext" + i)); inp.slotMap.push(i); }
+    }
+    C.CFG_KEYS.forEach(function (k) { inp.cfg[k] = val("cfg-" + k); });
+    return inp;
+  }
+  function hasAny(inp) {
+    var sites = [inp.own].concat(inp.ext), any = false;
+    sites.forEach(function (s) { SITE_KEYS.forEach(function (k) { if (String(s[k]).trim() !== "") any = true; }); });
+    return any || inp.mfc.trim() !== "" || inp.m45.trim() !== "";
+  }
+
+  /* ---------- エラー表示（入力欄のすぐ下に赤字） ---------- */
+  function fieldId(key, slotMap) {
+    var m = /^ext(\d+)\.(.+)$/.exec(key);
+    if (m) return "ext" + slotMap[Number(m[1])] + "-" + m[2];
+    return key.replace(".", "-");
+  }
+  function showErrors(map) {
+    var els = document.querySelectorAll("p.err");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], id = el.id.replace(/-err$/, ""), inpEl = $(id), e = map[id];
+      el.textContent = e ? e.error + e.fix : "";
+      el.hidden = !e;
+      if (inpEl) { if (e) inpEl.setAttribute("aria-invalid", "true"); else inpEl.removeAttribute("aria-invalid"); }
+    }
+  }
+
+  /* ---------- 部品 ---------- */
+  function chip(kind, text) { return '<span class="chip ' + kind + '">' + esc(text) + "</span>"; }
+  function confirmHtml(c) {
+    return '<details class="cf' + (c.strong ? " strong\" open" : "\"") + '><summary><span class="badge">要確認</span>' + esc(c.label) + "</summary><p>" + esc(c.text) + "</p><p><strong>確認先：</strong>" + esc(c.where) + "</p></details>";
+  }
+  function confirmLines(list) {
+    return list.map(function (c) { return "【要確認】" + c.label + "（確認先：" + c.where + "）"; });
+  }
+  function pick(r, ids) { return r.confirm.filter(function (c) { return ids.indexOf(c.id) >= 0; }); }
+  function capRow(title, cap, used, remain, status, note) {
+    if (used == null) return "";
+    var pct = cap > 0 ? Math.min(100, used * 100 / cap) : 0;
+    var over = status === "over";
+    return '<div class="cap-row"><div class="t"><span>' + esc(title) + "</span>" + chip(over ? "bad" : "ok", over ? "枠を超過" : "枠内") + "</div>" +
+      '<div class="bar" role="img" aria-label="' + esc(title + " 上限" + H(cap) + " 累計" + H(used)) + '"><span class="' + (over ? "over" : "") + '" style="width:' + pct.toFixed(1) + '%"></span></div>' +
+      '<div class="n">上限 ' + H(cap) + "／累計 " + H(used) + "／" + (over ? "<strong>" + H(-remain) + " 超過</strong>" : "<strong>残り " + H(remain) + "</strong>") + (note ? "<br>" + esc(note) : "") + "</div></div>";
+  }
+  function card(title, body) { return '<article class="rc"><h3>' + title + "</h3>" + body + "</article>"; }
+  var CLS_TEXT = { duty: "義務（特定対象医師）", effort: "努力義務（対象医師）", none: "なし", unknown: "判定できません" };
+
+  /* ---------- ① 上限・面接指導・155・逆算 ---------- */
+  function renderStep1(r, inp) {
+    var box = $("res1"), html = [], lines = ["【医師の時間外・休日労働 上限判定】"];
+    if (r.scope === "out") {
+      box.innerHTML = card("このツールの対象外です", "<p>診療を直接の目的とする業務を行わない医師（研究専従など）は、特定医師の特例に当たらず、一般の労働者と同じ上限の扱いになります。判断は勤務先に確認してください。</p>");
+      texts[1] = ""; return;
+    }
+    if (!hasAny(inp)) {
+      box.innerHTML = '<p class="empty">上の欄に時間を入れると、ここに結果が出ます。</p>';
+      texts[1] = ""; return;
+    }
+    var y = r.year, mo = r.month, me = r.mensetsu, cfg = r.cfg;
+
+    /* 年の上限 */
+    var b = "";
+    if (y.ownUsed == null) b = '<p class="empty">自院の「年の累計」を入れると、自院の協定枠と本人の通算枠の残りが出ます。</p>';
+    else {
+      b += capRow("自院の36協定の枠", y.ownCap, y.ownUsed, y.ownRemain, y.ownStatus);
+      lines.push("自院の協定枠：上限 " + H(y.ownCap) + "／累計 " + H(y.ownUsed) + "／" + (y.ownStatus === "over" ? H(-y.ownRemain) + " 超過" : "残り " + H(y.ownRemain)));
+      if (y.personUsed != null) {
+        b += capRow("本人の通算枠（自院＋外勤先）", y.personCap, y.personUsed, y.personRemain, y.personStatus);
+        lines.push("本人の通算枠：上限 " + H(y.personCap) + "／通算 " + H(y.personUsed) + "／" + (y.personStatus === "over" ? H(-y.personRemain) + " 超過" : "残り " + H(y.personRemain)));
+      } else {
+        b += '<p class="meta">外勤先の「年の累計」が未入力のため、本人の通算枠は出していません。</p>';
+      }
+      b += '<p class="meta">' + (r.tokurei ? "特例水準（B・連携Bの派遣・C）の業務があるため、本人の通算の上限は " + H(cfg.tokureiYear) + " です。" : "特例水準の業務がないため、本人の通算の上限は " + H(cfg.aYear) + " です。") + "</p>";
+      var kc = pick(r, ["kisan"]);
+      kc.forEach(function (c) { b += confirmHtml(c); });
+      lines = lines.concat(confirmLines(kc));
+    }
+    html.push(card("年の上限（自院の枠と本人の通算枠）", b));
+
+    /* 月100時間・面接指導 */
+    b = "";
+    if (mo.status === "unknown") {
+      b = '<p class="empty">当月の時間外＋休日労働（外勤先を含む）を入れると、月' + H(cfg.monthLt).replace(/:00$/, "") + "時間の判定が出ます。</p>";
+    } else {
+      b += '<p class="big">' + H(mo.total) + ' <span class="meta">当月の通算</span></p>';
+      if (mo.status === "ok") {
+        b += "<p>" + chip("ok", H(cfg.monthLt).replace(/:00$/, "") + "時間未満") + " " + (mo.remain == null ? "月の上限は外れる条件がそろっています（年の上限だけが残ります）。" : "あと " + H(mo.remain) + " までなら" + H(cfg.monthLt).replace(/:00$/, "") + "時間未満を保てます。") + "</p>";
+        lines.push("当月の通算：" + H(mo.total) + "（" + H(cfg.monthLt).replace(/:00$/, "") + "時間未満）");
+      } else if (mo.status === "exempt") {
+        b += "<p>" + chip("info", "年の上限のみ") + " " + H(cfg.monthLt).replace(/:00$/, "") + "時間以上ですが、36協定の定め・面接指導の実施・措置がそろっているため、月の上限は外れ、年の上限だけが残ります。</p>";
+        lines.push("当月の通算：" + H(mo.total) + "（協定の定め＋面接指導の実施＋措置により、年の上限のみ）");
+      } else {
+        b += "<p>" + chip("bad", H(cfg.monthLt).replace(/:00$/, "") + "時間未満になっていません") + " " + H(cfg.monthLt).replace(/:00$/, "") + "時間未満に収まっていません（" + H(-mo.remain) + " 超過）。</p>";
+        b += '<p class="meta">36協定に面接指導等の定めがあり、本人に面接指導を実施して措置も講じた場合は、年の上限だけになります（「月末の見込み・面接指導・疲労確認」の欄で入力）。</p>';
+        lines.push("当月の通算：" + H(mo.total) + "（月" + H(cfg.monthLt).replace(/:00$/, "") + "時間未満になっていません）");
+      }
+    }
+    if (me.needed === false) {
+      b += "<p>面接指導：" + chip("ok", "対象外") + " 月" + H(cfg.monthLt).replace(/:00$/, "") + "時間以上になる見込みがありません。</p>";
+      lines.push("面接指導：対象外");
+    } else if (me.needed) {
+      var when = me.timing === "beforeOrAfter" ? "疲労の蓄積がないため、" + H(cfg.monthLt).replace(/:00$/, "") + "時間に達するまで、または達した後に遅滞なく実施できます。" : (me.reached ? "すでに" + H(cfg.monthLt).replace(/:00$/, "") + "時間以上です。速やかに実施してください。" : H(cfg.monthLt).replace(/:00$/, "") + "時間に達するまでの間に実施します。");
+      b += "<p>面接指導：" + chip("warn", "対象") + " " + esc(when) + "</p>";
+      lines.push("面接指導：対象（" + when + "）");
+      if (me.fatigue === "unknown") b += '<p class="meta">疲労の蓄積の確認が未入力のため、時期の例外は使わない前提で表示しています。</p>';
+      else if (r.tokurei) b += '<p class="meta">特例水準（B・連携Bの派遣・C）の医師には、時期の例外がありません。</p>';
+      else if (me.fatigue === "yes") b += '<p class="meta">疲労の蓄積が認められる条件に当たるため、時期の例外は使えません。</p>';
+    }
+    html.push(card("月の上限と面接指導", b));
+
+    /* 155 */
+    if (r.m155.needed == null) html.push(card("月155時間を超えた場合の短縮措置", '<p class="empty">当月の時間を入れると判定します。</p>'));
+    else if (r.m155.needed) {
+      html.push(card("月155時間を超えた場合の短縮措置", "<p>" + chip("bad", "該当") + " " + H(cfg.m155).replace(/:00$/, "") + "時間を超えています。労働時間の短縮の措置を遅滞なく講じます（水準を問わず、通算の時間で見ます）。</p>"));
+      lines.push("月" + H(cfg.m155).replace(/:00$/, "") + "時間の短縮措置：該当（遅滞なく措置）");
+    } else {
+      html.push(card("月155時間を超えた場合の短縮措置", "<p>" + chip("ok", "非該当") + " " + H(cfg.m155).replace(/:00$/, "") + "時間を超えていません。ちょうどの場合も対象外です。</p>"));
+      lines.push("月" + H(cfg.m155).replace(/:00$/, "") + "時間の短縮措置：非該当");
+    }
+
+    /* 外勤あと何時間 */
+    var g = r.gaikin;
+    if (g.max == null) html.push(card("外勤をあと何時間できるか", '<p class="empty">当月または年の累計を入れると、外勤できる時間の上限が出ます。</p>'));
+    else {
+      var why = { month: "当月の「" + H(cfg.monthLt).replace(/:00$/, "") + "時間未満」の残りで決まります。", year: "本人の年の通算枠の残りで決まります。", agreement: "外勤先の36協定の年上限の残りで決まります。" }[g.basis];
+      var bb = '<p class="big">あと ' + H(g.max) + "</p><p>" + esc(why) + "</p>";
+      if (g.partial) bb += '<p class="meta">年の累計が未入力の分は、この計算に入っていません。</p>';
+      bb += '<p class="meta">外勤先の面接指導・休息の要件や、勤務先の内規は含みません。</p>';
+      html.push(card("外勤をあと何時間できるか", bb));
+      lines.push("あと外勤できる時間（目安）：" + H(g.max) + "（" + why.replace(/で決まります。$/, "") + "）");
+    }
+
+    /* ペース予測 */
+    var p = r.pace;
+    if (p == null) {
+      if (y.ownUsed != null) html.push(card("年のペース予測", '<p class="empty">「年のペース予測・外勤あと何時間」を開いて、36協定の起算月と、累計が何月末までかを選ぶと、年度末の見込みが出ます。</p>'));
+    } else {
+      var base = p.person || p.own, bb2 = "";
+      bb2 += "<p>起算月（" + p.startMonth + "月）から " + p.elapsed + "か月が経過。累計 " + H(base.used) + " ÷ " + p.elapsed + " ＝ 月あたり " + H(base.perMonth) + " のペースが続くと、年度末の見込みは</p>";
+      bb2 += '<p class="big">' + H(base.forecastEnd) + "</p>";
+      if (base.alreadyOver) bb2 += "<p>" + chip("bad", "すでに上限超過") + " 上限 " + H(base.cap) + " を超えています。</p>";
+      else if (base.overMonth != null) bb2 += "<p>" + chip("bad", "超過の見込み") + " " + base.overMonth + "月末に上限 " + H(base.cap) + " を超える見込みです。</p>";
+      else bb2 += "<p>" + chip("ok", "上限内の見込み") + " 上限 " + H(base.cap) + " を超えない見込みです。</p>";
+      if (p.series.length) bb2 += '<p class="meta">各月末の累計の見込み：' + p.series.map(function (s) { return s.month + "月 " + H(s.cum); }).join("／") + "</p>";
+      if (!p.person) bb2 += '<p class="meta">外勤先の年の累計が未入力のため、自院の分だけで予測しています。</p>';
+      else if (p.own && inp.ext.length) bb2 += '<p class="meta">自院だけで見た年度末の見込み：' + H(p.own.forecastEnd) + "（自院の協定枠 " + H(p.own.cap) + "）</p>";
+      if (p.approx) bb2 += '<p class="meta">起算日が1日以外のため、起算日を含む月を1か月目として、月単位の近似で数えています。</p>';
+      bb2 += '<p class="meta">累計÷経過月数のペースが続く前提の目安です。繁忙期や当直の増減は反映しません。</p>';
+      var kc2 = pick(r, ["kisan"]);
+      kc2.forEach(function (c) { bb2 += confirmHtml(c); });
+      html.push(card("年のペース予測", bb2));
+      lines.push("年度末の見込み（現在のペース）：" + H(base.forecastEnd) + "／" + (base.alreadyOver ? "すでに上限超過" : (base.overMonth != null ? base.overMonth + "月末に上限超過の見込み" : "上限内の見込み")));
+    }
+
+    var wc = pick(r, ["workTime", "future"]);
+    var wb = wc.map(confirmHtml).join("");
+    html.push('<div class="rc"><h3>確認が必要な点</h3>' + wb + '<p class="note">このツールは目安の計算で、法的な判断ではありません。水準の適用は勤務先に確認した内容を入力してください。</p></div>');
+    lines = lines.concat(confirmLines(wc));
+    lines.push("※目安の計算です。水準の適用や労働時間の扱いは勤務先に確認してください。（nhonyx.com）");
+    box.innerHTML = html.join("");
+    texts[1] = lines.join("\n");
+  }
+
+  /* ---------- ② 休息 ---------- */
+  function renderStep2(r, inp, errs) {
+    var a = $("res2a"), b = $("res2"), lines = ["【休息確保の区分と要件】"];
+    var d = r.restDetail, ha = [];
+    var hasFc = d.totalFc != null || d.ownFc != null || String(inp.m45).trim() !== "";
+    if (r.scope === "out" || !hasFc) {
+      a.innerHTML = '<p class="empty">①で「年の見込み」（または月45時間を超える月数）を入れると、休息確保の区分が出ます。</p>';
+    } else {
+      var kind = { duty: "info", effort: "warn", none: "ok", unknown: "warn" }[r.restClass === "unknown" && d.ownOnly !== "unknown" ? d.ownOnly : r.restClass];
+      var main = r.restClass === "unknown" && d.ownOnly !== "unknown" ? d.ownOnly : r.restClass;
+      var t = "";
+      if (inp.ext.length === 0) {
+        t += "<p>" + chip(kind, CLS_TEXT[main]) + "</p>";
+        lines.push("休息確保の区分：" + CLS_TEXT[main]);
+      } else {
+        t += "<p>通算（自院＋外勤先）：" + (d.total === "unknown" ? chip("warn", "外勤先の見込みが未入力のため出せません") : chip({ duty: "info", effort: "warn", none: "ok" }[d.total], CLS_TEXT[d.total])) + "</p>";
+        t += "<p>自院のみ：" + chip({ duty: "info", effort: "warn", none: "ok", unknown: "warn" }[d.ownOnly], CLS_TEXT[d.ownOnly]) + "</p>";
+        lines.push("休息確保の区分（通算）：" + CLS_TEXT[d.total]);
+        lines.push("休息確保の区分（自院のみ）：" + CLS_TEXT[d.ownOnly]);
+      }
+      var nums = [];
+      if (d.totalFc != null) nums.push("年の見込み " + H(d.totalFc) + "（時間外のみ " + H(d.totalOt) + "）");
+      if (String(inp.m45).trim() !== "") nums.push("月" + H(r.cfg.m45).replace(/:00$/, "") + "時間超は " + inp.m45 + " か月");
+      if (nums.length) t += '<p class="meta">' + esc(nums.join("／")) + "</p>";
+      t += '<p class="meta">義務は、特例水準の指定業務に従事し、年の時間外・休日労働が' + H(r.cfg.tokutei960).replace(/:00$/, "") + "時間を超える見込みの場合。努力義務は、年の時間外（休日を除く）が" + H(r.cfg.doryoku720).replace(/:00$/, "") + "時間を超える見込み、または月" + H(r.cfg.m45).replace(/:00$/, "") + "時間超の月が" + r.cfg.months6 + "か月を超える見込みの場合です。</p>";
+      if (inp.trainee && !r.trainee) t += '<p class="meta">臨床研修医の特則（48時間以内24時間）は、C-1水準で休息確保が義務の場合の扱いです。今回は一般の要件で判定しています。</p>';
+      var kc = pick(r, ["tsusan960", "tsusanDoryoku", "andOr"]);
+      t += kc.map(confirmHtml).join("");
+      lines = lines.concat(confirmLines(kc));
+      a.innerHTML = card("休息確保の区分", t);
+    }
+    var cls = r.restClass === "unknown" && d.ownOnly !== "unknown" ? d.ownOnly : r.restClass;
+    var rest = C.restCheck({ cls: cls, trainee: r.trainee, plannedStart: val("rest-start"), workEnd: val("rest-end"), duty: val("rest-duty"),
+      permitStart: val("rest-pstart"), permitEnd: val("rest-pend"), dutyWork: val("rest-dutywork") });
+    var map = { plannedStart: "rest-start", workEnd: "rest-end", permitEnd: "rest-pend", dutyWork: "rest-dutywork" };
+    if (rest.errors) Object.keys(rest.errors).forEach(function (k) { errs[map[k] || k] = rest.errors[k]; });
+    $("rest-duty-box").hidden = val("rest-duty") === "none";
+    $("rest-dutywork-box").hidden = val("rest-duty") !== "permit";
+    var html = "";
+    if (!rest.applicable) {
+      html = '<p class="empty">休息確保の区分が「なし」または未判定のため、休息の要件の判定は行いません。</p>';
+      texts[2] = lines.length > 1 ? lines.join("\n") : "";
+    } else if (rest.empty) {
+      html = '<p class="empty">予定された業務の開始と、実際の終了の日時を入れると、休息の要件を判定します。</p>';
+      texts[2] = lines.join("\n");
+    } else if (rest.verdict == null) {
+      texts[2] = lines.join("\n");
+    } else {
+      var bb = "";
+      if (rest.mode === "permit9") {
+        bb += "<p>" + chip("ok", "休息9時間を確保（みなし）") + " 許可のある宿日直で、開始から24時間以内に継続9時間以上あるため、休息9時間を確保したものとみなします。</p>";
+        lines.push("休息の要件：許可あり宿日直の継続9時間でみなし（" + rest.label + "）");
+        if (rest.care) {
+          var lv = { "配慮": "宿日直のあとに必要な休息を確保するよう、配慮してください。", "努力": "宿日直のあとに必要な休息を確保するよう、努めてください。", "義務": "臨床研修医は、この時間が休息予定時間とみなされるため、代償休息が義務です。③で期限を確認してください。" }[rest.care.level];
+          bb += "<p>宿日直中の労働 " + H(rest.care.minutes) + "：" + chip(rest.care.level === "義務" ? "info" : "warn", rest.care.level) + " " + esc(lv) + "</p>";
+          lines.push("宿日直中の労働 " + H(rest.care.minutes) + "：" + rest.care.level);
+        }
+      } else {
+        var vtxt = { ok: chip("ok", "休息の要件を満たします"), "ok-conditional": chip("warn", "条件つきで満たします"), ng: chip("bad", "休息の要件を満たしません") }[rest.verdict];
+        bb += "<p>" + vtxt + " （" + esc(rest.label) + "）</p>";
+        if (rest.extendedByDuty) bb += '<p class="meta">許可あり宿日直が継続9時間に届かないため、宿日直の終了（' + esc(jpDT(rest.effectiveEnd)) + "）まで勤務が続いたものとして判定しています。</p>";
+        rest.patterns.forEach(function (pt) {
+          var nm = pt.windowH + "時間以内に" + pt.restH + "時間の休息（連続勤務は最長" + pt.maxWorkH + "時間）";
+          bb += '<div class="pat"><p><strong>' + nm + "</strong> " + (pt.fits ? chip("ok", "満たす") : chip("bad", "満たさない（" + H(pt.overMin) + " 超過）")) + "</p>";
+          if (pt.fits) bb += "<p>この方式の次回の最速始業：<strong>" + esc(jpDT(pt.nextStart)) + "</strong></p>";
+          else bb += '<p class="meta">この方式では、遅くとも ' + esc(jpDT(pt.latestEnd)) + " までに業務を終える必要があります。</p>";
+          if (pt.conditional) bb += '<details class="cf"><summary><span class="badge">要確認</span>やむを得ない理由がある場合に限ります</summary><p>臨床研修医は、24時間以内に9時間が原則です。48時間以内に24時間は、やむを得ない理由で原則の方式ができない場合に限ります。「やむを得ない理由」の具体例は公式資料に見当たりません。</p><p><strong>確認先：</strong>研修病院</p></details>';
+          bb += "</div>";
+          lines.push("休息の要件（" + nm + "）：" + (pt.fits ? "満たす／次回の最速始業 " + jpDT(pt.nextStart) : "満たさない（" + H(pt.overMin) + " 超過）"));
+        });
+        if (!r.trainee && val("rest-duty") !== "nopermit") bb += '<p class="meta">46時間以内に18時間の方式は、許可のない宿日直がある場合だけ選べます。</p>';
+        if (r.trainee) bb += '<p class="meta">臨床研修医は、46時間以内に18時間の方式は使えません。</p>';
+      }
+      if (val("rest-duty") === "nopermit" && val("rest-pstart") && val("rest-pend")) {
+        var dc = C.dutyCount({ permit: false, start: val("rest-pstart"), end: val("rest-pend") });
+        if (dc.countedMin != null) bb += '<p class="meta">許可のない宿日直は、全時間（' + H(dc.countedMin) + "）を労働時間として数えます。</p>";
+      }
+      html = card("休息の要件と次回の最速始業", bb);
+      texts[2] = lines.join("\n");
+    }
+    b.innerHTML = html;
+    if (texts[2]) texts[2] += "\n※目安の計算です。休息の扱いは勤務先に確認してください。（nhonyx.com）";
+  }
+
+  /* ---------- ③ 代償休息 ---------- */
+  function renderStep3(r, inp, errs) {
+    var kind = val("comp-kind");
+    $("comp-time-box").hidden = kind === "long15";
+    $("comp-plan-box").hidden = kind !== "long15";
+    $("comp-kenshu-box").hidden = !r.trainee;
+    var cls = r.restClass === "unknown" && r.restDetail.ownOnly !== "unknown" ? r.restDetail.ownOnly : r.restClass;
+    var c = C.compensation({ cls: cls, trainee: r.trainee, kind: kind, workDate: val("comp-date"), workTime: val("comp-time"), planned: val("comp-plan"), kenshuEnd: val("comp-kenshu") });
+    var map = { workDate: "comp-date", workTime: "comp-time", planned: "comp-plan", kenshuEnd: "comp-kenshu" };
+    if (c.errors) Object.keys(c.errors).forEach(function (k) { errs[map[k] || k] = c.errors[k]; });
+    var box = $("res3"), lines = ["【代償休息の量と期限】"];
+    if (!c.applicable) {
+      box.innerHTML = c.reason ? card("代償休息", "<p>" + esc(c.reason) + "</p>") : '<p class="empty">休息確保の区分が「なし」または未判定のため、代償休息の計算は行いません。②の上の区分カードを確認してください。</p>';
+      texts[3] = ""; return;
+    }
+    if (c.empty) {
+      box.innerHTML = '<p class="empty">' + (kind === "long15" ? "労働した日と、予定された業務の時間" : "労働した日と、労働した時間") + "を入れると、代償休息の量と期限が出ます。</p>";
+      texts[3] = ""; return;
+    }
+    if (c.owedMin == null) { box.innerHTML = ""; texts[3] = ""; return; }
+    var bb = "";
+    if (c.owedMin === 0) {
+      bb += "<p>" + chip("ok", "代償休息は不要") + (kind === "long15" ? " 予定された業務が15時間以内です。" : " 労働した時間が0です。") + "</p>";
+      lines.push("代償休息：不要");
+    } else {
+      bb += '<p class="big">' + H(c.owedMin) + ' <span class="meta">の代償休息</span></p>';
+      var due = c.due.type === "nextDuty" ? "当該業務の終了後、次の業務の開始まで" : jpDate(c.due.date) + (c.due.basis === "kenshu" ? "（診療科の研修期間の末日）" : "（労働した月の翌月末日）");
+      bb += "<p>期限：<strong>" + esc(due) + "</strong> " + chip(c.level === "義務" ? "info" : "warn", c.level) + "</p>";
+      var lvtxt = { "義務": kind === "long15" ? "15時間を超えた時間分に相当する代償休息の付与は義務です。当該業務の終了後、次の業務の開始までに付与します。" : "休息予定時間中の労働に相当する休息の付与は義務です。期限までに、できるだけ早く付与します。", "努力": "休息の確保は努力義務の区分です。翌月末日までを目安に、できるだけ早く付与するよう努めます。", "配慮": "許可のある宿日直中の労働は、休息を確保するよう配慮します。期限は翌月末日までが目安です。" }[c.level];
+      bb += "<p>" + esc(lvtxt) + "</p>";
+      lines.push("代償休息：" + H(c.owedMin) + "／期限 " + due + "／" + c.level);
+    }
+    if (c.noteKenshu) bb += '<p class="meta">診療科ごとの研修期間の末日が未入力のため、翌月末日で表示しています。研修期間の末日が早い場合は、その日までです。</p>';
+    if (c.due && c.due.basis === "kenshu") bb += '<p class="meta">研修期間の末日までに付与するのが難しいときは、翌月末日までに、できるだけ早く付与します。</p>';
+    bb += '<p class="meta">付与の方法は、所定労働時間中の時間休、または勤務間インターバルの延長です。副業・外勤先で発生した場合に、どちらの医療機関で付与するかは、医療機関の間で調整します（報告の頻度などは勤務先に確認してください）。</p>';
+    box.innerHTML = card("代償休息", bb);
+    lines.push("※目安の計算です。付与方法や調整は勤務先に確認してください。（nhonyx.com）");
+    texts[3] = lines.join("\n");
+  }
+
+  /* ---------- 全体 ---------- */
+  var SAVE_IDS = [];
+  function collectIds() {
+    var els = document.querySelectorAll("[data-save]");
+    for (var i = 0; i < els.length; i++) SAVE_IDS.push(els[i].id);
+  }
+  function save() {
+    try {
+      var o = { v: {}, ext: [] };
+      SAVE_IDS.forEach(function (id) { o.v[id] = val(id); });
+      for (var i = 0; i < EXT_N; i++) o.ext.push(!$("site-ext" + i).hidden);
+      localStorage.setItem(STORE, JSON.stringify(o));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!o || !o.v) return;
+      SAVE_IDS.forEach(function (id) { if (typeof o.v[id] === "string" && $(id)) $(id).value = o.v[id]; });
+      (o.ext || []).forEach(function (on, i) { if (on && $("site-ext" + i)) $("site-ext" + i).hidden = false; });
+    } catch (e) {}
+  }
+  function updateAdd() {
+    var open = 0;
+    for (var i = 0; i < EXT_N; i++) if (!$("site-ext" + i).hidden) open++;
+    $("ext-add").hidden = open >= EXT_N;
+  }
+
+  function render() {
+    var inp = readInput();
+    var r = C.limits(inp);
+    var errs = {};
+    Object.keys(r.errors).forEach(function (k) { errs[fieldId(k, inp.slotMap)] = r.errors[k]; });
+    renderStep1(r, inp);
+    renderStep2(r, inp, errs);
+    renderStep3(r, inp, errs);
+    showErrors(errs);
+    [1, 2, 3].forEach(function (n) { $("copy" + n).disabled = !texts[n]; });
+    updateAdd();
+    save();
+  }
+
+  function bindCopy(n) {
+    var btn = $("copy" + n);
+    btn.addEventListener("click", function () {
+      var text = texts[n];
+      function done() {
+        btn.textContent = "コピーしました";
+        setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500);
+      }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+  }
+
+  collectIds();
+  load();
+  document.addEventListener("input", render);
+  document.addEventListener("change", render);
+  $("ext-add").addEventListener("click", function () {
+    for (var i = 0; i < EXT_N; i++) if ($("site-ext" + i).hidden) { $("site-ext" + i).hidden = false; break; }
+    render();
+  });
+  var rm = document.querySelectorAll(".ext-remove");
+  for (var k = 0; k < rm.length; k++) {
+    rm[k].addEventListener("click", function () {
+      var i = this.getAttribute("data-i");
+      $("site-ext" + i).hidden = true;
+      var ins = $("site-ext" + i).querySelectorAll("input");
+      for (var j = 0; j < ins.length; j++) ins[j].value = "";
+      $("ext" + i + "-level").value = "A";
+      render();
+    });
+  }
+  [1, 2, 3].forEach(bindCopy);
+  render();
+})();
+</script>
+</body>
+</html>
