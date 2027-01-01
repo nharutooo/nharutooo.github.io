@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>相続土地国庫帰属の負担金計算｜複数筆・合算・却下判定</title>
+<meta name="description" content="相続土地国庫帰属制度の負担金を、宅地・農地・森林が混ざった複数筆でまとめて計算。隣接地の合算特例の合算あり・なしと節約額、審査手数料14,000円、却下・不承認の確認、区域が不明な時の両額表示まで一画面で分かります。">
+<link rel="canonical" href="https://nhonyx.com/inherited-land-return-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="相続土地国庫帰属の負担金計算｜複数筆・合算・却下判定">
+<meta property="og:description" content="相続土地国庫帰属制度の負担金を、宅地・農地・森林が混ざった複数筆でまとめて計算。隣接地の合算特例の合算あり・なしと節約額、審査手数料14,000円、却下・不承認の確認、区域が不明な時の両額表示まで一画面で分かります。">
+<meta property="og:url" content="https://nhonyx.com/inherited-land-return-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "相続土地国庫帰属の負担金計算｜複数筆・合算・却下判定",
+   "description": "相続土地国庫帰属制度の負担金を、宅地・農地・森林が混ざった複数筆でまとめて計算。隣接地の合算特例の合算あり・なしと節約額、審査手数料14,000円、却下・不承認の確認、区域が不明な時の両額表示まで一画面で分かります。",
+   "url": "https://nhonyx.com/inherited-land-return-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "相続土地国庫帰属の負担金はいくらですか",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "宅地・農地・森林は面積に応じた式で計算し、区域外の宅地・農地やその他の土地は一律20万円です。たとえば市街化区域の宅地100㎡は548,000円、森林1,000㎡は261,000円です。ほかに審査手数料が1筆14,000円かかります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "複数筆をまとめると負担金は安くなりますか",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "隣り合う2筆以上が同じ区分であれば、合算特例を申し出ることで安くなる場合があります。区分が違う筆（宅地と農地など）は合算できません。このツールは合算あり・なしの金額と節約額を両方出します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "共有の土地でも申請できますか",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "共有者全員が共同で申請する場合に限り申請できます。1人でも同意しない人がいると申請できません。共有者の中に、相続などで取得した人が1人以上いる必要があります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "却下と不承認の違いは何ですか",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "却下は、建物がある・担保権がある・境界が明らかでないなど、そもそも審査に進めない場合です。不承認は、審査の結果、崖・工作物・地下の物などで国が管理しにくいと判断された場合です。どちらでも審査手数料は戻りません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "審査手数料は戻ってきますか",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "戻りません。取下げ・却下・不承認・失効のいずれでも返還されません。却下に当たりそうな筆は、解消してから申請するか、申請しないかを先に考えておくと安心です。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #6b4a00; --warn-bg: #fff4d6; --warn-line: #d9a400; --ok: #14663a; --ok-bg: #e6f4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f3d98b; --warn-bg: #3a3218; --warn-line: #8a7020; --ok: #81c995; --ok-bg: #1b2f22;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 25px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 14px; }
+  .card h2.ch { font-size: 17px; line-height: 1.4; margin: 0 0 12px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 16px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: clip;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 26px) 50%, calc(100% - 20px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .unit-wrap { display: flex; align-items: center; gap: 8px; }
+  .unit-wrap input { flex: 1 1 auto; min-width: 0; }
+  .unit { flex: 0 0 auto; white-space: nowrap; font-weight: 600; color: var(--sub); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+  .parcel { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: var(--card); }
+  .parcel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .parcel-head b { font-size: 16px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.sub { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  details.checks { border-top: 1px dashed var(--line); margin-top: 6px; padding-top: 6px; }
+  details.checks summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; font-size: 15px; color: var(--accent); }
+  .chk { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; font-size: 15px; font-weight: 400; margin: 0; line-height: 1.55; }
+  .chk input { width: 22px; height: 22px; min-height: 22px; flex: 0 0 22px; margin: 2px 0 0; }
+  .chk-title { font-size: 14px; font-weight: 700; color: var(--sub); margin: 10px 0 0; }
+  .result-card { padding: 20px; }
+  .band { border-radius: 10px; padding: 12px 14px; margin: 10px 0; font-size: 15px; line-height: 1.65; }
+  .band b { display: block; margin-bottom: 2px; }
+  .band.red { background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
+  .band.yellow { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .band.green { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
+  .band.info { background: var(--accent-weak); color: var(--text); border: 1px solid var(--line); }
+  .band .who { display: block; margin-top: 4px; font-weight: 700; }
+  .sum { margin: 10px 0; padding: 14px 16px; border-radius: 12px; background: var(--accent-weak); }
+  .sum-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .sum-row:last-child { border-bottom: 0; }
+  .sum-label { font-size: 14px; color: var(--sub); }
+  .sum-val { font-size: 20px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; text-align: right; }
+  .sum-row.big .sum-val { font-size: 28px; }
+  .sum-row.big .sum-label { font-weight: 700; color: var(--text); }
+  .yen { white-space: nowrap; }
+  [hidden] { display: none !important; }
+  .sub-h { font-size: 16px; margin: 22px 0 6px; }
+  .pbox { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 8px 0; }
+  .pbox.ng { border-color: var(--err); }
+  .pbox .t { font-weight: 700; }
+  .pbox .m { font-size: 14px; color: var(--sub); }
+  .pbox ul { margin: 4px 0; padding-left: 20px; font-size: 15px; }
+  .copy-row { margin: 12px 0 0; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul { padding-left: 22px; }
+  .related-tools, .source-links { margin: 28px 0; }
+  .related-tools h2, .source-links h2 { font-size: 20px; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .related-tools ul, .source-links ul { padding-left: 22px; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 21px; }
+    .card, .result-card { padding: 16px; }
+    .sum-row.big .sum-val { font-size: 25px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>相続土地国庫帰属 負担金計算（複数筆・合算・却下判定）</h1>
+  <p class="lead">相続した土地を国に引き取ってもらう時の負担金を、宅地・農地・森林が混ざった複数筆でまとめて計算します。隣り合う筆の合算あり・なし、審査手数料、却下・不承認の心当たりも確認できます。</p>
+
+  <section class="card" aria-labelledby="h-who">
+    <h2 class="ch" id="h-who">1. 申請する人の条件</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="cause">土地を取得した原因</label>
+        <select id="cause">
+          <option value="inherit">相続で取得した</option>
+          <option value="heir-bequest">相続人への遺贈で取得した</option>
+          <option value="nonheir-bequest">相続人以外への遺贈で取得した</option>
+          <option value="sale">売買・贈与などで取得した</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="shared">所有の形</label>
+        <select id="shared">
+          <option value="single">自分だけの所有（単独）</option>
+          <option value="shared">共有（兄弟姉妹などと）</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" id="shared-extra" hidden>
+      <div class="field">
+        <label for="allAgree">共有者全員の同意</label>
+        <select id="allAgree">
+          <option value="unknown">まだ確認していない</option>
+          <option value="yes">全員が同意している</option>
+          <option value="no">同意しない人がいる</option>
+        </select>
+      </div>
+      <div class="field" id="coInherit-wrap" hidden>
+        <label for="coInherit">相続等で取得した共有者</label>
+        <select id="coInherit">
+          <option value="no">いない</option>
+          <option value="yes">いる（共同申請する）</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-parcels">
+    <h2 class="ch" id="h-parcels">2. 土地（1筆ずつ。最大20筆）</h2>
+    <p class="hint" style="margin-top:0">地積は登記簿の数字（㎡）をそのまま入れてください。隣り合っている筆には、同じ「隣接グループ」名を付けると合算を計算します。</p>
+    <div id="parcels"></div>
+    <button type="button" class="btn" id="add-parcel">＋ 筆を追加</button>
+  </section>
+
+  <section class="card" aria-labelledby="h-extra">
+    <h2 class="ch" id="h-extra">3. 期限・整備費（任意）</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="notice">負担金の通知が届いた日</label>
+        <input id="notice" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027-03-01" aria-describedby="notice-hint notice-err">
+        <p class="hint" id="notice-hint">入れると納付期限が分かります。</p>
+        <p class="err" id="notice-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="death">申請者が亡くなった日</label>
+        <input id="death" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027-05-10" aria-describedby="death-hint death-err">
+        <p class="hint" id="death-hint">申請後に亡くなった場合の承継申出の期限です。</p>
+        <p class="err" id="death-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="extra">建物の解体・測量などの整備費の見込み</label>
+      <div class="unit-wrap"><input id="extra" type="text" inputmode="numeric" autocomplete="off" placeholder="例：500000" aria-describedby="extra-err"><span class="unit">円</span></div>
+      <p class="err" id="extra-err" role="alert" hidden></p>
+    </div>
+  </section>
+
+  <section class="card result-card" id="result-card" aria-labelledby="h-result">
+    <h2 class="ch" id="h-result">計算結果</h2>
+    <div id="result" aria-live="polite"><p class="hint">地積を入れると、ここに結果が出ます。</p></div>
+    <div class="copy-row"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1つ目の枠で、土地をどうやって取得したか（相続・相続人への遺贈など）と、共有かどうかを選びます。売買で取得した単独所有の土地は、この制度では申請できません。共有の土地は、共有者全員の同意（共同申請）が必要です。</p>
+    <p>2つ目の枠で、筆ごとに登記地積（㎡）・種目・区域を入れます。区域（市街化区域や農用地区域など）が分からない筆は「分からない」のままで構いません。当てはまる場合と当てはまらない場合の両方の金額を出します。隣り合っている筆には同じ隣接グループ名（例：A）を付けると、合算特例を使った場合の金額と節約額が出ます。</p>
+    <p>建物がある・抵当権がある・境界がはっきりしないなど、心当たりがあれば「却下・不承認の心当たり」を開いてチェックしてください。結果は入力すると自動で更新されます。</p>
+    <p>例：市街化区域の宅地100㎡と200㎡が隣り合っている場合、合算なしは1,341,000円、合算ありは1,018,000円で、節約額は323,000円です。審査手数料は2筆で28,000円です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>負担金は、土地の区分（施行令5条1項の1〜4号）と登記地積で決まります。1号は市街化区域内などの宅地、2号は市街化区域・農用地区域・土地改良事業区域内の農地、3号は森林、4号はそれ以外で一律20万円です。区域の外の宅地や農地は4号になります。区分は登記の地目ではなく、実際の利用状況と区域で決まります。</p>
+    <p>宅地・農地・森林は、地積の帯ごとに「地積×単価＋加算額」で計算し、1,000円未満を切り捨てます。帯の上限ちょうどは下の帯です。たとえば宅地50.00㎡は50×4,070＋208,000＝411,500円→411,000円、50.01㎡は50.01×2,720＋276,000＝412,027.2円→412,000円です。</p>
+    <p>隣り合う2筆以上が同じ区分なら、面積を合算して1筆として計算できます（施行令6条）。申出制なので、このツールは合算あり・なしの両方と差額を出します。審査手数料は1筆14,000円で、合算しても筆ごとにかかり、却下・不承認・取下げでも戻りません。</p>
+    <p>納付期限は、負担金の通知が届いた日の翌日から30日以内です。期限内に納めないと承認は失効し、最初から申請し直しになります。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>承認されるかどうかは法務局が判断します。このツールの却下・不承認の表示は「可能性」であり、承認を保証するものではありません。</li>
+      <li>用途地域の扱い：政令は「区域区分のない都市計画区域では用途地域内」、法務省の手引きは「市街化区域又は用途地域」と書いています。市街化調整区域の中に用途地域がある土地は、両方の金額を出します。管轄の法務局本局にご確認ください。</li>
+      <li>種目が違う4号どうし（区域外の宅地と原野など）の合算は、公式の説明がはっきりしません。合算なしを主にして、合算ありを並べます。管轄の法務局本局にご確認ください。</li>
+      <li>「隣接」は入力したグループを前提にしています。道路や水路を挟む場合、却下などで筆が抜けた後の残りは、隣接と扱われるか要確認です。</li>
+      <li>地積に小数がある場合は、登記地積のまま計算し、1㎡未満を切り捨てた場合も並べます。差が出た時は法務局にご確認ください。</li>
+      <li>採草放牧地は条文上4号（20万円）と読めるため仮計算です。2号として扱われた場合の額も参考に出します。</li>
+      <li>市街化区域・用途地域は市区町村、農用地区域・土地改良事業区域は市町村の農業担当・農業委員会・土地改良区で確認できます。通路や水道用地は、用途をやめれば申請できる場合があるため、法務局に相談してください。</li>
+      <li>審査期間の目安は8か月程度（法務省Q&amp;A）で、事案により超えます。計算には使っていません。期限の末日が土日でも日付はずらしていません。休日の扱いは納入告知書や法務局でご確認ください。</li>
+      <li>制度の内容は改正されることがあります。申請の前に、必ず法務省の最新の案内をご確認ください。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>相続土地国庫帰属の負担金はいくらですか</h3>
+    <p>宅地・農地・森林は面積に応じた式で計算し、区域外の宅地・農地やその他の土地は一律20万円です。たとえば市街化区域の宅地100㎡は548,000円、森林1,000㎡は261,000円です。ほかに審査手数料が1筆14,000円かかります。</p>
+    <h3>複数筆をまとめると負担金は安くなりますか</h3>
+    <p>隣り合う2筆以上が同じ区分であれば、合算特例を申し出ることで安くなる場合があります。区分が違う筆（宅地と農地など）は合算できません。このツールは合算あり・なしの金額と節約額を両方出します。</p>
+    <h3>共有の土地でも申請できますか</h3>
+    <p>共有者全員が共同で申請する場合に限り申請できます。1人でも同意しない人がいると申請できません。共有者の中に、相続などで取得した人が1人以上いる必要があります。</p>
+    <h3>却下と不承認の違いは何ですか</h3>
+    <p>却下は、建物がある・担保権がある・境界が明らかでないなど、そもそも審査に進めない場合です。不承認は、審査の結果、崖・工作物・地下の物などで国が管理しにくいと判断された場合です。どちらでも審査手数料は戻りません。</p>
+    <h3>審査手数料は戻ってきますか</h3>
+    <p>戻りません。取下げ・却下・不承認・失効のいずれでも返還されません。却下に当たりそうな筆は、解消してから申請するか、申請しないかを先に考えておくと安心です。</p>
+  </section>
+
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「暮らし・住まい」の分野で、相続した土地や不動産の手続きとあわせて確認されることの多いツールです。カテゴリ全体の一覧は<a href="/category-life/">暮らし・住まいカテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/inheritance-registration-deadline-calculator/">相続登記 期限計算</a>：相続登記3年・遺産分割3年・住所等変更2年の期限を、複数の不動産まとめて早い順に表示。登録免許税0.4%と100万円以下の土地の免税判定、合計まで一画面で確認できます。</li>
+      <li><a href="/farmland-act-permit-calculator/">農地法3条4条5条 許可・届出の判定</a>：農地法の3条・4条・5条のどれで許可か届出かを、行為・区域・面積などから判定。相続の届出の期限目安、市街化区域の届出、2アール未満の例外も確認できます。</li>
+      <li><a href="/embankment-regulation-permit-calculator/">盛土規制法 許可・届出の判定</a>：盛土規制法の許可・30日前届出・14日前届出が必要か、宅造・特定の2区域で盛土・切土・土石の堆積・擁壁除却の規模から判定。着手日から届出期限と境界までの余裕も出せます。</li>
+      <li><a href="/construction-recycling-notification-calculator/">建設リサイクル法 届出要否判定</a>：建設リサイクル法の届出が必要か、解体・新築・修繕・工作物の複合工事をまとめて判定。複数棟の合算、届出か通知か、着手7日前の提出期限まで分かります。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://www.moj.go.jp/MINJI/minji05_00471.html" rel="noopener" target="_blank">法務省：相続土地国庫帰属制度の負担金</a></li>
+      <li><a href="https://www.moj.go.jp/MINJI/minji05_00459.html" rel="noopener" target="_blank">法務省：相続土地国庫帰属制度に関するQ&amp;A</a></li>
+      <li><a href="https://www.moj.go.jp/MINJI/minji05_00460.html" rel="noopener" target="_blank">法務省：相続土地国庫帰属制度の関係法令等（法律・施行令・施行規則）</a></li>
+      <li><a href="https://houmukyoku.moj.go.jp/kagoshima/content/001433585.pdf" rel="noopener" target="_blank">法務省：相続土地国庫帰属制度のご案内（第2版・令和6年12月版）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var FEE = 14000;              /* 審査手数料（令3条）。1筆ごと・返還なし */
+  var MAX_A100 = 10000000000;   /* 地積の上限 1億㎡（100倍の整数で持つ） */
+  var MAX_PARCELS = 20;
+  var SCEN_CAP = 5000;          /* 区域・種目が不明な時に全部試す組合せの上限 */
+
+  /* 令5条1項の帯表。[上限（地積×100）, 単価, 加算額]。上限ちょうどは下の帯（以下／を超え） */
+  var BANDS = {
+    1: [[5000, 4070, 208000], [10000, 2720, 276000], [20000, 2450, 303000], [40000, 2250, 343000], [80000, 2110, 399000], [Infinity, 2010, 479000]],
+    2: [[25000, 1210, 208000], [50000, 850, 298000], [100000, 810, 318000], [200000, 740, 388000], [400000, 650, 568000], [Infinity, 640, 608000]],
+    3: [[75000, 59, 210000], [150000, 24, 237000], [300000, 17, 248000], [600000, 12, 263000], [1200000, 8, 287000], [Infinity, 6, 311000]]
+  };
+  var KUBUN_NAME = { 1: "1号（宅地）", 2: "2号（農地）", 3: "3号（森林）", 4: "4号（その他）" };
+  var SHUMOKU_NAME = { takuchi: "宅地", ta: "田", hata: "畑", shinrin: "森林", zatsu: "雑種地", genya: "原野", sosaho: "採草放牧地", sonota: "その他", fumei: "種目が分からない" };
+  var KYAKKA = {
+    building: "建物がある（登記がなくても該当）",
+    lien: "抵当権・地上権・賃借権などが付いている",
+    use: "通路・墓地・境内地・水道用地・ため池などとして現に使われている",
+    soil: "土壌が特定有害物質で基準を超えて汚染されている",
+    boundary: "境界がはっきりしない・所有権に争いがある"
+  };
+  var FUSHOUNIN = {
+    cliff: "勾配30度以上かつ高さ5m以上の崖があり、管理に多くの費用・労力がかかる",
+    obstacle: "管理の妨げになる工作物・車両・樹木などが地上にある",
+    buried: "除去しないと管理できない物（コンクリートがらなど）が地下にある",
+    access: "袋地などで通行が妨げられている・使用収益が妨害されている",
+    other: "災害対策の工事が必要・鳥獣や病害虫の被害・森林の整備が未了・国が負担する賦課金などがある"
+  };
+
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function fmt(n) { return Number(n).toLocaleString("ja-JP", { maximumFractionDigits: 2 }); }
+  function yen(n) { return fmt(n) + "円"; }
+
+  function band(k, a100) {
+    var t = BANDS[k];
+    for (var i = 0; i < t.length; i++) if (a100 <= t[i][0]) return t[i];
+    return t[t.length - 1];
+  }
+  /** 負担金（円）。k＝区分の号、a100＝地積×100の整数。1,000円未満切り捨て（令5条2項） */
+  function futankin(k, a100) {
+    if (k === 4) return 200000;
+    var b = band(k, a100);
+    var v = Math.floor(a100 * b[1] / 100) + b[2];
+    return Math.floor(v / 1000) * 1000;
+  }
+  function areaText(a100) { return fmt(a100 / 100) + "㎡"; }
+  function formula(k, a100) {
+    if (k === 4) return "4号（その他）は一律200,000円";
+    var b = band(k, a100);
+    var prod = Number((a100 * b[1] / 100).toFixed(2));
+    var total = Number((prod + b[2]).toFixed(2));
+    return areaText(a100) + " × " + fmt(b[1]) + "円 ＋ " + fmt(b[2]) + "円 ＝ " + fmt(total) + "円 → 1,000円未満を切り捨てて " + fmt(futankin(k, a100)) + "円";
+  }
+
+  /** 地積を読み取る（㎡→100倍の整数） */
+  function parseArea(s) {
+    var t = normalize(s).replace(/(m2|m²|㎡)$/i, "");
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：120.55）。" };
+    if (t.charAt(0) === "-") return { ok: false, error: "地積に負の数は使えません。", fix: "0より大きい数で入力してください。" };
+    var parts = t.split(".");
+    var ip = parts[0].replace(/^0+(?=\d)/, "") || "0";
+    var fp = (parts[1] || "").replace(/0+$/, "");
+    if (fp.length > 2) return { ok: false, error: "登記地積は小数第2位までです。", fix: "登記簿の地積（例：120.55）をそのまま入力してください。" };
+    if (ip.length > 10) return { ok: false, error: "大きすぎます。", fix: "100,000,000㎡以下で入力してください。" };
+    var a100 = Number(ip) * 100 + Number((fp + "00").slice(0, 2));
+    if (a100 === 0) return { ok: false, error: "地積が0です。", fix: "0より大きい数で入力してください。" };
+    if (a100 > MAX_A100) return { ok: false, error: "大きすぎます。", fix: "100,000,000㎡以下で入力してください。" };
+    return { ok: true, a100: a100 };
+  }
+
+  function parseYen(s) {
+    var t = normalize(s);
+    if (t === "") return { ok: true, value: 0 };
+    if (!/^-?\d+$/.test(t)) return { ok: false, error: "整備費を数として読み取れません。", fix: "円の整数で入力してください（例：500000）。" };
+    if (t.charAt(0) === "-") return { ok: false, error: "整備費に負の数は使えません。", fix: "0以上で入力してください。" };
+    var v = Number(t);
+    if (v > 1e10) return { ok: false, error: "整備費が大きすぎます。", fix: "100億円以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  /** 日付＋日数（翌日を1日目とする）。休日にはずらさない */
+  function deadline(s, days) {
+    var t = normalize(s).replace(/[年月\/.]/g, "-").replace(/日$/, "");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2027-03-01 のように入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 2023 || y > 2100) return { ok: false, error: "2023〜2100年の日付を入力してください。", fix: "制度の開始は2023年4月27日です。" };
+    var base = Date.UTC(y, mo - 1, d);
+    var chk = new Date(base);
+    if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo - 1 || chk.getUTCDate() !== d) {
+      return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しない日付です。", fix: "日付を確かめて入力してください。" };
+    }
+    var e = new Date(base + days * 86400000);
+    var iso = e.getUTCFullYear() + "-" + ("0" + (e.getUTCMonth() + 1)).slice(-2) + "-" + ("0" + e.getUTCDate()).slice(-2);
+    var wd = e.getUTCDay();
+    return { ok: true, date: iso, weekday: "日月火水木金土".charAt(wd), weekend: wd === 0 || wd === 6 };
+  }
+
+  /** 申請できる人（法2条1項・2項） */
+  function applicability(a) {
+    a = a || {};
+    var cause = a.cause || "inherit";
+    var okCause = cause === "inherit" || cause === "heir-bequest";
+    var no = [], check = [];
+    if (a.shared) {
+      if (a.allAgree === "no") no.push({ error: "共有者全員が同意しないと申請できません。", fix: "共有の土地は、共有者全員の共同申請が必要です（法2条2項）。" });
+      if (!okCause && !a.coInherit) no.push({ error: "共有者の中に、相続や相続人への遺贈で取得した人がいないと申請できません。", fix: "相続等で取得した共有者と共同で申請する形なら可能です（法2条2項）。" });
+      if (a.allAgree !== "yes" && a.allAgree !== "no") check.push({ error: "共有者全員の同意が未確認です。", fix: "1人でも同意しないと申請できないため、先に全員の意思を確かめてください。" });
+    } else if (!okCause) {
+      no.push({ error: "売買や相続人以外への遺贈で取得した土地は、単独では申請できません。", fix: "相続や相続人への遺贈で取得した人との共有なら、共同申請できる場合があります（法2条1項）。" });
+    }
+    return { status: no.length ? "no" : check.length ? "check" : "yes", reasons: no.concat(check) };
+  }
+
+  /** 1筆の候補（区分・種目の読み方）。区域・種目が分からない時は複数になる */
+  function candidates(sh, rg, idx) {
+    var c = [];
+    function add(k, tag, label, u1) { c.push({ k: k, tag: tag, label: label, u1: u1 || "" }); }
+    var agri = function (tag, name) {
+      if (rg === "in" || rg === "nouyou" || rg === "kairyo") add(2, tag, name + "（2号）");
+      else if (rg === "chosei-yoto") { add(4, tag, "政令の文言どおり：4号（区域外の" + name + "）", "decree"); add(2, tag, "手引きの表現どおり：2号（用途地域内の" + name + "）", "guide"); }
+      else if (rg === "unknown" || rg === "") { add(4, tag, "区域外だった場合：4号（" + name + "）"); add(2, tag, "区域内だった場合：2号（" + name + "）"); }
+      else add(4, tag, "区域外の" + name + "：4号");
+    };
+    if (sh === "takuchi") {
+      if (rg === "in" || rg === "yoto") add(1, "takuchi", "宅地（1号）");
+      else if (rg === "chosei-yoto") { add(4, "takuchi", "政令の文言どおり：4号（区域外の宅地）", "decree"); add(1, "takuchi", "手引きの表現どおり：1号（用途地域内の宅地）", "guide"); }
+      else if (rg === "unknown" || rg === "") { add(4, "takuchi", "区域外だった場合：4号（宅地）"); add(1, "takuchi", "区域内だった場合：1号（宅地）"); }
+      else add(4, "takuchi", "区域外の宅地：4号");
+    } else if (sh === "ta" || sh === "hata") agri("nouchi", sh === "ta" ? "田" : "畑");
+    else if (sh === "shinrin") add(3, "shinrin", "森林（3号）");
+    else if (sh === "sosaho") add(4, "sosaho", "採草放牧地：条文上は4号（仮計算）");
+    else if (sh === "fumei") {
+      add(1, "fumei1", "区域内の宅地だった場合：1号"); add(2, "fumei2", "区域内の農地だった場合：2号");
+      add(3, "fumei3", "森林だった場合：3号"); add(4, "fumei" + idx, "区域外・その他だった場合：4号");
+    } else add(4, sh, "その他の土地：4号");
+    return c;
+  }
+
+  /** 組合せを全部試す。items＝計算に入れる筆。mode＝"asis"（登記地積そのまま）か "floor"（1㎡未満切り捨て） */
+  function evalView(items, mode) {
+    var n = items.length, product = 1, i;
+    var area = function (it) { return mode === "floor" ? it.a100f : it.a100; };
+    var fee = function (it, c) { return mode === "floor" ? c.feeF : c.fee; };
+    for (i = 0; i < n; i++) product *= items[i].cands.length;
+    var out = { sep: { min: 0, max: 0 }, comb: { min: 0, max: 0 }, alt: { min: 0, max: 0 }, saving: { min: 0, max: 0 }, scenarios: [], u2any: false, mixedAny: false, tooMany: false, count: n };
+    if (product > SCEN_CAP) {
+      var lo = 0, hi = 0;
+      items.forEach(function (it) {
+        var f = it.cands.map(function (c) { return fee(it, c); });
+        lo += Math.min.apply(null, f); hi += Math.max.apply(null, f);
+      });
+      out.sep = { min: lo, max: hi }; out.comb = null; out.alt = null; out.saving = null; out.tooMany = true;
+      return out;
+    }
+    var idx = items.map(function () { return 0; });
+    var first = true;
+    for (;;) {
+      var sc = evalScenario(items, idx, area, fee);
+      out.scenarios.push(sc);
+      if (first) { out.sep = { min: sc.sep, max: sc.sep }; out.comb = { min: sc.comb, max: sc.comb }; out.alt = { min: sc.alt, max: sc.alt }; out.saving = { min: sc.sep - sc.comb, max: sc.sep - sc.comb }; first = false; }
+      else {
+        out.sep = { min: Math.min(out.sep.min, sc.sep), max: Math.max(out.sep.max, sc.sep) };
+        out.comb = { min: Math.min(out.comb.min, sc.comb), max: Math.max(out.comb.max, sc.comb) };
+        out.alt = { min: Math.min(out.alt.min, sc.alt), max: Math.max(out.alt.max, sc.alt) };
+        out.saving = { min: Math.min(out.saving.min, sc.sep - sc.comb), max: Math.max(out.saving.max, sc.sep - sc.comb) };
+      }
+      if (sc.u2) out.u2any = true;
+      if (sc.mixed) out.mixedAny = true;
+      var p = n - 1;
+      while (p >= 0) { idx[p]++; if (idx[p] < items[p].cands.length) break; idx[p] = 0; p--; }
+      if (p < 0) break;
+    }
+    return out;
+  }
+
+  function evalScenario(items, idx, area, fee) {
+    var sep = 0, i, groups = {};
+    var cs = items.map(function (it, j) { return it.cands[idx[j]]; });
+    for (i = 0; i < items.length; i++) {
+      sep += fee(items[i], cs[i]);
+      var g = items[i].group;
+      if (g) (groups[g] = groups[g] || []).push(i);
+    }
+    var savMain = 0, savAlt = 0, mixed = false;
+    Object.keys(groups).forEach(function (g) {
+      var mem = groups[g];
+      if (mem.length < 2) return;
+      var mainP = {}, altP = {};
+      mem.forEach(function (j) {
+        var k = cs[j].k;
+        (mainP[k === 4 ? "4:" + cs[j].tag : String(k)] = mainP[k === 4 ? "4:" + cs[j].tag : String(k)] || []).push(j);
+        (altP[String(k)] = altP[String(k)] || []).push(j);
+      });
+      var kinds = Object.keys(altP);
+      var saving = function (P, useAlt) {
+        var s = 0;
+        Object.keys(P).forEach(function (key) {
+          var L = P[key];
+          if (L.length < 2) return;
+          var sum = 0, a = 0;
+          L.forEach(function (j) { sum += fee(items[j], cs[j]); a += area(items[j]); });
+          var comb = futankin(cs[L[0]].k, a);
+          if (sum > comb) s += sum - comb;
+          if (!useAlt && kinds.length >= 2) mixed = true;
+        });
+        return s;
+      };
+      savMain += saving(mainP, false);
+      savAlt += saving(altP, true);
+    });
+    return {
+      choice: idx.slice(), sep: sep, comb: sep - savMain, alt: sep - savAlt, u2: savAlt > savMain, mixed: mixed,
+      desc: items.map(function (it, j) { return it.cands.length > 1 ? { idx: it.idx, label: cs[j].label } : null; }).filter(Boolean)
+    };
+  }
+
+  function zeroView() {
+    var z = { min: 0, max: 0 };
+    return { sep: z, comb: z, alt: z, saving: z, scenarios: [], u2any: false, mixedAny: false, tooMany: false, count: 0 };
+  }
+
+  function calc(input) {
+    input = input || {};
+    var rows = input.parcels || [];
+    if (rows.length > MAX_PARCELS) return { ok: false, errors: [{ idx: MAX_PARCELS, field: "parcels", error: "筆は" + MAX_PARCELS + "件までです。", fix: "21件目以降を減らしてください。" }] };
+    var errors = [], parcels = [];
+    rows.forEach(function (row, i) {
+      var a = parseArea(row.area);
+      if (a.empty) return;
+      if (!a.ok) { errors.push({ idx: i, field: "area", error: a.error, fix: a.fix }); return; }
+      var sh = row.shumoku || "takuchi", rg = row.region || "";
+      var p = {
+        idx: i, name: String(row.name || "").trim() || "筆" + (i + 1), a100: a.a100, a100f: Math.floor(a.a100 / 100) * 100,
+        shumoku: sh, region: rg, group: normalize(row.group).toLowerCase(), groupLabel: String(row.group || "").trim(),
+        kyakka: (row.kyakka || []).slice(), fushounin: (row.fushounin || []).slice(), u6Ref: null
+      };
+      p.status = p.kyakka.length ? "kyakka" : p.fushounin.length ? "fushounin" : "ok";
+      p.cands = candidates(sh, rg, i).map(function (c) {
+        c.fee = futankin(c.k, p.a100); c.feeF = futankin(c.k, p.a100f); c.formula = formula(c.k, p.a100);
+        return c;
+      });
+      if (sh === "sosaho" && rg !== "out") p.u6Ref = { k: 2, fee: futankin(2, p.a100), formula: formula(2, p.a100) };
+      p.fraction = p.a100 % 100 !== 0;
+      parcels.push(p);
+    });
+    var ex = parseYen(input.extra);
+    if (parcels.length === 0 && errors.length === 0) return { ok: false, empty: true };
+    if (!ex.ok) errors.push({ idx: -1, field: "extra", error: ex.error, fix: ex.fix });
+    if (errors.length) return { ok: false, errors: errors };
+
+    var app = applicability(input.applicant);
+    var counted = parcels.filter(function (p) { return p.status !== "kyakka"; });
+    var main = evalView(counted, "asis");
+    var hasF = counted.some(function (p) { return p.status === "fushounin"; });
+    var noApprove = hasF ? evalView(counted.filter(function (p) { return p.status === "ok"; }), "asis") : null;
+    var resolved = counted.length < parcels.length ? evalView(parcels, "asis") : null;
+    var truncated = counted.some(function (p) { return p.fraction; }) ? evalView(counted, "floor") : null;
+    var same = function (x, y) { return !x || !y || (x.min === y.min && x.max === y.max); };
+    var u5 = !!truncated && !(same(main.sep, truncated.sep) && same(main.comb, truncated.comb));
+
+    /* U3：除外筆でグループが欠けた／区分が混在するグループ */
+    var gAll = {}, gIn = {}, gNoA = {};
+    parcels.forEach(function (p) { if (p.group) gAll[p.group] = (gAll[p.group] || 0) + 1; });
+    counted.forEach(function (p) { if (p.group) gIn[p.group] = (gIn[p.group] || 0) + 1; });
+    counted.forEach(function (p) { if (p.group && p.status === "ok") gNoA[p.group] = (gNoA[p.group] || 0) + 1; });
+    var u3 = main.mixedAny || !!(noApprove && noApprove.mixedAny) || !!(resolved && resolved.mixedAny);
+    Object.keys(gAll).forEach(function (g) {
+      if (gIn[g] >= 2 && gIn[g] < gAll[g]) u3 = true;
+      if (noApprove && gNoA[g] >= 2 && gNoA[g] < gIn[g]) u3 = true;
+    });
+
+    var u1 = parcels.some(function (p) { return p.region === "chosei-yoto" && (p.shumoku === "takuchi" || p.shumoku === "ta" || p.shumoku === "hata"); });
+    var unknown = parcels.some(function (p) {
+      return p.shumoku === "fumei" || ((p.shumoku === "takuchi" || p.shumoku === "ta" || p.shumoku === "hata") && (p.region === "unknown" || p.region === ""));
+    });
+    var flags = {
+      u1: u1, u2: main.u2any || !!(noApprove && noApprove.u2any) || !!(resolved && resolved.u2any), u3: u3, u5: u5,
+      u6: parcels.some(function (p) { return p.shumoku === "sosaho"; }), unknown: unknown
+    };
+
+    var notes = [];
+    var gCount = {}, gName = {};
+    parcels.forEach(function (p) { if (p.group) { gCount[p.group] = (gCount[p.group] || 0) + 1; gName[p.group] = p.groupLabel; } });
+    Object.keys(gCount).forEach(function (g) {
+      if (gCount[g] === 1) notes.push("隣接グループ「" + gName[g] + "」の筆は1つだけです。合算には隣接する2筆以上が必要なため、この筆は合算されません。");
+    });
+
+    var nAll = parcels.length, nK = nAll - counted.length;
+    var blocked = app.status === "no";
+    var groups = main.scenarios.length === 1 && !main.tooMany ? buildGroups(parcels, counted, main.scenarios[0]) : [];
+
+    var r = {
+      ok: true, applicable: app.status, applicableReasons: app.reasons, blocked: blocked,
+      feeAll: blocked ? 0 : nAll * FEE, feeSkip: blocked ? 0 : (nAll - nK) * FEE,
+      parcels: parcels, main: blocked ? zeroView() : main,
+      noApprove: blocked ? null : noApprove, resolved: blocked ? null : resolved, truncated: blocked ? null : truncated,
+      hypothetical: blocked ? main : null, hypotheticalFee: blocked ? nAll * FEE : null,
+      flags: flags, groups: groups, notes: notes, tooMany: main.tooMany, extra: ex.value, counts: { all: nAll, kyakka: nK }
+    };
+    return r;
+  }
+
+  /** グループ別の説明（筆の読み方が1通りに決まる時だけ） */
+  function buildGroups(parcels, counted, sc) {
+    var KS = function (k) { return KUBUN_NAME[k].replace("（", "・").replace("）", ""); };
+    var gs = {}, out = [];
+    parcels.forEach(function (p) { if (p.group) (gs[p.group] = gs[p.group] || []).push(p); });
+    var chosen = {};
+    counted.forEach(function (p, j) { chosen[p.idx] = p.cands[sc.choice[j]]; });
+    Object.keys(gs).forEach(function (g) {
+      var all = gs[g], inc = all.filter(function (p) { return p.status !== "kyakka"; });
+      if (all.length < 2) return;
+      var lines = [], label = all[0].groupLabel;
+      var names = function (L) { return L.map(function (p) { return p.name; }).join("＋"); };
+      all.filter(function (p) { return p.status === "kyakka"; }).forEach(function (p) {
+        lines.push(p.name + "は却下事由に当たる可能性があるため、除いて計算しています。" + (inc.length >= 2 ? "残りの筆が互いに隣接しているか、法務局に要確認です。" : ""));
+      });
+      var byK = {}, byKT = {};
+      inc.forEach(function (p) {
+        var c = chosen[p.idx];
+        (byK[c.k] = byK[c.k] || []).push(p);
+        var key = c.k === 4 ? "4:" + c.tag : String(c.k);
+        (byKT[key] = byKT[key] || []).push(p);
+      });
+      var kinds = Object.keys(byK);
+      if (kinds.length >= 2) {
+        lines.push("区分が異なるため合算不可：" + kinds.map(function (k) { return names(byK[k]) + "（" + KS(k) + "）"; }).join("と") + "。同じ区分の筆どうしが互いに隣接するか要確認です。");
+      }
+      var f = function (p) { return chosen[p.idx].fee; };
+      var did = false;
+      Object.keys(byKT).forEach(function (key) {
+        var L = byKT[key];
+        if (L.length < 2) return;
+        var k = chosen[L[0].idx].k, s = 0, a = 0;
+        L.forEach(function (p) { s += f(p); a += p.a100; });
+        var cb = futankin(k, a);
+        did = true;
+        lines.push(names(L) + "（" + KS(k) + "）：合算なし " + yen(s) + " → 合算あり " + yen(Math.min(s, cb)) + "（節約 " + yen(Math.max(0, s - cb)) + "）。合算後は " + areaText(a) + "。");
+      });
+      var k4 = byK[4] || [];
+      var tags = {};
+      k4.forEach(function (p) { tags[chosen[p.idx].tag] = 1; });
+      if (k4.length >= 2 && Object.keys(tags).length >= 2) {
+        var s4 = 0, a4 = 0;
+        k4.forEach(function (p) { s4 += f(p); a4 += p.a100; });
+        lines.push(names(k4) + "は同じ4号でも種目が異なります。合算なしを主にしています。合算できた場合は " + yen(futankin(4, a4)) + "（要確認）。");
+      }
+      if (!did && kinds.length < 2 && inc.length >= 2 && !(k4.length >= 2 && Object.keys(tags).length >= 2)) lines.push("合算できる組合せがありません。");
+      if (inc.length < 2 && all.length >= 2) lines.push("合算できる筆が残らないため、合算は使えません。");
+      out.push({ id: g, label: label, members: all.map(function (p) { return p.idx; }), lines: lines });
+    });
+    return out;
+  }
+
+  return {
+    calc: calc, deadline: deadline, futankin: futankin, parseArea: parseArea, yen: yen, fmt: fmt, areaText: areaText,
+    KUBUN_NAME: KUBUN_NAME, SHUMOKU_NAME: SHUMOKU_NAME, KYAKKA: KYAKKA, FUSHOUNIN: FUSHOUNIN, FEE: FEE
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "inherited-land-return-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); };
+  var CONTACT = "管轄の法務局（本局）";
+
+  var REGIONS = {
+    takuchi: [["unknown", "分からない（両方の金額を出す）"], ["in", "市街化区域の中"], ["yoto", "線引きなしの地域の用途地域内"], ["chosei-yoto", "調整区域だが用途地域がある"], ["out", "上のどれでもない（区域外）"]],
+    agri: [["unknown", "分からない（両方の金額を出す）"], ["in", "市街化区域・用途地域の中"], ["nouyou", "農用地区域（青地）の中"], ["kairyo", "土地改良事業などの区域の中"], ["chosei-yoto", "調整区域だが用途地域がある"], ["out", "上のどれでもない（区域外）"]]
+  };
+  var SHUMOKU = [["takuchi", "宅地"], ["ta", "田"], ["hata", "畑"], ["shinrin", "森林（山林）"], ["zatsu", "雑種地"], ["genya", "原野"], ["sosaho", "採草放牧地"], ["sonota", "その他の地目"], ["fumei", "分からない"]];
+
+  var state = { cause: "inherit", shared: "single", allAgree: "unknown", coInherit: "no", notice: "", death: "", extra: "", parcels: [] };
+  function newParcel() { return { name: "", area: "", shumoku: "takuchi", region: "unknown", group: "", kyakka: [], fushounin: [] }; }
+  function regionKind(sh) { return sh === "takuchi" ? "takuchi" : sh === "ta" || sh === "hata" || sh === "sosaho" ? "agri" : ""; }
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && typeof v === "object") {
+        ["cause", "shared", "allAgree", "coInherit", "notice", "death", "extra"].forEach(function (k) { if (typeof v[k] === "string") state[k] = v[k]; });
+        if (Array.isArray(v.parcels) && v.parcels.length) state.parcels = v.parcels.slice(0, 20).map(function (p) { return Object.assign(newParcel(), p); });
+      }
+    } catch (e) {}
+    if (!state.parcels.length) state.parcels = [newParcel()];
+  }
+
+  function optionsHtml(list, cur) {
+    return list.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("");
+  }
+
+  function buildParcels() {
+    var h = "";
+    state.parcels.forEach(function (p, i) {
+      var rk = regionKind(p.shumoku);
+      h += '<div class="parcel" data-i="' + i + '">' +
+        '<div class="parcel-head"><b>筆 ' + (i + 1) + '</b><button type="button" class="btn sub del" data-i="' + i + '" aria-label="筆 ' + (i + 1) + ' を削除">削除</button></div>' +
+        '<div class="grid2">' +
+        '<div class="field"><label for="p' + i + '-name">地番・呼び名（任意）</label><input id="p' + i + '-name" type="text" autocomplete="off" placeholder="例：裏山" value="' + esc(p.name) + '"></div>' +
+        '<div class="field"><label for="p' + i + '-area">登記地積</label><div class="unit-wrap"><input id="p' + i + '-area" type="text" inputmode="decimal" autocomplete="off" placeholder="例：120.55" value="' + esc(p.area) + '" aria-describedby="p' + i + '-err"><span class="unit">㎡</span></div><p class="err" id="p' + i + '-err" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="p' + i + '-shumoku">種目（実際の使われ方）</label><select id="p' + i + '-shumoku">' + optionsHtml(SHUMOKU, p.shumoku) + "</select></div>" +
+        '<div class="field" id="p' + i + '-region-wrap"' + (rk ? "" : " hidden") + '><label for="p' + i + '-region">区域</label><select id="p' + i + '-region">' + (rk ? optionsHtml(REGIONS[rk], p.region) : "") + "</select></div>" +
+        "</div>" +
+        '<div class="field"><label for="p' + i + '-group">隣接グループ（任意）</label><input id="p' + i + '-group" type="text" autocomplete="off" placeholder="例：A（隣り合う筆に同じ名前）" value="' + esc(p.group) + '"><p class="hint">同じ名前の筆は、互いに隣り合っているものとして合算を計算します。</p></div>' +
+        '<details class="checks"' + (p.kyakka.length || p.fushounin.length ? " open" : "") + '><summary>却下・不承認の心当たり</summary>' +
+        '<p class="chk-title">却下（申請自体ができない）</p>' + checkHtml(i, "k", C.KYAKKA, p.kyakka) +
+        '<p class="chk-title">不承認（審査で承認されない可能性）</p>' + checkHtml(i, "f", C.FUSHOUNIN, p.fushounin) +
+        "</details></div>";
+    });
+    $("parcels").innerHTML = h;
+    $("add-parcel").disabled = state.parcels.length >= 20;
+  }
+  function checkHtml(i, kind, dict, cur) {
+    return Object.keys(dict).map(function (key) {
+      return '<label class="chk" for="p' + i + "-" + kind + "-" + key + '"><input type="checkbox" id="p' + i + "-" + kind + "-" + key + '" data-i="' + i + '" data-kind="' + kind + '" data-key="' + key + '"' + (cur.indexOf(key) >= 0 ? " checked" : "") + "><span>" + esc(dict[key]) + "</span></label>";
+    }).join("");
+  }
+
+  function syncTop() {
+    $("cause").value = state.cause; $("shared").value = state.shared; $("allAgree").value = state.allAgree; $("coInherit").value = state.coInherit;
+    $("notice").value = state.notice; $("death").value = state.death; $("extra").value = state.extra;
+    var sh = state.shared === "shared";
+    $("shared-extra").hidden = !sh;
+    $("coInherit-wrap").hidden = !(sh && (state.cause === "sale" || state.cause === "nonheir-bequest"));
+  }
+
+  /* ---------- 結果の組み立て ---------- */
+  function rangeHtml(o) {
+    if (!o) return "—";
+    return o.min === o.max ? '<span class="yen">' + C.yen(o.min) + "</span>" : '<span class="yen">' + C.yen(o.min) + '</span> 〜 <span class="yen">' + C.yen(o.max) + "</span>";
+  }
+  function rangeText(o) { return !o ? "—" : o.min === o.max ? C.yen(o.min) : C.yen(o.min) + "〜" + C.yen(o.max); }
+  function rangeNw(o) { return !o ? "—" : o.min === o.max ? '<span class="yen">' + C.yen(o.min) + "</span>" : '<span class="yen">' + C.yen(o.min) + "〜" + C.yen(o.max) + "</span>"; }
+  function row(label, val, big) { return '<div class="sum-row' + (big ? " big" : "") + '"><span class="sum-label">' + label + '</span><span class="sum-val">' + val + "</span></div>"; }
+  function fmtDate(iso) { var p = iso.split("-"); return p[0] + "年" + Number(p[1]) + "月" + Number(p[2]) + "日"; }
+  function pname(r, i) { return esc(r.parcels.filter(function (p) { return p.idx === i; })[0].name); }
+
+  function summaryBlock(view, fee, extra, title, r) {
+    var hasGroup = r.parcels.some(function (p) { return p.group; });
+    var same = false;
+    var h = '<div class="sum">';
+    if (title) h += '<div class="sum-label" style="font-weight:700">' + title + "</div>";
+    if (view.tooMany) h += row("負担金（合算なし）", rangeHtml(view.sep), true) + '<p class="hint">区域・種目が分からない筆が多く、全部の組合せは計算していません。合算あり・なしの範囲は出さないため、分からない筆を減らしてください。</p>';
+    else {
+      same = view.comb.min === view.sep.min && view.comb.max === view.sep.max;
+      if (!hasGroup || same) h += row("負担金の合計", rangeHtml(view.sep), true);
+      else h += row("負担金（合算なし）", rangeHtml(view.sep)) + row("負担金（合算あり）", rangeHtml(view.comb), true) + row("節約額（合算した場合）", rangeHtml(view.saving));
+      if (view.alt.min !== view.comb.min || view.alt.max !== view.comb.max) h += row("種目違いの4号も合算できた場合（要確認）", rangeHtml(view.alt));
+    }
+    h += row("審査手数料（" + fee / C.FEE + "筆分）", '<span class="yen">' + C.yen(fee) + "</span>");
+    if (!view.tooMany) {
+      var tot = { min: view.comb.min + fee + extra, max: view.comb.max + fee + extra };
+      h += row("総額の目安（" + (hasGroup && !same ? "合算あり＋手数料" : "負担金＋手数料") + (extra ? "＋整備費" : "") + "）", rangeHtml(tot));
+    }
+    return h + "</div>";
+  }
+
+  function flagBands(r) {
+    var f = r.flags, h = "";
+    function y(title, text) { h += '<div class="band yellow"><b>要確認：' + title + "</b>" + text + '<span class="who">確認先：' + CONTACT + "</span></div>"; }
+    if (f.u1) y("用途地域の扱いが、政令と手引きで表現が違います", "市街化調整区域の中で用途地域がある宅地・農地は、政令の文言どおりなら4号（20万円）、手引きの表現どおりなら1号・2号です。両方の金額を出しています。");
+    if (f.unknown) y("区域・種目が分からない筆があります", "当てはまる場合と当てはまらない場合の全部の組合せを計算し、最小〜最大で出しています。区域は市区町村の窓口・ホームページで確認できます（農用地区域などは市町村の農業担当・農業委員会・土地改良区）。");
+    if (f.u2) y("種目が違う4号どうしの合算", "区域外の宅地と原野など、同じ4号でも種目が異なる隣接地を合算できるかは、公式の説明がはっきりしません。合算なしを主にして、合算できた場合を並べています。");
+    if (f.u3) y("「隣接」の扱い", "隣接はお入れいただいたグループを前提にしています。却下などで筆が抜けた後の残りや、区分が混ざるグループで同じ区分の筆どうしが隣接しているかは、合算できるか要確認です。合算あり・なしの両方を出しています。道路や水路を挟む・一点で接する場合の扱いも確認してください。");
+    if (f.u5 && r.truncated) y("小数のある登記地積", "登記地積のまま計算しています。1㎡未満を切り捨てて計算すると負担金が " + (r.truncated.comb && (r.truncated.comb.min !== r.truncated.sep.min || r.truncated.comb.max !== r.truncated.sep.max) ? rangeNw(r.truncated.sep) + "（合算なし）／" + rangeNw(r.truncated.comb) + "（合算あり）" : rangeNw(r.truncated.sep)) + " になり、差が出ます。どちらで計算されるかご確認ください。");
+    if (f.u6) y("採草放牧地の区分", "採草放牧地は条文上4号（20万円）と読めるため、仮の計算です。農地（2号）として扱われる場合は、筆別の欄の参考額になります。");
+    return h;
+  }
+
+  function parcelBlock(r) {
+    var h = '<h3 class="sub-h" id="res-parcels">筆ごとの結果</h3>';
+    r.parcels.forEach(function (p) {
+      var ng = p.status === "kyakka";
+      h += '<div class="pbox' + (ng ? " ng" : "") + '"><div class="t">' + esc(p.name) + "　" + C.areaText(p.a100) + "（" + C.SHUMOKU_NAME[p.shumoku] + "）</div>";
+      if (p.cands.length === 1) {
+        var c = p.cands[0];
+        h += '<div class="m">' + C.KUBUN_NAME[c.k] + " ／ 負担金 <b class=\"yen\">" + C.yen(c.fee) + "</b></div>" + (c.k === 4 ? "" : "<div class=\"m\">" + esc(c.formula) + "</div>");
+        if (p.fraction && c.feeF !== c.fee) h += '<div class="m">1㎡未満を切り捨てた場合：' + C.yen(c.feeF) + "（要確認）</div>";
+      } else {
+        h += '<ul style="list-style:none;padding-left:0">';
+        p.cands.forEach(function (c) { h += "<li>" + esc(c.label) + "：<b class=\"yen\">" + C.yen(c.fee) + "</b>" + (c.k === 4 ? "" : "<div class=\"m\">" + esc(c.formula) + "</div>") + "</li>"; });
+        h += "</ul>";
+      }
+      if (p.u6Ref) h += '<div class="m">参考：農地（2号）として扱われる場合は ' + C.yen(p.u6Ref.fee) + "（" + esc(p.u6Ref.formula) + "）</div>";
+      if (ng) h += '<div class="err" style="margin:6px 0 0">却下事由に当たる可能性：' + p.kyakka.map(function (k) { return esc(C.KYAKKA[k]); }).join("／") + "。負担金に入れていません。</div>";
+      if (p.fushounin.length) h += '<div class="m" style="color:var(--warn)">不承認になる可能性：' + p.fushounin.map(function (k) { return esc(C.FUSHOUNIN[k]); }).join("／") + "</div>";
+      h += "</div>";
+    });
+    return h;
+  }
+
+  function scenarioBlock(r) {
+    var v = r.main;
+    if (v.scenarios.length < 2) return "";
+    var rows = v.scenarios.slice().sort(function (a, b) { return a.comb - b.comb || a.sep - b.sep; });
+    var note = "";
+    if (rows.length > 16) { note = '<p class="hint">組合せは ' + rows.length + " 通りです。負担金が最小と最大になる組合せだけ表示します。</p>"; rows = [rows[0], rows[rows.length - 1]]; }
+    var h = '<h3 class="sub-h">' + (r.flags.unknown ? "区域・種目が分からない筆の内訳" : "用途地域の扱いが2通りある筆の内訳") + "（" + v.scenarios.length + "通り）</h3>" + note;
+    rows.forEach(function (s) {
+      h += '<div class="pbox"><div class="m">' + s.desc.map(function (d) { return pname(r, d.idx) + "：" + esc(d.label); }).join("<br>") + '</div><div>合算なし <b class="yen">' + C.yen(s.sep) + '</b> ／ 合算あり <b class="yen">' + C.yen(s.comb) + "</b>" + (s.alt < s.comb ? ' ／ 種目違いも合算できた場合 <b class="yen">' + C.yen(s.alt) + "</b>（要確認）" : "") + "</div></div>";
+    });
+    return h;
+  }
+
+  function groupBlock(r) {
+    if (!r.groups.length) return r.main.scenarios.length > 1 && r.parcels.some(function (p) { return p.group; }) ? '<h3 class="sub-h" id="res-groups">隣接グループごとの合算</h3><p class="hint">' + (r.flags.unknown ? "区域・種目が分からない筆" : "用途地域の扱いが2通りある筆") + 'があるため、合算の結果は上の内訳（通り別）をご覧ください。</p>' : "";
+    var h = '<h3 class="sub-h" id="res-groups">隣接グループごとの合算</h3>';
+    r.groups.forEach(function (g) {
+      h += '<div class="pbox"><div class="t">グループ「' + esc(g.label) + '」</div><ul>' + g.lines.map(function (l) { return "<li>" + esc(l) + "</li>"; }).join("") + "</ul></div>";
+    });
+    return h;
+  }
+
+  function deadlineBlock() {
+    var h = "", bad = false;
+    [["notice", 30, "負担金の納付期限", "通知が届いた日の翌日から30日以内に、日本銀行（本店・代理店・歳入代理店）で納付します。期限内に納めないと承認は失効し、最初から申請し直しになります。"],
+     ["death", 60, "承継申出の期限", "申請した人が亡くなった場合、土地を取得した人（承認申請できる人に限る）は、死亡日の翌日から60日以内に承継の申出をします。"]].forEach(function (d) {
+      var res = C.deadline(state[d[0]], d[1]), er = $(d[0] + "-err"), inp = $(d[0]);
+      if (res.ok || res.empty) { er.hidden = true; er.textContent = ""; inp.removeAttribute("aria-invalid"); }
+      else { er.hidden = false; er.textContent = res.error + res.fix; inp.setAttribute("aria-invalid", "true"); bad = true; }
+      if (res.ok) {
+        h += '<div class="band info"><b>' + d[2] + "：" + fmtDate(res.date) + "（" + res.weekday + "）</b>" + d[3] + (res.weekend ? "この日は土日です。日付はずらしていません。休日の扱いは納入告知書や法務局でご確認ください。" : "") + "</div>";
+      }
+    });
+    return h ? '<h3 class="sub-h" id="res-deadline">期限</h3>' + h : "";
+  }
+
+  var lastText = "";
+  function render() {
+    var rows = state.parcels.map(function (p) { return { name: p.name, area: p.area, shumoku: p.shumoku, region: p.region, group: p.group, kyakka: p.kyakka, fushounin: p.fushounin }; });
+    var r = C.calc({
+      applicant: { cause: state.cause, shared: state.shared === "shared", allAgree: state.allAgree, coInherit: state.coInherit === "yes" },
+      parcels: rows, extra: state.extra
+    });
+    /* 入力欄の赤字 */
+    state.parcels.forEach(function (p, i) { var er = $("p" + i + "-err"), inp = $("p" + i + "-area"); if (er) { er.hidden = true; er.textContent = ""; inp.removeAttribute("aria-invalid"); } });
+    $("extra-err").hidden = true; $("extra").removeAttribute("aria-invalid");
+    var out = $("result"), copy = $("copy");
+    var dl = deadlineBlock();
+    lastText = "";
+    if (!r.ok) {
+      if (r.errors) r.errors.forEach(function (e) {
+        var er = e.idx >= 0 && e.field === "area" ? $("p" + e.idx + "-err") : e.field === "extra" ? $("extra-err") : null;
+        var inp = e.field === "area" ? $("p" + e.idx + "-area") : e.field === "extra" ? $("extra") : null;
+        if (er) { er.textContent = e.error + e.fix; er.hidden = false; if (inp) inp.setAttribute("aria-invalid", "true"); }
+      });
+      var msg = r.errors && r.errors[0].field === "parcels" ? '<div class="band red"><b>' + esc(r.errors[0].error) + "</b>" + esc(r.errors[0].fix) + "</div>" : '<p class="hint">' + (r.errors ? "赤字の入力を直すと、結果が出ます。" : "地積を入れると、ここに結果が出ます。") + "</p>";
+      out.innerHTML = msg + dl; copy.disabled = true; save(); return;
+    }
+    var h = "";
+    var lines = [];
+    if (r.applicable === "no") {
+      h += '<div class="band red"><b>この条件では、申請できない可能性があります</b>' + r.applicableReasons.filter(function (x, i) { return true; }).map(function (x) { return esc(x.error + x.fix); }).join("<br>") + "</div>";
+      h += '<div class="sum">' + row("負担金", '<span class="yen">0円</span>', true) + row("審査手数料", '<span class="yen">0円</span>') + "</div>";
+      h += '<p class="hint">申請できない場合は、負担金・手数料はかかりません。条件が整った場合の参考額（負担金' + (r.hypothetical.tooMany ? "" : "・合算あり") + "）：" + rangeText(r.hypothetical.tooMany ? r.hypothetical.sep : r.hypothetical.comb) + "、手数料 " + C.yen(r.hypotheticalFee) + "。</p>";
+      lines.push("申請できない可能性があります。");
+    } else {
+      if (r.applicable === "check") h += '<div class="band yellow"><b>要確認：' + esc(r.applicableReasons[0].error) + "</b>" + esc(r.applicableReasons[0].fix) + "</div>";
+      else h += '<div class="band green"><b>申請できる条件です</b>取得原因と所有の形からは、申請できる条件にあたります（承認は法務局の審査で決まります）。</div>';
+      if (r.counts.kyakka) {
+        var tot = r.resolved;
+        h += '<div class="band red"><b>却下事由に当たる筆が ' + r.counts.kyakka + " 筆あります</b>下の負担金には入れていません。却下されても審査手数料は戻りません。申請する場合の手数料は " + C.yen(r.feeAll) + "、この筆を申請しない場合は " + C.yen(r.feeSkip) + "。" +
+          (tot && !tot.tooMany ? "却下事由を解消して申請できた場合の負担金は、合算なし " + rangeText(tot.sep) + "／合算あり " + rangeText(tot.comb) + "（参考）。" : "") + "</div>";
+      }
+      var feeAll = r.feeAll;
+      var hasNA = !!r.noApprove;
+      h += summaryBlock(r.main, feeAll, r.extra, hasNA ? "不承認の可能性がある筆も承認された場合" : "", r);
+      lines.push("負担金（合算なし）" + rangeText(r.main.sep) + (r.main.comb ? "／（合算あり）" + rangeText(r.main.comb) : "") + "／審査手数料 " + C.yen(feeAll));
+      if (hasNA) {
+        h += summaryBlock(r.noApprove, feeAll, r.extra, "不承認の可能性がある筆が承認されなかった場合（負担金はその筆を除いた額）", r);
+        h += '<p class="hint">不承認になっても審査手数料は返還されないため、手数料は上と同じ額（申請した筆の分）です。不承認の可能性は、チェックした内容からの目安です。承認されるかは法務局が判断します。</p>';
+      }
+    }
+    h += flagBands(r);
+    r.notes.forEach(function (n) { h += '<div class="band yellow"><b>' + esc(n) + "</b></div>"; });
+    h += parcelBlock(r) + scenarioBlock(r) + groupBlock(r) + dl;
+    h += '<div class="band info" id="res-notes"><b>この結果について</b>承認できるかは法務局が判断します。区域は市区町村で、地積は登記簿で確認してください。審査手数料は返還されません。負担金は通知が届いた日の翌日から30日以内に納めないと失効します。審査期間は目安8か月程度（法務省Q&amp;A）です。</div>';
+    out.innerHTML = h; copy.disabled = false;
+    lastText = "【相続土地国庫帰属 負担金の目安】\n" + lines.join("\n") + "\n（承認は法務局が判断します。nhonyx.com/inherited-land-return-calculator/）";
+    save();
+  }
+
+  /* ---------- イベント ---------- */
+  function bindTop() {
+    ["cause", "shared", "allAgree", "coInherit"].forEach(function (id) {
+      $(id).addEventListener("change", function () { state[id] = $(id).value; syncTop(); render(); });
+    });
+    ["notice", "death", "extra"].forEach(function (id) {
+      $(id).addEventListener("input", function () { state[id] = $(id).value; render(); });
+    });
+  }
+  $("parcels").addEventListener("input", function (e) {
+    var m = /^p(\d+)-(name|area|group)$/.exec(e.target.id);
+    if (!m) return;
+    state.parcels[+m[1]][m[2]] = e.target.value; render();
+  });
+  $("parcels").addEventListener("change", function (e) {
+    var t = e.target, m = /^p(\d+)-(shumoku|region)$/.exec(t.id);
+    if (m) {
+      var p = state.parcels[+m[1]];
+      p[m[2]] = t.value;
+      if (m[2] === "shumoku") {
+        var rk = regionKind(t.value), sel = $("p" + m[1] + "-region");
+        $("p" + m[1] + "-region-wrap").hidden = !rk;
+        if (rk) { p.region = "unknown"; sel.innerHTML = optionsHtml(REGIONS[rk], "unknown"); }
+      }
+      render(); return;
+    }
+    if (t.type === "checkbox") {
+      var pp = state.parcels[+t.getAttribute("data-i")], list = t.getAttribute("data-kind") === "k" ? pp.kyakka : pp.fushounin, key = t.getAttribute("data-key");
+      var at = list.indexOf(key);
+      if (t.checked && at < 0) list.push(key);
+      if (!t.checked && at >= 0) list.splice(at, 1);
+      render();
+    }
+  });
+  $("parcels").addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".del") : null;
+    if (!b) return;
+    var i = +b.getAttribute("data-i");
+    if (state.parcels.length === 1) state.parcels[0] = newParcel(); else state.parcels.splice(i, 1);
+    buildParcels(); render();
+  });
+  $("add-parcel").addEventListener("click", function () {
+    if (state.parcels.length >= 20) return;
+    state.parcels.push(newParcel()); buildParcels(); render();
+  });
+  $("copy").addEventListener("click", function () {
+    var text = lastText, btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (er) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  load(); syncTop(); buildParcels(); bindTop(); render();
+})();
+</script>
+</body>
+</html>
