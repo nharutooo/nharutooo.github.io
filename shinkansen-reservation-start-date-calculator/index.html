@@ -1,0 +1,1009 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>新幹線の予約はいつから？往復の発売日・事前受付を一括計算</title>
+<meta name="description" content="新幹線・特急の予約はいつから？往路と復路の乗車日から、一般発売（1か月前10時）、えきねっと事前受付・早期予約、e5489、スマートEX 1年前予約の開始日時をまとめて計算。ICS・コピー対応。">
+<link rel="canonical" href="https://nhonyx.com/shinkansen-reservation-start-date-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="新幹線の予約はいつから？往復の発売日・事前受付を一括計算">
+<meta property="og:description" content="新幹線・特急の予約はいつから？往路と復路の乗車日から、一般発売（1か月前10時）、えきねっと事前受付・早期予約、e5489、スマートEX 1年前予約の開始日時をまとめて計算。ICS・コピー対応。">
+<meta property="og:url" content="https://nhonyx.com/shinkansen-reservation-start-date-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --on-accent: #ffffff; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn-bg: #fff4cc; --warn-line: #d9a908; --warn-text: #5a4300;
+    --ok-bg: #dff3e3; --ok-text: #14622c; --stop-bg: #ffe6d1; --stop-text: #8a3b00; --gray-bg: #eceff2; --gray-text: #4a535d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --on-accent: #10203a; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn-bg: #3a3010; --warn-line: #b8951c; --warn-text: #f3dd8c;
+      --ok-bg: #17351f; --ok-text: #8fd9a0; --stop-bg: #432a14; --stop-text: #ffbf8a; --gray-bg: #2b3138; --gray-text: #b9c1ca;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  a { color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .field { margin-bottom: 14px; }
+  label.lb, legend.lb { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  input[type="date"] {
+    display: block; width: 100%; font: inherit; font-size: 18px; padding: 10px 20px 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 8px; margin-right: 2px; cursor: pointer; }
+  input:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+  .svc-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .chk {
+    display: flex; align-items: flex-start; gap: 10px; min-height: 48px; padding: 8px 12px; margin: 0;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; line-height: 1.5;
+  }
+  .chk input { width: 22px; height: 22px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
+  .chk .t { font-weight: 600; font-size: 15px; }
+  .chk .s { display: block; font-weight: 400; font-size: 13px; color: var(--sub); }
+  .chk:has(input:checked) { border-color: var(--accent); background: var(--accent-weak); }
+  details.more { margin-top: 4px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; }
+  details.more > summary, details.fold > summary {
+    cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; list-style: none;
+  }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: "▶"; font-size: 11px; color: var(--sub); flex: none; transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  details.more[open] { padding-bottom: 12px; }
+  details.more .chk { margin-top: 8px; }
+  details.more .field { margin: 12px 0 0; }
+  details.fold { margin-top: 16px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--card); }
+  details.fold[open] { padding-bottom: 12px; }
+  [hidden] { display: none !important; }
+
+  .results { margin-top: 4px; }
+  .empty-hint { color: var(--sub); margin: 0; }
+  .basis { font-size: 14px; color: var(--sub); margin: 0 0 12px; }
+  .sale-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .sale-card { border-radius: 12px; background: var(--accent-weak); padding: 14px 16px; }
+  .sale-card .sc-h { font-size: 14px; color: var(--sub); }
+  .sale-card .sc-l { font-size: 14px; font-weight: 600; margin-top: 6px; }
+  .sale-card .sc-v { font-size: 22px; font-weight: 700; line-height: 1.4; }
+  .sale-card .sc-n { font-size: 13px; color: var(--sub); margin: 4px 0 0; line-height: 1.55; }
+  .dt { white-space: nowrap; }
+  .same { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--accent); background: var(--card); font-weight: 600; }
+  .band { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-text); font-size: 15px; line-height: 1.65; }
+  .band h3 { font-size: 16px; margin: 0 0 6px; }
+  .band ul { margin: 0; padding-left: 1.2em; }
+  .band li { margin: 6px 0; }
+  .band a { color: inherit; font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.pri { background: var(--accent); color: var(--on-accent); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  h3.rs { font-size: 17px; margin: 18px 0 8px; }
+  ol.tline { list-style: none; margin: 0; padding: 0; }
+  .ev { border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; background: var(--card); }
+  .ev.s-open { border-left-color: #1e8e3e; }
+  .ev.s-before { border-left-color: var(--accent); }
+  .ev.s-stopped { border-left-color: #d9600b; }
+  .ev.s-check { border-left-color: var(--warn-line); }
+  .ev.s-after, .ev.s-na { border-left-color: #9aa3ad; }
+  .ev.s-after .ev-name, .ev.s-na .ev-name { color: var(--sub); }
+  .ev-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .ev-name { font-weight: 700; font-size: 16px; line-height: 1.45; }
+  .tag { display: inline-block; padding: 0 9px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 12px; font-weight: 700; line-height: 1.8; }
+  .badge { display: inline-block; padding: 0 9px; border-radius: 999px; font-size: 12px; font-weight: 700; line-height: 1.8; background: var(--gray-bg); color: var(--gray-text); white-space: nowrap; }
+  .badge.b-open { background: var(--ok-bg); color: var(--ok-text); }
+  .badge.b-before { background: var(--accent-weak); color: var(--accent); }
+  .badge.b-stopped { background: var(--stop-bg); color: var(--stop-text); }
+  .badge.b-check, .badge.b-cf { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-line); }
+  .badge.b-dis { background: var(--gray-bg); color: var(--gray-text); border: 1px dashed var(--sub); }
+  .ln { display: flex; gap: 10px; margin-top: 4px; font-size: 15px; line-height: 1.55; }
+  .lk { flex: none; width: 2.8em; color: var(--sub); font-size: 13px; padding-top: 1px; }
+  .lv { flex: 1 1 auto; min-width: 0; }
+  .lv .dt { font-weight: 600; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .or { display: block; font-size: 12px; color: var(--warn-text); font-weight: 700; margin: 0; }
+  .ev-notes { margin: 8px 0 0; padding-left: 1.2em; font-size: 13px; color: var(--sub); line-height: 1.6; }
+  .ev-notes li { margin: 2px 0; }
+  .ev .src { display: inline-block; font-size: 13px; margin-top: 6px; }
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 10px; }
+  table.tb { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14px; }
+  .tb th, .tb td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.5; }
+  .tb th { font-size: 13px; color: var(--sub); background: var(--bg); white-space: nowrap; }
+  .cl { display: flex; gap: 8px; }
+  .cl .cv { flex: 1 1 auto; min-width: 0; }
+  .ck { flex: none; width: 2.6em; color: var(--sub); font-size: 12px; padding-top: 2px; }
+  .cl .or { display: block; margin: 0; white-space: nowrap; }
+  .tb td.svc { font-weight: 600; min-width: 8.5em; position: sticky; left: 0; background: var(--card); }
+  .tb th:first-child { position: sticky; left: 0; z-index: 1; }
+  .nw { white-space: nowrap; }
+  .tb tr:last-child td { border-bottom: 0; }
+  .scroll-hint { font-size: 13px; color: var(--sub); margin: 4px 2px 8px; }
+  .svc-notes { font-size: 14px; line-height: 1.7; }
+  .svc-notes h4 { font-size: 15px; margin: 12px 0 2px; }
+  .svc-notes ul { margin: 0; padding-left: 1.2em; color: var(--sub); }
+  .svc-notes li { margin: 2px 0; }
+  .toast-msg { font-size: 14px; color: var(--ok-text); margin: 0 0 8px; }
+  .text { margin: 28px 0 32px; }
+  .text h2, .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li, .related-tools p, .related-tools li, .source-links p, .source-links li { margin: 8px 0; }
+  .text ul, .text ol, .related-tools ul, .source-links ul { padding-left: 1.4em; }
+  .text table { border-collapse: collapse; font-size: 14px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid2, .svc-list { grid-template-columns: 1fr; }
+    .sale-card .sc-v { font-size: 20px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "新幹線の予約はいつから？往復の発売日・事前受付を一括計算",
+   "description": "新幹線・特急の予約はいつから？往路と復路の乗車日から、一般発売（1か月前10時）、えきねっと事前受付・早期予約、e5489、スマートEX 1年前予約の開始日時をまとめて計算。ICS・コピー対応。",
+   "url": "https://nhonyx.com/shinkansen-reservation-start-date-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "新幹線の指定席は、いつから予約できますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "乗る列車が始発駅を出発する日の1か月前の10:00から買えます。たとえば8月13日に乗るなら7月13日の10:00です。前の月に同じ日がない日（3/29・3/30・3/31・5/31・7/31・10/31・12/31）は、その月の1日10:00になります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "えきねっとの事前受付は、いつからですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "発売日の1週間前（同じ曜日）の14:00から、発売日の9:54までです。8/13乗車なら、7月6日14:00〜7月13日9:54です。JR東海・JR四国・JR九州の区間を含む申込は対象外で、座席の確保も保証されません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "月末の31日に乗るときの発売日は？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "前の月に31日がない月の31日に乗る場合、発売日はその月の1日10:00です。5/31は5/1、7/31は7/1、10/31は10/1、12/31は12/1です。事前受付もその発売日の7日前から始まります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "えきねっとの早期予約は、いま使えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "2027年3月1日以降に乗る分の申込・変更は、一時停止中です。公式の案内では2027年1月中旬頃に再開予定ですが、正式な日は発表されていません。3月1日より前に乗る分は、停止の対象ではありません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "往復で発売日が同じ日になるのは、どんな時ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "往路が12/31、復路が1/1のように、月末の例外で発売日が同じ日にそろう場合です（どちらも12/1 10:00）。同じ日に発売されるので、10:00に往復分をまとめて押さえられるよう、画面では強調して表示します。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>新幹線・特急 予約開始日一括計算</h1>
+  <p class="lead">新幹線・特急の予約はいつから？ 往路と復路の乗車日を入れるだけで、一般発売（1か月前の10時）、えきねっと事前受付・早期予約、e5489、JR九州、スマートEX 1年前予約の開始・締切を時系列で出します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">乗車日を入力する</h2>
+
+    <div class="grid2">
+      <div class="field">
+        <label class="lb" for="out">往路の乗車日</label>
+        <input id="out" type="date" min="2000-01-01" max="2100-12-31" aria-describedby="out-err">
+        <p class="err" id="out-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label class="lb" for="ret">復路の乗車日（任意）</label>
+        <input id="ret" type="date" min="2000-01-01" max="2100-12-31" aria-describedby="ret-hint ret-err">
+        <p class="hint" id="ret-hint">日帰りなら往路と同じ日。空なら片道で計算します。</p>
+        <p class="err" id="ret-err" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend class="lb">調べるサービス</legend>
+      <div class="svc-list">
+        <label class="chk"><input type="checkbox" id="svc-general" checked><span><span class="t">一般発売（指定券）</span><span class="s">乗車日の1か月前 10:00</span></span></label>
+        <label class="chk"><input type="checkbox" id="svc-jizen" checked><span><span class="t">えきねっと事前受付</span><span class="s">発売日の1週間前から</span></span></label>
+        <label class="chk"><input type="checkbox" id="svc-early" checked><span><span class="t">えきねっと早期予約</span><span class="s">3か月前から・対象列車のみ</span></span></label>
+        <label class="chk"><input type="checkbox" id="svc-e5489" checked><span><span class="t">e5489 事前申込</span><span class="s">JR西日本・JR四国</span></span></label>
+        <label class="chk"><input type="checkbox" id="svc-jrkyushu"><span><span class="t">JR九州 事前受付</span><span class="s">JR九州インターネット列車予約</span></span></label>
+        <label class="chk"><input type="checkbox" id="svc-smartex" checked><span><span class="t"><span class="nw">スマートEX／エクスプレス予約</span> <span class="nw">1年前予約</span></span><span class="s">東海道・山陽・九州新幹線</span></span></label>
+      </div>
+      <p class="err" id="svc-err" role="alert" hidden></p>
+    </fieldset>
+
+    <details class="more">
+      <summary>くわしい条件（夜行・JR東海区間など）</summary>
+      <label class="chk"><input type="checkbox" id="out-night"><span><span class="t">往路：始発駅の発車日が乗車日の前日</span><span class="s">夜行や、日をまたぐ列車に途中駅から乗る場合</span></span></label>
+      <label class="chk"><input type="checkbox" id="ret-night"><span><span class="t">復路：始発駅の発車日が乗車日の前日</span><span class="s">復路の乗車日を入れた時だけ使います</span></span></label>
+      <label class="chk"><input type="checkbox" id="jr3"><span><span class="t">区間にJR東海・JR四国・JR九州を含む</span><span class="s">東海道新幹線や、山陽新幹線の小倉・博多発着の一部を含む（えきねっと事前受付が対象外になります）</span></span></label>
+      <label class="chk"><input type="checkbox" id="early-target" checked><span><span class="t">早期予約の対象列車に乗る</span><span class="s">はやぶさ・やまびこ・こまち・つばさ・とき・あさま</span></span></label>
+      <div class="field">
+        <label class="lb" for="resume">えきねっと早期予約の再開日（任意）</label>
+        <input id="resume" type="date" aria-describedby="resume-hint resume-err">
+        <p class="hint" id="resume-hint">2027年3月1日以降の乗車分は一時停止中です。公式で再開日が発表されたら入力してください。空の間は、2027年1月15日（仮）を再開予定日として扱います。</p>
+        <p class="err" id="resume-err" role="alert" hidden></p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card results" id="results" aria-live="polite" aria-label="計算結果">
+    <p class="empty-hint">往路の乗車日を入れると、ここに結果が出ます。</p>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「往路の乗車日」に、新幹線・特急に乗る日を入れます。往復なら「復路の乗車日」も入れます（日帰りは同じ日）。</li>
+      <li>調べたいサービスにチェックを入れます。最初は主な5つに入っています。JR九州のネット予約を使う人は追加してください。</li>
+      <li>結果の「指定券の発売」で、往路と復路がそれぞれ何日の10:00に発売されるかを確かめます。その下の時系列では、事前受付・早期予約・1年前予約の開始と締切、いまの状態（これから・受付中・終了・停止中・対象外）を見られます。</li>
+      <li>「コピー」でメモやLINEに貼れる文章に、「カレンダーに保存（ICS）」で日本時間のままスマホのカレンダーに取り込めます。</li>
+    </ol>
+    <p>例：2027年8月13日に乗るなら、一般発売は2027年7月13日（火）10:00、えきねっと事前受付は7月6日（火）14:00〜7月13日9:54、早期予約は5月13日14:00〜7月5日23:50です。</p>
+
+    <h2>計算の仕組み</h2>
+    <h3>一般発売（指定券）</h3>
+    <p>JRの指定券は、列車が始発駅を出発する日の1か月前の日の10時から発売されます（JR東日本の旅客営業規則 第21条）。前の月に同じ日がないときは、その月の1日が発売日です。3/29・3/30・3/31は3/1、5/31は5/1、7/31は7/1、10/31は10/1、12/31は12/1になります。たとえば2027年12月31日に乗るなら、発売は12月1日10:00です。</p>
+    <h3>事前受付・事前申込</h3>
+    <p>発売日（月末の例外でずれた日を含む）の1週間前から、発売日の朝までに申し込む仕組みです。えきねっとは発売日の7日前14:00〜発売日9:54、e5489は発売日の7日前5:30〜発売日7:59、JR九州は発売日の7日前10:00〜発売日9:30（規約）で計算しています。乗車日ではなく「ずれた後の発売日」を基準にするので、12/31に乗る場合、えきねっとの事前受付は11月24日14:00からです。</p>
+    <h3>えきねっと早期予約</h3>
+    <p>乗車日の3か月前14:00から、1か月と8日前の23:50までです。8/13乗車なら5/13 14:00〜7/5 23:50です。3か月前に同じ日がない日や、月末の例外がある日は、公式ページに記載がないため、2つの候補を並べて「要確認」と表示します。</p>
+    <h3>スマートEX／エクスプレス予約 1年前予約</h3>
+    <p>乗車日の1年前の同じ日の5:30から、1か月前（発売日）の7:30までです。7:30〜9:59は確定処理のため予約操作ができず、8:00以降に列車と座席が確定します。2/29に乗る場合は前の年に2/29がないので、2/28と3/1の両方を表示します。</p>
+    <h3>夜行・途中駅から乗る場合</h3>
+    <p>発売日は、始発駅を出発する日が基準です。日をまたぐ列車に途中駅から乗るときは、「始発駅の発車日が乗車日の前日」にチェックを入れてください。指定券に書かれる日付は実際に乗る日のままです。</p>
+    <h3>状態の判定</h3>
+    <p>状態は、お使いの端末の現在時刻（日本時間）で判定します。受付の終わりの時刻（9:54・23:50・7:59など）は、その時刻ちょうどから「終了」として扱います。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>事前受付・事前申込は、希望どおりの座席が確保される保証がありません。結果は発売日10:00以降に届きます。繁忙期は連絡が昼以降になる場合があります。</li>
+      <li>GW・お盆・年末年始などは、のぞみなどが全席指定席になる期間があり、年度ごとに発表されます。2027年度分は未発表なので、このツールには期間を入れていません。JR東海の公式ページで確認してください。</li>
+      <li>在来線のチケットレス特急券（複数日の事前申込）は、このツールの対象外です。</li>
+      <li>メンテナンスや制度の変更で、受付の時刻や期間が変わることがあります。申し込む前に、公式ページで最新の条件を確かめてください。</li>
+      <li>このツールは、公開されている公式情報から日時を計算する目安です。正式な発売日・受付期間は、駅の窓口や各サービスの公式ページで確認してください。</li>
+    </ul>
+
+    <h2>公式で分かれている点・要確認</h2>
+    <p>次の点は、公式ページに記載がない、または公式どうしで食い違っています。画面では断定せず、候補の併記か注記で表示しています。</p>
+    <ul>
+      <li>うるう年の3/29に乗る日の発売日：公式の表は「3/29→3/1」としか書いていません。規則の文言から2/29と導いた日を表示し、要確認にしています。</li>
+      <li>えきねっと早期予約の開始日・締切：3か月前に同じ日がない日や、月末の例外がある日は、両方の候補を表示しています。</li>
+      <li>スマートEXの1年前予約：2/29に乗る日の開始日は、2/28と3/1の両方を表示しています。</li>
+      <li>JR九州の事前受付の時刻：規約は「発売日の1週間前の10:00〜発売日の9:30」、JRグループの案内は「5:30〜9:54」です。規約の時刻を使い、もう一方を並べて表示します。</li>
+      <li>e5489の事前申込：e5489の予約ページは「1週間前5:30〜発売日7:59」、JRグループの案内は「繁忙期のみ1カ月と12日前から」です。e5489のページの値を使い、もう一方を並べて表示します。</li>
+      <li>えきねっと早期予約は、2027年3月1日以降の乗車分の申込・変更が一時停止中です（2027年1月中旬頃に再開予定、正式な日は未発表）。再開日は入力欄で変えられます。</li>
+      <li>e5489でJR東海・JR九州の区間を含む場合の可否、スマートEXの特大荷物スペースつき座席の可否、申込数の上限は、公式ページに記載がないか、実施機関の判断です。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>新幹線の指定席は、いつから予約できますか？</h3>
+    <p>乗る列車が始発駅を出発する日の1か月前の10:00から買えます。たとえば8月13日に乗るなら7月13日の10:00です。前の月に同じ日がない日（3/29・3/30・3/31・5/31・7/31・10/31・12/31）は、その月の1日10:00になります。</p>
+    <h3>えきねっとの事前受付は、いつからですか？</h3>
+    <p>発売日の1週間前（同じ曜日）の14:00から、発売日の9:54までです。8/13乗車なら、7月6日14:00〜7月13日9:54です。JR東海・JR四国・JR九州の区間を含む申込は対象外で、座席の確保も保証されません。</p>
+    <h3>月末の31日に乗るときの発売日は？</h3>
+    <p>前の月に31日がない月の31日に乗る場合、発売日はその月の1日10:00です。5/31は5/1、7/31は7/1、10/31は10/1、12/31は12/1です。事前受付もその発売日の7日前から始まります。</p>
+    <h3>えきねっとの早期予約は、いま使えますか？</h3>
+    <p>2027年3月1日以降に乗る分の申込・変更は、一時停止中です。公式の案内では2027年1月中旬頃に再開予定ですが、正式な日は発表されていません。3月1日より前に乗る分は、停止の対象ではありません。</p>
+    <h3>往復で発売日が同じ日になるのは、どんな時ですか？</h3>
+    <p>往路が12/31、復路が1/1のように、月末の例外で発売日が同じ日にそろう場合です（どちらも12/1 10:00）。同じ日に発売されるので、10:00に往復分をまとめて押さえられるよう、画面では強調して表示します。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>旅行や移動の前後で、あわせて確認されることの多い日付・期限の計算ツールです。</p>
+    <ul>
+      <li><a href="/commuter-pass-refund-calculator/">定期券の払い戻し計算</a>：定期券の払い戻し額を開始日・期間・運賃から自動計算。何日までに手続きすれば多く戻るかの期限と、区間変更（旬割）との比較まで1画面で分かります。</li>
+      <li><a href="/date-age-calculator/">日数・年齢計算ツール</a>：2つの日付の間の日数、満年齢、営業日数（日本の祝日対応）、西暦・和暦の変換、カウントダウンを計算できます。旅行までの日数を数える時にも使えます。</li>
+      <li><a href="/cooling-off-deadline-calculator/">クーリングオフ期限計算</a>：書面を受け取った日から、クーリングオフはいつまでかを計算。訪問販売・保険・クレジットなどの期限日と、再起算・対象外のチェックまで確認できます。</li>
+      <li><a href="/school-return-date-calculator/">インフルエンザ・コロナはいつから登校？出席停止の計算</a>：発症日と解熱した日から、いつから登校・登園できるかと出席停止の期間を計算します。土日祝の数え方を日ごとの表で示します。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の公式情報をもとに組み立てています。発売日や受付期間の最新の内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://jr-group.jp/hatsubaibi.html" rel="noopener" target="_blank">JRグループ きっぷの発売日（月末の発売日の表）</a></li>
+      <li><a href="https://secure.okbiz.jp/eki-net/faq/show/10540" rel="noopener" target="_blank">えきねっと よくあるご質問（早期予約の一時停止・再開）</a></li>
+      <li><a href="https://www.jr-odekake.net/goyoyaku/e5489/reservation/" rel="noopener" target="_blank">e5489 予約・購入（事前申込の受付期間）</a></li>
+      <li><a href="https://www.jrkyushu.co.jp/point/rules/netyoyakukiyaku.html" rel="noopener" target="_blank">JR九州インターネット列車予約サービス利用規約（事前受付）</a></li>
+      <li><a href="https://smart-ex.jp/reservation/useful/pre_time/" rel="noopener" target="_blank">スマートEX 予約受付期間（1年前予約）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   日時は「1970-01-01 0:00（日本時間）からの通し分」の整数で持つ。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var MIN_YEAR = 2000, MAX_YEAR = 2100;
+  var EARLY_STOP_FROM = "2027-03-01";      /* えきねっと早期予約：この日以降の乗車分は一時停止中 */
+  var EARLY_RESUME_DEFAULT = "2027-01-15"; /* 再開予定の設定値（「2027年1月中旬頃」の仮置き。公式発表で更新する） */
+  var SVC_IDS = ["general", "early", "jizen", "e5489", "jrkyushu", "smartex"];
+  var ID_ORDER = ["jizen", "e5489", "jrkyushu", "smartex", "early", "general", "smartex-lock", "smartex-fix", "early-seat"];
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+
+  var URL_ = {
+    hatsubaibi: "https://jr-group.jp/hatsubaibi.html",
+    jizenGroup: "https://jr-group.jp/jizenmoshikomi.html",
+    ekJizen: "https://www.eki-net.com/top/jrticket/guide/jizen/index.html",
+    ekEarly: "https://www.eki-net.com/top/jrticket/guide/early/",
+    ekFaq10540: "https://secure.okbiz.jp/eki-net/faq/show/10540",
+    e5489: "https://www.jr-odekake.net/goyoyaku/e5489/reservation/",
+    e5489cond: "https://www.jr-odekake.net/goyoyaku/e5489/condition/",
+    kyushu: "https://www.jrkyushu.co.jp/point/rules/netyoyakukiyaku.html",
+    smartex: "https://smart-ex.jp/reservation/useful/pre_time/",
+    nozomi: "https://railway.jr-central.co.jp/nozomi/"
+  };
+  var SOURCE = {
+    general: URL_.hatsubaibi, jizen: URL_.ekJizen, early: URL_.ekEarly, "early-seat": URL_.ekEarly,
+    e5489: URL_.e5489, jrkyushu: URL_.kyushu, smartex: URL_.smartex, "smartex-lock": URL_.smartex, "smartex-fix": URL_.smartex
+  };
+  var LABEL = {
+    general: "一般発売（指定券）",
+    jizen: "えきねっと事前受付",
+    early: "えきねっと早期予約",
+    "early-seat": "早期予約 座席番号の確定",
+    e5489: "e5489 事前申込",
+    jrkyushu: "JR九州 事前受付",
+    smartex: "スマートEX 1年前予約",
+    "smartex-lock": "スマートEX 確定処理（予約操作不可）",
+    "smartex-fix": "スマートEX 列車・座席の確定"
+  };
+
+  /* 要確認（公式に記載がなく、画面で断定しない点） */
+  var CONFIRM = {
+    leap329: {
+      title: "うるう年の3/29に乗る日の発売日",
+      text: "うるう年の3/29は、公式の月末表（3/29→3/1）に明記がありません。規則の文言「1箇月前の日」から2/29と導いた値を、早く押さえる側として表示しています。3/1の可能性も残ります。",
+      links: [{ label: "JRグループ きっぷの発売日", url: URL_.hatsubaibi }]
+    },
+    "early-start": {
+      title: "えきねっと早期予約の開始日（3か月前に同じ日がない日）",
+      text: "3か月前に同じ日がない乗車日の早期予約の開始日は、公式ページに記載がありません。月末側と翌月1日側の両方を表示しています。",
+      links: [{ label: "えきねっと 早期予約ガイド", url: URL_.ekEarly }, { label: "えきねっとFAQ（早期予約の一時停止・再開）", url: URL_.ekFaq10540 }]
+    },
+    "early-end": {
+      title: "えきねっと早期予約の締切（1か月と8日前）",
+      text: "月末の例外がある日は、「発売日の8日前」と「応当日の1か月前の8日前」が1日ずれ、どちらかは公式に記載がありません。両方の候補を表示しています。早い方の日までに申し込めば間違いありません。",
+      links: [{ label: "えきねっと 早期予約ガイド", url: URL_.ekEarly }]
+    },
+    "smartex-229": {
+      title: "スマートEX 1年前予約の開始日（2/29に乗る日）",
+      text: "前の年に2/29がないため、1年前予約の開始日が公式ページに記載されていません。2/28と3/1の両方を表示しています。",
+      links: [{ label: "スマートEX 予約受付期間", url: URL_.smartex }]
+    },
+    "jr3-e5489": {
+      title: "e5489事前申込：JR東海・JR九州の区間を含む場合",
+      text: "JR東海・JR九州の区間を含む申込で、e5489の事前申込ができるかどうかは公式ページに記載がありません。日時は参考として表示しています。",
+      links: [{ label: "e5489 予約・購入", url: URL_.e5489 }, { label: "e5489 予約条件", url: URL_.e5489cond }]
+    }
+  };
+  var FLAG_TEXT = {
+    overnight: "始発駅の発車日（乗車日の前日）を基準に計算しています。指定券の日付は、実際に乗る日です。",
+    "disagree-jrkyushu": "時刻は JR九州の規約（第10条）を採用しています。JRグループの案内（jr-group.jp）は「5:30〜9:54」としていて、公式で食い違っています。",
+    "disagree-e5489": "e5489の予約ページ（本体）の値を採用しています。JRグループの案内（jr-group.jp）は「繁忙期のみ1カ月と12日前から」としていて、公式で食い違っています。",
+    "smartex-329note": "3/29はスマートEXの月末表に載っていないため、一般発売の表（3/29→3/1）に合わせています。",
+    "stopped-provisional": "2027年3月1日以降の乗車分は申込・変更を一時停止中です（2027年1月中旬頃に再開予定、正式な日は未発表）。日時は再開後の仮計算です。",
+    "resume-passed": "再開予定日を過ぎています。再開したかどうかは、えきねっとの公式ページで確認してください。"
+  };
+
+  /* ---------- 日付：通し日数（1970-01-01 が 0）で数える。Date は使わない ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function daysFromCivil(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function civilFromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp < 10 ? mp + 3 : mp - 9;
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function dayOf(min) { return Math.floor(min / 1440); }
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function dnWithTime(dn, hh, mm) { return dn * 1440 + hh * 60 + mm; }
+  function fmt(min) {
+    var c = civilFromDays(dayOf(min)), r = min - dayOf(min) * 1440;
+    return c.y + "-" + p2(c.m) + "-" + p2(c.d) + " " + p2(Math.floor(r / 60)) + ":" + p2(r % 60);
+  }
+  function weekday(dn) { return WD[(((dn + 4) % 7) + 7) % 7]; }
+  function fmtJa(min) {
+    var dn = dayOf(min), c = civilFromDays(dn), r = min - dn * 1440;
+    return c.y + "年" + c.m + "月" + c.d + "日(" + weekday(dn) + ") " + Math.floor(r / 60) + ":" + p2(r % 60);
+  }
+  function fmtDateJa(min) {
+    var dn = dayOf(min), c = civilFromDays(dn);
+    return c.y + "年" + c.m + "月" + c.d + "日(" + weekday(dn) + ")";
+  }
+  function fmtTime(min) { var r = min - dayOf(min) * 1440; return Math.floor(r / 60) + ":" + p2(r % 60); }
+  /** "YYYY-MM-DD HH:MM"（または日付だけ）→ 分。読めなければ null */
+  function parseDT(s) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?$/.exec(String(s == null ? "" : s).trim());
+    if (!m) return null;
+    return daysFromCivil(+m[1], +m[2], +m[3]) * 1440 + (m[4] ? +m[4] * 60 + +m[5] : 0);
+  }
+
+  /* ---------- 入力の日付 ---------- */
+  function normalizeDate(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/[\u2010-\u2015\u2212\u30fc]/g, "-").trim();
+    s = s.replace(/[(（][^)）]*[)）]\s*$/, "").trim();   /* 末尾の（金）など */
+    s = s.replace(/[年月\/.]|\s+/g, "-").replace(/日$/, "");
+    return s;
+  }
+  /** 日付の文字を読む。空＝{empty}。失敗＝{error, fix} */
+  function parseDate(s, who) {
+    var t = normalizeDate(s), m;
+    if (t === "") return { ok: false, empty: true };
+    m = /^(\d{1,5})-(\d{1,2})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: who + "の日付として読み取れません。", fix: "2027-08-13 や 2027/8/13 の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < MIN_YEAR || y > MAX_YEAR) return { ok: false, error: who + "の年が範囲外です（" + y + "年。入力できるのは" + MIN_YEAR + "〜" + MAX_YEAR + "年です）。", fix: "年を" + MIN_YEAR + "〜" + MAX_YEAR + "の範囲にしてください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: who + "の月は1〜12で入力してください（" + mo + "月）。", fix: "月を1〜12にしてください。" };
+    if (d < 1) return { ok: false, error: who + "の日は1以上で入力してください。", fix: "日を1〜31の範囲にしてください。" };
+    if (d > daysInMonth(y, mo)) {
+      var why = mo === 2 ? (isLeap(y) ? y + "年は2月が29日までです" : y + "年は平年で、2月は28日までです") : mo + "月は" + daysInMonth(y, mo) + "日までです";
+      return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しません（" + why + "）。", fix: "存在する日付に直してください。" };
+    }
+    return { ok: true, y: y, m: mo, d: d, dn: daysFromCivil(y, mo, d) };
+  }
+
+  /** JRの「1箇月前の日」：前月に同じ日があればその日、なければ当月1日（月末例外） */
+  function monthBefore(c) {
+    var py = c.m === 1 ? c.y - 1 : c.y, pm = c.m === 1 ? 12 : c.m - 1;
+    if (c.d <= daysInMonth(py, pm)) return { dn: daysFromCivil(py, pm, c.d), shifted: false };
+    return { dn: daysFromCivil(c.y, c.m, 1), shifted: true };
+  }
+  /** 民法型の1か月前：応当日がなければ前月末日 */
+  function monthBeforeCivil(c) {
+    var py = c.m === 1 ? c.y - 1 : c.y, pm = c.m === 1 ? 12 : c.m - 1;
+    return daysFromCivil(py, pm, Math.min(c.d, daysInMonth(py, pm)));
+  }
+  /** 3か月前の日：同じ日があれば [その日]、なければ [月末, 翌月1日] */
+  function threeMonthsBefore(c) {
+    var idx = c.y * 12 + (c.m - 1) - 3, y = Math.floor(idx / 12), m = idx - y * 12 + 1;
+    if (c.d <= daysInMonth(y, m)) return [daysFromCivil(y, m, c.d)];
+    var ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+    return [daysFromCivil(y, m, daysInMonth(y, m)), daysFromCivil(ny, nm, 1)];
+  }
+  /** 1年前の同じ日：なければ（2/29）[2/28, 3/1] */
+  function yearBefore(c) {
+    if (c.m === 2 && c.d === 29) return [daysFromCivil(c.y - 1, 2, 28), daysFromCivil(c.y - 1, 3, 1)];
+    return [daysFromCivil(c.y - 1, c.m, c.d)];
+  }
+  function uniqSorted(a) {
+    var out = [];
+    a.slice().sort(function (x, y) { return x - y; }).forEach(function (v) { if (out.indexOf(v) < 0) out.push(v); });
+    return out;
+  }
+  function has(a, k) { return a.indexOf(k) >= 0; }
+
+  /** 状態：開始≦今＜終了 が受付中（終了の時刻ちょうどから終了）。候補が2つの行は、決め切れない間を "check" にする */
+  function statusOf(e, now, stopped) {
+    var r = statusBase(e, now, stopped);
+    /* うるう年3/29：発売日が2/29でも3/1でもありうるので、両方で判定が違う間は断定しない */
+    if (e.leapAlt && (r === "before" || r === "open" || r === "after")) {
+      var r2 = statusBase({ na: e.na, starts: e.leapAlt.starts, ends: e.leapAlt.ends }, now, stopped);
+      if (r2 !== r) return "check";
+    }
+    return r;
+  }
+  function statusBase(e, now, stopped) {
+    if (e.na) return "na";
+    if (stopped) return "stopped";
+    if (now === null) return null;
+    var minS = Math.min.apply(null, e.starts), maxS = Math.max.apply(null, e.starts);
+    if (now < minS) return "before";
+    if (e.ends.length === 0) return now >= maxS ? "open" : "check";
+    var minE = Math.min.apply(null, e.ends), maxE = Math.max.apply(null, e.ends);
+    if (now >= maxE) return "after";
+    if (now >= maxS && now < minE) return "open";
+    return "check";
+  }
+
+  /**
+   * 計算。input: { out, ret, outOvernight, retOvernight, svc:[…], jr3, earlyTarget, earlyResume, now }
+   */
+  function calc(input) {
+    input = input || {};
+    var o = parseDate(input.out, "往路");
+    var hasRet = String(input.ret == null ? "" : input.ret).replace(/[\s\u3000]/g, "") !== "";
+    if (o.empty) {
+      if (hasRet) return { ok: false, field: "out", error: "往路の乗車日を先に入力してください。", fix: "復路だけでは計算できません。往路の乗車日を入れてください。" };
+      return { ok: false, empty: true };
+    }
+    if (!o.ok) { o.field = "out"; return o; }
+    var rt = null;
+    if (hasRet) {
+      rt = parseDate(input.ret, "復路");
+      if (!rt.ok) { rt.field = "ret"; return rt; }
+      if (rt.dn < o.dn) return { ok: false, field: "ret", error: "復路が往路より前の日付です。", fix: "復路は往路の乗車日と同じか、それより後の日にしてください。" };
+    }
+    var svc = input.svc === undefined ? ["general"] : (input.svc || []).filter(function (x) { return has(SVC_IDS, x); });
+    if (svc.length === 0) return { ok: false, field: "svc", error: "調べるサービスが選ばれていません。", fix: "サービスを1つ以上選んでください。" };
+
+    var resumeStr = String(input.earlyResume == null ? "" : input.earlyResume).trim();
+    var resumeDn = daysFromCivil(+EARLY_RESUME_DEFAULT.slice(0, 4), +EARLY_RESUME_DEFAULT.slice(5, 7), +EARLY_RESUME_DEFAULT.slice(8, 10));
+    if (resumeStr !== "") {
+      var rp = parseDate(resumeStr, "早期予約の再開日");
+      if (!rp.ok) return { ok: false, field: "resume", error: "早期予約の再開日を日付として読み取れません。", fix: "2027-01-20 の形で入力するか、空にしてください。" };
+      resumeDn = rp.dn;
+    }
+    var now = null;
+    if (typeof input.now === "number") now = input.now;
+    else if (typeof input.now === "string") now = parseDT(input.now);
+    var stopDn = daysFromCivil(+EARLY_STOP_FROM.slice(0, 4), +EARLY_STOP_FROM.slice(5, 7), +EARLY_STOP_FROM.slice(8, 10));
+    var earlyTarget = input.earlyTarget !== false;
+    var jr3 = !!input.jr3;
+
+    var legs = [], events = [], confirmKeys = [];
+    var legDefs = [{ key: "out", label: "往路", p: o, night: !!input.outOvernight }];
+    if (rt) legDefs.push({ key: "ret", label: "復路", p: rt, night: !!input.retOvernight });
+
+    legDefs.forEach(function (L) {
+      var rideDn = L.p.dn, baseDn = L.night ? rideDn - 1 : rideDn;
+      var bc = civilFromDays(baseDn);
+      var mb = monthBefore(bc);
+      var leap = bc.m === 3 && bc.d === 29 && isLeap(bc.y);   /* うるう年の3/29：2/29は規則文言からの導出 */
+      var S = mb.dn, Smin = dnWithTime(S, 10, 0);
+      var legConfirm = leap ? ["leap329"] : [];
+      var baseFlags = L.night ? ["overnight"] : [];
+      legs.push({
+        leg: L.key, label: L.label, overnight: L.night,
+        ride: { min: rideDn * 1440 }, base: { min: baseDn * 1440 },
+        sale: { min: Smin, shifted: mb.shifted, leapDerived: leap }
+      });
+      function add(id, starts, ends, conf, flags, extra) {
+        var e = { leg: L.key, id: id, label: LABEL[id], starts: uniqSorted(starts), ends: uniqSorted(ends), confirm: conf.slice(), flags: baseFlags.concat(flags || []), na: null, alt: null, source: SOURCE[id] };
+        if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) e[k] = extra[k];
+        if (leap) {
+          var keepStarts = id === "smartex" || id === "early";   /* 開始が1年前・3か月前基準のものは動かさない */
+          e.leapAlt = { starts: keepStarts ? e.starts.slice() : e.starts.map(function (m) { return m + 1440; }), ends: e.ends.map(function (m) { return m + 1440; }) };
+        }
+        events.push(e);
+        conf.forEach(function (c) { if (!has(confirmKeys, c)) confirmKeys.push(c); });
+        return e;
+      }
+
+      if (has(svc, "general")) add("general", [Smin], [], legConfirm);
+
+      if (has(svc, "jizen")) {
+        var ej = add("jizen", [dnWithTime(S - 7, 14, 0)], [dnWithTime(S, 9, 54)], legConfirm);
+        if (jr3) ej.na = "JR東海・JR四国・JR九州の区間を含む申込は、えきねっと事前受付の対象外です。日時は参考値です。";
+      }
+      if (has(svc, "e5489")) {
+        var conf5 = legConfirm.slice();
+        if (jr3) conf5.push("jr3-e5489");
+        add("e5489", [dnWithTime(S - 7, 5, 30)], [dnWithTime(S, 7, 59)], conf5, ["disagree-e5489"],
+          { alt: { starts: [], ends: [], text: "jr-group.jp：繁忙期のみ「1カ月と12日前から」" } });
+      }
+      if (has(svc, "jrkyushu")) {
+        add("jrkyushu", [dnWithTime(S - 7, 10, 0)], [dnWithTime(S, 9, 30)], legConfirm, ["disagree-jrkyushu"],
+          { alt: { starts: [dnWithTime(S - 7, 5, 30)], ends: [dnWithTime(S, 9, 54)], text: "jr-group.jp：5:30〜9:54" } });
+      }
+      if (has(svc, "smartex")) {
+        var yb = yearBefore(bc), cs = legConfirm.slice(), fl = [];
+        if (yb.length > 1) cs.push("smartex-229");
+        if (bc.m === 3 && bc.d === 29 && !leap) fl.push("smartex-329note");
+        add("smartex", yb.map(function (dn) { return dnWithTime(dn, 5, 30); }), [dnWithTime(S, 7, 30)], cs, fl);
+        add("smartex-lock", [dnWithTime(S, 7, 30)], [dnWithTime(S, 9, 59)], legConfirm);
+        add("smartex-fix", [dnWithTime(S, 8, 0)], [], legConfirm);
+      }
+      if (has(svc, "early")) {
+        var starts = threeMonthsBefore(bc).map(function (dn) { return dnWithTime(dn, 14, 0); });
+        var ends = uniqSorted([dnWithTime(S - 8, 23, 50), dnWithTime(monthBeforeCivil(bc) - 8, 23, 50)]);
+        var ce = legConfirm.slice();
+        if (starts.length > 1) ce.push("early-start");
+        if (ends.length > 1) ce.push("early-end");
+        var stoppedRide = rideDn >= stopDn;
+        var fe = [];
+        if (stoppedRide && now !== null) fe.push(now < resumeDn * 1440 ? "stopped-provisional" : "resume-passed");
+        var isStopped = stoppedRide && now !== null && now < resumeDn * 1440;
+        var ee = add("early", starts, ends, ce, fe, { stopped: isStopped });
+        if (!earlyTarget) ee.na = "早期予約の対象列車（はやぶさ・やまびこ・こまち・つばさ・とき・あさま）以外は対象外です。日時は参考値です。";
+        else add("early-seat", [dnWithTime(S, 8, 0)], [], legConfirm, fe, { stopped: isStopped });
+      }
+    });
+
+    events.forEach(function (e) { e.status = statusOf(e, now, !!e.stopped); });
+    events.sort(function (a, b) {
+      return (a.starts[0] - b.starts[0]) || (a.leg === b.leg ? 0 : a.leg === "out" ? -1 : 1) || (ID_ORDER.indexOf(a.id) - ID_ORDER.indexOf(b.id));
+    });
+    var pastRide = false;
+    if (now !== null) legs.forEach(function (l) { if (dayOf(l.ride.min) < dayOf(now)) pastRide = true; });
+    return {
+      ok: true, legs: legs, events: events, confirmKeys: confirmKeys, pastRide: pastRide,
+      sameDaySale: legs.length === 2 && legs[0].sale.min === legs[1].sale.min
+    };
+  }
+
+  /* ---------- 表示用の文 ---------- */
+  function joinCand(list, f) { return list.map(f).join(" または "); }
+  function statusLabel(e) {
+    var m = { before: "これから", open: e.id === "general" ? "発売中" : "受付中", after: "終了", stopped: "停止中", na: "対象外", check: "候補により異なる" };
+    return e.status ? m[e.status] : "";
+  }
+  function rangeText(e) {
+    var s = joinCand(e.starts, fmtJa);
+    if (!e.ends.length) return s + " から";
+    return s + " 〜 " + joinCand(e.ends, fmtJa);
+  }
+  function eventNotes(e) {
+    var out = [];
+    e.flags.forEach(function (f) { if (FLAG_TEXT[f]) out.push(FLAG_TEXT[f]); });
+    if (e.alt && e.alt.text && e.id === "jrkyushu") out.push("別の説（" + e.alt.text + "）：" + rangeText({ starts: e.alt.starts, ends: e.alt.ends }));
+    return out;
+  }
+
+  /** コピー用テキスト */
+  function buildText(r) {
+    var L = ["【新幹線・特急 予約開始日のまとめ】（日本時間）"];
+    r.legs.forEach(function (lg) {
+      L.push("");
+      L.push(lg.label + "（" + fmtDateJa(lg.ride.min) + "乗車）");
+      r.events.filter(function (e) { return e.leg === lg.leg; }).sort(function (a, b) { return a.starts[0] - b.starts[0]; }).forEach(function (e) {
+        if (e.na) { L.push("・" + e.label + "：対象外（" + e.na.replace(/日時は参考値です。$/, "") + "）"); return; }
+        var tail = "";
+        if (e.status === "stopped") tail += "【停止中・仮計算】";
+        if (e.confirm.length) tail += "【要確認】";
+        L.push("・" + e.label + "：" + rangeText(e) + tail);
+      });
+    });
+    L.push("");
+    if (r.sameDaySale) L.push("※往路と復路の指定券は同じ日（" + fmtDateJa(r.legs[0].sale.min) + "）10:00 に発売です。");
+    r.confirmKeys.forEach(function (k) { L.push("※要確認：" + CONFIRM[k].title + "（" + CONFIRM[k].links[0].url + "）"); });
+    L.push("※事前受付・事前申込は座席の確保が保証されません。最新の条件は各公式ページで確認してください。");
+    L.push("※nhonyx.com の計算結果です。");
+    return L.join("\n");
+  }
+
+  /* ---------- ICS ---------- */
+  function utf8len(ch) { var c = ch.codePointAt(0); return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; }
+  function fold(line) {
+    var out = [], cur = "", bytes = 0, limit = 75;
+    Array.from(line).forEach(function (ch) {
+      var b = utf8len(ch);
+      if (bytes + b > limit) { out.push(cur); cur = " "; bytes = 1; limit = 75; }
+      cur += ch; bytes += b;
+    });
+    out.push(cur);
+    return out.join("\r\n");
+  }
+  function esc(s) { return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n"); }
+  function icsLocal(min) {
+    var f = fmt(min); /* YYYY-MM-DD HH:MM */
+    return f.slice(0, 4) + f.slice(5, 7) + f.slice(8, 10) + "T" + f.slice(11, 13) + f.slice(14, 16) + "00";
+  }
+  function icsUtc(min) { return icsLocal(min - 540) + "Z"; }
+  function buildIcs(r, nowMin) {
+    var L = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//nhonyx.com//shinkansen-reservation-start-date-calculator//JA", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+      "X-WR-CALNAME:新幹線・特急 予約開始日", "X-WR-TIMEZONE:Asia/Tokyo",
+      "BEGIN:VTIMEZONE", "TZID:Asia/Tokyo", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0900", "TZOFFSETTO:+0900", "TZNAME:JST", "END:STANDARD", "END:VTIMEZONE"
+    ];
+    var stamp = icsUtc(nowMin || 0);
+    r.events.forEach(function (e) {
+      if (e.status === "na" || e.status === "after") return;
+      var legLabel = r.legs.filter(function (l) { return l.leg === e.leg; })[0].label;
+      var start = e.starts[0], end = e.ends.length ? e.ends[0] : start + 30;
+      var title = legLabel + " " + e.label + (e.status === "stopped" ? "（停止中・仮）" : "") + (e.confirm.length ? "（要確認）" : "");
+      var desc = [rangeText(e)];
+      if (e.status === "stopped") desc.push(FLAG_TEXT["stopped-provisional"]);
+      e.confirm.forEach(function (k) { desc.push("要確認：" + CONFIRM[k].title); });
+      eventNotes(e).forEach(function (n) { if (!(e.status === "stopped" && n === FLAG_TEXT["stopped-provisional"])) desc.push(n); });
+      desc.push("事前受付・事前申込は座席の確保が保証されません。最新の条件は公式ページで確認してください。");
+      desc.push("出典：" + e.source);
+      L.push("BEGIN:VEVENT", "UID:" + e.leg + "-" + e.id + "-" + icsLocal(start) + "@nhonyx.com", "DTSTAMP:" + stamp,
+        "DTSTART;TZID=Asia/Tokyo:" + icsLocal(start), "DTEND;TZID=Asia/Tokyo:" + icsLocal(end),
+        "SUMMARY:" + esc(title), "DESCRIPTION:" + esc(desc.join("\n")), "END:VEVENT");
+    });
+    L.push("END:VCALENDAR");
+    return L.map(fold).join("\r\n") + "\r\n";
+  }
+
+  return {
+    EARLY_RESUME_DEFAULT: EARLY_RESUME_DEFAULT, CONFIRM: CONFIRM, FLAG_TEXT: FLAG_TEXT, LABEL: LABEL, URL: URL_,
+    daysInMonth: daysInMonth, fmt: fmt, fmtJa: fmtJa, fmtDateJa: fmtDateJa, fmtTime: fmtTime, parseDT: parseDT, parseDate: parseDate,
+    weekday: weekday, dayOf: dayOf, civilFromDays: civilFromDays, daysFromCivil: daysFromCivil,
+    SHORT: { general: "一般発売", jizen: "えきねっと事前受付", early: "えきねっと早期予約", e5489: "e5489 事前申込", jrkyushu: "JR九州 事前受付", smartex: "スマートEX 1年前" },
+    calc: calc, rangeText: rangeText, statusLabel: statusLabel, eventNotes: eventNotes, buildText: buildText, buildIcs: buildIcs
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "shinkansen-reservation-start-date-calculator:v1"; /* localStorage のキーはツール名で始める */
+  var $ = function (id) { return document.getElementById(id); };
+  var SVC = ["general", "jizen", "early", "e5489", "jrkyushu", "smartex"];
+  var nowOverride = null;
+  var last = null;
+
+  function nowMin() {
+    if (nowOverride !== null) return nowOverride;
+    return Math.floor((Date.now() + 9 * 3600000) / 60000); /* 日本時間の分 */
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function dt(min) { return '<span class="dt">' + esc(C.fmtDateJa(min)) + " " + esc(C.fmtTime(min)) + "</span>"; }
+  function cands(list) {
+    return list.map(function (m, i) { return (i ? '<span class="or">または</span>' : "") + dt(m); }).join("");
+  }
+  function link(l) { return '<a href="' + esc(l.url) + '" target="_blank" rel="noopener">' + esc(l.label) + "</a>"; }
+
+  function readOpts() {
+    return {
+      out: $("out").value, ret: $("ret").value,
+      outOvernight: $("out-night").checked, retOvernight: $("ret-night").checked,
+      svc: SVC.filter(function (k) { return $("svc-" + k).checked; }),
+      jr3: $("jr3").checked, earlyTarget: $("early-target").checked, earlyResume: $("resume").value,
+      now: nowMin()
+    };
+  }
+
+  function showErr(field, r) {
+    var map = { out: ["out", "out-err"], ret: ["ret", "ret-err"], svc: [null, "svc-err"], resume: ["resume", "resume-err"] };
+    Object.keys(map).forEach(function (k) {
+      var inp = map[k][0] ? $(map[k][0]) : null, el = $(map[k][1]);
+      var bad = r && !r.ok && !r.empty && r.field === k;
+      el.textContent = bad ? r.error + r.fix : "";
+      el.hidden = !bad;
+      if (inp) { if (bad) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
+    });
+  }
+
+  function badges(e) {
+    var b = "";
+    if (e.status) b += '<span class="badge b-' + e.status + '">' + esc(C.statusLabel(e)) + "</span>";
+    if (e.confirm.length) b += '<span class="badge b-cf">要確認</span>';
+    if (e.flags.indexOf("disagree-jrkyushu") >= 0 || e.flags.indexOf("disagree-e5489") >= 0) b += '<span class="badge b-dis">公式で食い違い</span>';
+    return b;
+  }
+  function eventHtml(e, legLabel) {
+    var h = '<li class="ev s-' + (e.status || "none") + '"><div class="ev-head"><span class="tag">' + esc(legLabel) + '</span><span class="ev-name">' + esc(e.label) + "</span>" + badges(e) + "</div>";
+    if (e.na) {
+      h += '<div class="ln"><span class="lk">理由</span><span class="lv">' + esc(e.na.replace(/日時は参考値です。$/, "")) + "</span></div>";
+      h += '<div class="ln"><span class="lk">参考</span><span class="lv">' + cands(e.starts) + (e.ends.length ? '<span class="or">から</span>' + cands(e.ends) : "") + "</span></div>";
+    } else if (e.ends.length) {
+      h += '<div class="ln"><span class="lk">開始</span><span class="lv">' + cands(e.starts) + "</span></div>";
+      h += '<div class="ln"><span class="lk">締切</span><span class="lv">' + cands(e.ends) + "</span></div>";
+    } else {
+      h += '<div class="ln"><span class="lk">開始</span><span class="lv">' + cands(e.starts) + (e.id === "general" ? " から" : " 以降") + "</span></div>";
+    }
+    var notes = C.eventNotes(e);
+    if (notes.length) h += '<ul class="ev-notes">' + notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>";
+    h += '<a class="src" href="' + esc(e.source) + '" target="_blank" rel="noopener">公式ページで確認する</a></li>';
+    return h;
+  }
+
+  function short(min) {
+    var c = C.civilFromDays(C.dayOf(min));
+    return c.y + "/" + c.m + "/" + c.d + " " + C.fmtTime(min);
+  }
+  function cell(e) {
+    if (!e) return "—";
+    if (e.na) return "対象外";
+    function dts(list) { return list.map(function (m) { return '<span class="dt">' + short(m) + "</span>"; }).join('<span class="or">または</span>'); }
+    var s = '<div class="cl"><span class="ck">開始</span><span class="cv">' + dts(e.starts) + (e.ends.length ? "" : ' <span class="nw">から</span>') + "</span></div>";
+    if (e.ends.length) s += '<div class="cl"><span class="ck">締切</span><span class="cv">' + dts(e.ends) + "</span></div>";
+    return s + (e.status === "stopped" ? '<div class="cl"><span class="ck"></span>（停止中・仮）</div>' : "");
+  }
+  function tableHtml(r) {
+    var ids = ["general", "jizen", "early", "e5489", "jrkyushu", "smartex"];
+    var rows = "";
+    ids.forEach(function (id) {
+      var o = r.events.filter(function (e) { return e.leg === "out" && e.id === id; })[0];
+      if (!o) return;
+      var t = r.events.filter(function (e) { return e.leg === "ret" && e.id === id; })[0];
+      rows += '<tr><td class="svc">' + esc(C.SHORT[id]) + "</td><td>" + cell(o) + "</td>" + (r.legs.length > 1 ? "<td>" + cell(t) + "</td>" : "") + "</tr>";
+    });
+    return '<p class="scroll-hint">← 表は左右にスクロールできます（日時は日本時間）→</p><div class="tbl-wrap" tabindex="0" role="region" aria-label="往路と復路の一覧表（横にスクロールできます）"><table class="tb"><thead><tr><th>サービス</th><th>往路（開始〜締切）</th>' + (r.legs.length > 1 ? "<th>復路（開始〜締切）</th>" : "") + "</tr></thead><tbody>" + rows + "</tbody></table></div>";
+  }
+
+  var SVC_NOTES = {
+    general: ["発売は始発駅を発車する日の1か月前の10:00です。発売日は別に定められる場合があります（繁忙期ののぞみ全席指定の期間は、JR東海の公式ページで確認してください）。"],
+    jizen: ["座席の確保は保証されません。JR東海・JR四国・JR九州の区間を含む申込は対象外です。結果は発売日10:00以降に届きます。"],
+    early: ["対象列車・席数が限定で、1申込1列車・最大6名、支払いはクレジットカード等です。申込時は座席番号が未確定で、1か月前の8:00以降に順次確定します。"],
+    e5489: ["会員登録が必要です。申込数が一定数を超えると制限がある場合があります（上限は公式ページで確認）。7:59までの取消は手数料なし、8:00以降は取消できません。"],
+    jrkyushu: ["対象は決済予約（クレジットカード）のみです。九州ネット早特3などは対象外で、受付は成立を確約しません。"],
+    smartex: ["座席の指定はできません。特大荷物スペースつき座席が1年前予約の対象になるかは、公式ページに記載がなく要確認です。メンテナンス等で受付期間が変わることがあります。"]
+  };
+  var SVC_LINK = {
+    general: { label: "JRグループ きっぷの発売日", url: C.URL.hatsubaibi },
+    jizen: { label: "えきねっと 事前受付ガイド", url: C.URL.ekJizen },
+    early: { label: "えきねっと 早期予約ガイド", url: C.URL.ekEarly },
+    e5489: { label: "e5489 予約・購入", url: C.URL.e5489 },
+    jrkyushu: { label: "JR九州 インターネット列車予約 利用規約", url: C.URL.kyushu },
+    smartex: { label: "スマートEX 予約受付期間", url: C.URL.smartex }
+  };
+
+  function resultHtml(r) {
+    var h = '<p class="basis">状態の判定は ' + esc(C.fmtJa(nowMin())) + '（日本時間・この端末の時計）の時点です。</p>';
+    if (r.pastRide) h += '<div class="band" role="note"><h3>乗車日がすでに過ぎています</h3><p style="margin:0">過去の日付なので、受付中の行は出ません。これから乗る日を入れてください。</p></div>';
+    h += '<div class="sale-grid">';
+    r.legs.forEach(function (lg) {
+      h += '<div class="sale-card"><div class="sc-h">' + esc(lg.label) + "　" + '<span class="dt">' + esc(C.fmtDateJa(lg.ride.min)) + "</span> 乗車</div>" +
+        '<div class="sc-l">指定券の発売</div><div class="sc-v">' + dt(lg.sale.min) + "</div>";
+      if (lg.sale.shifted) h += '<p class="sc-n">前の月に同じ日がないため、発売日は当月1日です。</p>';
+      if (lg.sale.leapDerived) h += '<p class="sc-n">うるう年の3/29：2/29は規則文言からの導出です（要確認）。</p>';
+      if (lg.overnight) h += '<p class="sc-n">始発駅の発車日 ' + esc(C.fmtDateJa(lg.base.min)) + " を基準にしています。</p>";
+      h += "</div>";
+    });
+    h += "</div>";
+    if (r.sameDaySale) h += '<p class="same">往路と復路の指定券は、同じ日（' + esc(C.fmtDateJa(r.legs[0].sale.min)) + "）の10:00に発売です。10:00に往復分をまとめて押さえましょう。</p>";
+    if (r.confirmKeys.length) {
+      h += '<section class="band" aria-label="要確認"><h3>要確認（公式に記載がなく、断定できない点）</h3><ul>';
+      r.confirmKeys.forEach(function (k) {
+        var c = C.CONFIRM[k];
+        h += "<li><b>" + esc(c.title) + "</b>：" + esc(c.text) + "　確認先：" + c.links.map(link).join("、") + "</li>";
+      });
+      h += "</ul></section>";
+    }
+    h += '<div class="actions"><button type="button" class="btn pri" id="copy">結果をコピー</button><button type="button" class="btn" id="ics">カレンダーに保存（ICS）</button></div><p class="toast-msg" id="toast" hidden></p>';
+    h += '<h3 class="rs">時系列（開始の早い順）</h3><ol class="tline">';
+    r.events.forEach(function (e) { h += eventHtml(e, r.legs.filter(function (l) { return l.leg === e.leg; })[0].label); });
+    h += "</ol>";
+    h += '<details class="fold"><summary>往路・復路を並べた表で見る</summary>' + tableHtml(r) + "</details>";
+    var used = [];
+    r.events.forEach(function (e) { var k = e.id.indexOf("early") === 0 ? "early" : e.id.indexOf("smartex") === 0 ? "smartex" : e.id; if (used.indexOf(k) < 0) used.push(k); });
+    h += '<div class="svc-notes"><h3 class="rs">サービスごとの注意と公式ページ</h3>';
+    ["general", "jizen", "early", "e5489", "jrkyushu", "smartex"].forEach(function (k) {
+      if (used.indexOf(k) < 0) return;
+      h += "<h4>" + esc(C.LABEL[k]) + "</h4><ul>" + SVC_NOTES[k].map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "<li>" + link(SVC_LINK[k]) + "</li></ul>";
+    });
+    h += "</div>";
+    return h;
+  }
+
+  function wireButtons() {
+    var copyBtn = $("copy"), icsBtn = $("ics");
+    if (!copyBtn) return;
+    function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; setTimeout(function () { t.hidden = true; }, 2500); }
+    copyBtn.addEventListener("click", function () {
+      var text = C.buildText(last);
+      function done() { toast("コピーしました。メモやメッセージに貼り付けられます。"); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+      else fallback();
+    });
+    icsBtn.addEventListener("click", function () {
+      var blob = new Blob([C.buildIcs(last, nowMin())], { type: "text/calendar;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "shinkansen-yoyaku-kaishibi.ics";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      toast("カレンダーのファイルを保存しました。開くと予定に取り込めます。");
+    });
+  }
+
+  function save() {
+    try {
+      var v = { svc: {}, night: [$("out-night").checked, $("ret-night").checked], jr3: $("jr3").checked, et: $("early-target").checked, resume: $("resume").value };
+      SVC.forEach(function (k) { v.svc[k] = $("svc-" + k).checked; });
+      localStorage.setItem(STORE, JSON.stringify(v));
+    } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return;
+      SVC.forEach(function (k) { if (v.svc && typeof v.svc[k] === "boolean") $("svc-" + k).checked = v.svc[k]; });
+      if (v.night) { $("out-night").checked = !!v.night[0]; $("ret-night").checked = !!v.night[1]; }
+      $("jr3").checked = !!v.jr3; $("early-target").checked = v.et !== false;
+      if (typeof v.resume === "string") $("resume").value = v.resume;
+    } catch (e) {}
+  }
+
+  function render() {
+    var r = C.calc(readOpts());
+    showErr(null, r);
+    var box = $("results");
+    if (r.ok) {
+      last = r;
+      box.innerHTML = resultHtml(r);
+      wireButtons();
+    } else {
+      last = null;
+      box.innerHTML = '<p class="empty-hint">' + (r.empty ? "往路の乗車日を入れると、ここに結果が出ます。" : "入力を直すと、ここに結果が出ます。") + "</p>";
+    }
+    save();
+  }
+
+  ["out", "ret", "resume"].forEach(function (id) { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+  ["out-night", "ret-night", "jr3", "early-target"].concat(SVC.map(function (k) { return "svc-" + k; })).forEach(function (id) { $(id).addEventListener("change", render); });
+  /* 画面確認・テスト用：基準日時を固定する（例 window.__setNow("2026-12-31 12:00")。引数なしで現在時刻に戻す） */
+  window.__setNow = function (s) { nowOverride = s ? C.parseDT(s) : null; render(); };
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
