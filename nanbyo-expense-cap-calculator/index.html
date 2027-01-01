@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>指定難病 自己負担上限額の判定｜階層区分・軽症高額・按分（無料）</title>
+<meta name="description" content="指定難病の医療費助成の自己負担上限額を、所得割と本人年収から判定。階層区分・軽症高額該当・高額かつ長期・世帯按分・次の区分まであといくらを、12か月の医療費入力で一画面に表示します。">
+<link rel="canonical" href="https://nhonyx.com/nanbyo-expense-cap-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="指定難病 自己負担上限額の判定｜階層区分・軽症高額・按分（無料）">
+<meta property="og:description" content="指定難病の医療費助成の自己負担上限額を、所得割と本人年収から判定。階層区分・軽症高額該当・高額かつ長期・世帯按分・次の区分まであといくらを、12か月の医療費入力で一画面に表示します。">
+<meta property="og:url" content="https://nhonyx.com/nanbyo-expense-cap-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --ok-bg: #e6f4ea; --ok-line: #34a853;
+    --warn: #5c3800; --warn-bg: #fef3d0; --warn-line: #e8a200;
+    --none: #b3261e; --none-bg: #fdecea; --none-line: #d93025;
+    --neutral-bg: #eef0f3;
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1c3526; --ok-line: #3c8a55;
+      --warn: #fdd663; --warn-bg: #3a3017; --warn-line: #a87a10;
+      --none: #f28b82; --none-bg: #3b1f1e; --none-line: #b3463f;
+      --neutral-bg: #2a2f35;
+      --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h3 { font-size: 17px; line-height: 1.4; margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .card h3:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+  .field { margin-bottom: 14px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 52px; font-size: 16px;
+    background-image: var(--chev); background-repeat: no-repeat; background-position: right 20px center; background-size: 14px 9px;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); background: var(--err-bg); border-left: 4px solid var(--none-line); border-radius: 6px; padding: 8px 12px; font-size: 15px; font-weight: 600; margin: 8px 0 0; line-height: 1.6; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pair.wide { grid-template-columns: 1.3fr 1fr; }
+  .checks { display: grid; gap: 4px; margin-bottom: 10px; }
+  .chk { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 8px 0; font-weight: 400; margin: 0; cursor: pointer; line-height: 1.5; }
+  .chk input { width: 22px; height: 22px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+  .rowitem { margin-bottom: 12px; }
+  .rowline { display: flex; gap: 8px; align-items: stretch; }
+  .rowline input { flex: 1 1 auto; min-width: 0; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.small { font-size: 14px; padding: 6px 12px; flex: none; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+  .chip {
+    font: inherit; font-size: 14px; line-height: 1.3; min-height: 44px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--bg); color: var(--text); white-space: normal; text-align: center;
+  }
+  .sum { font-size: 15px; background: var(--neutral-bg); border-radius: 8px; padding: 8px 12px; margin: 6px 0 10px; }
+  details.fold { border: 1px solid var(--line); border-radius: 10px; padding: 0 14px; margin: 12px 0; background: var(--bg); }
+  details.fold summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; line-height: 1.4; list-style: none; }
+  details.fold summary::-webkit-details-marker { display: none; }
+  details.fold summary::before { content: ""; flex: none; width: 8px; height: 8px; border-right: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); transform: rotate(-45deg); margin: 0 4px 0 2px; transition: transform .15s; }
+  details.fold[open] > summary::before { transform: rotate(45deg); }
+  details.fold[open] { padding-bottom: 12px; }
+  .mgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 8px 0; }
+  .mgrid label { font-weight: 400; font-size: 14px; margin-bottom: 2px; color: var(--sub); }
+  .mgrid input { font-size: 16px; min-height: 44px; padding: 8px 12px; }
+  /* 結果 */
+  .result { margin-top: 14px; }
+  .verdict { padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .v-kicker { font-size: 14px; color: var(--sub); }
+  .v-tier { font-size: 24px; font-weight: 700; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .v-limit { display: flex; align-items: baseline; gap: 6px; flex-wrap: nowrap; margin-top: 2px; }
+  .v-limit .num { font-size: 40px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+  .v-limit .unit { font-size: 16px; white-space: nowrap; }
+  .v-sub { font-size: 15px; margin-top: 4px; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 600; line-height: 1.4; padding: 1px 10px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); white-space: nowrap; }
+  .nw { white-space: nowrap; }
+  .band { margin-top: 10px; padding: 12px 14px; border-radius: 10px; border-left: 5px solid var(--warn-line); background: var(--warn-bg); color: var(--warn); font-size: 15px; line-height: 1.65; }
+  .band b { display: block; margin-bottom: 2px; }
+  .band .contact { display: block; margin-top: 4px; font-size: 14px; }
+  .facts { margin: 12px 0 0; font-size: 15px; }
+  .facts div { display: flex; flex-wrap: wrap; gap: 2px 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .facts dt { color: var(--sub); flex: 0 0 9em; margin: 0; }
+  .facts dd { margin: 0; flex: 1 1 12em; min-width: 0; }
+  .next { margin-top: 10px; padding: 12px 14px; border-radius: 10px; background: var(--neutral-bg); font-size: 15px; line-height: 1.65; }
+  .next b { white-space: nowrap; }
+  .judge { margin-top: 12px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); }
+  .judge.yes { background: var(--ok-bg); border-color: var(--ok-line); }
+  .judge.no { background: var(--neutral-bg); }
+  .judge h4 { margin: 0 0 2px; font-size: 16px; }
+  .j-main { font-size: 20px; font-weight: 700; line-height: 1.4; }
+  .j-need { font-size: 15px; font-weight: 400; color: var(--sub); }
+  .yes .j-main { color: var(--ok); }
+  .j-sub { font-size: 14px; color: var(--sub); margin: 2px 0 8px; }
+  .dots { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 8px 0; }
+  .dots span { text-align: center; font-size: 13px; line-height: 1.2; padding: 6px 2px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--sub); white-space: nowrap; }
+  .dots span.on { background: var(--ok-line); border-color: var(--ok-line); color: #fff; font-weight: 700; }
+  .dots span.off { opacity: .45; }
+  .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .copyline { font-size: 14px; color: var(--sub); align-self: center; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .text th { background: var(--neutral-bg); }
+  .related-tools, .source-links { margin: 28px 0; }
+  .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .related-tools h3 { font-size: 17px; margin: 16px 0 4px; }
+  .related-tools ul, .source-links ul { padding-left: 1.3em; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (min-width: 600px) {
+    .mgrid { grid-template-columns: repeat(4, 1fr); }
+    .dots { grid-template-columns: repeat(12, 1fr); }
+  }
+  .tblhint { display: none; }
+  @media (max-width: 480px) {
+    .tblhint { display: block; }
+    .pair.stack { grid-template-columns: 1fr; }
+    .text .tbl { overflow-x: auto; }
+    .text .tbl table { min-width: 520px; }
+    .text .tbl th, .text .tbl td { word-break: keep-all; overflow-wrap: normal; }
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .v-limit .num { font-size: 36px; }
+    .facts dt { flex-basis: 100%; }
+    .text table { font-size: 14px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "指定難病 自己負担上限額の判定｜階層区分・軽症高額・按分（無料）",
+   "description": "指定難病の医療費助成の自己負担上限額を、所得割と本人年収から判定。階層区分・軽症高額該当・高額かつ長期・世帯按分・次の区分まであといくらを、12か月の医療費入力で一画面に表示します。",
+   "url": "https://nhonyx.com/nanbyo-expense-cap-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "指定難病の自己負担上限額はいくらですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "階層区分で決まり、月額0円から30,000円までです（生活保護0円、低所得Ⅰ2,500円、低所得Ⅱ5,000円、一般所得Ⅰ10,000円、一般所得Ⅱ20,000円、上位所得30,000円）。人工呼吸器等装着者は月1,000円です。高額かつ長期に当たると、一般所得Ⅰ5,000円、一般所得Ⅱ10,000円、上位所得20,000円になります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "軽症高額該当の33,330円ちょうどは数えますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "数えません。医療費の総額が33,330円を「超えた」月だけを数えるため、33,331円から1か月になります。申請月を含む12か月に3か月以上で、条件を満たす見込みです。入院時の食事療養の標準負担額は含めません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "高額かつ長期の条件は何ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "申請月を含む12か月に、医療費の総額が5万円を超えた月が6か月以上あることです。5万円ちょうどは数えません。小児慢性特定疾病の費用も、支給認定を受けた月以前の分は合算できます。低所得Ⅰ・Ⅱと生活保護は、もともとの上限額と同じです。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "同じ保険にほかの受給者がいると、上限額はどうなりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "世帯の上限額を按分します。本人の上限に、世帯で最も高い上限額を上限額の合計で割った率を掛け、10円未満を切り捨てます。按分には申請が必要で、相手の受給者の変更申請も必要です。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>指定難病 医療費助成の自己負担上限額 判定ツール</h1>
+  <p class="lead">所得割と本人年収から階層区分と月の上限額を出し、12か月の医療費で軽症高額・高額かつ長期の条件、世帯按分、次の区分まであといくらまで、入力するとすぐ表示します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">上限額を判定する</h2>
+
+    <h3>1. いつの医療か・いつ申請するか</h3>
+    <div class="field">
+      <span class="lab" id="lab-care">上限額を知りたい医療月</span>
+      <div class="pair" role="group" aria-labelledby="lab-care">
+        <select id="care-y" data-s="careY" data-err="err-care" aria-label="医療月の年"></select>
+        <select id="care-m" data-s="careM" data-err="err-care" aria-label="医療月の月"></select>
+      </div>
+      <p class="err" id="err-care" role="alert" hidden></p>
+      <p class="hint">医療を受ける月です。低所得の基準額と所得割の年度は、この月で決まります（申請月ではありません）。</p>
+    </div>
+    <div class="field">
+      <span class="lab" id="lab-apply">申請月（申請した・する月）</span>
+      <div class="pair" role="group" aria-labelledby="lab-apply">
+        <select id="apply-y" data-s="applyY" data-err="err-apply" aria-label="申請月の年"></select>
+        <select id="apply-m" data-s="applyM" data-err="err-apply" aria-label="申請月の月"></select>
+      </div>
+      <p class="err" id="err-apply" role="alert" hidden></p>
+      <p class="hint">軽症高額・高額かつ長期の「12か月」は、この月を含めて数えます。</p>
+    </div>
+
+    <h3>2. 生活保護・認定の有無</h3>
+    <div class="checks">
+      <label class="chk"><input type="checkbox" data-s="hogo"> 生活保護を受けている（被保護者等）</label>
+      <label class="chk"><input type="checkbox" data-s="vent"> 人工呼吸器等装着者として認定を受けている</label>
+      <label class="chk"><input type="checkbox" data-s="choki"> 高額かつ長期の認定をすでに受けている</label>
+    </div>
+
+    <h3>3. 医療保険と課税状況</h3>
+    <div class="field">
+      <label for="insurance">加入している医療保険</label>
+      <select id="insurance" data-s="insurance">
+        <option value="kokuho">国民健康保険</option>
+        <option value="koki">後期高齢者医療制度</option>
+        <option value="kigyo_honnin">会社の健康保険・本人</option>
+        <option value="kigyo_hifuyo">会社の健康保険・被扶養者</option>
+      </select>
+      <p class="hint" id="ins-hint"></p>
+    </div>
+    <div class="field">
+      <label for="tax">市町村民税の課税状況</label>
+      <select id="tax" data-s="tax">
+        <option value="shotokuwari">所得割が課税されている</option>
+        <option value="kintowari">均等割のみ課税</option>
+        <option value="hikazei">非課税（均等割も所得割もなし）</option>
+      </select>
+      <p class="hint" id="tax-hint"></p>
+    </div>
+
+    <div id="box-shotoku">
+      <div class="field">
+        <label for="shitei">お住まいは指定都市ですか</label>
+        <select id="shitei" data-s="shitei">
+          <option value="no">指定都市ではない</option>
+          <option value="known">指定都市・6%換算後の額が分かる</option>
+          <option value="estimate">指定都市・換算後の額が不明</option>
+        </select>
+        <p class="hint" id="shitei-hint"></p>
+      </div>
+      <div id="members"></div>
+      <div class="tools" style="margin-top:0" id="member-tools"><button type="button" class="btn small" id="add-member">世帯員を追加</button></div>
+      <label class="chk"><input type="checkbox" data-s="unknown"> 所得割額が確認できない人がいる（上位所得として扱われます）</label>
+      <div class="field">
+        <label for="ded">税額控除（住宅ローン・寄附金など）</label>
+        <select id="ded" data-s="ded" data-err="err-ded">
+          <option value="unknown">あるか・どの額か分からない</option>
+          <option value="none">受けていない</option>
+          <option value="before">受けている・入力額は控除前</option>
+          <option value="after">受けている・入力額は控除後</option>
+        </select>
+        <p class="hint">課税証明書の所得割額が、税額控除の前か後かは公式資料で確認できていません。分かる範囲で選ぶと、区分が変わり得るときに知らせます。</p>
+      </div>
+      <div class="field" id="box-ded-amount" hidden>
+        <label for="ded-amount">税額控除の合計額（円・分かれば）</label>
+        <input id="ded-amount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：5000" data-s="dedAmount" data-err="err-ded">
+        <p class="err" id="err-ded" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div id="box-hikazei" hidden>
+      <div class="field">
+        <label for="inc-shotoku">合計所得金額（公的年金等の所得を除く・円）</label>
+        <input id="inc-shotoku" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" data-s="incShotoku" data-err="err-inc">
+        <p class="hint">0円を下回るときは0円として足します。</p>
+      </div>
+      <div class="field">
+        <label for="inc-nenkin">公的年金等の収入金額（円）</label>
+        <input id="inc-nenkin" type="text" inputmode="numeric" autocomplete="off" placeholder="例：800000" data-s="incNenkin" data-err="err-inc">
+      </div>
+      <div class="field">
+        <label for="inc-shogai">障害年金・遺族年金など非課税の給付（円）</label>
+        <input id="inc-shogai" type="text" inputmode="numeric" autocomplete="off" placeholder="例：0" data-s="incShogai" data-err="err-inc">
+        <p class="err" id="err-inc" role="alert" hidden></p>
+      </div>
+      <p class="sum" id="nenshu-sum" aria-live="polite"></p>
+      <details class="fold">
+        <summary>低所得Ⅰの基準額を手入力で上書き</summary>
+        <div class="field" style="margin-top:8px">
+          <label for="thr">低所得Ⅰの本人年収の基準額（円）</label>
+          <input id="thr" type="text" inputmode="numeric" autocomplete="off" placeholder="例：842100" data-s="thr" data-err="err-thr">
+          <p class="err" id="err-thr" role="alert" hidden></p>
+          <p class="hint">空欄なら医療月に合わせた基準額（800,000円／809,000円／826,500円）を使います。</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="result" id="res-tier" aria-live="polite">
+      <p class="hint" id="tier-empty">所得割の額（または本人年収）を入力すると、階層区分と上限月額が出ます。</p>
+    </div>
+    <p class="err" id="err-tier" role="alert" hidden></p>
+    <div class="tools">
+      <button type="button" class="btn" id="copy" disabled>結果をコピー</button>
+      <span class="copyline" id="copy-msg" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-months">
+    <h2 id="h-months" class="visually-hidden">12か月の医療費から判定する</h2>
+    <h3>4. 12か月の医療費（軽症高額・高額かつ長期）</h3>
+    <p class="hint" style="margin-top:0">申請月を含む12か月分の、指定難病に係る医療費の総額（10割・円）を入れます。入院時の食事療養の額は含めないか、下の欄に入れてください。医療費が無い月は空欄のままで構いません。</p>
+    <div class="pair stack" style="margin-top:12px">
+      <div class="field">
+        <span class="lab" id="lab-onset">発症月（任意）</span>
+        <div class="pair" role="group" aria-labelledby="lab-onset">
+          <select id="onset-y" data-s="onsetY" data-err="err-onset" aria-label="発症月の年"></select>
+          <select id="onset-m" data-s="onsetM" data-err="err-onset" aria-label="発症月の月"></select>
+        </div>
+        <p class="err" id="err-onset" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <span class="lab" id="lab-cert">支給認定を受けた月（任意）</span>
+        <div class="pair" role="group" aria-labelledby="lab-cert">
+          <select id="cert-y" data-s="certY" data-err="err-cert" aria-label="支給認定月の年"></select>
+          <select id="cert-m" data-s="certM" data-err="err-cert" aria-label="支給認定月の月"></select>
+        </div>
+        <p class="err" id="err-cert" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="mgrid" id="grid-months" role="group" aria-label="月ごとの医療費総額（円）"></div>
+    <p class="err" id="err-months" role="alert" hidden></p>
+    <details class="fold">
+      <summary>入院時の食事療養・生活療養の標準負担額がある月</summary>
+      <p class="hint">上の総額に食事療養の額が含まれているときだけ、その額を入れます（上の額から差し引いて数えます）。</p>
+      <div class="mgrid" id="grid-meals"></div>
+    </details>
+    <details class="fold">
+      <summary>小児慢性特定疾病（小慢）の医療費がある月</summary>
+      <p class="hint">小慢から指定難病に移った人の「高額かつ長期」では、支給認定を受けた月以前の小慢の医療費も合算できます。</p>
+      <div class="mgrid" id="grid-sho"></div>
+    </details>
+    <label class="chk"><input type="checkbox" data-s="applyDay1"> 申請日が1日（適用開始の扱いを確認したいとき）</label>
+    <div class="result" id="res-judge" aria-live="polite">
+      <p class="hint" id="judge-empty">医療費を入れると、軽症高額と高額かつ長期の該当月数が出ます。</p>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h-share">
+    <h2 id="h-share" class="visually-hidden">世帯按分を計算する</h2>
+    <h3>5. 同じ保険に他の受給者がいる（世帯按分）</h3>
+    <p class="hint" style="margin-top:0">同じ医療保険で、ほかに指定難病の受給者や小児慢性特定疾病の受給者がいるとき、その人の上限月額を入れます。小慢の上限額は、お住まいの自治体の上限額表で確認してください。</p>
+    <div class="chips" id="chips" role="group" aria-label="よくある上限額から追加"></div>
+    <div id="others"></div>
+    <div class="tools" style="margin-top:0"><button type="button" class="btn small" id="add-other">受給者を追加</button></div>
+    <div class="result" id="res-share" aria-live="polite">
+      <p class="hint" id="share-empty">上限額を入れると、按分後のあなたの上限月額が出ます。</p>
+    </div>
+    <details class="fold">
+      <summary>制度の注記（有効期間・さかのぼり・対象外の費用）</summary>
+      <ul class="hint" style="padding-left:1.2em">
+        <li>認定の有効期間は原則1年以内で、更新の申請が必要です。</li>
+        <li>助成は、重症度分類を満たすと指定医が診断した日（軽症高額は基準を満たした日の翌日）から。申請日からさかのぼれるのは原則1か月、やむを得ない理由があれば最長3か月です。</li>
+        <li>上限額の対象外：入院時の食事療養・生活療養の標準負担額、差額ベッドなど保険外の費用、認定疾病と関係のない医療、指定医療機関以外、通所介護・訪問介護などです。</li>
+        <li>上限額は外来・入院の区別なく、複数の指定医療機関・薬局・訪問看護の負担を合算して管理します。</li>
+        <li>合算の対象になる介護保険サービスは、訪問看護・訪問リハビリテーション・居宅療養管理指導・介護医療院サービスなどです（廃止された介護療養型医療施設は、一覧に含めていません）。</li>
+        <li>助成の対象外（軽症で軽症高額に当たらない）でも、診断基準を満たせば指定難病登録者証が交付されます。</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「医療月」と「申請月」を選びます。医療月は、上限額を知りたい月です。</li>
+      <li>医療保険と課税状況を選び、所得割額を入れます。国民健康保険・後期高齢者医療は、同じ世帯で同じ保険に入っている人の分を、世帯員ごとに入れて合算します。会社の健康保険は、本人（被扶養者なら被保険者）の分だけです。世帯が非課税なら、本人年収の内訳を入れます。</li>
+      <li>12か月の医療費を入れると、軽症高額と高額かつ長期の該当月数が出ます。同じ保険にほかの受給者がいれば、その上限額を入れると按分後の上限が出ます。</li>
+    </ol>
+    <p>例：国民健康保険で、同じ世帯の3人の所得割額が23,000円・41,000円・19,000円なら、合算は83,000円で「一般所得Ⅱ」、上限は月20,000円です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>難病の患者に対する医療等に関する法律の施行令に沿って、次のように求めます。</p>
+    <p class="hint tblhint">表は左右にスクロールできます（スマホ）。</p>
+    <div class="tbl" tabindex="0" role="region" aria-label="階層区分の表（横にスクロールできます）">
+    <table>
+      <thead><tr><th>階層区分</th><th>判定の基準</th><th>上限月額（一般）</th><th>高額かつ長期</th></tr></thead>
+      <tbody>
+        <tr><td>生活保護</td><td>被保護者等</td><td>0円</td><td>0円</td></tr>
+        <tr><td>低所得Ⅰ</td><td>世帯非課税・本人年収が基準額以下</td><td>2,500円</td><td>2,500円</td></tr>
+        <tr><td>低所得Ⅱ</td><td>世帯非課税・本人年収が基準額を超える</td><td>5,000円</td><td>5,000円</td></tr>
+        <tr><td>一般所得Ⅰ</td><td>所得割が71,000円未満（均等割のみ課税を含む）</td><td>10,000円</td><td>5,000円</td></tr>
+        <tr><td>一般所得Ⅱ</td><td>所得割が71,000円以上251,000円未満</td><td>20,000円</td><td>10,000円</td></tr>
+        <tr><td>上位所得</td><td>所得割が251,000円以上</td><td>30,000円</td><td>20,000円</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>人工呼吸器等装着者は、所得にかかわらず月1,000円です（生活保護が優先で0円）。患者負担は2割で、医療保険で1割の人は1割のままです。</p>
+    <ul>
+      <li><strong>低所得の基準額</strong>：医療月で切り替わり、2025年6月まで80万円、2025年7月〜2026年6月は80万9,000円、2026年7月以後は82万6,500円（以下がⅠ）です。本人年収は、合計所得（年金所得を除く）＋公的年金等の収入＋障害年金などの非課税給付です。</li>
+      <li><strong>所得割の年度</strong>：医療月が7〜12月なら当年度（前年の所得）、1〜6月なら前年度（前々年の所得）です。</li>
+      <li><strong>軽症高額</strong>：申請月を含む12か月に、医療費の総額が33,330円を超えた月が3か月以上あること。33,330円ちょうどは数えません。</li>
+      <li><strong>高額かつ長期</strong>：申請月を含む12か月に、5万円を超えた月が6か月以上あること。5万円ちょうどは数えません。</li>
+      <li><strong>世帯按分</strong>：各人の上限＝本人の上限×（世帯で最も高い上限÷上限の合計）。10円未満は切り捨てます。</li>
+    </ul>
+    <p>計算例：一般所得Ⅱ（20,000円）の本人と、同じ保険の小児慢性特定疾病の受給者（10,000円）なら、本人は 20,000×20,000÷30,000＝13,333円→13,330円、相手は 10,000×20,000÷30,000＝6,666円→6,660円です。軽症高額は、申請2026年12月に33,331円の月が3回あれば3か月で、条件を満たす見込みです。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は目安です。認定や上限額は、都道府県・指定都市が決めます。軽症高額・高額かつ長期は申請と認定が必要です。</li>
+      <li>所得割が税額控除の前か後か、指定都市の6%換算の具体的な式は、公式資料で確認できていません。そのため黄色の「要確認」で知らせ、断定しません。確認先は、お住まいの都道府県・指定都市の難病担当窓口（保健所など）と、受給者証・決定通知です。</li>
+      <li>2027年7月以降の低所得Ⅰの基準額は改定が予定されていますが、政令は未改正のため、現在の826,500円で仮計算します。改定後は手入力で上書きできます。</li>
+      <li>高額かつ長期・世帯按分の適用開始は、原則として申請月の翌月です。申請日が1日のときの扱いは自治体で異なります。</li>
+      <li>人工呼吸器等の該当は、臨床調査個人票などで判断されます。NPPV・CPAPなどの扱いは、窓口と指定医に確認してください。在宅酸素療法は対象外です。</li>
+      <li>18歳未満の患者は、保護者の所得・収入で判定します。住民票が同じ世帯でも、加入している医療保険が違えば別に扱います。</li>
+      <li>入力した内容は、この端末のブラウザの中だけで計算し、外部に送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>指定難病の自己負担上限額はいくらですか？</h3>
+    <p>階層区分で決まり、月額0円から30,000円までです（生活保護0円、低所得Ⅰ2,500円、低所得Ⅱ5,000円、一般所得Ⅰ10,000円、一般所得Ⅱ20,000円、上位所得30,000円）。人工呼吸器等装着者は月1,000円です。高額かつ長期に当たると、一般所得Ⅰ5,000円、一般所得Ⅱ10,000円、上位所得20,000円になります。</p>
+    <h3>軽症高額該当の33,330円ちょうどは数えますか？</h3>
+    <p>数えません。医療費の総額が33,330円を「超えた」月だけを数えるため、33,331円から1か月になります。申請月を含む12か月に3か月以上で、条件を満たす見込みです。入院時の食事療養の標準負担額は含めません。</p>
+    <h3>高額かつ長期の条件は何ですか？</h3>
+    <p>申請月を含む12か月に、医療費の総額が5万円を超えた月が6か月以上あることです。5万円ちょうどは数えません。小児慢性特定疾病の費用も、支給認定を受けた月以前の分は合算できます。低所得Ⅰ・Ⅱと生活保護は、もともとの上限額と同じです。</p>
+    <h3>同じ保険にほかの受給者がいると、上限額はどうなりますか？</h3>
+    <p>世帯の上限額を按分します。本人の上限に、世帯で最も高い上限額を上限額の合計で割った率を掛け、10円未満を切り捨てます。按分には申請が必要で、相手の受給者の変更申請も必要です。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「年金・給付金・手当」の分野で、あわせて確認されることの多い判定ツールです。カテゴリ全体の一覧は<a href="/category-benefits/">年金・給付金・手当カテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/national-health-insurance-reduction-calculator/">国民健康保険 軽減判定</a>：国民健康保険の7割・5割・2割軽減に当たるかを、世帯員ごとの所得から判定します。同じ世帯の所得を合算して区分を決める点が、このツールの所得割の合算と共通です。</li>
+      <li><a href="/care-insurance-copay-ratio-calculator/">介護保険 負担割合 判定</a>：介護保険の負担割合（1〜3割）を年金収入・所得から判定し、次のラインまであといくらかも表示します。</li>
+      <li><a href="/disability-pension-premium-requirement-calculator/">障害年金 納付要件判定</a>：障害年金の納付要件（3分の2・直近1年特例）を生年月日・初診日・月数から判定します。難病で障害年金を検討するときの確認に。</li>
+      <li><a href="/special-child-rearing-allowance-income-limit-calculator/">特別児童扶養手当 所得制限</a>：特別児童扶養手当の所得制限を、本人・配偶者・扶養義務者を1人ずつ判定します。小児慢性特定疾病や障害のある子の世帯の確認に。</li>
+      <li><a href="/national-pension-exemption-calculator/">国民年金 免除 年収いくらまで</a>：国民年金保険料の免除・納付猶予・学生納付特例を、前年所得と扶養から判定し、次の段階まであと所得いくらかを逆算します。</li>
+    </ul>
+    <h3>関連する解説記事</h3>
+    <ul>
+      <li><a href="/guides/guide-benefit-income-thresholds/">年金・給付金の「境目」の読み方｜所得制限・支給停止ラインとの付き合い方</a></li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/426CO0000000358" rel="noopener" target="_blank">e-Gov 難病の患者に対する医療等に関する法律施行令（1条・2条）</a></li>
+      <li><a href="https://www.nanbyou.or.jp/entry/5460" rel="noopener" target="_blank">難病情報センター 指定難病患者への医療費助成制度のご案内</a></li>
+      <li><a href="https://www.mhlw.go.jp/content/10905000/001572527.pdf" rel="noopener" target="_blank">厚生労働省 軽症高額該当について（参考資料）</a></li>
+      <li><a href="https://www.mhlw.go.jp/file/06-Seisakujouhou-10900000-Kenkoukyoku/0000086092.pdf" rel="noopener" target="_blank">厚生労働省 難病の医療費助成制度の説明資料（自己負担上限額表）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var CONTACT = "お住まいの都道府県・指定都市の難病担当窓口（保健所など）";
+  /* 低所得Ⅰの本人年収の基準額（医療月で切替。新しい順）。将来値は FUTURE_FROM 以降に仮計算の印を付ける */
+  var THRESHOLD_TABLE = [
+    { from: "2026-07", value: 826500 },
+    { from: "2025-07", value: 809000 },
+    { from: "0000-01", value: 800000 }
+  ];
+  var FUTURE_FROM = "2027-07";
+  /* [一般, 高額かつ長期] */
+  var LIMITS = { hogo: [0, 0], low1: [2500, 2500], low2: [5000, 5000], gen1: [10000, 5000], gen2: [20000, 10000], high: [30000, 20000] };
+  var LABELS = { hogo: "生活保護（被保護者等）", vent: "人工呼吸器等装着者", low1: "低所得Ⅰ", low2: "低所得Ⅱ", gen1: "一般所得Ⅰ", gen2: "一般所得Ⅱ", high: "上位所得" };
+  var MIN_MONTH = "2015-01", MAX_MONTH = "2099-12";
+  var MAX_YEN = 9999999999;
+  var KEISHO_OVER = 33330, CHOKI_OVER = 50000, ESTIMATE_MARGIN = 0.2;
+
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  function formatNumber(v) {
+    return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 });
+  }
+  function fail(error, fix, field) {
+    var r = { ok: false, error: error, fix: fix };
+    if (field) r.field = field;
+    return r;
+  }
+  function withField(r, field) {
+    var o = {};
+    for (var k in r) o[k] = r[k];
+    o.field = field;
+    return o;
+  }
+
+  /** 円の整数を読み取る（空は empty） */
+  function parseYen(s, o) {
+    o = o || {};
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return fail("数として読み取れません。", "数字で入力してください（例：71000）。");
+    var v = Number(t);
+    if (Math.floor(v) !== v) return fail("小数は使えません。", "円単位の整数で入力してください。");
+    if (v < 0 && !o.allowNeg) return fail("マイナスの数は使えません。", "0以上の数で入力してください。");
+    var max = o.max === undefined ? MAX_YEN : o.max;
+    if (v > max) return fail("大きすぎます。", formatNumber(max) + "円以下で入力してください。");
+    return { ok: true, value: v };
+  }
+
+  /** 月を読み取る（YYYY-MM）。「2026年8月」「2026/8」「202608」も可 */
+  function parseMonth(s) {
+    var t = String(s == null ? "" : s);
+    if (t.normalize) t = t.normalize("NFKC");
+    t = t.replace(/\s/g, "");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})(?:年|[-\/.])?(\d{1,2})月?$/.exec(t);
+    if (!m) return fail("月を読み取れません。", "「2026-08」のように、年と月で入力してください。");
+    var y = +m[1], mo = +m[2];
+    if (mo < 1 || mo > 12) return fail("月は1〜12で指定してください。", "月を選び直してください。");
+    var ym = y + "-" + (mo < 10 ? "0" : "") + mo;
+    if (ym < MIN_MONTH || ym > MAX_MONTH) return fail("2015年1月〜2099年12月の範囲で指定してください。", "難病法による助成は2015年1月に始まりました。範囲内の月を選び直してください。");
+    return { ok: true, month: ym };
+  }
+  function addMonths(ym, k) {
+    var y = +ym.slice(0, 4), mo = +ym.slice(5, 7);
+    var idx = y * 12 + (mo - 1) + k;
+    var ny = Math.floor(idx / 12), nm = idx - ny * 12 + 1;
+    return ny + "-" + (nm < 10 ? "0" : "") + nm;
+  }
+  function monthLabel(ym) {
+    return +ym.slice(0, 4) + "年" + +ym.slice(5, 7) + "月";
+  }
+
+  function thresholdFor(month, overrideValue) {
+    var base = 0;
+    for (var i = 0; i < THRESHOLD_TABLE.length; i++) {
+      if (month >= THRESHOLD_TABLE[i].from) { base = THRESHOLD_TABLE[i].value; break; }
+    }
+    if (overrideValue !== undefined && overrideValue !== null) return { value: overrideValue, provisional: false, overridden: true };
+    return { value: base, provisional: month >= FUTURE_FROM, overridden: false };
+  }
+
+  function classify(s) {
+    return s < 71000 ? "gen1" : s < 251000 ? "gen2" : "high";
+  }
+  function tierInfo(key, sum, choki) {
+    return { key: key, label: LABELS[key], sum: sum, limit: LIMITS[key][0], limitChoki: LIMITS[key][1], limitCurrent: LIMITS[key][choki ? 1 : 0] };
+  }
+  function flag(id, title, text) {
+    return { id: id, title: title, text: text, contact: CONTACT };
+  }
+
+  /** 所得ベースで見た階層区分（生活保護・人工呼吸器等は含まない） */
+  function baseTier(i, month) {
+    var tax = i.tax || "shotokuwari";
+    var flags = [];
+    if (tax === "hikazei") {
+      var inc = i.income || {};
+      var a = parseYen(inc.shotoku, { allowNeg: true });
+      if (!a.ok && !a.empty) return withField(a, "income");
+      var b = parseYen(inc.nenkin);
+      if (!b.ok && !b.empty) return withField(b, "income");
+      var c = parseYen(inc.shogai);
+      if (!c.ok && !c.empty) return withField(c, "income");
+      var honnin = Math.max(0, a.ok ? a.value : 0) + (b.ok ? b.value : 0) + (c.ok ? c.value : 0);
+      var ov;
+      if (i.thresholdOverride !== undefined && String(i.thresholdOverride).trim() !== "") {
+        var o = parseYen(i.thresholdOverride);
+        if (!o.ok) return withField(o, "thresholdOverride");
+        ov = o.value;
+      }
+      var thr = thresholdFor(month, ov);
+      if (thr.provisional) {
+        flags.push(flag("future", "将来値：2027年7月以降の低所得Ⅰの基準額", "令和9年7月からの改定が予定されていますが、政令は未改正のため、現在の826,500円で仮計算しています。改定後の額は「基準額を手入力で上書き」で入力できます。"));
+      }
+      return { ok: true, key: honnin <= thr.value ? "low1" : "low2", sum: null, estimate: false, honnin: honnin, threshold: thr, flags: flags, alt: null };
+    }
+    if (tax === "kintowari") {
+      return { ok: true, key: "gen1", sum: 0, estimate: false, honnin: null, threshold: null, flags: flags, alt: null };
+    }
+    if (tax !== "shotokuwari") return fail("課税状況を選んでください。", "「所得割が課税されている」「均等割のみ課税」「非課税」から選びます。", "tax");
+    if (i.unknownIncome) {
+      return { ok: true, key: "high", sum: null, estimate: false, honnin: null, threshold: null, flags: flags, alt: null };
+    }
+    var ins = i.insurance || "kokuho";
+    if (ins !== "kokuho" && ins !== "koki" && ins !== "kigyo_honnin" && ins !== "kigyo_hifuyo") return fail("医療保険の種類を選んでください。", "国民健康保険・後期高齢者医療・会社の健康保険から選びます。", "insurance");
+    var members = i.members || [];
+    var sum0 = 0, n = 0;
+    for (var k = 0; k < members.length; k++) {
+      var mb = members[k] || {};
+      var use = ins === "kigyo_honnin" ? mb.who === "patient" : ins === "kigyo_hifuyo" ? mb.who === "insured" : true;
+      if (!use) continue;
+      var p = parseYen(mb.amount);
+      if (p.empty) continue;
+      if (!p.ok) return withField(p, "member-" + k);
+      sum0 += p.value;
+      n++;
+    }
+    if (n === 0) return { ok: false, empty: true };
+    var shitei = i.shitei || "no";
+    if (shitei !== "no" && shitei !== "known" && shitei !== "estimate") return fail("指定都市の選択が正しくありません。", "選択肢から選び直してください。", "shitei");
+    var estimate = shitei === "estimate";
+    var S = estimate ? Math.floor(sum0 * 3 / 4) : sum0;
+    var key = classify(S);
+
+    if (estimate) {
+      var lo = Math.floor(S * (1 - ESTIMATE_MARGIN)), hi = Math.ceil(S * (1 + ESTIMATE_MARGIN));
+      if (classify(lo) !== classify(hi)) {
+        flags.push(flag("shitei", "要確認：指定都市の6%換算（目安）", "換算後の額が分からないため、課税証明書の所得割額×3/4で仮に計算した目安です。実際の換算式は公開されておらず、この額の前後（約±20%）に区分の境目（71,000円・251,000円）があるため、区分が変わる可能性があります。受給者証・決定通知の額で確かめてください。"));
+      } else {
+        flags.push(flag("shitei", "要確認：指定都市の6%換算（目安）", "換算後の額が分からないため、課税証明書の所得割額×3/4で仮に計算した目安です。実際の換算式は公開されていません。この額の前後（約±20%）では区分は変わらない見込みですが、確定ではありません。受給者証・決定通知の額で確かめてください。"));
+      }
+    }
+
+    var ded = i.ded || "none";
+    var alt = null;
+    if (ded === "before" || ded === "after") {
+      var dp = parseYen(i.dedAmount);
+      if (!dp.ok && !dp.empty) return withField(dp, "dedAmount");
+      if (dp.ok) {
+        var D = estimate ? Math.floor(dp.value * 3 / 4) : dp.value;
+        var altS = ded === "before" ? Math.max(0, S - D) : S + D;
+        var altKey = classify(altS);
+        if (altKey !== key) {
+          alt = tierInfo(altKey, altS, !!i.chokiCertified);
+          alt.basis = ded === "before" ? "after" : "before";
+          flags.push(flag("ded", "要確認：税額控除の扱い", "所得割額が税額控除（住宅ローン控除・寄附金控除など）の前の額か後の額かは、公式資料で確認できていません。入力した額と、控除の前後を入れ替えた額とで区分が分かれるため、両方を示しています。"));
+        }
+      } else if (ded === "before" ? key !== "gen1" : key !== "high") {
+        flags.push(flag("ded", "要確認：税額控除の扱い", ded === "before"
+          ? "入力した額が控除前の額だと、控除の額しだいでは、下の区分になる可能性があります。控除の合計額が分かれば入力してください。"
+          : "入力した額が控除後の額だと、控除前の額では上の区分になる可能性があります。控除の合計額が分かれば入力してください。"));
+      }
+    } else if (ded === "unknown") {
+      flags.push(flag("ded", "要確認：税額控除の扱い", "所得割額が税額控除（住宅ローン控除・寄附金控除など）の前の額か後の額かは、公式資料で確認できていません。控除を受けている場合は、区分が変わる可能性があります。受けていなければ、上の欄を「受けていない」にしてください。"));
+    }
+    return { ok: true, key: key, sum: S, rawSum: sum0, estimate: estimate, honnin: null, threshold: null, flags: flags, alt: alt };
+  }
+
+  /** 階層区分と上限月額 */
+  function judgeTier(i) {
+    i = i || {};
+    var cm = parseMonth(i.careMonth);
+    if (!cm.ok) return cm.empty ? cm : withField(cm, "careMonth");
+    var month = cm.month, y = +month.slice(0, 4), mo = +month.slice(5, 7);
+    var choki = !!i.chokiCertified;
+    var out = {
+      ok: true, careMonth: month, fiscalYear: mo >= 7 ? y : y - 1, incomeYear: mo >= 7 ? y - 1 : y - 2,
+      chokiCertified: choki, estimate: false, sumIncome: null, rawSum: null, honninNenshu: null, threshold: null,
+      alt: null, flags: [], baseKey: null, key: null, label: "", limit: 0, limitChoki: 0, limitCurrent: 0, tax: i.tax || "shotokuwari"
+    };
+    function set(key) {
+      out.key = key;
+      out.label = LABELS[key];
+      if (key === "vent") { out.limit = out.limitChoki = out.limitCurrent = 1000; return; }
+      out.limit = LIMITS[key][0];
+      out.limitChoki = LIMITS[key][1];
+      out.limitCurrent = LIMITS[key][choki ? 1 : 0];
+    }
+    if (i.hogo) {
+      out.baseKey = "hogo";
+      set("hogo");
+      return out;
+    }
+    var b = baseTier(i, month);
+    if (!b.ok && !b.empty) return b;
+    if (!b.ok && !i.ventilator) return b;
+    if (b.ok) {
+      out.estimate = b.estimate;
+      out.sumIncome = b.sum;
+      out.rawSum = b.rawSum === undefined ? null : b.rawSum;
+      out.honninNenshu = b.honnin;
+      out.threshold = b.threshold;
+    }
+    if (i.ventilator) {
+      out.baseKey = b.ok ? b.key : null;
+      set("vent");
+      out.flags.push(flag("vent", "要確認：人工呼吸器等の該当", "人工呼吸器等装着者の認定は、常時の装着と日常生活の著しい制限を、臨床調査個人票などで都道府県・指定都市が判断します。NPPV・CPAPなどの機器の扱いは、窓口と指定医で確認してください。在宅酸素療法・ペースメーカーは対象外です。"));
+      return out;
+    }
+    out.baseKey = b.key;
+    set(b.key);
+    out.alt = b.alt;
+    out.flags = b.flags;
+    return out;
+  }
+
+  /** 世帯按分（令1条2項）。10円未満切り捨て */
+  function apportion(myLimit, others) {
+    others = others || [];
+    if (!others.length) return { ok: true, applied: false, mine: myLimit, others: [], maxLimit: myLimit, sumLimit: myLimit };
+    var all = [myLimit].concat(others);
+    var max = Math.max.apply(null, all);
+    var sum = all.reduce(function (a, b) { return a + b; }, 0);
+    function part(x) {
+      if (sum === 0) return 0;
+      var num = x * max, den = sum * 10;
+      return ((num - (num % den)) / den) * 10;
+    }
+    return { ok: true, applied: true, mine: part(myLimit), others: others.map(part), maxLimit: max, sumLimit: sum };
+  }
+
+  function judgeShare(i, tier) {
+    if (!tier || !tier.ok) return { ok: false, empty: true };
+    var list = (i && i.othersLimits) || [];
+    var others = [];
+    for (var k = 0; k < list.length; k++) {
+      var p = parseYen(list[k], { max: 30000 });
+      if (p.empty) continue;
+      if (!p.ok) return withField(p, "others-" + k);
+      others.push(p.value);
+    }
+    return apportion(tier.limitCurrent, others);
+  }
+
+  /** 次の（下の）階層区分まであといくら */
+  function nextTier(tier) {
+    if (!tier || !tier.ok) return { none: true, reason: "" };
+    var choki = !!tier.chokiCertified;
+    if (tier.key === "hogo" || tier.key === "vent") return { none: true, reason: "この区分は所得では変わらないため、逆算しません。" };
+    if (tier.key === "gen1") return { none: true, reason: "一般所得Ⅰより下の区分は、所得割の額ではなく、世帯全員が非課税かどうかで決まるため、金額では逆算できません。" };
+    if (tier.key === "low1") return { none: true, reason: "これより下の区分（生活保護を除く）はありません。" };
+    if (tier.key === "low2") {
+      return { none: false, to: "low1", toLabel: LABELS.low1, need: tier.honninNenshu - tier.threshold.value, newLimit: LIMITS.low1[choki ? 1 : 0], basis: "nenshu", estimate: false };
+    }
+    if (tier.sumIncome === null) return { none: true, reason: "所得割額が確認できない人がいる場合は、逆算しません。" };
+    if (tier.key === "gen2") return { none: false, to: "gen1", toLabel: LABELS.gen1, need: tier.sumIncome - 70999, newLimit: LIMITS.gen1[choki ? 1 : 0], basis: "shotoku", estimate: tier.estimate };
+    return { none: false, to: "gen2", toLabel: LABELS.gen2, need: tier.sumIncome - 250999, newLimit: LIMITS.gen2[choki ? 1 : 0], basis: "shotoku", estimate: tier.estimate };
+  }
+
+  /** 月ごとの金額を読む */
+  function readAmounts(map, kind, list) {
+    var vals = {}, entered = false;
+    for (var k = 0; k < list.length; k++) {
+      var m = list[k];
+      var p = parseYen(map ? map[m] : "");
+      if (p.empty) { vals[m] = 0; continue; }
+      if (!p.ok) return { ok: false, error: monthLabel(m) + "：" + p.error, fix: p.fix, field: "m|" + kind + "|" + m };
+      entered = true;
+      vals[m] = p.value;
+    }
+    return { ok: true, vals: vals, entered: entered };
+  }
+  function windowList(from, to) {
+    var list = [], m = from;
+    while (m <= to) { list.push(m); m = addMonths(m, 1); }
+    return list;
+  }
+
+  /** 軽症高額（令2条）：33,330円を超えた月が3か月以上 */
+  function judgeKeisho(i) {
+    i = i || {};
+    var ap = parseMonth(i.applyMonth);
+    if (!ap.ok) return ap.empty ? ap : withField(ap, "applyMonth");
+    var from = addMonths(ap.month, -11);
+    var on = parseMonth(i.onsetMonth);
+    if (!on.ok && !on.empty) return withField(on, "onsetMonth");
+    if (on.ok) {
+      if (on.month > ap.month) return fail("発症月が申請月より後になっています。", "発症月は申請月以前の月にしてください。", "onsetMonth");
+      if (on.month > from) from = on.month;
+    }
+    var list = windowList(from, ap.month);
+    var tot = readAmounts(i.months, "months", list);
+    if (!tot.ok) return tot;
+    var meal = readAmounts(i.meals, "meals", list);
+    if (!meal.ok) return meal;
+    if (!tot.entered) return { ok: false, empty: true };
+    var rows = [], count = 0;
+    for (var k = 0; k < list.length; k++) {
+      var m = list[k], t = tot.vals[m], ml = meal.vals[m];
+      if (ml > t) return fail(monthLabel(m) + "：食事療養の額が医療費の総額より大きくなっています。", "総額には食事療養の額も含めて入力してください。", "m|meals|" + m);
+      var amount = t - ml, counted = amount > KEISHO_OVER;
+      if (counted) count++;
+      rows.push({ month: m, amount: amount, counted: counted });
+    }
+    return { ok: true, count: count, need: 3, eligible: count >= 3, shortBy: Math.max(0, 3 - count), windowFrom: from, windowTo: ap.month, months: rows };
+  }
+
+  /** 高額かつ長期（告示246）：50,000円を超えた月が6か月以上 */
+  function judgeChoki(i) {
+    i = i || {};
+    var ap = parseMonth(i.applyMonth);
+    if (!ap.ok) return ap.empty ? ap : withField(ap, "applyMonth");
+    var from = addMonths(ap.month, -11);
+    var ce = parseMonth(i.certMonth);
+    if (!ce.ok && !ce.empty) return withField(ce, "certMonth");
+    if (ce.ok && ce.month > ap.month) return fail("支給認定月が申請月より後になっています。", "支給認定月は申請月以前の月にしてください。", "certMonth");
+    var cert = ce.ok ? ce.month : "";
+    var list = windowList(from, ap.month);
+    var tot = readAmounts(i.months, "months", list);
+    if (!tot.ok) return tot;
+    var meal = readAmounts(i.meals, "meals", list);
+    if (!meal.ok) return meal;
+    var sho = readAmounts(i.shoman, "shoman", list);
+    if (!sho.ok) return sho;
+    if (!tot.entered && !sho.entered) return { ok: false, empty: true };
+    var rows = [], count = 0;
+    for (var k = 0; k < list.length; k++) {
+      var m = list[k];
+      if (meal.vals[m] > tot.vals[m]) return fail(monthLabel(m) + "：食事療養の額が医療費の総額より大きくなっています。", "総額には食事療養の額も含めて入力してください。", "m|meals|" + m);
+      var nan = (!cert || m >= cert) ? tot.vals[m] - meal.vals[m] : 0;
+      var sm = (cert && m <= cert) ? sho.vals[m] : 0;
+      var sum = nan + sm, counted = sum > CHOKI_OVER;
+      if (counted) count++;
+      rows.push({ month: m, nan: nan, sho: sm, amount: sum, counted: counted });
+    }
+    var flags = [];
+    if (!cert) {
+      flags.push(flag("cert", "支給認定月が未入力です", "認定を受ける前の月も数えています。小児慢性特定疾病の費用は、認定月が分からないため数えていません。支給認定を受けた月を選ぶと、より正確に数えます。"));
+    }
+    var startMonth = addMonths(ap.month, 1), startAlt = i.applyDay1 ? ap.month : null;
+    if (i.applyDay1) {
+      flags.push(flag("start", "要確認：適用開始の月", "適用開始は原則として申請月の翌月（" + monthLabel(startMonth) + "）です。申請日が1日のとき、その月（" + monthLabel(ap.month) + "）から適用する自治体もあります。"));
+    }
+    return {
+      ok: true, count: count, need: 6, eligible: count >= 6, shortBy: Math.max(0, 6 - count), windowFrom: from, windowTo: ap.month,
+      months: rows, certMissing: !cert, startMonth: startMonth, startMonthAlt: startAlt, flags: flags
+    };
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, formatNumber: formatNumber, parseYen: parseYen, parseMonth: parseMonth, addMonths: addMonths,
+    monthLabel: monthLabel, thresholdFor: thresholdFor, judgeTier: judgeTier, judgeKeisho: judgeKeisho, judgeChoki: judgeChoki,
+    apportion: apportion, judgeShare: judgeShare, nextTier: nextTier, LABELS: LABELS, LIMITS: LIMITS, CONTACT: CONTACT
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "nanbyo-expense-cap-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = C.formatNumber;
+  var now = new Date();
+  var curYM = now.getFullYear() + "-" + (now.getMonth() + 1 < 10 ? "0" : "") + (now.getMonth() + 1);
+
+  var S = {
+    careY: String(now.getFullYear()), careM: String(now.getMonth() + 1), applyY: String(now.getFullYear()), applyM: String(now.getMonth() + 1),
+    hogo: false, vent: false, choki: false, insurance: "kokuho", tax: "shotokuwari", shitei: "no", members: [""], unknown: false,
+    ded: "unknown", dedAmount: "", incShotoku: "", incNenkin: "", incShogai: "", thr: "",
+    onsetY: "", onsetM: "", certY: "", certM: "", applyDay1: false, months: {}, meals: {}, shoman: {}, others: []
+  };
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ym(y, m) { return y && m ? y + "-" + (+m < 10 ? "0" : "") + +m : ""; }
+
+  /* ---------- 年・月の選択肢 ---------- */
+  function fillYear(sel, blank) {
+    var h = blank ? '<option value="">未入力</option>' : "";
+    for (var y = 2015; y <= 2040; y++) h += '<option value="' + y + '">' + y + "年</option>";
+    sel.innerHTML = h;
+  }
+  function fillMonth(sel, blank) {
+    var h = blank ? '<option value="">未入力</option>' : "";
+    for (var m = 1; m <= 12; m++) h += '<option value="' + m + '">' + m + "月</option>";
+    sel.innerHTML = h;
+  }
+  ["care-y", "apply-y"].forEach(function (id) { fillYear($(id), false); });
+  ["onset-y", "cert-y"].forEach(function (id) { fillYear($(id), true); });
+  ["care-m", "apply-m"].forEach(function (id) { fillMonth($(id), false); });
+  ["onset-m", "cert-m"].forEach(function (id) { fillMonth($(id), true); });
+
+  /* ---------- 保存・復元 ---------- */
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && typeof v === "object") {
+        for (var k in S) if (Object.prototype.hasOwnProperty.call(v, k) && typeof v[k] === typeof S[k]) S[k] = v[k];
+        if (!Array.isArray(S.members) || !S.members.length) S.members = [""];
+        if (!Array.isArray(S.others)) S.others = [];
+      }
+    } catch (e) {}
+  }
+  function pushToInputs() {
+    var els = document.querySelectorAll("[data-s]");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], k = el.getAttribute("data-s");
+      if (el.type === "checkbox") el.checked = !!S[k];
+      else el.value = S[k];
+    }
+  }
+
+  /* ---------- 行・グリッドの組み立て ---------- */
+  var multi = function () { return S.insurance === "kokuho" || S.insurance === "koki"; };
+
+  function buildMembers() {
+    var box = $("members"), h = "", rows = multi() ? S.members : [S.members[0] || ""];
+    var base = S.shitei === "known" ? "6%換算後の所得割額" : S.shitei === "estimate" ? "課税証明書の所得割額" : "所得割額";
+    for (var i = 0; i < rows.length; i++) {
+      var label;
+      if (multi()) label = (i === 0 ? "患者本人の" : "同じ世帯・同じ保険の家族" + i + "の") + base + "（円）";
+      else label = (S.insurance === "kigyo_hifuyo" ? "被保険者（加入者本人）の" : "本人の") + base + "（円）";
+      h += '<div class="rowitem"><label for="mem-' + i + '">' + label + '</label><div class="rowline">' +
+        '<input id="mem-' + i + '" type="text" inputmode="numeric" autocomplete="off" placeholder="例：70000" data-mem="' + i + '" data-err="err-mem-' + i + '" value="' + esc(rows[i] || "") + '">';
+      if (multi() && rows.length > 1) h += '<button type="button" class="btn small" data-del-mem="' + i + '" aria-label="世帯員' + (i + 1) + 'を削除">削除</button>';
+      h += '</div><p class="err" id="err-mem-' + i + '" role="alert" hidden></p></div>';
+    }
+    box.innerHTML = h;
+    $("member-tools").hidden = !multi();
+  }
+  function buildOthers() {
+    var box = $("others"), h = "";
+    for (var i = 0; i < S.others.length; i++) {
+      h += '<div class="rowitem"><label for="oth-' + i + '">他の受給者' + (i + 1) + 'の上限月額（円）</label><div class="rowline">' +
+        '<input id="oth-' + i + '" type="text" inputmode="numeric" autocomplete="off" placeholder="例：10000" data-oth="' + i + '" data-err="err-oth-' + i + '" value="' + esc(S.others[i]) + '">' +
+        '<button type="button" class="btn small" data-del-oth="' + i + '" aria-label="他の受給者' + (i + 1) + 'を削除">削除</button></div>' +
+        '<p class="err" id="err-oth-' + i + '" role="alert" hidden></p></div>';
+    }
+    box.innerHTML = h;
+  }
+  function buildGrid(id, kind) {
+    var ap = C.parseMonth(ym(S.applyY, S.applyM));
+    var box = $(id);
+    if (!ap.ok) { box.innerHTML = ""; return; }
+    var h = "";
+    for (var k = 11; k >= 0; k--) {
+      var m = C.addMonths(ap.month, -k), gid = "g-" + kind + "-" + m;
+      h += '<div><label for="' + gid + '">' + C.monthLabel(m) + '</label><input id="' + gid + '" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-kind="' + kind + '" data-month="' + m + '" value="' + esc((S[kind] || {})[m] || "") + '"></div>';
+    }
+    box.innerHTML = h;
+  }
+  function buildGrids() {
+    buildGrid("grid-months", "months");
+    buildGrid("grid-meals", "meals");
+    buildGrid("grid-sho", "shoman");
+  }
+  function buildChips() {
+    var vals = [1000, 2500, 5000, 10000, 20000, 30000], h = "";
+    vals.forEach(function (v) { h += '<button type="button" class="chip" data-chip="' + v + '" aria-label="上限' + fmt(v) + '円の受給者を追加">＋' + fmt(v) + "円</button>"; });
+    $("chips").innerHTML = h;
+  }
+
+  /* ---------- 入力の集め方 ---------- */
+  function collectTier() {
+    var members = [];
+    if (S.insurance === "kigyo_honnin") members = [{ who: "patient", amount: S.members[0] || "" }];
+    else if (S.insurance === "kigyo_hifuyo") members = [{ who: "insured", amount: S.members[0] || "" }];
+    else members = S.members.map(function (a) { return { who: "other", amount: a }; });
+    return {
+      careMonth: ym(S.careY, S.careM), hogo: S.hogo, ventilator: S.vent, chokiCertified: S.choki, insurance: S.insurance, tax: S.tax,
+      shitei: S.shitei, members: members, unknownIncome: S.unknown, ded: S.ded, dedAmount: S.dedAmount,
+      income: { shotoku: S.incShotoku, nenkin: S.incNenkin, shogai: S.incShogai }, thresholdOverride: S.thr
+    };
+  }
+  function collectJudge() {
+    return { applyMonth: ym(S.applyY, S.applyM), onsetMonth: ym(S.onsetY, S.onsetM), certMonth: ym(S.certY, S.certM), months: S.months, meals: S.meals, shoman: S.shoman, applyDay1: S.applyDay1 };
+  }
+
+  /* ---------- 赤字（入力欄のすぐ下） ---------- */
+  function clearErrors() {
+    var es = document.querySelectorAll(".err");
+    for (var i = 0; i < es.length; i++) { es[i].hidden = true; es[i].textContent = ""; }
+    var bad = document.querySelectorAll('[aria-invalid="true"]');
+    for (var j = 0; j < bad.length; j++) bad[j].removeAttribute("aria-invalid");
+  }
+  function errId(field) {
+    if (!field) return "err-tier";
+    if (field === "careMonth") return "err-care";
+    if (field === "applyMonth") return "err-apply";
+    if (field === "onsetMonth") return "err-onset";
+    if (field === "certMonth") return "err-cert";
+    if (field === "thresholdOverride") return "err-thr";
+    if (field === "income") return "err-inc";
+    if (field === "dedAmount") return "err-ded";
+    if (field.indexOf("m|") === 0) return "err-months";
+    if (field.indexOf("member-") === 0) return "err-mem-" + field.slice(7);
+    if (field.indexOf("others-") === 0) return "err-oth-" + field.slice(7);
+    return "err-tier";
+  }
+  function showErr(r) {
+    if (!r || r.ok || r.empty) return;
+    var id = errId(r.field), el = $(id) || $("err-tier");
+    if (!$(id)) id = "err-tier";
+    el.textContent = r.error + (r.fix || "");
+    el.hidden = false;
+    var ins = document.querySelectorAll('[data-err="' + id + '"]');
+    for (var i = 0; i < ins.length; i++) ins[i].setAttribute("aria-invalid", "true");
+    if (r.field && r.field.indexOf("m|") === 0) {
+      var p = r.field.split("|"), t = document.querySelector('[data-kind="' + p[1] + '"][data-month="' + p[2] + '"]');
+      if (t) t.setAttribute("aria-invalid", "true");
+    }
+  }
+
+  /* ---------- 結果の組み立て ---------- */
+  function bands(flags) {
+    var h = "";
+    (flags || []).forEach(function (f) {
+      h += '<div class="band" role="note"><b>' + esc(f.title) + "</b>" + esc(f.text) + (f.contact ? '<span class="contact">確認先：' + esc(C.CONTACT) + "</span>" : "") + "</div>";
+    });
+    return h;
+  }
+  function yen(n) { return fmt(n) + "円"; }
+  function nw(s) { return '<span class="nw">' + s + "</span>"; }
+
+  function tierHtml(tr, nx) {
+    var h = '<div class="verdict">';
+    h += '<div class="v-kicker">' + C.monthLabel(tr.careMonth) + "の医療に適用される階層区分</div>";
+    h += '<div class="v-tier">' + esc(tr.label) + (tr.estimate ? '<span class="badge">目安</span>' : "") + "</div>";
+    h += '<div class="v-limit"><span class="num">' + fmt(tr.limitCurrent) + '</span><span class="unit">円／月が上限</span></div>';
+    if (tr.key !== "hogo" && tr.key !== "vent" && tr.limit !== tr.limitChoki) {
+      h += '<div class="v-sub">' + (tr.chokiCertified ? "高額かつ長期の認定を反映した額です（認定がない場合は" + yen(tr.limit) + "／月）" : "高額かつ長期が認められると " + yen(tr.limitChoki) + "／月（申請が必要）") + "</div>";
+    }
+    if (tr.key === "vent" && tr.baseKey) h += '<div class="v-sub">所得による区分は' + esc(C.LABELS[tr.baseKey]) + "ですが、人工呼吸器等装着者は所得にかかわらず1,000円です。</div>";
+    h += "</div>";
+    if (tr.alt) {
+      h += '<div class="band" role="note"><b>控除の前後で区分が分かれます</b>入力した額（' + yen(tr.sumIncome) + "）では" + nw("【" + esc(tr.label) + "・" + yen(tr.limitCurrent) + "／月】") + "、控除の前後を入れ替えた額（" + yen(tr.alt.sum) + "）では" + nw("【" + esc(tr.alt.label) + "・" + yen(tr.alt.limitCurrent) + "／月】") + "です。</div>";
+    }
+    h += bands(tr.flags);
+    h += '<dl class="facts">';
+    if (tr.tax === "hikazei") h += "<div><dt>適用する年</dt><dd>" + nw(tr.incomeYear + "年の収入") + "で判定します</dd></div>";
+    else h += "<div><dt>適用する年度</dt><dd>" + nw(tr.fiscalYear + "年度（令和" + (tr.fiscalYear - 2018) + "年度）の所得割") + "・" + nw(tr.incomeYear + "年の収入") + "</dd></div>";
+    if (tr.baseKey && tr.key !== "hogo") {
+      if (tr.tax === "hikazei" && tr.honninNenshu !== null) {
+        h += "<div><dt>本人年収</dt><dd>" + yen(tr.honninNenshu) + "（基準額 " + yen(tr.threshold.value) + (tr.threshold.overridden ? "・手入力" : tr.threshold.provisional ? "・仮計算" : "") + "）</dd></div>";
+      } else if (tr.sumIncome !== null) {
+        h += "<div><dt>合算した所得割</dt><dd>" + yen(tr.sumIncome) + (tr.estimate ? "（課税証明書の額 " + yen(tr.rawSum) + "×3/4の目安）" : "") + "</dd></div>";
+      } else if (tr.tax === "shotokuwari") {
+        h += "<div><dt>所得割</dt><dd>確認できない人がいるため上位所得として扱っています</dd></div>";
+      }
+    }
+    h += "</dl>";
+    if (nx && !nx.none) {
+      h += '<div class="next">次の区分（' + nw(esc(nx.toLabel) + "・" + yen(nx.newLimit) + "／月") + "）まで、" + (nx.basis === "nenshu" ? "本人年収があと " : "合算した所得割があと ") + "<b>" + yen(nx.need) + "</b> 下がる必要があります" + (nx.estimate ? "（目安）" : "") + "。</div>";
+    } else if (nx && nx.reason) {
+      h += '<div class="next">' + esc(nx.reason) + "</div>";
+    }
+    return h;
+  }
+
+  function dotsHtml(rows) {
+    var h = '<div class="dots" aria-hidden="true">';
+    rows.forEach(function (r) { h += '<span class="' + (r.counted ? "on" : "off") + '">' + +r.month.slice(5) + "月</span>"; });
+    return h + "</div>";
+  }
+  function judgeHtml(kind, r, tr) {
+    var isK = kind === "k";
+    var h = '<div class="judge ' + (r.eligible ? "yes" : "no") + '"><h4>' + (isK ? "軽症高額該当" : "高額かつ長期") + "</h4>";
+    h += '<div class="j-main">' + nw(r.count + "か月") + ' <span class="j-need">' + nw("条件は" + r.need + "か月以上") + "</span></div>";
+    h += '<div class="j-sub">' + (isK ? "33,330円を超えた月・" : "50,000円を超えた月・") + "対象期間 " + C.monthLabel(r.windowFrom) + "〜" + C.monthLabel(r.windowTo) + "</div>";
+    h += dotsHtml(r.months);
+    h += "<div>" + (r.eligible ? "<b>条件を満たす見込みです。</b>" : "<b>まだ条件を満たしません。</b>あと" + r.shortBy + "か月分です。") + "認定は申請のうえ、都道府県・指定都市が判断します。</div>";
+    if (!isK && r.eligible && tr && tr.ok && !tr.chokiCertified && tr.limit !== tr.limitChoki) {
+      h += '<div style="margin-top:6px">認められると、上限は ' + yen(tr.limitChoki) + "／月になる見込みです。適用開始は原則 " + C.monthLabel(r.startMonth) + "からです。</div>";
+    } else if (!isK && r.eligible && tr && tr.ok && tr.limit === tr.limitChoki) {
+      h += '<div style="margin-top:6px">この区分は高額かつ長期でも上限額が変わりません。</div>';
+    }
+    if (isK) h += '<div class="hint">助成の開始は、基準を満たした日の翌日からです（申請日からさかのぼれるのは原則1か月）。</div>';
+    h += "</div>";
+    return h;
+  }
+
+  function shareHtml(sh, tr) {
+    var h = '<div class="verdict"><div class="v-kicker">世帯按分後の、あなたの上限月額</div>';
+    h += '<div class="v-limit"><span class="num">' + fmt(sh.mine) + '</span><span class="unit">円／月</span></div>';
+    h += '<div class="v-sub">按分前の上限 ' + nw(yen(tr.limitCurrent)) + " × " + nw("（最も高い上限 " + yen(sh.maxLimit)) + " ÷ " + nw("上限の合計 " + yen(sh.sumLimit) + "）") + '</div><div class="v-sub">10円未満は切り捨てます。</div></div>';
+    h += '<dl class="facts">';
+    sh.others.forEach(function (o, i) { h += "<div><dt>他の受給者" + (i + 1) + "</dt><dd>" + yen(o) + "／月</dd></div>"; });
+    h += "</dl>";
+    h += '<div class="band" role="note"><b>要確認：適用開始の月</b>按分は申請が必要で、相手の受給者の変更申請も必要です。適用は原則として申請月の翌月です。申請日が1日のときの扱いは自治体で異なります。<span class="contact">確認先：' + esc(C.CONTACT) + "</span></div>";
+    return h;
+  }
+
+  /* ---------- 画面の更新 ---------- */
+  var lastText = "";
+  function render() {
+    clearErrors();
+    $("box-shotoku").hidden = S.tax !== "shotokuwari";
+    $("box-hikazei").hidden = S.tax !== "hikazei";
+    $("box-ded-amount").hidden = !(S.tax === "shotokuwari" && (S.ded === "before" || S.ded === "after"));
+    var insHint = { kokuho: "同じ世帯で国保に入っている全員（患者を含む）の所得割を合算します。", koki: "同じ世帯で後期高齢者医療に入っている全員（患者を含む）の所得割を合算します。", kigyo_honnin: "患者本人の所得割だけを使います。", kigyo_hifuyo: "被保険者（加入者本人）の所得割だけを使います。患者本人の分は合算しません。" };
+    $("ins-hint").textContent = insHint[S.insurance] || "";
+    $("tax-hint").textContent = S.tax === "kintowari" ? "所得割が0円でも、均等割が課税されていれば「非課税」ではなく、一般所得Ⅰです。" : S.tax === "hikazei" ? "世帯の全員が、均等割も所得割も課税されていない場合です。" : "課税証明書（住民税）の所得割額を入れます。";
+    $("shitei-hint").textContent = S.shitei === "estimate" ? "課税証明書の額を入れてください。×3/4で仮に換算し、「目安」として表示します。" : S.shitei === "known" ? "受給者証・決定通知などにある、6%で算定した所得割額を入れてください。" : "指定都市は、難病の判定で所得割を6%の税率に換算した額を使います。";
+    $("add-member").disabled = S.members.length >= 10;
+
+    var nsum = $("nenshu-sum");
+    var inc = [C.parseYen(S.incShotoku, { allowNeg: true }), C.parseYen(S.incNenkin), C.parseYen(S.incShogai)];
+    if (S.tax === "hikazei") {
+      var okAll = inc.every(function (p) { return p.ok || p.empty; });
+      var tot = okAll ? Math.max(0, inc[0].ok ? inc[0].value : 0) + (inc[1].ok ? inc[1].value : 0) + (inc[2].ok ? inc[2].value : 0) : null;
+      nsum.textContent = tot === null ? "本人年収の合計：入力を確かめてください" : "本人年収の合計：" + yen(tot);
+    }
+
+    var tr = C.judgeTier(collectTier());
+    var nx = C.nextTier(tr);
+    var resTier = $("res-tier"), copyBtn = $("copy");
+    var lines = [];
+    if (tr.ok) {
+      resTier.innerHTML = tierHtml(tr, nx);
+      copyBtn.disabled = false;
+      lines.push("【指定難病 医療費助成】" + C.monthLabel(tr.careMonth) + "の医療：" + tr.label + (tr.estimate ? "（目安）" : "") + "・上限 " + yen(tr.limitCurrent) + "／月");
+      if (tr.key !== "hogo" && tr.key !== "vent" && tr.limit !== tr.limitChoki) lines.push("高額かつ長期が認められた場合：" + yen(tr.limitChoki) + "／月");
+      tr.flags.forEach(function (f) { lines.push("※要確認：" + f.title.replace(/^(要確認|将来値)：/, "")); });
+    } else {
+      resTier.innerHTML = '<p class="hint" id="tier-empty">所得割の額（または本人年収）を入力すると、階層区分と上限月額が出ます。</p>';
+      copyBtn.disabled = true;
+      showErr(tr);
+    }
+
+    /* 12か月 */
+    var k = C.judgeKeisho(collectJudge()), ch = C.judgeChoki(collectJudge());
+    var rj = $("res-judge");
+    if (!k.ok && !k.empty) { showErr(k); rj.innerHTML = ""; }
+    else if (!ch.ok && !ch.empty) { showErr(ch); rj.innerHTML = ""; }
+    else if (k.ok && ch.ok) {
+      rj.innerHTML = judgeHtml("k", k, tr) + judgeHtml("c", ch, tr) + bands(ch.flags);
+      lines.push("軽症高額：" + k.count + "か月（" + (k.eligible ? "条件を満たす見込み" : "条件未達") + "）／高額かつ長期：" + ch.count + "か月（" + (ch.eligible ? "条件を満たす見込み" : "条件未達") + "）");
+    } else {
+      rj.innerHTML = '<p class="hint" id="judge-empty">医療費を入れると、軽症高額と高額かつ長期の該当月数が出ます。</p>';
+    }
+
+    /* 世帯按分 */
+    var rs = $("res-share");
+    var sh = C.judgeShare({ othersLimits: S.others }, tr);
+    if (sh.ok && sh.applied) {
+      rs.innerHTML = shareHtml(sh, tr);
+      lines.push("世帯按分後の上限：" + yen(sh.mine) + "／月");
+    } else {
+      if (!sh.ok && !sh.empty) showErr(sh);
+      rs.innerHTML = '<p class="hint" id="share-empty">上限額を入れると、按分後のあなたの上限月額が出ます。</p>';
+    }
+    lastText = lines.length ? lines.join("\n") + "\n（目安です。認定・上限額は都道府県・指定都市が決めます）" : "";
+    save();
+  }
+
+  /* ---------- イベント ---------- */
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (el.hasAttribute("data-s")) {
+      var k = el.getAttribute("data-s");
+      S[k] = el.type === "checkbox" ? el.checked : el.value;
+      if (k === "insurance" || k === "shitei") buildMembers();
+      if (k === "applyY" || k === "applyM") buildGrids();
+    } else if (el.hasAttribute("data-mem")) {
+      S.members[+el.getAttribute("data-mem")] = el.value;
+    } else if (el.hasAttribute("data-oth")) {
+      S.others[+el.getAttribute("data-oth")] = el.value;
+    } else if (el.hasAttribute("data-kind")) {
+      S[el.getAttribute("data-kind")][el.getAttribute("data-month")] = el.value;
+    } else return;
+    render();
+  });
+  document.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.tagName === "SELECT" || el.type === "checkbox") {
+      if (!el.hasAttribute("data-s")) return;
+      var k = el.getAttribute("data-s");
+      S[k] = el.type === "checkbox" ? el.checked : el.value;
+      if (k === "insurance" || k === "shitei") buildMembers();
+      if (k === "applyY" || k === "applyM") buildGrids();
+      render();
+    }
+  });
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest ? e.target.closest("button") : null;
+    if (!el) return;
+    if (el.id === "add-member") { S.members.push(""); buildMembers(); render(); var ni = $("mem-" + (S.members.length - 1)); if (ni) ni.focus(); return; }
+    if (el.hasAttribute("data-del-mem")) { S.members.splice(+el.getAttribute("data-del-mem"), 1); buildMembers(); render(); return; }
+    if (el.id === "add-other") { S.others.push(""); buildOthers(); render(); var no = $("oth-" + (S.others.length - 1)); if (no) no.focus(); return; }
+    if (el.hasAttribute("data-del-oth")) { S.others.splice(+el.getAttribute("data-del-oth"), 1); buildOthers(); render(); return; }
+    if (el.hasAttribute("data-chip")) { S.others.push(el.getAttribute("data-chip")); buildOthers(); render(); return; }
+  });
+
+  $("copy").addEventListener("click", function () {
+    var text = lastText, msg = $("copy-msg");
+    function done() { msg.textContent = "コピーしました"; setTimeout(function () { msg.textContent = ""; }, 1800); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  load();
+  if (!(+S.careY >= 2015)) { S.careY = String(now.getFullYear()); S.careM = String(now.getMonth() + 1); }
+  pushToInputs();
+  buildMembers();
+  buildOthers();
+  buildGrids();
+  buildChips();
+  render();
+})();
+</script>
+</body>
+</html>
