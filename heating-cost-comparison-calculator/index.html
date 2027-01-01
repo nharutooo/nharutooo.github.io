@@ -1,0 +1,1751 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>暖房費 比較計算｜エアコン・灯油・ガスを自宅単価で（無料）</title>
+<meta name="description" content="エアコン・石油ファンヒーター・ガス・こたつの暖房費を自宅の単価で横断比較。1時間・1日・1か月・シーズンの費用、併用の合計、灯油が何円/L以下なら逆転するかまで計算します。">
+<link rel="canonical" href="https://nhonyx.com/heating-cost-comparison-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="暖房費 比較計算｜エアコン・灯油・ガスを自宅単価で（無料）">
+<meta property="og:description" content="エアコン・石油ファンヒーター・ガス・こたつの暖房費を自宅の単価で横断比較。1時間・1日・1か月・シーズンの費用、併用の合計、灯油が何円/L以下なら逆転するかまで計算します。">
+<meta property="og:url" content="https://nhonyx.com/heating-cost-comparison-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn-bg: #fff6d6; --warn-line: #e0b84a; --warn-text: #5c4300; --ok: #137333; --ok-bg: #e6f4ea; --bar: #9bb8ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn-bg: #3a3215; --warn-line: #8a7424; --warn-text: #f3e2a6; --ok: #81c995; --ok-bg: #1d3325; --bar: #3f5f9a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 840px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2 { font-size: 20px; line-height: 1.4; margin: 0 0 4px; }
+  .card h3 { font-size: 17px; line-height: 1.4; margin: 20px 0 6px; }
+  .sec-lead { color: var(--sub); font-size: 14px; margin: 0 0 12px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  .inp { display: flex; align-items: center; gap: 8px; }
+  .inp input { flex: 1 1 auto; min-width: 0; }
+  .unit { flex: none; white-space: nowrap; color: var(--sub); font-size: 14px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: clip;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 26px) 50%, calc(100% - 19px) 50%; background-size: 7px 7px, 7px 7px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 13.5px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; align-items: start; }
+  .grid-1 { display: grid; grid-template-columns: 1fr; }
+  .group { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; }
+  .group-title { font-weight: 700; margin: 0 0 2px; font-size: 16px; }
+  details.more { margin: 8px 0 14px; border: 1px dashed var(--line); border-radius: 10px; padding: 0 12px; }
+  details.more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--accent); font-weight: 600; font-size: 15px; }
+  details.more[open] > summary { margin-bottom: 6px; }
+  .dev-card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 14px 0; background: var(--card); }
+  .dev-card > h3 { margin-top: 0; }
+  .use { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 10px; }
+  .use-title { font-size: 14px; font-weight: 700; color: var(--sub); margin: 0 0 6px; }
+  .check { display: flex; align-items: flex-end; min-height: 72px; }
+  .chk { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; min-height: 48px; cursor: pointer; margin: 0; }
+  .chk input { width: 24px; height: 24px; min-height: 24px; flex: none; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 4px; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .nw { white-space: nowrap; }
+  .sub { display: block; font-size: 12.5px; color: var(--sub); font-weight: 400; line-height: 1.4; }
+  td .sub { display: block; margin: 0; text-align: right; }
+  th { white-space: nowrap; }
+  tbody th { white-space: normal; }
+  .v { display: inline-block; }
+  .tsum { font-weight: 600; font-size: 15px; color: var(--accent); margin: 0 0 10px; }
+  .trow { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 0 10px; }
+  [data-gs="city"] .only-lp { display: none; }
+  [data-gs="lp"] .only-city { display: none; }
+  /* 結果 */
+  .empty { color: var(--sub); font-size: 15px; margin: 8px 0; }
+  .always { font-size: 14px; color: var(--sub); margin: 0 0 12px; }
+  .band { border-radius: 10px; padding: 12px 14px; margin: 12px 0; font-size: 15px; line-height: 1.7; }
+  .band p { margin: 4px 0; }
+  .band-err { background: var(--err-bg); border: 1px solid var(--err); color: var(--err); }
+  .band-warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); }
+  .band-title { font-weight: 700; }
+  .band ul { margin: 4px 0; padding-left: 20px; }
+  .where { display: block; font-size: 13.5px; opacity: .95; }
+  .tbl-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 8px; text-align: right; vertical-align: top; }
+  thead th { font-size: 13.5px; color: var(--sub); font-weight: 600; text-align: right; }
+  thead th:first-child, tbody th { text-align: left; }
+  tbody th { font-weight: 400; }
+  .dev { font-weight: 700; }
+  .lab { color: var(--text); }
+  .note { font-size: 12.5px; color: var(--sub); line-height: 1.5; margin-top: 2px; }
+  .cell-msg { text-align: left; font-size: 14px; color: var(--sub); }
+  .cell-msg.bad { color: var(--err); font-weight: 600; }
+  .rank { list-style: none; padding: 0; margin: 8px 0; }
+  .rank li { margin: 0 0 12px; }
+  .rank-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .rank-name { font-weight: 600; }
+  .rank-val { font-weight: 700; font-size: 18px; }
+  .bar { height: 10px; border-radius: 6px; background: var(--accent-weak); overflow: hidden; margin: 4px 0; }
+  .bar span { display: block; height: 100%; background: var(--bar); border-radius: 6px; }
+  .chip { display: inline-block; font-size: 13px; padding: 1px 10px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); }
+  .chip.same { background: var(--accent-weak); color: var(--accent); }
+  .chip.hi { background: var(--warn-bg); color: var(--warn-text); }
+  .small { font-size: 13.5px; color: var(--sub); margin: 6px 0; line-height: 1.6; }
+  .warn-t { color: var(--warn-text); }
+  @media (prefers-color-scheme: light) { .warn-t { color: #8a5b00; } }
+  ul.plain { margin: 6px 0; padding-left: 20px; }
+  ul.plain li { margin: 4px 0; }
+  .total { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: var(--accent-weak); border-radius: 12px; padding: 12px; margin: 8px 0; }
+  .total > div { display: flex; flex-direction: column; min-width: 0; }
+  .t-l { font-size: 13px; color: var(--sub); line-height: 1.4; }
+  .t-v { font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .res-actions { margin-top: 12px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .safety { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--warn-text); border-radius: 12px; padding: 4px 16px 10px; margin: 16px 0; }
+  .safety h2 { border: 0; margin-top: 16px; }
+  .related-tools, .source-links { margin: 24px 0; }
+  .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .related-tools li, .source-links li { margin: 6px 0; font-size: 15px; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 640px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .dev-card { padding: 12px; }
+    .grid3 { grid-template-columns: 1fr 1fr; }
+    .use .grid3 { grid-template-columns: 1fr; }
+    .grid3 .check { grid-column: 1 / -1; min-height: 0; }
+    .trow { grid-template-columns: 1fr; }
+    table, thead, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    tbody tr { border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; margin: 0 0 10px; }
+    tbody th { border: 0; padding: 4px 0 6px; text-align: left; }
+    td { border: 0; padding: 3px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; text-align: right; }
+    td .sub { display: inline; margin-left: 6px; }
+    td::before { content: attr(data-label); color: var(--sub); font-size: 14px; text-align: left; flex: none; }
+    td.cell-msg { display: block; text-align: left; }
+    td.cell-msg::before { content: none; }
+    .total { grid-template-columns: 1fr; }
+    .total > div { flex-direction: row; justify-content: space-between; align-items: baseline; }
+    select { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>暖房費 比較計算（エアコン・灯油・ガス・こたつ）</h1>
+  <p class="lead">自宅の電気・灯油・ガスの単価と器具の仕様から、暖房費を「1時間・1日・1か月・シーズン」と「熱1kWhあたり」で並べて比べます。灯油が何円/L以下なら逆転するかも出します。</p>
+
+  <form id="tool-form" class="card" aria-labelledby="tool-heading" autocomplete="off">
+    <h2 id="tool-heading">① 自宅の単価を入れる</h2>
+    <p class="sec-lead">請求書の単価に書き換えると自宅の値になります。灯油・ガスは未入力のままだと、その燃料は比較から外れます。</p>
+    <div class="btns">
+      <button type="button" class="btn" id="btn-example">入力例を入れる</button>
+      <button type="button" class="btn" id="btn-reset">入力をリセット</button>
+    </div>
+
+    <div class="field">
+  <label for="peMode">電気の単価の入れ方</label>
+  <select id="peMode"><option value="simple">単価を直接入力</option><option value="breakdown">内訳から計算</option></select>
+  
+</div>
+    <div id="pe-simple">
+      <div class="field">
+  <label for="pe">電気の単価</label>
+  <div class="inp"><input id="pe" type="text" inputmode="decimal" autocomplete="off" placeholder="31" aria-describedby="pe-hint pe-err"><span class="unit">円/kWh</span></div>
+  <p class="hint" id="pe-hint">初期値の31円は、家電公取協の目安単価（2022年7月改定・税込）です。実際の契約単価とは異なります。段階料金の場合は、暖房で増える分が乗る最上段の単価を入れると目安に近づきます。</p><p class="err" id="pe-err" role="alert" hidden></p>
+</div>
+    </div>
+    <div id="pe-breakdown" hidden>
+      <div class="grid3">
+        <div class="field">
+  <label for="peBase">従量単価（該当する段）</label>
+  <div class="inp"><input id="peBase" type="text" inputmode="decimal" autocomplete="off" placeholder="30" aria-describedby="peBase-err"><span class="unit">円/kWh</span></div>
+  <p class="err" id="peBase-err" role="alert" hidden></p>
+</div>
+        <div class="field">
+  <label for="peFuel">燃料費調整</label>
+  <div class="inp"><input id="peFuel" type="text" inputmode="decimal" autocomplete="off" placeholder="-1" aria-describedby="peFuel-hint peFuel-err"><span class="unit">円/kWh</span></div>
+  <p class="hint" id="peFuel-hint">マイナスも入力できます。</p><p class="err" id="peFuel-err" role="alert" hidden></p>
+</div>
+        <div class="field">
+  <label for="peRenew">再エネ賦課金</label>
+  <div class="inp"><input id="peRenew" type="text" inputmode="decimal" autocomplete="off" aria-describedby="peRenew-hint peRenew-err"><span class="unit">円/kWh</span></div>
+  <p class="hint" id="peRenew-hint">2026年度 4.18円（2026年5月〜2027年4月検針分）</p><p class="err" id="peRenew-err" role="alert" hidden></p>
+</div>
+      </div>
+      <p class="tsum" id="pe-sum" aria-live="polite"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+  <label for="pk">灯油の単価</label>
+  <div class="inp"><input id="pk" type="text" inputmode="decimal" autocomplete="off" placeholder="例：120" aria-describedby="pk-err"><span class="unit">円/L</span></div>
+  <p class="err" id="pk-err" role="alert" hidden></p>
+</div>
+      <div class="field">
+  <label for="pg">都市ガスの単価</label>
+  <div class="inp"><input id="pg" type="text" inputmode="decimal" autocomplete="off" placeholder="例：176" aria-describedby="pg-err"><span class="unit">円/m³</span></div>
+  <p class="err" id="pg-err" role="alert" hidden></p>
+</div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+  <label for="pl">LPガスの単価</label>
+  <div class="inp"><input id="pl" type="text" inputmode="decimal" autocomplete="off" placeholder="例：600" aria-describedby="pl-err"><span class="unit">円/m³</span></div>
+  <p class="err" id="pl-err" role="alert" hidden></p>
+</div>
+      <div class="field">
+  <label for="seasonDays">シーズンの日数</label>
+  <div class="inp"><input id="seasonDays" type="text" inputmode="decimal" autocomplete="off" placeholder="160" aria-describedby="seasonDays-hint seasonDays-err"><span class="unit">日</span></div>
+  <p class="hint" id="seasonDays-hint">シーズン費用は「1日の費用×この日数」です。</p><p class="err" id="seasonDays-err" role="alert" hidden></p>
+</div>
+    </div>
+    <details class="more">
+      <summary>熱量・効率を変える（任意）</summary>
+      <div class="grid2">
+        <div class="field">
+  <label for="MJk">灯油の熱量</label>
+  <div class="inp"><input id="MJk" type="text" inputmode="decimal" autocomplete="off" aria-describedby="MJk-hint MJk-err"><span class="unit">MJ/L</span></div>
+  <p class="hint" id="MJk-hint">既定 36.60（資源エネルギー庁の標準発熱量）</p><p class="err" id="MJk-err" role="alert" hidden></p>
+</div>
+        <div class="field">
+  <label for="MJg">都市ガスの熱量</label>
+  <div class="inp"><input id="MJg" type="text" inputmode="decimal" autocomplete="off" aria-describedby="MJg-hint MJg-err"><span class="unit">MJ/m³</span></div>
+  <p class="hint" id="MJg-hint">13Aは45前後。事業者で異なります。</p><p class="err" id="MJg-err" role="alert" hidden></p>
+</div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+  <label for="MJl">LPガスの熱量</label>
+  <div class="inp"><input id="MJl" type="text" inputmode="decimal" autocomplete="off" aria-describedby="MJl-hint MJl-err"><span class="unit">MJ/m³</span></div>
+  <p class="hint" id="MJl-hint">空欄なら99と100.5の両方で計算します。</p><p class="err" id="MJl-err" role="alert" hidden></p>
+</div>
+        <div class="field">
+  <label for="eta">燃焼式の効率η</label>
+  <div class="inp"><input id="eta" type="text" inputmode="decimal" autocomplete="off" aria-describedby="eta-hint eta-err"></div>
+  <p class="hint" id="eta-hint">既定1.0。メーカーのkW表示を使うときは重ねません。</p><p class="err" id="eta-err" role="alert" hidden></p>
+</div>
+      </div>
+    </details>
+
+    <div class="group">
+      <h2>② 比べたい器具の仕様を入れる</h2>
+      <p class="sec-lead">使う器具だけ入れてください。取扱説明書・カタログ・仕様表の値を使います。</p>
+
+      <div class="dev-card" id="ac-card">
+        <h3>エアコン</h3>
+        <p class="group-title">A 暖房期間の消費電力量（冬の平均・基本の見方）</p>
+        <div class="grid3">
+          <div class="field">
+  <label for="ac-E">期間消費電力量</label>
+  <div class="inp"><input id="ac-E" type="text" inputmode="decimal" autocomplete="off" placeholder="例：454" aria-describedby="ac-E-err"><span class="unit">kWh</span></div>
+  <p class="err" id="ac-E-err" role="alert" hidden></p>
+</div>
+          <div class="field">
+  <label for="ac-D">算出条件の日数</label>
+  <div class="inp"><input id="ac-D" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ac-D-hint ac-D-err"><span class="unit">日</span></div>
+  <p class="hint" id="ac-D-hint">資料で160〜約169日の違いがあります。</p><p class="err" id="ac-D-err" role="alert" hidden></p>
+</div>
+          <div class="field">
+  <label for="ac-T">1日の時間</label>
+  <div class="inp"><input id="ac-T" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ac-T-err"><span class="unit">時間</span></div>
+  <p class="err" id="ac-T-err" role="alert" hidden></p>
+</div>
+        </div>
+        <div class="field">
+  <label for="ac-jis">値の規格版（カタログ表記）</label>
+  <select id="ac-jis" aria-describedby="ac-jis-hint"><option value="2013">2013年版の値</option><option value="2005">2005年版の値</option></select>
+  <p class="hint" id="ac-jis-hint">2013年版と2005年版で値が違う機種があります。計算は入力値のままです。</p>
+</div>
+        <div class="group">
+          <p class="group-title">B 定格（最大）消費電力（上限寄りの目安）</p>
+          <div class="field">
+  <label for="ac-ratedW">定格または最大の消費電力</label>
+  <div class="inp"><input id="ac-ratedW" type="text" inputmode="decimal" autocomplete="off" placeholder="例：1950" aria-describedby="ac-ratedW-err"><span class="unit">W</span></div>
+  <p class="err" id="ac-ratedW-err" role="alert" hidden></p>
+</div>
+        </div>
+        <div class="group">
+          <p class="group-title">C 暖房能力÷消費電力（COP・逆転ライン用）</p>
+          <div class="grid2">
+            <div class="field">
+  <label for="ac-cap">暖房能力</label>
+  <div class="inp"><input id="ac-cap" type="text" inputmode="decimal" autocomplete="off" placeholder="例：2.5" aria-describedby="ac-cap-err"><span class="unit">kW</span></div>
+  <p class="err" id="ac-cap-err" role="alert" hidden></p>
+</div>
+            <div class="field">
+  <label for="ac-pow">暖房消費電力</label>
+  <div class="inp"><input id="ac-pow" type="text" inputmode="decimal" autocomplete="off" placeholder="例：470" aria-describedby="ac-pow-err"><span class="unit">W</span></div>
+  <p class="err" id="ac-pow-err" role="alert" hidden></p>
+</div>
+          </div>
+          <div class="field">
+  <label for="ac-cop">COPを直接入力（任意）</label>
+  <div class="inp"><input id="ac-cop" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ac-cop-hint ac-cop-err"></div>
+  <p class="hint" id="ac-cop-hint">入れると、能力と消費電力より優先します。</p><p class="err" id="ac-cop-err" role="alert" hidden></p>
+</div>
+          <details class="more">
+            <summary>外気温2℃のときの値（任意）</summary>
+            <div class="grid2">
+              <div class="field">
+  <label for="ac-cap2">低温暖房能力</label>
+  <div class="inp"><input id="ac-cap2" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ac-cap2-hint ac-cap2-err"><span class="unit">kW</span></div>
+  <p class="hint" id="ac-cap2-hint">仕様表の外気温2℃の値</p><p class="err" id="ac-cap2-err" role="alert" hidden></p>
+</div>
+              <div class="field">
+  <label for="ac-pow2">低温時の消費電力</label>
+  <div class="inp"><input id="ac-pow2" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ac-pow2-hint ac-pow2-err"><span class="unit">W</span></div>
+  <p class="hint" id="ac-pow2-hint">仕様表に記載がある機種だけ</p><p class="err" id="ac-pow2-err" role="alert" hidden></p>
+</div>
+            </div>
+          </details>
+        </div>
+        <div class="use">
+  <p class="use-title">併用シナリオの設定</p>
+  <div class="grid3">
+    <div class="field">
+  <label for="ac-hours">1日の使用時間</label>
+  <div class="inp"><input id="ac-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="8" aria-describedby="ac-hours-err"><span class="unit">時間</span></div>
+  <p class="err" id="ac-hours-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="ac-mode">併用で使う見方</label>
+  <select id="ac-mode"><option value="A">A 冬の平均</option><option value="B">B 上限寄り</option><option value="C">C 能力÷COP</option></select>
+  
+</div>
+    <div class="field check"><label class="chk"><input type="checkbox" id="ac-inc"><span>併用に入れる</span></label></div>
+  </div>
+</div>
+      </div>
+
+      <div class="dev-card" id="ke-card">
+        <h3>石油ファンヒーター</h3>
+        <div class="grid2">
+          <div class="field">
+  <label for="ke-Fmax">燃料消費量 強（最大）</label>
+  <div class="inp"><input id="ke-Fmax" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0.350" aria-describedby="ke-Fmax-err"><span class="unit">L/h</span></div>
+  <p class="err" id="ke-Fmax-err" role="alert" hidden></p>
+</div>
+          <div class="field">
+  <label for="ke-Fmin">燃料消費量 弱（最小）</label>
+  <div class="inp"><input id="ke-Fmin" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0.057" aria-describedby="ke-Fmin-err"><span class="unit">L/h</span></div>
+  <p class="err" id="ke-Fmin-err" role="alert" hidden></p>
+</div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+  <label for="ke-Wmax">燃焼時の消費電力 強</label>
+  <div class="inp"><input id="ke-Wmax" type="text" inputmode="decimal" autocomplete="off" placeholder="例：22" aria-describedby="ke-Wmax-err"><span class="unit">W</span></div>
+  <p class="err" id="ke-Wmax-err" role="alert" hidden></p>
+</div>
+          <div class="field">
+  <label for="ke-Wmin">燃焼時の消費電力 弱</label>
+  <div class="inp"><input id="ke-Wmin" type="text" inputmode="decimal" autocomplete="off" placeholder="例：10" aria-describedby="ke-Wmin-err"><span class="unit">W</span></div>
+  <p class="err" id="ke-Wmin-err" role="alert" hidden></p>
+</div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+  <label for="ke-Qmax">メーカー表示の出力 強（任意）</label>
+  <div class="inp"><input id="ke-Qmax" type="text" inputmode="decimal" autocomplete="off" placeholder="例：3.60" aria-describedby="ke-Qmax-hint ke-Qmax-err"><span class="unit">kW</span></div>
+  <p class="hint" id="ke-Qmax-hint">入れると熱量にそのまま使います。</p><p class="err" id="ke-Qmax-err" role="alert" hidden></p>
+</div>
+          <div class="field">
+  <label for="ke-Qmin">メーカー表示の出力 弱（任意）</label>
+  <div class="inp"><input id="ke-Qmin" type="text" inputmode="decimal" autocomplete="off" placeholder="例：0.59" aria-describedby="ke-Qmin-err"><span class="unit">kW</span></div>
+  <p class="err" id="ke-Qmin-err" role="alert" hidden></p>
+</div>
+        </div>
+        <div class="field">
+  <label for="ke-tank">タンク容量（任意）</label>
+  <div class="inp"><input id="ke-tank" type="text" inputmode="decimal" autocomplete="off" placeholder="例：7.2" aria-describedby="ke-tank-err"><span class="unit">L</span></div>
+  <p class="err" id="ke-tank-err" role="alert" hidden></p>
+</div>
+        <details class="more">
+          <summary>点火時の電気を入れる（任意）</summary>
+          <div class="grid3">
+            <div class="field">
+  <label for="ke-Wign">点火時の消費電力</label>
+  <div class="inp"><input id="ke-Wign" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ke-Wign-err"><span class="unit">W</span></div>
+  <p class="err" id="ke-Wign-err" role="alert" hidden></p>
+</div>
+            <div class="field">
+  <label for="ke-ignN">1日の点火回数</label>
+  <div class="inp"><input id="ke-ignN" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ke-ignN-err"><span class="unit">回</span></div>
+  <p class="err" id="ke-ignN-err" role="alert" hidden></p>
+</div>
+            <div class="field">
+  <label for="ke-ignSec">1回の点火時間</label>
+  <div class="inp"><input id="ke-ignSec" type="text" inputmode="decimal" autocomplete="off" aria-describedby="ke-ignSec-hint ke-ignSec-err"><span class="unit">秒</span></div>
+  <p class="hint" id="ke-ignSec-hint">カタログに記載がない機種が多いので、分かるときだけ。</p><p class="err" id="ke-ignSec-err" role="alert" hidden></p>
+</div>
+          </div>
+        </details>
+        <div class="use">
+  <p class="use-title">併用シナリオの設定</p>
+  <div class="grid3">
+    <div class="field">
+  <label for="ke-hours">1日の使用時間</label>
+  <div class="inp"><input id="ke-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="8" aria-describedby="ke-hours-err"><span class="unit">時間</span></div>
+  <p class="err" id="ke-hours-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="ke-mode">併用で使うモード</label>
+  <select id="ke-mode"><option value="max">強（最大）</option><option value="min">弱（最小）</option></select>
+  
+</div>
+    <div class="field check"><label class="chk"><input type="checkbox" id="ke-inc"><span>併用に入れる</span></label></div>
+  </div>
+</div>
+      </div>
+
+      <div class="dev-card" id="gs-card" data-gs="city">
+        <h3>ガスファンヒーター</h3>
+        <div class="field">
+  <label for="gs-type">ガスの種類（先に選びます）</label>
+  <select id="gs-type" aria-describedby="gs-type-hint"><option value="city">都市ガス（13A等）</option><option value="lp">LPガス</option></select>
+  <p class="hint" id="gs-type-hint">都市ガス用とLPガス用は別の機種です。</p>
+</div>
+        <div class="grid2">
+          <div class="field">
+  <label for="gs-kWmax">ガス消費量 強（最大）</label>
+  <div class="inp"><input id="gs-kWmax" type="text" inputmode="decimal" autocomplete="off" placeholder="例：4.0" aria-describedby="gs-kWmax-hint gs-kWmax-err"><span class="unit">kW</span></div>
+  <p class="hint" id="gs-kWmax-hint">仕様表の「ガス消費量」です。暖房能力（畳数の目安の表）ではありません。</p><p class="err" id="gs-kWmax-err" role="alert" hidden></p>
+</div>
+          <div class="field">
+  <label for="gs-kWmin">ガス消費量 弱（最小）</label>
+  <div class="inp"><input id="gs-kWmin" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gs-kWmin-err"><span class="unit">kW</span></div>
+  <p class="err" id="gs-kWmin-err" role="alert" hidden></p>
+</div>
+        </div>
+        <div class="field">
+  <label for="gs-W">消費電力</label>
+  <div class="inp"><input id="gs-W" type="text" inputmode="decimal" autocomplete="off" placeholder="例：17" aria-describedby="gs-W-err"><span class="unit">W</span></div>
+  <p class="err" id="gs-W-err" role="alert" hidden></p>
+</div>
+        <div class="only-city">
+          <details class="more">
+            <summary>他の用途の使用量から増分で計算する（任意・都市ガス）</summary>
+            <div class="field">
+  <label for="gs-U">月の他の用途のガス使用量</label>
+  <div class="inp"><input id="gs-U" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gs-U-hint gs-U-err"><span class="unit">m³/月</span></div>
+  <p class="hint" id="gs-U-hint">給湯・調理など。入れると、料金表が切り替わる分を含めた暖房分の費用にします。</p><p class="err" id="gs-U-err" role="alert" hidden></p>
+</div>
+            <p class="hint">料金表は東京ガス一般契約料金（東京地区等・2026年11月検針分）の例示です。契約先の最新の料金表に書き換えてください。毎月変わります。</p>
+            <div class="trow">
+    <div class="field">
+  <label for="gt0u">1段目 上限</label>
+  <div class="inp"><input id="gt0u" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt0u-err"><span class="unit">m³以下</span></div>
+  <p class="err" id="gt0u-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gt0b">基本料金</label>
+  <div class="inp"><input id="gt0b" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt0b-err"><span class="unit">円</span></div>
+  <p class="err" id="gt0b-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gt0p">単位料金</label>
+  <div class="inp"><input id="gt0p" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt0p-err"><span class="unit">円/m³</span></div>
+  <p class="err" id="gt0p-err" role="alert" hidden></p>
+</div>
+  </div><div class="trow">
+    <div class="field">
+  <label for="gt1u">2段目 上限</label>
+  <div class="inp"><input id="gt1u" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt1u-err"><span class="unit">m³以下</span></div>
+  <p class="err" id="gt1u-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gt1b">基本料金</label>
+  <div class="inp"><input id="gt1b" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt1b-err"><span class="unit">円</span></div>
+  <p class="err" id="gt1b-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gt1p">単位料金</label>
+  <div class="inp"><input id="gt1p" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt1p-err"><span class="unit">円/m³</span></div>
+  <p class="err" id="gt1p-err" role="alert" hidden></p>
+</div>
+  </div><div class="trow">
+    <div class="field">
+  <label for="gt2u">3段目 上限</label>
+  <div class="inp"><input id="gt2u" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt2u-err"><span class="unit">m³以下</span></div>
+  <p class="err" id="gt2u-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gt2b">基本料金</label>
+  <div class="inp"><input id="gt2b" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt2b-err"><span class="unit">円</span></div>
+  <p class="err" id="gt2b-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gt2p">単位料金</label>
+  <div class="inp"><input id="gt2p" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt2p-err"><span class="unit">円/m³</span></div>
+  <p class="err" id="gt2p-err" role="alert" hidden></p>
+</div>
+  </div><div class="trow">
+    <div class="field">
+  <label for="gt3u">4段目 上限</label>
+  <div class="inp"><input id="gt3u" type="text" inputmode="decimal" autocomplete="off" placeholder="空欄＝上限なし" aria-describedby="gt3u-err"><span class="unit">m³以下</span></div>
+  <p class="err" id="gt3u-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gt3b">基本料金</label>
+  <div class="inp"><input id="gt3b" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt3b-err"><span class="unit">円</span></div>
+  <p class="err" id="gt3b-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gt3p">単位料金</label>
+  <div class="inp"><input id="gt3p" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gt3p-err"><span class="unit">円/m³</span></div>
+  <p class="err" id="gt3p-err" role="alert" hidden></p>
+</div>
+  </div>
+          </details>
+        </div>
+        <div class="use">
+  <p class="use-title">併用シナリオの設定</p>
+  <div class="grid3">
+    <div class="field">
+  <label for="gs-hours">1日の使用時間</label>
+  <div class="inp"><input id="gs-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="8" aria-describedby="gs-hours-err"><span class="unit">時間</span></div>
+  <p class="err" id="gs-hours-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="gs-mode">併用で使うモード</label>
+  <select id="gs-mode"><option value="max">強（最大）</option><option value="min">弱（最小）</option></select>
+  
+</div>
+    <div class="field check"><label class="chk"><input type="checkbox" id="gs-inc"><span>併用に入れる</span></label></div>
+  </div>
+</div>
+      </div>
+
+      <div class="dev-card" id="el-card">
+        <h3>こたつ・ホットカーペット・電気ヒーター</h3>
+        <div class="field">
+  <label for="el-kind">種類</label>
+  <select id="el-kind"><option value="kotatsu">こたつ</option><option value="carpet">ホットカーペット</option><option value="blanket">電気毛布</option><option value="heater">電気ヒーター</option></select>
+  
+</div>
+        <div class="field">
+  <label for="el-W">定格消費電力</label>
+  <div class="inp"><input id="el-W" type="text" inputmode="decimal" autocomplete="off" placeholder="例：600" aria-describedby="el-W-err"><span class="unit">W</span></div>
+  <p class="err" id="el-W-err" role="alert" hidden></p>
+</div>
+        <div id="el-std-box">
+          <details class="more">
+            <summary>メーカー表示の標準値を入れる（任意）</summary>
+            <p class="hint">標準値がなければ「上限（定格）」だけを出し、「実際はこれより小さい」と併記します。</p>
+            <div class="grid2">
+              <div class="field">
+  <label for="el-stdCost">1時間の電気代（メーカー表示）</label>
+  <div class="inp"><input id="el-stdCost" type="text" inputmode="decimal" autocomplete="off" placeholder="例：10.58" aria-describedby="el-stdCost-err"><span class="unit">円</span></div>
+  <p class="err" id="el-stdCost-err" role="alert" hidden></p>
+</div>
+              <div class="field">
+  <label for="el-stdRef">そのときの電気単価</label>
+  <div class="inp"><input id="el-stdRef" type="text" inputmode="decimal" autocomplete="off" aria-describedby="el-stdRef-err"><span class="unit">円/kWh</span></div>
+  <p class="err" id="el-stdRef-err" role="alert" hidden></p>
+</div>
+            </div>
+            <div class="field">
+  <label for="el-stdWh">または1時間の消費電力量</label>
+  <div class="inp"><input id="el-stdWh" type="text" inputmode="decimal" autocomplete="off" aria-describedby="el-stdWh-hint el-stdWh-err"><span class="unit">Wh</span></div>
+  <p class="hint" id="el-stdWh-hint">入れると電気代の欄より優先します。</p><p class="err" id="el-stdWh-err" role="alert" hidden></p>
+</div>
+          </details>
+        </div>
+        <div class="use">
+  <p class="use-title">併用シナリオの設定</p>
+  <div class="grid3">
+    <div class="field">
+  <label for="el-hours">1日の使用時間</label>
+  <div class="inp"><input id="el-hours" type="text" inputmode="decimal" autocomplete="off" placeholder="8" aria-describedby="el-hours-err"><span class="unit">時間</span></div>
+  <p class="err" id="el-hours-err" role="alert" hidden></p>
+</div>
+    <div class="field">
+  <label for="el-mode">併用で使う値</label>
+  <select id="el-mode"><option value="std">標準</option><option value="upper">上限（定格）</option></select>
+  
+</div>
+    <div class="field check"><label class="chk"><input type="checkbox" id="el-inc"><span>併用に入れる</span></label></div>
+  </div>
+</div>
+      </div>
+    </div>
+  </form>
+
+  <section class="card" id="result-card" aria-labelledby="res-h">
+    <h2 id="res-h">目安の比較</h2>
+    <p class="always">仕様値・入力値に基づく目安です。実際のCOP・消費電力は、外気温・断熱・設定温度・運転モードで変わります。基本料金は含めていません（従量のみ）。</p>
+    <p class="empty" id="res-empty">上の欄に、電気以外の単価と器具の仕様を入れると、ここに比較が出ます。「入力例を入れる」で形を確認できます。</p>
+    <div id="band-err" class="band band-err" role="alert" hidden></div>
+    <div id="res-body" aria-live="polite" hidden>
+      <h3>費用の一覧</h3>
+      <div class="tbl-wrap"><table id="tbl"></table></div>
+      <div id="tank-box" hidden><h3>灯油がもつ時間の目安</h3><div id="tank"></div></div>
+      <h3>熱1kWhあたりの費用で比べる</h3>
+      <div id="rank"></div>
+      <h3>併用シナリオ</h3>
+      <div id="scen"></div>
+      <h3>逆転ライン（どこで入れ替わるか）</h3>
+      <div id="be"></div>
+    </div>
+    <div id="band-warn" class="band band-warn" hidden></div>
+    <div class="res-actions"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>自宅の電気・灯油・都市ガス・LPガスの単価を入れます（請求書の値。使わない燃料は空欄のままで構いません）。</li>
+      <li>比べたい器具の仕様を、取扱説明書やカタログの値で入れます。「入力例を入れる」を押すと、入力の形が分かります。</li>
+      <li>器具ごとの「1日の使用時間」と「併用に入れる」を選ぶと、併用した場合の合計が出ます。</li>
+      <li>「目安の比較」で、1時間・1日・30日・シーズンの費用、熱1kWhあたりの費用、逆転ラインを見ます。</li>
+    </ol>
+    <p>例：電気31円/kWh、エアコンの暖房期間消費電力量454kWh（160日・1日18時間の条件）なら、1時間あたり4.9円、シーズン14,074円です。灯油120円/Lで、石油ファンヒーターの強（0.350L/h・3.60kW・送風22W）なら、1時間あたり42.7円、熱1kWhあたり11.9円です。この2つを比べると、エアコンのCOPが2.61より大きければエアコンの方が低い目安で、COP3のエアコンと並ぶ灯油単価は104.3円/Lです。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>暖房費は「1時間あたりの燃料・電気の量 × 単価」で出し、1日・30日・シーズンは使用時間と日数をかけます。熱の量は1kWh＝3.6MJで換算します。灯油は1Lあたり36.60MJ（約10.17kWh）、都市ガス13Aは1m³あたり45MJ（12.5kWh）、LPガスは99MJと100.5MJの両方で計算します。</p>
+    <p>エアコンは3つの見方で出します。Aは「暖房期間消費電力量÷日数÷1日の時間」を冬の平均とする方法、Bは定格（最大）消費電力をそのまま使う上限寄りの方法、Cは「暖房能力÷暖房消費電力」でCOPを出し、熱1kWhあたり費用を「電気単価÷COP」とする方法です。石油・ガスは、燃料の量から出る熱と、送風やファンの電気代を合わせた費用を、出る熱で割って熱1kWhあたり費用にします。</p>
+    <p>逆転ラインは、この熱1kWhあたり費用を等しいとおいて逆算します。たとえば、エアコンが石油ファンヒーターより低くなるCOPは「電気単価÷石油の熱1kWhあたり費用」、灯油が都市ガスに並ぶ灯油単価は「灯油の熱量×ガス単価÷ガスの熱量」です。差が±5%以内のときは「ほぼ同じ」と表示し、どちらが安いとは言いません。</p>
+    <p>電気の自宅単価は「該当する段の従量単価＋燃料費調整＋再エネ賦課金」です。表示する金額は、途中で丸めず、最後に四捨五入しています（1時間は小数1位、1日・30日・シーズンは円未満）。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>結果は、仕様値と入力値にもとづく目安です。実際のエアコンのCOPや消費電力は、外気温・断熱・設定温度・運転モードで変わります。どちらが安いと断定するものではありません。</li>
+      <li>基本料金は含めていません。ガスだけは、他の用途の使用量を入れると、料金表の切り替わりを含めた増分で計算できます。</li>
+      <li>換気で室温が下がる分の費用や、器具どうしの影響（エアコンの設定温度を下げる効果など）は計算していません。併用の合計は、器具ごとの費用の単純な合計です。</li>
+      <li>こたつ・ホットカーペットは、定格で通電し続けた場合が上限です。温度調節で通電が止まるため、実際はこれより小さくなります。</li>
+      <li>確認が必要な点（暖房期間の日数の違い、LPガスの熱量、燃焼式の熱量の前提、外気温2℃のCOP）は、結果の下の黄色の枠に確認先つきで表示します。</li>
+      <li>単価は時期で変わります。電気の31円は目安単価で、実際の契約単価とは異なります。再エネ賦課金は2027年5月検針分以降は変わります。</li>
+    </ul>
+    <p>このツールは費用の目安を比べるもので、器具の使い方を勧めるものではありません。</p>
+
+    <h2>よくある質問</h2>
+    <h3>エアコンと灯油ストーブは、どっちが安いですか？</h3>
+    <p>自宅の単価と機種しだいです。熱1kWhあたりの費用で比べると、エアコンは「電気単価÷COP」、灯油は「灯油単価÷約10.17kWh（送風の電気代を足す）」です。このツールに自宅の単価と仕様を入れると、差が±5%以内なら「ほぼ同じ」、それ以上なら低い方の目安と、灯油が何円/L以下なら逆転するかが分かります。寒い日はエアコンのCOPが下がるため、結果は目安として見てください。</p>
+    <h3>石油ファンヒーターの灯油代は、1時間いくらですか？</h3>
+    <p>「燃料消費量（L/h）×灯油単価」に、燃焼時の消費電力の電気代を足します。たとえば灯油120円/L・強0.350L/h・消費電力22W・電気31円/kWhなら、1時間あたり約42.7円です。弱（0.057L/h・10W）なら約7.2円で、強と弱の範囲で表示します。</p>
+    <h3>こたつの電気代は、1時間いくらですか？</h3>
+    <p>定格消費電力（W）÷1000×電気単価が上限です。たとえば600Wで31円/kWhなら1時間あたり最大18.6円ですが、温度調節で通電が止まるため、実際はこれより小さくなります。メーカーが1時間の電気代などの標準値を出している場合は、その値を入れると標準も表示します。</p>
+    <h3>エアコンのCOPがいくつなら、灯油より安くなりますか？</h3>
+    <p>石油ファンヒーターの熱1kWhあたり費用で、電気単価を割った値が境目です。電気31円/kWh、灯油120円/L、強0.350L/h・3.60kW・送風22Wの場合は、COPが約2.61より大きければエアコンの方が低い目安です。灯油単価や電気単価を変えると境目も変わるため、入力した値で逆転ラインを確認してください。</p>
+  </section>
+
+  <section class="safety" aria-labelledby="safety-h">
+    <h2 id="safety-h">安全のための注意（NITEの注意喚起による）</h2>
+    <p>このツールは費用の目安を比べるもので、器具の使い方を勧めるものではありません。燃焼式の器具は、取扱説明書のとおりに使ってください。換気で室温が下がる分の費用は、計算に含めていません。</p>
+    <ul>
+      <li>給油のときは、必ず火を消してから行います。給油タンクの口金をしっかり確認します。</li>
+      <li>灯油の器具にガソリンを入れてはいけません。</li>
+      <li>換気をしないと、酸素不足による不完全燃焼で一酸化炭素が出ます。1時間に1回以上、5分程度、窓を開けるなど、こまめに換気します。</li>
+      <li>就寝時は使わず、寝る前に必ず火を消します。</li>
+      <li>洗濯物を器具の上で干さない、カーテンや布団の近くで使わない、可燃性のスプレー缶を近くに置かない。</li>
+      <li>テントの中や車内で、石油・ガスの燃焼式の器具を使ってはいけません。</li>
+      <li>異常を感じたら使用をやめ、点検を依頼します。</li>
+    </ul>
+  </section>
+
+  <!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「暮らし」の分野で、住まいまわりの費用や「どこで損得が逆転するか」をあわせて確認されることの多いツールです。カテゴリ全体の一覧は<a href="/category-life/">暮らし・生活のカテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/septic-tank-size-calculator/">浄化槽 人槽算定計算</a>：住宅の人槽（5人槽・7人槽）や併用住宅の合算、汚水量まで計算できます。住まいの設備を考えるときの参考に。</li>
+      <li><a href="/car-insurance-grade-down-calculator/">自動車保険 等級ダウン損得計算</a>：修理代がいくらから保険を使うと得かを逆転ラインで確認できます。「いくらを境に損得が変わるか」を見たいときに。</li>
+      <li><a href="/rental-cancellation-calculator/">賃貸解約の通知期限・二重家賃計算</a>：賃貸の解約通知の期限と、新居との二重家賃を計算します。住まいまわりの費用をあわせて確認したいときに。</li>
+      <li><a href="/public-housing-income-calculator/">公営住宅 収入基準（政令月収）計算</a>：公営住宅の入居収入基準に当たる政令月収を計算します。住居費を見直すときの確認に。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+  <!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの換算値や安全注意は、以下の公的機関・事業者の公表資料をもとにしています。数値や制度の最新の内容は、リンク先でご確認ください。</p>
+    <ul>
+      <li><a href="https://panasonic.jp/aircon/contents/cost-heating.html" rel="noopener" target="_blank">パナソニック「エアコンの暖房の電気代」（期間消費電力量の算出条件・電力料金目安単価）</a></li>
+      <li><a href="https://www.meti.go.jp/press/2025/03/20260319004/20260319004.html" rel="noopener" target="_blank">経済産業省「再エネ賦課金単価（2026年度）」</a></li>
+      <li><a href="https://www.tokyo-gas.co.jp/network/gas/shurui/index.html" rel="noopener" target="_blank">東京ガスネットワーク「ガスの種類（13Aの標準熱量45MJ/m³）」</a></li>
+      <li><a href="https://www.kanagawalpg.or.jp/lpg/01.html" rel="noopener" target="_blank">神奈川県LPガス協会「LPガスの性質」（熱量の記載）</a></li>
+      <li><a href="https://www.nite.go.jp/data/000004252.pdf" rel="noopener" target="_blank">NITE（製品評価技術基盤機構）「石油ファンヒーターの注意喚起」（PDF）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+  <!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "暖房費 比較計算（エアコン・灯油・ガス・こたつ）",
+   "description": "エアコン・石油ファンヒーター・ガス・こたつの暖房費を自宅の単価で横断比較。1時間・1日・1か月・シーズンの費用、併用の合計、灯油が何円/L以下なら逆転するかまで計算します。",
+   "url": "https://nhonyx.com/heating-cost-comparison-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "エアコンと灯油ストーブは、どっちが安いですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "自宅の単価と機種しだいです。熱1kWhあたりの費用で比べると、エアコンは「電気単価÷COP」、灯油は「灯油単価÷約10.17kWh（送風の電気代を足す）」です。このツールに自宅の単価と仕様を入れると、差が±5%以内なら「ほぼ同じ」、それ以上なら低い方の目安と、灯油が何円/L以下なら逆転するかが分かります。寒い日はエアコンのCOPが下がるため、結果は目安として見てください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "石油ファンヒーターの灯油代は、1時間いくらですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "「燃料消費量（L/h）×灯油単価」に、燃焼時の消費電力の電気代を足します。たとえば灯油120円/L・強0.350L/h・消費電力22W・電気31円/kWhなら、1時間あたり約42.7円です。弱（0.057L/h・10W）なら約7.2円で、強と弱の範囲で表示します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "こたつの電気代は、1時間いくらですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "定格消費電力（W）÷1000×電気単価が上限です。たとえば600Wで31円/kWhなら1時間あたり最大18.6円ですが、温度調節で通電が止まるため、実際はこれより小さくなります。メーカーが1時間の電気代などの標準値を出している場合は、その値を入れると標準も表示します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "エアコンのCOPがいくつなら、灯油より安くなりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "石油ファンヒーターの熱1kWhあたり費用で、電気単価を割った値が境目です。電気31円/kWh、灯油120円/L、強0.350L/h・3.60kW・送風22Wの場合は、COPが約2.61より大きければエアコンの方が低い目安です。灯油単価や電気単価を変えると境目も変わるため、入力した値で逆転ラインを確認してください。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---- 定数（仕様メモ 3.1）---- */
+  var MJ_PER_KWH = 3.6;
+  var KEROSENE_MJ = 36.6, CITY_MJ = 45, LP_MJ_A = 99, LP_MJ_B = 100.5;
+  var KWH_PER_L = KEROSENE_MJ / MJ_PER_KWH;           /* 10.1667 */
+  var KWH_PER_M3_CITY = CITY_MJ / MJ_PER_KWH;         /* 12.5 */
+  var KWH_PER_M3_LP_99 = LP_MJ_A / MJ_PER_KWH;        /* 27.5 */
+  var KWH_PER_M3_LP_1005 = LP_MJ_B / MJ_PER_KWH;      /* 27.9167 */
+  var SAME_RATIO = 0.05;                               /* ±5% 以内は「ほぼ同じ」 */
+  var DAYS_MONTH = 30;
+
+  /* 選択肢（画面の <select> はここから作る。スマホ幅で省略されないよう16文字以内） */
+  var SELECTS = {
+    peMode: [["simple", "単価を直接入力"], ["breakdown", "内訳から計算"]],
+    "ac-jis": [["2013", "2013年版の値"], ["2005", "2005年版の値"]],
+    "ac-mode": [["A", "A 冬の平均"], ["B", "B 上限寄り"], ["C", "C 能力÷COP"]],
+    "ke-mode": [["max", "強（最大）"], ["min", "弱（最小）"]],
+    "gs-type": [["city", "都市ガス（13A等）"], ["lp", "LPガス"]],
+    "gs-mode": [["max", "強（最大）"], ["min", "弱（最小）"]],
+    "el-kind": [["kotatsu", "こたつ"], ["carpet", "ホットカーペット"], ["blanket", "電気毛布"], ["heater", "電気ヒーター"]],
+    "el-mode": [["std", "標準"], ["upper", "上限（定格）"]]
+  };
+  var KNOWN_LABELS = [];
+  Object.keys(SELECTS).forEach(function (k) { SELECTS[k].forEach(function (o) { KNOWN_LABELS.push(o[1]); }); });
+
+  /* 東京ガス一般契約料金の例示（東京地区等・2026年11月検針分の A〜C 表。上限は「以下」） */
+  var GAS_TABLE_EXAMPLE = [
+    { upTo: 20, base: 909, unit: 190.94 },
+    { upTo: 80, base: 1206, unit: 176.09 },
+    { upTo: 200, base: 1382, unit: 173.89 }
+  ];
+
+  /* ---- 数の読み取り・丸め ---- */
+  function normalizeNumber(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** opt: { min, max, gt } 。失敗は理由（error）と直し方（fix）を返す */
+  function parseNumber(s, opt) {
+    opt = opt || {};
+    var t = normalizeNumber(s);
+    if (t === "") return { ok: false, empty: true };
+    if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { ok: false, error: "数として読み取れません。", fix: "数字で入力してください（例：31）。" };
+    }
+    var v = Number(t);
+    if (opt.gt !== undefined && !(v > opt.gt)) return { ok: false, error: opt.gt + " 以下では計算できません。", fix: opt.gt + " より大きい数を入力してください。" };
+    if (opt.min !== undefined && v < opt.min) return { ok: false, error: opt.min + " より小さい数は使えません。", fix: opt.min + " 以上で入力してください。" };
+    var max = opt.max === undefined ? 1e9 : opt.max;
+    if (v > max) return { ok: false, error: "大きすぎます。", fix: formatNumber(max) + " 以下で入力してください。" };
+    return { ok: true, value: v };
+  }
+
+  function formatNumber(v) {
+    return Number(v).toLocaleString("ja-JP", { maximumFractionDigits: 10 });
+  }
+
+  /** 10進の四捨五入（表示のときだけ使う。60.45→60.5 のような境目の誤差を避ける） */
+  function roundTo(x, n) {
+    if (typeof x !== "number" || !isFinite(x)) return x;
+    var m = Math.pow(10, n);
+    var v = Number((Math.abs(x) * m).toPrecision(12));
+    var r = Math.round(v) / m;
+    return x < 0 && r !== 0 ? -r : r;
+  }
+
+  function fail(error, fix) { return { ok: false, error: error, fix: fix }; }
+  function unavailable(error, fix) { return { ok: false, unavailable: true, error: error, fix: fix }; }
+  function clean(x) { return Number(x.toPrecision(12)); }
+
+  /* ---- 電気 ---- */
+  function elecUnit(base, fuel, renew) { return clean(base + fuel + renew); }
+
+  function acSeason(o) {
+    if (!(o.E > 0)) return fail("期間消費電力量は0より大きい値が必要です。", "カタログの「暖房期間消費電力量（kWh）」を入力してください。");
+    if (!(o.D > 0) || o.D > 366) return fail("日数が範囲外です。", "日数は 1〜366 の範囲で入力してください。");
+    if (!(o.T > 0) || o.T > 24) return fail("1日の時間が範囲外です。", "時間は 0より大きく24以下で入力してください。");
+    return {
+      ok: true,
+      kwhHour: o.E / o.D / o.T,
+      costHour: o.E / o.D / o.T * o.pe,
+      costMonth: o.E / o.D * DAYS_MONTH * o.pe,
+      costSeason: o.E * o.pe
+    };
+  }
+
+  function acRated(o) {
+    if (!(o.W > 0)) return fail("消費電力は0より大きい値が必要です。", "定格または最大の消費電力（W）を入力してください。");
+    return { ok: true, costHour: o.W / 1000 * o.pe };
+  }
+
+  function heatCostFromCop(pe, cop) {
+    if (!(cop > 0)) return unavailable("COPが0以下のため計算できません。", "COPは0より大きい値にしてください（暖房能力÷暖房消費電力）。");
+    return { ok: true, value: pe / cop };
+  }
+
+  /** 暖房能力[kW]と消費電力[W]から COP と熱単価。外気温2℃は低温時の能力・消費電力がそろうときだけ計算する */
+  function acCop(o) {
+    if (!(o.cap > 0)) return unavailable("暖房能力が0以下のため計算できません。", "暖房能力（kW）を0より大きい値で入力してください。");
+    if (!(o.pow > 0)) return unavailable("暖房消費電力が0以下のため計算できません。", "暖房消費電力（W）を0より大きい値で入力してください。");
+    var cop = o.cap / (o.pow / 1000);
+    var cop2 = { state: "check", value: null };
+    if (o.cap2 > 0 && o.pow2 > 0) cop2 = { state: "ok", value: o.cap2 / (o.pow2 / 1000) };
+    return { ok: true, cop: cop, heatCost: o.pe / cop, cop2: cop2 };
+  }
+
+  /* ---- 燃焼式 ---- */
+  /** Q（メーカーkW）があれば熱量としてそのまま使いηは重ねない。なければ F×Hk×η */
+  function kerosene(o) {
+    if (!(o.F > 0)) return unavailable("燃料消費量が0以下のため計算できません。", "燃料消費量（L/h）を0より大きい値で入力してください。");
+    var hk = o.Hk || KWH_PER_L;
+    var heat = (o.Q !== null && o.Q !== undefined) ? o.Q : o.F * hk * o.eta;
+    if (!(heat > 0)) return unavailable("熱量が0以下のため計算できません。", "メーカー表示のkW、または効率ηを確認してください。");
+    var cost = o.F * o.pk + (o.W || 0) / 1000 * o.pe;
+    return { ok: true, cost: cost, heat: heat, heatCost: cost / heat };
+  }
+
+  function gas(o) {
+    if (!(o.kW > 0)) return unavailable("ガス消費量が0以下のため計算できません。", "仕様表のガス消費量（kW）を0より大きい値で入力してください。");
+    if (!(o.MJ > 0)) return unavailable("熱量が0以下のため計算できません。", "ガス1m³あたりの熱量（MJ）を0より大きい値にしてください。");
+    var m3h = o.kW * MJ_PER_KWH / o.MJ;
+    var heat = o.kW * o.eta;
+    if (!(heat > 0)) return unavailable("熱量が0以下のため計算できません。", "効率ηを確認してください。");
+    var cost = m3h * o.pg + (o.W || 0) / 1000 * o.pe;
+    return { ok: true, m3h: m3h, cost: cost, heat: heat, heatCost: cost / heat };
+  }
+
+  function tankHours(L, F) { return (L > 0 && F > 0) ? L / F : null; }
+  function tankDays(L, F, h) { return (L > 0 && F > 0 && h > 0) ? L / (F * h) : null; }
+
+  /* ---- こたつ・ホットカーペット・電気毛布・電気ヒーター ---- */
+  function stdKwhFromCost(cost, refUnit) { return (cost >= 0 && refUnit > 0) ? cost / refUnit : null; }
+  function electricDevice(o) {
+    return { upperCost: o.W / 1000 * o.pe, stdCost: (o.stdKwh === null || o.stdKwh === undefined) ? null : o.stdKwh * o.pe };
+  }
+
+  /* ---- 比べ方（±5%）---- */
+  /** 対称な判定。same=ほぼ同じ／aHigher=aの方が高い／bHigher=bの方が高い。比べられないときは null */
+  function compare(a, b) {
+    if (typeof a !== "number" || typeof b !== "number" || !isFinite(a) || !isFinite(b) || a < 0 || b < 0) return null;
+    var mn = Math.min(a, b);
+    var rel = mn === 0 ? (a === b ? 0 : Infinity) : Math.abs(a - b) / mn;
+    if (rel <= SAME_RATIO + 1e-9) return "same";
+    return a > b ? "aHigher" : "bHigher";
+  }
+
+  function dayRangePercent(from, to) { return (from / to - 1) * 100; }
+
+  /* ---- 逆転ライン ---- */
+  function copStar(pe, c) {
+    if (!(c > 0)) return unavailable("比べる燃焼式の熱単価が0以下のため計算できません。", "燃料単価などの入力を確認してください。");
+    return { ok: true, value: pe / c };
+  }
+  /** 灯油がこの単価以下なら、石油（強）の方がエアコン(COP)より低い目安。blower=true は送風の電気代込み */
+  function keroseneStar(o) {
+    if (!(o.cop > 0)) return unavailable("COPが0以下のため計算できません。", "COPは0より大きい値にしてください。");
+    if (!(o.F > 0)) return unavailable("燃料消費量が0以下のため計算できません。", "燃料消費量（L/h）を入力してください。");
+    var v;
+    if (o.blower) {
+      v = (o.Q * o.pe / o.cop - (o.W || 0) / 1000 * o.pe) / o.F;
+      if (!(v > 0)) return unavailable("この条件では、灯油代が0円でも、送風などの電気代だけでエアコンより高くなります。", "消費電力（W）や熱量（kW）の入力を確認してください。");
+    } else {
+      v = (o.Hk || KWH_PER_L) * (o.eta || 1) * o.pe / o.cop;
+    }
+    return { ok: true, value: v };
+  }
+  function keroseneVsGas(pg, Hg) {
+    if (!(Hg > 0)) return unavailable("都市ガスの熱量が0以下のため計算できません。", "熱量（MJ/m³）を確認してください。");
+    return { ok: true, value: KWH_PER_L * pg / Hg };
+  }
+  function lpStar(pe, cop, Hl) {
+    if (!(cop > 0)) return unavailable("COPが0以下のため計算できません。", "COPは0より大きい値にしてください。");
+    return { ok: true, value: Hl * pe / cop };
+  }
+  function gasStar(pe, cop, Hg) {
+    if (!(cop > 0)) return unavailable("COPが0以下のため計算できません。", "COPは0より大きい値にしてください。");
+    return { ok: true, value: Hg * pe / cop };
+  }
+  function peStar(c, cop) {
+    if (!(cop > 0)) return unavailable("COPが0以下のため計算できません。", "COPは0より大きい値にしてください。");
+    return { ok: true, value: c * cop };
+  }
+
+  /* ---- ガス料金表（増分）---- */
+  function gasBill(U, table) {
+    if (!(U >= 0)) return unavailable("使用量が負のため計算できません。", "0以上で入力してください。");
+    for (var i = 0; i < table.length; i++) {
+      if (U <= table[i].upTo) return { ok: true, value: table[i].base + U * table[i].unit };
+    }
+    return unavailable("料金表の範囲を超えています。", "料金表に、さらに大きい使用量の行を足してください。");
+  }
+  function gasIncrement(o) {
+    var b0 = gasBill(o.U, o.table);
+    if (!b0.ok) return b0;
+    if (!(o.M > 0)) return { ok: true, increment: 0, effUnit: null, before: b0.value, after: b0.value };
+    var b1 = gasBill(o.U + o.M, o.table);
+    if (!b1.ok) return b1;
+    var inc = b1.value - b0.value;
+    return { ok: true, increment: inc, effUnit: inc / o.M, before: b0.value, after: b1.value };
+  }
+
+  /* ---- 併用（単純和）---- */
+  function scenario(list, seasonDays) {
+    var day = 0;
+    list.forEach(function (x) { day += x.costHour * x.hours + (x.extraDay || 0); });
+    return { day: day, month: day * DAYS_MONTH, season: day * seasonDays };
+  }
+
+  /* ================================================================
+     画面の入力（文字列）から、行・並び・逆転ライン・併用をまとめて計算
+     ================================================================ */
+  function defaultState() {
+    return {
+      peMode: "simple", pe: "31", peBase: "", peFuel: "0", peRenew: "4.18",
+      pk: "", pg: "", pl: "",
+      MJk: "36.60", MJg: "45", MJl: "",
+      eta: "1", seasonDays: "160",
+      "ac-E": "", "ac-jis": "2013", "ac-D": "160", "ac-T": "18", "ac-ratedW": "",
+      "ac-cap": "", "ac-pow": "", "ac-cap2": "", "ac-pow2": "", "ac-cop": "",
+      "ac-hours": "8", "ac-inc": "1", "ac-mode": "A",
+      "ke-Fmax": "", "ke-Fmin": "", "ke-Qmax": "", "ke-Qmin": "", "ke-Wmax": "", "ke-Wmin": "",
+      "ke-Wign": "", "ke-ignN": "", "ke-ignSec": "", "ke-tank": "",
+      "ke-hours": "8", "ke-inc": "1", "ke-mode": "max",
+      "gs-type": "city", "gs-kWmax": "", "gs-kWmin": "", "gs-W": "", "gs-U": "",
+      "gs-hours": "8", "gs-inc": "1", "gs-mode": "max",
+      gt0u: "20", gt0b: "909", gt0p: "190.94",
+      gt1u: "80", gt1b: "1206", gt1p: "176.09",
+      gt2u: "200", gt2b: "1382", gt2p: "173.89",
+      gt3u: "", gt3b: "", gt3p: "",
+      "el-kind": "kotatsu", "el-W": "", "el-stdCost": "", "el-stdRef": "31", "el-stdWh": "",
+      "el-hours": "8", "el-inc": "1", "el-mode": "upper"
+    };
+  }
+
+  var KIND_NAME = { kotatsu: "こたつ", carpet: "ホットカーペット", blanket: "電気毛布", heater: "電気ヒーター" };
+
+  function evaluate(S) {
+    var res = {
+      ok: true, rows: [], ranking: [], errors: {}, warnings: [], flags: {}, pe: null, tank: null,
+      breakeven: { cop: null, message: "" },
+      scenario: { items: [], skipped: [], notes: [], day: 0, month: 0, season: 0 }
+    };
+    var E = res.errors;
+    function blank(k) { return normalizeNumber(S[k]) === ""; }
+    function get(k, opt) {
+      var r = parseNumber(S[k], opt);
+      if (r.ok) return r.value;
+      if (!r.empty) E[k] = r.error + r.fix;
+      return null;
+    }
+    function warn(field, text) { res.warnings.push({ field: field, text: text }); }
+
+    /* 共通の条件 */
+    var eta = get("eta", { gt: 0, max: 1.5 });
+    if (eta === null) eta = 1;
+    var seasonDays = get("seasonDays", { gt: 0, max: 366 });
+    if (seasonDays === null) seasonDays = 160;
+
+    /* 電気の自宅単価 */
+    var pe = null;
+    if (S.peMode === "breakdown") {
+      var b = get("peBase", { min: 0, max: 1000 });
+      var f = get("peFuel", { min: -100, max: 100 });
+      var rn = get("peRenew", { min: 0, max: 100 });
+      if (b !== null) {
+        var sum = elecUnit(b, f === null ? 0 : f, rn === null ? 0 : rn);
+        if (sum < 0) E.peFuel = "内訳の合計が負です。燃料費調整の値（マイナス可）と従量単価を確認してください。";
+        else pe = sum;
+      }
+    } else {
+      pe = get("pe", { min: 0 });
+      if (pe !== null && pe > 1000) warn("pe", "電気単価が1000円/kWhを超えています。入力ミスでないか確認してください（計算は続けています）。");
+    }
+    res.pe = pe;
+
+    var pk = get("pk", { min: 0 });
+    if (pk !== null && pk > 1000) warn("pk", "灯油単価が1000円/Lを超えています。入力ミスでないか確認してください（計算は続けています）。");
+    var pg = get("pg", { min: 0 });
+    if (pg !== null && pg > 2000) warn("pg", "都市ガス単価が2000円/m³を超えています。入力ミスでないか確認してください。");
+    var pl = get("pl", { min: 0 });
+    if (pl !== null && pl > 2000) warn("pl", "LPガス単価が2000円/m³を超えています。入力ミスでないか確認してください。");
+
+    var mjk = get("MJk", { gt: 0, max: 100 }); if (mjk === null) mjk = KEROSENE_MJ;
+    var mjg = get("MJg", { gt: 0, max: 200 }); if (mjg === null) mjg = CITY_MJ;
+    var mjl = get("MJl", { gt: 0, max: 200 });
+    var Hk = mjk / MJ_PER_KWH, Hg = mjg / MJ_PER_KWH;
+
+    function push(row) { res.rows.push(row); return row; }
+    function money(row, hours, extraDay) {
+      row.hours = hours;
+      row.costDay = row.costHour * hours + (extraDay || 0);
+      row.costMonth = row.costDay * DAYS_MONTH;
+      row.costSeason = row.costDay * seasonDays;
+    }
+    function missing(id, device, label, fuelName) {
+      var why = (fuelName && (fuelName === "灯油" ? pk : (fuelName === "LPガス" ? pl : pg)) === null) ? fuelName + "の単価が未入力です。" : "電気の単価が未入力か、入力エラーです（赤字の入力欄を確認してください）。";
+      return push({ id: id, device: device, label: label, status: "missing", reason: why, costHour: null, heatCost: null });
+    }
+    function unavail(id, device, label, r) { return push({ id: id, device: device, label: label, status: "unavailable", reason: r.error + r.fix, costHour: null, heatCost: null }); }
+    function hoursOf(key) { var h = get(key, { min: 0, max: 24 }); return h === null ? 8 : h; }
+
+    var copEff = null, copSource = null;
+
+    /* ---------- エアコン ---------- */
+    var acHours = hoursOf("ac-hours");
+    var acInUse = false;
+    if (!blank("ac-E")) {
+      var E0 = get("ac-E", { gt: 0, max: 1e7 });
+      var D = get("ac-D", { gt: 0, max: 366 }); if (D === null) D = 160;
+      var T = get("ac-T", { gt: 0, max: 24 }); if (T === null) T = 18;
+      if (E0 !== null) {
+        acInUse = true;
+        if (pe === null) missing("ac-A", "エアコン", "A 期間消費電力量（冬の平均）");
+        else {
+          var a = acSeason({ E: E0, D: D, T: T, pe: pe });
+          if (a.ok) {
+            var rowA = push({ id: "ac-A", device: "エアコン", label: "A 期間消費電力量（冬の平均）", status: "ok", costHour: a.costHour, heatCost: null,
+              catalog: { month: a.costMonth, season: a.costSeason, hours: T, days: D }, note: "" });
+            money(rowA, acHours);
+            res.flags.core1 = { pct: dayRangePercent(160, 169) };
+          } else unavail("ac-A", "エアコン", "A 期間消費電力量（冬の平均）", a);
+        }
+      }
+    }
+    if (!blank("ac-ratedW")) {
+      var W = get("ac-ratedW", { gt: 0, max: 1e6 });
+      if (W !== null) {
+        acInUse = true;
+        if (W > 5000) warn("ac-ratedW", "消費電力が5000Wを超えています。Wとkなどの単位の取り違えがないか確認してください。");
+        if (pe === null) missing("ac-B", "エアコン", "B 定格消費電力（上限寄り）");
+        else {
+          var rowB = push({ id: "ac-B", device: "エアコン", label: "B 定格消費電力（上限寄り）", status: "ok", costHour: acRated({ W: W, pe: pe }).costHour, heatCost: null,
+            note: "最大の消費電力で運転し続けた場合の上限寄りの目安です。安定すると下がります。" });
+          money(rowB, acHours);
+        }
+      }
+    }
+    /* C：能力÷消費電力（または COP を直接） */
+    var cap = blank("ac-cap") ? null : get("ac-cap", { gt: 0, max: 1000 });
+    var pow = blank("ac-pow") ? null : get("ac-pow", { min: 0, max: 1e6 });
+    var copDirect = blank("ac-cop") ? null : get("ac-cop", { min: 0, max: 1000 });
+    if (pow === 0) { delete E["ac-pow"]; E["ac-pow"] = "消費電力が0では COP を出せません。暖房消費電力（W）を0より大きい値で入力してください。"; }
+    if (copDirect === 0) { E["ac-cop"] = "COP が0では計算できません。0より大きい値で入力してください（例：3）。"; copDirect = null; }
+    var cop2info = null;
+    var cc = null;
+    if (cap !== null && pow !== null && pow > 0 && pe !== null) {
+      var cap2 = blank("ac-cap2") ? null : get("ac-cap2", { gt: 0, max: 1000 });
+      var pow2 = blank("ac-pow2") ? null : get("ac-pow2", { gt: 0, max: 1e6 });
+      cc = acCop({ cap: cap, pow: pow, cap2: cap2, pow2: pow2, pe: pe });
+      if (cc.ok && (!blank("ac-cap2") || !blank("ac-pow2"))) cop2info = cc.cop2;
+    }
+    if (copDirect !== null) { copEff = copDirect; copSource = "direct"; }
+    else if (cc && cc.ok) { copEff = cc.cop; copSource = "C"; }
+    if (copEff !== null) {
+      acInUse = true;
+      var copWarnField = copSource === "direct" ? "ac-cop" : "ac-pow";
+      if (copEff < 1) warn(copWarnField, "COPが1未満（" + roundTo(copEff, 2) + "）です。エアコンは通常、消費電力より大きい熱を出します。入力を確認してください（計算は続けています）。");
+      if (copEff > 10) warn(copWarnField, "COPが10を超えています（" + roundTo(copEff, 2) + "）。単位（kWとW）の取り違えがないか確認してください（計算は続けています）。");
+      var labelC = "C 能力÷消費電力（COP " + roundTo(copEff, 2) + "）";
+      if (pe === null) missing("ac-C", "エアコン", labelC);
+      else {
+        var rowC = push({ id: "ac-C", device: "エアコン", label: labelC, status: "ok", costHour: (copSource === "C" && pow !== null) ? pow / 1000 * pe : null,
+          heatCost: pe / copEff, cop: copEff, note: copSource === "C" ? "定格条件の消費電力で出した値です。熱単価は 電気単価÷COP です。" : "COPを直接入力した値です。熱単価は 電気単価÷COP です。" });
+        if (rowC.costHour !== null) money(rowC, acHours);
+      }
+    }
+    if (cop2info) res.flags.core4 = cop2info;
+    else if (copEff !== null) res.flags.core4 = { state: "check", value: null };
+
+    /* ---------- 石油ファンヒーター ---------- */
+    var keActive = !blank("ke-Fmax");
+    var keRows = {};
+    if (keActive) {
+      var Fmax = get("ke-Fmax", { min: 0, max: 1e6 });
+      var Fmin = blank("ke-Fmin") ? null : get("ke-Fmin", { min: 0, max: 1e6 });
+      var Qmax = blank("ke-Qmax") ? null : get("ke-Qmax", { gt: 0, max: 1000 });
+      var Qmin = blank("ke-Qmin") ? null : get("ke-Qmin", { gt: 0, max: 1000 });
+      var Wmax = blank("ke-Wmax") ? 0 : get("ke-Wmax", { min: 0, max: 1e6 });
+      var Wmin = blank("ke-Wmin") ? Wmax : get("ke-Wmin", { min: 0, max: 1e6 });
+      var keHours = hoursOf("ke-hours");
+      var Wign = blank("ke-Wign") ? 0 : get("ke-Wign", { min: 0, max: 1e6 });
+      var ignN = blank("ke-ignN") ? 0 : get("ke-ignN", { min: 0, max: 1000 });
+      var ignSec = blank("ke-ignSec") ? 0 : get("ke-ignSec", { min: 0, max: 3600 });
+      if (Fmax !== null && Fmax > 2) warn("ke-Fmax", "燃料消費量が2L/hを超えています。単位（L/hとkW）の取り違えがないか確認してください（計算は続けています）。");
+      if (Fmax !== null && Fmin !== null && Fmin > Fmax) { E["ke-Fmin"] = "弱（最小）が強（最大）より大きくなっています。強と弱を入れ替えていないか確認し、弱は強以下で入力してください。"; Fmin = null; }
+      var single = Fmin === null || Fmin === Fmax;
+      var modes = [{ id: "max", label: single ? "燃焼" : "強（最大）", F: Fmax, Q: Qmax, W: Wmax }];
+      if (!single) modes.push({ id: "min", label: "弱（最小）", F: Fmin, Q: Qmin, W: Wmin });
+      modes.forEach(function (m) {
+        var id = "ke-" + m.id;
+        if (m.F === null) return;
+        if (pk === null || pe === null) { keRows[m.id] = missing(id, "石油ファンヒーター", m.label, "灯油"); return; }
+        var k = kerosene({ F: m.F, Q: m.Q, W: m.W, pk: pk, pe: pe, eta: eta, Hk: Hk });
+        if (!k.ok) { keRows[m.id] = unavail(id, "石油ファンヒーター", m.label, k); return; }
+        var ignDay = (Wign || 0) / 1000 * (ignN || 0) * (ignSec || 0) / 3600 * pe;
+        var row = push({ id: id, device: "石油ファンヒーター", label: m.label, status: "ok", costHour: k.cost, heatCost: k.heatCost, heatKW: k.heat,
+          note: m.Q !== null ? "熱量は、入力したメーカー表示のkWをそのまま使っています（効率ηは重ねません）。" : "熱量は 燃料消費量×" + roundTo(Hk, 2) + "kWh/L×効率η（" + eta + "）で出しています。", F: m.F, extraDay: ignDay });
+        money(row, keHours, ignDay);
+        keRows[m.id] = row;
+      });
+      /* タンク */
+      var tankL = blank("ke-tank") ? null : get("ke-tank", { gt: 0, max: 1000 });
+      if (Fmax !== null) {
+        res.tank = {
+          hoursMax: tankHours(tankL, Fmax), hoursMin: Fmin ? tankHours(tankL, Fmin) : null,
+          daysMax: tankDays(tankL, Fmax, keHours), daysMin: Fmin ? tankDays(tankL, Fmin, keHours) : null,
+          can18HoursMax: tankHours(18, Fmax), can18HoursMin: Fmin ? tankHours(18, Fmin) : null,
+          can18DaysMax: tankDays(18, Fmax, keHours), can18DaysMin: Fmin ? tankDays(18, Fmin, keHours) : null,
+          tankL: tankL, hours: keHours, single: single
+        };
+      }
+      res.flags.core3 = { eta: eta };
+    }
+
+    /* ---------- ガスファンヒーター ---------- */
+    var gsActive = !blank("gs-kWmax");
+    var gsRows = [];
+    var gsType = S["gs-type"] === "lp" ? "lp" : "city";
+    if (gsActive) {
+      var kWmax = get("gs-kWmax", { min: 0, max: 1000 });
+      var kWmin = blank("gs-kWmin") ? null : get("gs-kWmin", { min: 0, max: 1000 });
+      var gW = blank("gs-W") ? 0 : get("gs-W", { min: 0, max: 1e6 });
+      var gsHours = hoursOf("gs-hours");
+      var price = gsType === "lp" ? pl : pg;
+      var mjList;
+      if (gsType === "lp") {
+        mjList = mjl !== null ? [{ suffix: "", tag: "", MJ: mjl }] : [{ suffix: "-99", tag: "99MJ", MJ: LP_MJ_A }, { suffix: "-100.5", tag: "100.5MJ", MJ: LP_MJ_B }];
+        res.flags.core2 = { both: mjl === null };
+        if (mjl !== null && (mjl < 80 || mjl > 130)) warn("MJl", "LPガスの熱量が80〜130MJ/m³の外です。都市ガスの値を入れていないか確認してください。");
+      } else {
+        mjList = [{ suffix: "", tag: "", MJ: mjg }];
+        if (mjg > 60 || mjg < 30) warn("MJg", "都市ガスの熱量が30〜60MJ/m³の外です。13Aは45MJ/m³前後です。LPガスの値（99など）を入れていないか確認してください。");
+      }
+      var U = null;
+      var table = null;
+      if (gsType === "city" && !blank("gs-U")) {
+        U = get("gs-U", { min: 0, max: 100000 });
+        if (U !== null) {
+          table = [];
+          var lastUp = -1, bad = false;
+          for (var i = 0; i < 4; i++) {
+            var ku = "gt" + i + "u", kb = "gt" + i + "b", kp = "gt" + i + "p";
+            if (blank(ku) && blank(kb) && blank(kp)) continue;
+            var up = blank(ku) ? Infinity : get(ku, { gt: 0, max: 1e6 });
+            var bs = get(kb, { min: 0, max: 1e6 });
+            var un = get(kp, { min: 0, max: 1e6 });
+            if (up === null || bs === null || un === null) { bad = true; if (up === null && !E[ku]) E[ku] = "上限の使用量を入力してください。"; if (bs === null && !E[kb]) E[kb] = "基本料金を入力してください。"; if (un === null && !E[kp]) E[kp] = "単位料金を入力してください。"; continue; }
+            if (up <= lastUp) { E[ku] = "上限の使用量は、上の行より大きくしてください。"; bad = true; continue; }
+            lastUp = up;
+            table.push({ upTo: up, base: bs, unit: un });
+          }
+          if (bad || !table.length) table = null;
+        }
+      }
+      var gModes = [{ id: "max", label: "強（最大）", kW: kWmax }];
+      if (kWmin !== null && kWmin !== kWmax) gModes.push({ id: "min", label: "弱（最小）", kW: kWmin });
+      else gModes[0].label = "燃焼";
+      gModes.forEach(function (m) {
+        mjList.forEach(function (mj) {
+          var id = "gs-" + m.id + mj.suffix;
+          var label = (gsType === "lp" ? "LPガス" : "都市ガス") + " " + m.label + (mj.tag ? "・" + mj.tag : "");
+          if (m.kW === null) return;
+          if (price === null || pe === null) { gsRows.push(missing(id, "ガスファンヒーター", label, gsType === "lp" ? "LPガス" : "都市ガス")); return; }
+          var priceUse = price, note = "";
+          var probe = gas({ kW: m.kW, MJ: mj.MJ, W: gW, pg: price, pe: pe, eta: eta });
+          if (!probe.ok) { gsRows.push(unavail(id, "ガスファンヒーター", label, probe)); return; }
+          if (table && U !== null) {
+            var M = probe.m3h * gsHours * DAYS_MONTH;
+            var inc = gasIncrement({ U: U, M: M, table: table });
+            if (inc.ok && inc.effUnit !== null) {
+              priceUse = inc.effUnit;
+              note = "他の用途の月" + formatNumber(U) + "m³に暖房分" + formatNumber(roundTo(M, 1)) + "m³を足して、料金表の切り替わりを含めた増分で計算しています（実質 " + formatNumber(roundTo(inc.effUnit, 1)) + "円/m³）。料金表は月ごとに変わります。";
+            } else if (!inc.ok) {
+              note = "料金表の範囲を超えたため、入力した単価で計算しています。";
+            }
+          }
+          var g = gas({ kW: m.kW, MJ: mj.MJ, W: gW, pg: priceUse, pe: pe, eta: eta });
+          var row = push({ id: id, device: "ガスファンヒーター", label: label, status: "ok", costHour: g.cost, heatCost: g.heat > 0 ? g.heatCost : null, heatKW: g.heat,
+            note: note || "熱量は ガス消費量kW×効率η（" + eta + "）です。", m3h: g.m3h, MJ: mj.MJ, modeId: m.id,
+            rankLabel: (gsType === "lp" ? "LPガス" : "都市ガス") + "ファンヒーター" + (mj.tag ? "（" + mj.tag + "）" : "") });
+          money(row, gsHours);
+          gsRows.push(row);
+        });
+      });
+      res.flags.core3 = { eta: eta };
+    }
+
+    /* ---------- こたつ・電気暖房 ---------- */
+    var elKind = SELECTS["el-kind"].some(function (o) { return o[0] === S["el-kind"]; }) ? S["el-kind"] : "kotatsu";
+    var elActive = !blank("el-W");
+    var elRows = {};
+    if (elActive) {
+      var eW = get("el-W", { gt: 0, max: 1e6 });
+      var elHours = hoursOf("el-hours");
+      if (eW !== null) {
+        if (eW > 5000) warn("el-W", "消費電力が5000Wを超えています。単位を確認してください。");
+        var stdKwh = null;
+        if (elKind !== "heater") {
+          if (!blank("el-stdWh")) { var sw = get("el-stdWh", { gt: 0, max: 1e6 }); if (sw !== null) stdKwh = sw / 1000; }
+          else if (!blank("el-stdCost")) {
+            var sc = get("el-stdCost", { gt: 0, max: 1e6 });
+            var sr = blank("el-stdRef") ? 31 : get("el-stdRef", { gt: 0, max: 1000 });
+            if (sc !== null && sr !== null) stdKwh = stdKwhFromCost(sc, sr);
+          }
+        }
+        var nameEl = KIND_NAME[elKind];
+        if (pe === null) {
+          if (stdKwh !== null) elRows.std = missing("el-std", nameEl, nameEl + " 標準");
+          elRows.upper = missing("el-upper", nameEl, nameEl + (elKind === "heater" ? "（定格・COP=1）" : " 上限（定格）"));
+        } else {
+          var ed = electricDevice({ W: eW, stdKwh: stdKwh, pe: pe });
+          if (stdKwh !== null) {
+            elRows.std = push({ id: "el-std", device: nameEl, label: nameEl + " 標準", status: "ok", costHour: ed.stdCost, heatCost: null,
+              note: "メーカー表示の標準値（測定条件つき）から、入力した電気単価で計算し直した値です。" });
+            money(elRows.std, elHours);
+          }
+          elRows.upper = push({ id: "el-upper", device: nameEl, label: nameEl + (elKind === "heater" ? "（定格・COP=1）" : " 上限（定格）"), status: "ok", costHour: ed.upperCost,
+            heatCost: elKind === "heater" ? pe : null,
+            note: elKind === "heater" ? "電気ヒーターは電気の熱をそのまま使うのでCOP=1です。" : "定格で通電し続けた場合の上限です。温度調節で通電が止まるため、実際はこれより小さくなります。" });
+          money(elRows.upper, elHours);
+        }
+      }
+    }
+
+    /* ---------- 熱1kWhあたり費用の並び（±5%以内は「ほぼ同じ」）---------- */
+    var cands = [];
+    res.rows.forEach(function (r) {
+      if (r.status !== "ok" || r.heatCost === null) return;
+      if (r.id === "ac-C") cands.push({ id: "ac-C", label: "エアコン（COP " + roundTo(r.cop, 2) + "）", heatCost: r.heatCost });
+      else if (r.id === "ke-max") cands.push({ id: "ke-max", label: "石油ファンヒーター（" + (keRows.min ? "強" : "燃焼") + "）", heatCost: r.heatCost });
+      else if (/^gs-max/.test(r.id)) cands.push({ id: r.id, label: r.rankLabel, heatCost: r.heatCost });
+      else if (r.id === "el-upper" && elKind === "heater") cands.push({ id: "el-heater", label: "電気ヒーター（COP=1）", heatCost: r.heatCost });
+    });
+    cands.sort(function (x, y) { return x.heatCost - y.heatCost; });
+    if (cands.length) {
+      var low = cands[0].heatCost;
+      var sameCount = cands.filter(function (c) { return compare(c.heatCost, low) === "same"; }).length;
+      cands.forEach(function (c, i) {
+        var rel = compare(c.heatCost, low);
+        c.pct = low > 0 ? (c.heatCost / low - 1) * 100 : null;
+        if (cands.length === 1) c.verdict = "only";
+        else if (rel === "same") c.verdict = sameCount > 1 ? "same" : "cheapest";
+        else c.verdict = "higher";
+      });
+    }
+    res.ranking = cands;
+
+    /* ---------- 逆転ライン ---------- */
+    var be = res.breakeven;
+    if (pk !== null || keRows.max) { /* 灯油の行がなくても、都市ガスとの境目は出す */ }
+    if (pg !== null) {
+      var kg = keroseneVsGas(pg, Hg);
+      if (kg.ok) be.keroseneVsGas = { value: kg.value, Hg: Hg, pg: pg };
+    }
+    if (copEff === null) {
+      be.message = "エアコンの暖房能力と消費電力（または COP）を入れると、エアコンが並ぶ・勝つ境目を出します。";
+    } else if (pe === null) {
+      be.message = "電気単価を入れると、逆転ラインを出します。";
+    } else {
+      be.cop = copEff; be.copSource = copSource;
+      var acHeat = pe / copEff;
+      be.acHeatCost = acHeat;
+      var kmax = keRows.max;
+      if (kmax && kmax.status === "ok") {
+        var cs = copStar(pe, kmax.heatCost);
+        if (cs.ok) be.copVsKerosene = { value: cs.value, verdict: compare(acHeat, kmax.heatCost) };
+        var ks = keroseneStar({ Q: kmax.heatKW, F: kmax.F, W: Wmax, pe: pe, cop: copEff, blower: true });
+        be.kerosene = ks;
+        var kf = keroseneStar({ Q: null, F: kmax.F, W: Wmax, pe: pe, cop: copEff, blower: false, Hk: Hk, eta: eta });
+        be.keroseneFuelOnly = kf;
+        var ps = peStar(kmax.heatCost, copEff);
+        if (ps.ok) be.peVsKerosene = ps;
+      } else {
+        be.keroseneFuelOnly = keroseneStar({ Q: null, F: 1, W: 0, pe: pe, cop: copEff, blower: false, Hk: Hk, eta: eta });
+      }
+      var gmax = gsRows.filter(function (r) { return r.status === "ok" && r.modeId === "max"; });
+      be.copVsGas = gmax.map(function (r) {
+        var c2 = copStar(pe, r.heatCost);
+        return { label: r.rankLabel, value: c2.ok ? c2.value : null, verdict: compare(acHeat, r.heatCost) };
+      });
+      be.gas = gasStar(pe, copEff, Hg);
+      be.lp99 = lpStar(pe, copEff, KWH_PER_M3_LP_99);
+      be.lp1005 = lpStar(pe, copEff, KWH_PER_M3_LP_1005);
+      if (mjl !== null) be.lpManual = lpStar(pe, copEff, mjl / MJ_PER_KWH);
+      be.heater = { acLower: copEff > 1 };
+    }
+
+    /* ---------- 併用シナリオ ---------- */
+    function pick(rowsMap, wanted, order) {
+      var r = rowsMap[wanted];
+      if (r && r.status === "ok" && r.costHour !== null) return r;
+      for (var i = 0; i < order.length; i++) { var c = rowsMap[order[i]]; if (c && c.status === "ok" && c.costHour !== null) return c; }
+      return null;
+    }
+    var sc = res.scenario;
+    function addItem(id, name, r, fallbackNote) {
+      if (!r) return false;
+      sc.items.push({ id: id, name: name, label: r.label, costHour: r.costHour, hours: r.hours, extraDay: r.extraDay || 0, costDay: r.costDay });
+      if (fallbackNote) sc.notes.push(fallbackNote);
+      return true;
+    }
+    var rowById = {};
+    res.rows.forEach(function (r) { rowById[r.id] = r; });
+    if (acInUse && S["ac-inc"]) {
+      var wantAc = SELECTS["ac-mode"].some(function (o) { return o[0] === S["ac-mode"]; }) ? S["ac-mode"] : "A";
+      var mapAc = { A: rowById["ac-A"], B: rowById["ac-B"], C: rowById["ac-C"] };
+      var rAc = pick(mapAc, wantAc, ["A", "B", "C"]);
+      if (!addItem("ac", "エアコン", rAc, (rAc && mapAc[wantAc] !== rAc) ? "エアコンは、選んだ見方の値がないため別の見方の値で合計しました。" : "")) sc.skipped.push({ id: "ac", name: "エアコン", reason: (mapAc.A || mapAc.B || mapAc.C) && !rAc ? "1時間の費用が出せない入力（COPだけなど）です。期間消費電力量か消費電力も入れると合計できます。" : "計算できない、または単価未入力です。" });
+    }
+    if (keActive && S["ke-inc"]) {
+      var rKe = pick(keRows, S["ke-mode"] === "min" ? "min" : "max", ["max", "min"]);
+      if (!addItem("ke", "石油ファンヒーター", rKe)) sc.skipped.push({ id: "ke", name: "石油ファンヒーター", reason: "計算できない、または灯油単価が未入力です。" });
+    }
+    if (gsActive && S["gs-inc"]) {
+      var wantG = S["gs-mode"] === "min" ? "min" : "max";
+      var cand = gsRows.filter(function (r) { return r.status === "ok" && r.modeId === wantG; });
+      if (!cand.length) cand = gsRows.filter(function (r) { return r.status === "ok"; });
+      cand.sort(function (x, y) { return y.costHour - x.costHour; });
+      var rG = cand[0] || null;
+      var lpBoth = gsType === "lp" && mjl === null;
+      if (!addItem("gs", "ガスファンヒーター", rG, lpBoth && rG ? "LPガスは、熱量の大きい方の費用（99MJ）で合計しています。" : "")) sc.skipped.push({ id: "gs", name: "ガスファンヒーター", reason: "計算できない、またはガス単価が未入力です。" });
+    }
+    if (elActive && S["el-inc"]) {
+      var rEl = null, fb = "";
+      if (S["el-mode"] === "std" && elRows.std && elRows.std.status === "ok") rEl = elRows.std;
+      else { rEl = elRows.upper && elRows.upper.status === "ok" ? elRows.upper : null; if (S["el-mode"] === "std" && rEl) fb = "標準値が未入力のため、こたつ等は上限（定格）で合計しました。"; }
+      if (!addItem("el", KIND_NAME[elKind], rEl, fb)) sc.skipped.push({ id: "el", name: KIND_NAME[elKind], reason: "計算できない、または電気単価が未入力です。" });
+    }
+    var tot = scenario(sc.items.map(function (x) { return { costHour: x.costHour, hours: x.hours, extraDay: x.extraDay }; }), seasonDays);
+    sc.day = tot.day; sc.month = tot.month; sc.season = tot.season; sc.seasonDays = seasonDays;
+
+    /* 要確認：価格まわり（行があるとき） */
+    if (res.rows.length) res.flags.price = true;
+    res.seasonDays = seasonDays;
+    res.Hk = Hk; res.Hg = Hg; res.eta = eta;
+    return res;
+  }
+
+  return {
+    normalizeNumber: normalizeNumber, parseNumber: parseNumber, formatNumber: formatNumber, roundTo: roundTo,
+    elecUnit: elecUnit, acSeason: acSeason, acRated: acRated, acCop: acCop, heatCostFromCop: heatCostFromCop,
+    kerosene: kerosene, gas: gas, tankHours: tankHours, tankDays: tankDays,
+    stdKwhFromCost: stdKwhFromCost, electricDevice: electricDevice, compare: compare, dayRangePercent: dayRangePercent,
+    copStar: copStar, keroseneStar: keroseneStar, keroseneVsGas: keroseneVsGas, lpStar: lpStar, gasStar: gasStar, peStar: peStar,
+    gasBill: gasBill, gasIncrement: gasIncrement, scenario: scenario, defaultState: defaultState, evaluate: evaluate,
+    KWH_PER_L: KWH_PER_L, KWH_PER_M3_CITY: KWH_PER_M3_CITY, KWH_PER_M3_LP_99: KWH_PER_M3_LP_99, KWH_PER_M3_LP_1005: KWH_PER_M3_LP_1005,
+    GAS_TABLE_EXAMPLE: GAS_TABLE_EXAMPLE, SELECTS: SELECTS, KNOWN_LABELS: KNOWN_LABELS, KIND_NAME: KIND_NAME
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "heating-cost-comparison-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var state = C.defaultState();
+  var keys = Object.keys(state);
+  var CHECKS = { "ac-inc": 1, "ke-inc": 1, "gs-inc": 1, "el-inc": 1 };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; });
+  }
+  function fmt(x, d) {
+    var r = C.roundTo(x, d);
+    return r.toLocaleString("ja-JP", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function yen(x, d) { return x === null || x === undefined ? "—" : '<span class="nw">' + fmt(x, d) + "円</span>"; }
+  function nw(s) { return '<span class="nw">' + s + "</span>"; }
+
+  /* ---- 入力の読み書き ---- */
+  function readForm() {
+    keys.forEach(function (k) {
+      var el = $(k);
+      if (!el) return;
+      state[k] = CHECKS[k] ? (el.checked ? "1" : "") : el.value;
+    });
+  }
+  function writeForm() {
+    keys.forEach(function (k) {
+      var el = $(k);
+      if (!el) return;
+      if (CHECKS[k]) el.checked = !!state[k];
+      else el.value = state[k];
+    });
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && typeof v === "object") keys.forEach(function (k) { if (typeof v[k] === "string") state[k] = v[k]; });
+    } catch (e) {}
+  }
+
+  /* ---- 表示の切り替え ---- */
+  function syncVisibility() {
+    var bd = state.peMode === "breakdown";
+    $("pe-simple").hidden = bd;
+    $("pe-breakdown").hidden = !bd;
+    $("gs-card").setAttribute("data-gs", state["gs-type"] === "lp" ? "lp" : "city");
+    var isHeater = state["el-kind"] === "heater";
+    $("el-std-box").hidden = isHeater;
+    var sum = $("pe-sum");
+    if (bd) {
+      var b = C.parseNumber(state.peBase, { min: 0 }), f = C.parseNumber(state.peFuel, { min: -100 }), r = C.parseNumber(state.peRenew, { min: 0 });
+      if (b.ok) sum.textContent = "自宅の電気単価：" + fmt(C.elecUnit(b.value, f.ok ? f.value : 0, r.ok ? r.value : 0), 2) + " 円/kWh（従量＋燃料費調整＋再エネ賦課金）";
+      else sum.textContent = "従量単価を入れると、自宅の電気単価をここに表示します。";
+    }
+  }
+
+  /* ---- 結果の描画 ---- */
+  var lastText = "";
+
+  function rowHtml(r, res) {
+    var name = '<div class="dev">' + esc(r.device) + '</div><div class="lab">' + esc(r.label) + "</div>";
+    if (r.status === "missing") {
+      return '<tr class="row-missing"><th scope="row">' + name + '</th><td colspan="5" class="cell-msg" data-label="">' +
+        esc(r.reason) + "この行は計算していません（比較から外しています）。</td></tr>";
+    }
+    if (r.status === "unavailable") {
+      return '<tr class="row-bad"><th scope="row">' + name + '</th><td colspan="5" class="cell-msg bad" data-label="">計算不可：' + esc(r.reason) + "</td></tr>";
+    }
+    var extra = "";
+    if (r.note) extra += '<div class="note">' + esc(r.note) + "</div>";
+    if (r.catalog) {
+      extra += '<div class="note">カタログの条件（' + fmt(r.catalog.hours, 1).replace(/\.0$/, "") + "時間×" + fmt(r.catalog.days, 1).replace(/\.0$/, "") + "日）なら、30日 " +
+        fmt(r.catalog.month, 0) + "円・シーズン " + fmt(r.catalog.season, 0) + "円です。</div>";
+    }
+    var hrs = r.hours === undefined ? "" : '<span class="sub">' + fmt(r.hours, 1).replace(/\.0$/, "") + "時間</span>";
+    return "<tr><th scope=\"row\">" + name + extra + "</th>" +
+      '<td data-label="1時間"><span class="v">' + yen(r.costHour, 1) + "</span></td>" +
+      '<td data-label="1日"><span class="v">' + (r.costDay === undefined ? "—" : yen(r.costDay, 0) + hrs) + "</span></td>" +
+      '<td data-label="30日"><span class="v">' + (r.costMonth === undefined ? "—" : yen(r.costMonth, 0)) + "</span></td>" +
+      '<td data-label="シーズン"><span class="v">' + (r.costSeason === undefined ? "—" : yen(r.costSeason, 0)) + "</span></td>" +
+      '<td data-label="熱1kWhあたり"><span class="v">' + (r.heatCost === null || r.heatCost === undefined ? "—" : yen(r.heatCost, 1)) + "</span></td></tr>";
+  }
+
+  function rankHtml(res) {
+    if (!res.ranking.length) return '<p class="empty">熱1kWhあたりの費用は、単価と熱量（kW）またはCOPがそろった器具から並べます。</p>';
+    var max = res.ranking[res.ranking.length - 1].heatCost || 1;
+    var h = '<ol class="rank">';
+    res.ranking.forEach(function (c) {
+      var chip = "";
+      if (c.verdict === "cheapest") chip = '<span class="chip ok">いちばん低い目安</span>';
+      else if (c.verdict === "same") chip = '<span class="chip same">ほぼ同じ</span>';
+      else if (c.verdict === "higher") chip = '<span class="chip hi">約' + fmt(c.pct, 0) + "%高い目安</span>";
+      h += "<li><div class=\"rank-top\"><span class=\"rank-name\">" + esc(c.label) + '</span><span class="rank-val">' + nw(fmt(c.heatCost, 1) + " 円/kWh") + "</span></div>" +
+        '<div class="bar"><span style="width:' + Math.max(4, c.heatCost / max * 100).toFixed(1) + '%"></span></div>' + (chip ? '<div class="rank-chip">' + chip + "</div>" : "") + "</li>";
+    });
+    h += "</ol>";
+    var anySame = res.ranking.some(function (c) { return c.verdict === "same"; });
+    h += '<p class="small">差が±5%以内のものは「ほぼ同じ」と表示し、どちらが安いとは言いません。' + (anySame ? "今の入力では、ほぼ同じと見てよい組み合わせがあります。" : "") + "</p>";
+    return h;
+  }
+
+  function scenarioHtml(res) {
+    var sc = res.scenario;
+    if (!sc.items.length && !sc.skipped.length) return '<p class="empty">各器具の「併用に入れる」にチェックがあり、計算できる器具があると、合計を出します。</p>';
+    var h = '<ul class="plain">';
+    sc.items.forEach(function (x) {
+      h += "<li>" + esc(x.label.indexOf(x.name) === 0 ? x.label : x.name + " " + x.label) + "：" + nw(fmt(x.hours, 1).replace(/\.0$/, "") + "時間") + " → 1日 " + yen(x.costDay, 0) + "</li>";
+    });
+    h += "</ul>";
+    if (sc.items.length) {
+      h += '<div class="total"><div><span class="t-l">併用の合計 1日</span><span class="t-v">' + nw(fmt(sc.day, 0) + "円") + '</span></div>' +
+        '<div><span class="t-l">30日</span><span class="t-v">' + nw(fmt(sc.month, 0) + "円") + '</span></div>' +
+        '<div><span class="t-l">シーズン（' + nw(fmt(res.seasonDays, 1).replace(/\.0$/, "") + "日") + '）</span><span class="t-v">' + nw(fmt(sc.season, 0) + "円") + "</span></div></div>";
+    }
+    sc.notes.forEach(function (n) { h += '<p class="small">' + esc(n) + "</p>"; });
+    sc.skipped.forEach(function (n) { h += '<p class="small warn-t">' + esc(n.name) + "は合計に入れていません（" + esc(n.reason) + "）</p>"; });
+    h += '<p class="small">併用の合計は、器具ごとの費用を足しただけです。エアコンの設定温度を下げる効果など、器具どうしの影響は計算していません。</p>';
+    return h;
+  }
+
+  function beHtml(res) {
+    var be = res.breakeven, h = "";
+    var li = [];
+    if (be.message) li.push("<li>" + esc(be.message) + "</li>");
+    if (be.cop) {
+      var cop = fmt(be.cop, 2), pe = fmt(res.pe, 2).replace(/\.?0+$/, "");
+      var cond = "電気 " + pe + "円/kWh・エアコンのCOP " + cop + " で比べた場合";
+      if (be.copVsKerosene) {
+        var v = be.copVsKerosene.verdict;
+        li.push("<li>エアコンのCOPが <strong>" + nw(fmt(be.copVsKerosene.value, 2)) + "</strong> より大きければ、石油ファンヒーター（強）より熱1kWhあたりの費用が低い目安です。今のCOP " + cop + " は、" +
+          (v === "same" ? "差が±5%以内で「ほぼ同じ」です。" : (v === "aHigher" ? "これを下回るため、石油の方が低い目安です。" : "これを上回るため、エアコンの方が低い目安です。")) + "</li>");
+      }
+      (be.copVsGas || []).forEach(function (g) {
+        if (g.value === null) return;
+        li.push("<li>エアコンのCOPが <strong>" + nw(fmt(g.value, 2)) + "</strong> より大きければ、" + esc(g.label) + "（強）より低い目安です。" +
+          (g.verdict === "same" ? "今のCOPでは「ほぼ同じ」です。" : "") + "</li>");
+      });
+      if (be.kerosene && be.kerosene.ok) li.push("<li>灯油が <strong>" + nw(fmt(be.kerosene.value, 1) + "円/L") + "</strong> 以下なら、石油ファンヒーター（強）の方が低い目安です（送風の電気代を含む。" + esc(cond) + "）。</li>");
+      else if (be.kerosene && !be.kerosene.ok) li.push('<li class="warn-t">灯油の逆転単価：' + esc(be.kerosene.error + be.kerosene.fix) + "</li>");
+      if (be.keroseneFuelOnly && be.keroseneFuelOnly.ok) li.push("<li>燃料だけ（送風の電気代を除く）で比べると、灯油が " + nw(fmt(be.keroseneFuelOnly.value, 1) + "円/L") + " 以下が目安です（" + esc(cond) + "）。</li>");
+      if (be.keroseneVsGas) li.push("<li>灯油が <strong>" + nw(fmt(be.keroseneVsGas.value, 1) + "円/L") + "</strong> 以下なら、都市ガス（" + nw(fmt(be.keroseneVsGas.pg, 1).replace(/\.0$/, "") + "円/m³") + "）より低い目安です（燃料だけで比べた場合）。</li>");
+      if (be.gas && be.gas.ok) li.push("<li>都市ガスが " + nw(fmt(be.gas.value, 1) + "円/m³") + " 以下なら、エアコンと同じくらいになる目安です（" + esc(cond) + "）。</li>");
+      if (be.lpManual && be.lpManual.ok) li.push("<li>LPガスが " + nw(fmt(be.lpManual.value, 1) + "円/m³") + " 以下なら、エアコンと同じくらいになる目安です（入力した熱量で計算。" + esc(cond) + "）。</li>");
+      else if (be.lp99 && be.lp99.ok) li.push("<li>LPガスが " + nw(fmt(be.lp99.value, 1) + "円/m³") + "（熱量99MJ/m³の場合）〜 " + nw(fmt(be.lp1005.value, 1) + "円/m³") + "（100.5MJ/m³の場合）以下なら、エアコンと同じくらいになる目安です（" + esc(cond) + "）。</li>");
+      if (be.peVsKerosene) li.push("<li>電気が " + nw(fmt(be.peVsKerosene.value, 1) + "円/kWh") + " 以下なら、COP " + cop + " のエアコンが石油ファンヒーター（強）より低い目安です。</li>");
+      li.push("<li>電気ヒーターはCOP=1です。COPが1を超えるエアコンは、熱1kWhあたりの電気代がヒーターより低くなります。</li>");
+    } else if (res.breakeven.keroseneVsGas) {
+      li.push("<li>灯油が <strong>" + nw(fmt(be.keroseneVsGas.value, 1) + "円/L") + "</strong> 以下なら、都市ガス（" + nw(fmt(be.keroseneVsGas.pg, 1).replace(/\.0$/, "") + "円/m³") + "）より低い目安です（燃料だけで比べた場合）。</li>");
+    }
+    if (!li.length) return '<p class="empty">単価と器具の仕様が入ると、逆転ライン（灯油が何円/L以下なら…）をここに出します。</p>';
+    h = '<ul class="plain be">' + li.join("") + "</ul>";
+    return h;
+  }
+
+  function tankHtml(res) {
+    var t = res.tank;
+    if (!t) return "";
+    var h = "";
+    function hrs(x) { return x === null ? "—" : nw(fmt(x, 1) + "時間"); }
+    function dys(x) { return x === null ? "—" : nw(fmt(x, 1) + "日"); }
+    if (t.tankL) {
+      h += "<li>タンク " + nw(fmt(t.tankL, 1).replace(/\.0$/, "") + "L") + " で燃やし続けられる時間：強 " + hrs(t.hoursMax) + (t.hoursMin !== null ? "／弱 " + hrs(t.hoursMin) : "") + "（1日" + nw(fmt(t.hours, 1).replace(/\.0$/, "") + "時間") + " なら 強 " + dys(t.daysMax) + (t.daysMin !== null ? "／弱 " + dys(t.daysMin) : "") + "）</li>";
+    }
+    h += "<li>18Lの灯油缶1本：強 " + hrs(t.can18HoursMax) + (t.can18HoursMin !== null ? "／弱 " + hrs(t.can18HoursMin) : "") + "（1日" + nw(fmt(t.hours, 1).replace(/\.0$/, "") + "時間") + " なら 強 " + dys(t.can18DaysMax) + (t.can18DaysMin !== null ? "／弱 " + dys(t.can18DaysMin) : "") + "）</li>";
+    return '<ul class="plain">' + h + "</ul>";
+  }
+
+  function warnBand(res) {
+    var items = [];
+    var f = res.flags;
+    if (f.core1) items.push("<li><strong>エアコンの暖房期間の日数：</strong>カタログの算出条件は、パナソニックの公式説明では11月8日〜4月16日の160日、別の資料では約169日と、資料によって違いがあります。169日で計算すると、1時間あたりの費用は約" + fmt(Math.abs(f.core1.pct), 1) + "%下がります。日数は入力欄で変えられます。<span class=\"where\">確認先：機種カタログの算出条件欄</span></li>");
+    if (f.core2) items.push("<li><strong>LPガスの熱量：</strong>1m³あたり99MJ と 100.5MJ の2つの値が公的な資料に併存しているため、" + (f.core2.both ? "両方を並べています。" : "入力された値で計算しています。") + "<span class=\"where\">確認先：契約先のLPガス事業者</span></li>");
+    if (f.core3) items.push("<li><strong>燃焼式の熱量の前提：</strong>石油・ガスの器具は、使った燃料の熱量がそのまま室内の熱になるものとして比べています（効率ηは" + fmt(f.core3.eta, 2).replace(/\.?0+$/, "") + "）。実際の値は器具によって異なるおそれがあります。<span class=\"where\">確認先：器具メーカーの取扱説明書・仕様表・お客様窓口</span></li>");
+    if (f.core4) {
+      if (f.core4.state === "ok") items.push("<li><strong>外気温2℃のときのCOP：</strong>入力した低温時の値から約" + fmt(f.core4.value, 2) + "です。寒い日はCOPが下がるため、上の比較より不利になる目安です。<span class=\"where\">確認先：機種の仕様表（低温暖房能力・消費電力の欄）</span></li>");
+      else items.push("<li><strong>外気温2℃のときのCOP【要確認】：</strong>低温時の暖房能力と消費電力の両方がそろわないと計算できないため、この機種では出していません。寒い日はCOPが下がります。<span class=\"where\">確認先：機種の仕様表（低温暖房能力・消費電力の欄）</span></li>");
+    }
+    if (f.price) items.push("<li><strong>単価と料金表：</strong>単価は自宅の請求書の値で上書きしてください。電気の31円は家電公取協の目安単価（2022年7月改定・税込）で、実際の契約単価とは異なります。再エネ賦課金4.18円/kWhは2026年5月〜2027年4月検針分で、以降は変わります。段階料金やガスの料金表の区分は、契約先の料金表で確認してください。<span class=\"where\">確認先：契約先の料金表・請求書</span></li>");
+    res.warnings.forEach(function (w) { items.push("<li><strong>入力の確認：</strong>" + esc(w.text) + "</li>"); });
+    return items.length ? items.join("") : "";
+  }
+
+  function errBand(res) {
+    var keysErr = Object.keys(res.errors);
+    var bad = res.rows.filter(function (r) { return r.status === "unavailable"; });
+    if (!keysErr.length && !bad.length) return "";
+    var h = "";
+    if (keysErr.length) {
+      h += "<p><strong>入力に直すところが" + keysErr.length + "件あります。</strong>直すまで、その入力は計算に使っていません。</p><ul class=\"plain\">";
+      keysErr.forEach(function (k) {
+        var lb = document.querySelector('label[for="' + k + '"]');
+        h += "<li>" + esc(lb ? lb.textContent : k) + "：" + esc(res.errors[k]) + "</li>";
+      });
+      h += "</ul>";
+    }
+    bad.forEach(function (r) { h += "<p>" + esc(r.device) + "（" + esc(r.label) + "）は計算できません：" + esc(r.reason) + "</p>"; });
+    return h;
+  }
+
+  function render() {
+    readForm();
+    syncVisibility();
+    var res = C.evaluate(state);
+
+    /* 入力欄の赤字 */
+    keys.forEach(function (k) {
+      var el = $(k), er = $(k + "-err");
+      if (!el || !er) return;
+      var msg = res.errors[k];
+      er.textContent = msg || "";
+      er.hidden = !msg;
+      if (msg) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+    });
+
+    var hasRows = res.rows.length > 0;
+    $("res-empty").hidden = hasRows;
+    $("res-body").hidden = !hasRows;
+
+    var eb = errBand(res);
+    $("band-err").innerHTML = eb;
+    $("band-err").hidden = !eb;
+
+    if (hasRows) {
+      var shead = '<th scope="col">シーズン<span class="sub">' + fmt(res.seasonDays, 1).replace(/\.0$/, "") + "日</span></th>";
+      var html = "<thead><tr><th scope=\"col\">器具・見方</th><th scope=\"col\">1時間</th><th scope=\"col\">1日<span class=\"sub\">使う時間</span></th><th scope=\"col\">30日</th>" + shead + "<th scope=\"col\">熱1kWhあたり</th></tr></thead><tbody>";
+      res.rows.forEach(function (r) { html += rowHtml(r, res); });
+      html += "</tbody>";
+      $("tbl").innerHTML = html;
+      $("rank").innerHTML = rankHtml(res);
+      $("scen").innerHTML = scenarioHtml(res);
+      $("be").innerHTML = beHtml(res);
+      var tk = tankHtml(res);
+      $("tank").innerHTML = tk;
+      $("tank-box").hidden = !tk;
+      var wb = warnBand(res);
+      $("band-warn").innerHTML = '<p class="band-title">要確認（断定せず、確認先つきで表示しています）</p><ul class="plain">' + wb + "</ul>";
+      $("band-warn").hidden = !wb;
+      $("copy").disabled = false;
+      lastText = buildText(res);
+    } else {
+      var wb2 = "";
+      res.warnings.forEach(function (w) { wb2 += "<li><strong>入力の確認：</strong>" + esc(w.text) + "</li>"; });
+      $("band-warn").innerHTML = wb2 ? '<p class="band-title">要確認</p><ul class="plain">' + wb2 + "</ul>" : "";
+      $("band-warn").hidden = !wb2;
+      $("copy").disabled = true;
+      lastText = "";
+    }
+    save();
+  }
+
+  function buildText(res) {
+    var L = ["暖房費の比較（目安）｜電気 " + fmt(res.pe === null ? 0 : res.pe, 2) + "円/kWh"];
+    res.rows.forEach(function (r) {
+      if (r.status !== "ok") return;
+      L.push(r.device + " " + r.label + "：1時間 " + (r.costHour === null ? "—" : fmt(r.costHour, 1) + "円") + (r.costDay !== undefined ? "／1日 " + fmt(r.costDay, 0) + "円（" + fmt(r.hours, 1).replace(/\.0$/, "") + "時間）／30日 " + fmt(r.costMonth, 0) + "円" : "") + (r.heatCost !== null && r.heatCost !== undefined ? "／熱1kWhあたり " + fmt(r.heatCost, 1) + "円" : ""));
+    });
+    if (res.scenario.items.length) L.push("併用の合計：1日 " + fmt(res.scenario.day, 0) + "円／30日 " + fmt(res.scenario.month, 0) + "円／シーズン " + fmt(res.scenario.season, 0) + "円");
+    L.push("※仕様値・入力値に基づく目安です。実際のCOP・消費電力は外気温・断熱・設定温度で変わります。（nhonyx.com/heating-cost-comparison-calculator/）");
+    return L.join("\n");
+  }
+
+  /* ---- 入力例・リセット・コピー ---- */
+  var EXAMPLE = {
+    pk: "120",
+    "ac-E": "454", "ac-ratedW": "1950", "ac-cap": "2.5", "ac-pow": "470", "ac-cap2": "5", "ac-hours": "8",
+    "ke-Fmax": "0.350", "ke-Fmin": "0.057", "ke-Qmax": "3.60", "ke-Qmin": "0.59", "ke-Wmax": "22", "ke-Wmin": "10", "ke-tank": "7.2", "ke-hours": "8",
+    "el-kind": "kotatsu", "el-W": "600", "el-hours": "6"
+  };
+  $("btn-example").addEventListener("click", function () {
+    readForm();
+    Object.keys(EXAMPLE).forEach(function (k) { state[k] = EXAMPLE[k]; });
+    writeForm();
+    render();
+  });
+  $("btn-reset").addEventListener("click", function () {
+    state = C.defaultState();
+    writeForm();
+    render();
+  });
+  $("copy").addEventListener("click", function () {
+    var text = lastText, btn = $("copy");
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  var form = $("tool-form");
+  form.addEventListener("input", render);
+  form.addEventListener("change", render);
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+  load();
+  writeForm();
+  render();
+})();
+
+</script>
+</body>
+</html>
