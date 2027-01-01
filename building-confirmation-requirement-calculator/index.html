@@ -1,0 +1,1226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>建築確認申請 要否判定｜増築10㎡・用途変更200㎡・過半（無料）</title>
+<meta name="description" content="建築確認申請が必要かを、増築10㎡以内の例外・用途変更200㎡・主要構造部の過半（大規模修繕）まで一括判定。1号〜3号の建物区分、審査35日・7日と着工日からの逆算、完了検査の期限も分かります。">
+<link rel="canonical" href="https://nhonyx.com/building-confirmation-requirement-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="建築確認申請 要否一括判定計算">
+<meta property="og:description" content="建築確認申請が必要かを、増築10㎡以内の例外・用途変更200㎡・主要構造部の過半（大規模修繕）まで一括判定。1号〜3号の建物区分、審査35日・7日と着工日からの逆算、完了検査の期限も分かります。">
+<meta property="og:url" content="https://nhonyx.com/building-confirmation-requirement-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #17652f; --ok-bg: #e4f4e9; --warn: #8a4a00; --warn-bg: #fff1dc; --warn-line: #e8a24a;
+    --need: #a50e0e; --need-bg: #fde7e4; --need-line: #d93025;
+    --gray: #4b5560; --gray-bg: #eceff2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #8fd8a5; --ok-bg: #16301f; --warn: #ffbf6b; --warn-bg: #3a2a12; --warn-line: #a56a1c;
+      --need: #ff9c94; --need-bg: #3f1f1d; --need-line: #e0645c;
+      --gray: #b3bbc4; --gray-bg: #2a2f35;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .gh { font-size: 17px; line-height: 1.4; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .card > h2 + .gh { margin-top: 0; }
+  .field { margin-bottom: 14px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 52px; text-overflow: ellipsis; font-size: 16px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 28px) 50%, calc(100% - 22px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, summary:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .inp { display: flex; align-items: center; gap: 8px; }
+  .inp input { flex: 1 1 auto; min-width: 0; }
+  .inp .u { flex: none; white-space: nowrap; color: var(--sub); font-weight: 600; }
+  .chks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 6px 0; font-weight: 400; margin: 0; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 3px 0 0; accent-color: var(--accent); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .prow { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 4px; margin-bottom: 10px; }
+  .prow .pn { font-weight: 700; margin: 0 0 6px; }
+  .pgrid { display: grid; grid-template-columns: 110px 1fr 130px; gap: 0 10px; }
+  .pgrid label { font-size: 14px; font-weight: 600; color: var(--sub); margin-bottom: 4px; }
+  .pgrid input, .pgrid select { font-size: 16px; }
+  #res { margin-top: 16px; }
+  .banner { border: 1px solid var(--line); border-left-width: 8px; border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; background: var(--card); }
+  .banner.s-need { border-color: var(--need-line); background: var(--need-bg); }
+  .banner.s-ok { border-color: var(--ok); background: var(--ok-bg); }
+  .banner.s-warn { border-color: var(--warn-line); background: var(--warn-bg); }
+  .banner.s-gray { border-color: var(--sub); background: var(--gray-bg); }
+  .banner .bt { font-size: 20px; line-height: 1.5; font-weight: 700; margin: 0 0 4px; }
+  .s-need .bt { color: var(--need); } .s-ok .bt { color: var(--ok); } .s-warn .bt { color: var(--warn); }
+  .banner p { margin: 4px 0; }
+  .errband { border: 1px solid var(--err); border-left-width: 8px; background: var(--err-bg); color: var(--text); border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+  .errband .bt { font-weight: 700; color: var(--err); margin: 0 0 4px; }
+  .errband ul { margin: 4px 0 0; padding-left: 1.3em; }
+  .rc { background: var(--card); border: 1px solid var(--line); border-left-width: 6px; border-radius: 12px; margin-bottom: 12px; }
+  .rc > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 16px; min-height: 48px; cursor: pointer; font-weight: 700; }
+  .rc > .inner { padding: 0 16px 14px; }
+  .rc p { margin: 8px 0; }
+  .rc.s-need { border-left-color: var(--need-line); }
+  .rc.s-ok { border-left-color: var(--ok); }
+  .rc.s-warn { border-left-color: var(--warn-line); }
+  .rc.s-gray { border-left-color: var(--sub); }
+  .rc.s-info { border-left-color: var(--accent); }
+  .badge { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: 15px; font-weight: 700; line-height: 1.6; }
+  .b-need { background: var(--need-bg); color: var(--need); }
+  .b-ok { background: var(--ok-bg); color: var(--ok); }
+  .b-warn { background: var(--warn-bg); color: var(--warn); }
+  .b-info { background: var(--accent-weak); color: var(--accent); }
+  .b-gray { background: var(--gray-bg); color: var(--gray); }
+  .var { border-top: 1px solid var(--line); padding: 8px 0 2px; }
+  .var:first-of-type { border-top: 0; }
+  .var .vw { font-weight: 700; margin: 0 0 2px; color: var(--accent); }
+  .var p { margin: 2px 0; }
+  .chip { display: inline-block; padding: 2px 10px; line-height: 1.5; max-width: 100%; border-radius: 8px; background: var(--accent-weak); color: var(--accent); font-size: 14px; font-weight: 700; }
+  .basis { font-size: 14px; color: var(--sub); }
+  .flag { border: 1px solid var(--warn-line); background: var(--warn-bg); color: var(--text); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+  .flag .ft { font-weight: 700; color: var(--warn); margin: 0 0 4px; }
+  .flag p { margin: 4px 0; }
+  .flag .who { font-size: 14px; font-weight: 600; }
+  .note { border: 1px solid var(--line); background: var(--gray-bg); border-radius: 10px; padding: 8px 14px; margin: 10px 0; font-size: 15px; }
+  .note p { margin: 4px 0; }
+  .nw { white-space: nowrap; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+  .tbl th, .tbl td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .tbl th { color: var(--sub); font-weight: 600; font-size: 14px; }
+  .dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 8px 0; }
+  .dl dt { color: var(--sub); font-size: 15px; }
+  .dl dd { margin: 0; font-weight: 600; }
+  .dl dd small { font-weight: 400; color: var(--sub); font-size: 14px; }
+  main a { color: var(--accent); }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0 0; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ul, .text ol { padding-left: 1.4em; }
+  .related-tools ul, .source-links ul { padding-left: 1.2em; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .row2 { grid-template-columns: 1fr; }
+    .chks { grid-template-columns: 1fr; }
+    .pgrid { grid-template-columns: 1fr 1fr; }
+    .pgrid .pk { grid-column: 1 / -1; order: 3; }
+    .dl { grid-template-columns: 1fr; gap: 0; }
+    .dl dd { margin-bottom: 8px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "建築確認申請 要否判定｜増築10㎡・用途変更200㎡・過半（無料）",
+   "description": "建築確認申請が必要かを、増築10㎡以内の例外・用途変更200㎡・主要構造部の過半（大規模修繕）まで一括判定。1号〜3号の建物区分、審査35日・7日と着工日からの逆算、完了検査の期限も分かります。",
+   "url": "https://nhonyx.com/building-confirmation-requirement-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "増築が10㎡以内なら、確認申請は不要ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "防火地域・準防火地域の外で、増築・改築・移転する部分の合計が10㎡以内（10.00㎡を含む）なら不要です。防火地域・準防火地域では、10㎡以内でも確認申請が必要です。増築を何回かに分ける場合は、一連の計画とみなされると合算されることがあるため、特定行政庁に確認してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "用途変更は、200㎡以下なら何もしなくてよいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "用途を変える部分が200㎡以下（200.00㎡を含む）なら、確認申請は不要です。ただし、建築基準法令と消防法令を守る義務は残ります。消防署への届出が必要な場合もあるため、所轄の消防署に確認してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "屋根や外壁の改修に、確認申請は必要ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "屋根や外壁の一種以上で過半（50%超）の改修を行う大規模の修繕・模様替で、建物が1号・2号（2階建て以上など）なら必要です。屋根ふき材だけの交換やカバー工法、外壁の外装材だけの張り替えは、原則として過半に数えません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "確認申請は、着工の何日前までに出せばよいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "1号・2号は審査が35日以内、3号は7日以内です。着工は確認済証の交付後なので、余裕を見て、着工希望日の前日から審査日数をさかのぼった日より前に受理されるようにします。延長される場合は最大70日かかります。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>建築確認申請 要否一括判定計算</h1>
+  <p class="lead">増築・用途変更・大規模修繕などを同時に入れて、建築確認申請が必要かをまとめて判定します。分からない項目は断定せず、両方の結果と確認先を出します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="visually-hidden">条件を入力する</h2>
+
+    <h3 class="gh">工事の種類（複数選べます）</h3>
+    <div class="chks" id="works">
+      <label class="chk"><input type="checkbox" id="w-new"> 新築</label>
+      <label class="chk"><input type="checkbox" id="w-add"> 増築</label>
+      <label class="chk"><input type="checkbox" id="w-rebuild"> 改築・移転</label>
+      <label class="chk"><input type="checkbox" id="w-major"> 大規模の修繕・模様替</label>
+      <label class="chk"><input type="checkbox" id="w-use"> 用途変更</label>
+      <label class="chk"><input type="checkbox" id="w-equip"> 建築設備（昇降機など）</label>
+      <label class="chk"><input type="checkbox" id="w-other"> 工作物・仮設建築物など</label>
+    </div>
+    <p class="hint">屋根・外壁・床・階段などの大規模なリフォームは「大規模の修繕・模様替」を選びます。</p>
+
+    <div id="sec-building" hidden>
+      <h3 class="gh">建物の情報</h3>
+      <div class="row2">
+        <div class="field">
+          <label for="f-stories">階数（工事後・地階を含む）</label>
+          <select id="f-stories" aria-describedby="e-stories">
+            <option value="1">1階建て</option><option value="2" selected>2階建て</option><option value="3">3階建て以上</option>
+          </select>
+          <p class="err" id="e-stories" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-structure">構造</label>
+          <select id="f-structure">
+            <option value="wood" selected>木造（在来軸組）</option><option value="frame">枠組壁工法（2×4）</option><option value="other">鉄骨造・RC造など</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-total">延べ面積（工事前。新築は計画値）</label>
+          <div class="inp"><input id="f-total" type="text" inputmode="decimal" autocomplete="off" placeholder="例：120" aria-describedby="e-total"><span class="u">㎡</span></div>
+          <p class="err" id="e-total" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-spArea">特殊建築物の用途部分（工事後）</label>
+          <div class="inp"><input id="f-spArea" type="text" inputmode="decimal" autocomplete="off" placeholder="あれば" aria-describedby="h-spArea e-spArea"><span class="u">㎡</span></div>
+          <p class="hint" id="h-spArea">店舗・飲食店・共同住宅・病院などに使う部分の面積。一戸建て住宅や事務所だけなら空欄で構いません。</p>
+          <p class="err" id="e-spArea" role="alert" hidden></p>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="f-loft"> 小屋裏物置（ロフト）がある</label>
+    </div>
+
+    <div id="sec-place" hidden>
+      <h3 class="gh" id="gh-place">場所（分からなければ「不明」でも判定できます）</h3>
+      <div class="row2">
+        <div class="field" id="fld-area">
+          <label for="f-area">都市計画区域・準都市計画区域など</label>
+          <select id="f-area"><option value="unknown" selected>不明・未確認</option><option value="in">区域内</option><option value="out">区域外</option></select>
+          <p class="hint">知事が指定する区域や準景観地区も「区域内」です。市区町村の都市計画図で確認できます。</p>
+        </div>
+        <div class="field" id="fld-fire">
+          <label for="f-fire">防火地域・準防火地域</label>
+          <select id="f-fire"><option value="unknown" selected>不明・未確認</option><option value="none">防火・準防火地域ではない</option><option value="fire">防火地域</option><option value="quasi">準防火地域</option></select>
+        </div>
+      </div>
+      <div class="field" id="fld-zone" hidden>
+        <label for="f-zone">用途地域（用途変更の類似用途の判定に使います）</label>
+        <select id="f-zone"><option value="unknown" selected>不明・未確認</option><option value="low">低層住居専用・田園住居</option><option value="midhigh">中高層住居専用</option><option value="quasires">準住居地域</option><option value="nearcom">近隣商業地域</option><option value="kogyo">工業専用地域</option><option value="other">上記以外の地域</option></select>
+        <p class="hint">低層住居専用は第一種・第二種、中高層住居専用は第一種・第二種のことです。</p>
+      </div>
+    </div>
+
+    <div id="sec-part" hidden>
+      <h3 class="gh">増築・改築・移転の面積</h3>
+      <div class="row2">
+        <div class="field" id="fld-addArea" hidden>
+          <label for="f-addArea">増築する部分の床面積</label>
+          <div class="inp"><input id="f-addArea" type="text" inputmode="decimal" autocomplete="off" placeholder="例：10" aria-describedby="e-addArea"><span class="u">㎡</span></div>
+          <p class="err" id="e-addArea" role="alert" hidden></p>
+        </div>
+        <div class="field" id="fld-rebuildArea" hidden>
+          <label for="f-rebuildArea">改築・移転する部分の床面積</label>
+          <div class="inp"><input id="f-rebuildArea" type="text" inputmode="decimal" autocomplete="off" placeholder="例：8" aria-describedby="e-rebuildArea"><span class="u">㎡</span></div>
+          <p class="err" id="e-rebuildArea" role="alert" hidden></p>
+        </div>
+      </div>
+      <div class="field" id="fld-pastAdd" hidden>
+        <label for="f-pastAdd">過去に増築した面積（あれば）</label>
+        <div class="inp"><input id="f-pastAdd" type="text" inputmode="decimal" autocomplete="off" placeholder="あれば" aria-describedby="h-pastAdd e-pastAdd"><span class="u">㎡</span></div>
+        <p class="hint" id="h-pastAdd">段階的な増築は、一連の計画とみなされると合算して見られることがあります。</p>
+        <p class="err" id="e-pastAdd" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div id="sec-use" hidden>
+      <h3 class="gh">用途変更</h3>
+      <div class="row2">
+        <div class="field"><label for="f-oldUse">変更前の用途</label><select id="f-oldUse"></select></div>
+        <div class="field"><label for="f-newUse">変更後の用途</label><select id="f-newUse" aria-describedby="e-newUse"></select><p class="err" id="e-newUse" role="alert" hidden></p></div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-changedArea">用途を変更する部分の床面積</label>
+          <div class="inp"><input id="f-changedArea" type="text" inputmode="decimal" autocomplete="off" placeholder="例：200" aria-describedby="e-changedArea"><span class="u">㎡</span></div>
+          <p class="err" id="e-changedArea" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="f-sameUseArea">変更後と同じ用途の既存部分（あれば）</label>
+          <div class="inp"><input id="f-sameUseArea" type="text" inputmode="decimal" autocomplete="off" placeholder="あれば" aria-describedby="e-sameUseArea"><span class="u">㎡</span></div>
+          <p class="err" id="e-sameUseArea" role="alert" hidden></p>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="f-pastChange"> この建物で、過去にも用途変更をしている</label>
+    </div>
+
+    <div id="sec-major" hidden>
+      <h3 class="gh">主要構造部の改修割合（工事全体の計画値）</h3>
+      <p class="hint" style="margin-top:0">建物全体の各部位に対する割合を入れます。階段は「その階の階段のうち何割か」（2か所のうち1か所なら50）で入れてください。入れた部位だけで判定します。</p>
+      <div id="parts"></div>
+    </div>
+
+    <h3 class="gh" id="gh-dates">日付と審査先（任意。入れると期限を逆算します）</h3>
+    <div class="row2">
+      <div class="field"><label for="f-startDate">着工希望日</label><input id="f-startDate" type="date" aria-describedby="e-startDate"><p class="err" id="e-startDate" role="alert" hidden></p></div>
+      <div class="field"><label for="f-receiptDate">申請の受理予定日</label><input id="f-receiptDate" type="date" aria-describedby="e-receiptDate"><p class="err" id="e-receiptDate" role="alert" hidden></p></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="f-doneDate">工事の完了予定日</label><input id="f-doneDate" type="date" aria-describedby="e-doneDate"><p class="err" id="e-doneDate" role="alert" hidden></p></div>
+      <div class="field"><label for="f-reviewer">申請先</label><select id="f-reviewer"><option value="official" selected>建築主事（役所）</option><option value="private">指定確認検査機関</option></select></div>
+    </div>
+  </section>
+
+  <div id="res" aria-live="polite"></div>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>まず「工事の種類」を選びます。増築と用途変更を同時に行うなど、複数選んで構いません。選んだ工事に合わせて、必要な入力欄だけが出てきます。</p>
+    <ol>
+      <li>建物の階数と延べ面積（工事前）を入れます。店舗や共同住宅など特殊建築物に使う部分があれば、その面積も入れます。</li>
+      <li>増築なら増築する面積、用途変更なら変更前後の用途と変更する面積、大規模修繕なら壁・柱・はり・床・屋根・階段の改修割合を入れます。</li>
+      <li>都市計画区域・防火地域・用途地域が分からなければ「不明」のままで構いません。結果が変わる場合は、両方の結果を並べて表示します。</li>
+      <li>着工希望日や完了予定日を入れると、申請の最遅日や完了検査の期限を逆算します。</li>
+    </ol>
+    <p>入力例：2階建て・延べ120㎡の木造住宅に、防火・準防火地域ではない場所で10.00㎡を増築すると「不要」、10.01㎡にすると「要（2号・審査35日）」と表示されます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>判定は建築基準法6条を土台にしています。まず建物を次のように分けます。</p>
+    <ul>
+      <li>1号：特殊建築物（店舗・飲食店・共同住宅・病院など）の用途部分が200㎡を超える建物。200.00㎡ちょうどは含みません。</li>
+      <li>2号：1号以外で、2階建て以上、または延べ面積が200㎡を超える建物。2025年4月以降は構造を問いません。</li>
+      <li>3号：上記以外（平屋で延べ200㎡以下）で、都市計画区域などの内にある建物。区域の外の平屋200㎡以下は、新築でも確認申請が不要です。</li>
+    </ul>
+    <p>新築・増築・改築・移転は1号から3号のすべてで確認申請が必要です。増築は「増築後」の規模で区分します。大規模の修繕・模様替は1号・2号だけが対象で、3号は対象外です。</p>
+    <p>増築・改築・移転は、防火地域・準防火地域の外で、その部分の床面積の合計が10㎡以内（10.00㎡を含む）なら、確認申請が不要です（法6条2項）。新築、大規模の修繕・模様替、用途変更には、この例外は使えません。</p>
+    <p>用途変更は、変更後が特殊建築物で、用途を変える部分が200㎡を超え、類似の用途どうし（旅館とホテルなど）でない場合に必要です。類似用途は令137条の18の11グループで、一部は用途地域によって類似にならないただし書があります。</p>
+    <p>大規模の修繕・模様替は、壁・柱・はり・床・屋根・階段の6つの主要構造部のうち、1つでも過半（50%を超える）を改修する場合です。壁は面積、柱とはりは本数、床と屋根は水平投影面積、階段は階ごとの数で割合を数えます。屋根ふき材だけの交換、カバー工法、外装材だけの張り替え、仕上げ材だけの改修などは、割合に数えません。50.0%ちょうどは過半に当たりません。</p>
+    <p>審査期間は、1号・2号が受理から35日以内（延長で最大70日）、3号が7日以内、建築設備が7日以内です。日数は受理日の翌日を1日目として数えます（民法140条）。着工は確認済証の交付を受けた後なので、最遅の受理日は「着工希望日の前日から審査日数をさかのぼった日」です。完了検査の申請と用途変更の完了届は、工事完了の日から4日以内に届くようにします。</p>
+    <p>計算例：2号の建物で着工希望日が2027年3月1日（月）なら、35日の審査で最遅の受理日は2027年1月24日（日）です。日曜日のため、役所の開庁日では2027年1月22日（金）までに受理してもらう必要があります。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。実際の取扱いは、特定行政庁（市区町村または都道府県の建築指導担当）や指定確認検査機関の判断によって異なることがあります。</li>
+      <li>段階的な増築の合算、工事を分けて行う場合の過半の判断、用途変更の200㎡の数え方、小屋裏物置の階数の扱いは、国の統一した見解が確認できていません。この場合は「要確認」と表示し、確認先を示します。今回の分だけで不要と言い切ることはしません。</li>
+      <li>確認申請が不要でも、建築基準法令と消防法令を守る義務は変わりません。用途地域による用途の制限（法48条）も、別に確認が必要です。</li>
+      <li>すでに建物がある敷地に物置などを別棟で建てる場合は、増築として扱われることがあります。</li>
+      <li>休日は土日だけを自動で判定します。祝日や年末年始の扱いは、受付先の自治体の条例で決まります。指定確認検査機関の審査期間と休日の扱いは、機関に確認してください。</li>
+      <li>着工日が2025年3月31日以前の工事は、改正前の制度が関係する場合があります。手数料、構造計算、中間検査の要否は扱いません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>増築が10㎡以内なら、確認申請は不要ですか？</h3>
+    <p>防火地域・準防火地域の外で、増築・改築・移転する部分の合計が10㎡以内（10.00㎡を含む）なら不要です。防火地域・準防火地域では、10㎡以内でも確認申請が必要です。増築を何回かに分ける場合は、一連の計画とみなされると合算されることがあるため、特定行政庁に確認してください。</p>
+    <h3>用途変更は、200㎡以下なら何もしなくてよいですか？</h3>
+    <p>用途を変える部分が200㎡以下（200.00㎡を含む）なら、確認申請は不要です。ただし、建築基準法令と消防法令を守る義務は残ります。消防署への届出が必要な場合もあるため、所轄の消防署に確認してください。</p>
+    <h3>屋根や外壁の改修に、確認申請は必要ですか？</h3>
+    <p>屋根や外壁の一種以上で過半（50%超）の改修を行う大規模の修繕・模様替で、建物が1号・2号（2階建て以上など）なら必要です。屋根ふき材だけの交換やカバー工法、外壁の外装材だけの張り替えは、原則として過半に数えません。</p>
+    <h3>確認申請は、着工の何日前までに出せばよいですか？</h3>
+    <p>1号・2号は審査が35日以内、3号は7日以内です。着工は確認済証の交付後なので、余裕を見て、着工希望日の前日から審査日数をさかのぼった日より前に受理されるようにします。延長される場合は最大70日かかります。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「仕事・事業・税金」の分野で、建築・工事まわりの手続きとあわせて確認されることの多い判定ツールです。カテゴリ全体の一覧は<a href="/category-work/">仕事・事業・税金カテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/energy-code-compliance-calculator/">省エネ適判 要否・BEI基準判定｜新3号・省略・期限（無料）</a>：省エネ適判が必要か（新3号・住宅の省略ルート・みなし）、申請日で変わるBEI基準値、審査期間と提出期限、軽微変更ルートA・B・Cを一画面で判定。入力は端末内だけで処理します。</li>
+      <li><a href="/construction-recycling-notification-calculator/">建設リサイクル法 届出要否判定｜80㎡・合算・7日前期限（無料）</a>：建設リサイクル法の届出が必要か、解体・新築・修繕・工作物の複合工事をまとめて判定。複数棟の合算、届出か通知か、着手7日前の提出期限、別表1〜3と必要書類まで分かります。</li>
+      <li><a href="/embankment-regulation-permit-calculator/">盛土規制法 許可・届出の判定｜規模と期限を計算（無料）</a>：盛土規制法の許可・30日前届出・14日前届出が必要か、宅造・特定の2区域で盛土・切土・土石の堆積・擁壁除却の規模から判定。着手日から届出期限と境界までの余裕も出せます。</li>
+      <li><a href="/construction-system-ledger-calculator/">施工体制台帳 作成義務の判定｜下請総額5,000万円の計算（無料）</a>：施工体制台帳・施工体系図の作成義務を判定。一次下請契約を入力すると、対象総額と基準5,000万円（建築一式8,000万円）までの残り、公共工事の扱い、再下請負通知、保存期限が分かります。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの判定ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/325AC0000000201" rel="noopener" target="_blank">建築基準法（昭和25年法律第201号）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/325CO0000000338" rel="noopener" target="_blank">建築基準法施行令（昭和25年政令第338号）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/325M50004000040" rel="noopener" target="_blank">建築基準法施行規則（昭和25年建設省令第40号）</a></li>
+      <li><a href="https://www.mlit.go.jp/common/001853472.pdf" rel="noopener" target="_blank">国土交通省「リフォームにおける建築確認要否の解説事例集（木造一戸建て住宅）」</a></li>
+      <li><a href="https://www.mlit.go.jp/jutakukentiku/content/001985187.pdf" rel="noopener" target="_blank">国土交通省「大規模の修繕・大規模の模様替に関するQ&A」</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 定数 ---------- */
+  var WORKS = [
+    { key: "new", label: "新築" },
+    { key: "add", label: "増築" },
+    { key: "rebuild", label: "改築・移転" },
+    { key: "major", label: "大規模の修繕・模様替" },
+    { key: "use", label: "用途変更" },
+    { key: "equip", label: "建築設備（昇降機など）" },
+    { key: "other", label: "工作物・仮設建築物など" }
+  ];
+  var PARTS = [
+    { key: "wall", label: "壁" }, { key: "pillar", label: "柱" }, { key: "beam", label: "はり" },
+    { key: "floor", label: "床" }, { key: "roof", label: "屋根" }, { key: "stair", label: "階段" }
+  ];
+  var KINDS = ["full", "surface", "cover", "finish", "inner"];
+  /* g = 類似用途のグループ（令137条の18の各号。0は類似の相手なし） */
+  var USES = [
+    { id: "office", label: "事務所・住宅・工場など", sp: false, g: 0 },
+    { id: "theater", label: "劇場・映画館・演芸場", sp: true, g: 1 },
+    { id: "kanran", label: "観覧場", sp: true, g: 0 },
+    { id: "hall", label: "公会堂・集会場", sp: true, g: 2 },
+    { id: "hospital", label: "病院", sp: true, g: 0 },
+    { id: "clinic", label: "有床診療所", sp: true, g: 3 },
+    { id: "welfare", label: "児童福祉施設等", sp: true, g: 3 },
+    { id: "hotel", label: "ホテル", sp: true, g: 4 },
+    { id: "inn", label: "旅館", sp: true, g: 4 },
+    { id: "dorm", label: "下宿・寄宿舎", sp: true, g: 5 },
+    { id: "apartment", label: "共同住宅", sp: true, g: 0 },
+    { id: "school", label: "学校", sp: true, g: 0 },
+    { id: "gym", label: "体育館", sp: true, g: 7 },
+    { id: "bowling", label: "ボーリング場", sp: true, g: 7 },
+    { id: "pool", label: "水泳場・スケート場", sp: true, g: 7 },
+    { id: "skiing", label: "スキー場・練習場", sp: true, g: 7 },
+    { id: "museum", label: "博物館", sp: true, g: 6 },
+    { id: "art", label: "美術館", sp: true, g: 6 },
+    { id: "library", label: "図書館", sp: true, g: 6 },
+    { id: "dept", label: "百貨店・マーケット", sp: true, g: 8 },
+    { id: "shop", label: "物販店（10㎡超）", sp: true, g: 8 },
+    { id: "exhibit", label: "展示場", sp: true, g: 0 },
+    { id: "cabaret", label: "キャバレー", sp: true, g: 9 },
+    { id: "bar", label: "バー・ナイトクラブ", sp: true, g: 9 },
+    { id: "dance", label: "ダンスホール・遊技場", sp: true, g: 0 },
+    { id: "machiai", label: "待合・料理店", sp: true, g: 10 },
+    { id: "restaurant", label: "飲食店", sp: true, g: 0 },
+    { id: "bath", label: "公衆浴場", sp: true, g: 0 },
+    { id: "warehouse", label: "倉庫", sp: true, g: 0 },
+    { id: "garage", label: "自動車車庫・修理工場", sp: true, g: 0 },
+    { id: "studio", label: "映画・テレビスタジオ", sp: true, g: 11 }
+  ];
+  /* 類似用途にならない用途地域（令137条の18のただし書） */
+  var ZONE_EXC = { 3: ["low"], 6: ["low"], 7: ["midhigh", "kogyo"], 9: ["quasires", "nearcom"] };
+  var CLASS_LABEL = {
+    "1": "1号（特殊建築物の用途部分が200㎡超）",
+    "2": "2号（2階建て以上、または延べ200㎡超）",
+    "3": "3号（平屋・延べ200㎡以下で、都市計画区域等の内）",
+    "out": "区分外（都市計画区域等の外の平屋・延べ200㎡以下）"
+  };
+  var WHEN = {
+    area: { in: "区域内", out: "区域外" },
+    fire: { none: "防火・準防火地域以外", fire: "防火地域・準防火地域" },
+    loft: { 0: "小屋裏物置が階に算入されない", 1: "小屋裏物置が階に算入される" }
+  };
+  var LIMIT_AREA = 100000000; /* 1,000,000.00㎡（0.01㎡単位） */
+
+  /* ---------- 入力の読み取り ---------- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "");
+  }
+  /* 小数を整数（㎡は0.01単位・%は0.1単位）に直す。失敗は { err:{error,fix} } */
+  function readDec(s, dec, opt) {
+    opt = opt || {};
+    var t = norm(s);
+    if (t === "") return { empty: true };
+    var unit = dec === 1 ? "小数第1位" : "小数第2位";
+    var m = /^(\d*)(?:\.(\d*))?$/.exec(t);
+    if (/^-/.test(t) && /^-(\d+\.?\d*|\.\d+)$/.test(t)) {
+      return { err: { error: "マイナスの数は使えません。", fix: (opt.pos ? "0より大きい" : "0以上の") + "数で入力してください。" } };
+    }
+    if (!m || (m[1] === "" && (m[2] === undefined || m[2] === ""))) {
+      return { err: { error: "数として読み取れません。", fix: "半角または全角の数字で入力してください（例：" + (dec === 1 ? "50.5" : "120.5") + "）。" } };
+    }
+    var frac = m[2] || "";
+    if (frac.length > dec) {
+      if (/[1-9]/.test(frac.slice(dec))) return { err: { error: "小数の桁数が多すぎます。", fix: unit + "までで入力してください（例：" + (dec === 1 ? "50.5" : "10.25") + "）。" } };
+      frac = frac.slice(0, dec);
+    }
+    while (frac.length < dec) frac += "0";
+    var whole = m[1] === "" ? "0" : m[1];
+    if (whole.length > 9) return { err: { error: "大きすぎます。", fix: (opt.maxText || "範囲内") + "で入力してください。" } };
+    var v = Number(whole) * Math.pow(10, dec) + Number(frac);
+    if (opt.pos && v === 0) return { err: { error: "0は使えません。", fix: "0より大きい数で入力してください。" } };
+    if (opt.max !== undefined && v > opt.max) return { err: { error: "大きすぎます。", fix: (opt.maxText || "範囲内") + "以下で入力してください。" } };
+    return { v: v };
+  }
+  function readInt(s, min, max) {
+    var t = norm(s);
+    if (t === "") return { empty: true };
+    if (!/^\d+$/.test(t)) return { err: { error: "整数として読み取れません。", fix: "1以上の整数で入力してください（例：2）。" } };
+    if (t.length > 6) return { err: { error: "大きすぎます。", fix: max + "以下で入力してください。" } };
+    var v = Number(t);
+    if (v < min) return { err: { error: "階数が" + min + "未満です。", fix: min + "以上の整数で入力してください。" } };
+    if (v > max) return { err: { error: "大きすぎます。", fix: max + "以下で入力してください。" } };
+    return { v: v };
+  }
+  /* 日付 → 1970-01-01からの通し日数（時差に依存しない） */
+  function readDate(s) {
+    var t = norm(s);
+    if (t === "") return { empty: true };
+    var m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    var bad = { err: { error: "存在しない日付です。", fix: "年月日を確かめて入力してください（例：2027-03-01）。" } };
+    if (!m) return bad;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (y < 2000 || y > 2100) return { err: { error: "対応していない年です。", fix: "2000年〜2100年の日付で入力してください。" } };
+    var ms = Date.UTC(y, mo - 1, d);
+    var dt = new Date(ms);
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return bad;
+    return { v: Math.round(ms / 86400000) };
+  }
+  var WDN = ["日", "月", "火", "水", "木", "金", "土"];
+  function dayStr(n) { return new Date(n * 86400000).toISOString().slice(0, 10); }
+  function dayWd(n) { return WDN[new Date(n * 86400000).getUTCDay()]; }
+  function isWeekend(n) { var w = new Date(n * 86400000).getUTCDay(); return w === 0 || w === 6; }
+  function prevOpen(n) { while (isWeekend(n)) n--; return n; }
+  function nextOpen(n) { while (isWeekend(n)) n++; return n; }
+  function dinfo(n, open) { return { date: dayStr(n), wd: dayWd(n), open: open == null ? null : dayStr(open) }; }
+
+  /* ---------- 主要構造部の過半 ---------- */
+  function judgeParts(P) {
+    var major = false, lean = false, split = false, range = false, hit = [];
+    PARTS.forEach(function (p) {
+      var e = P.parts[p.key];
+      if (!e) return;
+      var eff = 0;
+      if (e.kind === "full") eff = e.pct;
+      else if (p.key === "wall" && e.kind === "surface" && e.pct >= 1000) lean = true;
+      if (eff > 500) { major = true; hit.push(p.label); }
+      else if (eff > 0) {
+        var tot = eff + e.past;
+        if (tot > 500) split = true;
+        else if (tot >= 400) range = true;
+      }
+    });
+    return { major: major, lean: lean && !major, split: split && !major, range: range && !major && !split, hit: hit };
+  }
+
+  /* ---------- 用途変更 ---------- */
+  function useById(id) { for (var i = 0; i < USES.length; i++) if (USES[i].id === id) return USES[i]; return null; }
+  function similarity(o, n, zone) {
+    if (!o.g || o.g !== n.g) return false;
+    var exc = ZONE_EXC[o.g];
+    if (!exc) return true;
+    if (zone === "unknown") return "unknown";
+    return exc.indexOf(zone) < 0;
+  }
+  function judgeUse(P) {
+    var o = useById(P.use.oldUse), n = useById(P.use.newUse), A = P.use.changedArea;
+    var r = { status: "no", lean: null, days: 0, ext: null, reason: "", flags: [], similar: false, complianceNote: false, doneNoticeDays: null, consent: "d7" };
+    if (!n.sp) { r.reason = "not-special"; return r; }
+    if (A > 20000) {
+      var sim = similarity(o, n, P.use.zone);
+      if (sim === true) { r.reason = "similar"; r.similar = true; return r; }
+      var need = { status: "need", days: 35, ext: null, reason: "over200", doneNoticeDays: 4 };
+      if (sim === "unknown") {
+        r.status = "both"; r.reason = "zone-unknown"; r.unknownDims = ["zone"];
+        r.variants = [
+          { status: "no", lean: null, days: 0, ext: null, reason: "similar", when: "類似用途と扱われる場合" },
+          { status: "need", lean: null, days: 35, ext: null, reason: "over200", when: "類似用途と扱われない場合" }
+        ];
+        r.days = 35; r.doneNoticeDays = 4;
+        return r;
+      }
+      r.status = need.status; r.days = need.days; r.reason = need.reason; r.doneNoticeDays = 4;
+      return r;
+    }
+    r.reason = "small"; r.complianceNote = true;
+    if (A + P.use.sameUseArea > 20000 || P.use.pastChange) r.flags.push({ code: "use-sum" });
+    return r;
+  }
+
+  /* ---------- 1つの場合分け（区域・防火・小屋裏物置）での判定 ---------- */
+  function daysOf(code) { return code === "3" ? { days: 7, ext: null } : { days: 35, ext: 70 }; }
+  function evalScenario(P, scn, parts, use) {
+    var out = {}, W = P.works, cls = null;
+    var hasB = W.new || W.add || W.rebuild || W.major || W.equip;
+    if (hasB) {
+      var after = P.total + (W.add ? P.addArea : 0);
+      var stories = P.stories + (scn.loft ? 1 : 0);
+      cls = P.spArea > 20000 ? "1" : (stories >= 2 || after > 20000) ? "2" : (scn.area === "in" ? "3" : "out");
+    }
+    var d = cls ? daysOf(cls) : null;
+    var consent = cls === "3" ? "d3" : "d7";
+    function res(status, extra) {
+      var r = { status: status, lean: null, days: 0, ext: null, reason: "", flags: [], consent: consent };
+      for (var k in extra) r[k] = extra[k];
+      return r;
+    }
+    if (W.new) out["new"] = cls === "out" ? res("no", { reason: "out" }) : res("need", { days: d.days, ext: d.ext, reason: "class" });
+    if (W.add || W.rebuild) {
+      var part = (W.add ? P.addArea : 0) + (W.rebuild ? P.rebuildArea : 0);
+      ["add", "rebuild"].forEach(function (key) {
+        if (!W[key]) return;
+        var r;
+        if (cls === "out") r = res("no", { reason: "out" });
+        else if (part <= 1000 && scn.fire === "none") {
+          r = res("no", { reason: "exempt", exempt: "6-2" });
+          if (key === "add" && P.pastAdd > 0 && part + P.pastAdd > 1000) {
+            r = res("confirm", { lean: "no", reason: "exempt", exempt: "6-2", flags: [{ code: "past-add" }] });
+          }
+        } else r = res("need", { days: d.days, ext: d.ext, reason: part > 1000 ? "over10" : "fire" });
+        out[key] = r;
+      });
+    }
+    if (W.major) {
+      var mf = [];
+      if (P.structure === "frame") mf.push({ code: "frame-wall" });
+      var r2;
+      if (cls === "3" || cls === "out") r2 = res("no", { reason: parts.major || parts.lean ? "class3" : "parts" });
+      else if (parts.major) r2 = res("need", { days: d.days, ext: d.ext, reason: "major", hit: parts.hit });
+      else if (parts.lean) { mf.push({ code: "wall-all" }); r2 = res("confirm", { lean: "need", days: d.days, ext: d.ext, reason: "wall-all" }); }
+      else if (parts.split) { mf.push({ code: "split-work" }); r2 = res("confirm", { lean: "no", reason: "parts" }); }
+      else { if (parts.range) mf.push({ code: "range-extend" }); r2 = res("no", { reason: "parts" }); }
+      r2.flags = mf;
+      out.major = r2;
+    }
+    if (W.equip) {
+      if (W["new"] || W.add || W.rebuild || W.major) out.equip = res("na", { reason: "included" });
+      else if (cls === "1" || cls === "2") out.equip = res("need", { days: 7, reason: "equip", consent: "none" });
+      else out.equip = res("no", { reason: "class3" });
+    }
+    return { cls: cls, works: out };
+  }
+
+  function sig(r) { return r.status + "|" + (r.lean || "") + "|" + r.days; }
+  function mergeFlags(list) {
+    var seen = {}, out = [];
+    list.forEach(function (r) { r.flags.forEach(function (f) { if (!seen[f.code]) { seen[f.code] = 1; out.push(f); } }); });
+    return out;
+  }
+  /* 場合分けのグループを、「区域内の場合」のような言葉にする（長方形に並ばない時は「それ以外」） */
+  function describeGroup(list, vals, varDims) {
+    var sub = {}, prod = 1;
+    varDims.forEach(function (dm) { sub[dm] = []; list.forEach(function (s) { if (sub[dm].indexOf(s[dm]) < 0) sub[dm].push(s[dm]); }); prod *= sub[dm].length; });
+    if (prod !== list.length) return "それ以外の場合";
+    var parts = [];
+    varDims.forEach(function (dm) { if (sub[dm].length < vals[dm].length) parts.push(WHEN[dm][sub[dm][0]]); });
+    if (!parts.length) return "それ以外の場合";
+    var txt = parts.join("で、");
+    return txt + (/[るい]$/.test(txt) ? "場合" : "の場合");
+  }
+  /* 区域・防火・小屋裏物置の場合分けを、工事ごとにまとめる */
+  function mergeScenarios(key, scns, results, dims) {
+    var items = scns.map(function (s, i) { return { s: s, r: results[i].works[key] }; });
+    var groups = [], idx = {};
+    items.forEach(function (it) {
+      var g = sig(it.r);
+      if (idx[g] === undefined) { idx[g] = groups.length; groups.push({ r: it.r, list: [] }); }
+      groups[idx[g]].list.push(it.s);
+    });
+    var flags = mergeFlags(items.map(function (i) { return i.r; }));
+    if (groups.length === 1) {
+      var one = {}; for (var k in groups[0].r) one[k] = groups[0].r[k];
+      one.flags = flags;
+      return one;
+    }
+    var vals = {};
+    dims.forEach(function (d) { vals[d] = []; scns.forEach(function (s) { if (vals[d].indexOf(s[d]) < 0) vals[d].push(s[d]); }); });
+    var varDims = dims.filter(function (d) { return vals[d].length > 1; });
+    var infl = varDims.filter(function (d) {
+      return scns.some(function (a, i) {
+        return scns.some(function (b, j) {
+          if (i === j || a[d] === b[d]) return false;
+          for (var x = 0; x < dims.length; x++) if (dims[x] !== d && a[dims[x]] !== b[dims[x]]) return false;
+          return sig(results[i].works[key]) !== sig(results[j].works[key]);
+        });
+      });
+    });
+    var variants = groups.map(function (g) {
+      var when = describeGroup(g.list, vals, varDims);
+      return { status: g.r.status, lean: g.r.lean, days: g.r.days, ext: g.r.ext, reason: g.r.reason, exempt: g.r.exempt, when: when, hit: g.r.hit };
+    });
+    variants.sort(function (a, b) { return (a.when === "それ以外の場合" ? 1 : 0) - (b.when === "それ以外の場合" ? 1 : 0); });
+    /* 「それ以外」が2つ以上にならないよう、最後のグループ以外で非長方形なら名前を付け直す */
+    var fallbackCount = variants.filter(function (v) { return v.when === "それ以外の場合"; }).length;
+    if (fallbackCount > 1) variants.forEach(function (v, i) { if (v.when === "それ以外の場合" && i < variants.length - 1) v.when = "条件Aの場合"; });
+    var first = groups[0].r;
+    var needV = null;
+    variants.forEach(function (v) { if (!needV && v.status === "need") needV = v; });
+    var r = { status: "both", lean: null, days: needV ? needV.days : 0, ext: needV ? needV.ext : null, reason: first.reason, flags: flags, consent: first.consent, variants: variants, unknownDims: infl };
+    return r;
+  }
+
+  /* ---------- メイン ---------- */
+  function judge(inp) {
+    inp = inp || {};
+    var W = {}, any = false;
+    WORKS.forEach(function (w) { if (inp.works && inp.works[w.key]) { W[w.key] = true; any = true; } });
+    if (!any) return { ok: false, empty: true, missing: ["works"] };
+    var errors = {}, missing = [];
+    var hasB = W["new"] || W.add || W.rebuild || W.major || W.equip;
+    var P = { works: W, structure: inp.structure || "wood", area: inp.area || "unknown", fire: inp.fire || "unknown", loft: !!inp.loft,
+      stories: 0, total: 0, spArea: 0, addArea: 0, rebuildArea: 0, pastAdd: 0, parts: {}, use: null, reviewer: inp.reviewer === "private" ? "private" : "official" };
+
+    function need(key, r, assign) {
+      if (r.err) errors[key] = r.err;
+      else if (r.empty) missing.push(key);
+      else assign(r.v);
+    }
+    if (hasB) {
+      need("stories", readInt(inp.stories, 1, 200), function (v) { P.stories = v; });
+      need("total", readDec(inp.total, 2, { pos: true, max: LIMIT_AREA, maxText: "1,000,000㎡" }), function (v) { P.total = v; });
+      var sp = readDec(inp.spArea, 2, { max: LIMIT_AREA, maxText: "1,000,000㎡" });
+      if (sp.err) errors.spArea = sp.err; else if (!sp.empty) P.spArea = sp.v;
+    }
+    if (W.add) need("addArea", readDec(inp.addArea, 2, { pos: true, max: LIMIT_AREA, maxText: "1,000,000㎡" }), function (v) { P.addArea = v; });
+    if (W.rebuild) need("rebuildArea", readDec(inp.rebuildArea, 2, { pos: true, max: LIMIT_AREA, maxText: "1,000,000㎡" }), function (v) { P.rebuildArea = v; });
+    if (W.add) {
+      var pa = readDec(inp.pastAdd, 2, { max: LIMIT_AREA, maxText: "1,000,000㎡" });
+      if (pa.err) errors.pastAdd = pa.err; else if (!pa.empty) P.pastAdd = pa.v;
+    }
+    if (W.major) {
+      var any2 = false;
+      PARTS.forEach(function (p) {
+        var e = (inp.parts || {})[p.key];
+        if (!e) return;
+        var pc = readDec(e.pct, 1, { max: 1000, maxText: "100" });
+        var ps = readDec(e.past, 1, { max: 1000, maxText: "100" });
+        if (pc.err) errors[p.key] = { error: pc.err.error, fix: pc.err.fix };
+        else if (ps.err) errors[p.key] = { error: "過去の割合：" + ps.err.error, fix: ps.err.fix };
+        else if (!pc.empty) {
+          any2 = true;
+          P.parts[p.key] = { pct: pc.v, kind: KINDS.indexOf(e.kind) >= 0 ? e.kind : "full", past: ps.empty ? 0 : ps.v };
+        }
+      });
+      if (!any2 && !Object.keys(errors).some(function (k) { return PARTS.some(function (p) { return p.key === k; }); })) missing.push("parts");
+    }
+    if (W.use) {
+      var u = inp.use || {}, o = useById(u.oldUse), n = useById(u.newUse);
+      P.use = { oldUse: u.oldUse, newUse: u.newUse, zone: u.zone || "unknown", changedArea: 0, sameUseArea: 0, pastChange: !!u.pastChange };
+      if (!o) errors.oldUse = { error: "変更前の用途が選ばれていません。", fix: "変更前の用途を選んでください。" };
+      if (!n) errors.newUse = { error: "変更後の用途が選ばれていません。", fix: "変更後の用途を選んでください。" };
+      else if (o && o.id === n.id) errors.newUse = { error: "変更前と変更後が同じ用途です。", fix: "用途が変わる組み合わせを選んでください。" };
+      need("changedArea", readDec(u.changedArea, 2, { pos: true, max: LIMIT_AREA, maxText: "1,000,000㎡" }), function (v) { P.use.changedArea = v; });
+      var su = readDec(u.sameUseArea, 2, { max: LIMIT_AREA, maxText: "1,000,000㎡" });
+      if (su.err) errors.sameUseArea = su.err; else if (!su.empty) P.use.sameUseArea = su.v;
+    }
+    var dates = {};
+    [["startDate", "startDate"], ["receiptDate", "receiptDate"], ["doneDate", "doneDate"]].forEach(function (k) {
+      var r = readDate(inp[k[0]]);
+      if (r.err) errors[k[0]] = r.err; else if (!r.empty) dates[k[1]] = r.v;
+    });
+    if (hasB && !errors.total && !errors.spArea && !errors.addArea && P.spArea > P.total + (W.add ? P.addArea : 0)) {
+      errors.spArea = { error: "特殊建築物の用途部分が延べ面積を超えています。", fix: "用途部分の面積は、工事後の延べ面積以下で入力してください。" };
+    }
+    if (Object.keys(errors).length) return { ok: false, errors: errors };
+    if (missing.length) return { ok: false, empty: true, missing: missing };
+
+    var parts = W.major ? judgeParts(P) : null;
+    var use = W.use ? judgeUse(P) : null;
+
+    /* 場合分け */
+    var dims = [];
+    var areas = P.area === "unknown" ? ["in", "out"] : [P.area === "out" ? "out" : "in"];
+    var fires = P.fire === "unknown" ? ["none", "fire"] : [P.fire === "none" ? "none" : "fire"];
+    var lofts = (P.loft && P.stories === 1 && hasB) ? [0, 1] : [0];
+    if (areas.length > 1) dims.push("area");
+    if (fires.length > 1) dims.push("fire");
+    if (lofts.length > 1) dims.push("loft");
+    var scns = [];
+    areas.forEach(function (a) { fires.forEach(function (f) { lofts.forEach(function (l) { scns.push({ area: a, fire: f, loft: l }); }); }); });
+    var results = scns.map(function (s) { return evalScenario(P, s, parts, use); });
+
+    var classCodes = [];
+    var classes = [];
+    if (hasB) {
+      var seen = {};
+      results.forEach(function (r, i) {
+        if (seen[r.cls]) return;
+        seen[r.cls] = 1; classCodes.push(r.cls);
+      });
+      classCodes.sort();
+      classCodes.forEach(function (c) {
+        var when = null;
+        if (classCodes.length > 1) {
+          var ws = [];
+          scns.forEach(function (s, i) { if (results[i].cls === c) ws.push(s); });
+          var cv = {};
+          dims.forEach(function (d) { cv[d] = []; scns.forEach(function (s) { if (cv[d].indexOf(s[d]) < 0) cv[d].push(s[d]); }); });
+          when = describeGroup(ws, cv, dims.filter(function (d) { return cv[d].length > 1; }));
+        }
+        classes.push({ code: c, label: CLASS_LABEL[c], when: when });
+      });
+    }
+
+    var works = [];
+    WORKS.forEach(function (wk) {
+      if (!W[wk.key]) return;
+      var w;
+      if (wk.key === "use") w = use;
+      else if (wk.key === "other") w = { status: "na", lean: null, days: 0, ext: null, reason: "other", flags: [], consent: "d7" };
+      else w = mergeScenarios(wk.key, scns, results, dims);
+      w.key = wk.key; w.label = wk.label;
+      if (w.flags === undefined) w.flags = [];
+      w.flags.forEach(function (f) { f.who = "特定行政庁（建築指導担当）"; });
+      works.push(w);
+    });
+
+    /* 数え方 */
+    function needLevel(w) {
+      if (w.status === "need") return "need";
+      if (w.status === "both") {
+        var vs = w.variants || [];
+        if (vs.every(function (v) { return v.status === "need"; })) return "need";
+        return "confirm";
+      }
+      if (w.status === "confirm") return "confirm";
+      if (w.status === "na") return w.reason === "other" ? "confirm" : "none";
+      return w.flags.length ? "confirm" : "none";
+    }
+    function needish(w) {
+      if (w.status === "need") return true;
+      if (w.status === "confirm" && w.lean === "need") return true;
+      if (w.status === "both") return (w.variants || []).some(function (v) { return v.status === "need"; });
+      return false;
+    }
+    var nNeed = 0, nConfirm = 0;
+    works.forEach(function (w) {
+      var l = needLevel(w);
+      w.level = l;
+      if (l === "need") nNeed++; else if (l === "confirm") nConfirm++;
+    });
+    var overall = { status: nNeed ? "need" : (nConfirm ? "confirm" : "none"), need: nNeed, confirm: nConfirm };
+
+    /* 期間 */
+    var periods = [], pidx = {};
+    works.forEach(function (w) {
+      var list = [];
+      if (w.status === "both") (w.variants || []).forEach(function (v) { if (v.status === "need") list.push(v); });
+      else if (needish(w)) list.push(w);
+      list.forEach(function (v) {
+        var k = v.days + ":" + (v.ext || 0);
+        if (pidx[k] === undefined) { pidx[k] = periods.length; periods.push({ days: v.days, ext: v.ext || null, labels: [] }); }
+        if (periods[pidx[k]].labels.indexOf(w.label) < 0) periods[pidx[k]].labels.push(w.label);
+      });
+    });
+    periods.sort(function (a, b) { return b.days - a.days || (b.ext || 0) - (a.ext || 0); });
+
+    /* 日付 */
+    var official = P.reviewer === "official";
+    var dOut = { submit: [], limit: [], done: null };
+    var dperiods = [];
+    periods.forEach(function (p) {
+      for (var i = 0; i < dperiods.length; i++) if (dperiods[i].days === p.days) { if (p.ext) dperiods[i].ext = p.ext; dperiods[i].labels = dperiods[i].labels.concat(p.labels); return; }
+      dperiods.push({ days: p.days, ext: p.ext, labels: p.labels.slice() });
+    });
+    if (dates.startDate !== undefined && official) {
+      dperiods.forEach(function (p) {
+        var n1 = dates.startDate - 1 - p.days;
+        var e = { days: p.days, ext: p.ext, labels: p.labels, latest: dinfo(n1, isWeekend(n1) ? prevOpen(n1) : null), latestExt: null };
+        if (p.ext) { var n2 = dates.startDate - 1 - p.ext; e.latestExt = dinfo(n2, isWeekend(n2) ? prevOpen(n2) : null); }
+        dOut.submit.push(e);
+      });
+    }
+    if (dates.receiptDate !== undefined && official) {
+      dperiods.forEach(function (p) {
+        dOut.limit.push({ days: p.days, ext: p.ext, labels: p.labels, limit: dayStr(dates.receiptDate + p.days), wd: dayWd(dates.receiptDate + p.days), limitExt: p.ext ? dayStr(dates.receiptDate + p.ext) : null });
+      });
+    }
+    if (dates.doneDate !== undefined) {
+      var insp = works.some(function (w) { return w.key !== "use" && w.key !== "other" && needish(w); });
+      var note = works.some(function (w) { return w.key === "use" && needish(w); });
+      if (insp || note) {
+        var ln = dates.doneDate + 4;
+        var weekend = isWeekend(ln);
+        dOut.done = { kind: insp ? "inspect" : "notice", noticeToo: insp && note, limit: dayStr(ln), wd: dayWd(ln),
+          next: (official && weekend) ? dayStr(nextOpen(ln)) : null, nextWd: (official && weekend) ? dayWd(nextOpen(ln)) : null, confirm: !official };
+      }
+    }
+
+    /* 省エネ・注記 */
+    var energy = null;
+    if (W["new"] || W.add || W.rebuild) {
+      var partT = (W.add ? P.addArea : 0) + (W.rebuild ? P.rebuildArea : 0);
+      energy = (!W["new"] && partT <= 1000) ? "none" : "check";
+    }
+    var notes = [];
+    var anyNeed = works.some(needish);
+    if (nNeed > 0 || anyNeed) { notes.push("after-issue"); notes.push("penalty"); }
+    if (anyNeed && !official) notes.push("private-period");
+    if (dates.startDate !== undefined && dates.startDate < Math.round(Date.UTC(2025, 3, 1) / 86400000)) notes.push("old-law");
+    if (dates.startDate !== undefined || dates.receiptDate !== undefined || dates.doneDate !== undefined) notes.push("holiday");
+
+    return { ok: true, classes: classes, classCodes: classCodes, works: works, overall: overall, periods: periods, dates: dOut, energy: energy, notes: notes, reviewer: P.reviewer };
+  }
+
+  function formatDate(ymd, wd) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
+    return m ? Number(m[1]) + "年" + Number(m[2]) + "月" + Number(m[3]) + "日" + (wd ? "（" + wd + "）" : "") : ymd;
+  }
+  function formatArea(cents) { return (cents / 100).toLocaleString("ja-JP", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+
+  return { WORKS: WORKS, PARTS: PARTS, USES: USES, judge: judge, formatDate: formatDate, formatArea: formatArea, readDec: readDec };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  var KIND_OPT = [["full", "構成材まで全部改修"], ["surface", "ふき材・外装材のみ"], ["cover", "カバー・被せ工法"], ["finish", "仕上げ材のみ"], ["inner", "内側から断熱のみ"]];
+
+  /* 動的な部品：用途の選択肢・部位の入力行 */
+  (function build() {
+    var opts = C.USES.map(function (u) { return '<option value="' + u.id + '">' + esc(u.label) + "</option>"; }).join("");
+    $("f-oldUse").innerHTML = opts; $("f-newUse").innerHTML = opts;
+    $("f-oldUse").value = "office"; $("f-newUse").value = "restaurant";
+    var html = "";
+    C.PARTS.forEach(function (p) {
+      var hint = p.key === "stair" ? "（その階の階段のうちの割合）" : "";
+      html += '<div class="prow"><p class="pn">' + p.label + hint + "</p><div class=\"pgrid\">" +
+        '<div class="field"><label for="p-' + p.key + '-pct">改修割合</label><div class="inp"><input id="p-' + p.key + '-pct" type="text" inputmode="decimal" autocomplete="off" placeholder="例：60" aria-describedby="e-p-' + p.key + '"><span class="u">%</span></div></div>' +
+        '<div class="field pk"><label for="p-' + p.key + '-kind">工事内容</label><select id="p-' + p.key + '-kind">' + KIND_OPT.map(function (o) { return '<option value="' + o[0] + '">' + o[1] + "</option>"; }).join("") + "</select></div>" +
+        '<div class="field"><label for="p-' + p.key + '-past">過去の割合</label><div class="inp"><input id="p-' + p.key + '-past" type="text" inputmode="decimal" autocomplete="off" placeholder="任意"><span class="u">%</span></div></div>' +
+        '</div><p class="err" id="e-p-' + p.key + '" role="alert" hidden></p></div>';
+    });
+    $("parts").innerHTML = html;
+  })();
+
+  var WORK_KEYS = ["new", "add", "rebuild", "major", "use", "equip", "other"];
+  var ERR_FIELD = { stories: "f-stories", total: "f-total", spArea: "f-spArea", addArea: "f-addArea", rebuildArea: "f-rebuildArea", pastAdd: "f-pastAdd",
+    oldUse: "f-oldUse", newUse: "f-newUse", changedArea: "f-changedArea", sameUseArea: "f-sameUseArea", startDate: "f-startDate", receiptDate: "f-receiptDate", doneDate: "f-doneDate" };
+  C.PARTS.forEach(function (p) { ERR_FIELD[p.key] = "p-" + p.key + "-pct"; });
+  var ERR_LABEL = { stories: "階数", total: "延べ面積", spArea: "特殊建築物の用途部分", addArea: "増築する面積", rebuildArea: "改築・移転する面積", pastAdd: "過去の増築面積",
+    oldUse: "変更前の用途", newUse: "変更後の用途", changedArea: "用途を変更する面積", sameUseArea: "同じ用途の既存部分", startDate: "着工希望日", receiptDate: "受理予定日", doneDate: "完了予定日" };
+  C.PARTS.forEach(function (p) { ERR_LABEL[p.key] = p.label + "の割合"; });
+  var MISS_LABEL = { works: "工事の種類", stories: "階数", total: "延べ面積", addArea: "増築する部分の面積", rebuildArea: "改築・移転する部分の面積", changedArea: "用途を変更する部分の面積", parts: "主要構造部の改修割合（1部位以上）" };
+
+  function gather() {
+    var works = {};
+    WORK_KEYS.forEach(function (k) { works[k] = $("w-" + k).checked; });
+    var parts = {};
+    C.PARTS.forEach(function (p) { parts[p.key] = { pct: $("p-" + p.key + "-pct").value, kind: $("p-" + p.key + "-kind").value, past: $("p-" + p.key + "-past").value }; });
+    return {
+      works: works, stories: $("f-stories").value, total: $("f-total").value, spArea: $("f-spArea").value, structure: $("f-structure").value, loft: $("f-loft").checked,
+      area: $("f-area").value, fire: $("f-fire").value, addArea: $("f-addArea").value, rebuildArea: $("f-rebuildArea").value, pastAdd: $("f-pastAdd").value,
+      use: { oldUse: $("f-oldUse").value, newUse: $("f-newUse").value, zone: $("f-zone").value, changedArea: $("f-changedArea").value, sameUseArea: $("f-sameUseArea").value, pastChange: $("f-pastChange").checked },
+      parts: parts, startDate: $("f-startDate").value, receiptDate: $("f-receiptDate").value, doneDate: $("f-doneDate").value, reviewer: $("f-reviewer").value
+    };
+  }
+
+  function toggleSections(w) {
+    var hasB = w["new"] || w.add || w.rebuild || w.major || w.equip;
+    $("sec-building").hidden = !hasB;
+    $("sec-place").hidden = !(hasB || w.use);
+    $("fld-area").hidden = !hasB;
+    $("fld-fire").hidden = !hasB;
+    $("fld-zone").hidden = !w.use;
+    $("gh-place").textContent = (hasB ? "場所（分からなければ「不明」でも判定できます）" : "場所（用途地域。分からなければ「不明」でも判定できます）");
+    $("sec-part").hidden = !(w.add || w.rebuild);
+    $("fld-addArea").hidden = !w.add;
+    $("fld-rebuildArea").hidden = !w.rebuild;
+    $("fld-pastAdd").hidden = !w.add;
+    $("sec-use").hidden = !w.use;
+    $("sec-major").hidden = !w.major;
+  }
+
+  function clearErrors() {
+    Object.keys(ERR_FIELD).forEach(function (k) {
+      var id = ERR_FIELD[k], el = $(id);
+      var ee = $(/^p-/.test(id) ? "e-p-" + k : "e-" + id.slice(2));
+      if (el) el.removeAttribute("aria-invalid");
+      if (ee) { ee.hidden = true; ee.textContent = ""; }
+    });
+  }
+  function showErrors(errors) {
+    Object.keys(errors).forEach(function (k) {
+      var id = ERR_FIELD[k]; if (!id) return;
+      var el = $(id), ee = $(/^p-/.test(id) ? "e-p-" + k : "e-" + id.slice(2));
+      if (el) el.setAttribute("aria-invalid", "true");
+      if (ee) { ee.textContent = errors[k].error + errors[k].fix; ee.hidden = false; }
+    });
+  }
+
+  /* ---------- 文章 ---------- */
+  var FLAG = {
+    "past-add": ["段階的な増築の合算（要確認）", "過去の増築とあわせると10㎡を超えます。一連の計画とみなされる場合は、10㎡の例外が使えず確認申請が必要です。国の統一した見解は確認できていません。今回の分だけで不要とは言い切れません。"],
+    "split-work": ["工事を分ける場合の過半（要確認）", "今回の計画と過去の工事を合わせると50%を超えます。一連の工事とみなされる場合は、大規模の修繕・模様替に当たることがあります。今回の分だけで不要とは言い切れません。"],
+    "range-extend": ["過半に近い割合です（注意）", "40〜50%の割合です。解体してみて改修の範囲が広がると、過半（50%超）に達することがあります。範囲が変わったら再判定し、早めに特定行政庁へ相談してください。"],
+    "wall-all": ["外壁の全面改修（要確認）", "外装材だけの改修でも、外壁の全てを改修することに当たる場合は大規模の修繕・模様替になり得ます。ここでは安全側で「要」寄りに扱っています。"],
+    "use-sum": ["用途変更の200㎡の数え方（要確認）", "このツールは用途を変える部分だけで判定し、200㎡以下のため原則不要としています。ただし、変更後の同じ用途の部分を合計すると200㎡を超える場合や、過去にも用途変更をしている場合は、実態で判断する特定行政庁があります。"],
+    "frame-wall": ["枠組壁工法の間仕切壁（要確認）", "枠組壁工法（2×4）では、鉛直荷重を負担する間仕切壁を主要構造部の壁に含めて数える場合があります。扱いは行政庁や機関により異なります。"]
+  };
+  var DIM = {
+    area: ["区域内か区域外かで結果が変わります", "都市計画区域・準都市計画区域などの内か外かを確認してください。", "市区町村の都市計画担当（都市計画図）"],
+    fire: ["防火・準防火地域かどうかで結果が変わります", "防火地域・準防火地域に当たるかを確認してください。", "市区町村の都市計画担当（都市計画図）"],
+    zone: ["用途地域で類似用途かどうかが変わります", "用途地域によっては、類似の用途どうしでも類似扱いになりません。", "市区町村の都市計画担当（都市計画図）"],
+    loft: ["小屋裏物置が階数に入るかで結果が変わります", "小屋裏物置を階に算入するかどうかの基準は、特定行政庁ごとに異なります。", "特定行政庁（建築指導担当）"]
+  };
+  var WHO_ALL = "特定行政庁（建築指導担当）または指定確認検査機関";
+
+  function badge(w) {
+    if (w.status === "need") return ["b-need", "要（確認申請が必要）", "s-need"];
+    if (w.status === "no") return w.flags.length ? ["b-warn", "原則不要（要確認あり）", "s-warn"] : ["b-ok", "不要", "s-ok"];
+    if (w.status === "confirm") return ["b-warn", w.lean === "need" ? "要確認（要の可能性が高い）" : "要確認（今回の分だけなら不要）", "s-warn"];
+    if (w.status === "both") return ["b-warn", "条件により異なる", "s-warn"];
+    return ["b-gray", w.reason === "included" ? "本体の申請に含む" : "対象外（個別に確認）", "s-gray"];
+  }
+  function periodText(days, ext) {
+    if (!days) return "";
+    if (ext) return "審査 " + days + "日以内（延長で最大" + ext + "日）";
+    return "審査 " + days + "日以内" + (days === 35 ? "（用途変更は延長の定めがなく35日）" : "");
+  }
+  function reasonText(w, v) {
+    v = v || w;
+    var r = v.reason, k = w.key;
+    if (k === "new") return r === "out" ? "都市計画区域等の外の平屋・延べ200㎡以下（区分外）の建物は、新築でも建築確認の対象外です。" : "新築は、1号・2号・3号のどれでも確認申請が必要です。10㎡の例外は新築には使えません。";
+    if (k === "add" || k === "rebuild") {
+      if (r === "out") return "区分外（都市計画区域等の外の平屋・延べ200㎡以下）の建物は、増築・改築・移転の確認申請も不要です。";
+      if (r === "exempt") return "防火地域・準防火地域の外で、増築・改築・移転する部分が合計10㎡以内（10.00㎡を含む）のため、確認申請は不要です（法6条2項）。";
+      if (r === "over10") return "増築・改築・移転する部分が合計10㎡を超えるため、10㎡の例外が使えず、確認申請が必要です。増築は増築後の規模で区分しています。";
+      if (r === "fire") return "防火地域・準防火地域では、10㎡以内の増築・改築・移転でも確認申請が必要です。";
+    }
+    if (k === "major") {
+      if (r === "major") return "主要構造部（" + (v.hit || []).join("・") + "）の改修が過半（50%超）に当たり、大規模の修繕・模様替です。1号・2号の建物なので確認申請が必要です。";
+      if (r === "class3") return "過半に当たる改修でも、3号・区分外の建物（平屋で延べ200㎡以下）は、大規模の修繕・模様替の確認申請が不要です。";
+      if (r === "wall-all") return "外壁の全面改修に当たる可能性があり、安全側で要寄りに扱います。";
+      return "入力した部位は、どれも過半（50%超）に当たりません（50.0%ちょうども過半ではありません）。" + (w.flags.length ? "" : "");
+    }
+    if (k === "use") {
+      if (r === "not-special") return "変更後の用途が特殊建築物ではないため、用途変更の確認申請は不要です。";
+      if (r === "similar") return "変更前後が類似の用途どうし（令137条の18）のため、用途変更の確認申請は不要です。";
+      if (r === "over200") return "変更後が特殊建築物で、用途を変える部分が200㎡を超え、類似の用途どうしでもないため、確認申請が必要です。完了時は、検査ではなく4日以内に完了届を出します。";
+      if (r === "small") return "用途を変える部分が200㎡以下（200.00㎡を含む）のため、確認申請は不要です（法87条1項・6条1項1号）。建築基準法令と消防法令を守る義務は残ります。";
+    }
+    if (k === "equip") {
+      if (r === "equip") return "1号・2号の建物に昇降機などを単独で設ける場合は、設備の確認申請が必要です（審査7日）。消防同意は不要です。";
+      if (r === "class3") return "1号・2号ではない建物（3号・区分外）の設備は、この確認の対象外です。";
+      if (r === "included") return "新築・増築などと同時に行う設備は、その工事の確認申請に含めて審査されます。";
+    }
+    if (k === "other") return "工作物（擁壁・広告塔など）や仮設建築物、国などの計画通知は、この判定の対象外です。個別の手続きを、特定行政庁に確認してください。";
+    return "";
+  }
+  function consentText(w) {
+    if (w.status !== "need" || w.key === "other") return "";
+    if (w.consent === "none") return "消防同意：不要です。";
+    return "消防同意：" + (w.consent === "d3" ? "3日以内（3号）" : "7日以内") + "。防火・準防火地域の外の一戸建て住宅などは、同意が不要です。";
+  }
+  function basisText(w) {
+    return { "new": "法6条1項", add: "法6条1項・2項", rebuild: "法6条1項・2項", major: "法2条14号・15号、6条1項", use: "法87条1項、令137条の18", equip: "法87条の4、令146条", other: "法88条・85条など" }[w.key] || "";
+  }
+
+  function fd(d) { return C.formatDate(d.date, d.wd); }
+
+  function buildResult(r) {
+    var h = [], copy = [];
+    var o = r.overall;
+    var bcls = o.status === "need" ? "s-need" : o.status === "confirm" ? "s-warn" : "s-ok";
+    var bt = o.status === "need" ? "確認申請が必要な工事があります" : o.status === "confirm" ? "要確認があります（不要と言い切れません）" : "確認申請は不要です（法令への適合は必要です）";
+    var sub = "要：" + o.need + "件／要確認：" + o.confirm + "件";
+    h.push('<div class="banner ' + bcls + '"><p class="bt">' + bt + '</p><p>' + sub + '</p><div class="actions"><button type="button" class="btn" id="copy">結果をコピー</button></div></div>');
+    copy.push("【建築確認申請 要否の判定】" + bt, sub);
+
+    if (r.classes.length) {
+      h.push('<section class="rc s-info" style="padding:12px 16px"><div style="font-weight:700">建物の区分</div><ul style="margin:6px 0 0;padding-left:1.3em">' +
+        r.classes.map(function (c) { return "<li>" + esc(c.label) + (c.when ? "<br><span class=\"basis\">" + esc(c.when) + "</span>" : "") + "</li>"; }).join("") + "</ul></section>");
+      r.classes.forEach(function (c) { copy.push("建物の区分：" + c.label + (c.when ? "（" + c.when + "）" : "")); });
+    }
+
+    r.works.forEach(function (w) {
+      var b = badge(w);
+      var inner = "";
+      if (w.status === "both") {
+        w.variants.forEach(function (v) {
+          var st = v.status === "need" ? "要" + (v.days ? "（" + periodText(v.days, v.ext) + "）" : "") : "不要";
+          inner += '<div class="var"><p class="vw">' + esc(v.when) + "</p><p><strong>" + esc(st) + "</strong><br><span class=\"basis\">" + esc(reasonText(w, v)) + "</span></p></div>";
+        });
+      } else {
+        inner += "<p>" + esc((w.status === "confirm" && w.lean === "no" && (w.key === "add" || w.key === "rebuild") ? "今回の分だけで見ると、" : "") + reasonText(w)) + "</p>";
+        if (w.status === "need" || (w.status === "confirm" && w.lean === "need")) { if (w.days) inner += '<p><span class="chip">' + esc(periodText(w.days, w.ext)) + "</span></p>"; }
+        var ct = consentText(w); if (ct) inner += "<p>" + esc(ct) + "</p>";
+        if (w.status === "need" && w.doneNoticeDays) inner += "<p>完了したら、検査ではなく、完了の日から" + w.doneNoticeDays + "日以内に完了届が届くようにします。</p>";
+      }
+      w.flags.forEach(function (f) {
+        var t = FLAG[f.code]; if (!t) return;
+        inner += '<div class="flag"><p class="ft">' + esc(t[0]) + "</p><p>" + esc(t[1]) + '</p><p class="who">確認先：' + esc(f.who) + "</p></div>";
+      });
+      (w.unknownDims || []).forEach(function (d) {
+        var t = DIM[d];
+        inner += '<div class="flag"><p class="ft">' + esc(t[0]) + "</p><p>" + esc(t[1]) + '</p><p class="who">確認先：' + esc(t[2]) + "</p></div>";
+      });
+      var bs = basisText(w);
+      if (bs) inner += '<p class="basis">根拠：' + esc(bs) + "</p>";
+      h.push('<details class="rc ' + b[2] + '" open><summary>' + esc(w.label) + ' <span class="badge ' + b[0] + '">' + esc(b[1]) + "</span></summary><div class=\"inner\">" + inner + "</div></details>");
+      copy.push("■" + w.label + "：" + b[1] + "　" + (w.status === "both" ? w.variants.map(function (v) { return v.when + "＝" + (v.status === "need" ? "要" : "不要"); }).join("／") : reasonText(w)));
+      w.flags.forEach(function (f) { if (FLAG[f.code]) copy.push("　要確認：" + FLAG[f.code][0] + "（確認先：" + f.who + "）"); });
+      (w.unknownDims || []).forEach(function (d) { copy.push("　要確認：" + DIM[d][0] + "（確認先：" + DIM[d][2] + "）"); });
+    });
+
+    if (r.energy) {
+      var et = r.energy === "none" ? "増築・改築する部分が10㎡以下のため、省エネ基準の適合義務はありません。" : "省エネ基準の適合義務や適合性判定（適判）の要否は、別に確認が必要です。除外の詳細は特定行政庁・機関の判断です。";
+      h.push('<div class="note"><p><strong>省エネ：</strong>' + esc(et) + (r.energy === "check" ? ' <a href="/energy-code-compliance-calculator/">省エネ適判の判定ツール</a>' : "") + "</p></div>");
+      copy.push("省エネ：" + et);
+    }
+
+    /* 期間と日付 */
+    if (r.periods.length) {
+      var d = '<section class="rc s-info"><div class="inner" style="padding-top:12px"><div style="font-weight:700">審査期間と日付</div><dl class="dl">';
+      r.periods.forEach(function (p) { d += "<dt>" + esc(p.labels.join("・")) + "</dt><dd>" + esc(periodText(p.days, p.ext)) + "</dd>"; });
+      r.dates.submit.forEach(function (s) {
+        d += "<dt>最遅の受理日（" + s.days + "日）</dt><dd>" + esc(fd(s.latest)) + (s.latest.open ? "<br><small>休日のため、開庁日では " + esc(C.formatDate(s.latest.open, WD(s.latest.open))) + "まで</small>" : "") + "</dd>";
+        if (s.latestExt) d += "<dt>延長" + s.ext + "日まで見込む場合</dt><dd>" + esc(fd(s.latestExt)) + (s.latestExt.open ? "<br><small>休日のため、開庁日では " + esc(C.formatDate(s.latestExt.open, WD(s.latestExt.open))) + "まで</small>" : "") + "</dd>";
+        copy.push("最遅の受理日（審査" + s.days + "日）：" + fd(s.latest) + (s.latest.open ? "（開庁日では" + C.formatDate(s.latest.open) + "まで）" : ""));
+      });
+      r.dates.limit.forEach(function (l) {
+        d += "<dt>交付の期限（" + l.days + "日）</dt><dd>" + esc(C.formatDate(l.limit, l.wd)) + (l.limitExt ? "<br><small>延長すると最大 " + esc(C.formatDate(l.limitExt)) + "</small>" : "") + "</dd>";
+        copy.push("交付の期限（" + l.days + "日）：" + C.formatDate(l.limit, l.wd) + (l.limitExt ? "（延長すると最大" + C.formatDate(l.limitExt) + "）" : ""));
+      });
+      if (r.dates.done) {
+        var dn = r.dates.done;
+        var lab = dn.kind === "inspect" ? "完了検査の申請期限" : "用途変更の完了届の期限";
+        d += "<dt>" + lab + "</dt><dd>" + esc(C.formatDate(dn.limit, dn.wd)) + (dn.next ? "<br><small>休日のため、建築主事宛は " + esc(C.formatDate(dn.next, dn.nextWd)) + "まで</small>" : "") + (dn.confirm ? "<br><small>指定確認検査機関の休日の扱いは、機関に確認してください</small>" : "") + "</dd>";
+        if (dn.noticeToo) d += "<dt>用途変更の完了届</dt><dd>同じく完了の日から4日以内</dd>";
+        copy.push(lab + "：" + C.formatDate(dn.limit, dn.wd) + (dn.next ? "（建築主事宛は" + C.formatDate(dn.next, dn.nextWd) + "まで）" : ""));
+      }
+      d += "</dl>";
+      if (!r.dates.submit.length && !r.dates.limit.length && r.reviewer === "official") d += '<p class="hint">着工希望日や受理予定日を入れると、期限の日付を逆算します。</p>';
+      if (r.dates.done && r.dates.done.kind === "inspect") d += '<p class="hint">完了検査は、申請の受理から7日以内に行われます。</p>';
+      d += "</div></section>";
+      h.push(d);
+    }
+
+    var NOTES = {
+      "after-issue": "確認済証の交付を受けてから着工します。交付前に着工すると、建築基準法違反になります。",
+      "penalty": "確認申請が必要な工事を無断で行うと、建築基準法の罰則があります。",
+      "private-period": "指定確認検査機関には、35日・7日の法定期間の定めがありません。審査期間は機関に確認してください。",
+      "old-law": "着工日が2025年3月31日以前の工事は、2025年4月の改正前の制度が関係する場合があります。",
+      "holiday": "休日は土日のみ自動で判定しています。祝日・年末年始の扱いは、受付先の自治体の条例を確認してください。"
+    };
+    var ns = r.notes.map(function (n) { return NOTES[n]; }).filter(Boolean);
+    ns.push("確認申請が不要でも、建築基準法令と消防法令を守る義務は変わりません。用途地域による用途の制限も、別に確認が必要です。");
+    h.push('<div class="note">' + ns.map(function (n) { return "<p>" + esc(n) + "</p>"; }).join("") + "</div>");
+    copy.push("※目安です。最終的な判断は、特定行政庁または指定確認検査機関に確認してください。");
+    return { html: h.join(""), copy: copy.join("\n") };
+  }
+  function WD(ymd) { var m = ymd.split("-"); return ["日", "月", "火", "水", "木", "金", "土"][new Date(Date.UTC(+m[0], +m[1] - 1, +m[2])).getUTCDay()]; }
+
+  var lastCopy = "";
+  function render() {
+    var inp = gather();
+    toggleSections(inp.works);
+    clearErrors();
+    var r = C.judge(inp), res = $("res");
+    if (r.ok) {
+      var b = buildResult(r);
+      res.innerHTML = b.html; lastCopy = b.copy;
+      var cb = $("copy");
+      if (cb) cb.addEventListener("click", function () { copyText(lastCopy, cb); });
+    } else if (r.errors) {
+      showErrors(r.errors);
+      var items = Object.keys(r.errors).map(function (k) { return "<li>" + esc((ERR_LABEL[k] || k) + "：" + r.errors[k].error + r.errors[k].fix) + "</li>"; }).join("");
+      res.innerHTML = '<div class="errband" role="alert"><p class="bt">入力を確認してください</p><ul>' + items + "</ul></div>";
+    } else {
+      var miss = (r.missing || []).map(function (k) { return MISS_LABEL[k] || k; });
+      res.innerHTML = '<div class="note"><p>' + (r.missing && r.missing[0] === "works" ? "工事の種類を選ぶと、判定結果がここに出ます。" : "あと入力が必要な項目：" + esc(miss.join("、")) + "。入力すると、結果がここに出ます。") + "</p></div>";
+    }
+  }
+  function copyText(text, btn) {
+    function done() { btn.textContent = "コピーしました"; setTimeout(function () { btn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  }
+
+  document.querySelector(".card").addEventListener("input", render);
+  document.querySelector(".card").addEventListener("change", render);
+  render();
+})();
+</script>
+</body>
+</html>
