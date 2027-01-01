@@ -1,0 +1,1224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>お年玉の総額・将来推移計算｜学年別の相場目安・新札枚数（無料）</title>
+<meta name="description" content="生年月日から学年を自動判定し、お年玉の目安額・今年の総額・必要な新札の枚数を相手別に計算。高校卒業までの年別総額とピーク年、予算上限の調整案も出せます。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/otoshidama-total-future-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="お年玉の総額・将来推移計算｜学年別の相場目安・新札枚数（無料）">
+<meta property="og:description" content="生年月日から学年を自動判定し、お年玉の目安額・今年の総額・必要な新札の枚数を相手別に計算。高校卒業までの年別総額とピーク年、予算上限の調整案も出せます。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/otoshidama-total-future-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn: #5a4300; --warn-bg: #fff4d6; --warn-line: #e0b84a; --ok: #0d652d; --ok-bg: #e6f4ea;
+    --bar: #8ab4f8; --bar-peak: #0b57d0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn: #f1d98a; --warn-bg: #3a3118; --warn-line: #8a7330; --ok: #81c995; --ok-bg: #16301f;
+      --bar: #3b5f96; --bar-peak: #8ab4f8;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card-h { font-size: 18px; line-height: 1.4; margin: 0 0 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .field { margin-bottom: 14px; min-width: 0; }
+  .field.wide { grid-column: 1 / -1; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], input[type="date"], input[type="number"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: clip;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 18px center; background-size: 12px 8px;
+  }
+  input[type="date"] { padding-right: 12px; }
+  input[type="date"]::-webkit-calendar-picker-indicator { margin-left: 8px; margin-right: 6px; cursor: pointer; }
+  input:focus, select:focus, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; }
+  .chk input { width: 22px; height: 22px; flex: none; margin: 0; }
+  .nw { white-space: nowrap; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn.primary { background: var(--accent); color: var(--card); }
+  .btn.quiet { border-color: var(--line); color: var(--sub); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .person { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 10px; margin-bottom: 12px; background: var(--card); }
+  .person-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .person-no { font-weight: 700; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .row-actions .count { font-size: 14px; color: var(--sub); }
+  .band { margin: 12px 0; padding: 12px 14px; border-radius: 10px; font-size: 15px; line-height: 1.65; border: 1px solid; }
+  .band.warn { background: var(--warn-bg); border-color: var(--warn-line); color: var(--warn); }
+  .band.danger { background: var(--err-bg); border-color: var(--err); color: var(--err); font-weight: 600; }
+  .band.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+  .band.info { background: var(--accent-weak); border-color: var(--line); color: var(--text); }
+  .band strong { font-weight: 700; }
+  .band ul { margin: 6px 0 0; padding-left: 20px; }
+  .total-box { padding: 16px; border-radius: 12px; background: var(--accent-weak); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .total-label { width: 100%; font-size: 14px; color: var(--sub); }
+  .total-value { flex: 1 1 auto; font-size: 34px; font-weight: 700; line-height: 1.25; }
+  .total-sub { width: 100%; font-size: 14px; color: var(--sub); margin: 0; }
+  .h3 { font-size: 17px; margin: 22px 0 8px; line-height: 1.4; }
+  .bills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .bills li { display: flex; gap: 10px; align-items: baseline; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+  .bills .bn { font-size: 14px; color: var(--sub); white-space: nowrap; }
+  .bills .bv { font-size: 20px; font-weight: 700; white-space: nowrap; }
+  .seg { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .seg button { flex: 1 1 auto; }
+  .seg button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+  .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 8px 0; }
+  table.t { border-collapse: collapse; width: 100%; font-size: 15px; }
+  table.t th, table.t td { border-bottom: 1px solid var(--line); padding: 8px 8px; text-align: right; vertical-align: middle; }
+  table.t th:first-child, table.t td:first-child { text-align: left; }
+  table.t th { font-size: 14px; color: var(--sub); font-weight: 600; }
+  table.t tr.sum td { font-weight: 700; border-top: 2px solid var(--line); }
+  .pcard { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 10px 0; background: var(--card); }
+  .pcard-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .pcard-name { font-weight: 700; font-size: 17px; margin: 0; }
+  .tag { font-size: 13px; font-weight: 400; color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; }
+  .pcard-amt { font-size: 22px; font-weight: 700; white-space: nowrap; }
+  .kv { margin: 6px 0 0; font-size: 15px; display: grid; grid-template-columns: 4.5em 1fr; gap: 2px 8px; }
+  .kv dt { color: var(--sub); }
+  .kv dd { margin: 0; min-width: 0; }
+  .ftable td.bar-cell { text-align: left; width: 58%; }
+  .bar { height: 10px; border-radius: 5px; background: var(--bar); }
+  .peak .bar { background: var(--bar-peak); }
+  .bar-val { font-size: 14px; white-space: nowrap; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; color: var(--card); background: var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 6px; white-space: nowrap; line-height: 1.6; }
+  .badge.tie { background: var(--sub); }
+  .peak td { background: var(--accent-weak); }
+  details.card > summary { cursor: pointer; font-weight: 700; font-size: 17px; min-height: 44px; display: flex; align-items: center; }
+  .set-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  .small { font-size: 14px; color: var(--sub); }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul, .text ol { margin: 8px 0; padding-left: 22px; }
+  .related-tools, .source-links { margin: 28px 0 8px; }
+  .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .related-tools ul, .source-links ul { padding-left: 20px; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .grid2, .set-grid { grid-template-columns: 1fr; }
+    .total-value { font-size: 30px; }
+    .ftable td.bar-cell { width: 46%; }
+    table.t { font-size: 14px; }
+    table.t th, table.t td { padding: 8px 5px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "お年玉の総額・将来推移計算",
+   "description": "生年月日から学年を自動判定し、お年玉の目安額・今年の総額・必要な新札の枚数を相手別に計算。高校卒業までの年別総額とピーク年、予算上限の調整案も出せます。無料・登録不要。",
+   "url": "https://nhonyx.com/otoshidama-total-future-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "お年玉の相場は学年でいくらですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "インテージの2027年調査（報道ベース）で最も多かった金額帯は、小学生未満が1〜1,000円、小学1〜3年が2,001〜3,000円、小学4〜6年と中学生が4,001〜5,000円、高校生と大学生等が9,001〜10,000円です。このツールの目安額は、その帯の上限額（1,000円・3,000円・5,000円・10,000円）を初期値にしています。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "甥や姪、孫にはいくら渡すのが普通ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "続柄ごとの相場が分かる公的な資料や、続柄と学齢を組み合わせた調査は見つかっていません。そのため初期値は、続柄に関係なく学年で同じ額にしています。孫に多めに渡す家庭などは、設定の「続柄ごとの加減」に金額を入れると、その続柄の全員に反映されます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "お年玉は何歳まで渡しますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "決まりはありません。マルアイの調査（2025年12月発表）では「高校卒業まで」が34.6%、「短大・大学・専門学校生まで」が18.2%、「社会人になるまで」が15.9%でした。このツールでは、区切りを選ぶと最終年と将来の総額が変わります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "新札は何枚用意すればいいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "結果の「必要な札の枚数」に、一万円札・五千円札・千円札の合計が出ます。たとえば3,000円・5,000円・10,000円の3人なら、一万円札1枚、五千円札1枚、千円札3枚です。新札への両替は、金融機関の窓口やATMで行えます（取り扱いは各機関にご確認ください）。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "お年玉に贈与税はかかりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "国税庁の案内では、年末年始の贈答のうち社会通念上相当と認められるものには、贈与税がかからないとされています。ただし金額の基準は示されていないため、高額の場合は税務署または税理士にご確認ください。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>お年玉の総額・将来推移計算</h1>
+  <p class="lead">生年月日を入れるだけで、学年・目安額・今年の総額・必要な新札の枚数が相手別に分かります。高校卒業までの年別総額と、予算を超えた時の調整案も出せます。</p>
+
+  <section class="card" aria-labelledby="rows-h">
+    <h2 class="card-h" id="rows-h">1. お年玉を渡す相手（0〜50人）</h2>
+    <div id="rows"></div>
+    <div class="row-actions">
+      <button type="button" class="btn primary" id="add">＋ 相手を追加</button>
+      <button type="button" class="btn" id="sample">例を入れる</button>
+      <button type="button" class="btn quiet" id="clear">全部消す</button>
+      <span class="count" id="count"></span>
+    </div>
+    <p class="hint">生年月日がわからない時は、「学年を手入力」だけでも計算できます。</p>
+    <p class="err" id="err-rows" role="alert" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="cond-h">
+    <h2 class="card-h" id="cond-h">2. 条件（いつまで渡すか・予算）</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="baseYear">お年玉を渡す年（1月）</label>
+        <input id="baseYear" type="text" inputmode="numeric" autocomplete="off" aria-describedby="baseYear-hint err-baseYear">
+        <p class="hint" id="baseYear-hint">学年はこの年の1月1日で判定します。</p>
+        <p class="err" id="err-baseYear" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="mode">いつまで渡すか（区切り）</label>
+        <select id="mode">
+          <option value="hs">高校卒業まで</option>
+          <option value="sen2">専門・短大2年まで</option>
+          <option value="univ4">大学4年まで</option>
+          <option value="age">満◯歳まで</option>
+          <option value="work">社会人になるまで</option>
+        </select>
+      </div>
+      <div class="field" id="f-ageN" hidden>
+        <label for="ageN">何歳まで渡すか</label>
+        <input id="ageN" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-ageN">
+        <p class="err" id="err-ageN" role="alert" hidden></p>
+      </div>
+      <div class="field" id="f-ageIncl" hidden>
+        <label for="ageIncl">その年齢の正月は</label>
+        <select id="ageIncl">
+          <option value="in">渡す（含む）</option>
+          <option value="out">渡さない（含めない）</option>
+        </select>
+      </div>
+      <div class="field" id="f-workGrade" hidden>
+        <label for="workGrade">最後に渡す学年</label>
+        <select id="workGrade">
+          <option value="14">専門・短大2年</option>
+          <option value="16" selected>大学4年</option>
+          <option value="18">6年制・修士2年</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="budget">予算の上限（任意・円）</label>
+        <input id="budget" type="text" inputmode="numeric" autocomplete="off" placeholder="例：15000" aria-describedby="budget-hint err-budget">
+        <p class="hint" id="budget-hint">空なら「予算なし」です。</p>
+        <p class="err" id="err-budget" role="alert" hidden></p>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="imi" checked> 4と9で始まる金額を避ける（忌み数の注意を出す）</label>
+    <label class="chk"><input type="checkbox" id="use2k"> 二千円札も使う</label>
+  </section>
+
+  <section class="card" aria-labelledby="res-h">
+    <h2 class="card-h" id="res-h">3. 結果</h2>
+    <div id="out" aria-live="polite"></div>
+  </section>
+
+  <details class="card" id="settings">
+    <summary>設定：目安額・続柄の加減を変える</summary>
+    <p class="small">空欄のままなら、下の「もとの値」で計算します。将来の年の金額にも使われます。</p>
+    <div class="set-grid" id="set-table"></div>
+    <h3 class="h3">続柄ごとの加減（円。マイナスも可）</h3>
+    <div class="set-grid" id="set-rel"></div>
+    <div class="field">
+      <label for="set-tax">税務署への確認を促す金額（1人あたり・円以上）</label>
+      <input id="set-tax" type="text" inputmode="numeric" autocomplete="off" placeholder="もとの値：100,000" aria-describedby="err-settings">
+    </div>
+    <p class="err" id="err-settings" role="alert" hidden></p>
+    <button type="button" class="btn quiet" id="set-reset">設定をもとに戻す</button>
+  </details>
+
+  <section class="card" aria-labelledby="kk-h">
+    <h2 class="card-h" id="kk-h">遠方に現金書留で送る場合の加算料金</h2>
+    <div class="field">
+      <label for="kk">送る現金（円）</label>
+      <input id="kk" type="text" inputmode="numeric" autocomplete="off" placeholder="例：15000" aria-describedby="kk-out">
+    </div>
+    <p id="kk-out" class="small" aria-live="polite"></p>
+    <button type="button" class="btn quiet" id="kk-fill">今年の総額を入れる</button>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「相手を追加」を押して、相手の生年月日を入れます。名前と続柄は結果の見分け用です。浪人・留年・飛び級などで学年がずれている人は、「学年を手入力」で選びます。</li>
+      <li>必要なら「条件」で、お年玉を渡す年と、いつまで渡すか（高校卒業まで・大学4年までなど）を選びます。お年玉を渡す年は、1月なら今年、2月以降なら翌年の1月が最初から入っています。</li>
+      <li>入力すると自動で、今年の総額・必要な札の枚数・相手ごとの目安額・将来の年別総額が出ます。予算の上限を入れると、超えた場合の調整案（A：同じ割合で下げる／B：高い額から段階的に下げる）を比べて、使う案を選べます。</li>
+    </ol>
+    <p>たとえば2027年の1月に、2019年4月2日生まれ・2016年4月2日生まれ・2009年4月2日生まれの3人へ渡す場合は、学年が小1・小4・高2となり、目安額は3,000円・5,000円・10,000円で、今年の総額は18,000円です。</p>
+
+    <h2>計算の仕組み</h2>
+    <h3>学年の判定</h3>
+    <p>学校教育法第17条第1項は、満6歳に達した日の翌日以後における最初の学年の初めから小学校に通わせると定めています。学年は4月1日から翌年3月31日までです（学校教育法施行規則第59条）。年齢は誕生日の前日の終了時に1つ増える扱い（年齢計算ニ関スル法律、民法第143条）なので、4月1日生まれは4月2日生まれより1学年上になります。</p>
+    <p>このツールでは、小学校の入学年を「生年＋6（誕生日が4月1日以前）」「生年＋7（4月2日以降）」とし、1月1日の学年を「お年玉の年−入学年」で求めます。1〜6が小学生、7〜9が中学生、10〜12が高校生、13〜16が大学・専門学校・短大等（標準の年限）、0が年長、−1が年中、−2が年少、−3以下は未就園（0〜2歳相当）です。1月1日生まれは早生まれ側、2月29日生まれも4月1日以前の側として扱います。</p>
+    <h3>目安額</h3>
+    <p>目安額は、インテージ「2027年お年玉調査」（2026年12月22日発表）で、学齢ごとに「最も多かった金額帯」の上限額を初期値にしています。未就学1,000円、小学1〜3年3,000円、小学4〜6年と中学生5,000円、高校生と大学生等10,000円です。インテージの公式ページは2027年1月3日までメンテナンス停止中のため、数値は報道（マイナビニュース・マイナビ子育て）に掲載されたものです。ほかの調査（マルアイ、モッピーラボ、NEXERなど）は、対象や質問が違うため合算も比較もしていません。</p>
+    <h3>札の枚数・予算調整・将来推移</h3>
+    <p>札の枚数は、一人ずつ大きい金種から順に当てはめて数えます（一万円札、五千円札、千円札。二千円札を使う設定も選べます）。1,500円なら、千円札1枚と500円玉1枚です。</p>
+    <p>予算の調整案Aは、各人の額に「予算÷合計」をかけて、1,000円以上は1,000円単位、1,000円未満は500円単位に切り捨て、合計が予算以下になるようにします。4か9で始まる額になった場合は、一段ずつ下げて避けます。調整案Bは、いちばん高い額の人（同額はまとめて）を「500・1,000・2,000・3,000・5,000・8,000・10,000・20,000・30,000・50,000円」の一つ下へ、合計が予算以下になるまで下げていきます。</p>
+    <p>将来の年別総額は、区切りの最終年（高校卒業まで＝入学年＋12、専門2年まで＝＋14、大学4年まで＝＋16）まで、毎年1月の学年に合う目安額を足して求めます。年別合計が最大の年がピークで、同額が続く場合は最も早い年を強調し、同額の年も併記します。</p>
+    <h3>現金書留の加算料金</h3>
+    <p>現金書留の加算料金は、480円（現金1万円まで）に、1万円を超えた分を5,000円ごとに切り上げて11円ずつ足して求めます。上限は50万円です。たとえば3万円なら、480円＋4×11円＝524円です。基本の郵便料金は別にかかります。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li><strong>相場は目安です。</strong>お年玉に公的な基準はありません。表示する金額帯は民間の調査で最も多かったもので、あなたの家の金額を決めるものではありません。家族や親戚で決めている額があれば、「今年の金額を手入力」か、設定の目安額で変えてください。</li>
+      <li><strong>学年は標準の進学を前提にしています。</strong>浪人・留年・飛び入学・大学院・高専・通信制などは自動では判定しません。「学年を手入力」で選ぶと、その学年を基準に翌年からは1学年ずつ進むものとして計算します。</li>
+      <li><strong>将来の金額は「今の目安額が続く」と仮定した試算です。</strong>物価や家庭の方針で変わります。手入力した金額は、今年の分だけに使います。</li>
+      <li><strong>4と9を避ける習慣は慣習です。</strong>公的な根拠はなく、設定でオフにできます。自分で入れた額が4や9で始まる場合は、注意を出しますが、金額は自動では変えません（候補を2つ出します）。</li>
+      <li><strong>高額な場合は税務署・税理士にご確認ください。</strong>国税庁（No.4405）では、年末年始の贈答のうち「社会通念上相当と認められるもの」には贈与税がかからないとされていますが、金額の基準は示されていません。このツールは判定をせず、1人あたり10万円以上（変更可）で確認を促すだけです。</li>
+      <li>入力した内容は、この端末のブラウザの中だけで計算し、外部に送信しません。入力内容は、次に開いた時のためにこの端末のブラウザへ保存されます。共用のパソコンでは、使い終わったら「全部消す」を押してください。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <div class="faq">
+    <h3>お年玉の相場は学年でいくらですか？</h3>
+    <p>インテージの2027年調査（報道ベース）で最も多かった金額帯は、小学生未満が1〜1,000円、小学1〜3年が2,001〜3,000円、小学4〜6年と中学生が4,001〜5,000円、高校生と大学生等が9,001〜10,000円です。このツールの目安額は、その帯の上限額（1,000円・3,000円・5,000円・10,000円）を初期値にしています。</p>
+    <h3>甥や姪、孫にはいくら渡すのが普通ですか？</h3>
+    <p>続柄ごとの相場が分かる公的な資料や、続柄と学齢を組み合わせた調査は見つかっていません。そのため初期値は、続柄に関係なく学年で同じ額にしています。孫に多めに渡す家庭などは、設定の「続柄ごとの加減」に金額を入れると、その続柄の全員に反映されます。</p>
+    <h3>お年玉は何歳まで渡しますか？</h3>
+    <p>決まりはありません。マルアイの調査（2025年12月発表）では「高校卒業まで」が34.6%、「短大・大学・専門学校生まで」が18.2%、「社会人になるまで」が15.9%でした。このツールでは、区切りを選ぶと最終年と将来の総額が変わります。</p>
+    <h3>新札は何枚用意すればいいですか？</h3>
+    <p>結果の「必要な札の枚数」に、一万円札・五千円札・千円札の合計が出ます。たとえば3,000円・5,000円・10,000円の3人なら、一万円札1枚、五千円札1枚、千円札3枚です。新札への両替は、金融機関の窓口やATMで行えます（取り扱いは各機関にご確認ください）。</p>
+    <h3>お年玉に贈与税はかかりますか？</h3>
+    <p>国税庁の案内では、年末年始の贈答のうち社会通念上相当と認められるものには、贈与税がかからないとされています。ただし金額の基準は示されていないため、高額の場合は税務署または税理士にご確認ください。</p>
+    </div>
+  </section>
+
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>お年玉を渡す子どもの年齢・学年・教育費・子育て給付に関する、あわせて確認されることの多いツールです。カテゴリ全体の一覧は<a href="/category-life/">暮らし・住まいカテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/date-age-calculator/">日数・年齢計算ツール</a>：2つの日付の間の日数、満年齢、営業日数（日本の祝日対応）、西暦・和暦の変換、カウントダウンを計算できます。</li>
+      <li><a href="/school-return-date-calculator/">インフルエンザ・コロナはいつから登校？出席停止の計算（保育園対応）</a>：発症日と解熱した日から、いつから登校・登園できるかと出席停止の期間を計算します。</li>
+      <li><a href="/multi-child-university-tuition-waiver-calculator/">多子世帯 大学無償化はいつまで？学期別の対象と減免総額を計算</a>：子ども全員の扶養の開始・終了予定から、対象の学期と減免総額を学期ごとに計算します。</li>
+      <li><a href="/child-rearing-allowance-calculator/">児童扶養手当 いくら｜年収・養育費から月額と満額ラインを計算</a>：全部・一部・停止のどれで月いくらかを、年収・養育費・扶養義務者の所得から計算します。</li>
+      <li><a href="/child-support-levy-calculator/">子ども・子育て支援金 いくら引かれる？給与・賞与の天引き額を計算</a>：月給とボーナスから、子ども・子育て支援金の天引き額を本人・会社別に計算します。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの学年・税務・送付料金の説明は、以下の法令・公式情報をもとにしています。最新の内容は、リンク先でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/322AC0000000026" rel="noopener" target="_blank">e-Gov 学校教育法（第17条：就学の義務と学年の初め）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/322M40000080011" rel="noopener" target="_blank">e-Gov 学校教育法施行規則（第59条：学年は4月1日から翌年3月31日まで）</a></li>
+      <li><a href="https://www.mext.go.jp/a_menu/shotou/shugaku/detail/1422233.htm" rel="noopener" target="_blank">文部科学省 4月1日生まれの児童生徒の学年について</a></li>
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm" rel="noopener" target="_blank">国税庁 No.4405 贈与税がかからない場合</a></li>
+      <li><a href="https://www.post.japanpost.jp/service/fuka_service/kakitome/" rel="noopener" target="_blank">日本郵便 書留（現金書留の加算料金）</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ここでは document / window / localStorage を使わない。
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var MAX_ROWS = 50;
+  var DEFAULT_TABLE = { "0-2": 1000, pre: 1000, e1: 3000, e4: 5000, j: 5000, h: 10000, u: 10000, over: 0 };
+  var BAND_NAME = { "0-2": "未就園", pre: "年少〜年長", e1: "小1〜3", e4: "小4〜6", j: "中学生", h: "高校生", u: "大学・専門・短大等", over: "それ以降" };
+  var REL = { child: "自分の子", nephew: "甥・姪", grandchild: "孫", relative: "親戚の子", friend: "知人の子" };
+  /* インテージ「2027年お年玉調査」（2026/12/22発表。報道ベース）学齢別の最多帯と割合 */
+  var SURVEY = {
+    "0-2": { name: "小学生未満", range: "1〜1,000円", share: 41.5 },
+    pre: { name: "小学生未満", range: "1〜1,000円", share: 41.5 },
+    e1: { name: "小学校低学年（1〜3年）", range: "2,001〜3,000円", share: 33.0 },
+    e4: { name: "小学校高学年（4〜6年）", range: "4,001〜5,000円", share: 37.0 },
+    j: { name: "中学生", range: "4,001〜5,000円", share: 46.3 },
+    h: { name: "高校生", range: "9,001〜10,000円", share: 50.4 },
+    u: { name: "大学生・専門学校生・短大生", range: "9,001〜10,000円", share: 64.4 }
+  };
+  var LADDER = [500, 1000, 2000, 3000, 5000, 8000, 10000, 20000, 30000, 50000];
+  var MODES = { hs: "高校卒業まで", sen2: "専門・短大2年まで", univ4: "大学4年まで", age: "満◯歳まで", work: "社会人になるまで" };
+
+  function nfkc(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s;
+  }
+  function fmt(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function cleanInt(s) {
+    return nfkc(s).replace(/[\s,、]/g, "").replace(/円$/, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  /** 整数を読む。空は {empty:true}、誤りは理由（error）と直し方（fix） */
+  function readInt(s, o) {
+    var t = cleanInt(s);
+    if (t === "") return { ok: false, empty: true };
+    var re = o.signed ? /^[-+]?\d+$/ : /^\d+$/;
+    var unit = o.unit || "";
+    if (!re.test(t)) {
+      return { ok: false, error: o.label + "を整数として読み取れません。", fix: "半角の整数で入力してください（例：" + (o.example || "3000") + "）。" };
+    }
+    var v = Number(t);
+    if (v < o.min || v > o.max) {
+      var f = o.plain ? String : fmt;
+      return { ok: false, error: o.label + "は" + f(o.min) + "〜" + f(o.max) + unit + "の範囲で入力してください。", fix: f(o.min) + unit + "以上" + f(o.max) + unit + "以下にしてください。" };
+    }
+    return { ok: true, value: v };
+  }
+
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysIn(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+
+  /** 生年月日を読む（2019-04-02 / 2019/4/2 / 2019年4月2日 / 20190402、全角可） */
+  function parseBirth(s) {
+    var t = nfkc(s).replace(/\s/g, "");
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "生年月日として読み取れません。", fix: "「2019-04-02」「2019/4/2」「20190402」のように、年・月・日の順に入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1900 || y > 2100) return { ok: false, error: "生まれ年は1900〜2100年の範囲で入力してください。", fix: "年を4桁で確かめてください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    var dim = daysIn(y, mo);
+    if (d < 1 || d > dim) {
+      if (mo === 2 && d === 29) return { ok: false, error: y + "年はうるう年ではありません。", fix: "2月は28日までです。" };
+      if (d < 1) return { ok: false, error: d + "日はありません。", fix: "日は1〜" + dim + "で入力してください。" };
+      return { ok: false, error: mo + "月は" + dim + "日までです。", fix: "日を1〜" + dim + "で入力してください。" };
+    }
+    return { ok: true, y: y, m: mo, d: d };
+  }
+
+  /** 小学校の入学年（学校教育法17条1項：満6歳に達した日の翌日以後の最初の学年の初め） */
+  function entryYear(b) {
+    return (b.m < 4 || (b.m === 4 && b.d === 1)) ? b.y + 6 : b.y + 7;
+  }
+  /** 年Yの1月1日時点の満年齢（年齢計算ニ関スル法律：誕生日の前日の終了時に加齢→1/1生まれは1/1当日に加齢済み） */
+  function ageOnJan1(b, Y) {
+    return Y - b.y - ((b.m > 1 || b.d > 1) ? 1 : 0);
+  }
+  function gradeLabel(g) {
+    if (g <= -3) return "未就園（0〜2歳）";
+    if (g === -2) return "年少";
+    if (g === -1) return "年中";
+    if (g === 0) return "年長";
+    if (g <= 6) return "小" + g;
+    if (g <= 9) return "中" + (g - 6);
+    if (g <= 12) return "高" + (g - 9);
+    if (g <= 16) return "大学等" + (g - 12) + "年";
+    return "標準の就学年限を超えています";
+  }
+  function band(g) {
+    if (g <= -3) return "0-2";
+    if (g <= 0) return "pre";
+    if (g <= 3) return "e1";
+    if (g <= 6) return "e4";
+    if (g <= 9) return "j";
+    if (g <= 12) return "h";
+    if (g <= 16) return "u";
+    return "over";
+  }
+
+  function isImi(a) { return a > 0 && /^[49]/.test(String(a)); }
+  function imiCandidates(a) {
+    if (!isImi(a)) return null;
+    var s = String(a), p = Math.pow(10, s.length - 1), lead = +s.charAt(0);
+    return { lower: (lead - 1) * p, upper: lead === 4 ? 5 * p : 10 * p };
+  }
+
+  /** 大きい金種から貪欲に数える。戻り値は [[金種, 枚数], …] */
+  function bills(a, use2k) {
+    var out = [], ds = use2k ? [10000, 5000, 2000, 1000, 500, 100, 50, 10, 5, 1] : [10000, 5000, 1000, 500, 100, 50, 10, 5, 1];
+    for (var i = 0; i < ds.length; i++) {
+      var n = Math.floor(a / ds[i]);
+      if (n) { out.push([ds[i], n]); a -= n * ds[i]; }
+    }
+    return out;
+  }
+
+  function sum(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
+
+  /** 予算調整A：同率（切り捨て。合計≦予算を保証） */
+  function adjustRatio(amts, B, imi) {
+    var S = sum(amts);
+    if (S === 0 || B >= S) return amts.slice();
+    return amts.map(function (a) {
+      var num = a * B, q = Math.floor(num / S);
+      while (q * S > num) q--;
+      while ((q + 1) * S <= num) q++;
+      var st = q >= 1000 ? 1000 : 500, v = Math.floor(q / st) * st;
+      if (imi) while (v > 0 && isImi(v)) v -= st;
+      return v;
+    });
+  }
+  /** 予算調整B：高い額の人から段階表を一段ずつ下げる */
+  function adjustStep(amts, B) {
+    var a = amts.slice();
+    while (sum(a) > B) {
+      var m = Math.max.apply(null, a);
+      var lower = LADDER.filter(function (l) { return l < m; });
+      if (!lower.length) break;
+      var nx = Math.max.apply(null, lower);
+      a = a.map(function (v) { return v === m ? nx : v; });
+    }
+    return { amts: a, fits: sum(a) <= B };
+  }
+
+  /** 現金書留の加算料金：480円＋1万円超は5,000円ごと11円（上限50万円） */
+  function kakitome(x) {
+    var r = readInt(x, { min: 1, max: 1000000000, label: "現金", unit: "円", example: "15000" });
+    if (!r.ok) return r;
+    if (r.value > 500000) return { ok: false, error: "現金書留で送れる上限（500,000円）を超えています。", fix: "50万円以下になるよう、分けて送ってください。" };
+    var fee = 480 + Math.max(0, Math.ceil((r.value - 10000) / 5000)) * 11;
+    return { ok: true, fee: fee, cash: r.value };
+  }
+
+  function defaultBaseYear(y, m) { return m === 1 ? y : y + 1; }
+
+  function fail(where, e) {
+    return { ok: false, where: where, error: e.error, fix: e.fix };
+  }
+
+  function readSettings(s) {
+    s = s || {};
+    var table = {}, relAdj = {}, k, r, raw;
+    for (k in DEFAULT_TABLE) {
+      raw = s.table ? s.table[k] : "";
+      r = readInt(raw, { min: 0, max: 1000000, label: "目安額（" + BAND_NAME[k] + "）", unit: "円" });
+      if (r.ok) table[k] = r.value;
+      else if (r.empty) table[k] = DEFAULT_TABLE[k];
+      else return fail("settings", r);
+    }
+    for (k in REL) {
+      raw = s.relAdj ? s.relAdj[k] : "";
+      r = readInt(raw, { min: -1000000, max: 1000000, label: "続柄の加減（" + REL[k] + "）", unit: "円", signed: true, example: "2000" });
+      if (r.ok) relAdj[k] = r.value;
+      else if (r.empty) relAdj[k] = 0;
+      else return fail("settings", r);
+    }
+    r = readInt(s.taxThreshold, { min: 1, max: 100000000, label: "税務署への確認しきい値", unit: "円", example: "100000" });
+    var tax = 100000;
+    if (r.ok) tax = r.value;
+    else if (!r.empty) return fail("settings", r);
+    return { ok: true, table: table, relAdj: relAdj, tax: tax };
+  }
+
+  /** 年Yの目安額（手入力は基準年のみ）。区切りを過ぎた年・出生前の年は0円 */
+  function amountOnYear(info, Y, S, useManual) {
+    if (useManual && Y === info.y0 && info.manual !== null) return { amount: info.manual, reason: "manual" };
+    if (!info.hasGrade) return { amount: 0, reason: "none" };
+    if (info.birth && !info.override && ageOnJan1(info.birth, Y) < 0) return { amount: 0, reason: "unborn" };
+    if (Y > info.lastYear) return { amount: 0, reason: "past" };
+    var g = Y - info.E, b = band(g), base = S.table[b], amt = 0;
+    if (base > 0) amt = Math.max(0, base + (S.relAdj[info.rel] || 0));
+    return { amount: amt, reason: b === "over" ? "over" : "table", g: g, band: b };
+  }
+
+  function lastYearOf(o, E, b) {
+    if (o.mode === "hs") return E + 12;
+    if (o.mode === "sen2") return E + 14;
+    if (o.mode === "univ4") return E + 16;
+    if (o.mode === "work") return E + o.workGrade;
+    var c = (b.m > 1 || b.d > 1) ? 1 : 0;
+    return (o.ageIncl ? o.ageN : o.ageN - 1) + b.y + c;
+  }
+
+  function modeLabelOf(o) {
+    if (o.mode === "age") return o.ageIncl ? "満" + o.ageN + "歳まで（" + o.ageN + "歳の正月を含む）" : "満" + o.ageN + "歳になる前まで";
+    if (o.mode === "work") return "社会人になるまで（" + ({ 14: "専門・短大2年", 16: "大学4年", 18: "6年制・修士2年" }[o.workGrade]) + "まで）";
+    return MODES[o.mode];
+  }
+
+  function evalRow(row, i, o, S) {
+    row = row || {};
+    var res = {
+      i: i, name: String(row.name == null ? "" : row.name).trim(), rel: REL[row.rel] ? row.rel : "nephew",
+      status: "empty", error: "", fix: "", errField: "", E: null, autoE: null, autoG: null, g: null, label: "", age: null,
+      band: null, range: null, survey: null, amount: 0, reason: "none", lastYear: null, nextChange: null, birth: null,
+      final: 0, bills: [], hasOverride: false
+    };
+    function bad(field, e) { res.status = "error"; res.error = e.error; res.fix = e.fix; res.errField = field; return res; }
+    var b = parseBirth(row.birth);
+    if (!b.ok && !b.empty) return bad("birth", b);
+    var ov = readInt(row.override, { min: -2, max: 16, signed: true, label: "学年の手入力", example: "4" });
+    if (!ov.ok && !ov.empty) return bad("override", ov);
+    var mn = readInt(row.manual, { min: 0, max: 1000000, label: "金額の手入力", unit: "円", example: "3000" });
+    if (!mn.ok && !mn.empty) return bad("manual", mn);
+    if (!b.ok && !ov.ok && !mn.ok) return res;
+    if (o.mode === "age" && ov.ok && !b.ok) return bad("birth", { error: "満年齢で区切るには、生年月日が必要です。", fix: "生年月日を入力するか、区切りを変えてください。" });
+
+    res.status = "ok";
+    var info = { y0: o.y0, birth: b.ok ? b : null, override: ov.ok, rel: res.rel, manual: mn.ok ? mn.value : null, hasGrade: false, E: null, lastYear: o.y0 };
+    if (b.ok) {
+      res.birth = { y: b.y, m: b.m, d: b.d };
+      res.autoE = entryYear(b);
+      res.autoG = o.y0 - res.autoE;
+      res.age = ageOnJan1(b, o.y0);
+    }
+    if (ov.ok) { info.E = o.y0 - ov.value; res.hasOverride = true; }
+    else if (b.ok) info.E = res.autoE;
+    if (info.E !== null) {
+      info.hasGrade = true;
+      res.E = info.E;
+      res.g = o.y0 - info.E;
+      info.lastYear = lastYearOf(o, info.E, b.ok ? b : null);
+    }
+    res.lastYear = info.lastYear;
+    var a = amountOnYear(info, o.y0, S, true);
+    res.amount = a.amount;
+    res.reason = a.reason;
+    if (info.hasGrade) {
+      res.band = band(res.g);
+      res.survey = SURVEY[res.band] || null;
+      res.range = res.survey ? res.survey.range : null;
+      res.label = (a.reason === "unborn") ? "出生前" : gradeLabel(res.g);
+      var cur = amountOnYear(info, o.y0, S, false).amount;
+      for (var Y = o.y0 + 1; Y <= info.lastYear && Y <= o.y0 + 120; Y++) {
+        var n = amountOnYear(info, Y, S, false).amount;
+        if (n !== cur) { res.nextChange = { y: Y, g: Y - info.E, label: gradeLabel(Y - info.E), amount: n }; break; }
+      }
+    } else {
+      res.label = "学年なし（金額を手入力）";
+    }
+    res._info = info;
+    return res;
+  }
+
+  /** 全体の計算。input: { baseYear, mode, ageN, ageIncl, workGrade, budget, imi, use2k, adopt, settings, rows } */
+  function evaluate(input) {
+    input = input || {};
+    var rows = input.rows || [];
+    if (rows.length > MAX_ROWS) {
+      return { ok: false, tooMany: true, where: "rows", error: "相手は" + MAX_ROWS + "人までです（今は" + rows.length + "人です）。", fix: "人数を" + MAX_ROWS + "人以内にしてください。" };
+    }
+    var by = readInt(input.baseYear, { min: 2000, max: 2100, label: "お年玉を渡す年", unit: "年", plain: true, example: "2027" });
+    if (!by.ok) return fail("baseYear", by.empty ? { error: "お年玉を渡す年が空です。", fix: "2000〜2100の年を入力してください（例：2027）。" } : by);
+    var mode = input.mode;
+    if (!MODES[mode]) return fail("mode", { error: "区切りが正しくありません。", fix: "区切りを選び直してください。" });
+    var o = { y0: by.value, mode: mode, ageN: 0, ageIncl: input.ageIncl !== false, workGrade: 16 };
+    if (mode === "age") {
+      var an = readInt(input.ageN, { min: 1, max: 30, label: "何歳まで", unit: "歳", example: "20" });
+      if (!an.ok) return fail("ageN", an.empty ? { error: "何歳までかが空です。", fix: "1〜30の整数で入力してください（例：20）。" } : an);
+      o.ageN = an.value;
+    }
+    if (mode === "work") {
+      var wg = readInt(input.workGrade, { min: 14, max: 18, label: "最後に渡す学年", example: "16" });
+      if (!wg.ok || [14, 16, 18].indexOf(wg.value) < 0) return fail("workGrade", { error: "最後に渡す学年が正しくありません。", fix: "選び直してください。" });
+      o.workGrade = wg.value;
+    }
+    var bud = readInt(input.budget, { min: 1, max: 100000000, label: "予算の上限", unit: "円", example: "15000" });
+    if (!bud.ok && !bud.empty) return fail("budget", bud);
+    var S = readSettings(input.settings);
+    if (!S.ok) return S;
+    var useImi = input.imi !== false, use2k = !!input.use2k;
+
+    var out = [], infos = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = evalRow(rows[i], i, o, S);
+      out.push(r);
+      infos.push(r.status === "ok" ? r._info : null);
+    }
+    var okRows = out.filter(function (r) { return r.status === "ok"; });
+    var amts = out.map(function (r) { return r.status === "ok" ? r.amount : 0; });
+    var total = sum(amts);
+    var res = {
+      ok: true, y0: o.y0, mode: mode, modeLabel: modeLabelOf(o), ageN: o.ageN, ageIncl: o.ageIncl, workGrade: o.workGrade,
+      rows: out, empty: okRows.length === 0, sum: total, imiOn: useImi, use2k: use2k, _infos: infos, _S: S
+    };
+    var over = bud.ok && total > bud.value;
+    res.budget = { value: bud.ok ? bud.value : null, over: over };
+    res.A = null; res.B = null;
+    if (over) {
+      var A = adjustRatio(amts, bud.value, useImi);
+      var Bs = adjustStep(amts, bud.value);
+      res.A = { amts: A, total: sum(A), fits: sum(A) <= bud.value };
+      res.B = { amts: Bs.amts, total: sum(Bs.amts), fits: Bs.fits };
+    }
+    var want = input.adopt;
+    res.adopt = !over ? "none" : (want === "none" || want === "A" || want === "B") ? want : "A";
+    res.final = res.adopt === "A" ? res.A.amts : res.adopt === "B" ? res.B.amts : amts;
+    res.finalTotal = sum(res.final);
+
+    var agg = {}, order = [];
+    out.forEach(function (r, idx) {
+      r.final = r.status === "ok" ? res.final[idx] : 0;
+      r.bills = bills(r.final, use2k);
+      r.bills.forEach(function (p) {
+        if (!(p[0] in agg)) { agg[p[0]] = 0; order.push(p[0]); }
+        agg[p[0]] += p[1];
+      });
+    });
+    order.sort(function (x, y) { return y - x; });
+    res.bills = { bills: [], coins: [] };
+    order.forEach(function (d) { (d >= 1000 ? res.bills.bills : res.bills.coins).push([d, agg[d]]); });
+
+    res.imi = [];
+    res.tax = [];
+    out.forEach(function (r, idx) {
+      if (r.status !== "ok") return;
+      var f = res.final[idx];
+      if (useImi && isImi(f)) {
+        var c = imiCandidates(f);
+        res.imi.push({ i: idx, amount: f, lower: c.lower, upper: c.upper, reason: r.reason });
+      }
+      if (f >= S.tax) res.tax.push(idx);
+    });
+    res.taxThreshold = S.tax;
+
+    /* 将来推移（予算調整前の目安額） */
+    var years = [], peak = null, cum = 0, hasOver = false;
+    if (okRows.length) {
+      var maxLast = o.y0;
+      infos.forEach(function (n) { if (n && n.lastYear > maxLast) maxLast = n.lastYear; });
+      if (maxLast > o.y0 + 100) maxLast = o.y0 + 100;
+      for (var Y = o.y0; Y <= maxLast; Y++) {
+        var t = 0;
+        infos.forEach(function (n) {
+          if (!n) return;
+          var a = amountOnYear(n, Y, S, true);
+          t += a.amount;
+          if (a.reason === "over") hasOver = true;
+        });
+        cum += t;
+        years.push({ y: Y, total: t, cum: cum });
+      }
+      var best = 0;
+      years.forEach(function (yr) { if (yr.total > best) best = yr.total; });
+      if (best > 0) {
+        var ys = years.filter(function (yr) { return yr.total === best; }).map(function (yr) { return yr.y; });
+        peak = { y: ys[0], total: best, ties: ys.slice(1) };
+      }
+    }
+    res.future = { years: years, peak: peak, cum: cum, hasOverYears: hasOver, lastYear: years.length ? years[years.length - 1].y : o.y0 };
+    return res;
+  }
+
+  /** 結果 res の相手 i の年Yの目安額（手入力は基準年のみ） */
+  function rowAmountOn(res, i, Y) {
+    var n = res._infos[i];
+    return n ? amountOnYear(n, Y, res._S, true).amount : 0;
+  }
+  /** 結果 res の年Yの合計（将来推移の表の外の年は0円） */
+  function totalOn(res, Y) {
+    var t = 0;
+    for (var i = 0; i < res._infos.length; i++) t += rowAmountOn(res, i, Y);
+    return t;
+  }
+
+  return {
+    MAX_ROWS: MAX_ROWS, DEFAULT_TABLE: DEFAULT_TABLE, BAND_NAME: BAND_NAME, REL: REL, SURVEY: SURVEY, MODES: MODES,
+    fmt: fmt, parseBirth: parseBirth, entryYear: entryYear, ageOnJan1: ageOnJan1, gradeLabel: gradeLabel, band: band,
+    isImi: isImi, imiCandidates: imiCandidates, bills: bills, adjustRatio: adjustRatio, adjustStep: adjustStep,
+    kakitome: kakitome, defaultBaseYear: defaultBaseYear, evaluate: evaluate, rowAmountOn: rowAmountOn, totalOn: totalOn
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "otoshidama-total-future-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var yen = function (n) { return '<span class="nw">' + C.fmt(n) + "円</span>"; };
+  var BILL_NAME = { 10000: "一万円札", 5000: "五千円札", 2000: "二千円札", 1000: "千円札", 500: "500円玉", 100: "100円玉", 50: "50円玉", 10: "10円玉", 5: "5円玉", 1: "1円玉" };
+  var GRADE_OPTS = [["", "自動で判定する"]];
+  (function () {
+    for (var g = -2; g <= 16; g++) GRADE_OPTS.push([String(g), C.gradeLabel(g)]);
+  })();
+
+  var now = new Date();
+  var uidSeq = 0;
+  var state = {
+    baseYear: String(C.defaultBaseYear(now.getFullYear(), now.getMonth() + 1)),
+    mode: "hs", ageN: "20", ageIncl: "in", workGrade: "16", budget: "", imi: true, use2k: false, adopt: "auto",
+    settings: { table: {}, relAdj: {}, taxThreshold: "" }, rows: [], kk: ""
+  };
+
+  function newRow(p) {
+    uidSeq++;
+    return Object.assign({ uid: "u" + uidSeq, name: "", rel: "nephew", birth: "", override: "", manual: "" }, p || {});
+  }
+
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v || typeof v !== "object") return;
+      ["baseYear", "mode", "ageN", "ageIncl", "workGrade", "budget", "adopt", "kk"].forEach(function (k) { if (typeof v[k] === "string") state[k] = v[k]; });
+      if (typeof v.imi === "boolean") state.imi = v.imi;
+      if (typeof v.use2k === "boolean") state.use2k = v.use2k;
+      if (v.settings && typeof v.settings === "object") {
+        ["table", "relAdj"].forEach(function (g) {
+          if (v.settings[g] && typeof v.settings[g] === "object") for (var k in v.settings[g]) if (typeof v.settings[g][k] === "string") state.settings[g][k] = v.settings[g][k];
+        });
+        if (typeof v.settings.taxThreshold === "string") state.settings.taxThreshold = v.settings.taxThreshold;
+      }
+      if (Array.isArray(v.rows)) {
+        state.rows = v.rows.slice(0, C.MAX_ROWS).map(function (r) {
+          return newRow({ name: String(r.name || ""), rel: String(r.rel || "nephew"), birth: String(r.birth || ""), override: String(r.override || ""), manual: String(r.manual || "") });
+        });
+      }
+    } catch (e) {}
+  }
+
+  /* ---------- 相手の入力欄 ---------- */
+  function optHtml(list, sel) {
+    return list.map(function (p) { return '<option value="' + esc(p[0]) + '"' + (String(sel) === p[0] ? " selected" : "") + ">" + esc(p[1]) + "</option>"; }).join("");
+  }
+  function rowHtml(r, idx) {
+    var id = r.uid, rels = Object.keys(C.REL).map(function (k) { return [k, C.REL[k]]; });
+    return '<div class="person" data-uid="' + id + '">' +
+      '<div class="person-head"><span class="person-no" data-no>相手' + (idx + 1) + '</span><button type="button" class="btn quiet" data-act="del" aria-label="相手' + (idx + 1) + 'を削除">削除</button></div>' +
+      '<div class="grid2">' +
+      '<div class="field"><label for="' + id + '-name">名前（任意）</label><input id="' + id + '-name" data-f="name" type="text" maxlength="20" autocomplete="off" value="' + esc(r.name) + '" placeholder="例：たろう"></div>' +
+      '<div class="field"><label for="' + id + '-rel">続柄</label><select id="' + id + '-rel" data-f="rel">' + optHtml(rels, r.rel) + "</select></div>" +
+      '<div class="field"><label for="' + id + '-birth">生年月日</label><input id="' + id + '-birth" data-f="birth" type="date" min="1900-01-01" max="2100-12-31" value="' + esc(r.birth) + '"></div>' +
+      '<div class="field"><label for="' + id + '-override">学年を手入力（任意）</label><select id="' + id + '-override" data-f="override">' + optHtml(GRADE_OPTS, r.override) + "</select></div>" +
+      '<div class="field wide"><label for="' + id + '-manual">今年の金額を手入力（任意・円）</label><input id="' + id + '-manual" data-f="manual" type="text" inputmode="numeric" autocomplete="off" value="' + esc(r.manual) + '" placeholder="空なら目安額で計算します"></div>' +
+      "</div>" +
+      '<p class="err" data-err role="alert" hidden></p></div>';
+  }
+  function renderRows() {
+    $("rows").innerHTML = state.rows.map(rowHtml).join("");
+    updateCount();
+  }
+  function updateCount() {
+    var n = state.rows.length;
+    $("count").textContent = n + "人 / 最大" + C.MAX_ROWS + "人";
+    $("add").disabled = n >= C.MAX_ROWS;
+  }
+  function renumber() {
+    var els = $("rows").querySelectorAll(".person");
+    for (var i = 0; i < els.length; i++) {
+      els[i].querySelector("[data-no]").textContent = "相手" + (i + 1);
+      els[i].querySelector('[data-act="del"]').setAttribute("aria-label", "相手" + (i + 1) + "を削除");
+    }
+  }
+  function findRow(el) {
+    var p = el.closest(".person");
+    if (!p) return null;
+    for (var i = 0; i < state.rows.length; i++) if (state.rows[i].uid === p.getAttribute("data-uid")) return { row: state.rows[i], el: p, idx: i };
+    return null;
+  }
+
+  /* ---------- 条件・設定 ---------- */
+  function buildInput() {
+    return {
+      baseYear: state.baseYear, mode: state.mode, ageN: state.ageN, ageIncl: state.ageIncl === "in", workGrade: state.workGrade,
+      budget: state.budget, imi: state.imi, use2k: state.use2k, adopt: state.adopt, settings: state.settings,
+      rows: state.rows
+    };
+  }
+  function syncCondition() {
+    $("baseYear").value = state.baseYear; $("mode").value = state.mode; $("ageN").value = state.ageN; $("ageIncl").value = state.ageIncl;
+    $("workGrade").value = state.workGrade; $("budget").value = state.budget; $("imi").checked = state.imi; $("use2k").checked = state.use2k;
+    $("set-tax").value = state.settings.taxThreshold; $("kk").value = state.kk;
+    toggleModeFields();
+  }
+  function toggleModeFields() {
+    $("f-ageN").hidden = $("f-ageIncl").hidden = state.mode !== "age";
+    $("f-workGrade").hidden = state.mode !== "work";
+  }
+  function buildSettings() {
+    var t = "", k;
+    for (k in C.DEFAULT_TABLE) {
+      t += '<div class="field"><label for="st-' + k + '">' + esc(C.BAND_NAME[k]) + '（もとの値：' + C.fmt(C.DEFAULT_TABLE[k]) + "円）</label>" +
+        '<input id="st-' + k + '" data-set="table" data-k="' + k + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + C.fmt(C.DEFAULT_TABLE[k]) + '" value="' + esc(state.settings.table[k] || "") + '"></div>';
+    }
+    $("set-table").innerHTML = t;
+    var r = "";
+    for (k in C.REL) {
+      r += '<div class="field"><label for="sr-' + k + '">' + esc(C.REL[k]) + '</label><input id="sr-' + k + '" data-set="relAdj" data-k="' + k + '" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="' + esc(state.settings.relAdj[k] || "") + '"></div>';
+    }
+    $("set-rel").innerHTML = r;
+  }
+
+  function showErr(id, msg, inputId) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.hidden = !msg;
+    if (inputId && $(inputId)) {
+      if (msg) $(inputId).setAttribute("aria-invalid", "true"); else $(inputId).removeAttribute("aria-invalid");
+    }
+  }
+
+  /* ---------- 結果の表示 ---------- */
+  function nameOf(r, i) { return r.name ? esc(r.name) : "相手" + (i + 1); }
+  function billsHtml(b, extra) {
+    var items = b.bills.concat(b.coins);
+    if (!items.length) return '<p class="small">札・硬貨はありません。</p>';
+    return '<ul class="bills">' + items.map(function (p) {
+      return '<li><span class="bn">' + BILL_NAME[p[0]] + '</span><span class="bv">' + C.fmt(p[1]) + "枚</span></li>";
+    }).join("") + "</ul>";
+  }
+  function billsInline(list) {
+    if (!list.length) return "なし";
+    return list.map(function (p) { return '<span class="nw">' + BILL_NAME[p[0]] + C.fmt(p[1]) + "枚</span>"; }).join("＋");
+  }
+
+  function summaryText(res) {
+    var L = ["お年玉の計算結果（" + res.y0 + "年1月・" + res.modeLabel + "）"];
+    L.push("今年の総額：" + C.fmt(res.finalTotal) + "円（" + res.rows.filter(function (r) { return r.status === "ok"; }).length + "人）");
+    res.rows.forEach(function (r, i) {
+      if (r.status !== "ok") return;
+      L.push("・" + (r.name || "相手" + (i + 1)) + "（" + r.label + "）" + C.fmt(r.final) + "円");
+    });
+    var b = res.bills.bills.concat(res.bills.coins);
+    L.push("必要な札：" + (b.length ? b.map(function (p) { return BILL_NAME[p[0]] + p[1] + "枚"; }).join("、") : "なし"));
+    if (res.future.peak) L.push("将来のピーク：" + res.future.peak.y + "年 " + C.fmt(res.future.peak.total) + "円／" + res.y0 + "年〜" + res.future.lastYear + "年の累計 " + C.fmt(res.future.cum) + "円");
+    L.push("※目安です。nhonyx.com/otoshidama-total-future-calculator/");
+    return L.join("\n");
+  }
+
+  function personCard(res, r, i) {
+    var h = '<article class="pcard"><div class="pcard-top"><p class="pcard-name">' + nameOf(r, i) + '<span class="tag">' + esc(C.REL[r.rel]) + '</span></p><div class="pcard-amt">' + C.fmt(r.final) + "円</div></div><dl class=\"kv\">";
+    var gl = r.label + (r.age !== null && r.age >= 0 ? "（満" + r.age + "歳）" : r.age !== null ? "" : "");
+    h += "<dt>学年</dt><dd>" + esc(gl) + (r.hasOverride ? "（手入力）" : "") + "</dd>";
+    if (r.survey && r.reason !== "unborn") {
+      h += "<dt>相場</dt><dd>インテージ2027年調査（報道ベース）の最多帯 <span class=\"nw\">" + r.range + "</span>（" + esc(r.survey.name) + "の" + r.survey.share.toFixed(1) + "%）</dd>";
+    } else if (r.status === "ok" && r.g !== null && r.reason !== "unborn") {
+      h += "<dt>相場</dt><dd>目安にできる調査がありません</dd>";
+    }
+    h += "<dt>金種</dt><dd>" + billsInline(r.bills) + "</dd>";
+    if (r.nextChange) h += "<dt>先の予定</dt><dd>" + r.nextChange.y + "年1月に" + esc(r.nextChange.label) + "（目安 " + yen(r.nextChange.amount) + "）</dd>";
+    if (r.lastYear !== null && r.g !== null) h += "<dt>最終年</dt><dd>" + r.lastYear + "年1月" + (r.lastYear < res.y0 ? "（区切りを過ぎています）" : "") + "</dd>";
+    h += "</dl>";
+    var notes = [];
+    if (r.reason === "unborn") notes.push("基準日の1月1日にはまだ生まれていないため、今年は0円です。");
+    if (r.reason === "past") notes.push("選んだ区切り（" + esc(res.modeLabel) + "）を過ぎているため、今年は0円です。金額を手入力すると計上できます。");
+    if (r.reason === "over") notes.push("標準の就学年限を超えているため、目安額は0円です。必要なら金額を手入力してください。");
+    if (r.reason === "manual") notes.push("手入力した金額です。");
+    if (r.final !== r.amount) notes.push("調整前 " + C.fmt(r.amount) + "円 → 調整後 " + C.fmt(r.final) + "円");
+    if (notes.length) h += '<p class="small" style="margin:6px 0 0">' + notes.join("<br>") + "</p>";
+    return h + "</article>";
+  }
+
+  function budgetHtml(res) {
+    var B = res.budget;
+    if (B.value === null) return "";
+    if (!B.over) return '<div class="band ok">予算内です。合計 ' + yen(res.sum) + " ≦ 予算 " + yen(B.value) + "</div>";
+    var h = '<h3 class="h3">予算を超えています</h3>';
+    h += '<div class="band warn">目安額の合計 ' + yen(res.sum) + " が予算 " + yen(B.value) + " を " + yen(res.sum - B.value) + " 超えています。下の案から使うものを選ぶと、金種・枚数もその額で数え直します。</div>";
+    h += '<div class="seg" role="group" aria-label="使う案">' +
+      [["none", "調整しない"], ["A", "A 同じ割合で下げる"], ["B", "B 高い額から下げる"]].map(function (p) {
+        return '<button type="button" class="btn" data-adopt="' + p[0] + '" aria-pressed="' + (res.adopt === p[0]) + '">' + p[1] + "</button>";
+      }).join("") + "</div>";
+    h += '<div class="tbl-wrap"><table class="t"><thead><tr><th scope="col">相手</th><th scope="col">目安額</th><th scope="col">A 同率</th><th scope="col">B 段階</th></tr></thead><tbody>';
+    res.rows.forEach(function (r, i) {
+      if (r.status !== "ok") return;
+      h += "<tr><td>" + nameOf(r, i) + "</td><td>" + yen(r.amount) + "</td><td>" + yen(res.A.amts[i]) + "</td><td>" + yen(res.B.amts[i]) + "</td></tr>";
+    });
+    h += '<tr class="sum"><td>合計</td><td>' + yen(res.sum) + "</td><td>" + yen(res.A.total) + "</td><td>" + yen(res.B.total) + "</td></tr></tbody></table></div>";
+    var zeros = [];
+    res.rows.forEach(function (r, i) { if (r.status === "ok" && r.amount > 0 && res.A.amts[i] === 0) zeros.push(nameOf(r, i)); });
+    if (zeros.length) h += '<div class="band warn">A案では、' + zeros.join("・") + "が0円になります。</div>";
+    if (!res.B.fits) h += '<div class="band danger">B案は、これ以上下げられず、合計 ' + C.fmt(res.B.total) + "円のままで予算 " + C.fmt(B.value) + "円を超えます。予算を上げるか、人数・金額の手入力を見直してください。</div>";
+    if (res.adopt === "B" && !res.B.fits) h += '<div class="band danger">いま選んでいるB案は予算内に収まっていません。</div>';
+    return h;
+  }
+
+  function futureHtml(res) {
+    var F = res.future;
+    if (!F.years.length) return "";
+    var h = '<h3 class="h3">将来の年別総額（' + esc(res.modeLabel) + "）</h3>";
+    if (F.peak) {
+      h += '<div class="band info"><strong>ピーク：' + F.peak.y + "年 " + yen(F.peak.total) + "</strong>" +
+        (F.peak.ties.length ? "（" + F.peak.ties.join("・") + "年も同額です）" : "") +
+        "<br>" + res.y0 + "年〜" + F.lastYear + "年の累計：" + yen(F.cum) + "</div>";
+    } else {
+      h += '<div class="band info">年別の総額はすべて0円です。</div>';
+    }
+    var max = F.peak ? F.peak.total : 1;
+    h += '<div class="tbl-wrap"><table class="t ftable"><thead><tr><th scope="col">年（1月）</th><th scope="col">その年の総額</th><th scope="col">累計</th></tr></thead><tbody>';
+    F.years.forEach(function (y) {
+      var isPeak = F.peak && y.y === F.peak.y, isTie = F.peak && F.peak.ties.indexOf(y.y) >= 0;
+      var w = Math.max(y.total > 0 ? 2 : 0, Math.round(y.total / max * 100));
+      h += "<tr" + (isPeak ? ' class="peak"' : "") + "><td class=\"nw\">" + y.y + "年" + (isPeak ? '<span class="badge">ピーク</span>' : isTie ? '<span class="badge tie">同額</span>' : "") + '</td><td class="bar-cell"><div class="bar" style="width:' + w + '%"></div><span class="bar-val">' + C.fmt(y.total) + "円</span></td><td class=\"nw\">" + C.fmt(y.cum) + "円</td></tr>";
+    });
+    h += "</tbody></table></div>";
+    var okRows = res.rows.map(function (r, i) { return r.status === "ok" ? i : -1; }).filter(function (i) { return i >= 0; });
+    if (okRows.length > 1) {
+      h += '<details><summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">相手別の内訳を表で見る</summary><div class="tbl-wrap"><table class="t"><thead><tr><th scope="col">年</th>' +
+        okRows.map(function (i) { return '<th scope="col">' + nameOf(res.rows[i], i) + "</th>"; }).join("") + "</tr></thead><tbody>";
+      F.years.forEach(function (y) {
+        h += "<tr><td class=\"nw\">" + y.y + "年</td>" + okRows.map(function (i) { return '<td class="nw">' + C.fmt(C.rowAmountOn(res, i, y.y)) + "</td>"; }).join("") + "</tr>";
+      });
+      h += "</tbody></table></div></details>";
+    }
+    h += '<p class="small">将来の金額は、2027年調査（インテージ、2026年11月実施）の目安額が今後も変わらないと仮定した試算です。物価や家庭の方針で変わります。予算調整は今年の分だけで、この表は調整前の目安額です。金額を手入力した人も、翌年からは目安額で計算します。</p>';
+    if (F.hasOverYears) h += '<div class="band warn">標準の就学年限を超える年は、目安額0円で計算しています。続けて渡す場合は、設定の「それ以降」の目安額を変えてください。</div>';
+    return h;
+  }
+
+  function render(res) {
+    var out = $("out");
+    if (!res.ok) {
+      out.innerHTML = '<div class="band danger">' + esc(res.error) + esc(res.fix) + "</div>";
+      return;
+    }
+    if (res.empty && res.rows.some(function (r) { return r.status === "error"; })) {
+      out.innerHTML = '<div class="band danger">入力に誤りがあります。上の入力欄の赤字を直すと、結果が出ます。</div>';
+      return;
+    }
+    if (res.empty) {
+      out.innerHTML = '<p class="small">上の「1. お年玉を渡す相手」に、生年月日（または学年の手入力）を入れると、ここに結果が出ます。</p>';
+      return;
+    }
+    var okCount = res.rows.filter(function (r) { return r.status === "ok"; }).length;
+    var errCount = res.rows.filter(function (r) { return r.status === "error"; }).length;
+    var h = "";
+    if (errCount) h += '<div class="band danger">入力に誤りがある相手が' + errCount + "人います。その人は合計に入れていません。上の入力欄の赤字を確かめてください。</div>";
+    h += '<div class="total-box"><div class="total-label">' + res.y0 + "年1月のお年玉の総額（" + okCount + "人）</div>" +
+      '<div class="total-value nw">' + C.fmt(res.finalTotal) + "円</div>" +
+      '<button type="button" class="btn" data-act="copy">結果をコピー</button>' +
+      '<p class="total-sub">' + (res.adopt === "A" ? "予算調整A（同率）を使っています。" : res.adopt === "B" ? "予算調整B（段階下げ）を使っています。" : "目安額のままの合計です。") + "</p></div>";
+
+    h += '<h3 class="h3">必要な札・硬貨（新札の枚数の目安）</h3>' + billsHtml(res.bills);
+    h += '<p class="small">一人ずつ大きい金種から数えています。新札への両替は、金融機関の窓口やATMで行えます。</p>';
+
+    h += budgetHtml(res);
+
+    var warns = [];
+    if (res.imi.length) {
+      warns.push('<div class="band warn"><strong>4か9で始まる金額があります（慣習による注意）</strong><ul>' + res.imi.map(function (x) {
+        return "<li>" + nameOf(res.rows[x.i], x.i) + "：" + yen(x.amount) + " → 候補 " + yen(x.lower) + "／" + yen(x.upper) + "（金額は自動では変えていません）</li>";
+      }).join("") + "</ul></div>");
+    }
+    if (res.tax.length) {
+      warns.push('<div class="band warn"><strong>要確認：高額のお年玉です</strong><br>' + res.tax.map(function (i) { return nameOf(res.rows[i], i); }).join("・") + "への金額が1人あたり " + yen(res.taxThreshold) + " 以上です。国税庁は、年末年始の贈答で「社会通念上相当と認められるもの」には贈与税がかからないとしていますが、金額の基準は示していません。税務署または税理士にご確認ください。</div>");
+    }
+    h += warns.join("");
+
+    h += '<h3 class="h3">相手ごとの目安</h3>';
+    res.rows.forEach(function (r, i) { if (r.status === "ok") h += personCard(res, r, i); });
+
+    h += futureHtml(res);
+
+    h += '<div class="band info"><strong>この結果の見方</strong><ul>' +
+      "<li>相場は目安です。公的な基準はなく、民間調査（インテージ2027年調査）の最多帯を示しています。インテージの公式ページ（一次資料）が2027年1月3日まで停止中のため、数値は報道ベースです。確認先はインテージの一次資料です。</li>" +
+      "<li>学年は標準の進学を前提に判定しています（浪人・留年などは学年を手入力で上書きできます）。確認先は文部科学省・学校教育法です。</li>" +
+      "<li>将来の金額は、今の目安額が続くと仮定した試算です。</li>" +
+      "<li>贈与税は金額の基準がありません。高額のときは税務署・税理士へ。</li></ul></div>";
+    out.innerHTML = h;
+    out._text = summaryText(res);
+  }
+
+  var last = null;
+  function update() {
+    var res = C.evaluate(buildInput());
+    last = res;
+    var w = res.ok ? "" : res.where;
+    showErr("err-baseYear", w === "baseYear" ? res.error + res.fix : "", "baseYear");
+    showErr("err-ageN", w === "ageN" ? res.error + res.fix : "", "ageN");
+    showErr("err-budget", w === "budget" ? res.error + res.fix : "", "budget");
+    showErr("err-settings", w === "settings" ? res.error + res.fix : "", "");
+    showErr("err-rows", w === "rows" ? res.error + res.fix : "", "");
+    var els = $("rows").querySelectorAll(".person");
+    for (var i = 0; i < els.length; i++) {
+      var r = res.ok ? res.rows[i] : null;
+      var msg = r && r.status === "error" ? r.error + r.fix : "";
+      var p = els[i].querySelector("[data-err]");
+      p.textContent = msg; p.hidden = !msg;
+      ["birth", "override", "manual"].forEach(function (f) {
+        var inp = els[i].querySelector('[data-f="' + f + '"]');
+        if (msg && r.errField === f) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+      });
+    }
+    render(res);
+    kk();
+    save();
+  }
+
+  function kk() {
+    var r = C.kakitome(state.kk), el = $("kk-out");
+    if (r.ok) el.innerHTML = "加算料金：<strong>" + C.fmt(r.fee) + "円</strong>（現金 " + C.fmt(r.cash) + "円。基本の郵便料金は別にかかります）";
+    else if (r.empty) el.textContent = "";
+    else el.innerHTML = '<span style="color:var(--err);font-weight:600">' + esc(r.error + r.fix) + "</span>";
+    if (r.empty || r.ok) $("kk").removeAttribute("aria-invalid"); else $("kk").setAttribute("aria-invalid", "true");
+  }
+
+  /* ---------- イベント ---------- */
+  $("rows").addEventListener("input", function (e) {
+    var f = e.target.getAttribute("data-f"), fr = findRow(e.target);
+    if (!f || !fr) return;
+    fr.row[f] = e.target.value;
+    update();
+  });
+  $("rows").addEventListener("change", function (e) {
+    var f = e.target.getAttribute("data-f"), fr = findRow(e.target);
+    if (!f || !fr) return;
+    fr.row[f] = e.target.value;
+    update();
+  });
+  $("rows").addEventListener("click", function (e) {
+    var b = e.target.closest('[data-act="del"]');
+    if (!b) return;
+    var fr = findRow(b);
+    if (!fr) return;
+    state.rows.splice(fr.idx, 1);
+    fr.el.parentNode.removeChild(fr.el);
+    renumber(); updateCount(); update();
+  });
+  $("add").addEventListener("click", function () {
+    if (state.rows.length >= C.MAX_ROWS) return;
+    var r = newRow();
+    state.rows.push(r);
+    $("rows").insertAdjacentHTML("beforeend", rowHtml(r, state.rows.length - 1));
+    updateCount(); update();
+    var el = $(r.uid + "-birth");
+    if (el) el.focus();
+  });
+  $("sample").addEventListener("click", function () {
+    state.rows = [
+      newRow({ name: "甥っ子", rel: "nephew", birth: "2019-04-02" }),
+      newRow({ name: "姪っ子", rel: "nephew", birth: "2016-04-02" }),
+      newRow({ name: "孫", rel: "grandchild", birth: "2009-04-02" })
+    ];
+    state.mode = "hs"; state.baseYear = "2027"; state.budget = "";
+    syncCondition(); renderRows(); update();
+  });
+  $("clear").addEventListener("click", function () {
+    state.rows = [newRow()];
+    state.budget = ""; state.kk = "";
+    syncCondition(); renderRows(); update();
+  });
+  [["baseYear", "baseYear"], ["ageN", "ageN"], ["budget", "budget"]].forEach(function (p) {
+    $(p[0]).addEventListener("input", function (e) { state[p[1]] = e.target.value; update(); });
+  });
+  ["mode", "ageIncl", "workGrade"].forEach(function (k) {
+    $(k).addEventListener("change", function (e) { state[k] = e.target.value; toggleModeFields(); update(); });
+  });
+  $("imi").addEventListener("change", function (e) { state.imi = e.target.checked; update(); });
+  $("use2k").addEventListener("change", function (e) { state.use2k = e.target.checked; update(); });
+  $("set-tax").addEventListener("input", function (e) { state.settings.taxThreshold = e.target.value; update(); });
+  $("settings").addEventListener("input", function (e) {
+    var g = e.target.getAttribute("data-set");
+    if (!g) return;
+    state.settings[g][e.target.getAttribute("data-k")] = e.target.value;
+    update();
+  });
+  $("set-reset").addEventListener("click", function () {
+    state.settings = { table: {}, relAdj: {}, taxThreshold: "" };
+    buildSettings(); $("set-tax").value = ""; update();
+  });
+  $("kk").addEventListener("input", function (e) { state.kk = e.target.value; update(); });
+  $("kk-fill").addEventListener("click", function () {
+    if (last && last.ok) { state.kk = String(last.finalTotal || ""); $("kk").value = state.kk; update(); }
+  });
+  $("out").addEventListener("click", function (e) {
+    var a = e.target.closest("[data-adopt]");
+    if (a) { state.adopt = a.getAttribute("data-adopt"); update(); return; }
+    var c = e.target.closest('[data-act="copy"]');
+    if (!c) return;
+    var text = $("out")._text || "";
+    function done() {
+      c.textContent = "コピーしました";
+      setTimeout(function () { c.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", "");
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (er) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  load();
+  if (!state.rows.length) state.rows = [newRow()];
+  buildSettings();
+  syncCondition();
+  renderRows();
+  update();
+})();
+</script>
+</body>
+</html>
