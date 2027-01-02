@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>児童手当×こどもNISA 積立シミュレーター｜600万円・第3子（無料）</title>
+<meta name="description" content="きょうだい全員の生年月日から、児童手当の月額（第3子の変化月）→こどもNISA600万円枠の到達月・受入不可額・引き出し時期まで一括で計算。無料・登録不要。">
+<link rel="canonical" href="https://nhonyx.com/child-allowance-kodomo-nisa-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="児童手当×こどもNISA 積立シミュレーター｜600万円・第3子（無料）">
+<meta property="og:description" content="きょうだい全員の生年月日から、児童手当の月額（第3子の変化月）→こどもNISA600万円枠の到達月・受入不可額・引き出し時期まで一括で計算。無料・登録不要。">
+<meta property="og:url" content="https://nhonyx.com/child-allowance-kodomo-nisa-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #17692f; --ok-bg: #e6f4ea; --warn: #7a4b00; --warn-bg: #fff4d6; --warn-line: #e2b84a;
+    --c0: #0b57d0; --c1: #b3261e; --c2: #17692f; --c3: #8e4ec6; --c4: #b45f06; --c5: #00796b;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --ok-bg: #1b3325; --warn: #f2c96b; --warn-bg: #3a2f14; --warn-line: #8a6d1f;
+      --c0: #8ab4f8; --c1: #f28b82; --c2: #81c995; --c3: #d0a8f0; --c4: #f2b46b; --c5: #6fd3c7;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2.step { font-size: 18px; margin: 0 0 12px; line-height: 1.4; }
+  .field { margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  label, .lab { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 17px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background-color: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 24px) 50%, calc(100% - 18px) 50%; background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .kid { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 2px; margin-bottom: 12px; }
+  .kid-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .kid-head strong { font-size: 16px; }
+  .mini, .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .mini.del { border-color: var(--line); color: var(--sub); }
+  .mini:disabled, .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .tie { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; font-size: 14px; line-height: 1.6; }
+  .tie .btn-row { margin-top: 6px; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; font-size: 15px; font-weight: 600; min-height: 44px; display: flex; align-items: center; color: var(--accent); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▶"; display: inline-block; width: 1.5em; font-size: 12px; }
+  details[open] > summary::before { content: "▼"; }
+  .is-hidden { display: none !important; }
+  .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .scroll table { min-width: 460px; }
+  .scroll-note { font-size: 13px; color: var(--sub); margin: 4px 0 0; display: none; }
+  @media (max-width: 760px) { .scroll-note { display: block; } }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 13px; color: var(--sub); font-weight: 600; white-space: nowrap; }
+  td.num, th.num { text-align: right; }
+  .scroll td, .scroll th { white-space: nowrap; }
+  /* 結果 */
+  .summary { background: var(--accent-weak); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .summary .cap { font-size: 14px; color: var(--sub); }
+  .summary .big { font-size: 32px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 0; }
+  .stat { background: var(--card); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .stat .k { font-size: 13px; color: var(--sub); line-height: 1.5; }
+  .stat .v { font-size: 18px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+  .stat .v.red { color: var(--err); }
+  .stat .s { font-size: 13px; color: var(--sub); line-height: 1.5; }
+  .child { border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .child h3 { font-size: 17px; margin: 0 0 4px; line-height: 1.5; }
+  .chip { display: inline-block; font-size: 13px; font-weight: 600; padding: 1px 10px; border-radius: 999px; background: var(--accent-weak); color: var(--accent); vertical-align: middle; }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+  .child h4 { font-size: 15px; margin: 14px 0 4px; }
+  .kv { list-style: none; margin: 0; padding: 0; }
+  .kv li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.65; }
+  .kv li:last-child { border-bottom: 0; }
+  .kv b { display: block; font-size: 14px; color: var(--sub); font-weight: 600; }
+  .yen { white-space: nowrap; }
+  .notes { margin-top: 14px; display: grid; gap: 10px; }
+  .note { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 12px; padding: 12px 14px; }
+  .note h3 { font-size: 15px; margin: 0 0 4px; line-height: 1.5; color: var(--warn); }
+  .note p { margin: 0; font-size: 14px; line-height: 1.7; }
+  .note .where { margin-top: 4px; font-weight: 600; }
+  .assume { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 14px; line-height: 1.7; }
+  .assume h3 { font-size: 15px; margin: 0 0 4px; }
+  .assume ul { margin: 0; padding-left: 20px; }
+  .chart-box { width: 100%; overflow: hidden; }
+  .chart-box svg { display: block; }
+  .chart-box text { fill: var(--sub); font-size: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; margin: 6px 0 0; }
+  .legend > span::before { content: ""; display: inline-block; width: 18px; height: 0; border-top: 3px solid currentColor; margin-right: 6px; vertical-align: middle; }
+  .lg-t { color: var(--text); }
+  h2.rt { font-size: 18px; margin: 20px 0 6px; line-height: 1.4; }
+  .copy-row { margin-top: 12px; }
+  .text { margin: 28px 0 32px; }
+  .text h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p { margin: 8px 0; }
+  .text ul, .text ol { margin: 8px 0; padding-left: 22px; }
+  .related-tools, .source-links { margin: 28px 0 0; }
+  .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .related-tools ul, .source-links ul { padding-left: 20px; margin: 8px 0; }
+  .related-tools li, .source-links li { margin: 6px 0; font-size: 15px; }
+  .related-tools a, .source-links a { color: var(--accent); }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; margin-top: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 600px) {
+    .grid2 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .summary .big { font-size: 28px; }
+    .stat { padding: 10px; }
+    .stat .v { font-size: 17px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "児童手当×こどもNISA 積立シミュレーター（きょうだい一括）",
+   "description": "きょうだい全員の生年月日から、児童手当の月額（第3子の変化月）→こどもNISA600万円枠の到達月・受入不可額・引き出し時期まで一括で計算。無料・登録不要。",
+   "url": "https://nhonyx.com/child-allowance-kodomo-nisa-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "こどもNISAの600万円は、児童手当だけで届きますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "第1子のみの場合、児童手当は最大でも約245万円なので、全額を積み立てても届きません。第3子以降で30,000円が長く続く場合は、全額を積み立てると200回目ごろに届くことがあります。結果の表示で、子ごとの到達月を確認できます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "第3子の30,000円は、いつまでもらえますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "上の子が数えられなくなる月の前月まで、または自分が18歳になった後の最初の3月分までです。兄姉が22歳になった後の最初の3月31日を過ぎると、その翌4月分から下の子は第2子の扱いに下がります。高校卒業後に生計費を負担していない兄姉は、18歳の年度末の翌4月から数えません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "こどもNISAはいつから引き出せますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "小学6年生の1月から、教育費・生活費などの要件つきで払い出せます。高校3年生の1月からは制限がありません。生年月日ごとの年は、結果の「引き出し時期」に出ます。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "600万円を超えた分はどうなりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "こどもNISAの口座には受け入れられません。このツールでは「非課税で積み立てられない額」として別に表示します。その分をどうするかは、課税口座や預金などから自分で決めることになります。端数だけ買える設定や自動で止まる仕組みは、金融機関で確認してください。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>児童手当×こどもNISA 積立シミュレーター（きょうだい一括）</h1>
+  <p class="lead">きょうだい全員の生年月日を入れるだけで、児童手当の月額（第3子の変化月を含む）、こどもNISA 600万円枠の到達月、受入不可になる額、引き出せる時期までをまとめて計算します。</p>
+
+  <section class="card" aria-labelledby="h-kids">
+    <h2 class="step" id="h-kids">1. きょうだいの生年月日</h2>
+    <div id="kids"></div>
+    <p class="err" id="add-err" role="alert" hidden></p>
+    <div class="btn-row">
+      <button type="button" class="btn" id="add">＋ きょうだいを追加</button>
+      <button type="button" class="btn" id="sample">入力例を入れる</button>
+      <button type="button" class="btn" id="clear">入力を消す</button>
+    </div>
+    <p class="hint">生年月日は「2027-04-02」「2027/4/2」「20270402」のどれでも入力できます。出産予定日も入れられます（最大6人）。</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-cond">
+    <h2 class="step" id="h-cond">2. 積立の条件</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="mode">積立の方法</label>
+        <select id="mode">
+          <option value="ratio">手当の割合で積み立てる</option>
+          <option value="fixed">毎月の固定額で積み立てる</option>
+        </select>
+      </div>
+      <div class="field" id="ratio-box">
+        <label for="ratio">手当の何％を積み立てるか</label>
+        <input type="text" id="ratio" inputmode="decimal" autocomplete="off" placeholder="例：100" aria-describedby="ratio-err">
+        <p class="hint">100なら手当の全額です。円未満は切り捨てます。</p>
+        <p class="err" id="ratio-err" role="alert" hidden></p>
+      </div>
+      <div class="field is-hidden" id="fixed-box">
+        <label for="fixed">毎月の固定額（円）</label>
+        <input type="text" id="fixed" inputmode="numeric" autocomplete="off" placeholder="例：30000" aria-describedby="fixed-err">
+        <p class="hint">手当が出る月に、同じ額を積み立てます（上限60万円）。</p>
+        <p class="err" id="fixed-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="start">積立を始める月</label>
+        <input type="text" id="start" inputmode="numeric" autocomplete="off" placeholder="例：2027-01" aria-describedby="start-err">
+        <p class="hint">こどもNISAは2027年1月からです。手当が出る前の月には積み立てません。</p>
+        <p class="err" id="start-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="rate-sel">想定する利回り（年率・仮定）</label>
+        <select id="rate-sel">
+          <option value="0">0％（元本のみ）</option>
+          <option value="3">3％</option>
+          <option value="5">5％</option>
+          <option value="custom">手入力</option>
+        </select>
+      </div>
+      <div class="field is-hidden" id="rate-box">
+        <label for="rate">利回り（％、−10〜20）</label>
+        <input type="text" id="rate" inputmode="decimal" autocomplete="off" placeholder="例：4" aria-describedby="rate-err">
+        <p class="err" id="rate-err" role="alert" hidden></p>
+      </div>
+    </div>
+    <p class="hint">利回りは将来の値を保証するものではありません。実際の運用では元本割れ（積み立てた額より減ること）もあります。</p>
+  </section>
+
+  <section aria-labelledby="h-res" aria-live="polite">
+    <h2 class="visually-hidden" id="h-res">計算結果</h2>
+    <div id="results"></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>きょうだいの生年月日を入力します。上の子から順に入れる必要はありません。高校卒業後も生計費を負担している兄姉は「あり」のままにします。</li>
+      <li>積立の方法（手当の割合、または毎月の固定額）と、積立を始める月を選びます。</li>
+      <li>想定する利回りを選びます。0％は元本のみで、3％・5％は仮定の値です。</li>
+      <li>結果に、子ごとの手当の総額、こどもNISAへ積み立てられる額、600万円に届く月、受入不可になる額、引き出せる時期が表示されます。</li>
+    </ol>
+    <p>たとえば、2027年4月2日生まれの第1子だけを入れると、児童手当は227か月で合計2,450,000円、全額を積み立てると2045年12月までに2,420,000円がこどもNISAに入り、2046年1月から成人のNISAへ移ります。</p>
+
+    <h2>計算の仕組み</h2>
+    <h3>児童手当の月額</h3>
+    <p>児童手当は、出生月の翌月分から、18歳になった後の最初の3月分まで支給される前提で計算します（出生から15日以内に請求した場合）。月額は、3歳の誕生月分までが15,000円、その翌月分から高校生年代までが10,000円、第3子以降は30,000円です。所得制限はありません。1日生まれの子も、3歳の誕生月分までが15,000円です。</p>
+    <h3>第3子のカウント</h3>
+    <p>第3子以降かどうかは、年上の子から数えて決まります。兄姉は、18歳になった後の最初の3月31日まで数えます。高校卒業後も生計費を負担している兄姉は、22歳になった後の最初の3月31日まで数えます。数えられなくなった月の翌月（4月分）から、下の子の手当が減ります。</p>
+    <h3>こどもNISAの枠</h3>
+    <p>こどもNISAは、年間60万円、累計600万円（購入した金額の合計）までです。超える買付けは受け入れられません。このツールは、その月の積立額が枠を超える場合、その月の積立を丸ごと受入不可として数えます。</p>
+    <h3>引き出せる時期と成人への移行</h3>
+    <p>その年の3月31日に12歳である年（小学6年生の1月）から、教育費・生活費などの要件つきで払い出せます。その年の3月31日に18歳である年（高校3年生の1月）から、制限なく払い出せます。成人のNISAへの移行は、その年の1月1日に18歳以上となる最初の年です。1月3日〜4月1日生まれは、制限なく払い出せる年より移行が1年遅くなります。</p>
+    <h3>評価額</h3>
+    <p>年率を12か月に分けた月次の複利で、毎月の初めに積み立て、月末に評価します。0％なら積み立てた額のままです。</p>
+    <h3>計算例：3人きょうだいの第3子</h3>
+    <p>2024年6月1日、2025年10月10日、2027年4月2日生まれの3人（全員、生計費負担あり）では、第3子は227か月のあいだ月30,000円で、合計6,810,000円です。全額を積み立てると、200回目の2043年12月に600万円に届き、その後2045年12月までの720,000円は受け入れられません。</p>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。児童手当の金額や支給の可否は市区町村、こどもNISAの取り扱いは口座を開く金融機関に確認してください。制度は変わることがあります（この計算は2027年1月1日時点の内容です）。</li>
+      <li>積立は「手当が出る月に同じ額を入れる」前提で計算します。実際の手当は偶数月に2か月分まとめて支払われるため、年60万円の区切りや成人移行の年で、実際とずれることがあります。</li>
+      <li>出生から15日を過ぎて請求した場合は、受け取れない月が出ます。この計算には反映していません。</li>
+      <li>毎月以外（年1回、ボーナス月など）の積立ができるかどうかは金融機関によります。このツールは毎月の積立を前提にしています。</li>
+      <li>払い出しには、金融機関が定める書類（子の同意を示す書面や親権者の申出書など）が必要です。様式は金融機関で確認してください。</li>
+      <li>利回りは仮定です。元本割れすることがあります。特定の商品や金融機関をすすめるものではありません。</li>
+      <li>手当を子どもの口座に積み立てる場合の贈与税など、税金の判定は行いません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>こどもNISAの600万円は、児童手当だけで届きますか？</h3>
+    <p>第1子のみの場合、児童手当は最大でも約245万円なので、全額を積み立てても届きません。第3子以降で30,000円が長く続く場合は、全額を積み立てると200回目ごろに届くことがあります。結果の表示で、子ごとの到達月を確認できます。</p>
+    <h3>第3子の30,000円は、いつまでもらえますか？</h3>
+    <p>上の子が数えられなくなる月の前月まで、または自分が18歳になった後の最初の3月分までです。兄姉が22歳になった後の最初の3月31日を過ぎると、その翌4月分から下の子は第2子の扱いに下がります。高校卒業後に生計費を負担していない兄姉は、18歳の年度末の翌4月から数えません。</p>
+    <h3>こどもNISAはいつから引き出せますか？</h3>
+    <p>小学6年生の1月から、教育費・生活費などの要件つきで払い出せます。高校3年生の1月からは制限がありません。生年月日ごとの年は、結果の「引き出し時期」に出ます。</p>
+    <h3>600万円を超えた分はどうなりますか？</h3>
+    <p>こどもNISAの口座には受け入れられません。このツールでは「非課税で積み立てられない額」として別に表示します。その分をどうするかは、課税口座や預金などから自分で決めることになります。端数だけ買える設定や自動で止まる仕組みは、金融機関で確認してください。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「年金・給付金・手当」の分野で、あわせて確認されることの多い計算・判定ツールです。カテゴリ全体の一覧は<a href="/category-benefits/">年金・給付金・手当カテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/otoshidama-total-future-calculator/">お年玉の総額・将来推移計算</a>：生年月日から学年を自動判定し、お年玉の目安額・今年の総額・必要な新札の枚数を相手別に計算。高校卒業までの年別総額とピーク年、予算上限の調整案も出せます。</li>
+      <li><a href="/multi-child-university-tuition-waiver-calculator/">多子世帯 大学無償化はいつまで？</a>：子ども全員の扶養の開始・終了予定から、多子世帯の大学無償化が前期・後期のどの学期まで対象か、減免総額を学期ごとに計算します。</li>
+      <li><a href="/child-rearing-allowance-calculator/">児童扶養手当 いくら</a>：児童扶養手当が全部・一部・停止のどれで月いくらかを、年収・養育費の8割・扶養義務者の所得から計算。満額や停止まであといくらかも分かります。</li>
+      <li><a href="/child-support-levy-calculator/">子ども・子育て支援金 いくら引かれる？</a>：月給（報酬月額）とボーナスから、子ども・子育て支援金の天引き額を本人・会社別に計算。令和9・10年度（2028年）の見込みも確認できます。</li>
+      <li><a href="/childcare-short-hours-benefit-calculator/">育児時短就業給付金 計算</a>：育児時短就業給付金がいくらもらえるかを計算。時短時間ごとの給料＋給付の比較、子が2歳までの総額、申請期限まで一画面で分かります。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の公式情報をもとに組み立てています。制度の詳細や最新の内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai" rel="noopener" target="_blank">こども家庭庁 児童手当制度のご案内</a></li>
+      <li><a href="https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/c9d07fdc-1873-4b62-ba35-b38a62a471a6/9f5267a3/20250213_policies_kokoseido_jidouteate_annai_05.pdf" rel="noopener" target="_blank">こども家庭庁 「第3子以降」のカウント方法（PDF）</a></li>
+      <li><a href="https://www.mhlw.go.jp/web/t_doc?dataId=82075000&amp;dataType=0&amp;pageNo=1" rel="noopener" target="_blank">厚生労働省 児童手当法（法令データベース）</a></li>
+      <li><a href="https://www.fsa.go.jp/access/r7/270/270_03.pdf" rel="noopener" target="_blank">金融庁 広報誌 令和8年度税制改正の解説（PDF）</a></li>
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/zoyo/4405.htm" rel="noopener" target="_blank">国税庁 No.4405 贈与税がかからない場合</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---- 制度の数値（設定値）。制度が変わったらここだけ直す。最終確認日：2027-01-01 ---- */
+  var RULES = {
+    updated: "2027-01-01",
+    firstYear: 2027,
+    minorYear: 600000, minorLifetime: 6000000,
+    adultYear: 1200000, adultLifetime: 18000000,
+    amtUnder3: 15000, amtOver3: 10000, amtThird: 30000
+  };
+  var MAX_KIDS = 6, BIRTH_MIN = 1990, BIRTH_MAX = 2036, START_MAX = 2070;
+
+  /* ---- 日付の道具（Date を使わず、通し日数で計算する） ---- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function dim(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function toDays(y, m, d) { /* 1970-01-01 からの通し日数 */
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function fromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1, m = mp + (mp < 10 ? 3 : -9);
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  /** 年齢計算ニ関スル法律：n歳に達するのは、n年後の応当日の前日（2/29生まれで応当日がなければ3/1の前日） */
+  function reach(b, n) {
+    var y = b.y + n, m = b.m, d = b.d;
+    if (m === 2 && d === 29 && !isLeap(y)) { m = 3; d = 1; }
+    return fromDays(toDays(y, m, d) - 1);
+  }
+  function dstr(d) { return d.y + "-" + pad(d.m) + "-" + pad(d.d); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  /** 学年の入学年度：誕生日の前日が4月以降ならその年、1〜3月なら前の年 */
+  function gradeYear(b) {
+    var p = fromDays(toDays(b.y, b.m, b.d) - 1);
+    return p.m >= 4 ? p.y : p.y - 1;
+  }
+  function mi(y, m) { return y * 12 + m - 1; }
+  function ym(i) { return Math.floor(i / 12) + "-" + pad(i % 12 + 1); }
+  function miYear(i) { return Math.floor(i / 12); }
+
+  /* ---- 入力の読み取り ---- */
+  function norm(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,、]/g, "");
+  }
+  function parseDate(s) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[年月\/.．‐\-−ー]/g, "-").replace(/日$/, "").replace(/-+$/, "");
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2027-04-02 のように、年・月・日を入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月は存在しません。", fix: "月は1〜12で入力してください。" };
+    if (d < 1 || d > dim(y, mo)) return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しません。", fix: (y + "年" + mo + "月は" + dim(y, mo) + "日までです。") };
+    if (y < BIRTH_MIN || y > BIRTH_MAX) return { ok: false, error: "生年月日は" + BIRTH_MIN + "年〜" + BIRTH_MAX + "年の範囲で入力してください。", fix: "兄姉は22歳年度末まで数えるため、1990年以降の生まれを入力できます。出産予定日は2036年まで入力できます。" };
+    return { ok: true, y: y, m: mo, d: d };
+  }
+  function parseMonth(s) {
+    var t = norm(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[年\/.．‐\-−ー]/g, "-").replace(/月$/, "");
+    var m = /^(\d{4})-(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})$/.exec(t);
+    if (!m || +m[2] < 1 || +m[2] > 12) return { ok: false, error: "年月として読み取れません。", fix: "2027-01 のように入力してください。" };
+    var y = +m[1], mo = +m[2];
+    if (y < RULES.firstYear) return { ok: false, error: "こどもNISAは2027年1月開始のため、それより前は選べません。", fix: "2027-01 以降で入力してください。" };
+    if (y > START_MAX) return { ok: false, error: "先すぎる年月です。", fix: START_MAX + "-12 までで入力してください。" };
+    return { ok: true, y: y, m: mo, mi: mi(y, mo) };
+  }
+  function parseInt1(s, min, max, label, unit) {
+    var t = norm(s);
+    if (t === "") return { ok: false, error: label + "が空です。", fix: min + "〜" + fmtNum(max) + unit + "の整数で入力してください。" };
+    if (!/^\d+$/.test(t)) return { ok: false, error: label + "を数字として読み取れません。", fix: "半角の整数で入力してください（例：30000）。「万」や小数は使えません。" };
+    var v = Number(t);
+    if (v < min || v > max) return { ok: false, error: label + "は" + fmtNum(min) + "〜" + fmtNum(max) + unit + "で入力してください。", fix: "年間の枠は60万円です。" };
+    return { ok: true, v: v };
+  }
+  function parseRatio(s) {
+    var t = norm(s);
+    if (!/^\d+(\.\d{1,2})?$/.test(t)) return { ok: false, error: "割合を読み取れません。", fix: "0.01〜100 の数字で入力してください（小数は2桁まで）。" };
+    var v = Number(t);
+    if (v < 0.01 || v > 100) return { ok: false, error: "割合は0.01〜100で入力してください。", fix: "手当の全額なら100です。" };
+    return { ok: true, v: v, v100: Math.round(v * 100) };
+  }
+  function parseRate(s) {
+    var t = norm(s);
+    if (t === "") t = "0";
+    if (!/^-?\d+(\.\d+)?$/.test(t)) return { ok: false, error: "利回りを読み取れません。", fix: "−10〜20 の数字で入力してください（例：3）。" };
+    var v = Number(t);
+    if (v < -10 || v > 20) return { ok: false, error: "利回りは−10〜20%の範囲で入力してください。", fix: "将来の値は分からないため、0・3・5%を目安にしてください。" };
+    return { ok: true, v: v };
+  }
+  function fmtNum(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function fmtYen(n) { return fmtNum(n) + "円"; }
+
+  /* ---- 児童手当の月額表（1人分）。older＝その子より上の子（生年月日が早い順、同じ日は入力が先の子） ---- */
+  function allowTable(b, olders, R) {
+    var st = Math.max(mi(b.y, b.m) + 1, mi(R.firstYear, 1));
+    var en = mi(gradeYear(b) + 19, 3);
+    var last15 = mi(b.y + 3, b.m); /* 15,000円は3歳の誕生月分まで（1日生まれも同じ：児童手当法6条2項） */
+    var rows = [];
+    for (var m = st; m <= en; m++) {
+      var cnt = 0;
+      for (var k = 0; k < olders.length; k++) {
+        var o = olders[k], g = gradeYear(o.b);
+        if (m <= mi(g + 19, 3) || (o.supported && m <= mi(g + 23, 3))) cnt++;
+      }
+      var rank = cnt + 1;
+      rows.push({ mi: m, rank: rank, amount: rank >= 3 ? R.amtThird : (m <= last15 ? R.amtUnder3 : R.amtOver3) });
+    }
+    return { st: st, en: en, last15: last15, rows: rows };
+  }
+
+  function phasesOf(rows) {
+    var out = [];
+    rows.forEach(function (r) {
+      var p = out[out.length - 1];
+      if (p && p.amount === r.amount && p.toMi === r.mi - 1) { p.toMi = r.mi; p.months++; }
+      else out.push({ fromMi: r.mi, toMi: r.mi, amount: r.amount, rank: r.rank, months: 1 });
+    });
+    return out;
+  }
+
+  /* ---- こどもNISAの枠に月ごとに当てはめる。T＝成人移行年 ---- */
+  function nisaRun(rows, T, cond, R, eligible) {
+    var res = {
+      eligible: eligible, accepted: 0, contribCount: 0, excessCap: 0, excessYear: 0, excess: 0,
+      reachMi: null, firstRefusedMi: null, remaining: eligible ? R.minorLifetime : 0,
+      adultAccepted: { include: 0, exclude: 0 }, adultRefused: { include: 0, exclude: 0 },
+      adultLifetime: { include: 0, exclude: 0 }
+    };
+    var monthly = [], ys = {}, ay = { include: {}, exclude: {} }, cum = 0;
+    rows.forEach(function (r) {
+      var planned = 0;
+      if (eligible && r.mi >= cond.startMi) {
+        planned = cond.mode === "ratio" ? Math.floor(r.amount * cond.ratio100 / 10000) : cond.fixed;
+      }
+      var e = { mi: r.mi, allowance: r.amount, rank: r.rank, planned: planned, minor: 0, refusedCap: 0, refusedYear: 0, adult: 0, adultRefused: 0 };
+      var y = miYear(r.mi);
+      if (planned > 0) {
+        if (y < T) {
+          if (cum + planned > R.minorLifetime) {
+            e.refusedCap = planned; res.excessCap += planned;
+            if (res.firstRefusedMi === null) res.firstRefusedMi = r.mi;
+          } else if ((ys[y] || 0) + planned > R.minorYear) {
+            e.refusedYear = planned; res.excessYear += planned;
+          } else {
+            cum += planned; ys[y] = (ys[y] || 0) + planned; e.minor = planned; res.contribCount++;
+            if (cum === R.minorLifetime && res.reachMi === null) res.reachMi = r.mi;
+          }
+        } else {
+          ["include", "exclude"].forEach(function (k) {
+            var base = k === "include" ? cum : 0;
+            var yy = ay[k][y] || 0, tot = res.adultAccepted[k];
+            if (yy + planned <= R.adultYear && base + tot + planned <= R.adultLifetime) {
+              res.adultAccepted[k] += planned; ay[k][y] = yy + planned;
+              if (k === "include") e.adult = planned;
+            } else {
+              res.adultRefused[k] += planned;
+              if (k === "include") e.adultRefused = planned;
+            }
+          });
+        }
+      }
+      monthly.push(e);
+    });
+    res.accepted = cum;
+    res.excess = res.excessCap + res.excessYear;
+    if (eligible) {
+      res.remaining = R.minorLifetime - cum;
+      res.adultLifetime = { include: Math.max(0, R.adultLifetime - cum), exclude: R.adultLifetime };
+    }
+    return { nisa: res, monthly: monthly };
+  }
+
+  /** 評価額：年率r（%）、月次複利、月初積立、月末評価。 */
+  function valueOf(child, ratePct) {
+    var rm = ratePct === 0 ? 0 : Math.pow(1 + ratePct / 100, 1 / 12) - 1;
+    var mon = child.monthly, T = child.years.T;
+    var horizon = mi(T - 1, 12);
+    var out = { minorEnd: 0, atLast: 0, beforeS: null, beforeB: null, adultEnd: 0 };
+    if (!mon.length || !child.nisa.eligible) return out;
+    var first = null, last = null, byMi = {};
+    mon.forEach(function (e) { byMi[e.mi] = e; if (e.minor > 0) { if (first === null) first = e.mi; last = e.mi; } });
+    if (first === null) return out;
+    var val = 0, at = {};
+    for (var m = first; m <= horizon; m++) {
+      val = (val + (byMi[m] ? byMi[m].minor : 0)) * (1 + rm);
+      at[m] = val;
+    }
+    out.minorEnd = at[horizon] || 0;
+    out.atLast = last !== null ? at[last] : 0;
+    var sM = mi(child.years.S - 1, 12), bM = mi(child.years.B - 1, 12);
+    if (sM >= first && sM <= horizon) out.beforeS = at[sM];
+    if (bM >= first && bM <= horizon) out.beforeB = at[bM];
+    var av = 0, a0 = null;
+    mon.forEach(function (e) { if (e.adult > 0 && a0 === null) a0 = e.mi; });
+    if (a0 !== null) {
+      var endM = mon[mon.length - 1].mi;
+      for (var k = a0; k <= endM; k++) av = (av + (byMi[k] ? byMi[k].adult : 0)) * (1 + rm);
+      out.adultEnd = av;
+    }
+    return out;
+  }
+
+  var NEED = [
+    { id: "U1", title: "こどもNISA分の600万円が、成人後の1,800万円枠に数えられるか", body: "法律には未成年者分を除く文言が見当たらず、安全側として「数える（含める）」を既定にし、「数えない（含めない）」も並べて表示しています。どちらになるかは公式の説明が見つかっていません。", where: "金融庁のNISA特設サイト、口座を開く金融機関" },
+    { id: "U2", title: "600万円に近づいたときの端数買付け・積立設定の自動停止・超過分の行き先", body: "超える買付けは受け入れられません（法令で確認）。このツールは「その月の積立額を丸ごと受入不可」とし、端数だけ買う設定や自動で止まるかどうかは金融機関ごとに違う可能性があります。受入不可の額は、課税口座や預金など別の使い道を自分で決める必要があります。", where: "口座を開く金融機関" },
+    { id: "U4", title: "1月2日生まれの成人NISAへの移行年", body: "「その年の1月1日に18歳以上」の読み方で、2通りが考えられます。法令の読みと、民間のレポートの読みの両方を並べています。", where: "口座を開く金融機関、国税庁" },
+    { id: "U5", title: "双子など同じ生年月日のきょうだいの順位", body: "年上から数える決まりですが、同じ日生まれの順位の決め方は公式資料で確認できていません。入力の並び順で「上の子」を決めています。", where: "お住まいの市区町村の児童手当窓口" }
+  ];
+
+  /* ================= メイン ================= */
+  function simulate(input) {
+    var R = {};
+    var rulesIn = input.rules || {};
+    for (var k in RULES) R[k] = RULES[k];
+    for (var k2 in rulesIn) R[k2] = rulesIn[k2];
+
+    var rows = input.children || [], kids = [], i;
+    for (i = 0; i < rows.length; i++) {
+      var p = parseDate(rows[i].birth);
+      if (p.empty) continue;
+      if (!p.ok) return { ok: false, error: p.error, fix: p.fix, field: "birth-" + (i + 1) };
+      kids.push({ row: i + 1, b: p, supported: rows[i].supported !== false });
+    }
+    if (!kids.length) return { ok: false, empty: true };
+    if (kids.length > MAX_KIDS) return { ok: false, error: "きょうだいは" + MAX_KIDS + "人までです。", fix: "7人目以降の行を消してください。", field: "add" };
+
+    var cond = { mode: input.mode === "fixed" ? "fixed" : "ratio" };
+    if (cond.mode === "ratio") {
+      var pr = parseRatio(input.ratio);
+      if (!pr.ok) { pr.field = "ratio"; return pr; }
+      cond.ratio = pr.v; cond.ratio100 = pr.v100;
+    } else {
+      var pf = parseInt1(input.fixed, 1, R.minorYear, "固定月額", "円");
+      if (!pf.ok) { pf.field = "fixed"; return pf; }
+      cond.fixed = pf.v;
+    }
+    var ps = parseMonth(input.start == null || norm(input.start) === "" ? "2027-01" : input.start);
+    if (!ps.ok) { ps.field = "start"; return ps; }
+    cond.startMi = ps.mi;
+    var prt = parseRate(input.rate);
+    if (!prt.ok) { prt.field = "rate"; return prt; }
+
+    /* 上の子の判定：生年月日が早い順、同じ日は入力が先の子が上 */
+    var order = kids.map(function (_, idx) { return idx; }).sort(function (a, b) {
+      var da = toDays(kids[a].b.y, kids[a].b.m, kids[a].b.d), db = toDays(kids[b].b.y, kids[b].b.m, kids[b].b.d);
+      return da - db || a - b;
+    });
+    var pos = {};
+    order.forEach(function (idx, n) { pos[idx] = n; });
+
+    var children = kids.map(function (kd, idx) {
+      var b = kd.b;
+      var olders = kids.filter(function (_, j) { return pos[j] < pos[idx]; });
+      var tb = allowTable(b, olders.map(function (o) { return { b: o.b, supported: o.supported }; }), R);
+      var G = gradeYear(b), r18 = reach(b, 18), r3 = reach(b, 3);
+      var isJan2 = r18.m === 1 && r18.d === 1;
+      var T = isJan2 ? r18.y : r18.y + 1;
+      var years = {
+        G: G, S: G + 13, B: G + 19, T: T, Talt: isJan2 ? T + 1 : null, needCheckT: isJan2,
+        reach3: dstr(r3), reach18: dstr(r18)
+      };
+      var total = 0;
+      tb.rows.forEach(function (r) { total += r.amount; });
+      var eligible = T > R.firstYear;
+      var run = nisaRun(tb.rows, T, cond, R, eligible);
+      var runAlt = isJan2 ? nisaRun(tb.rows, T + 1, cond, R, true).nisa : null;
+      var c = {
+        index: idx, row: kd.row, birth: b, birthStr: dstr(b), supported: kd.supported,
+        ageOrder: pos[idx] + 1, years: years,
+        allow: {
+          startMi: tb.rows.length ? tb.rows[0].mi : null, endMi: tb.rows.length ? tb.en : null, last15Mi: tb.last15,
+          months: tb.rows.length, total: total, phases: phasesOf(tb.rows), rankAtStart: tb.rows.length ? tb.rows[0].rank : null
+        },
+        nisa: run.nisa, nisaAlt: runAlt, monthly: run.monthly
+      };
+      c.value = valueOf(c, prt.v);
+      return c;
+    });
+
+    /* 同じ生年月日の子（U5）と1月2日生まれ（U4） */
+    var twins = [], seen = {};
+    children.forEach(function (c, a) {
+      if (seen[a]) return;
+      var g = [a];
+      for (var j = a + 1; j < children.length; j++) if (children[j].birthStr === c.birthStr) { g.push(j); seen[j] = true; }
+      if (g.length > 1) twins.push(g);
+    });
+    var jan2 = [];
+    children.forEach(function (c, a) { if (c.years.needCheckT) jan2.push(a); });
+    var anyExcess = children.some(function (c) { return c.nisa.excess > 0; });
+    var anyElig = children.some(function (c) { return c.nisa.eligible; });
+    var active = NEED.filter(function (n) {
+      return (n.id === "U1" && anyElig) || (n.id === "U2" && anyExcess) || (n.id === "U4" && jan2.length) || (n.id === "U5" && twins.length);
+    });
+
+    var hh = { allowTotal: 0, accepted: 0, excess: 0, valueMinorEnd: 0, adultAccepted: 0 };
+    children.forEach(function (c) {
+      hh.allowTotal += c.allow.total; hh.accepted += c.nisa.accepted; hh.excess += c.nisa.excess;
+      hh.valueMinorEnd += c.value.minorEnd; hh.adultAccepted += c.nisa.adultAccepted.include;
+    });
+
+    return {
+      ok: true, children: children, household: hh, cond: cond, rate: prt.v, rules: R,
+      flags: { need: NEED.slice(), needCheck: active, twins: twins, jan2: jan2 }
+    };
+  }
+
+  return {
+    RULES: RULES, MAX_KIDS: MAX_KIDS, simulate: simulate, valueOf: valueOf, parseDate: parseDate, parseMonth: parseMonth,
+    mi: mi, ym: ym, fmtNum: fmtNum, fmtYen: fmtYen, miYear: miYear, dstr: dstr, reach: reach
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "child-allowance-kodomo-nisa-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var st = { kids: [{ birth: "", sup: "1" }], mode: "ratio", ratio: "100", fixed: "30000", start: "2027-01", rateSel: "3", rateCustom: "" };
+  var lastText = "";
+  var lastRes = null;
+
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && Array.isArray(v.kids) && v.kids.length && v.kids.length <= C.MAX_KIDS) {
+        st.kids = v.kids.map(function (k) { return { birth: String(k.birth || ""), sup: k.sup === "0" ? "0" : "1" }; });
+        ["mode", "ratio", "fixed", "start", "rateSel", "rateCustom"].forEach(function (k) { if (typeof v[k] === "string") st[k] = v[k]; });
+      }
+    } catch (e) {}
+  }
+
+  /* ---- 表示の整形 ---- */
+  function fmtM(i) { return '<span class="yen">' + Math.floor(i / 12) + "年" + (i % 12 + 1) + "月</span>"; }
+  function yen(n) { return '<span class="yen">' + C.fmtYen(n) + "</span>"; }
+  function rateText(r) { return (Math.round(r * 100) / 100) + "％"; }
+  function dateJa(b) { return b.y + "年" + b.m + "月" + b.d + "日"; }
+  function dateJaH(b) { return '<span class="yen">' + dateJa(b) + "</span>"; }
+
+  /* ---- 入力欄 ---- */
+  function kidsHTML() {
+    return st.kids.map(function (k, i) {
+      var n = i + 1;
+      return '<div class="kid" data-i="' + i + '">' +
+        '<div class="kid-head"><strong>きょうだい' + n + '</strong>' +
+        '<button type="button" class="mini del" data-act="del" aria-label="きょうだい' + n + 'を削除"' + (st.kids.length === 1 ? " disabled" : "") + '>削除</button></div>' +
+        '<div class="grid2">' +
+        '<div class="field"><label for="birth-' + n + '">生年月日</label>' +
+        '<input type="text" id="birth-' + n + '" data-k="birth" inputmode="numeric" autocomplete="off" placeholder="例：2027-04-02" value="' + esc(k.birth) + '" aria-describedby="birth-' + n + '-err">' +
+        '<p class="err" id="birth-' + n + '-err" role="alert" hidden></p></div>' +
+        '<div class="field"><label for="sup-' + n + '">高校卒業後の生計費負担</label>' +
+        '<select id="sup-' + n + '" data-k="sup"><option value="1"' + (k.sup === "1" ? " selected" : "") + '>あり</option><option value="0"' + (k.sup === "0" ? " selected" : "") + '>なし</option></select>' +
+        '<p class="hint">兄姉として数える期間に影響します（下の子が第3子になるかどうか）。</p></div>' +
+        '</div>' +
+        '<div class="tie" id="tie-' + n + '" hidden>同じ生年月日のきょうだいがいます。上に書いた子を「上の子」として数えます（要確認）。' +
+        '<div class="btn-row"><button type="button" class="mini" data-act="up">上の子にする ↑</button><button type="button" class="mini" data-act="down">下の子にする ↓</button></div></div>' +
+        '</div>';
+    }).join("");
+  }
+  function renderKids() {
+    $("kids").innerHTML = kidsHTML();
+    $("add").disabled = st.kids.length >= C.MAX_KIDS;
+    $("add-err").hidden = !$("add").disabled;
+    $("add-err").textContent = $("add").disabled ? "きょうだいは6人までです。" : "";
+  }
+  function syncCond() {
+    $("mode").value = st.mode;
+    $("ratio").value = st.ratio; $("fixed").value = st.fixed; $("start").value = st.start;
+    $("rate-sel").value = st.rateSel; $("rate").value = st.rateCustom;
+    $("ratio-box").classList.toggle("is-hidden", st.mode !== "ratio");
+    $("fixed-box").classList.toggle("is-hidden", st.mode !== "fixed");
+    $("rate-box").classList.toggle("is-hidden", st.rateSel !== "custom");
+  }
+  function rateStr() { return st.rateSel === "custom" ? st.rateCustom : st.rateSel; }
+
+  function setErr(id, r, field) {
+    var el = $(id + "-err"), inp = $(id);
+    if (!el) return;
+    var bad = r && !r.ok && !r.empty && r.field === field;
+    el.hidden = !bad;
+    el.textContent = bad ? r.error + (r.fix || "") : "";
+    if (inp) { if (bad) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); }
+  }
+
+  /* ---- 結果の組み立て ---- */
+  function phaseTable(c) {
+    if (!c.allow.months) return "";
+    var rows = c.allow.phases.map(function (p) {
+      var kind = p.amount === 30000 ? "第3子以降" : (p.amount === 15000 ? "3歳の誕生月まで" : "3歳の翌月から");
+      return "<tr><td>" + fmtM(p.fromMi) + "〜" + fmtM(p.toMi) + "</td><td class=\"num\">" + yen(p.amount) + "</td><td>" + kind + "</td><td class=\"num\">" + p.months + "か月</td><td class=\"num\">" + yen(p.amount * p.months) + "</td></tr>";
+    }).join("");
+    return '<details open><summary>月額の推移（金額が変わる月）</summary><div class="scroll"><table><thead><tr><th>期間</th><th class="num">月額</th><th>区分</th><th class="num">月数</th><th class="num">小計</th></tr></thead><tbody>' + rows + '</tbody></table></div><p class="scroll-note">表は左右にスクロールできます。</p></details>';
+  }
+
+  function childHTML(c, r) {
+    var n = c.nisa, y = c.years, h = "";
+    h += '<div class="child"><h3>きょうだい' + c.row + '：' + dateJa(c.birth) + '生まれ <span class="chip">年上から' + c.ageOrder + '番目</span></h3>';
+    if (!c.allow.months) {
+      h += '<p class="hint">2027年1月以降に受け取れる児童手当はありません（18歳になった後の最初の3月までに終わっています）。この子は、下のきょうだいの順位の数え方にだけ使っています。</p>';
+      return h + "</div>";
+    }
+    h += '<div class="stats">';
+    h += '<div class="stat"><div class="k">児童手当の総額（2027年1月以降）</div><div class="v">' + yen(c.allow.total) + '</div><div class="s">' + fmtM(c.allow.startMi) + "〜" + fmtM(c.allow.endMi) + "（" + c.allow.months + "か月）</div></div>";
+    if (n.eligible) {
+      h += '<div class="stat"><div class="k">こどもNISAに積み立てられる額</div><div class="v">' + yen(n.accepted) + '</div><div class="s">' + n.contribCount + '回（未成年の間の合計）</div></div>';
+      h += '<div class="stat"><div class="k">非課税で積み立てられない額</div><div class="v' + (n.excess > 0 ? " red" : "") + '">' + yen(n.excess) + '</div><div class="s">' + (n.excess > 0 ? "600万円の枠 " + C.fmtYen(n.excessCap) + "／年60万円の枠 " + C.fmtYen(n.excessYear) : "枠を超える月はありません") + '</div></div>';
+      h += '<div class="stat"><div class="k">評価額（年率' + rateText(r.rate) + '・仮定）</div><div class="v">' + yen(Math.round(c.value.minorEnd)) + '</div><div class="s">成人NISAへ移る前の年の12月末</div></div>';
+    }
+    h += "</div>";
+    if (!n.eligible) {
+      h += '<p class="hint">2027年1月1日の時点で18歳以上のため、こどもNISAの対象外です。この子の手当は、下のきょうだいの順位の数え方に使っています。</p>';
+    } else {
+      /* 600万円の枠 */
+      var line;
+      if (n.reachMi !== null) line = fmtM(n.reachMi) + "に、ちょうど600万円に届きます。" + (n.firstRefusedMi !== null ? fmtM(n.firstRefusedMi) + "以降の積立は受入不可です。" : "");
+      else if (n.firstRefusedMi !== null) line = fmtM(n.firstRefusedMi) + "に、残り" + yen(n.remaining) + "では積立額に足りず、その月から受入不可になります（1か月分を丸ごと受入不可とした場合）。";
+      else line = "600万円には届きません（枠の残り " + yen(n.remaining) + "）。";
+      h += '<ul class="kv"><li><b>600万円の枠</b>' + line + (n.excess > 0 ? ' <span class="chip warn">要確認</span> 端数の買付けや自動停止は金融機関しだいです。' : "") + "</li>";
+      if (n.excessYear > 0 && n.excessCap === 0) h += "";
+      h += "<li><b>成人後のつみたて投資枠（生涯1,800万円）の残り</b>数える場合 " + yen(n.adultLifetime.include) + "／数えない場合 " + yen(n.adultLifetime.exclude) + ' <span class="chip warn">要確認</span></li>';
+      if (n.adultAccepted.include > 0 || n.adultRefused.include > 0) {
+        h += "<li><b>成人になってからの積立（〜手当の最終月）</b>" + yen(n.adultAccepted.include) + (n.adultRefused.include > 0 ? "（年120万円の枠などで受入不可 " + C.fmtYen(n.adultRefused.include) + "）" : "") + "</li>";
+      }
+      h += "</ul>";
+      /* 引き出し時期 */
+      h += "<h4>引き出し時期</h4><ul class=\"kv\">";
+      h += "<li><b>教育費・生活費などの要件つきの払出し</b>" + y.S + "年1月1日〜（小学6年生の1月）" + (c.value.beforeS !== null ? "　前年12月末の評価額 " + yen(Math.round(c.value.beforeS)) : "") + "</li>";
+      h += "<li><b>制限なしの払出し</b>" + y.B + "年1月1日〜（高校3年生の1月）" + (c.value.beforeB !== null ? "　前年12月末の評価額 " + yen(Math.round(c.value.beforeB)) : "") + "</li>";
+      if (y.needCheckT) {
+        h += '<li><b>成人NISAへの移行</b><span class="chip warn">要確認</span> 法令の読みでは ' + y.T + "年1月1日、別の読みでは " + y.Talt + "年1月1日。" +
+          "移行年の読み方で、未成年の枠に積み立てられる額が " + yen(n.accepted) + " または " + yen(c.nisaAlt.accepted) + " に変わります。</li>";
+      } else {
+        h += "<li><b>成人NISAへの移行</b>" + y.T + "年1月1日" + (y.T > y.B ? "（制限なしの払出しより1年遅く、" + y.B + "年中は未成年の口座のままです）" : "") + "</li>";
+      }
+      h += "</ul>";
+    }
+    h += phaseTable(c);
+    return h + "</div>";
+  }
+
+  function chartHTML(res) {
+    var ch = res.children.filter(function (c) { return c.allow.months; });
+    if (!ch.length) return "";
+    var x0 = Math.min.apply(null, ch.map(function (c) { return c.allow.startMi; }));
+    var x1 = Math.max.apply(null, ch.map(function (c) { return c.allow.endMi; })) + 1;
+    var W = Math.max(280, ($("results").clientWidth || 340) - 32), H = 210, L = 46, R = 10, T = 12, B = 28;
+    var pw = W - L - R, ph = H - T - B;
+    var xs = function (m) { return (L + (m - x0) / (x1 - x0) * pw).toFixed(1); };
+    var ys = function (a) { return (T + ph - a / 30000 * ph).toFixed(1); };
+    var g = "";
+    [0, 10000, 15000, 30000].forEach(function (a) {
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + ys(a) + '" y2="' + ys(a) + '" stroke="var(--line)" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (+ys(a) + 4) + '" text-anchor="end">' + (a / 10000) + "万</text>";
+    });
+    var firstY = Math.ceil(x0 / 12), lastY = Math.floor(x1 / 12), step = (lastY - firstY) > 16 ? 6 : ((lastY - firstY) > 8 ? 4 : 2);
+    for (var yy = firstY; yy <= lastY; yy += step) {
+      g += '<text x="' + xs(yy * 12) + '" y="' + (H - 8) + '" text-anchor="middle">' + yy + "</text>";
+    }
+    var dashes = ["", "6 3", "2 3", "8 3 2 3", "", "6 3"];
+    ch.forEach(function (c, k) {
+      var pts = [];
+      c.allow.phases.forEach(function (p) { pts.push(xs(p.fromMi) + "," + ys(p.amount)); pts.push(xs(p.toMi + 1) + "," + ys(p.amount)); });
+      g += '<polyline transform="translate(0,' + (k * 2) + ')" points="' + pts.join(" ") + '" fill="none" stroke="var(--c' + (k % 6) + ')" stroke-width="2.5" stroke-linejoin="round"' + (dashes[k % 6] ? ' stroke-dasharray="' + dashes[k % 6] + '"' : "") + "/>";
+    });
+    var lg = ch.map(function (c, k) { return '<span style="color:var(--c' + (k % 6) + ')"><span class="lg-t">きょうだい' + c.row + "（" + dateJa(c.birth) + "生まれ）</span></span>"; }).join("");
+    return '<h2 class="rt">月額の推移（きょうだい全員）</h2><div class="chart-box"><svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="きょうだいごとの児童手当の月額の推移。金額が変わる月は上の表で確認できます。">' + g + "</svg></div><div class=\"legend\">" + lg + "</div>";
+  }
+
+  function compareHTML(res) {
+    var rates = [0, 3, 5];
+    if (rates.indexOf(res.rate) < 0) rates.push(res.rate);
+    var ch = res.children.filter(function (c) { return c.nisa.eligible && c.nisa.accepted > 0; });
+    if (!ch.length) return "";
+    var head = "<tr><th>きょうだい</th><th class=\"num\">積み立てた額</th>" + rates.map(function (r) { return '<th class="num">年率' + rateText(r) + "</th>"; }).join("") + "</tr>";
+    var rows = ch.map(function (c) {
+      return "<tr><td>きょうだい" + c.row + "</td><td class=\"num\">" + yen(c.nisa.accepted) + "</td>" + rates.map(function (r) { return '<td class="num">' + yen(Math.round(C.valueOf(c, r).minorEnd)) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    return '<h2 class="rt">利回りごとの評価額（成人NISAへ移る前の年の12月末）</h2><div class="scroll"><table><thead>' + head + "</thead><tbody>" + rows + '</tbody></table></div><p class="scroll-note">表は左右にスクロールできます。</p>' +
+      '<p class="hint">利回りは仮定で、将来の値を示すものではありません。実際の運用では、積み立てた額を下回る（元本割れ）こともあります。積立が600万円で止まっても、運用は続くものとして計算しています。</p>';
+  }
+
+  function notesHTML(res) {
+    var f = res.flags, h = "";
+    var list = f.needCheck;
+    if (list.length) {
+      h += '<div class="notes">' + list.map(function (n) {
+        var extra = "";
+        if (n.id === "U4") extra = " 該当：きょうだい" + f.jan2.map(function (i) { return res.children[i].row; }).join("・") + "。";
+        if (n.id === "U5") extra = " 該当：きょうだい" + f.twins.map(function (g) { return g.map(function (i) { return res.children[i].row; }).join("・"); }).join("／") + "。";
+        return '<div class="note"><h3>要確認：' + esc(n.title) + "</h3><p>" + esc(n.body) + extra + '</p><p class="where">確認先：' + esc(n.where) + "</p></div>";
+      }).join("") + "</div>";
+    }
+    h += '<div class="assume"><h3>この計算の前提</h3><ul>' +
+      "<li>児童手当は、出生から15日以内に請求し、出生月の翌月分から受け取る前提です。実際の受け取りは偶数月に2か月分ずつで、積立は「手当が出る月に同じ額」として計算しています。</li>" +
+      "<li>積立は毎月です。毎月以外の設定ができるかどうかは金融機関によります。払出しには、金融機関が定める書類が必要です。</li>" +
+      "<li>制度の数値は " + res.rules.updated + " 時点の内容です。制度が変わると結果も変わります。</li>" +
+      "<li>利回りは仮定で、元本割れすることがあります。特定の商品・金融機関はすすめません。</li></ul></div>";
+    return h;
+  }
+
+  function summaryText(res) {
+    var hh = res.household, t = "児童手当×こどもNISA きょうだい一括積立計算\n";
+    res.children.forEach(function (c) {
+      t += "・きょうだい" + c.row + "（" + dateJa(c.birth) + "生まれ）：手当 " + C.fmtYen(c.allow.total) + "、こどもNISA積立 " + C.fmtYen(c.nisa.accepted) + "、受入不可 " + C.fmtYen(c.nisa.excess) + "、制限なしの払出し " + c.years.B + "年1月〜\n";
+    });
+    t += "合計：手当 " + C.fmtYen(hh.allowTotal) + "／こどもNISA積立 " + C.fmtYen(hh.accepted) + "／受入不可 " + C.fmtYen(hh.excess) + "\n";
+    t += "（想定年率 " + rateText(res.rate) + "は仮定。元本割れの可能性あり。https://nhonyx.com/child-allowance-kodomo-nisa-calculator/）";
+    return t;
+  }
+
+  function resultHTML(res) {
+    var hh = res.household, h = "";
+    h += '<div class="summary"><div class="cap">きょうだい全員の児童手当の総額（2027年1月以降）</div><div class="big">' + yen(hh.allowTotal) + "</div>";
+    h += '<div class="stats"><div class="stat"><div class="k">こどもNISAに積み立てられる額</div><div class="v">' + yen(hh.accepted) + '</div></div>' +
+      '<div class="stat"><div class="k">非課税で積み立てられない額</div><div class="v' + (hh.excess > 0 ? " red" : "") + '">' + yen(hh.excess) + "</div></div>" +
+      '<div class="stat"><div class="k">評価額の合計（年率' + rateText(res.rate) + '・仮定）</div><div class="v">' + yen(Math.round(hh.valueMinorEnd)) + '</div><div class="s">仮定です。元本割れもあります。</div></div></div>';
+    h += '<div class="copy-row"><button type="button" class="btn" id="copy">結果をコピー</button></div></div>';
+    res.children.forEach(function (c) { h += childHTML(c, res); });
+    h += chartHTML(res) + compareHTML(res) + '<h2 class="rt">確認しておきたいこと</h2>' + notesHTML(res);
+    return h;
+  }
+
+  function updateTies() {
+    var ds = st.kids.map(function (k) { var p = C.parseDate(k.birth); return p.ok ? C.dstr(p) : null; });
+    st.kids.forEach(function (k, i) {
+      var el = $("tie-" + (i + 1)); if (!el) return;
+      var same = ds[i] && ds.some(function (d, j) { return j !== i && d === ds[i]; });
+      el.hidden = !same;
+      var btns = el.querySelectorAll("button");
+      if (btns.length === 2) {
+        var prevSame = i > 0 && ds[i - 1] === ds[i], nextSame = i < ds.length - 1 && ds[i + 1] === ds[i];
+        btns[0].disabled = !prevSame; btns[1].disabled = !nextSame;
+      }
+    });
+  }
+
+  function render() {
+    var res = C.simulate({
+      children: st.kids.map(function (k) { return { birth: k.birth, supported: k.sup !== "0" }; }),
+      mode: st.mode, ratio: st.ratio, fixed: st.fixed, start: st.start, rate: rateStr()
+    });
+    st.kids.forEach(function (k, i) { setErr("birth-" + (i + 1), res, "birth-" + (i + 1)); });
+    setErr("ratio", res, "ratio"); setErr("fixed", res, "fixed"); setErr("start", res, "start"); setErr("rate", res, "rate");
+    var addErr = $("add-err");
+    if (res && !res.ok && res.field === "add") { addErr.hidden = false; addErr.textContent = res.error + (res.fix || ""); }
+    else { addErr.hidden = st.kids.length < C.MAX_KIDS; addErr.textContent = st.kids.length < C.MAX_KIDS ? "" : "きょうだいは6人までです。"; }
+    updateTies();
+    var box = $("results");
+    if (res.ok) {
+      lastRes = res; lastText = summaryText(res);
+      box.innerHTML = resultHTML(res);
+    } else {
+      lastRes = null; lastText = "";
+      box.innerHTML = res.empty ? '<p class="hint">生年月日を入れると、ここに結果が出ます。</p>' : "";
+    }
+    save();
+  }
+
+  /* ---- 操作 ---- */
+  $("kids").addEventListener("input", function (e) {
+    var row = e.target.closest(".kid"); if (!row) return;
+    var k = st.kids[+row.getAttribute("data-i")], key = e.target.getAttribute("data-k");
+    if (key === "birth") k.birth = e.target.value; else if (key === "sup") k.sup = e.target.value;
+    render();
+  });
+  $("kids").addEventListener("change", function (e) { if (e.target.getAttribute("data-k") === "sup") { var row = e.target.closest(".kid"); st.kids[+row.getAttribute("data-i")].sup = e.target.value; render(); } });
+  $("kids").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-act]"); if (!b || b.disabled) return;
+    var i = +b.closest(".kid").getAttribute("data-i"), act = b.getAttribute("data-act");
+    if (act === "del" && st.kids.length > 1) st.kids.splice(i, 1);
+    else if (act === "up" && i > 0) { var t = st.kids[i - 1]; st.kids[i - 1] = st.kids[i]; st.kids[i] = t; }
+    else if (act === "down" && i < st.kids.length - 1) { var u = st.kids[i + 1]; st.kids[i + 1] = st.kids[i]; st.kids[i] = u; }
+    renderKids(); render();
+  });
+  $("add").addEventListener("click", function () { if (st.kids.length < C.MAX_KIDS) { st.kids.push({ birth: "", sup: "1" }); renderKids(); render(); var el = $("birth-" + st.kids.length); if (el) el.focus(); } });
+  $("sample").addEventListener("click", function () {
+    st.kids = [{ birth: "2024-06-01", sup: "1" }, { birth: "2025-10-10", sup: "1" }, { birth: "2027-04-02", sup: "1" }];
+    st.mode = "ratio"; st.ratio = "100"; st.start = "2027-01"; st.rateSel = "3";
+    renderKids(); syncCond(); render();
+  });
+  $("clear").addEventListener("click", function () {
+    st.kids = [{ birth: "", sup: "1" }]; renderKids(); render();
+  });
+  $("mode").addEventListener("change", function () { st.mode = $("mode").value; syncCond(); render(); });
+  $("rate-sel").addEventListener("change", function () { st.rateSel = $("rate-sel").value; syncCond(); render(); });
+  [["ratio", "ratio"], ["fixed", "fixed"], ["start", "start"], ["rate", "rateCustom"]].forEach(function (p) {
+    $(p[0]).addEventListener("input", function () { st[p[1]] = $(p[0]).value; render(); });
+  });
+  $("results").addEventListener("click", function (e) {
+    var b = e.target.closest("#copy"); if (!b || !lastText) return;
+    function done() { b.textContent = "コピーしました"; setTimeout(function () { b.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = lastText; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (err) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(done, fallback); else fallback();
+  });
+  var rz;
+  window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(function () { if (lastRes) render(); }, 200); });
+
+  load();
+  renderKids(); syncCond(); render();
+})();
+</script>
+</body>
+</html>
