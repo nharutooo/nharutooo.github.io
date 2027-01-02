@@ -125,7 +125,7 @@
   .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
   .check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; padding: 8px 0; }
   .check input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 2px 0 0; accent-color: var(--accent); padding: 0; }
-  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
   .tab {
     font: inherit; font-size: 16px; font-weight: 700; min-height: 48px; padding: 6px 8px; border-radius: 10px; cursor: pointer;
     border: 1px solid var(--line); background: var(--bg); color: var(--text);
@@ -213,6 +213,7 @@
     h1 { font-size: 22px; }
     .card, .result-card { padding: 16px; }
     .tab { font-size: 15px; }
+    .tabs { grid-template-columns: repeat(2, 1fr); }
   }
 </style>
 </head>
@@ -230,6 +231,7 @@
       <button type="button" class="tab" role="tab" id="tab-zuiji" aria-selected="true" data-mode="zuiji">随時改定</button>
       <button type="button" class="tab" role="tab" id="tab-ikuji" aria-selected="false" data-mode="ikuji">育休終了時</button>
       <button type="button" class="tab" role="tab" id="tab-sanqyu" aria-selected="false" data-mode="sanqyu">産休終了時</button>
+      <button type="button" class="tab" role="tab" id="tab-kyugen" aria-selected="false" data-mode="kyugen">報酬急減特例</button>
     </div>
 
     <h2>1. 今の標準報酬月額と区分</h2>
@@ -277,7 +279,7 @@
           <select id="startY" aria-label="起算月の年"></select>
           <select id="startM" aria-label="起算月の月"></select>
         </div>
-        <p class="hint">給与を実際に支払った月で数えます。起算月から4か月目が改定月です。</p>
+        <p class="hint" id="start-hint">給与を実際に支払った月で数えます。起算月から4か月目が改定月です。</p>
         <p class="err" id="e-startYm" role="alert" hidden></p>
       </div>
       <details id="det-suggest">
@@ -348,6 +350,16 @@
       </div>
     </div>
 
+    <div id="g-kyugen" hidden>
+      <div class="field">
+        <label class="check"><input type="checkbox" id="kReason"><span>療養・育児・介護と仕事を両立するための就労調整で、報酬が減った</span></label>
+        <label class="check"><input type="checkbox" id="kCont"><span>その状態が3か月以上続くことが、あらかじめ見込まれる</span></label>
+        <label class="check"><input type="checkbox" id="kConsent"><span>年金・傷病手当金・出産手当金への影響を本人に説明し、書面で同意を得ている</span></label>
+        <label class="check"><input type="checkbox" id="kAllOff"><span>初月は全く勤務せず、勤務に伴う報酬が一切支払われなかった</span></label>
+        <p class="hint">この特例は2027年1月に始まりました。初月の報酬だけで判定し、3か月の平均はとりません。前々月・前月・初月の支払基礎日数は、就労調整で勤務しなかった日も所定労働日数に変更がなく使用関係が続いていれば、日数に数えて入力します。</p>
+      </div>
+    </div>
+
     <div class="field" id="g-also">
       <label class="check"><input type="checkbox" id="also"><span id="alsoText">同じ3か月で、もう一方の判定も並べる</span></label>
       <div id="g-alsokind" hidden>
@@ -401,7 +413,7 @@
   <section class="text">
     <h2>使い方</h2>
     <ol>
-      <li>上のタブで、「随時改定」「育休終了時」「産休終了時」のどれを判定するか選びます。</li>
+      <li>上のタブで、「随時改定」「育休終了時」「産休終了時」「報酬急減特例（2027年1月開始）」のどれを判定するか選びます。</li>
       <li>従前の標準報酬月額（今の等級）と、被保険者の区分・年齢を選びます。</li>
       <li>随時改定は、昇給など変動後の賃金が1か月分そろった支給月（起算月）から3か月分の「支払基礎日数・固定的賃金・非固定的賃金」を入力します。育休・産休は、休業の終了日と、終了日の翌日が属する月から3か月分を入力します。</li>
       <li>入力すると、健康保険と厚生年金の結果が横に並んで出ます。改定になる場合は新しい等級と標準報酬月額、改定月、適用期間が分かります。</li>
@@ -424,7 +436,7 @@
       <li>健康保険と厚生年金の一方だけが改定になる場合があります。改定は該当する制度のみで、届書の書き方は要確認です。</li>
       <li>厚生年金の上限引上げ後（2027年9月〜）の1等級例外の境界は未発表です。初期値は仮計算で、手入力で上書きできます。</li>
       <li>固定的賃金の変動に当たるか、年間平均の「毎年発生」に当たるかは、保険者（年金事務所・健康保険組合）の判断です。このツールは数値要件の確認までです。</li>
-      <li>2027年1月から、療養・育児・介護で報酬が急減した人向けの別の特例（保険者算定）が始まります。このツールでは判定しません。降給のときは、この特例に当たらないか確認してください。</li>
+      <li>2027年1月から、療養・育児・介護との両立で報酬が急減した人向けの特例（保険者算定）が始まっています。判定は「報酬急減特例」のタブで行えます（初月の報酬が従前から2等級以上下がり、3か月以上続く見込みで、本人の書面同意がある場合。出典：日本年金機構）。ここに当てはまると、通常の随時改定（4か月目）より早く、初月の翌月分から改定できます。</li>
       <li>賞与、保険料額、定時決定そのもの、健康保険組合の独自規約、船員保険は扱いません。短時間労働者の要件は今後見直される可能性があるため、区分は選択で受けています。</li>
       <li>育休終了後に報酬が下がった場合は、年金額の計算で従前の標準報酬月額を使える「養育期間標準報酬月額特例申出書」を併せて出せる場合があります。</li>
     </ul>
@@ -459,6 +471,7 @@
       <li><a href="https://www.nenkin.go.jp/service/kounen/hokenryo/menjo/ikuji-menjo/20150407.html" rel="noopener" target="_blank">日本年金機構 育児休業等終了時報酬月額変更届</a></li>
       <li><a href="https://www.nenkin.go.jp/service/kounen/hokenryo/menjo/sankyu-menjo/20140327-01.html" rel="noopener" target="_blank">日本年金機構 産前産後休業終了時報酬月額変更届</a></li>
       <li><a href="https://www.nenkin.go.jp/shinsei/kounen/tekiyo/hoshu/20180910.files/B15.pdf" rel="noopener" target="_blank">日本年金機構 年間平均による随時改定の手続きについて（PDF）</a></li>
+      <li><a href="https://www.nenkin.go.jp/tokusetsu/ryouyoukaitei.html" rel="noopener" target="_blank">日本年金機構 療養、育児または介護と仕事の両立によって報酬が急減した方の標準報酬月額の保険者算定の特例の取り扱いについて</a></li>
       <li><a href="https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000147284_00024.html" rel="noopener" target="_blank">厚生労働省 厚生年金等の標準報酬月額の上限の段階的引上げ</a></li>
     </ul>
   </section>
@@ -623,8 +636,96 @@ var Calc = (function () {
   var KIND_LABEL = { zuiji: "随時改定", ikuji: "育児休業等終了時改定", sanqyu: "産前産後休業終了時改定" };
 
   /** 全体の計算。成功 {ok:true,…}／入力途中 {ok:false,empty:true,missing}／不正 {ok:false,error,fix,field} */
+
+  /* ---------- 報酬急減特例（2027-01-01施行。日本年金機構「療養、育児または介護と仕事の両立によって報酬が急減した方の標準報酬月額の保険者算定の特例の取り扱いについて」） ---------- */
+  var KYU_START = 2027 * 12; /* 2027年1月（報酬減となった初月がこれ以後） */
+  function calcKyugen(inp) {
+    var worker = inp.worker === "short" || inp.worker === "part" ? inp.worker : "general";
+    var age = inp.age === "70" || inp.age === "75" ? inp.age : "u70";
+    var missing = [], err = null;
+    var fail = function (field, p) { if (!err) err = { ok: false, error: p.error, fix: p.fix, field: field }; };
+    var firstNum = null;
+    var ym = parseYm(inp.startYm);
+    if (ym.empty) missing.push("報酬減となった初月");
+    else if (ym.error) fail("startYm", ym);
+    else firstNum = ym.y * 12 + ym.m - 1;
+    var prevStd = null;
+    var ps = parseInt0(inp.prevStd, "従前の標準報酬月額", 99999999);
+    if (ps.empty) missing.push("従前の標準報酬月額");
+    else if (ps.error) fail("prevStd", { error: "従前の標準報酬月額を数として読み取れません。", fix: "選択肢から選んでください。" });
+    else if (H_STD.indexOf(ps.value) < 0) fail("prevStd", { error: "この金額は標準報酬月額の表にありません。", fix: "選択肢から選び直してください。" });
+    else prevStd = ps.value;
+    var inM = inp.months || [];
+    var days = [], pay = null;
+    for (var i = 0; i < 3; i++) {
+      var mi = inM[i] || {};
+      var lab = ["前々月", "前月", "報酬減となった初月"][i];
+      var dd = parseInt0(mi.days, "支払基礎日数", 31);
+      if (dd.error) fail("days" + i, { error: lab + "の" + dd.error, fix: dd.fix });
+      if (dd.empty) missing.push(lab + "の支払基礎日数");
+      if (dd.value !== undefined && firstNum !== null) {
+        var cn = firstNum - 2 + i, cy = Math.floor(cn / 12), cm = cn % 12 + 1;
+        if (dd.value > dim(cy, cm)) fail("days" + i, { error: cy + "年" + cm + "月は" + dim(cy, cm) + "日までです。", fix: "支払基礎日数を" + dim(cy, cm) + "日以下で入力してください。" });
+      }
+      days.push(dd.value);
+    }
+    var m3 = inM[2] || {};
+    var ff = parseInt0(m3.fixed, "固定的賃金", 99999999), nf = parseInt0(m3.nonfixed, "非固定的賃金", 99999999), rr = parseInt0(m3.retro, "遡及差額", 99999999);
+    if (ff.error) fail("fixed2", { error: "初月の" + ff.error, fix: ff.fix });
+    if (nf.error) fail("nonfixed2", { error: "初月の" + nf.error, fix: nf.fix });
+    if (rr.error) fail("retro2", { error: "初月の" + rr.error, fix: rr.fix });
+    if (ff.empty) missing.push("初月の固定的賃金");
+    if (!ff.error && !rr.error && ff.value !== undefined && (rr.value || 0) > ff.value) fail("retro2", { error: "初月の遡及差額が固定的賃金より大きくなっています。", fix: "遡及差額は固定的賃金に含まれる額として、固定的賃金以下で入力してください。" });
+    if (err) return err;
+    if (missing.length) return { ok: false, empty: true, missing: missing };
+    pay = ff.value + (nf.value || 0) - (rr.value || 0);
+
+    var revNum = firstNum + 1;
+    var pN = pVersionN(revNum), pNprev = pVersionN(revNum - 1);
+    var pLow = pLower(pN), pLowPrev = pLower(pNprev);
+    var rev = { y: Math.floor(revNum / 12), m: revNum % 12 + 1 };
+    var c = inp.conds || {};
+    var conds = { reason: c.reason === true, cont: c.cont === true, consent: c.consent === true, allOff: c.allOff === true };
+    var pre = null; /* 特例の対象外にする理由（要件そのものを満たさない） */
+    if (firstNum < KYU_START) pre = "before";
+    else if (conds.allOff || pay <= 0) pre = "alloff";
+    else if (days[2] < 17 || days[1] < 17 || days[0] < 17) {
+      pre = (worker === "short" && days[0] >= 11 && days[1] >= 11 && days[2] >= 11) ? "shortDays" : "days";
+    }
+    var pending = [];
+    if (!conds.reason) pending.push("reason");
+    if (!conds.cont) pending.push("cont");
+    if (!conds.consent) pending.push("consent");
+    var sys = function (key) {
+      if (key === "H" && age === "75") return null;
+      var lower = key === "H" ? H_LOWER : pLow;
+      var n = lower.length;
+      var prevG = key === "H" ? gradeOf(H_LOWER, prevStd) : gradeOf(pLowPrev, prevStd);
+      var stdArr = key === "H" ? H_STD : pStd(pN);
+      var prevStdArr = key === "H" ? H_STD : pStd(pNprev);
+      var newG = gradeOf(lower, pay);
+      var S = { sys: key, n: n, prevG: prevG, prevStd: prevStdArr[prevG - 1], newG: newG, newStd: stdArr[newG - 1], drop: prevG - newG };
+      if (key === "P") S.over70 = age !== "u70";
+      if (pre && pre !== "shortDays") { S.res = "none"; S.why = pre; }
+      else if (S.drop < 2) { S.res = "none"; S.why = "drop"; }
+      else if (pre || pending.length) { S.res = "check"; S.pending = (pre ? ["shortDays"] : []).concat(pending); }
+      else S.res = "revise";
+      return S;
+    };
+    var H = sys("H"), P = sys("P");
+    var deadlineNum = firstNum + 2; /* 初月の翌月末 = 初月+1 の月の末日 */
+    var dy = Math.floor((firstNum + 1) / 12), dm = (firstNum + 1) % 12 + 1;
+    return {
+      ok: true, mode: "kyugen", first: { y: Math.floor(firstNum / 12), m: firstNum % 12 + 1 }, rev: rev, revYm: ymStr(revNum),
+      until: (rev.m <= 6 ? rev.y : rev.y + 1) + "-08", pay: pay, pN: pN, age: age, worker: worker, conds: conds, pre: pre,
+      H: H, P: P, deadline: { y: dy, m: dm, d: dim(dy, dm) }, days: days,
+      u2: !!(H && P && ((H.res !== "none") !== (P.res !== "none"))),
+    };
+  }
+
   function calc(inp) {
     inp = inp || {};
+    if (inp.mode === "kyugen") return calcKyugen(inp);
     var mode = inp.mode === "ikuji" || inp.mode === "sanqyu" ? inp.mode : "zuiji";
     var also = !!inp.also;
     var worker = inp.worker === "short" || inp.worker === "part" ? inp.worker : "general";
@@ -851,7 +952,11 @@ var Calc = (function () {
   /** 3か月分の月名（画面の見出し用）。起算月が決まらなければ null */
   function monthsFrom(inp) {
     var num = null;
-    if (inp.mode === "ikuji" || inp.mode === "sanqyu") {
+    if (inp.mode === "kyugen") {
+      var yk = parseYm(inp.startYm);
+      if (!yk.y) return null;
+      num = yk.y * 12 + yk.m - 1 - 2;
+    } else if (inp.mode === "ikuji" || inp.mode === "sanqyu") {
       var ed = parseDate(inp.endDate);
       if (!ed.y) return null;
       num = ed.y * 12 + ed.m - 1 + (ed.d === dim(ed.y, ed.m) ? 1 : 0);
@@ -921,25 +1026,34 @@ if (typeof module !== "undefined") module.exports = Calc;
       childRaised: $("childRaised").checked, applied: $("applied").checked, nextLeave: $("nextLeave").checked,
       months: months, annual: { prior9: val("prior9"), yearly: $("yearly").checked, consent: $("consent").checked },
       pExc: { topUp: val("pExcUp"), topDown: val("pExcDown") },
+      conds: { reason: $("kReason").checked, cont: $("kCont").checked, consent: $("kConsent").checked, allOff: $("kAllOff").checked },
     };
   }
 
   /* ----- 表示の切り替え ----- */
   function layout() {
-    var z = mode === "zuiji", also = $("also").checked;
-    $("g-start").hidden = !z && !also;
-    $("g-start").querySelector(".ymrow").parentNode.hidden = !z;
+    var k = mode === "kyugen", z = mode === "zuiji", also = $("also").checked && !k;
+    $("g-kyugen").hidden = !k;
+    $("g-also").hidden = k;
+    $("det-hoshu").hidden = k;
+    $("det-pexc").hidden = k;
+    for (var q = 0; q < 2; q++) ["fixed", "nonfixed", "retro"].forEach(function (f) { $(f + q).parentNode.hidden = k; });
+    $("g-start").hidden = !z && !also && !k;
+    $("g-start").querySelector(".ymrow").parentNode.hidden = !z && !k;
     $("det-suggest").hidden = !z;
     $("g-fixed").hidden = !z;
     $("g-dir").hidden = !(z || also);
-    $("g-end").hidden = z;
-    $("g-endcond").hidden = !(!z || also);
+    $("g-end").hidden = z || k;
+    $("g-endcond").hidden = k || !(!z || also);
     $("g-alsokind").hidden = !(z && also);
     $("det-annual").hidden = !z;
+    $("startLabel").textContent = k ? "報酬減となった初月（報酬が急減し、等級が2等級以上下がる月）" : "起算月（変動後の賃金が1か月分そろった支給月）";
+    $("start-hint").textContent = k ? "報酬急減特例は、報酬が急減した初月の翌月分から標準報酬月額が改定されます（3か月の平均はとりません）。" : "給与を実際に支払った月で数えます。起算月から4か月目が改定月です。";
+    $("months-hint").textContent = k ? "急減特例では、前々月・前月は支払基礎日数だけ、初月は支払基礎日数と報酬（固定的賃金・非固定的賃金・遡及差額）を入力します。" : "支払基礎日数は、月給は暦日数（欠勤控除があれば差し引いた日数）、日給・時給は出勤日数などです。非固定的賃金（残業手当など）と遡及差額は、ない月は空欄で構いません。";
     $("nextLeaveText").textContent = (z ? ($("alsoKind").value === "sanqyu" ? "産前産後休業の" : "育児休業等の") : (mode === "ikuji" ? "育児休業等の" : "産前産後休業の")) + "終了日の翌日に、" + ((z ? $("alsoKind").value === "ikuji" : mode === "ikuji") ? "産前産後休業" : "育児休業等") + "を開始している";
     $("alsoText").textContent = z ? "育休・産休の終了後でもあり、終了時改定も並べて判定する" : "同じ3か月に固定的賃金の変動（昇給・降給など）もあった。随時改定の結果も並べる";
-    $("h-months").textContent = z ? "2. 起算月と対象の3か月" : "2. 休業の終了日と対象の3か月";
-    ["tab-zuiji", "tab-ikuji", "tab-sanqyu"].forEach(function (id) { $(id).setAttribute("aria-selected", id === "tab-" + mode ? "true" : "false"); });
+    $("h-months").textContent = k ? "2. 初月と、その前2か月" : z ? "2. 起算月と対象の3か月" : "2. 休業の終了日と対象の3か月";
+    ["tab-zuiji", "tab-ikuji", "tab-sanqyu", "tab-kyugen"].forEach(function (id) { $(id).setAttribute("aria-selected", id === "tab-" + mode ? "true" : "false"); });
   }
 
   function showErr(r, inp) {
@@ -956,7 +1070,8 @@ if (typeof module !== "undefined") module.exports = Calc;
 
   function updateMonthTitles(inp) {
     var ms = C.monthsFrom(inp);
-    for (var i = 0; i < 3; i++) $("mt" + i).textContent = ms ? ms[i].label + "（" + (i + 1) + "か月目）" : (i + 1) + "か月目";
+    var kt = ["前々月", "前月", "報酬減となった初月"];
+    for (var i = 0; i < 3; i++) $("mt" + i).textContent = mode === "kyugen" ? (ms ? ms[i].label + "（" + kt[i] + "）" : kt[i]) : ms ? ms[i].label + "（" + (i + 1) + "か月目）" : (i + 1) + "か月目";
   }
 
   /* ----- 結果の文章 ----- */
@@ -1028,6 +1143,64 @@ if (typeof module !== "undefined") module.exports = Calc;
     return j === 0 || y !== ms[j - 1].label.split("年")[0] ? ms[j].label : m;
   }
 
+  /* ----- 報酬急減特例の結果 ----- */
+  var KWHY = {
+    before: "報酬減となった初月が2027年1月より前のため、この特例の対象外です（特例は令和9年1月から施行）。",
+    alloff: "初月の全部にわたって勤務せず、勤務に伴う報酬が一切支払われなかった場合は、この月では特例による改定ができません。",
+    days: "前々月・前月・初月のいずれかで支払基礎日数が17日未満のため、特例の対象外です（3か月とも17日以上が必要）。",
+    drop: "初月の報酬による等級が、従前から2等級以上は下がっていないため、対象外です。"
+  };
+  var KPEND = {
+    shortDays: "支払基礎日数が17日未満の月があり、短時間労働者の11日基準をこの特例に使えるかは日本年金機構のページに記載がないため、年金事務所に確認すること",
+    reason: "就労調整（療養・育児・介護との両立）が理由であること",
+    cont: "その状態が3か月以上続くことがあらかじめ見込まれること",
+    consent: "将来の年金・傷病手当金・出産手当金への影響を説明し、書面で同意を得ること"
+  };
+  function kSysCard(S, title) {
+    if (!S) return '<article class="sys"><div class="sys-top"><h4>' + title + '</h4><span class="badge">判定なし</span></div><p class="rule">75歳以上は後期高齢者医療の対象のため、健康保険の等級は判定しません。</p></article>';
+    var cls = S.res === "revise" ? "revise" : S.res === "check" ? "warn" : "";
+    var badge = S.res === "revise" ? "特例で改定できる" : S.res === "check" ? "要確認" : "対象外";
+    var h = '<article class="sys ' + cls + '"><div class="sys-top"><h4>' + title + '</h4><span class="badge">' + badge + "</span></div>";
+    if (S.res === "none" && S.why === "drop") h += '<p class="move">' + S.prevG + "等級のまま<small>" + yen(S.prevStd) + "（初月の報酬では" + S.newG + "等級）</small></p>";
+    else if (S.res === "none") h += '<p class="move">' + S.prevG + "等級のまま<small>" + yen(S.prevStd) + "</small></p>";
+    else h += '<p class="move">' + S.prevG + "等級 → " + S.newG + "等級<small>" + yen(S.prevStd) + " → " + yen(S.newStd) + "（" + S.drop + "等級低下）</small></p>";
+    if (S.res === "check") h += '<p class="rule">等級は2等級以上下がります。届出には、次の確認が必要です：' + S.pending.map(function (k) { return esc(KPEND[k]); }).join("／") + "。</p>";
+    if (S.res === "revise") h += '<p class="rule">2等級以上の低下。条件が事実どおりなら、特例で改定できます。</p>';
+    if (S.res === "none") h += '<p class="why">' + esc(KWHY[S.why]) + "</p>";
+    if (S.over70) h += '<p class="rule">70歳以上被用者として、相当額で判定しています。</p>';
+    return h + "</article>";
+  }
+  function renderKyugen(r, inp) {
+    var h = "", txt = [];
+    var F = r.first;
+    h += '<section class="rep"><h3>報酬急減特例としての判定</h3><p class="avgline">初月（' + F.y + "年" + F.m + "月）の報酬：" + yen(r.pay) + "（固定的賃金＋非固定的賃金−遡及差額。平均はとらず、この月の報酬だけで等級を決めます）</p>";
+    h += '<div class="sys-grid">' + kSysCard(r.H, "健康保険（50等級）") + kSysCard(r.P, "厚生年金（" + r.pN + "等級）") + "</div></section>";
+    var any = false;
+    [r.H, r.P].forEach(function (S) {
+      if (!S) return;
+      var nm = S.sys === "H" ? "健康保険" : "厚生年金";
+      var t = S.res === "revise" ? S.prevG + "等級→" + S.newG + "等級（" + S.newStd.toLocaleString("ja-JP") + "円）で特例改定できる" : S.res === "check" ? S.prevG + "等級→" + S.newG + "等級（要確認：" + S.pending.map(function (k) { return KPEND[k]; }).join("／") + "）" : "対象外";
+      txt.push("報酬急減特例／" + nm + "：" + t);
+      if (S.res !== "none") any = true;
+    });
+    if (any) {
+      var d = r.deadline;
+      h += '<div class="info"><p><strong>改定は' + r.rev.y + "年" + r.rev.m + "月分から、" + (r.rev.m <= 6 ? r.rev.y : r.rev.y + 1) + "年8月分の保険料までが目安です。</strong></p>" +
+        "<p>届出の期限は、初月の翌月末（" + d.y + "年" + d.m + "月" + d.d + "日）までに日本年金機構が受理することです。初月にできる月は、受付日の属する月かその前月までに限られ、さかのぼって改定はできません。</p></div>";
+      txt.push("改定月：" + r.rev.y + "年" + r.rev.m + "月分から、届出期限：" + d.y + "年" + d.m + "月" + d.d + "日（初月の翌月末）");
+    } else h += '<div class="info"><p>特例の対象にならない場合、標準報酬月額は今のまま変わりません（通常の随時改定に当たるかは、「随時改定」のタブで確認できます）。</p></div>';
+    if (r.u2) h += '<div class="band"><p><strong>健康保険と厚生年金で、結果が分かれています。</strong></p><p>健康保険組合の加入事業所は、健康保険と厚生年金のどちらか一方だけで特例改定はできず、両方に届け出ます。届書の書き方や扱いは、年金事務所・協会けんぽの支部・健康保険組合に確認してください。</p></div>';
+    var notes = [
+      "この判定は、日本年金機構の特例の案内（2026年12月28日更新）にもとづく目安です。「就労調整が理由か」「3か月以上続く見込みか」は、このツールでは確かめられず、入力したとおりに扱います。最終的な可否は保険者（年金事務所・健康保険組合）が決めます。",
+      "特例で下げると、将来の年金額が減り、傷病手当金・出産手当金にも影響します。本人への説明と書面での同意が必要です。",
+      "特例で決めた標準報酬月額は、原則として、次に来る8月分の保険料までです。就労調整が終わった・縮小して報酬が2等級以上上がったときは、速やかに届け出ます（この改定は1度だけ）。",
+      "届出の内容を確かめられる書類（診断書、出勤簿、賃金台帳など）は、届出から2年間、事業主が保存します。"
+    ];
+    h += '<div class="notes"><ul>' + notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>";
+    lastText = "月額変更届 報酬急減特例の判定（目安）\n" + txt.join("\n");
+    return h;
+  }
+
   function renderResult(r, inp) {
     var h = "", txt = [];
     var anyRev = false;
@@ -1078,7 +1251,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     var notes = ["届出は速やかに、管轄の年金事務所（または事務センター）へ。健康保険組合の加入事業所は健保分を組合にも提出します。遅れた場合の扱いは年金事務所に確認してください。",
       "逆算の「あといくら」は、報酬の変え方（固定的賃金か残業か）を問わない数字上の差です。方向不一致や固定的賃金の変動の要件は別に満たす必要があります。"];
     if (r.reports.some(function (R) { return R.kind !== "zuiji"; })) notes.push("育休終了後に報酬が下がった場合は、年金額の計算で従前の標準報酬月額を使える「養育期間標準報酬月額特例申出書」を併せて出せる場合があります。");
-    if (inp.dir === "down" || r.reports.some(function (R) { return R.kind !== "zuiji"; })) notes.push("2027年1月から、療養・育児・介護で報酬が急減した人向けの別の特例（保険者算定）が始まります。このツールでは判定していません。降給のときは、当てはまらないか確認してください。");
+    if (inp.dir === "down" || r.reports.some(function (R) { return R.kind !== "zuiji"; })) notes.push("2027年1月から、療養・育児・介護との両立で報酬が急減した人向けの特例（保険者算定）が始まっています。降給のときは、「報酬急減特例」のタブで当てはまらないか確認してください。");
     notes.push("固定的賃金の変動に当たるか、年間平均の「毎年発生」に当たるかは保険者の判断です。有給休暇の日は支払基礎日数に含めるのが基本ですが、扱いは年金事務所に確認してください。");
     h += '<div class="notes"><ul>' + notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul></div>";
     lastText = "月額変更届 判定（目安）\n" + txt.join("\n");
@@ -1093,7 +1266,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     showErr(r, inp);
     var box = $("result");
     if (r.ok) {
-      box.innerHTML = renderResult(r, inp);
+      box.innerHTML = r.mode === "kyugen" ? renderKyugen(r, inp) : renderResult(r, inp);
       $("copy").disabled = false;
     } else {
       lastText = "";
