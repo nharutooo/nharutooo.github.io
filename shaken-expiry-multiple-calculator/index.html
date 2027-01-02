@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>車検期限 複数台一括計算｜いつから受検？2ヶ月前・自賠責（無料）</title>
+<meta name="description" content="複数台の車検の満了日を入れるだけで、受検できる開始日（2か月前）・残り日数・次回満了日・休業日を考えた最終受検日・自賠責24/25か月の判定を、残り日数の少ない順に一括表示します。">
+<link rel="canonical" href="https://nhonyx.com/shaken-expiry-multiple-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="車検期限 複数台一括計算｜いつから受検？2ヶ月前・自賠責（無料）">
+<meta property="og:description" content="複数台の車検の満了日を入れるだけで、受検できる開始日（2か月前）・残り日数・次回満了日・休業日を考えた最終受検日・自賠責24/25か月の判定を、残り日数の少ない順に一括表示します。">
+<meta property="og:url" content="https://nhonyx.com/shaken-expiry-multiple-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --warn: #8a4b00; --warn-bg: #fff4d6; --warn-line: #e0a400; --late: #a50e0e; --late-bg: #fdf3f2;
+    --strong: #b3400a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --warn: #fdd663; --warn-bg: #33290f; --warn-line: #8a6d1a; --late: #f6aea9; --late-bg: #2c1f20;
+      --strong: #ffb27a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card-h { font-size: 19px; line-height: 1.4; margin: 0 0 8px; }
+  .field { margin: 0 0 14px; min-width: 0; max-width: 100%; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 18px; line-height: 1.3; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"] {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; margin: 0; text-align: left; overflow: hidden;
+  }
+  input[type="date"]::-webkit-date-and-time-value { min-width: 0; margin: 0; text-align: left; }
+  input[type="date"]::-webkit-datetime-edit { min-width: 0; padding: 0; }
+  input[type="date"]::-webkit-calendar-picker-indicator { margin: 0 0 0 4px; cursor: pointer; }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
+    background-position: calc(100% - 25px) 50%, calc(100% - 19px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err); background-color: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; line-height: 1.5; }
+  .chk input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 0; accent-color: var(--accent); }
+  details.opt { border-top: 1px solid var(--line); margin: 6px 0 0; }
+  details.opt summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; line-height: 1.4; list-style: none; }
+  details.opt summary::-webkit-details-marker { display: none; }
+  details.opt summary::before { content: "▶"; display: inline-block; font-size: 12px; margin-right: 10px; transition: transform .15s; }
+  details.opt[open] summary::before { transform: rotate(90deg); }
+  details.opt[open] summary { margin-bottom: 6px; }
+  .opt-body { padding: 0 0 6px; }
+
+  .veh { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 6px; margin: 0 0 12px; background: var(--card); }
+  .veh-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+  .veh-h h3 { font-size: 17px; line-height: 1.4; margin: 0; }
+  .del { font: inherit; font-size: 14px; min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--sub); cursor: pointer; }
+  .add { font: inherit; font-size: 16px; font-weight: 600; min-height: 48px; padding: 8px 20px; border-radius: 999px; border: 1px solid var(--accent); background: var(--card); color: var(--accent); cursor: pointer; }
+  .add:disabled { opacity: .45; cursor: not-allowed; }
+
+  .summary-line { margin: 0 0 12px; font-size: 15px; color: var(--sub); line-height: 1.65; }
+  .item { border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; background: var(--card); }
+  .item.tier-ok { border-left-color: var(--ok); }
+  .item.tier-strong { border-left-color: var(--strong); }
+  .item.tier-over { border-left-color: var(--late); background: var(--late-bg); }
+  .item-h { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 10px; }
+  .item-h h4 { font-size: 17px; line-height: 1.5; margin: 0; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+  .item-h h4 small { display: block; font-size: 13px; color: var(--sub); font-weight: 400; line-height: 1.5; }
+  .badges { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+  .badge { flex: none; font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; line-height: 1.6; }
+  .tier-ok .badge.st { border-color: var(--ok); color: var(--ok); }
+  .tier-strong .badge.st { border-color: var(--strong); color: var(--strong); }
+  .tier-over .badge.st { border-color: var(--late); color: var(--late); }
+  .badge.busy { border-color: var(--warn-line); color: var(--warn); }
+  .main-line { margin: 6px 0 2px; font-size: 19px; font-weight: 700; line-height: 1.5; }
+  .tier-over .main-line { color: var(--late); }
+  .dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 14px; margin: 8px 0 2px; }
+  .dates .k { display: block; font-size: 13px; color: var(--sub); font-weight: 600; line-height: 1.5; }
+  .dates .v { display: block; font-size: 18px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+  .dates .s { display: block; font-size: 13px; font-weight: 400; color: var(--sub); line-height: 1.55; }
+  .dates .s.strongtxt { color: var(--strong); font-weight: 700; }
+  .dates .dt { white-space: nowrap; }
+  .sec { margin: 10px 0 0; padding: 10px 0 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.7; }
+  .sec h5 { font-size: 14px; margin: 0 0 2px; color: var(--sub); font-weight: 600; line-height: 1.5; }
+  .sec p { margin: 2px 0; }
+  .sec .big { font-size: 16px; font-weight: 700; }
+  .check { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: 14px; line-height: 1.65; }
+  .check .t { font-weight: 700; margin: 0; }
+  .check p { margin: 2px 0; }
+  .check.bad { background: var(--late-bg); border-color: var(--late); }
+  .check ul { margin: 4px 0 2px; padding-left: 1.3em; }
+  .check li { margin: 3px 0; }
+  .notice { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: 14px; line-height: 1.65; }
+  .notice p { margin: 4px 0; }
+  .notice ul { margin: 4px 0; padding-left: 1.3em; }
+  .notice li { margin: 3px 0; }
+  .nw { white-space: nowrap; }
+  .empty { color: var(--sub); margin: 8px 0 0; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin-top: 6px;
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .mini { margin: 6px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--accent-weak); font-size: 16px; line-height: 1.7; }
+  .mini strong { font-size: 18px; }
+  .text { margin: 28px 0 32px; }
+  .text h2, .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3, .related-tools h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ol, .text ul { padding-left: 1.4em; }
+  .text .ex { display: block; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+  .related-tools, .source-links { margin: 0 0 24px; }
+  .related-tools ul, .source-links ul { padding-left: 1.2em; margin: 8px 0; }
+  .related-tools li, .source-links li { margin: 0 0 10px; line-height: 1.7; padding: 2px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .dates { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "車検期限 複数台一括計算｜いつから受検？2ヶ月前・自賠責（無料）",
+   "description": "複数台の車検の満了日を入れるだけで、受検できる開始日（2か月前）・残り日数・次回満了日・休業日を考えた最終受検日・自賠責24/25か月の判定を、残り日数の少ない順に一括表示します。",
+   "url": "https://nhonyx.com/shaken-expiry-multiple-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "車検はいつから受けられますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "車検証の有効期間の満了日の2か月前から受けられます（2025年4月1日以降の受検。離島の車は以前から2か月前）。2か月前の日は、満了日と同じ日の2か月前で、その日がない月は月末です。この期間内に受けると、次の有効期間は満了日の翌日から数えるので短くなりません。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "車検を2ヶ月前に受けると損をしませんか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "満了日の2か月前の日から満了日までに受ければ、有効期間は短くなりません。それより前に受けると、受けた日から数えるため短くなります。このツールに受検予定日を入れると、短くなる日数まで分かります。なお、3月は車検が集中する時期なので、早めの予約が安心です。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "自賠責はなぜ25か月になることがありますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "自賠責の保険期間は車検の満了日の翌日以降まで続いている必要があり、保険期間の末日は午前12時に終わります。そのため、次回の満了日の翌日に届く最小の月数が、24か月のこともあれば25か月のこともあります。始期が現在の自賠責の末日の翌日以降なら24か月、満了日と同じ日などなら25か月になる例があります。保険会社の引き受けも含め、最終的には保険会社に確認してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "車検が切れたら、仮ナンバーで車を動かせますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "車検が切れた車の運行は、無車検運行になります。検査場へ運ぶには積載車を使うか、市区町村で臨時運行許可（仮ナンバー）を受けます。許可は原則5日以内で、満了後5日以内に返納します。手数料は自治体で異なるため、市区町村に確認してください。自賠責が切れている場合は、先に加入が必要です。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>車検期限 複数台一括計算</h1>
+  <p class="lead">車検の満了日を台数ぶん入れるだけで、受検できる開始日・残り日数・次回の満了日・自賠責の月数を、残り日数の少ない順に並べます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="card-h">車を入力する</h2>
+    <div class="field">
+      <label for="base">基準日（初期値は今日）</label>
+      <input id="base" type="date" aria-describedby="base-hint base-err">
+      <p class="hint" id="base-hint">この日を「今日」として残り日数を数えます。日付を変えると、先の日の状況も確かめられます。</p>
+      <p class="err" id="base-err" role="alert" hidden></p>
+    </div>
+    <div id="vehicles"></div>
+    <button type="button" class="add" id="addVehicle">＋ 車を追加</button>
+    <p class="hint">満了日は、車検証（電子車検証は「自動車検査証記録事項」や車検証閲覧アプリ）かフロントガラスの検査標章で確かめられます。</p>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading" aria-live="polite">
+    <h2 id="result-heading" class="card-h">結果（残り日数の少ない順）</h2>
+    <div id="results"><p class="empty">満了日を入れると、ここに結果が出ます。</p></div>
+    <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+  </section>
+
+  <section class="card" aria-labelledby="extra-heading">
+    <h2 id="extra-heading" class="card-h">あわせて使える小さな計算</h2>
+    <details class="opt" id="opt-first">
+      <summary>新車など「初回」の車検の満了日を調べる</summary>
+      <div class="opt-body">
+        <div class="two">
+          <div class="field">
+            <label for="firstDate">車検証を交付された日（新規登録日）</label>
+            <input id="firstDate" type="date" aria-describedby="firstDate-err">
+            <p class="err" id="firstDate-err" role="alert" hidden></p>
+          </div>
+          <div class="field">
+            <label for="firstYears">初回の有効期間</label>
+            <select id="firstYears">
+              <option value="3">3年（乗用車・軽乗用）</option>
+              <option value="2">2年（貨物8t未満・軽貨物）</option>
+              <option value="1">1年（事業用・8t以上の貨物）</option>
+            </select>
+          </div>
+        </div>
+        <div class="mini" id="firstOut">交付日を入れると、初回の満了日が出ます。</div>
+      </div>
+    </details>
+    <details class="opt" id="opt-rinji">
+      <summary>仮ナンバー（臨時運行許可）の返納期限を調べる</summary>
+      <div class="opt-body">
+        <div class="field">
+          <label for="rinjiEnd">許可証に書かれた有効期間の末日</label>
+          <input id="rinjiEnd" type="date" aria-describedby="rinjiEnd-err">
+          <p class="err" id="rinjiEnd-err" role="alert" hidden></p>
+        </div>
+        <div class="mini" id="rinjiOut">有効期間の末日を入れると、返納期限が出ます。</div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>基準日を確かめます（初期値は今日）。</li>
+      <li>1台ごとに、区分（普通車・小型車か軽自動車か）、有効期間（乗用・軽は2年、貨物・事業用は1年など）、車検の満了日を入れます。車が増えたら「＋ 車を追加」を押します。</li>
+      <li>結果は自動で出ます。満了日までの残り日数が少ない順に並び、期限切れは赤で目立ちます。</li>
+      <li>「詳しく入力」を開くと、離島かどうか、受検予定日、いま入っている自賠責の末日を入れられます。受検予定日を入れると「期間内か、早すぎるか、期限切れ後か」と次回の満了日が分かります。自賠責の末日を入れると、24か月で足りるか25か月必要かを判定します。</li>
+    </ol>
+    <span class="ex">入力例：普通車・2年・満了日が2027年6月15日。4月15日に受けると期間内で、次回の満了日は2029年6月15日です。</span>
+
+    <h2>計算の仕組み</h2>
+    <p><strong>受検できる期間。</strong>車検（継続検査）は、満了日の2か月前から満了日までに受けると、有効期間が短くならずに更新できます。2025年4月1日に、それまでの「1か月前」から2か月前に広がりました（離島の車は以前から2か月前）。2か月前の日付は、満了日と同じ日の2か月前です。その日がない月は月末になります。軽自動車検査協会のFAQには、1月30日・31日満了なら11月30日、4月29日・30日満了なら2月28日（閏年は2月29日）と載っています。</p>
+    <p><strong>次の有効期間の数え方。</strong>期間内に受けると、新しい有効期間は満了日の翌日から数えます。それより前に受けると、受けた日（記録日）から数えるため短くなり、満了日を過ぎてから受けた場合も受けた日から数えます（道路運送車両法施行規則44条）。満了日は「起算日に応当する日の前日」です（民法143条）。</p>
+    <span class="ex">計算例：満了日 2027年6月15日（2年）を 2027年4月14日に受けると、2027年4月14日から数えて次回の満了日は2029年4月13日です。期間内に受けた場合（2029年6月15日）より63日短くなります。</span>
+    <p><strong>休業日。</strong>検査を受けられるのは、窓口が開いている日です。土日・祝日・12月29日〜1月3日は休業として扱い、満了日が休業日なら「直前の開庁日」を、実質的な最終受検日の目安として並べて表示します。満了日が休業日のときに期限が動くという公式の記載は見つかっていないため、法令上の満了日も併記します。</p>
+    <p><strong>自賠責（24か月・25か月）。</strong>自賠責の保険期間は、車検の満了日の翌日以降まで続いていなければなりません（自動車損害賠償保障法9条、軽自動車検査協会は「満了する日より1日以上多く」と案内）。ツールは「始期から数えた月数の末日」が、次回の満了日の翌日以上になる最小の月数を探します。</p>
+    <span class="ex">計算例：次回の満了日が2029年6月15日のとき、新しい自賠責が2027年6月16日に始まるなら24か月（末日 2029年6月16日）で足ります。始期が2027年6月15日なら24か月の末日は2029年6月15日で足りず、25か月になります。</span>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>この計算は目安です。満了日・受検の可否・保険の引き受けは、運輸支局、軽自動車検査協会、保険会社の判断が優先されます。</li>
+      <li>普通車・小型車で、月末満了のときの受検開始日が軽自動車と同じ扱いかどうかは、公式に明記が見つかっていません。「要確認」と表示し、翌日以降なら確実という日付も出します。</li>
+      <li>次回の満了日が2月29日になるときは、実際の記録例が見つかっていないため「要確認」とし、安全側の2月28日を併記します。</li>
+      <li>自賠責の引き受けの上限（有効期間に2か月または1か月を足した期間）を超える月数は、保険会社に確認してください。</li>
+      <li>受検日は記録日と同じ日として計算します。検査の後日に記録される場合は、記録日から数えます。</li>
+      <li>祝日は2025〜2027年は公表された日付、2028年は公表前のため設定値で仮計算しています。それ以外の年は土日と年末年始だけで判断します。</li>
+      <li>車検のない軽二輪（126〜250cc）と原付は対象外です。検査の予約は、運輸支局等は自動車技術総合機構の予約システム（受検日の2週間前から）、軽自動車は軽自動車検査協会の案内で行います。</li>
+      <li>入力した内容は、この端末のブラウザの中だけで計算し、外部に送信しません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>車検はいつから受けられますか？</h3>
+    <p>車検証の有効期間の満了日の2か月前から受けられます（2025年4月1日以降の受検。離島の車は以前から2か月前）。2か月前の日は、満了日と同じ日の2か月前で、その日がない月は月末です。この期間内に受けると、次の有効期間は満了日の翌日から数えるので短くなりません。</p>
+    <h3>車検を2ヶ月前に受けると損をしませんか？</h3>
+    <p>満了日の2か月前の日から満了日までに受ければ、有効期間は短くなりません。それより前に受けると、受けた日から数えるため短くなります。このツールに受検予定日を入れると、短くなる日数まで分かります。なお、3月は車検が集中する時期なので、早めの予約が安心です。</p>
+    <h3>自賠責はなぜ25か月になることがありますか？</h3>
+    <p>自賠責の保険期間は車検の満了日の翌日以降まで続いている必要があり、保険期間の末日は午前12時に終わります。そのため、次回の満了日の翌日に届く最小の月数が、24か月のこともあれば25か月のこともあります。始期が現在の自賠責の末日の翌日以降なら24か月、満了日と同じ日などなら25か月になる例があります。保険会社の引き受けも含め、最終的には保険会社に確認してください。</p>
+    <h3>車検が切れたら、仮ナンバーで車を動かせますか？</h3>
+    <p>車検が切れた車の運行は、無車検運行になります。検査場へ運ぶには積載車を使うか、市区町村で臨時運行許可（仮ナンバー）を受けます。許可は原則5日以内で、満了後5日以内に返納します。手数料は自治体で異なるため、市区町村に確認してください。自賠責が切れている場合は、先に加入が必要です。</p>
+  </section>
+
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「暮らし・住まい」の分野で、車や期限の計算とあわせて確認されることの多いツールです。カテゴリ全体の一覧は<a href="/category-life/">暮らし・住まいカテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/car-insurance-grade-down-calculator/">自動車保険 等級ダウン損得計算</a>：修理代・免責・保険料の値上げから、自動車保険を使うと得か損かと逆転ラインを計算します。</li>
+      <li><a href="/moving-procedures-deadline-calculator/">引っ越し手続き期限一括計算</a>：転入届14日・車15日・犬30日など、引っ越し後の手続きの期限日を一括で出します。</li>
+      <li><a href="/date-age-calculator/">日数・年齢計算ツール</a>：2つの日付の間の日数や、祝日を除いた営業日数、カウントダウンを計算できます。</li>
+      <li><a href="/bicycle-blue-ticket-fine-calculator/">自転車 青切符 反則金・納付期限計算</a>：違反別の反則金と納付期限、赤切符になる条件を確認できます。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://www.mlit.go.jp/report/press/jidosha02_hh_000645.html" rel="noopener" target="_blank">国土交通省 報道発表資料「来年４月より、車検を受けられる期間が延びます」</a></li>
+      <li><a href="https://www.keikenkyo-faq.jp/category06/inport-58/" rel="noopener" target="_blank">軽自動車検査協会 FAQ「車検はいつから受けられますか。」（月末満了の2か月前の日）</a></li>
+      <li><a href="https://www.keikenkyo.or.jp/inspection/continuation.html" rel="noopener" target="_blank">軽自動車検査協会 継続検査（車検）（自賠責は満了日より1日以上多く）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/326M50000800074" rel="noopener" target="_blank">e-Gov 道路運送車両法施行規則（第44条：有効期間の起算日）</a></li>
+      <li><a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" rel="noopener" target="_blank">内閣府 国民の祝日について</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  /* ---------- 日付（通し日数。Date の時差に頼らない） ---------- */
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function lastDay(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function daysFromCivil(y, m, d) {
+    y -= m <= 2 ? 1 : 0;
+    var era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
+    var doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+    return era * 146097 + doe - 719468;
+  }
+  function civilFromDays(z) {
+    z += 719468;
+    var era = Math.floor(z / 146097), doe = z - era * 146097;
+    var yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
+    var y = yoe + era * 400, doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
+    var mp = Math.floor((5 * doy + 2) / 153), d = doy - Math.floor((153 * mp + 2) / 5) + 1;
+    var m = mp + (mp < 10 ? 3 : -9);
+    return { y: y + (m <= 2 ? 1 : 0), m: m, d: d };
+  }
+  function pad(n, w) { var s = String(n); while (s.length < w) s = "0" + s; return s; }
+  function iso(n) { var c = civilFromDays(n); return pad(c.y, 4) + "-" + pad(c.m, 2) + "-" + pad(c.d, 2); }
+  function days(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s); return daysFromCivil(+m[1], +m[2], +m[3]); }
+  function weekdayN(n) { return (((n + 4) % 7) + 7) % 7; }
+  function weekday(s) { return weekdayN(days(s)); }
+
+  /** 日付の文字列を読む（全角・空白・/ . 年月日・8桁に対応）。 */
+  function parseDate(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    s = s.replace(/\s/g, "");
+    if (s === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(s) || /^(\d{4})年(\d{1,2})月(\d{1,2})日?$/.exec(s) || /^(\d{4})(\d{2})(\d{2})$/.exec(s);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "年月日を確かめて入力してください（例：2027-06-15）。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 2000 || y > 2100) return { ok: false, error: "年が範囲外です（" + y + "年）。", fix: "2000〜2100年の日付を入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください（例：2027-06-15）。" };
+    if (d < 1 || d > lastDay(y, mo)) return { ok: false, error: y + "年" + mo + "月" + d + "日という日付はありません。", fix: y + "年" + mo + "月は" + lastDay(y, mo) + "日までです。日付を確かめてください（例：2027-06-15）。" };
+    var n = daysFromCivil(y, mo, d);
+    return { ok: true, days: n, iso: iso(n) };
+  }
+
+  /** 月を足す（日が同じ日。その月にその日がなければ月末日）。応当日がなかったかを missing で返す */
+  function amd(n, k) {
+    var c = civilFromDays(n);
+    var t = c.y * 12 + (c.m - 1) + k;
+    var y = Math.floor(t / 12), m = t - y * 12 + 1;
+    var ld = lastDay(y, m);
+    return { n: daysFromCivil(y, m, Math.min(c.d, ld)), missing: c.d > ld };
+  }
+  function addMonths(s, k) { var r = amd(days(s), k); return { date: iso(r.n), missing: r.missing }; }
+  /** 民法143条：起算日から k か月後の応当日の前日。応当日がなければその月の末日 */
+  function periodEndN(n, k) { var r = amd(n, k); return r.missing ? r.n : r.n - 1; }
+  function periodEnd(s, k) { return iso(periodEndN(days(s), k)); }
+
+  /* ---------- 休業日（土日・祝日・12/29〜1/3） ---------- */
+  var HOLIDAYS = {
+    2025: ["01-01", "01-13", "02-11", "02-23", "02-24", "03-20", "04-29", "05-03", "05-04", "05-05", "05-06", "07-21", "08-11", "09-15", "09-23", "10-13", "11-03", "11-23", "11-24"],
+    2026: ["01-01", "01-12", "02-11", "02-23", "03-20", "04-29", "05-03", "05-04", "05-05", "05-06", "07-20", "08-11", "09-21", "09-22", "09-23", "10-12", "11-03", "11-23"],
+    2027: ["01-01", "01-11", "02-11", "02-23", "03-21", "03-22", "04-29", "05-03", "05-04", "05-05", "07-19", "08-11", "09-20", "09-23", "10-11", "11-03", "11-23"],
+    2028: ["01-01", "01-10", "02-11", "02-23", "03-20", "04-29", "05-03", "05-04", "05-05", "07-17", "08-11", "09-18", "09-22", "10-09", "11-03", "11-23"]
+  };
+  var PROVISIONAL_YEARS = { 2028: true }; /* 内閣府の公表前（設定値） */
+  function holidayYearStatus(y) {
+    if (PROVISIONAL_YEARS[y]) return "provisional";
+    return HOLIDAYS[y] ? "ok" : "missing";
+  }
+  function isClosedN(n) {
+    var wd = weekdayN(n);
+    if (wd === 0 || wd === 6) return true;
+    var c = civilFromDays(n);
+    if ((c.m === 12 && c.d >= 29) || (c.m === 1 && c.d <= 3)) return true;
+    var list = HOLIDAYS[c.y];
+    return !!list && list.indexOf(pad(c.m, 2) + "-" + pad(c.d, 2)) >= 0;
+  }
+  function isClosed(s) { return isClosedN(days(s)); }
+  function firstOpenN(n) { while (isClosedN(n)) n++; return n; }
+  function lastOpenN(n) { while (isClosedN(n)) n--; return n; }
+
+  /* ---------- 受検期間・次回満了日 ---------- */
+  var NEW_RULE_N = daysFromCivil(2025, 4, 1);
+  /** 受検期間の開始日：2025-04-01 以降の受検と離島は2か月前、それ以外は1か月前 */
+  function windowStartN(expN, refN, island) {
+    var months = (refN >= NEW_RULE_N || island) ? 2 : 1;
+    var a = amd(expN, -months);
+    return { n: a.n, rounded: a.missing, months: months };
+  }
+
+  /** 自賠責：始期から k か月後の日が、次回満了日の翌日以上になる最小の k */
+  function jibaiMonths(startIso, nextIso) {
+    var need = days(nextIso) + 1, s = days(startIso), m = 1;
+    while (amd(s, m).n < need && m < 120) m++;
+    return m;
+  }
+
+  var PENALTY = {
+    noInspection: { text: "6月以下の拘禁刑又は30万円以下の罰金", points: 6 },
+    noInsurance: { text: "1年以下の拘禁刑又は50万円以下の罰金", points: 6 },
+    note: "無車検運行と無保険運行の両方に当たるときの違反点数は、合算して示していません。扱いは警察に確認してください。"
+  };
+  var RINJI_NOTE = "臨時運行許可は原則5日以内で、許可した市区町村に満了から5日以内に返納します。手数料は自治体で異なるため、金額は示していません。市区町村で確認してください。";
+
+  function isNum(x) { return typeof x === "number"; }
+  function fail(field, r) { return { ok: false, field: field, error: r.error, fix: r.fix }; }
+
+  /**
+   * 1台を計算する。v = { name, cls, years, exp, island, plan, curEnd, newStart }、base = 基準日
+   * 失敗 {ok:false, field, error, fix} ／ 空 {ok:false, empty:true}
+   */
+  function analyze(v, baseStr) {
+    v = v || {};
+    var e = parseDate(v.exp);
+    if (e.empty) return { ok: false, empty: true };
+    var b = parseDate(baseStr);
+    if (!b.ok) return b.empty ? { ok: false, field: "base", error: "基準日が空です。", fix: "基準日を入力してください（例：2027-06-15）。" } : fail("base", b);
+    if (!e.ok) return fail("exp", e);
+    var baseN = b.days, expN = e.days;
+    if (Math.abs(expN - baseN) > 3650) return { ok: false, field: "exp", error: "満了日が基準日から10年以上離れています。", fix: "満了日の年を確かめてください。" };
+    if (v.cls !== "normal" && v.cls !== "kei") return { ok: false, field: "cls", error: "区分が選ばれていません。", fix: "普通車・小型車か軽自動車を選んでください。" };
+    var ys = String(v.years == null ? "" : v.years);
+    if (ys.normalize) ys = ys.normalize("NFKC");
+    ys = ys.replace(/\s/g, "");
+    if (!/^[123]$/.test(ys)) return { ok: false, field: "years", error: "有効期間が1・2・3年のどれでもありません。", fix: "1年・2年・3年のどれかを選んでください。" };
+    var years = +ys;
+    var kei = v.cls === "kei", island = !!v.island;
+
+    var pl = parseDate(v.plan), planN = null;
+    if (!pl.empty) {
+      if (!pl.ok) return fail("plan", pl);
+      planN = pl.days;
+      if (planN < amd(expN, -24).n) return { ok: false, field: "plan", error: "受検予定日が満了日の2年以上前です。", fix: "受検予定日の年を確かめてください。" };
+      if (planN - baseN > 3650) return { ok: false, field: "plan", error: "受検予定日が基準日から10年以上先です。", fix: "受検予定日の年を確かめてください。" };
+    }
+    var ce = parseDate(v.curEnd), curN = null;
+    if (!ce.empty) {
+      if (!ce.ok) return fail("curEnd", ce);
+      curN = ce.days;
+      if (Math.abs(curN - expN) > 400) return { ok: false, field: "curEnd", error: "現在の自賠責の末日が満了日から離れすぎています。", fix: "保険証券の「保険期間」の末日を確かめてください。" };
+    }
+    var ns = parseDate(v.newStart), newN = null;
+    if (!ns.empty) {
+      if (!ns.ok) return fail("newStart", ns);
+      newN = ns.days;
+      if (Math.abs(newN - expN) > 400) return { ok: false, field: "newStart", error: "新しい自賠責の始期が満了日から離れすぎています。", fix: "始期の日付を確かめてください。" };
+    }
+
+    var refN = planN !== null ? planN : baseN; /* 受検予定日がなければ基準日で新旧ルールを決める */
+    var win = windowStartN(expN, refN, island);
+    var wsN = win.n, wsOpenN = firstOpenN(wsN);
+    var wsConfirm = !kei && win.rounded;
+    var wsSafeN = wsConfirm ? firstOpenN(wsN + 1) : null;
+    var expClosed = isClosedN(expN);
+    var practicalN = expClosed ? lastOpenN(expN) : null;
+    var fullNextN = periodEndN(expN + 1, 12 * years);
+
+    var plan = null;
+    if (planN !== null) {
+      var kind = planN < wsN ? "early" : (planN <= expN ? "window" : "late");
+      var nextN = kind === "window" ? fullNextN : periodEndN(planN, 12 * years);
+      var nc = civilFromDays(nextN);
+      var offFrom = null, offTo = null;
+      if (kind === "late" && planN - 1 >= expN + 1) { offFrom = iso(expN + 1); offTo = iso(planN - 1); }
+      plan = {
+        kind: kind, date: iso(planN), next: iso(nextN),
+        lost: kind === "early" ? fullNextN - nextN : (kind === "window" ? 0 : null),
+        closed: isClosedN(planN),
+        confirm29: nc.m === 2 && nc.d === 29,
+        safe28: nc.m === 2 && nc.d === 29 ? iso(nextN - 1) : null,
+        offFrom: offFrom, offTo: offTo
+      };
+    }
+
+    var status;
+    if (planN !== null && planN <= baseN) status = "done";
+    else if (expN - baseN < 0) status = "expired";
+    else if (baseN < wsN) status = "before";
+    else status = "window";
+    var remain = status === "done" ? days(plan.next) - baseN : expN - baseN;
+
+    var nextIfTodayN = (status === "expired" && !plan) ? periodEndN(baseN, 12 * years) : null; /* 満了後は受検日（記録日）から数える。基準日に受けたと仮定 */
+    var shownNextN = plan ? null : (nextIfTodayN !== null ? nextIfTodayN : fullNextN);
+    var shownNc = shownNextN !== null ? civilFromDays(shownNextN) : null;
+    var next29 = shownNc && shownNc.m === 2 && shownNc.d === 29 ? { next: iso(shownNextN), safe28: iso(shownNextN - 1) } : null;
+    var jibai = null;
+    var startN = newN !== null ? newN : curN;
+    var warns = [];
+    if (startN !== null) {
+      var nextExp = plan ? plan.next : (nextIfTodayN !== null ? iso(nextIfTodayN) : iso(fullNextN));
+      var months = jibaiMonths(iso(startN), nextExp);
+      var inWin = plan ? plan.kind === "window" : status !== "expired"; /* 期限切れ・予定日なしは基準日受検（上限+1か月） */
+      var cap = 12 * years + (inWin ? 2 : 1);
+      jibai = {
+        start: iso(startN), months: months, end: iso(amd(startN, months).n), nextExp: nextExp,
+        curEnd: curN !== null ? iso(curN) : null,
+        currentWarn: curN !== null && curN <= expN, askInsurer: months > cap, capMonths: cap, base: 12 * years
+      };
+      if (curN !== null && planN !== null && curN < planN) warns.push("curBeforePlan");
+    }
+    if (plan && plan.closed) warns.push("planClosed");
+    if (plan && plan.kind === "late") warns.push("planLate");
+    if (plan && plan.kind === "early") warns.push("planEarly");
+    if (status === "window" && isClosedN(baseN)) warns.push("baseClosed");
+
+    var em = civilFromDays(expN);
+    var busy = plan ? civilFromDays(planN).m === 3 : (em.m === 3 || (em.m === 4 && em.d <= 10));
+
+    var yrs = [civilFromDays(expN).y, civilFromDays(wsN).y, civilFromDays(baseN).y];
+    if (planN !== null) yrs.push(civilFromDays(planN).y);
+    var prov = false, miss = false;
+    for (var i = 0; i < yrs.length; i++) {
+      var st = holidayYearStatus(yrs[i]);
+      if (st === "provisional") prov = true;
+      if (st === "missing") miss = true;
+    }
+
+    return {
+      ok: true, name: String(v.name == null ? "" : v.name), cls: v.cls, years: years, island: island,
+      exp: iso(expN), expClosed: expClosed, practicalLast: practicalN !== null ? iso(practicalN) : null,
+      remain: remain, remainExp: expN - baseN, sortKey: remain, status: status,
+      windowMonths: win.months, ws: iso(wsN), wsRounded: win.rounded, wsOpen: iso(wsOpenN),
+      wsConfirm: wsConfirm, wsSafe: wsSafeN !== null ? iso(wsSafeN) : null,
+      daysToStart: status === "before" ? wsOpenN - baseN : null,
+      plan: plan, next29: next29, nextIfWindow: iso(fullNextN), nextIfToday: nextIfTodayN !== null ? iso(nextIfTodayN) : null, jibai: jibai, busy: busy,
+      penalty: status === "expired", holiday: { provisional: prov, missing: miss }, warns: warns
+    };
+  }
+
+  /** 複数台：残り日数の昇順（同じなら入力順）。空の行は無視、誤りのある行は errors に */
+  function analyzeAll(vehicles, baseStr) {
+    var b = parseDate(baseStr);
+    if (!b.ok) return b.empty ? { ok: false, field: "base", error: "基準日が空です。", fix: "基準日を入力してください（例：2027-06-15）。" } : fail("base", b);
+    var rows = [], errors = [];
+    for (var i = 0; i < vehicles.length; i++) {
+      var r = analyze(vehicles[i], baseStr);
+      if (r.ok) { r.index = i; rows.push(r); }
+      else if (!r.empty) errors.push({ index: i, field: r.field, error: r.error, fix: r.fix });
+    }
+    rows.sort(function (x, y) { return x.sortKey - y.sortKey || x.index - y.index; });
+    return { ok: true, rows: rows, errors: errors };
+  }
+
+  /** 仮ナンバー返納期限：有効期間の末日から5日以内。初日不算入＝+5、初日算入＝+4 */
+  function rinji(endStr) {
+    var p = parseDate(endStr);
+    if (!p.ok) return p;
+    var ex = p.days + 5, inc = p.days + 4;
+    return { ok: true, end: p.iso, excl: iso(ex), incl: iso(inc), strong: iso(inc), closedExcl: isClosedN(ex), closedIncl: isClosedN(inc) };
+  }
+
+  /** 初回の満了日（交付日起算）。日付が読めなければ null */
+  function firstCert(deliveryStr, years) {
+    var p = parseDate(deliveryStr);
+    if (!p.ok) return null;
+    return iso(periodEndN(p.days, 12 * years));
+  }
+
+  return {
+    parseDate: parseDate, days: days, iso: iso, weekday: weekday, addMonths: addMonths, periodEnd: periodEnd,
+    isClosed: isClosed, holidayYearStatus: holidayYearStatus, jibaiMonths: jibaiMonths,
+    analyze: analyze, analyzeAll: analyzeAll, rinji: rinji, firstCert: firstCert,
+    PENALTY: PENALTY, RINJI_NOTE: RINJI_NOTE, HOLIDAYS: HOLIDAYS
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "shaken-expiry-multiple-calculator:v1";
+  var MAX_ROWS = 20;
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var $ = function (id) { return document.getElementById(id); };
+  var baseIn = $("base"), baseErr = $("base-err"), vbox = $("vehicles"), results = $("results"), copyBtn = $("copy");
+  var rows = [], seq = 0, copyText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function todayIso() {
+    var d = new Date();
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  }
+  /** 2027年6月15日(火)。縦割れしないように nowrap の span に入れる */
+  function fd(s) {
+    var p = s.split("-");
+    return '<span class="dt">' + (+p[0]) + "年" + (+p[1]) + "月" + (+p[2]) + "日(" + WD[C.weekday(s)] + ")</span>";
+  }
+  function ft(s) {
+    var p = s.split("-");
+    return (+p[0]) + "年" + (+p[1]) + "月" + (+p[2]) + "日(" + WD[C.weekday(s)] + ")";
+  }
+  function md(s) { var p = s.split("-"); return (+p[1]) + "月" + (+p[2]) + "日"; }
+
+  /* ---------- 入力行 ---------- */
+  function rowHtml(r, n) {
+    var id = r.id;
+    return '<div class="veh" data-id="' + id + '">' +
+      '<div class="veh-h"><h3>' + n + '台目</h3><button type="button" class="del" data-act="del" aria-label="' + n + '台目を削除">削除</button></div>' +
+      '<div class="two">' +
+      '<div class="field"><label for="' + id + '-name">車両名（任意）</label><input type="text" id="' + id + '-name" data-f="name" autocomplete="off" placeholder="例：社用車A"></div>' +
+      '<div class="field"><label for="' + id + '-cls">区分</label><select id="' + id + '-cls" data-f="cls"><option value="normal">普通車・小型車</option><option value="kei">軽自動車</option></select></div>' +
+      '</div><div class="two">' +
+      '<div class="field"><label for="' + id + '-exp">車検の満了日</label><input type="date" id="' + id + '-exp" data-f="exp" aria-describedby="' + id + '-exp-err"><p class="err" id="' + id + '-exp-err" role="alert" hidden></p></div>' +
+      '<div class="field"><label for="' + id + '-years">有効期間</label><select id="' + id + '-years" data-f="years"><option value="2">2年（乗用・軽など）</option><option value="1">1年（貨物・事業用など）</option><option value="3">3年（新車の初回のみ）</option></select><p class="err" id="' + id + '-years-err" role="alert" hidden></p></div>' +
+      '</div>' +
+      '<details class="opt" id="' + id + '-more"><summary>詳しく入力（離島・受検予定日・自賠責）</summary><div class="opt-body">' +
+      '<div class="field"><label class="chk"><input type="checkbox" id="' + id + '-island" data-f="island"><span>使用の本拠が離島（受検期間は以前から2か月前）</span></label></div>' +
+      '<div class="two">' +
+      '<div class="field"><label for="' + id + '-plan">受検予定日（または受けた日）</label><input type="date" id="' + id + '-plan" data-f="plan" aria-describedby="' + id + '-plan-hint ' + id + '-plan-err"><p class="hint" id="' + id + '-plan-hint">今日以前の日付は「受検済み」として扱い、記録日と同じとみなします。</p><p class="err" id="' + id + '-plan-err" role="alert" hidden></p></div>' +
+      '<div class="field"><label for="' + id + '-curEnd">いまの自賠責の末日</label><input type="date" id="' + id + '-curEnd" data-f="curEnd" aria-describedby="' + id + '-curEnd-hint ' + id + '-curEnd-err"><p class="hint" id="' + id + '-curEnd-hint">保険証券の「保険期間」の至る日です。</p><p class="err" id="' + id + '-curEnd-err" role="alert" hidden></p></div>' +
+      '</div>' +
+      '<div class="field"><label for="' + id + '-newStart">新しい自賠責の始期（空なら、いまの自賠責の末日）</label><input type="date" id="' + id + '-newStart" data-f="newStart" aria-describedby="' + id + '-newStart-err"><p class="err" id="' + id + '-newStart-err" role="alert" hidden></p></div>' +
+      '</div></details></div>';
+  }
+  function domRow(id) { return vbox.querySelector('.veh[data-id="' + id + '"]'); }
+  function addRow(data) {
+    seq++;
+    var r = { id: "v" + seq, name: "", cls: "normal", years: "2", exp: "", island: false, plan: "", curEnd: "", newStart: "" };
+    if (data) for (var k in data) if (Object.prototype.hasOwnProperty.call(r, k) && k !== "id") r[k] = data[k];
+    rows.push(r);
+    var wrap = document.createElement("div");
+    wrap.innerHTML = rowHtml(r, rows.length);
+    var el = wrap.firstChild;
+    vbox.appendChild(el);
+    var fs = el.querySelectorAll("[data-f]");
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i].getAttribute("data-f");
+      if (fs[i].type === "checkbox") fs[i].checked = !!r[f]; else fs[i].value = r[f];
+    }
+    if (r.plan || r.curEnd || r.newStart || r.island) el.querySelector("details").open = true;
+    renumber();
+  }
+  function renumber() {
+    var els = vbox.querySelectorAll(".veh");
+    for (var i = 0; i < els.length; i++) {
+      els[i].querySelector("h3").textContent = (i + 1) + "台目";
+      els[i].querySelector(".del").setAttribute("aria-label", (i + 1) + "台目を削除");
+      els[i].querySelector(".del").hidden = els.length === 1;
+    }
+    $("addVehicle").disabled = els.length >= MAX_ROWS;
+  }
+  function rowById(id) { for (var i = 0; i < rows.length; i++) if (rows[i].id === id) return rows[i]; return null; }
+
+  vbox.addEventListener("input", onChange);
+  vbox.addEventListener("change", onChange);
+  vbox.addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-act="del"]') : null;
+    if (!b) return;
+    var el = b.closest(".veh"), id = el.getAttribute("data-id");
+    if (rows.length <= 1) return;
+    rows = rows.filter(function (r) { return r.id !== id; });
+    vbox.removeChild(el);
+    renumber();
+    render();
+  });
+  function onChange(ev) {
+    var t = ev.target, f = t.getAttribute && t.getAttribute("data-f");
+    if (!f) return;
+    var r = rowById(t.closest(".veh").getAttribute("data-id"));
+    if (!r) return;
+    r[f] = t.type === "checkbox" ? t.checked : t.value;
+    render();
+  }
+  $("addVehicle").addEventListener("click", function () {
+    addRow();
+    render();
+    var last = vbox.lastChild;
+    var inp = last && last.querySelector("input");
+    if (inp && inp.focus) inp.focus();
+  });
+  baseIn.addEventListener("input", render);
+  baseIn.addEventListener("change", render);
+
+  /* ---------- 結果の表示 ---------- */
+  function label(r) {
+    return (r.cls === "kei" ? "軽自動車" : "普通車・小型車") + "・" + r.years + "年" + (r.island ? "・離島" : "");
+  }
+  function checkBox(title, body, bad) {
+    return '<div class="check' + (bad ? " bad" : "") + '"><p class="t">' + title + "</p><p>" + body + "</p></div>";
+  }
+  function dateCell(k, v, s, strong) {
+    return "<div><span class=\"k\">" + k + '</span><span class="v">' + v + "</span>" + (s ? '<span class="s' + (strong ? " strongtxt" : "") + '">' + s + "</span>" : "") + "</div>";
+  }
+  function jibaiPhrase(j) {
+    var m = j.months, b = j.base;
+    if (m <= b) return m + "か月で足ります";
+    if (m === b + 1) return m + "か月必要です（" + b + "か月では次回の満了日の翌日まで届きません）";
+    return m + "か月必要です（始期が満了日より早く、月数が増えています）";
+  }
+
+  function itemHtml(r, n, baseIso) {
+    var tier = r.status === "expired" ? "tier-over" : (r.status === "window" ? "tier-ok" : "");
+    var stText = { expired: "期限切れ", window: "受検期間中", before: "受検期間前", done: "受検済み" }[r.status];
+    var title = esc(r.name || "車" + n);
+    var h = '<article class="item ' + tier + '"><div class="item-h"><h4>' + title + "<small>" + label(r) + '</small></h4><div class="badges"><span class="badge st">' + stText + "</span>" +
+      (r.busy ? '<span class="badge busy">3月は混雑</span>' : "") + "</div></div>";
+    var main;
+    if (r.status === "expired") main = "満了日を" + (-r.remain) + "日過ぎています";
+    else if (r.status === "window") main = r.remain === 0 ? "今日が満了日です" : "満了まで残り" + r.remain + "日";
+    else if (r.status === "before") main = "満了まで残り" + r.remain + "日（受検期間まであと" + r.daysToStart + "日）";
+    else main = "受検済み：次回の満了日まで残り" + r.remain + "日";
+    h += '<p class="main-line">' + main + "</p>";
+
+    var cells = dateCell("車検の満了日（法令上）", fd(r.exp), r.expClosed ? WD[C.weekday(r.exp)] + "曜（休業日）" : "");
+    if (r.expClosed) cells += dateCell("実質的な最終受検日の目安", fd(r.practicalLast), "窓口が開いている直前の日", true);
+    var wsNote = "";
+    if (r.wsOpen !== r.ws) wsNote = "休業日のため、実際に受けられるのは" + md(r.wsOpen) + "(" + WD[C.weekday(r.wsOpen)] + ")以降";
+    cells += dateCell("受検期間の開始日（" + r.windowMonths + "か月前）", fd(r.ws), (r.wsConfirm ? "要確認（普通車）" : (r.wsRounded ? "その日がない月のため月末" : "")) + (wsNote ? (r.wsConfirm || r.wsRounded ? "。" : "") + wsNote : ""));
+    if (r.plan) {
+      var kindTxt = { window: "期間内", early: "早すぎ", late: "期限切れ後" }[r.plan.kind];
+      cells += dateCell(r.status === "done" ? "受検日（記録日とみなす）" : "受検予定日", fd(r.plan.date), kindTxt + (r.plan.closed ? "・休業日" : ""));
+      cells += dateCell("次回の満了日", fd(r.plan.next), r.plan.kind === "early" ? "期間内より" + r.plan.lost + "日短い" : (r.plan.kind === "late" ? "受検日から数えます" : "満了日の翌日から数えます"));
+    } else if (r.nextIfToday) {
+      cells += dateCell("次回の満了日（基準日に受けた場合）", fd(r.nextIfToday), "満了後は受検日から数えます");
+    } else {
+      cells += dateCell("次回の満了日（期間内に受けた場合）", fd(r.nextIfWindow), "満了日の翌日から数えた場合");
+    }
+    h += '<div class="dates">' + cells + "</div>";
+
+    if (r.wsConfirm) {
+      h += checkBox("要確認：普通車・小型車の月末満了",
+        "受検期間の開始日は、計算上 " + fd(r.ws) + " です。軽自動車は軽自動車検査協会のFAQに同じ日付が載っていますが、普通車・小型車で同じ扱いかは公式に明記が見つかっていません。確実に受けられるのは翌日以降の " + fd(r.wsSafe) + " です。自動車技術総合機構・運輸支局で確認してください。");
+    }
+    if (r.expClosed) {
+      h += checkBox("満了日は" + WD[C.weekday(r.exp)] + "曜（休業日）です",
+        "満了日が休業日のとき、有効期間が前後に動くという公式の記載は見つかっていません。法令上の満了日は " + fd(r.exp) + " です。窓口が開いている最後の日は " + fd(r.practicalLast) + "（実質的な目安）なので、この日までに受けると安全です。満了日を過ぎると運行できません。運輸支局・軽自動車検査協会にも確認してください。");
+    }
+    if (r.plan) {
+      var p = r.plan, s = "";
+      if (p.kind === "window") s = "期間内の受検です。次の有効期間は満了日の翌日から数えるので、短くなりません。";
+      else if (p.kind === "early") s = "受検期間より前の受検です。受検日から数えるため、期間内に受けるより " + p.lost + "日 短くなります。";
+      else s = "満了日を過ぎてからの受検です。受検日から数えます。" + (p.offFrom ? fd(p.offFrom) + "〜" + fd(p.offTo) + " は車検が切れた状態で、運行できません。" : "");
+      h += '<div class="sec"><h5>受検予定日に受けた場合</h5><p>' + s + "</p></div>";
+      if (p.closed) h += checkBox("受検予定日は" + WD[C.weekday(p.date)] + "曜（休業日）です", "検査は窓口が開いている日に受けます。受検予定日を見直してください。");
+      if (p.confirm29) h += checkBox("要確認：次回の満了日が2月29日になる計算です",
+        "民法の期間の数え方どおりに計算すると " + fd(p.next) + " になります。実際の記録で2月29日になる公式の例は見つかっていません。安全側に見るなら " + fd(p.safe28) + " です。運輸支局・軽自動車検査協会で確認してください。");
+    }
+    if (r.next29) h += checkBox("要確認：次回の満了日が2月29日になる計算です",
+      "民法の期間の数え方どおりに計算すると " + fd(r.next29.next) + " になります。実際の記録で2月29日になる公式の例は見つかっていません。安全側に見るなら " + fd(r.next29.safe28) + " です。運輸支局・軽自動車検査協会で確認してください。");
+    if (r.jibai) {
+      var j = r.jibai;
+      h += '<div class="sec"><h5>自賠責（始期 ' + ft(j.start) + " から数えた場合）</h5><p class=\"big\">" + jibaiPhrase(j) + "</p><p>保険期間の末日は " + fd(j.end) + "。次回の満了日 " + fd(j.nextExp) + " の翌日以降まで続く必要があります。</p></div>";
+      if (j.currentWarn) h += checkBox("いまの自賠責が満了日の翌日まで届いていません",
+        "いまの自賠責の末日は " + fd(j.curEnd) + "（満了日 " + fd(r.exp) + " 以前）です。自賠責は末日の午前12時に終わるため、車検の満了日より1日以上多くかける必要があります（軽自動車検査協会の案内）。保険会社に確認してください。");
+      if (j.askInsurer) h += checkBox("保険会社に確認してください",
+        "必要な月数（" + j.months + "か月）が、保険会社が引き受ける上限の目安（" + j.capMonths + "か月）を超えます。引き受けられるかは保険会社の判断です。");
+    }
+    if (r.warns.indexOf("curBeforePlan") >= 0) h += checkBox("いまの自賠責が受検予定日より前に終わります", "受検のときに自賠責が切れていると、検査を受けられません。先に加入してください。");
+    if (r.warns.indexOf("baseClosed") >= 0) h += checkBox("基準日は休業日です", "基準日の " + fd(baseIso) + " は窓口が閉まっているため、この日は受検できません。");
+    if (r.penalty) {
+      h += '<div class="check bad"><p class="t">満了日を過ぎています：運行できません</p><ul>' +
+        "<li>無車検運行：" + C.PENALTY.noInspection.text + "・違反点数" + C.PENALTY.noInspection.points + "点。</li>" +
+        "<li>自賠責も切れている場合の無保険運行：" + C.PENALTY.noInsurance.text + "・違反点数" + C.PENALTY.noInsurance.points + "点。</li>" +
+        "<li>" + C.PENALTY.note + "</li>" +
+        "<li>検査場へは積載車で運ぶか、市区町村で臨時運行許可（仮ナンバー）を受けます。自賠責が切れている場合は、先に加入が必要です。</li>" +
+        "<li>" + C.RINJI_NOTE + "</li></ul></div>";
+    }
+    if (r.busy) h += checkBox("3月は車検が集中します", "国土交通省の資料では、3月の車検は約389万台で、月平均の約281万台を大きく上回ります（2019〜2023年の平均）。予約は早めにとりましょう。");
+    if (r.holiday.provisional) h += '<p class="hint">2028年の祝日は公表前のため、設定値で計算しています（土日・年末年始は確定）。</p>';
+    if (r.holiday.missing) h += '<p class="hint">この年の祝日表は入れていないため、休業日は土日と年末年始だけで判断しています。</p>';
+    return h + "</article>";
+  }
+
+  function copyLines(all, baseIso) {
+    var out = ["車検期限 複数台一括計算（基準日 " + ft(baseIso) + "）"];
+    all.rows.forEach(function (r, i) {
+      var t = [(r.name || "車" + (r.index + 1)) + "（" + label(r) + "）", "満了日 " + ft(r.exp) + (r.expClosed ? "（休業日。実質目安 " + ft(r.practicalLast) + "）" : ""),
+        (r.status === "expired" ? "期限切れ（" + (-r.remain) + "日超過）" : "残り" + r.remain + "日"), "受検期間の開始日 " + ft(r.ws) + (r.wsConfirm ? "（普通車は要確認。翌日以降なら確実 " + ft(r.wsSafe) + "）" : "")];
+      t.push(r.plan ? "受検予定日 " + ft(r.plan.date) + " → 次回満了日 " + ft(r.plan.next) : (r.nextIfToday ? "基準日に受けた場合の次回満了日 " + ft(r.nextIfToday) : "期間内に受けた場合の次回満了日 " + ft(r.nextIfWindow)));
+      var n29 = r.plan ? (r.plan.confirm29 ? { next: r.plan.next, safe28: r.plan.safe28 } : null) : r.next29;
+      if (n29) t.push("要確認：次回満了日が2月29日になる計算（安全側は " + ft(n29.safe28) + "。運輸支局・軽自動車検査協会で確認）");
+      if (r.jibai) t.push("自賠責 " + jibaiPhrase(r.jibai).split("（")[0] + "（末日 " + ft(r.jibai.end) + "）");
+      out.push((i + 1) + ". " + t.join(" ／ "));
+    });
+    return out.join("\n");
+  }
+
+  var NOTICE = '<div class="notice"><p><strong>共通の注意</strong></p><ul>' +
+    "<li>休業日は土日・祝日・12月29日〜1月3日として計算しています。満了日が休業日でも期限が動くという公式の記載は見つかっていません。</li>" +
+    "<li>自賠責は、保険期間の末日が次回満了日の翌日以降になる月数で判定しています（「午前12時」の扱いは約款の文言どおりで、断定はしていません）。引き受けは保険会社に確認してください。</li>" +
+    "<li>車検の予約は、運輸支局等は自動車技術総合機構の予約システム（受検日の2週間前から）、軽自動車は軽自動車検査協会の案内に従います。</li>" +
+    "<li>受検日は記録日と同じ日として計算します。</li></ul></div>";
+
+  function showErrs() {
+    var nodes = vbox.querySelectorAll(".err");
+    for (var i = 0; i < nodes.length; i++) { nodes[i].hidden = true; nodes[i].textContent = ""; }
+    var inv = vbox.querySelectorAll("[aria-invalid]");
+    for (var k = 0; k < inv.length; k++) inv[k].removeAttribute("aria-invalid");
+  }
+  function setErr(rowId, field, msg) {
+    var err = $(rowId + "-" + field + "-err"), inp = $(rowId + "-" + field);
+    if (err) { err.textContent = msg; err.hidden = false; }
+    if (inp) inp.setAttribute("aria-invalid", "true");
+    var det = $(rowId + "-more");
+    if (det && (field === "plan" || field === "curEnd" || field === "newStart")) det.open = true;
+  }
+
+  var firstOpened = false;
+  function render() {
+    showErrs();
+    var baseIso = baseIn.value || "";
+    var vehicles = rows.map(function (r) { return { name: r.name, cls: r.cls, years: r.years, exp: r.exp, island: r.island, plan: r.plan, curEnd: r.curEnd, newStart: r.newStart }; });
+    var all = C.analyzeAll(vehicles, baseIso);
+    if (!all.ok) {
+      baseErr.textContent = all.error + all.fix; baseErr.hidden = false; baseIn.setAttribute("aria-invalid", "true");
+      results.innerHTML = '<p class="empty">基準日を入れると、結果が出ます。</p>';
+      copyBtn.disabled = true; copyText = ""; save(); return;
+    }
+    baseErr.hidden = true; baseErr.textContent = ""; baseIn.removeAttribute("aria-invalid");
+    all.errors.forEach(function (e) { setErr(rows[e.index].id, e.field, e.error + e.fix); });
+    if (!all.rows.length) {
+      results.innerHTML = '<p class="empty">満了日を入れると、ここに結果が出ます。</p>';
+      copyBtn.disabled = true; copyText = ""; save(); return;
+    }
+    var exp = all.rows.filter(function (r) { return r.status === "expired"; }).length;
+    var html = '<p class="summary-line">基準日 ' + fd(baseIso) + " 時点。" + all.rows.length + "台" + (exp ? "のうち、<strong>" + exp + "台が期限切れ</strong>です。" : "を、残り日数の少ない順に並べています。") +
+      (all.rows.some(function (r) { return !r.jibai; }) ? " 詳しく入力で「いまの自賠責の末日」を入れると、24か月か25か月かも判定します。" : "") + "</p>";
+    all.rows.forEach(function (r, i) { html += itemHtml(r, r.index + 1, baseIso); });
+    html += NOTICE;
+    results.innerHTML = html;
+    copyText = copyLines(all, baseIso);
+    copyBtn.disabled = false;
+    save();
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = copyText;
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  /* ---------- 小計算 ---------- */
+  var firstDate = $("firstDate"), firstYears = $("firstYears"), firstOut = $("firstOut"), firstErr = $("firstDate-err");
+  function renderFirst() {
+    var p = C.parseDate(firstDate.value);
+    firstErr.hidden = true; firstDate.removeAttribute("aria-invalid");
+    if (p.empty) { firstOut.textContent = "交付日を入れると、初回の満了日が出ます。"; return; }
+    if (!p.ok) { firstErr.textContent = p.error + p.fix; firstErr.hidden = false; firstDate.setAttribute("aria-invalid", "true"); firstOut.textContent = "交付日を確かめてください。"; return; }
+    var y = +firstYears.value, end = C.firstCert(p.iso, y);
+    var ws = C.addMonths(end, -2).date;
+    firstOut.innerHTML = "初回の満了日は <strong>" + fd(end) + "</strong>（" + y + "年）。受検期間の開始日は計算上 " + fd(ws) + " です。実際の満了日は、車検証や車検証閲覧アプリで確認してください。";
+  }
+  firstDate.addEventListener("input", renderFirst);
+  firstYears.addEventListener("change", renderFirst);
+
+  var rinjiEnd = $("rinjiEnd"), rinjiOut = $("rinjiOut"), rinjiErr = $("rinjiEnd-err");
+  function renderRinji() {
+    var r = C.rinji(rinjiEnd.value);
+    rinjiErr.hidden = true; rinjiEnd.removeAttribute("aria-invalid");
+    if (r.empty) { rinjiOut.textContent = "有効期間の末日を入れると、返納期限が出ます。"; return; }
+    if (!r.ok) { rinjiErr.textContent = r.error + r.fix; rinjiErr.hidden = false; rinjiEnd.setAttribute("aria-invalid", "true"); rinjiOut.textContent = "末日を確かめてください。"; return; }
+    var h = "返納期限は、数え方で2通りあります。早い方の <strong>" + fd(r.strong) + "</strong> までに返すのが安全です。<br>初日を数える場合：" + fd(r.incl) + "／数えない場合：" + fd(r.excl);
+    if (r.closedIncl || r.closedExcl) h += '<br><span class="hint">どちらかが市区町村の閉庁日（土日祝）に当たります。閉庁日に当たる場合の扱いは、許可を受けた市区町村に確認してください。</span>';
+    h += '<br><span class="hint">' + esc(C.RINJI_NOTE) + "</span>";
+    rinjiOut.innerHTML = h;
+  }
+  rinjiEnd.addEventListener("input", renderRinji);
+
+  /* ---------- 保存と初期化 ---------- */
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ rows: rows.map(function (r) { var o = {}; for (var k in r) if (k !== "id") o[k] = r[k]; return o; }) })); } catch (e) {}
+  }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (v && v.rows && v.rows.length) { v.rows.slice(0, MAX_ROWS).forEach(function (r) { addRow(r); }); return true; }
+    } catch (e) {}
+    return false;
+  }
+  baseIn.value = todayIso();
+  if (!load()) addRow();
+  render();
+})();
+</script>
+</body>
+</html>
