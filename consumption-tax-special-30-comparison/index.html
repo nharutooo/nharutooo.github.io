@@ -139,6 +139,11 @@
   .info p { margin: 4px 0; }
   .tag { display: inline-block; font-size: 13px; font-weight: 700; padding: 0 8px; border-radius: 6px; margin-right: 6px; line-height: 1.7; vertical-align: 1px; }
   .t-warn { background: var(--mid-bg); color: var(--mid); }
+  .grid2.grid3 { grid-template-columns: 1fr 1fr 1fr; }
+  .confirm { border: 1px solid var(--mid); border-left-width: 5px; border-radius: 10px; padding: 10px 14px; margin: 12px 0; background: var(--mid-bg); font-size: 15px; line-height: 1.7; }
+  .confirm h3 { font-size: 16px; margin: 0 0 4px; }
+  .confirm p { margin: 4px 0; }
+  .confirm .where { font-size: 14px; }
   .t-info { background: var(--none-bg); color: var(--none); }
   .t-ng { background: var(--err-bg); color: var(--err); }
   .t-ok { background: var(--good-bg); color: var(--good); }
@@ -174,6 +179,7 @@
     .v-main { font-size: 26px; }
     .srow-bot { grid-template-columns: 1fr; }
     .grid2.top2 { grid-template-columns: 1fr; }
+    .grid2.grid3 { grid-template-columns: 1fr; }
   }
 </style>
 <!-- structured-data:start -->
@@ -198,6 +204,14 @@
   {
    "@type": "FAQPage",
    "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "飲食料品の消費税率が1％になると、計算はどう変わりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "2027年4月1日から2029年3月31日までの飲食料品の譲渡は税率1％です。簡易課税では、国税庁Ｑ＆Ａ（問3-6・3-7）により、1％の売上の税額と同額を仕入税額として控除し、そのほかの売上にだけみなし仕入率をかけます。本則課税では、1％の売上は税込×100/101×0.78％、仕入れは税込×0.78/101で計算します。3割特例で1％の売上がある場合の計算式は未確認で、要確認です（理由：国税庁Ｑ＆Ａは「２割特例・３割特例を適用する場合も同様」とだけ書いていて、式の詳細が確認できていないため。確認先：国税庁Ｑ＆Ａ・税務署）。このツールは仮に簡易課税と同じ式で計算し、結果の近くに「要確認」と出します。1％の売上の返還等の扱いも未確認で、要確認です。"
+     }
+    },
     {
      "@type": "Question",
      "name": "2割特例が終わったら、消費税はいくら増えますか？",
@@ -246,7 +260,7 @@
 
   <div class="notice" role="note">
     <p><b>対象：</b>個人事業主（インボイス登録事業者）の2027年分〜の試算です。法人は対象外です。</p>
-    <p><b>飲食料品1％特例：</b><span class="nw">2026年12月13日</span>時点で成立していないため、計算に含めていません。</p>
+    <p><b>飲食料品の1％：</b><span class="nw">2027年4月1日〜2029年3月31日</span>の飲食料品は税率1％（成立済み）。売上・仕入れの税率欄で「1％」を選べます。</p>
     <p><b>結果は目安：</b>最終判断は税務署・税理士に確認してください。</p>
   </div>
 
@@ -277,6 +291,7 @@
       <label><input type="radio" name="incl" id="incl-yes" value="yes"><span>税込で入れる</span></label>
     </fieldset>
     <div id="sales-rows"></div>
+    <p class="hint" id="one-hint" style="margin:8px 0 10px">飲食料品は、<span class="nw">2027年4月1日〜2029年3月31日</span>に売った分だけ税率「1％」の行に分けて入れます（それ以外の期間は8％）。</p>
     <button type="button" class="btn-add" id="add-row">＋ 業種・税率を追加する</button>
     <fieldset id="unsorted-box" hidden style="margin-top:12px">
       <legend>「未区分」の売上は、どの業種の売上ですか？（あてはまるものすべて）</legend>
@@ -319,7 +334,7 @@
         <div class="field"><label for="ret-cat">業種</label><select id="ret-cat"></select></div>
         <div class="srow-bot">
           <div class="grid2" style="gap:0 8px;grid-column:1 / -1">
-            <div class="field"><label for="ret-rate">税率</label><select id="ret-rate"><option value="std">10％</option><option value="red">8％</option></select></div>
+            <div class="field"><label for="ret-rate">税率</label><select id="ret-rate"><option value="std">10％</option><option value="red">8％</option><option value="one">1％（飲食料品）</option></select></div>
             <div class="field"><label for="ret-amt">金額（円）</label><input id="ret-amt" type="text" inputmode="numeric" autocomplete="off"></div>
           </div>
         </div>
@@ -347,7 +362,7 @@
     <h2>使い方</h2>
     <ol>
       <li>「いつの年分？」を選び、基準期間（前々年）の課税売上高を入れます。</li>
-      <li>売上を業種ごとに入れます。税込・税抜は切り替えられます。業種が分からないときは「第5種」（サービス業など）から始めてください。</li>
+      <li>売上を業種ごとに入れます。税込・税抜は切り替えられます。業種が分からないときは「第5種」（サービス業など）から始めてください。飲食料品を売っている人は、<span class="nw">2027年4月1日〜2029年3月31日</span>の売上だけ税率「1％」の行に分けて入れます（2027年1〜3月は8％）。</li>
       <li>本則課税も比べたいときは、課税仕入れ（消費税のかかる経費）を税込で入れます。</li>
       <li>3つの方式の納付額、いちばん少ない方式、毎月の取り分け額、簡易課税の届出期限が自動で出ます。「例：売上600万円のデザイナー」を押すと入力例が入ります。</li>
     </ol>
@@ -360,13 +375,14 @@
       <li><b>簡易課税</b>：売上税額に業種ごとのみなし仕入率（第1種90％〜第6種40％）をかけた額を控除します。基準期間の課税売上高が5,000万円以下で、届出が必要です。1つの業種が売上の75％以上なら、その率を全体に使えます。</li>
       <li><b>本則課税</b>：実際の課税仕入れの税額を控除します。免税事業者などからの仕入れは、経過措置で2027年分は70％、2028年10月から50％、2030年10月から30％、2031年10月から0％だけ控除できます。税込1万円未満の取引は、少額特例で2029年9月30日まで全額控除できます。</li>
     </ul>
+    <p><b>飲食料品の1％（2027年4月1日〜2029年3月31日）</b>：売上税額は税込×100/101に0.78％（国税分）をかけて出します。仕入税額は税込×0.78/101です。簡易課税では、国税庁Ｑ＆Ａ（問3-6・3-7）により、1％の売上の税額と同額を仕入税額として控除し（納付は0円）、そのほかの売上にだけみなし仕入率をかけ、75％ルールの判定では1％の売上を除きます。<span class="tag t-warn">要確認</span>3割特例の1％の売上の計算式は未確認です。国税庁Ｑ＆Ａは「２割特例・３割特例を適用する場合も同様」とだけ書いていて、式の詳細は確認できていません（確認先：国税庁Ｑ＆Ａ・税務署）。このツールは仮に簡易課税と同じ式（1％の売上の税額と同額を控除し、そのほかの売上に70％）で計算しています。<span class="tag t-warn">要確認</span>1％の売上の返還等の扱い（同額控除を返還等との差し引きで読み、0円未満にしない）も、個別の記載を確認できていません。</p>
     <p>計算例（税抜売上600万円・第5種）：売上税額は468,000円。3割特例の控除は327,600円なので差引140,400円、地方消費税39,600円で合計180,000円。簡易課税は控除234,000円（50％）で、234,000円＋66,000円＝300,000円です。</p>
 
     <h2>注意点</h2>
     <ul>
       <li>この結果は目安です。申告は国税庁の様式・手引きと税務署・税理士の案内を優先してください。</li>
       <li>非課税売上（住宅家賃・利息など）が大きい人の課税売上割合95％未満の計算、課税売上高5億円超、売上の貸倒れ、仕入の返還等、積上げ計算には対応していません。</li>
-      <li>飲食料品の消費税率を1％にする特例は、<span class="nw">2026年12月13日</span>時点で成立していないと確認できたため、計算に含めていません。</li>
+      <li>飲食料品の消費税率は、<span class="nw">2027年4月1日〜2029年3月31日</span>の譲渡だけ1％です（国税庁Ｑ＆Ａ・通達が出ています）。この期間の飲食料品の売上・仕入れは税率「1％」の欄に入れてください。2027年1〜3月と2029年4月以降は8％です。3割特例で1％の売上がある場合の計算式は未確認（要確認）のため、結果の近くに「要確認」を出しています。1％の売上の返還等の扱いも未確認です。</li>
       <li>3割特例の条文番号と専用の確定申告の手引きは、作成時点で確認できていません。計算順序は2割特例の手引き（控除率80％）を70％に置き換えたものです。</li>
       <li>簡易課税の届出期限（原則は前年12月31日）は休日でも延びないと一般に解されていますが、国税庁の明示資料は確認できていません。余裕をもって提出してください。</li>
       <li>主な出典：国税庁「令和8年度税制改正特集」、インボイスQ&amp;A（問111・113・115-2・117-3）、タックスアンサー No.6501・6505・6601・6609、「2割特例用 確定申告の手引き」、「登録をやめようとするときは」。</li>
@@ -374,6 +390,8 @@
     </ul>
 
     <h2>よくある質問</h2>
+    <h3>飲食料品の消費税率が1％になると、計算はどう変わりますか？</h3>
+    <p>2027年4月1日から2029年3月31日までの飲食料品の譲渡は税率1％です。簡易課税では、国税庁Ｑ＆Ａ（問3-6・3-7）により、1％の売上の税額と同額を仕入税額として控除し、そのほかの売上にだけみなし仕入率をかけます。本則課税では、1％の売上は税込×100/101×0.78％、仕入れは税込×0.78/101で計算します。3割特例で1％の売上がある場合の計算式は未確認で、要確認です（理由：国税庁Ｑ＆Ａは「２割特例・３割特例を適用する場合も同様」とだけ書いていて、式の詳細が確認できていないため。確認先：国税庁Ｑ＆Ａ・税務署）。このツールは仮に簡易課税と同じ式で計算し、結果の近くに「要確認」と出します。1％の売上の返還等の扱いも未確認で、要確認です。</p>
     <h3>2割特例が終わったら、消費税はいくら増えますか？</h3>
     <p>2割特例は個人の場合2026年分で終わります。たとえば税抜売上600万円（売上税額468,000円）の人は、2割特例で120,000円、3割特例で180,000円です。2027年分・2028年分は3割特例で、年に6万円ほど増える計算です。業種や仕入によっては簡易課税のほうが少なくなります。</p>
     <h3>3割特例と簡易課税はどちらが得ですか？</h3>
@@ -403,6 +421,9 @@
     <ul>
       <li><a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/index.htm" rel="noopener" target="_blank">令和８年度税制改正特集</a></li>
       <li><a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice-review/pdf/0026004-099-01-1.pdf" rel="noopener" target="_blank">国税庁リーフレット 3割特例の創設（PDF）</a></li>
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm" rel="noopener" target="_blank">国税庁 飲食料品に係る2年間の消費税率引下げについて</a></li>
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026008-127_qa.pdf" rel="noopener" target="_blank">国税庁 消費税率引下げに関するＱ＆Ａ（PDF）</a></li>
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/pdf/0026011-135-01.pdf" rel="noopener" target="_blank">国税庁 令和9年4月1日以後の飲食料品の譲渡に適用される消費税率等に関する取扱いについて（通達・PDF）</a></li>
       <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6505.htm" rel="noopener" target="_blank">No.6505 簡易課税制度</a></li>
       <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6501.htm" rel="noopener" target="_blank">国税庁 No.6501 納税義務の免除</a></li>
     </ul>
@@ -444,6 +465,9 @@ var Calc = (function () {
   };
   var KANI_BLOCK = { f6: 1, f7: 1, f8: 1 };
   var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  /* 飲食料品の税率1％：2027-04-01〜2029-03-31（消費税・支援金法2条1項、国税庁Q&A問1-1） */
+  var ONE_START = "2027-04-01", ONE_END = "2029-03-31";
+  var RATES = { std: 1, red: 1, one: 1 };
 
   function B(x) { return BigInt(x); }
   /** 切り捨ての a×b÷c（0以上の整数。桁があふれないよう BigInt で計算） */
@@ -480,6 +504,12 @@ var Calc = (function () {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
     var ms = msOf(s);
     return iso(ms) === s;
+  }
+  /** 飲食料品を譲渡（引渡し）した日の適用税率：2027-04-01〜2029-03-31だけ "one"（1％）、それ以外は "red"（軽減8％） */
+  function foodRateOn(dateStr) {
+    var d = String(dateStr == null ? "" : dateStr).trim();
+    if (!validDate(d)) return null;
+    return d >= ONE_START && d <= ONE_END ? "one" : "red";
   }
   /** 土日なら次の月曜まで進める（国税通則法10条2項。3/31・8/31 のあたりに祝日はない） */
   function rollWeekend(y, m, d) {
@@ -550,6 +580,20 @@ var Calc = (function () {
     return r;
   }
 
+  /** 行の税率を決める。rate は "std"（10％）・"red"（軽減8％）・"one"（1％）。
+   *  rate:"food" と date（譲渡日 YYYY-MM-DD）を渡すと、その日の飲食料品の税率（8％か1％）に決める */
+  function resolveRate(row, year) {
+    var r = row.rate;
+    if (r === "food") {
+      var fr = foodRateOn(row.date);
+      if (!fr) return err("飲食料品の譲渡日が日付として読み取れません。", "2027-04-01 のように「年-月-日」で入力してください。");
+      r = fr;
+    }
+    if (!RATES[r]) return err("税率の指定が正しくありません。", "標準10％・軽減8％・1％（飲食料品）から選んでください。");
+    if (r === "one" && year > 2029) return err("税率1％（飲食料品）は2029年3月31日までの譲渡・仕入れだけです。", year + "年分には1％の取引はありません。8％（軽減）に直してください。");
+    return { ok: true, rate: r };
+  }
+
   /* ---------- 入力を読む ---------- */
   function buildCtx(input) {
     input = input || {};
@@ -558,7 +602,7 @@ var Calc = (function () {
     var bs = parseAmount(input.baseSales, "基準期間の課税売上高", "baseSales");
     if (bs.ok === false) return bs;
 
-    var sales = [], needUnsorted = false, i, row, a;
+    var sales = [], needUnsorted = false, i, row, a, rt;
     var list = input.sales || [];
     for (i = 0; i < list.length; i++) {
       row = list[i] || {};
@@ -566,9 +610,10 @@ var Calc = (function () {
       if (a.ok === false) return a;
       if (a.empty) continue;
       if (row.cat !== "unsorted" && !RATE[row.cat]) return err("業種の指定が正しくありません。", "第1種〜第6種、または未区分から選んでください。", row.id || "sales:" + i);
-      if (row.rate !== "std" && row.rate !== "red") return err("税率の指定が正しくありません。", "標準10％か軽減8％から選んでください。", row.id || "sales:" + i);
-      if (row.cat === "unsorted") needUnsorted = true;
-      sales.push({ cat: String(row.cat), rate: row.rate, amount: a.value });
+      rt = resolveRate(row, year);
+      if (rt.ok === false) { rt.field = row.id || "sales:" + i; return rt; }
+      if (row.cat === "unsorted" && rt.rate !== "one") needUnsorted = true;
+      sales.push({ cat: String(row.cat), rate: rt.rate, amount: a.value });
     }
     var returns = [];
     list = input.returns || [];
@@ -578,9 +623,10 @@ var Calc = (function () {
       if (a.ok === false) return a;
       if (a.empty) continue;
       if (row.cat !== "unsorted" && !RATE[row.cat]) return err("業種の指定が正しくありません。", "第1種〜第6種、または未区分から選んでください。", row.id || "returns:" + i);
-      if (row.rate !== "std" && row.rate !== "red") return err("税率の指定が正しくありません。", "標準10％か軽減8％から選んでください。", row.id || "returns:" + i);
-      if (row.cat === "unsorted") needUnsorted = true;
-      returns.push({ cat: String(row.cat), rate: row.rate, amount: a.value });
+      rt = resolveRate(row, year);
+      if (rt.ok === false) { rt.field = row.id || "returns:" + i; return rt; }
+      if (row.cat === "unsorted" && rt.rate !== "one") needUnsorted = true;
+      returns.push({ cat: String(row.cat), rate: rt.rate, amount: a.value });
     }
     var purchases = [];
     list = input.purchases || [];
@@ -590,10 +636,12 @@ var Calc = (function () {
       if (a.ok === false) return a;
       if (a.empty) continue;
       if (row.kind !== "invoice" && row.kind !== "small" && row.kind !== "exempt") return err("仕入の種別が正しくありません。", "インボイスあり・少額特例・免税事業者等から選んでください。", row.id || "purchases:" + i);
-      if (row.rate !== "std" && row.rate !== "red") return err("税率の指定が正しくありません。", "標準10％か軽減8％から選んでください。", row.id || "purchases:" + i);
+      rt = resolveRate(row, year);
+      if (rt.ok === false) { rt.field = row.id || "purchases:" + i; return rt; }
       var term = row.term == null || row.term === "" ? "a" : row.term;
       if (term !== "a" && term !== "b") return err("仕入の期間が正しくありません。", "1〜9月か10〜12月から選んでください。", row.id || "purchases:" + i);
-      purchases.push({ kind: row.kind, rate: row.rate, term: term, amount: a.value });
+      if (rt.rate === "one" && year === 2029 && term === "b") return err("税率1％（飲食料品）は2029年3月31日までなので、2029年10〜12月の仕入れには1％の取引はありません。", "8％（軽減）に直してください。", row.id || "purchases:" + i);
+      purchases.push({ kind: row.kind, rate: rt.rate, term: term, amount: a.value });
     }
     var cStar = null;
     if (needUnsorted) {
@@ -622,35 +670,44 @@ var Calc = (function () {
 
   /* ---------- 金額の計算（方式の可否は見ない） ---------- */
   function amounts(ctx) {
-    var sc = {}, ret = {}, tot = { std: 0n, red: 0n }, rtot = { std: 0n, red: 0n };
+    /* 金額は 1/599940 円単位の整数で持ち（599940＝110・108・101 の最小公倍数）、割り算は最後に1回だけ切り捨てる */
+    var U = 599940n;
+    var sc = {}, ret = {}, tot = { std: 0n, red: 0n, one: 0n }, rtot = { std: 0n, red: 0n, one: 0n };
     CATS.forEach(function (c) { sc[c] = { std: 0n, red: 0n }; ret[c] = { std: 0n, red: 0n }; });
     ctx.sales.forEach(function (r) {
-      var f = ctx.incl ? (r.rate === "std" ? 5400n : 5500n) : 5940n; /* 5940＝110と108の最小公倍数。1/5940円単位で正確に持つ */
+      var f = ctx.incl ? (r.rate === "std" ? 545400n : (r.rate === "red" ? 555500n : 594000n)) : U;
       var v = B(r.amount) * f;
-      sc[r.cat][r.rate] += v; tot[r.rate] += v;
+      tot[r.rate] += v;
+      if (r.rate !== "one") sc[r.cat][r.rate] += v; /* 1％の売上は業種区分に入れない（業種にかかわらず税額と同額を控除） */
     });
-    ctx.returns.forEach(function (r) { ret[r.cat][r.rate] += B(r.amount); rtot[r.rate] += B(r.amount); });
-    var base = { std: Number(tot.std / 5940000n) * 1000, red: Number(tot.red / 5940000n) * 1000 };
-    var tax = { std: mulDiv(base.std, 78, 1000), red: mulDiv(base.red, 624, 10000) };
-    var st = tax.std + tax.red;
-    var rt = mulDivB(rtot.std, 78, 1100) + mulDivB(rtot.red, 624, 10800);
+    ctx.returns.forEach(function (r) {
+      rtot[r.rate] += B(r.amount);
+      if (r.rate !== "one") ret[r.cat][r.rate] += B(r.amount);
+    });
+    var base = { std: Number(tot.std / (U * 1000n)) * 1000, red: Number(tot.red / (U * 1000n)) * 1000, one: Number(tot.one / (U * 1000n)) * 1000 };
+    var tax = { std: mulDiv(base.std, 78, 1000), red: mulDiv(base.red, 624, 10000), one: mulDiv(base.one, 78, 10000) };
+    var oneRt = mulDivB(rtot.one, 78, 10100);
+    var stO = tax.std + tax.red, st = stO + tax.one;
+    var rtO = mulDivB(rtot.std, 78, 1100) + mulDivB(rtot.red, 624, 10800), rt = rtO + oneRt;
     var catTax = {}, net = {}, denom = 0n, T = 0, kinds = [], clipped = false;
     CATS.forEach(function (c) {
-      var s = mulDivB(sc[c].std, 78, 5940000) + mulDivB(sc[c].red, 624, 59400000);
+      var s = mulDivB(sc[c].std, 78, 599940000) + mulDivB(sc[c].red, 624, 5999400000);
       var rr = mulDivB(ret[c].std, 78, 1100) + mulDivB(ret[c].red, 624, 10800);
       if (s - rr < 0) clipped = true;
       catTax[c] = Math.max(0, s - rr);
-      var n = sc[c].std + sc[c].red - ret[c].std * 5400n - ret[c].red * 5500n;
+      var n = sc[c].std + sc[c].red - ret[c].std * 545400n - ret[c].red * 555500n;
       net[c] = n > 0n ? n : 0n;
       denom += net[c];
       T += catTax[c];
       if (sc[c].std + sc[c].red > 0n) kinds.push(c);
     });
-    var netSalesTotal = Number((tot.std + tot.red) / 5940n);
-    /* 簡易課税の控除 */
+    var netSalesTotal = Number((tot.std + tot.red + tot.one) / U);
+    /* 1％売上の税額（返還等を引いた後）。簡易課税・3割特例では、この額と同額を仕入税額として控除する（国税庁Q&A問3-6） */
+    var oneNet = tax.one - oneRt, oneCredit = oneRt + Math.max(0, oneNet); /* 返還等税額＋同額控除（0未満にはしない） */
+    /* 簡易課税の控除（1％売上を除いた部分） */
     var kani;
-    if (st - rt <= 0 || T <= 0) {
-      kani = { credit: rt, rule: "none", pct: 0, fin: finish(st, rt) };
+    if (stO - rtO <= 0 || T <= 0) {
+      kani = { credit: rtO, rule: (tot.one > 0n || rtot.one > 0n) ? "oneOnly" : "none", pct: 0 };
     } else {
       var best = { rule: "principle", num: 0, cats: [] };
       CATS.forEach(function (c) { best.num += catTax[c] * RATE[c]; });
@@ -667,30 +724,35 @@ var Calc = (function () {
           });
         });
       }
-      var credit = mulDiv(st - rt, best.num, 100 * T) + rt;
-      kani = { credit: credit, rule: best.rule, cats: best.cats, pct: best.num / T, fin: finish(st, credit) };
+      kani = { credit: mulDiv(stO - rtO, best.num, 100 * T) + rtO, rule: best.rule, cats: best.cats, pct: best.num / T };
     }
-    return { st: st, rt: rt, base: base, tax: tax, kani: kani, clipped: clipped, netSalesTotal: netSalesTotal, kinds: kinds };
+    kani.credit += oneCredit;
+    kani.fin = finish(st, kani.credit);
+    kani.oneCredit = oneCredit;
+    /* 3割特例：1％売上は同額控除、そのほかは（売上税額−返還等税額）の70％ */
+    var sp = {};
+    [70, 80].forEach(function (pct) { sp[pct] = mulDiv(Math.max(0, stO - rtO), pct, 100) + rtO + oneCredit; });
+    return { st: st, rt: rt, stO: stO, rtO: rtO, base: base, tax: tax, oneTax: tax.one, oneRt: oneRt, oneNet: oneNet, hasOne: tot.one > 0n || rtot.one > 0n, sp: sp, kani: kani, clipped: clipped, netSalesTotal: netSalesTotal, kinds: kinds };
   }
 
   /** 本則課税：extraInv は分岐点の探索用に足す「インボイスあり・標準税率」の税込仕入 */
   function honsokuCalc(ctx, A, extraInv) {
-    var inv = { std: extraInv || 0, red: 0 }, groups = {}, invGross = extraInv || 0;
+    var inv = { std: extraInv || 0, red: 0, one: 0 }, groups = {}, invGross = extraInv || 0, invStd = extraInv || 0;
     ctx.purchases.forEach(function (p) {
       var asInv = p.kind === "invoice" || (p.kind === "small" && smallValid(ctx.year, p.term));
-      if (asInv) { inv[p.rate] += p.amount; invGross += p.amount; return; }
+      if (asInv) { inv[p.rate] += p.amount; invGross += p.amount; if (p.rate === "std") invStd += p.amount; return; }
       var ratio = purchaseRatio(ctx.year, p.term), key = ratio + "|" + p.rate;
       groups[key] = (groups[key] || 0) + p.amount;
     });
-    var invTax = mulDiv(inv.std, 78, 1100) + mulDiv(inv.red, 624, 10800);
+    var invTax = mulDiv(inv.std, 78, 1100) + mulDiv(inv.red, 624, 10800) + mulDiv(inv.one, 78, 10100);
     var non = 0;
     Object.keys(groups).forEach(function (k) {
       var parts = k.split("|"), ratio = Number(parts[0]);
-      non += parts[1] === "std" ? mulDiv(groups[k], 78 * ratio, 110000) : mulDiv(groups[k], 624 * ratio, 1080000);
+      non += parts[1] === "std" ? mulDiv(groups[k], 78 * ratio, 110000) : (parts[1] === "one" ? mulDiv(groups[k], 78 * ratio, 1010000) : mulDiv(groups[k], 624 * ratio, 1080000));
     });
     var credit = invTax + non + A.rt;
     var f = finish(A.st, credit);
-    f.credit = credit; f.invTax = invTax; f.nonInvTax = non; f.invGross = invGross;
+    f.credit = credit; f.invTax = invTax; f.nonInvTax = non; f.invGross = invGross; f.invStdGross = invStd;
     return f;
   }
 
@@ -729,7 +791,7 @@ var Calc = (function () {
       Object.keys(FLAGS).forEach(function (f) { if (flags[f]) r3.push(FLAGS[f] + "（3割特例は使えません）。"); });
       if (r3.length) status3 = "ng";
     }
-    if (status3 === "ok") methods.sanwari = pack("sanwari", ctx, "ok", [], specialDeduction(A.st, A.rt, 70), Math.floor(Math.max(0, A.st - A.rt) * 7 / 10) + A.rt);
+    if (status3 === "ok") methods.sanwari = pack("sanwari", ctx, "ok", [], finish(A.st, A.sp[70]), A.sp[70]);
     else methods.sanwari = pack("sanwari", ctx, status3, r3);
 
     /* 簡易課税 */
@@ -746,7 +808,7 @@ var Calc = (function () {
 
     /* 本則課税 */
     var H = honsokuCalc(ctx, A, 0);
-    methods.honsoku = pack("honsoku", ctx, "ok", [], H, H.credit, { detail: { inv: H.invTax, nonInv: H.nonInvTax }, nonApplication: ctx.kaniElected, nonApplicationDeadline: (year - 1) + "-12-31" });
+    methods.honsoku = pack("honsoku", ctx, "ok", [], H, H.credit, { detail: { inv: H.invTax, nonInv: H.nonInvTax }, nonApplication: ctx.kaniElected, nonApplicationDeadline: (year === 2027 && hasFoodRows(ctx)) ? "2027-12-31" : (year - 1) + "-12-31", nonApplicationFoodSpecial: year === 2027 && hasFoodRows(ctx) });
 
     var pb = pickBest(methods);
 
@@ -759,7 +821,7 @@ var Calc = (function () {
     else {
       var needed = methods[bk].credit - H.credit;
       var extra = Math.floor((needed * 1100 + 77) / 78);
-      var invTotal = H.invGross;
+      var invTotal = H.invStdGross; /* 分岐点は「インボイスありの標準税率10％」の税込仕入だけで数える（8％・1％は混ぜない） */
       var target = methods[bk].signed, lo = 0, hi = extra, guard = 0;
       while (honsokuCalc(ctx, A, hi).signed >= target && guard < 60) { hi = hi * 2 + 1000; guard++; }
       if (guard >= 60) breakeven = { status: "target", bestKey: bk, extraGross: extra, totalGross: invTotal + extra, belowTotal: null, belowPayment: null };
@@ -780,10 +842,16 @@ var Calc = (function () {
 
     var res = {
       ok: true, year: year, methods: methods, order: KEYS, best: pb.best, ties: pb.ties,
-      salesTax: { std: { base: A.base.std, tax: A.tax.std }, red: { base: A.base.red, tax: A.tax.red }, st: A.st },
+      salesTax: { std: { base: A.base.std, tax: A.tax.std }, red: { base: A.base.red, tax: A.tax.red }, one: { base: A.base.one, tax: A.tax.one }, st: A.st },
       returnTax: A.rt, breakeven: breakeven, deadlines: dl, notes: buildNotes(ctx, A)
     };
-    if (year <= 2028) res.outlook = outlook(ctx, A);
+    var onePur = ctx.purchases.some(function (p) { return p.rate === "one"; });
+    res.hasOne = A.hasOne || onePur;
+    res.confirm = confirmItems(ctx, A, methods, res.hasOne);
+    if (res.hasOne) {
+      /* 2029年は1〜3月だけ1％、4月以降は8％に戻る。時期の内訳が分からないので見込みは出さない */
+      res.outlookSkipped = "1％の売上・仕入れを入力しているため、2029年分の見込みは出していません（2029年は1〜3月だけ1％で、4月以降は8％に戻るため、時期の内訳が必要です）。";
+    } else if (year <= 2028) res.outlook = outlook(ctx, A);
     return res;
   }
 
@@ -818,10 +886,47 @@ var Calc = (function () {
     };
   }
 
+  /** 核心の未確認点（画面では断定せず「要確認」として理由と確認先を出す） */
+  function confirmItems(ctx, A, methods, hasOne) {
+    var c = [];
+    if (!hasOne) return c;
+    var src = "国税庁「飲食料品に係る２年間の消費税率引下げに関するＱ＆Ａ」問3-6・問3-7";
+    if (methods.sanwari && methods.sanwari.status === "ok") {
+      c.push({ key: "sanwari-one", method: "sanwari", level: "confirm",
+        title: "3割特例：1％の売上の計算式は未確認（要確認）",
+        text: "国税庁Ｑ＆Ａで1％の売上の扱いが示されているのは簡易課税（問3-6・3-7）です。3割特例については「２割特例・３割特例を適用する場合も同様」とだけ書かれていて、計算式の詳細は確認できていません。このツールは仮に簡易課税と同じ式（1％の売上の税額と同額を控除し、そのほかの売上税額（返還等を除く）に70％）で計算していますが、この式は未確認です。申告前に確認してください。",
+        where: "確認先：" + src + "の「（注）２割特例・３割特例を適用する場合も同様」／税務署・税理士" });
+    }
+    if (A.oneRt > 0 && ((methods.sanwari && methods.sanwari.status === "ok") || (methods.kani && methods.kani.status === "ok"))) {
+      c.push({ key: "one-return", method: "sanwari", level: "confirm",
+        title: "1％の売上の返還等：計算の読みは要確認",
+        text: "1％の売上の返還等（値引き・返品など）は、1％の売上税額と同額の控除を、返還等の税額との差し引き（純額）で読み、0円未満にしない形で計算しています（簡易課税・3割特例とも）。この扱いは、国税庁Ｑ＆Ａに個別の記載を確認できていないため、未確認です。",
+        where: "確認先：" + src + "／税務署・税理士" });
+    }
+    if (methods.kani && methods.kani.status === "ok") {
+      c.push({ key: "kani-one", method: "kani", level: "info",
+        title: "簡易課税：1％の売上は業種にかかわらず税額と同額を控除（国税庁Ｑ＆Ａで確認できた部分）",
+        text: "国税庁Ｑ＆Ａ問3-6のとおり、1％の売上は事業区分（みなし仕入率）に関係なく売上税額と同額を仕入税額として控除し、75％ルールの判定・計算からも除いています（問3-7）。1％の仕入れは簡易課税の計算に使いません。",
+        where: "出典：" + src });
+    }
+    c.push({ key: "honsoku-one", method: "honsoku", level: "info",
+      title: "本則課税：1％の売上・仕入れの税額",
+      text: "税込金額×100/101×0.78％で売上税額、税込金額×0.78/101で仕入税額を計算しています（Ｑ＆Ａ問2-3・問2-4の参考）。免税事業者等からの1％の仕入れは、同じ式に経過措置の割合（" + purchaseRatio(ctx.year, "a") + "％など）を掛けています。",
+      where: "出典：国税庁Ｑ＆Ａ問2-3" });
+    return c;
+  }
+
+  function hasFoodRows(ctx) { return ctx.sales.some(function (r) { return r.rate !== "std"; }) || ctx.purchases.some(function (p) { return p.rate !== "std"; }); }
+
   function buildNotes(ctx, A) {
     var n = [];
-    n.push({ level: "warn", text: "飲食料品の消費税率を1％にする特例は、2026年12月13日時点で成立していないと確認できたため、この計算に含めていません。成立した場合の扱い（3割特例・本則課税での計算方法を含む）は国税庁の案内で確認してください。" });
+    n.push({ level: "info", text: "飲食料品の消費税率は、2027年4月1日から2029年3月31日までの間に行う譲渡だけ1％（国0.78％・地方0.22％）です。法律は成立し、国税庁のＱ＆Ａと通達が出ています。この期間の飲食料品の売上・仕入れは、税率「1％」の欄に入れてください（2027年1〜3月と2029年4月以降は8％のままです）。" });
     n.push({ level: "warn", text: "3割特例の条文番号と専用の確定申告の手引きは、作成時点で確認できていません。計算順序は国税庁の2割特例の手引き（控除率80％）を70％に置き換えたものです。手引きが公表されたら端数の扱いが変わる可能性があります。" });
+    if (A.hasOne) {
+      n.push({ level: "warn", text: "1％の売上がある場合、簡易課税は、国税庁Ｑ＆Ａ問3-6・3-7により、1％の売上の税額と同額を仕入税額として控除し、そのほかの売上だけにみなし仕入率を掛け、75％ルールの判定では1％の売上を除きます。3割特例の1％の売上の式は確認できていません（Ｑ＆Ａは「３割特例を適用する場合も同様」とだけ記載）。このツールは仮に簡易課税と同じ式で計算しています。確認先：国税庁Ｑ＆Ａ・税務署。" });
+      if (ctx.year === 2027) n.push({ level: "info", text: "2028年の中間申告は、飲食料品の売上・仕入れを1％として計算した仮決算で行う特例があります（国税庁Ｑ＆Ａ問3-8）。上の中間申告の表は、この特例を使わない通常の計算です。" });
+    }
+    if (ctx.kaniElected && ctx.year === 2027 && hasFoodRows(ctx)) n.push({ level: "info", text: "飲食料品を譲渡していて簡易課税の届出済みの場合、2027年4月1日を含む2027年分の期間中に「簡易課税制度選択不適用届出書」（参考事項に「飲食料品特例」と記載）を出せば、2027年分から本則課税にでき、2年間の継続適用の縛りも適用されません（国税庁Ｑ＆Ａ問3-5）。" });
     n.push({ level: "info", text: "このツールで扱わないもの：非課税売上がある場合の課税売上割合95％未満の計算、課税売上高5億円超の場合、売上の貸倒れ、仕入の返還等、積上げ計算、法人の申告。" });
     n.push({ level: "info", text: "業種（事業区分）の当てはめは事実関係で変わります（例：デザインの成果物販売、ライターの原稿料）。最終判断は税務署・税理士に確認してください。" });
     if (A.clipped) n.push({ level: "warn", text: "区分ごとの売上返還等が、その区分の売上を上回っています。この区分は0円として計算しています。申告書付表5-3で確認してください。" });
@@ -873,7 +978,7 @@ var Calc = (function () {
   return {
     normalizeNumber: normalizeNumber, parseAmount: parseAmount, formatNumber: formatNumber, calc: calc, finish: finish, specialDeduction: specialDeduction,
     kaniDeadline: kaniDeadline, filingDeadline: filingDeadline, cancelDeadline: cancelDeadline, interim: interim, monthly: monthly,
-    purchaseRatio: purchaseRatio, daysBetween: daysBetween, fmtDate: fmtDate, validDate: validDate, FLAGS: FLAGS, NAMES: NAMES, RATE: RATE, KEYS: KEYS,
+    purchaseRatio: purchaseRatio, foodRateOn: foodRateOn, daysBetween: daysBetween, fmtDate: fmtDate, validDate: validDate, FLAGS: FLAGS, NAMES: NAMES, RATE: RATE, KEYS: KEYS,
     payKind: payKind, secondBest: secondBest, kaniFilingMode: kaniFilingMode, outlookKaniLabel: outlookKaniLabel
   };
 })();
@@ -916,7 +1021,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     div.innerHTML =
       '<div class="srow-top"><div class="field"><label for="s-cat-' + n + '">業種</label><select id="s-cat-' + n + '" class="s-cat">' + catOptions(true, cat || "5") + "</select></div>" +
       '<div class="field del"><button type="button" class="btn-del" data-del="' + n + '" aria-label="この行を消す">消す</button></div></div>' +
-      '<div class="srow-bot"><div class="field"><label for="s-rate-' + n + '">税率</label><select id="s-rate-' + n + '" class="s-rate"><option value="std">10％（標準）</option><option value="red"' + (rate === "red" ? " selected" : "") + ">8％（軽減）</option></select></div>" +
+      '<div class="srow-bot"><div class="field"><label for="s-rate-' + n + '">税率</label><select id="s-rate-' + n + '" class="s-rate"><option value="std">10％（標準）</option><option value="red"' + (rate === "red" ? " selected" : "") + ">8％（軽減）</option><option value=\"one\"" + (rate === "one" ? " selected" : "") + ">1％（飲食料品）</option></select></div>" +
       '<div class="field"><label for="s-amt-' + n + '">売上（円・1年分）</label><input id="s-amt-' + n + '" class="s-amt" type="text" inputmode="numeric" autocomplete="off" placeholder="例：6,000,000" value="' + esc(amount || "") + '"></div></div>';
     salesBox.appendChild(div);
     syncDelButtons();
@@ -933,7 +1038,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     if (y <= 2028) d.push({ key: "small", kind: "small", term: "a", label: "免税事業者等から・税込1万円未満の取引", badge: "少額特例 100％" });
     else if (y === 2029) {
       d.push({ key: "small-a", kind: "small", term: "a", label: "免税事業者等から・税込1万円未満の取引（1〜9月）", badge: "少額特例 100％" });
-      d.push({ key: "small-b", kind: "small", term: "b", label: "免税事業者等から・税込1万円未満の取引（10〜12月）", badge: "経過措置 " + r("b") + "％" });
+      d.push({ key: "small-b", kind: "small", term: "b", label: "免税事業者等から・税込1万円未満の取引（10〜12月）", noOne: true, badge: "経過措置 " + r("b") + "％" });
     }
     if (y === 2027) d.push({ key: "exempt", kind: "exempt", term: "a", label: "免税事業者等から・税込1万円以上の取引", badge: "経過措置 " + r("a") + "％" });
     else if (y === 2029) d.push({ key: "exempt", kind: "exempt", term: "a", label: "免税事業者等から・税込1万円以上の取引", badge: "経過措置 " + r("a") + "％" });
@@ -948,8 +1053,8 @@ if (typeof module !== "undefined") module.exports = Calc;
   function readPurVals() {
     var v = {};
     curDefs.forEach(function (d) {
-      var s = $("p-" + d.key + "-std"), r = $("p-" + d.key + "-red");
-      v[d.key] = { std: s ? s.value : "", red: r ? r.value : "" };
+      var s = $("p-" + d.key + "-std"), r = $("p-" + d.key + "-red"), o = $("p-" + d.key + "-one");
+      v[d.key] = { std: s ? s.value : "", red: r ? r.value : "", one: o ? o.value : "" };
     });
     return v;
   }
@@ -957,7 +1062,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     var y = Number($("year").value), defs = lineDefs(y), old = carry || readPurVals(), vals = {};
     defs.forEach(function (d) { if (old[d.key]) vals[d.key] = old[d.key]; });
     Object.keys(old).forEach(function (k) {
-      if (vals[k] || (!old[k].std && !old[k].red)) return;
+      if (vals[k] || (!old[k].std && !old[k].red && !old[k].one)) return;
       var fam = k.split("-")[0], target = null;
       defs.forEach(function (d) { if (!target && d.key.split("-")[0] === fam) target = d.key; });
       if (target && !vals[target]) vals[target] = old[k];
@@ -965,14 +1070,15 @@ if (typeof module !== "undefined") module.exports = Calc;
     curDefs = defs;
     var h = "";
     defs.forEach(function (d) {
-      var v = vals[d.key] || { std: "", red: "" };
+      var v = vals[d.key] || { std: "", red: "", one: "" };
       h += '<div class="pline"><div class="lab">' + esc(d.label).replace(/(（[^）]*月）)$/, '<span class="nw">$1</span>') + (d.badge ? ' <span class="rbadge">' + esc(d.badge) + "</span>" : "") + "</div>" +
         (d.note ? '<p class="hint" style="margin:-2px 0 6px">' + esc(d.note) + "</p>" : "") +
-        '<div class="grid2"><div class="field"><p class="xs">標準税率 10％（円）</p><input id="p-' + d.key + '-std" type="text" inputmode="numeric" autocomplete="off" aria-label="' + esc(d.label) + ' 標準税率10％" value="' + esc(v.std) + '"></div>' +
-        '<div class="field"><p class="xs">軽減税率 8％（円）</p><input id="p-' + d.key + '-red" type="text" inputmode="numeric" autocomplete="off" aria-label="' + esc(d.label) + ' 軽減税率8％" value="' + esc(v.red) + '"></div></div></div>';
+        '<div class="grid2' + (y <= 2029 && !d.noOne ? " grid3" : "") + '"><div class="field"><p class="xs">標準税率 10％（円）</p><input id="p-' + d.key + '-std" type="text" inputmode="numeric" autocomplete="off" aria-label="' + esc(d.label) + ' 標準税率10％" value="' + esc(v.std) + '"></div>' +
+        '<div class="field"><p class="xs">軽減税率 8％（円）</p><input id="p-' + d.key + '-red" type="text" inputmode="numeric" autocomplete="off" aria-label="' + esc(d.label) + ' 軽減税率8％" value="' + esc(v.red) + '"></div>' +
+        (y <= 2029 && !d.noOne ? '<div class="field"><p class="xs">1％の飲食料品（円）</p><input id="p-' + d.key + '-one" type="text" inputmode="numeric" autocomplete="off" aria-label="' + esc(d.label) + ' 税率1％（飲食料品）" value="' + esc(v.one) + '"></div>' : "") + "</div></div>";
     });
     if (y >= 2030) h += '<p class="hint">2030年分は少額特例（2029年9月30日まで）がありません。税込1万円未満の仕入れも「免税事業者等から」の欄に入れてください。</p>';
-    else if (y === 2029) h += '<p class="hint">少額特例は2029年9月30日までです。税込1万円未満の取引（1回ごと）は、1〜9月分だけ全額控除できます。10〜12月分は経過措置の割合（50％）になります。1万円以上の取引だけを「免税事業者等から・1万円以上」に入れます。</p>';
+    else if (y === 2029) h += '<p class="hint">少額特例は2029年9月30日までです。税込1万円未満の取引（1回ごと）は、1〜9月分だけ全額控除できます。10〜12月分は経過措置の割合（50％）になります。1％の飲食料品は2029年3月31日までなので、10〜12月の欄には1％の入力欄がありません。1万円以上の取引だけを「免税事業者等から・1万円以上」に入れます。</p>';
     else h += '<p class="hint">税込1万円未満の取引（1回ごと）は、免税事業者等からの仕入れでも少額特例で全額控除できます。1万円以上の取引だけを「免税事業者等から・1万円以上」に入れます。</p>';
     purBox.innerHTML = h;
   }
@@ -1012,7 +1118,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     for (i = 0; i < fs.length; i++) flags[fs[i].getAttribute("data-flag")] = fs[i].checked;
     var purchases = [];
     curDefs.forEach(function (d) {
-      ["std", "red"].forEach(function (r) {
+      ["std", "red", "one"].forEach(function (r) {
         var el = $("p-" + d.key + "-" + r);
         if (el && el.value.trim() !== "") purchases.push({ id: "p-" + d.key + "-" + r, kind: d.kind, rate: r, term: d.term, amount: el.value });
       });
@@ -1061,6 +1167,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     if (d.rule === "single") return "75％以上の" + CAT_SHORT[d.cats[0]] + "の率（" + C.RATE[d.cats[0]] + "％）を全体に適用";
     if (d.rule === "two") return "2事業の特例（" + CAT_SHORT[d.cats[0]] + "＋残りに" + CAT_SHORT[d.cats[1]] + "の率）・平均 " + (Math.round(d.pct * 100) / 100) + "％";
     if (d.rule === "principle") return "原則計算・平均みなし仕入率 " + (Math.round(d.pct * 100) / 100) + "％";
+    if (d.rule === "oneOnly") return "1％の売上は税額と同額を控除（みなし仕入率を使う売上はありません）";
     return "控除なし";
   }
   function dayText(n) {
@@ -1107,11 +1214,20 @@ if (typeof module !== "undefined") module.exports = Calc;
       (need ? '<div class="v-need">要届出：' + dt(r.deadlines.kaniFiling) + "までに簡易課税制度選択届出書を出します" + esc(dayText(r.deadlines.daysLeft)) + "</div>" : "") +
       '<div class="v-actions"><button type="button" class="copy" id="copy-btn">結果をコピー</button></div></div>';
 
+    /* 1％の売上・仕入れがあるときの要確認（結果の近くに表示） */
+    if (r.hasOne && r.confirm && r.confirm.length) {
+      h += '<div class="confirm" role="note"><h3><span class="tag t-warn">要確認</span>1％（飲食料品）の計算</h3>';
+      r.confirm.forEach(function (c) {
+        h += "<p><b>" + esc(c.title) + "</b><br>" + dn(c.text) + '<br><span class="where">' + dn(c.where) + "</span></p>";
+      });
+      h += "</div>";
+    }
+
     /* 3方式 */
     h += '<h3 class="rh">3つの方式の比較（国税＋地方消費税）</h3><div class="mcards">';
     C.KEYS.forEach(function (key) {
       var m = r.methods[key], isBest = r.ties.indexOf(key) >= 0;
-      h += '<div class="mcard' + (isBest ? " best" : "") + (m.status === "ok" ? "" : " dim") + '"><div class="m-head"><h4 class="m-name">' + esc(m.name) + "</h4>" + statusBadge(m) + (isBest ? '<span class="badge b-ok">最安</span>' : "") + "</div>";
+      h += '<div class="mcard' + (isBest ? " best" : "") + (m.status === "ok" ? "" : " dim") + '"><div class="m-head"><h4 class="m-name">' + esc(m.name) + "</h4>" + statusBadge(m) + (isBest ? '<span class="badge b-ok">最安</span>' : "") + (key === "sanwari" && r.hasOne && m.status === "ok" ? '<span class="badge b-warn">1％分は要確認</span>' : "") + "</div>";
       if (m.status === "ok") {
         h += payText(m);
         h += '<div class="m-sub">毎月の取り分け目安（概算） <b>' + yen(m.monthly) + "</b></div>";
@@ -1120,7 +1236,7 @@ if (typeof module !== "undefined") module.exports = Calc;
         if (key === "sanwari") h += '<div class="m-sub">事前の届出は不要。確定申告書に適用する旨を付記します。</div>';
         if (key === "kani" && m.needsFiling) h += '<div class="m-sub">届出期限：<b>' + dt(m.deadline) + "</b> <span class=\"nw\">" + dayText(r.deadlines.daysLeft) + "</span></div>";
         if (key === "honsoku") h += '<div class="m-sub">控除する仕入税額（国税分）：<b>' + yen(m.credit - r.returnTax) + "</b></div>";
-        if (key === "honsoku" && m.nonApplication) h += '<div class="m-sub"><span class="tag t-warn">届出</span>簡易課税を届出済みのため、本則課税にするには<b>' + dt(m.nonApplicationDeadline) + "</b>までに「簡易課税制度選択不適用届出書」の提出が必要です（簡易課税を使い始めてから2年間は出せません）。</div>";
+        if (key === "honsoku" && m.nonApplication) h += '<div class="m-sub"><span class="tag t-warn">届出</span>簡易課税を届出済みのため、本則課税にするには<b>' + dt(m.nonApplicationDeadline) + "</b>までに「簡易課税制度選択不適用届出書」の提出が必要です" + (m.nonApplicationFoodSpecial ? "（飲食料品特例：2027年4月1日の属する2027年分の期間中に出せば、2年間の継続適用の縛りはありません。参考事項に「飲食料品特例」と書きます）。" : "（簡易課税を使い始めてから2年間は出せません）。") + "</div>";
       } else {
         h += '<div class="m-total dash">―</div><ul class="m-reasons">' + m.reasons.map(function (x) { return "<li>" + dn(x) + "</li>"; }).join("") + "</ul>";
       }
@@ -1133,7 +1249,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     h += '<h3 class="rh">本則課税が有利になる分岐点（概算）</h3><div class="info">';
     if (b.status === "target") {
       h += "<p>インボイスありの標準税率10％の課税仕入れが、いまの " + yen(b.totalGross - b.extraGross) + " から<b>あと約 " + yen(b.extraGross) + "</b>（総額 約 <b>" + yen(b.totalGross) + "</b>）になると、本則課税が" + esc(C.NAMES[b.bestKey]) + "と同じ額になります。";
-      if (b.belowTotal) h += "総額 " + yen(b.belowTotal) + " から、本則課税のほうが少なくなります（そのとき " + yen(b.belowPayment) + "）。";
+      if (b.belowTotal) h += "総額 " + yen(b.belowTotal) + " から、本則課税のほうが少なくなります（そのとき" + (b.belowPayment < 0 ? "還付 " + yen(-b.belowPayment) : "納付 " + yen(b.belowPayment)) + "）。";
       h += "</p>";
     } else if (b.status === "already") h += "<p>いまの入力では、本則課税がすでに" + esc(C.NAMES[b.bestKey]) + "以下です。</p>";
     else h += "<p>3割特例も簡易課税も使えないため、本則課税だけになります。</p>";
@@ -1145,7 +1261,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     if (r.methods.kani.status === "ok" || r.methods.kani.reasons.join("").indexOf("期限") >= 0) {
       h += '<p><span class="tag ' + (C.kaniFilingMode(r) === "elected" ? "t-info" : (d.daysLeft !== null && d.daysLeft < 0 ? "t-ng" : "t-warn")) + '">期限</span>' + r.year + "年分から簡易課税を使う届出：<b>" + dt(d.kaniFiling) + "</b>まで" + (C.kaniFilingMode(r) === "elected" ? "（届出済みとして計算）" : esc(dayText(d.daysLeft))) + "</p>";
     }
-    if (r.methods.honsoku.nonApplication) h += '<p><span class="tag t-warn">不適用</span>本則課税にする場合：「簡易課税制度選択不適用届出書」を<b>' + dt(r.methods.honsoku.nonApplicationDeadline) + "</b>までに提出します（休日でも延びないと一般に解されています）。簡易課税を使い始めてから2年間は提出できないので、届出済みなら2年縛りに注意してください。</p>";
+    if (r.methods.honsoku.nonApplication) h += '<p><span class="tag t-warn">不適用</span>本則課税にする場合：「簡易課税制度選択不適用届出書」を<b>' + dt(r.methods.honsoku.nonApplicationDeadline) + "</b>までに提出します" + (r.methods.honsoku.nonApplicationFoodSpecial ? "（飲食料品特例：2027年分の期間中に提出すれば2年縛りなし。書式の参考事項欄に「飲食料品特例」と記載）。</p>" : "（休日でも延びないと一般に解されています）。簡易課税を使い始めてから2年間は提出できないので、届出済みなら2年縛りに注意してください。</p>");
     h += '<p><span class="tag t-info">申告</span>' + r.year + "年分の確定申告・納付：<b>" + dt(d.filing) + "</b>まで</p>";
     if (C.KEYS.some(function (k) { var m = r.methods[k]; return m.interim && m.interim.kind === "shortened"; })) h += '<p><span class="tag t-info">短縮</span>課税期間を短縮している場合、申告・納付は短縮した期間ごと（1か月・3か月）に、その期間の末日の翌日から2か月以内に行います。上の確定申告の期限は1年の課税期間のものです。</p>';
     if (d.cancelApplicable) h += '<p><span class="tag ' + (d.cancelDaysLeft !== null && d.cancelDaysLeft < 0 ? "t-ng" : "t-warn") + '">取りやめ</span>インボイス登録をやめて' + "<span class=\"nw\">" + r.year + "年1月1日</span>から免税事業者になる届出：<b>" + dt(d.cancel) + "</b>まで" + esc(dayText(d.cancelDaysLeft)) + "（休日でも延びません。登録の経過措置で登録した場合は、登録から2年は免税に戻れないことがあります）</p>";
@@ -1166,6 +1282,8 @@ if (typeof module !== "undefined") module.exports = Calc;
       h += "</div>";
     }
 
+    if (r.outlookSkipped) h += '<h3 class="rh">2029年分の見込み</h3><div class="info"><p><span class="tag t-warn">要確認</span>' + esc(r.outlookSkipped) + "</p></div>";
+
     /* 中間申告 */
     h += '<h3 class="rh">翌年の中間申告（' + (r.year + 1) + "年・概算）</h3><div class=\"tbl-wrap\"><table><thead><tr><th>方式</th><th>翌年の中間申告</th></tr></thead><tbody>";
     C.KEYS.forEach(function (key) {
@@ -1184,6 +1302,7 @@ if (typeof module !== "undefined") module.exports = Calc;
     h += '<details class="fold"><summary>計算の内訳</summary><div class="tbl-wrap"><table><tbody>' +
       "<tr><th>課税標準額（標準10％）</th><td class=\"num\">" + yen(r.salesTax.std.base) + "</td></tr>" +
       "<tr><th>課税標準額（軽減8％）</th><td class=\"num\">" + yen(r.salesTax.red.base) + "</td></tr>" +
+      (r.salesTax.one.base > 0 ? "<tr><th>課税標準額（1％・飲食料品）</th><td class=\"num\">" + yen(r.salesTax.one.base) + "</td></tr>" : "") +
       "<tr><th>売上税額（国税分・合計）</th><td class=\"num\">" + yen(r.salesTax.st) + "</td></tr>" +
       "<tr><th>売上の返還等の税額</th><td class=\"num\">" + yen(r.returnTax) + "</td></tr>";
     C.KEYS.forEach(function (key) {
@@ -1205,6 +1324,7 @@ if (typeof module !== "undefined") module.exports = Calc;
       var m = r.methods[key];
       lines.push(m.name + "：" + (m.status === "ok" ? (m.refund > 0 ? "還付 " + yen(m.refund + m.localRefund) : yen(m.total) + "（国税" + yen(m.nat) + "＋地方" + yen(m.loc) + "）") : "使えません（" + (m.status === "out" ? "対象外" : "条件あり") + "）"));
     });
+    if (r.hasOne) lines.push("※1％（飲食料品）を含む計算です。3割特例の1％分の計算式と、1％の売上の返還等の扱いは未確認（要確認。確認先：国税庁Q&A問3-6・税務署）。");
     lines.push("最安：" + tieNames + " ／ 毎月の取り分け目安：" + yen(best.monthly));
     lines.push("※目安です。申告は国税庁の案内と税務署・税理士に確認してください。");
     lastCopy = lines.join("\n");
