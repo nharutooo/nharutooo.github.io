@@ -1,0 +1,1250 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>引っ越し手続き期限一括計算｜転入届14日・車15日・犬30日（無料）</title>
+<meta name="description" content="引っ越し日と世帯の属性を入れるだけで、転入届14日・マイナカード・児童手当15日・車15日・犬30日など該当する手続きの期限日と残り日数、遅れたときの扱いを期限順に一括表示します。">
+<link rel="canonical" href="https://nhonyx.com/moving-procedures-deadline-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="引っ越し手続き期限一括計算｜転入届14日・車15日・犬30日（無料）">
+<meta property="og:description" content="引っ越し日と世帯の属性を入れるだけで、転入届14日・マイナカード・児童手当15日・車15日・犬30日など該当する手続きの期限日と残り日数、遅れたときの扱いを期限順に一括表示します。">
+<meta property="og:url" content="https://nhonyx.com/moving-procedures-deadline-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --ok: #137333; --warn: #8a4b00; --warn-bg: #fff4d6; --warn-line: #e0a400; --late: #a50e0e; --late-bg: #fdf3f2;
+    --strong: #b3400a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --ok: #81c995; --warn: #fdd663; --warn-bg: #33290f; --warn-line: #8a6d1a; --late: #f6aea9; --late-bg: #2c1f20;
+      --strong: #ffb27a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 720px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+  .card + .card { margin-top: 16px; }
+  .card-h { font-size: 19px; line-height: 1.4; margin: 0 0 8px; }
+  .field { margin: 0 0 14px; min-width: 0; max-width: 100%; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; padding: 0; }
+  input[type="text"], input[type="date"], select {
+    width: 100%; font: inherit; font-size: 18px; line-height: 1.3; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  input[type="date"] {
+    -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; max-width: 100%; height: 48px; margin: 0; text-align: left; overflow: hidden;
+  }
+  input[type="date"]::-webkit-date-and-time-value { min-width: 0; margin: 0; text-align: left; }
+  input[type="date"]::-webkit-datetime-edit { min-width: 0; padding: 0; }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 44px; text-overflow: ellipsis; white-space: nowrap; overflow: hidden;
+    background-image: linear-gradient(45deg, transparent 50%, var(--text) 50%), linear-gradient(135deg, var(--text) 50%, transparent 50%);
+    background-position: calc(100% - 23px) 50%, calc(100% - 17px) 50%;
+    background-size: 6px 6px, 6px 6px; background-repeat: no-repeat;
+  }
+  input:focus, select:focus { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; line-height: 1.6; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; line-height: 1.6; }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 12px; }
+  fieldset { border: 0; border-top: 1px solid var(--line); margin: 6px 0 10px; padding: 8px 0 0; min-width: 0; }
+  legend { font-weight: 700; padding: 0 8px 0 0; font-size: 16px; }
+  .chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; margin: 0; cursor: pointer; line-height: 1.5; }
+  .chk input { width: 22px; height: 22px; min-height: 0; flex: none; margin: 0; accent-color: var(--accent); }
+  .sub { margin: 0 0 6px 32px; }
+  details.opt { border-top: 1px solid var(--line); margin: 6px 0 0; }
+  details.opt summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: var(--accent); font-weight: 600; line-height: 1.4; list-style: none; }
+  details.opt summary::-webkit-details-marker { display: none; }
+  details.opt summary::before { content: "▶"; display: inline-block; font-size: 12px; margin-right: 10px; transition: transform .15s; }
+  details.opt[open] summary::before { transform: rotate(90deg); }
+  details.opt[open] summary { margin-bottom: 6px; }
+  .opt-body { padding: 0 0 6px; }
+
+  .result { margin-top: 4px; padding: 16px; border-radius: 12px; background: var(--accent-weak); }
+  .result-label { font-size: 15px; color: var(--sub); font-weight: 600; line-height: 1.5; }
+  .result-value { display: block; font-size: 22px; font-weight: 700; line-height: 1.4; margin-top: 2px; }
+  .result-value .dt { white-space: nowrap; }
+  .result-value.none { font-size: 17px; font-weight: 400; color: var(--sub); line-height: 1.7; }
+  .result-sub { margin: 6px 0 0; font-size: 15px; line-height: 1.65; }
+  .result-sub.late { color: var(--late); font-weight: 700; }
+  .group { margin-top: 22px; }
+  .group h3 { font-size: 17px; line-height: 1.45; margin: 0 0 4px; }
+  .group .gh { font-size: 14px; color: var(--sub); margin: 0 0 8px; line-height: 1.6; }
+  .item { border: 1px solid var(--line); border-left: 6px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 0 0 10px; background: var(--card); }
+  .item.tier-notice { border-left-color: var(--warn-line); }
+  .item.tier-strong { border-left-color: var(--strong); }
+  .item.tier-over { border-left-color: var(--late); background: var(--late-bg); }
+  .item-h { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 4px 10px; }
+  .item-h h4 { font-size: 16px; line-height: 1.5; margin: 0; flex: 1 1 200px; min-width: 0; }
+  .badge { flex: none; font-size: 14px; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; line-height: 1.6; }
+  .tier-notice .badge { border-color: var(--warn-line); color: var(--warn); }
+  .tier-strong .badge { border-color: var(--strong); color: var(--strong); }
+  .tier-over .badge { border-color: var(--late); color: var(--late); }
+  .dates { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 12px; margin: 6px 0 2px; }
+  .dates .k { display: block; font-size: 13px; color: var(--sub); font-weight: 600; line-height: 1.5; }
+  .dates .v { display: block; font-size: 18px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+  .dates .v small { font-size: 13px; font-weight: 400; color: var(--sub); white-space: normal; display: block; }
+  .datetext { margin: 6px 0 2px; font-size: 16px; font-weight: 700; line-height: 1.55; }
+  .facts { margin: 8px 0 0; font-size: 14px; line-height: 1.65; }
+  .facts div { padding: 4px 0; border-top: 1px solid var(--line); }
+  .facts dt { font-size: 13px; color: var(--sub); font-weight: 600; margin: 0; }
+  .facts dd { margin: 0; }
+  .inotes { margin: 8px 0 0; padding-left: 1.3em; font-size: 14px; line-height: 1.65; color: var(--text); }
+  .inotes li { margin: 2px 0; }
+  .check { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: 14px; line-height: 1.65; }
+  .check .t { font-weight: 700; margin: 0; }
+  .check p { margin: 2px 0; }
+  .child { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: var(--card); border: 2px solid var(--ok); font-size: 15px; line-height: 1.65; }
+  .child.bad { border-color: var(--late); }
+  .child h3 { font-size: 16px; margin: 0 0 4px; }
+  .child p { margin: 4px 0; }
+  .notice { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: 14px; line-height: 1.65; }
+  .notice p { margin: 4px 0; }
+  .nw { white-space: nowrap; }
+  .empty { color: var(--sub); margin: 8px 0 0; }
+  .copy {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent); margin-top: 14px;
+  }
+  .copy:disabled { opacity: .45; cursor: not-allowed; }
+  .text { margin: 28px 0 32px; }
+  .text h2, .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3, .related-tools h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text ol, .text ul { padding-left: 1.4em; }
+  .text .ex { display: block; margin-top: 4px; padding: 10px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+  .text table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; margin: 8px 0; }
+  .text th, .text td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .text th { font-size: 13px; color: var(--sub); font-weight: 600; }
+  .related-tools, .source-links { margin: 0 0 24px; }
+  .related-tools ul, .source-links ul { padding-left: 1.2em; margin: 8px 0; }
+  .related-tools li, .source-links li { margin: 0 0 10px; line-height: 1.7; }
+  .related-tools li, .source-links li { padding: 2px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    .two { grid-template-columns: minmax(0, 1fr); }
+    .dates { grid-template-columns: minmax(0, 1fr); }
+    .result-value { font-size: 20px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "引っ越し手続き期限一括計算｜転入届14日・車15日・犬30日（無料）",
+   "description": "引っ越し日と世帯の属性を入れるだけで、転入届14日・マイナカード・児童手当15日・車15日・犬30日など該当する手続きの期限日と残り日数、遅れたときの扱いを期限順に一括表示します。",
+   "url": "https://nhonyx.com/moving-procedures-deadline-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "転入届は14日を過ぎたらどうなりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "正当な理由なく届出をしない場合、5万円以下の過料の対象になることがあります（住民基本台帳法52条2項）。科されるかどうかは裁判所が個別に判断します。マイナンバーカードを持っている人は、転出予定日から30日以内でないとカードが失効する場合があるため、早めに届け出てください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "マイナンバーカードはいつまでに転入届を出せば失効しませんか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "「転出予定日から30日」と「転入日から14日」の早い方までです。さらに、転入届から90日以内にカードを提出する必要があります。このツールでは休日でも繰り延べない安全側の日付を出します。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "児童手当は引っ越しの何日以内に申請すればよいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "異動日の翌日から15日以内です。15日以内に申請すれば、異動した月の翌月分から受け取れます。起算の表現が公式に揃っていないため、早い方の日を期限として表示し、転入日基準の日付も並べています。転入先の児童手当の担当窓口で確認してください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "車庫証明や変更登録はいつまでにすればよいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "普通車の変更登録は住所が変わった日の翌日から15日以内です。車庫証明はその前に取るため、交付まで3〜7日を見込み、変更登録の期限日の7日前までに申請するのが目安です。軽自動車は変更記録が15日以内で、保管場所の届出が必要なのは対象地域だけです。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "犬の登録変更は引っ越し後30日以内ですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "はい。所在地を変えた日から30日以内に、新しい市区町村へ届け出ます（狂犬病予防法4条4項）。マイクロチップを登録していて、新住所の自治体が特例に参加している場合は、指定登録機関への変更届でよいとされています。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>引っ越し手続き期限一括計算</h1>
+  <p class="lead">引っ越し日と、あなたの世帯に当てはまる項目（車・犬・児童手当・保険・マイナカードなど）を選ぶだけで、必要な手続きの期限日・残り日数・遅れたときの扱いを期限の早い順に一括で表示します。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="card-h">引っ越しの日付と内容</h2>
+
+    <div class="two">
+      <div class="field">
+        <label for="moveDate">引っ越し日（住み始めた日）</label>
+        <input id="moveDate" type="date" min="2026-01-01" max="2028-12-31" aria-describedby="moveDate-hint moveDate-err">
+        <p class="hint" id="moveDate-hint">2026年1月〜2028年12月に対応。</p>
+        <p class="err" id="moveDate-err" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="today">今日の日付</label>
+        <input id="today" type="date" min="2026-01-01" max="2029-12-31" aria-describedby="today-hint today-err">
+        <p class="hint" id="today-hint">残り日数の計算に使います。初期値は今日です。</p>
+        <p class="err" id="today-err" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="moveType">引っ越しの区分</label>
+      <select id="moveType">
+        <option value="other" selected>他の市区町村へ引っ越す</option>
+        <option value="same">同じ市区町村内で引っ越す</option>
+        <option value="ward">政令市内で別の区へ</option>
+      </select>
+    </div>
+
+    <div class="field" id="outDate-field">
+      <label for="outDate">転出予定日（任意）</label>
+      <input id="outDate" type="date" min="2026-01-01" max="2029-12-31" aria-describedby="outDate-hint outDate-err">
+      <p class="hint" id="outDate-hint">転出届に書いた日です。空なら引っ越し日と同じとして計算します。</p>
+      <p class="err" id="outDate-err" role="alert" hidden></p>
+    </div>
+
+    <fieldset>
+      <legend>マイナカード・免許・在留カード</legend>
+      <label class="chk"><input type="checkbox" id="myna">マイナンバーカードを持っている</label>
+      <div class="field">
+        <label for="license">運転免許</label>
+        <select id="license">
+          <option value="none" selected>持っていない</option>
+          <option value="normal">運転免許証を持っている</option>
+          <option value="myna">マイナ免許証のみ</option>
+        </select>
+      </div>
+      <label class="chk"><input type="checkbox" id="foreign">外国籍（在留カードがある）</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>車・バイク</legend>
+      <label class="chk"><input type="checkbox" id="vehNormal">普通車（登録車）</label>
+      <label class="chk"><input type="checkbox" id="vehKei">軽自動車</label>
+      <label class="chk"><input type="checkbox" id="vehSmall">二輪 251cc以上</label>
+      <label class="chk"><input type="checkbox" id="vehLight2">二輪 126〜250cc</label>
+      <label class="chk"><input type="checkbox" id="vehMoped">原付（125cc以下）</label>
+      <div class="field sub" id="mopedDays-field" hidden>
+        <label for="mopedDays">原付の期限の日数（任意）</label>
+        <input id="mopedDays" type="text" inputmode="numeric" autocomplete="off" placeholder="例：30" aria-describedby="mopedDays-hint mopedDays-err">
+        <p class="hint" id="mopedDays-hint">自治体の案内で日数が分かる場合だけ入れます。空なら日付は出しません。</p>
+        <p class="err" id="mopedDays-err" role="alert" hidden></p>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>犬</legend>
+      <label class="chk"><input type="checkbox" id="dog">登録済みの犬がいる</label>
+      <div id="dog-sub" hidden>
+        <div class="field sub">
+          <label for="dogChip">マイクロチップ</label>
+          <select id="dogChip">
+            <option value="no" selected>登録していない</option>
+            <option value="yes">登録している</option>
+          </select>
+        </div>
+        <div class="field sub" id="dogSpecial-field" hidden>
+          <label for="dogSpecial">新住所の自治体の特例参加</label>
+          <select id="dogSpecial">
+            <option value="unknown" selected>わからない</option>
+            <option value="yes">参加している</option>
+            <option value="no">参加していない</option>
+          </select>
+          <p class="hint">特例に参加している自治体では、指定登録機関への届出で市区町村への届出が済みます。</p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>子ども・医療・介護</legend>
+      <label class="chk"><input type="checkbox" id="childBenefit">児童手当を受け取っている</label>
+      <label class="chk sub" id="childCivil-field" hidden><input type="checkbox" id="childCivil">受給者は公務員（勤務先から支給）</label>
+      <label class="chk"><input type="checkbox" id="kokuho">国民健康保険に入っている</label>
+      <label class="chk"><input type="checkbox" id="kaigo">65歳以上の人がいる（介護保険）</label>
+      <label class="chk"><input type="checkbox" id="kouki">後期高齢者医療の人がいる</label>
+    </fieldset>
+
+    <fieldset>
+      <legend>障害者手帳</legend>
+      <div class="field">
+        <label for="disab">手帳の種類</label>
+        <select id="disab">
+          <option value="none" selected>持っていない</option>
+          <option value="phys">身体障害者手帳</option>
+          <option value="mental">精神障害者保健福祉手帳</option>
+          <option value="ryoiku">療育手帳</option>
+        </select>
+      </div>
+      <label class="chk sub" id="disabCross-field" hidden><input type="checkbox" id="disabCross">他の都道府県へ引っ越す</label>
+    </fieldset>
+
+    <details class="opt" id="opt-other">
+      <summary>そのほかの手続き（法定期限なし）</summary>
+      <div class="opt-body">
+        <label class="chk"><input type="checkbox" id="mail">郵便の転居・転送届を出す</label>
+        <label class="chk"><input type="checkbox" id="inkan">印鑑登録をしている</label>
+        <label class="chk"><input type="checkbox" id="pension1">国民年金（第1号被保険者）に入っている</label>
+        <label class="chk"><input type="checkbox" id="boshi">母子健康手帳・妊婦健診の受診票がある</label>
+        <label class="chk"><input type="checkbox" id="school">転校・転園する子どもがいる</label>
+      </div>
+    </details>
+
+    <details class="opt" id="opt-dates">
+      <summary>届出の予定日を入れて確かめる（任意）</summary>
+      <div class="opt-body">
+        <div class="field">
+          <label for="todokeDate">転入届を出す（出した）日</label>
+          <input id="todokeDate" type="date" min="2026-01-01" max="2029-12-31" aria-describedby="todokeDate-hint todokeDate-err">
+          <p class="hint" id="todokeDate-hint">期限内か、マイナカードの提出期限（転入届から90日）はいつかを確かめられます。</p>
+          <p class="err" id="todokeDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field" id="applyDate-field">
+          <label for="applyDate">児童手当を申請する（した）日</label>
+          <input id="applyDate" type="date" min="2026-01-01" max="2029-12-31" aria-describedby="applyDate-hint applyDate-err">
+          <p class="hint" id="applyDate-hint">児童手当を受け取っていて、他の市区町村へ引っ越すときだけ使います。支給開始月が分かります。</p>
+          <p class="err" id="applyDate-err" role="alert" hidden></p>
+        </div>
+        <div class="field" id="mailDate-field" hidden>
+          <label for="mailDate">郵便の転送届を出す（出した）日</label>
+          <input id="mailDate" type="date" min="2026-01-01" max="2029-12-31" aria-describedby="mailDate-err">
+          <p class="err" id="mailDate-err" role="alert" hidden></p>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading" class="card-h">あなたの手続き期限（期限の早い順）</h2>
+    <div id="results" aria-live="polite"></div>
+    <button type="button" class="copy" id="copy" disabled>結果をコピー</button>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <ol>
+      <li>「引っ越し日（住み始めた日）」を入れます。他の市区町村へ引っ越すときは、転出届に書いた転出予定日も入れます（空なら引っ越し日と同じとして計算します）。</li>
+      <li>車・バイク、犬、児童手当、保険、マイナンバーカード、手帳など、あなたの世帯に当てはまる項目だけにチェックを入れます。</li>
+      <li>該当する手続きだけが、期限の早い順に並びます。各手続きに、法定期限日、安全側の推奨日、残り日数（過ぎていれば超過日数）、届出先、遅れたときの扱いが出ます。</li>
+      <li>転入届を出す日や児童手当の申請日が決まっていれば、「届出の予定日を入れて確かめる」に入れてください。マイナカードが失効しないか、児童手当の支給開始月がいつからかも分かります。</li>
+    </ol>
+    <p class="ex">例：他の市区町村へ2027年1月10日（日）に引っ越す場合、転入届の期限は1月24日（日）が休日のため翌開庁日の<strong>1月25日（月）</strong>、推奨日は直前の開庁日の<strong>1月22日（金）</strong>です。</p>
+
+    <h2>計算の仕組み</h2>
+    <p><strong>期限日の数え方：</strong>法定の日数がある手続きは、引っ越し日（届出の事由が起きた日）の翌日を1日目として数えます（民法140条の初日不算入）。転入届なら「引っ越し日＋14日」が期限日です。</p>
+    <p><strong>休日の繰延べ：</strong>期限日が休日（土日・祝日・12月29日〜1月3日）に当たるときは、次の開庁日が期限になります（行政機関の休日に関する法律、地方自治法4条の2）。画面には、繰延べ後の「法定期限日」と、安全側の「推奨日」（期限日が休日なら直前の開庁日）を並べて出します。窓口が開いている日に余裕をもって行きたいときは、推奨日を目安にしてください。</p>
+    <p><strong>マイナンバーカード：</strong>他の市区町村へ引っ越すとき、「転出予定日から30日」と「転入日から14日」のうち早い方までに転入届を出さないと、カードは失効します。また、転入届から90日以内にカードを提出しないと失効します（番号法施行令14条）。この失効は休日でも繰り延べない扱い（安全側）で表示します。</p>
+    <p><strong>児童手当：</strong>異動日の翌日から15日以内に申請すると、申請が翌月になっても、異動した月の翌月分から受け取れます（児童手当法8条）。15日の数え始めは、法律・こども家庭庁・自治体の案内で表現が揃っていないため、転出予定日と転入日のうち早い方を基準にして、転入日基準の日付も並べて出します。</p>
+    <p><strong>車庫証明の目安日：</strong>普通車は変更登録の前に車庫証明を取ります。交付に3〜7日かかるため、変更登録の法定期限日の7日前（休日なら直前の開庁日）までの申請を目安にしています。</p>
+    <table>
+      <thead><tr><th>手続き</th><th>期限の目安</th></tr></thead>
+      <tbody>
+        <tr><td>転入届・転居届（住基法22・23条）</td><td>引っ越し日の翌日から14日以内</td></tr>
+        <tr><td>国民健康保険・介護保険・後期高齢者医療</td><td>14日以内（転入届で兼ねられる場合が多い）</td></tr>
+        <tr><td>児童手当（他の市区町村から転入）</td><td>異動日の翌日から15日以内</td></tr>
+        <tr><td>普通車の変更登録・軽自動車や二輪の変更記録</td><td>15日以内</td></tr>
+        <tr><td>犬の所在地変更</td><td>30日以内</td></tr>
+        <tr><td>身体障害者手帳の居住地変更</td><td>30日以内</td></tr>
+        <tr><td>在留カードの住居地届出</td><td>14日以内（転入届で兼ねる）</td></tr>
+        <tr><td>運転免許証の住所変更</td><td>「速やかに」（日数の決まりなし）</td></tr>
+      </tbody>
+    </table>
+
+    <h2>注意点</h2>
+    <ul>
+      <li>このツールは目安です。休日の扱い（自治体の休日条例）や窓口の運用は自治体ごとに違うことがあります。必ず届出先の市区町村・運輸支局・警察署などの案内も確認してください。</li>
+      <li>過料や罰則を科すかどうかは、裁判所などが「正当な理由」の有無を見て個別に判断します。このツールは過料や罰則の有無を断定しません。</li>
+      <li>原付は市区町村の条例や運用で期限と手続きが違うため、日付を断定しません。軽二輪（126〜250cc）の15日は根拠条文を確認できていないため「15日（要確認）」と表示します。精神障害者保健福祉手帳・療育手帳・母子健康手帳・学校や保育園の手続きも、自治体の案内に従ってください。</li>
+      <li>祝日は内閣府の一覧（2026年・2027年）で計算しています。2028年以降は祝日法の決まりから計算した仮の日付で、公式の一覧が出たあとに変わる可能性があります。</li>
+      <li>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。保存もしません。</li>
+    </ul>
+
+    <h2>よくある質問</h2>
+    <h3>転入届は14日を過ぎたらどうなりますか？</h3>
+    <p>正当な理由なく届出をしない場合、5万円以下の過料の対象になることがあります（住民基本台帳法52条2項）。科されるかどうかは裁判所が個別に判断します。マイナンバーカードを持っている人は、転出予定日から30日以内でないとカードが失効する場合があるため、早めに届け出てください。</p>
+    <h3>マイナンバーカードはいつまでに転入届を出せば失効しませんか？</h3>
+    <p>「転出予定日から30日」と「転入日から14日」の早い方までです。さらに、転入届から90日以内にカードを提出する必要があります。このツールでは休日でも繰り延べない安全側の日付を出します。</p>
+    <h3>児童手当は引っ越しの何日以内に申請すればよいですか？</h3>
+    <p>異動日の翌日から15日以内です。15日以内に申請すれば、異動した月の翌月分から受け取れます。起算の表現が公式に揃っていないため、早い方の日を期限として表示し、転入日基準の日付も並べています。転入先の児童手当の担当窓口で確認してください。</p>
+    <h3>車庫証明や変更登録はいつまでにすればよいですか？</h3>
+    <p>普通車の変更登録は住所が変わった日の翌日から15日以内です。車庫証明はその前に取るため、交付まで3〜7日を見込み、変更登録の期限日の7日前までに申請するのが目安です。軽自動車は変更記録が15日以内で、保管場所の届出が必要なのは対象地域だけです。</p>
+    <h3>犬の登録変更は引っ越し後30日以内ですか？</h3>
+    <p>はい。所在地を変えた日から30日以内に、新しい市区町村へ届け出ます（狂犬病予防法4条4項）。マイクロチップを登録していて、新住所の自治体が特例に参加している場合は、指定登録機関への変更届でよいとされています。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「暮らし・住まい」の分野で、あわせて確認されることの多い期限・日数の計算ツールです。カテゴリ全体の一覧は<a href="/category-life/">暮らし・住まいカテゴリ</a>からご覧いただけます。</p>
+    <ul>
+      <li><a href="/rental-cancellation-calculator/">賃貸解約の通知期限・二重家賃計算</a>：退去したい日から通知期限（30日前・1か月前など）を逆算し、遅れた時の追加家賃や新居との二重家賃まで計算できます。</li>
+      <li><a href="/car-insurance-grade-down-calculator/">自動車保険 等級ダウン損得計算</a>：車を使う人向け。修理代・免責・保険料の値上げから、保険を使うと得か損かと逆転ラインを計算します。</li>
+      <li><a href="/date-age-calculator/">日数・年齢計算（日数差・満年齢・営業日・和暦変換・カウントダウン）</a>：2つの日付の間の日数や、祝日を除いた営業日数、目標日までのカウントダウンを計算できます。</li>
+      <li><a href="/cooling-off-deadline-calculator/">クーリング・オフ期限・対象判定計算</a>：訪問販売などの契約で、書面の受領日からクーリング・オフの期限日を計算し、対象外のケースも確認できます。</li>
+      <li><a href="/inheritance-registration-deadline-calculator/">相続登記 期限計算</a>：相続登記3年・遺産分割3年・住所等変更2年の期限を、複数の不動産まとめて早い順に表示します。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/342AC0000000081" rel="noopener" target="_blank">e-Gov 住民基本台帳法（第22条・第23条・第52条）</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/426CO0000000155" rel="noopener" target="_blank">e-Gov 番号法施行令（第14条：マイナンバーカードの失効）</a></li>
+      <li><a href="https://www.cfa.go.jp/policies/kokoseido/jidouteate/annai" rel="noopener" target="_blank">こども家庭庁 児童手当制度のご案内</a></li>
+      <li><a href="https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html" rel="noopener" target="_blank">内閣府 国民の祝日について</a></li>
+      <li><a href="https://www.mhlw.go.jp/stf/rabies.html" rel="noopener" target="_blank">厚生労働省 狂犬病について</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+
+  var RANGE_MOVE = ["2026-01-01", "2028-12-31"];
+  var RANGE_ANY = ["2026-01-01", "2029-12-31"];
+  var WD = ["日", "月", "火", "水", "木", "金", "土"];
+  var KIND_ORDER = { legal: 0, soon: 1, local: 2, guide: 3 };
+  var DAY = 86400000;
+
+  /* ---------- 日付の道具（Date.UTC の通し日数。時差・夏時間に頼らない） ---------- */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function toNum(ymd) {
+    var a = ymd.split("-");
+    return Math.round(Date.UTC(+a[0], +a[1] - 1, +a[2]) / DAY);
+  }
+  function fromNum(n) {
+    var d = new Date(n * DAY);
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+  }
+  function addDays(ymd, n) { return fromNum(toNum(ymd) + n); }
+  function diffDays(a, b) { return toNum(a) - toNum(b); }
+  function weekday(ymd) { return new Date(toNum(ymd) * DAY).getUTCDay(); }
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysIn(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function jp(ymd) { var a = ymd.split("-"); return +a[0] + "年" + +a[1] + "月" + +a[2] + "日"; }
+  function jpw(ymd) { return jp(ymd) + "(" + WD[weekday(ymd)] + ")"; }
+  function jpn(ymd) { return jp(ymd) + " " + WD[weekday(ymd)] + "曜"; } /* 文中用（かっこの中に入れても重ならない書き方） */
+  function jps(ymd) { var a = ymd.split("-"); return +a[1] + "/" + +a[2] + "(" + WD[weekday(ymd)] + ")"; }
+  function ymOf(ymd) { return ymd.slice(0, 7); }
+  function ymIndex(ym) { var a = ym.split("-"); return +a[0] * 12 + (+a[1] - 1); }
+  function ymFromIndex(i) { return Math.floor(i / 12) + "-" + pad((i % 12) + 1); }
+  function jpYm(ym) { var a = ym.split("-"); return +a[0] + "年" + +a[1] + "月分"; }
+
+  /* ---------- 祝日（祝日法の規則。春分・秋分は計算式。2026・2027年は内閣府の一覧と一致することをテストで確認） ---------- */
+  var holCache = {};
+  function nthMonday(y, m, n) {
+    var first = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    return 1 + ((1 - first + 7) % 7) + (n - 1) * 7;
+  }
+  function holidaySet(y) {
+    if (holCache[y]) return holCache[y];
+    var spring = Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+    var autumn = Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+    var md = [[1, 1], [1, nthMonday(y, 1, 2)], [2, 11], [2, 23], [3, spring], [4, 29], [5, 3], [5, 4], [5, 5],
+      [7, nthMonday(y, 7, 3)], [8, 11], [9, nthMonday(y, 9, 3)], [9, autumn], [10, nthMonday(y, 10, 2)], [11, 3], [11, 23]];
+    var set = {};
+    var base = [];
+    md.forEach(function (x) { var s = y + "-" + pad(x[0]) + "-" + pad(x[1]); set[s] = true; base.push(s); });
+    base.forEach(function (s) { /* 日曜に当たる祝日は、次の祝日でない日が振替休日 */
+      if (weekday(s) === 0) { var d = addDays(s, 1); while (set[d]) d = addDays(d, 1); set[d] = true; }
+    });
+    for (var n = toNum(y + "-01-02"); n < toNum(y + "-12-31"); n++) { /* 前日と翌日が祝日の日（日曜を除く）は国民の休日 */
+      var s2 = fromNum(n);
+      if (!set[s2] && weekday(s2) !== 0 && set[addDays(s2, -1)] && set[addDays(s2, 1)]) set[s2] = true;
+    }
+    holCache[y] = set;
+    return set;
+  }
+  function holidaysOf(y) { return Object.keys(holidaySet(y)).sort(); }
+  /** 休日（窓口が閉まる日）：土日・祝日・12/29〜1/3 */
+  function isClosed(ymd) {
+    var w = weekday(ymd);
+    if (w === 0 || w === 6) return true;
+    var md = ymd.slice(5);
+    if (md >= "12-29" || md <= "01-03") return true;
+    return !!holidaySet(+ymd.slice(0, 4))[ymd];
+  }
+  function roll(ymd) { while (isClosed(ymd)) ymd = addDays(ymd, 1); return ymd; }
+  function prevOpen(ymd) { ymd = addDays(ymd, -1); while (isClosed(ymd)) ymd = addDays(ymd, -1); return ymd; }
+  function openBack(ymd, n) { var c = 0; while (c < n) { ymd = addDays(ymd, -1); if (!isClosed(ymd)) c++; } return ymd; }
+
+  /* ---------- 入力の読み取り ---------- */
+  function normText(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/[\s,]/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+  /** 日付を読む。成功 {ok:true, ymd}／空 {ok:false, empty:true}／失敗 {ok:false, error, fix} */
+  function parseDate(s) {
+    var t = normText(s);
+    if (t === "") return { ok: false, empty: true };
+    var m = /^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})日?$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "「2027-03-25」や「2027/3/25」の形で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < 1000) return { ok: false, error: "年が正しくありません。", fix: "4桁の西暦で入力してください（例：2027）。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください。" };
+    var dim = daysIn(y, mo);
+    if (d < 1 || d > dim) {
+      return { ok: false, error: y + "年" + mo + "月" + d + "日はありません。",
+        fix: mo + "月は" + dim + "日までです" + (mo === 2 ? "（" + y + "年は" + (isLeap(y) ? "うるう年" : "うるう年ではありません") + "）" : "") + "。存在する日付を入力してください。" };
+    }
+    return { ok: true, ymd: y + "-" + pad(mo) + "-" + pad(d) };
+  }
+  /** 日付の欄を読む（範囲つき）。optional なら空でも ok（ymd=null） */
+  function readDate(value, field, label, range, optional) {
+    var r = parseDate(value);
+    if (r.empty) return optional ? { ok: true, ymd: null } : r;
+    if (!r.ok) return { ok: false, field: field, error: label + "：" + r.error, fix: r.fix };
+    if (r.ymd < range[0] || r.ymd > range[1]) {
+      return { ok: false, field: field, error: label + "が、計算できる期間の外です。", fix: jp(range[0]) + "〜" + jp(range[1]) + "の日付で入力してください。" };
+    }
+    return r;
+  }
+  function bool(v) { return v === true || v === 1 || (typeof v === "string" && /^(1|on|true|yes)$/i.test(v.trim())); }
+
+  /* ---------- 共通の文 ---------- */
+  var LATE_TENNYU = "正当な理由なく届出をしない場合、5万円以下の過料の対象になることがあります（住民基本台帳法52条2項）。科すかどうかは、裁判所が「正当な理由」の有無などを見て個別に判断します。";
+  var NEW_OFFICE = "新住所の市区町村";
+
+  /* ---------- 計算本体 ---------- */
+  function calc(input) {
+    var inp = input || {};
+    var mv = readDate(inp.moveDate, "moveDate", "引っ越し日", RANGE_MOVE, false);
+    if (!mv.ok) return mv.empty ? { ok: false, empty: true } : mv;
+    var move = mv.ymd;
+    var td = readDate(inp.today, "today", "今日の日付", RANGE_ANY, false);
+    if (!td.ok) {
+      if (td.empty) return { ok: false, field: "today", error: "今日の日付が入力されていません。", fix: "今日の日付を入力してください。" };
+      return td;
+    }
+    var today = td.ymd;
+    var type = inp.moveType === "same" || inp.moveType === "ward" ? inp.moveType : "other";
+    var other = type === "other";
+
+    var f = {
+      myna: bool(inp.myna), foreign: bool(inp.foreign), vehNormal: bool(inp.vehNormal), vehKei: bool(inp.vehKei), vehSmall: bool(inp.vehSmall),
+      vehLight2: bool(inp.vehLight2), vehMoped: bool(inp.vehMoped), dog: bool(inp.dog), childBenefit: bool(inp.childBenefit), childCivil: bool(inp.childCivil),
+      kokuho: bool(inp.kokuho), kaigo: bool(inp.kaigo), kouki: bool(inp.kouki), disabCross: bool(inp.disabCross), mail: bool(inp.mail),
+      inkan: bool(inp.inkan), pension1: bool(inp.pension1), boshi: bool(inp.boshi), school: bool(inp.school)
+    };
+    var license = inp.license === "normal" || inp.license === "myna" ? inp.license : "none";
+    var disab = inp.disab === "phys" || inp.disab === "mental" || inp.disab === "ryoiku" ? inp.disab : "none";
+    var dogChip = inp.dogChip === "yes" ? "yes" : "no";
+    var dogSpecial = inp.dogSpecial === "yes" || inp.dogSpecial === "no" ? inp.dogSpecial : "unknown";
+    var civil = f.childBenefit && f.childCivil;
+
+    var out = null;
+    if (other) {
+      var o = readDate(inp.outDate, "outDate", "転出予定日", RANGE_ANY, true);
+      if (!o.ok) return o;
+      out = o.ymd;
+      if (out && out > move) {
+        return { ok: false, field: "outDate", error: "転出予定日（" + jp(out) + "）が、引っ越し日（" + jp(move) + "）より後になっています。",
+          fix: "転出予定日は引っ越し日以前の日付にしてください。分からなければ空のままで構いません。" };
+      }
+    }
+    var tk = readDate(inp.todokeDate, "todokeDate", "転入届を出す日", RANGE_ANY, true);
+    if (!tk.ok) return tk;
+    var todoke = tk.ymd;
+    if (todoke && todoke < move) {
+      return { ok: false, field: "todokeDate", error: "転入届を出す日（" + jp(todoke) + "）が、引っ越し日（" + jp(move) + "）より前です。",
+        fix: "引っ越し日以後の日付を入れてください。" };
+    }
+    var apply = null;
+    if (other && f.childBenefit && !civil) {
+      var ap = readDate(inp.applyDate, "applyDate", "児童手当の申請日", RANGE_ANY, true);
+      if (!ap.ok) return ap;
+      apply = ap.ymd;
+      if (apply && apply < move) {
+        return { ok: false, field: "applyDate", error: "児童手当の申請日（" + jp(apply) + "）が、引っ越し日（" + jp(move) + "）より前です。",
+          fix: "申請は転入後にするため、引っ越し日以後の日付を入れてください。" };
+      }
+    }
+    var mailDate = null;
+    if (f.mail) {
+      var ml = readDate(inp.mailDate, "mailDate", "郵便の転送届を出す日", RANGE_ANY, true);
+      if (!ml.ok) return ml;
+      mailDate = ml.ymd;
+    }
+    var mopedDays = null;
+    if (f.vehMoped) {
+      var md = normText(inp.mopedDays);
+      if (md !== "") {
+        if (!/^\d+$/.test(md)) {
+          return { ok: false, field: "mopedDays", error: /^-?\d*\.\d+$/.test(md) ? "日数に小数は使えません。" : "日数として読み取れません。", fix: "1〜365の整数で入力してください（例：30）。" };
+        }
+        mopedDays = +md;
+        if (mopedDays < 1 || mopedDays > 365) {
+          return { ok: false, field: "mopedDays", error: "日数は1〜365の範囲で入力してください。", fix: "自治体の案内にある日数を、1〜365の整数で入力してください。" };
+        }
+      }
+    }
+
+    /* ---- 手続きの組み立て ---- */
+    var items = [];
+    var seq = 0;
+    function finish(o) {
+      var it = {
+        id: o.id, name: o.name, kind: o.kind, raw: o.raw || null, legal: o.legal || null, recommend: o.recommend || null,
+        remain: null, status: null, tier: null, dateText: o.dateText || "", dateLabel: o.dateLabel || "", office: o.office || "", late: o.late || "",
+        notes: o.notes || [], check: o.check || [], alt: o.alt || null, expired: false, mailEnd: null, order: seq++
+      };
+      var ref = it.legal || it.recommend;
+      if (ref) {
+        it.remain = diffDays(ref, today);
+        it.status = it.remain > 0 ? "before" : it.remain === 0 ? "today" : "over";
+        it.tier = it.kind !== "legal" ? "normal" : it.remain < 0 ? "over" : it.remain <= 2 ? "strong" : it.remain <= 7 ? "notice" : "normal";
+      }
+      return it;
+    }
+    function push(it) { items.push(it); return it; }
+    /** 期限日のある手続き（基準日＋日数）。rollable なら休日は翌開庁日へ繰り延べる */
+    function dl(o, base, days, rollable) {
+      o.notes = o.notes || [];
+      var raw = addDays(base, days);
+      o.raw = raw;
+      o.legal = rollable ? roll(raw) : raw;
+      o.recommend = isClosed(raw) ? prevOpen(raw) : raw;
+      o.kind = o.kind || "legal";
+      if (rollable && o.legal !== raw) {
+        o.notes.push("期限日（" + jpn(raw) + "）が休日のため、翌開庁日（" + jpn(o.legal) + "）に繰り延べた日付です。窓口が開いている直前の開庁日（" + jpn(o.recommend) + "）までの手続きをおすすめします。");
+      }
+      return o;
+    }
+    function nonDate(o) { return push(finish(o)); }
+
+    /* 届出（転入・転居） */
+    var tennyuItem = null;
+    if (other) {
+      var tsBase = out || move;
+      nonDate({
+        id: "tenshutsu", name: "転出届（旧住所）", kind: "guide", recommend: tsBase, dateLabel: "目安日", dateText: "転出前に（転出予定日まで）",
+        office: "旧住所の市区町村", late: "正当な理由なく届出をしない場合、5万円以下の過料の対象になることがあります（住民基本台帳法52条2項）。",
+        notes: ["転出届は、引っ越す前に「あらかじめ」届け出るのが原則です（住民基本台帳法24条）。"],
+        check: ["転出後に転出届を受け付けるかどうかは自治体の運用によります。引っ越し後に出す場合は、旧住所の市区町村に確認してください。"]
+      });
+      var tn = dl({
+        id: "tennyu", name: "転入届（住民票の異動）", dateLabel: "法定期限日", office: NEW_OFFICE + "（市区町村役場の窓口）", late: LATE_TENNYU,
+        notes: ["引っ越し日の翌日を1日目として14日目が期限です（住民基本台帳法22条・民法140条）。"]
+      }, move, 14, true);
+      tennyuItem = push(finish(tn));
+      if (todoke) {
+        tennyuItem.notes.push(todoke <= tennyuItem.legal
+          ? "転入届を出す日（" + jpn(todoke) + "）は、法定期限日以内です。"
+          : "転入届を出す日（" + jpn(todoke) + "）は、法定期限日を" + diffDays(todoke, tennyuItem.legal) + "日過ぎています。");
+      }
+    } else if (type === "same") {
+      tennyuItem = push(finish(dl({
+        id: "tenkyo", name: "転居届（同じ市区町村内の住所変更）", dateLabel: "法定期限日", office: "同じ市区町村の窓口", late: LATE_TENNYU,
+        notes: ["引っ越し日の翌日を1日目として14日目が期限です（住民基本台帳法23条・民法140条）。"]
+      }, move, 14, true)));
+    } else {
+      tennyuItem = push(finish(dl({
+        id: "kuikan", name: "転入届（区間異動：政令市内で区をまたぐ）", dateLabel: "法定期限日", office: "新しい区の区役所", late: LATE_TENNYU,
+        notes: ["政令市内で区をまたぐ場合は、新しい区で「転入届（区間異動）」として受け付けます。旧区での転出届は不要です（横浜市の案内）。", "引っ越し日の翌日を1日目として14日目が期限です（民法140条）。"],
+        check: ["区間異動の手続きは政令市ごとの運用です。新しい区の窓口の案内も確認してください。"]
+      }, move, 14, true)));
+    }
+    if (todoke && !other) {
+      tennyuItem.notes.push(todoke <= tennyuItem.legal ? "届出を出す日（" + jpn(todoke) + "）は、法定期限日以内です。" : "届出を出す日（" + jpn(todoke) + "）は、法定期限日を" + diffDays(todoke, tennyuItem.legal) + "日過ぎています。");
+    }
+
+    /* マイナンバーカード */
+    if (f.myna) {
+      if (other) {
+        var lapseBase = out || move;
+        var a30 = addDays(lapseBase, 30), a14 = addDays(move, 14);
+        var lapseRaw = a30 < a14 ? a30 : a14;
+        var lapse = {
+          id: "myna-lapse", name: "マイナンバーカードが失効しない転入届の期限", kind: "legal", raw: lapseRaw, legal: lapseRaw,
+          recommend: isClosed(lapseRaw) ? prevOpen(lapseRaw) : lapseRaw, dateLabel: "失効しない期限日（繰延べなし）", office: NEW_OFFICE,
+          late: "カードが失効します（再交付の手続きが必要になります）。",
+          notes: ["「転出予定日の翌日から30日」と「転入日の翌日から14日」の早い方までに転入届を出さないと、カードは失効します（番号法施行令14条）。", "休日でも繰り延べない（安全側）で表示しています。"],
+          check: []
+        };
+        if (isClosed(lapseRaw)) {
+          lapse.check.push("この期限日（" + jpn(lapseRaw) + "）は休日に当たります。休日でも繰り延べない（安全側）扱いのため、直前の開庁日（" + jpn(lapse.recommend) + "）までに転入届を出してください。休日の扱いは新住所の市区町村に確認してください。");
+        }
+        var li = finish(lapse);
+        if (todoke) {
+          if (todoke > lapseRaw) {
+            li.expired = true; li.expiredLabel = "失効の可能性"; li.planLabel = "転入届を出す予定日"; li.status = "over"; li.tier = "over";
+            li.notes.push("転入届を出す日（" + jpn(todoke) + "）は、失効しない期限日を過ぎています。この日に出すとカードが失効します。早めに転入届を出してください。");
+          } else {
+            li.notes.push("転入届を出す日（" + jpn(todoke) + "）は、失効しない期限日以内です。");
+          }
+        }
+        push(li);
+        if (todoke) {
+          push(finish({
+            id: "myna-submit", name: "マイナンバーカードの提出（転入届から90日以内）", kind: "legal", raw: addDays(todoke, 90), legal: addDays(todoke, 90),
+            recommend: isClosed(addDays(todoke, 90)) ? prevOpen(addDays(todoke, 90)) : addDays(todoke, 90), dateLabel: "提出の期限日（繰延べなし）", office: NEW_OFFICE,
+            late: "カードが失効します（再交付が必要です）。",
+            notes: ["転入届と同時にカードを提出するのが原則です。転入届から90日以内に提出がないと失効します（番号法施行令14条3号）。", "休日でも繰り延べない（安全側）で表示しています。"]
+          }));
+        } else {
+          nonDate({
+            id: "myna-submit", name: "マイナンバーカードの提出", kind: "guide", dateLabel: "目安", dateText: "転入届と同時に提出", office: NEW_OFFICE,
+            late: "転入届から90日以内に提出がないと、カードが失効します（再交付が必要です）。",
+            notes: ["転入届と同時にカードを提出するのが原則です（番号法17条）。", "転入届を出す日を入れると、90日以内の提出期限日を案内します。"]
+          });
+        }
+      } else {
+        push(finish(dl({
+          id: "myna-record", name: "マイナンバーカードの記録事項変更（住所）", dateLabel: "法定期限日", office: "同じ市区町村の窓口",
+          late: "失効の決まりは確認できていません。早めに手続きしてください。",
+          notes: ["住所が変わった日の翌日から14日以内に、カードの記録事項の変更を届け出ます（番号法17条）。"]
+        }, move, 14, true)));
+      }
+      nonDate({
+        id: "myna-cert", name: "署名用電子証明書の再発行", kind: "guide", dateLabel: "目安", dateText: "住所変更で自動失効（必要なら再発行）", office: "市区町村の窓口",
+        notes: ["住所が変わると、署名用電子証明書は失効します。マイナポータルなどで使う人は、窓口で再発行を申請してください（目安）。自治体の案内も確認してください。"]
+      });
+    }
+
+    /* 国保・介護・後期高齢者 */
+    function insurance(idNew, idAddr, name, addrName, office, tail) {
+      if (other) {
+        push(finish(dl({
+          id: idNew, name: name, dateLabel: "法定期限日", office: office, late: tail.late,
+          notes: ["住所を有するに至った日の翌日から14日以内です。転入届（住民基本台帳法の届出）で届け出たものとみなされる場合があり、転入届で兼ねられる場合が多い手続きです。窓口で確認してください。"].concat(tail.notes || [])
+        }, move, 14, true)));
+      } else {
+        push(finish(dl({
+          id: idAddr, name: addrName, dateLabel: "目安の期限日", office: "同じ市区町村の窓口", late: tail.late,
+          notes: ["転居届の手続きと一緒にできる場合が多い手続きです。"],
+          check: ["同じ市区町村内の住所変更の日数は、法令で確認できていません。転居届と同じ14日を目安に表示しています。窓口で確認してください。"]
+        }, move, 14, true)));
+      }
+    }
+    if (f.kokuho) {
+      insurance("kokuho", "kokuho-addr", "国民健康保険の加入届", "国民健康保険の住所変更届", NEW_OFFICE, { late: "条例で過料を定めている自治体があります（国民健康保険法127条）。保険証の手続きが遅れると、医療費が全額自己負担になる場合があります。" });
+      if (other) {
+        push(finish(dl({
+          id: "kokuho-out", name: "国民健康保険の脱退届（旧住所）", dateLabel: "法定期限日", office: "旧住所の市区町村", late: "条例で過料を定めている自治体があります（国民健康保険法127条）。",
+          notes: ["住所を有しなくなった日の翌日から14日以内です。転出届で兼ねられる場合が多い手続きです。"]
+        }, move, 14, true)));
+      }
+    }
+    if (f.kaigo) insurance("kaigo", "kaigo-addr", "介護保険の資格取得・異動届（65歳以上）", "介護保険の住所変更届", NEW_OFFICE, { late: "過料の規定は確認できていません。窓口で確認してください。" });
+    if (f.kouki) insurance("kouki", "kouki-addr", "後期高齢者医療の資格取得・異動届", "後期高齢者医療の住所変更届", NEW_OFFICE + "（窓口）／都道府県の広域連合", { late: "過料の規定は確認できていません。窓口で確認してください。" });
+
+    /* 児童手当 */
+    var child = null;
+    if (f.childBenefit) {
+      if (civil) {
+        nonDate({
+          id: "jido-civil", name: "児童手当（公務員の方）", kind: "local", dateText: "勤務先の案内に従う（要確認）", office: "勤務先（現住所の市区町村にも届出）",
+          late: "手続きが遅れると、遅れた月分を受けられない場合があります。",
+          notes: ["公務員の児童手当は勤務先から支給されます。こども家庭庁の案内では、公務員になった場合などは「翌日から15日以内」とされています。"],
+          check: ["期限と手続きは勤務先の担当に確認してください。現住所の市区町村への届出も必要です。"]
+        });
+      } else if (other) {
+        var cBase = out || move;
+        var jd = dl({
+          id: "jido", name: "児童手当の認定請求（転入先）", dateLabel: "安全側の法定期限日", office: NEW_OFFICE + "（児童手当の担当窓口）",
+          late: "期限を過ぎると、遅れた月分は受けられません（申請した月の翌月分から支給）。",
+          notes: ["異動日の翌日から15日以内に申請すると、申請が翌月になっても、異動した月の翌月分から支給されます（児童手当法8条）。"],
+          check: ["15日の数え始めの表現が、児童手当法（「住所を変更した後15日以内」）、こども家庭庁（「転入した日（転出予定日）の翌日から15日以内」）、自治体の案内（「転出日の翌日から」など）で揃っていません。このツールは早い方を期限として表示しています。転入先の児童手当担当に確認してください。"]
+        }, cBase, 15, true);
+        if (out && out !== move) {
+          var altRaw = addDays(move, 15), altLegal = roll(altRaw);
+          jd.alt = { raw: altRaw, legal: altLegal, recommend: isClosed(altRaw) ? prevOpen(altRaw) : altRaw };
+          jd.notes.push("基準は早い方の転出予定日（" + jpn(out) + "）です。転入日（" + jpn(move) + "）を基準にすると、法定期限日は" + jpn(altLegal) + "です。");
+        }
+        var jdi = finish(jd);
+        push(jdi);
+        var cLegal = jd.legal;
+        child = { base: cBase, legal: cLegal, recommend: jd.recommend, altLegal: jd.alt ? jd.alt.legal : null, apply: apply, onTime: null, paidFrom: null, paidFromOnTime: ymFromIndex(ymIndex(ymOf(cBase)) + 1), lost: [] };
+        if (apply) {
+          child.onTime = apply <= cLegal;
+          if (child.onTime) {
+            child.paidFrom = child.paidFromOnTime;
+          } else {
+            var ma = ymIndex(ymOf(apply)), mb = ymIndex(ymOf(cBase));
+            child.paidFrom = ymFromIndex(ma + 1);
+            for (var k = mb + 1; k <= ma; k++) child.lost.push(ymFromIndex(k));
+            jdi.expired = true; jdi.expiredLabel = "期限超過（翌月分から支給）"; jdi.planLabel = "申請日"; jdi.status = "over"; jdi.tier = "over";
+            jdi.notes.push("申請日（" + jpn(apply) + "）は期限を過ぎています。申請した月の翌月分からの支給になります。");
+          }
+        }
+      } else {
+        nonDate({
+          id: "jido-same", name: "児童手当（住所変更の届出）", kind: "guide", dateLabel: "目安", dateText: "新たな認定請求は不要（住所変更の届出のみ）", office: "同じ市区町村の窓口",
+          notes: ["同じ市区町村内の引っ越しでは、新たな認定請求は不要で、住所変更の届出だけです（自治体の案内で確認してください）。"]
+        });
+      }
+    }
+
+    /* 車・バイク */
+    var carReg = null;
+    if (f.vehNormal) {
+      carReg = push(finish(dl({
+        id: "car-reg", name: "普通車の変更登録（住所変更）", dateLabel: "法定期限日", office: "運輸支局（国の機関）",
+        late: "50万円以下の罰金の対象になることがあります（道路運送車両法の罰則）。",
+        notes: ["住所（使用の本拠）が変わった日の翌日から15日以内に変更登録を申請します（道路運送車両法12条）。"]
+      }, move, 15, true)));
+      var gRaw = addDays(carReg.legal, -7);
+      var gBy = isClosed(gRaw) ? prevOpen(gRaw) : gRaw;
+      nonDate({
+        id: "garage", name: "車庫証明（保管場所証明）の申請", kind: "guide", recommend: gBy, dateLabel: "申請の目安日", dateText: jpw(gBy) + "までに申請（目安）", office: "新しい保管場所の警察署",
+        notes: ["変更登録の前に取得します。交付まで3〜7日かかります。変更登録の法定期限日（" + jpn(carReg.legal) + "）の7日前を目安日にしています（休日なら直前の開庁日）。",
+          "証明の有効期間は、警察・国土交通省の案内では「概ね1か月」です。「40日」とする民間サイトもありますが、公式の案内では確認できません。"],
+        check: ["交付日数と有効期間は、新しい保管場所の警察署の案内を確認してください。"]
+      });
+    }
+    var inspectNote = "軽自動車検査協会は行政機関そのものではないため、休日の繰延べが認められるかは確定していません。推奨日までの手続きをおすすめします。";
+    if (f.vehKei) {
+      var kr = dl({
+        id: "kei-record", name: "軽自動車の変更記録（自動車検査証）", dateLabel: "法定期限日", office: "軽自動車検査協会",
+        late: "30万円以下の罰金の対象になることがあります（道路運送車両法の罰則）。",
+        notes: ["使用者の住所が変わった日の翌日から15日以内に、自動車検査証の記録事項の変更を申請します（道路運送車両法67条）。"]
+      }, move, 15, true);
+      if (kr.legal !== kr.raw) kr.notes.push(inspectNote);
+      push(finish(kr));
+      push(finish(dl({
+        id: "kei-garage", name: "軽自動車の保管場所の変更届出（対象地域のみ）", dateLabel: "法定期限日", office: "新しい保管場所の警察署", late: "罰則の有無は確認できていません。警察署に確認してください。",
+        notes: ["保管場所を変えた日の翌日から15日以内に届け出ます（自動車の保管場所の確保等に関する法律7条）。"],
+        check: ["保管場所の届出が必要なのは、一部の地域の軽自動車だけです。対象地域かどうか、届出が必要かは警察署に確認してください。"]
+      }, move, 15, true)));
+    }
+    if (f.vehSmall) {
+      push(finish(dl({
+        id: "small-record", name: "小型二輪（251cc以上）の変更記録", dateLabel: "法定期限日", office: "運輸支局（国の機関）",
+        late: "30万円以下の罰金の対象になることがあります（道路運送車両法の罰則）。",
+        notes: ["使用者の住所が変わった日の翌日から15日以内に、自動車検査証の記録事項の変更を申請します（道路運送車両法67条）。"]
+      }, move, 15, true)));
+    }
+    if (f.vehLight2) {
+      push(finish(dl({
+        id: "light2", name: "軽二輪（126〜250cc）の届出（15日・要確認）", dateLabel: "法定期限日（要確認）", dateText: "15日（要確認）", office: "運輸支局",
+        notes: ["管轄の運輸支局の外へ移る場合は、ナンバーの変更が必要です。"],
+        check: ["軽二輪の15日は、根拠となる条文を確認できていません。期限と手続きは、運輸支局（運輸局の案内を含む）に確認してください。"]
+      }, move, 15, true)));
+    }
+    if (f.vehMoped) {
+      if (mopedDays) {
+        push(finish(dl({
+          id: "moped", name: "原付（125cc以下）の届出（自治体の案内の" + mopedDays + "日）", dateLabel: "入力した日数での期限日", office: NEW_OFFICE + "（旧住所の市区町村にも確認）",
+          notes: ["入力された日数（" + mopedDays + "日）をそのまま使った計算です。"],
+          check: ["原付は市区町村の条例・運用で期限と手続きが違います。この日付は、あなたが入れた日数にもとづく目安です。新住所の市区町村に確認してください。"]
+        }, move, mopedDays, true)));
+      } else {
+        nonDate({
+          id: "moped", name: "原付（125cc以下）の届出", kind: "local", dateText: "自治体ごとに違います（要確認）", office: NEW_OFFICE + "（旧住所の市区町村にも確認）",
+          notes: ["原付は市区町村の条例・運用で、期限や手続き（廃車が必要かなど）が違います。", "例：札幌市は転居30日以内、横浜市・川崎市は期限の記載がありません（各市の案内より）。"],
+          check: ["日付を断定できません。新住所の市区町村に確認してください。自治体の案内で日数が分かる場合は、「原付の期限の日数」に入れると期限日を計算します。"]
+        });
+      }
+    }
+
+    /* 犬 */
+    if (f.dog) {
+      var dogNote = "所在地を変更した日の翌日から30日以内です。";
+      if (dogChip === "yes") {
+        var chip = dl({
+          id: "dog-chip", name: "犬の変更届（マイクロチップ：指定登録機関）", dateLabel: "届出の期限日（繰延べなし）", office: "指定登録機関（環境大臣が指定）",
+          notes: ["変更を生じた日から30日を経過する日までに届け出ます（動物愛護管理法39条の5・39条の7）。", "指定登録機関への届出は、休日の繰延べを確認できないため、繰り延べずに表示しています。"],
+          check: []
+        }, move, 30, false);
+        if (dogSpecial === "unknown") {
+          chip.check.push("新住所の市区町村が特例に参加しているか分かりません。参加していない場合は、市区町村への届出も必要です（両方を表示しています）。新住所の市区町村か厚生労働省・環境省の案内で確認してください。");
+        }
+        push(finish(chip));
+        if (dogSpecial !== "yes") {
+          var city2 = {
+            id: "dog-city", name: "犬の所在地変更届（市区町村）", dateLabel: "法定期限日", office: NEW_OFFICE, late: "20万円以下の罰金の対象になることがあります（狂犬病予防法27条）。",
+            notes: [dogNote + "（狂犬病予防法4条4項）", "特例に参加していない自治体では、指定登録機関への届出とは別に、市区町村への届出が必要です。"],
+            check: dogSpecial === "unknown" ? ["特例に参加している自治体なら、この届出は不要です。新住所の市区町村に確認してください。"] : []
+          };
+          push(finish(dl(city2, move, 30, true)));
+        }
+      } else {
+        push(finish(dl({
+          id: "dog-city", name: "犬の所在地変更届（市区町村）", dateLabel: "法定期限日", office: NEW_OFFICE, late: "20万円以下の罰金の対象になることがあります（狂犬病予防法27条）。",
+          notes: [dogNote + "（狂犬病予防法4条4項）"]
+        }, move, 30, true)));
+      }
+    }
+
+    /* 手帳 */
+    if (disab === "phys") {
+      push(finish(dl({
+        id: "shintai", name: "身体障害者手帳の居住地変更届", dateLabel: "法定期限日", office: NEW_OFFICE + "（窓口を通じて都道府県へ）",
+        notes: [f.disabCross ? "他の都道府県へ移る場合は、居住地を移した日の翌日から30日以内に、新住所の知事へ届け出ます（身体障害者福祉法施行令9条）。" : "同じ都道府県内の引っ越しは、居住地を移した日の翌日から30日以内に届け出ます（身体障害者福祉法施行令9条）。"]
+      }, move, 30, true)));
+    } else if (disab === "mental") {
+      nonDate({
+        id: "seishin", name: "精神障害者保健福祉手帳の住所変更", kind: "local", dateText: "自治体ごとに違います（要確認）", office: NEW_OFFICE + "（障害福祉の担当）",
+        check: ["法令上の日数の規定を確認できていません。市区町村の障害福祉担当に確認してください。"]
+      });
+    } else if (disab === "ryoiku") {
+      nonDate({
+        id: "ryoiku", name: "療育手帳の住所変更", kind: "local", dateText: "自治体ごとに違います（要確認）", office: NEW_OFFICE + "（障害福祉の担当）",
+        notes: ["療育手帳は法律ではなく、都道府県などの要綱で決まっています。"],
+        check: ["期限は自治体ごとに違います。市区町村の障害福祉担当に確認してください。"]
+      });
+    }
+
+    /* 免許 */
+    if (license === "normal") {
+      nonDate({
+        id: "license", name: "運転免許証の住所変更", kind: "soon", dateText: "速やかに（日数の決まりなし）", office: "新住所の公安委員会（警察署・運転免許センター）",
+        late: "2万円以下の罰金又は科料の対象になることがあります（道路交通法121条）。",
+        notes: ["道路交通法94条は「速やかに」届け出ることとしており、日数の決まりはありません。"]
+      });
+    } else if (license === "myna") {
+      nonDate({
+        id: "myna-license", name: "マイナ免許証のみの場合の住所変更", kind: "guide", dateText: "市区町村の届出で自動的に変更（条件あり）", office: "市区町村の窓口",
+        notes: ["マイナ免許証だけを持ち、有効な署名用電子証明書があり、警察への情報提供に同意している場合は、市区町村で住所を変更すると免許の情報も自動で変わります（警察への届出は不要）。", "条件に当てはまらない場合は、警察署の案内を確認してください。"]
+      });
+    }
+
+    /* 在留カード */
+    if (f.foreign) {
+      push(finish(dl({
+        id: "zairyu", name: "在留カードの住居地届出", dateLabel: "法定期限日", office: "市区町村の窓口",
+        late: "20万円以下の罰金の対象になることがあります（入管法71条の5）。新しい住居地に移って90日以内に届出をしないと、在留資格の取消しの事由になります（入管法22条の4）。",
+        notes: ["転入届・転居届を出すと、住居地の届出をしたものとみなされます（転入届で兼ねる）。入管法19条の9の14日以内の届出です。"]
+      }, move, 14, true)));
+    }
+
+    /* 郵便・そのほか（期限なし・目安） */
+    if (f.mail) {
+      var mRec = openBack(move, 7);
+      var mItem = {
+        id: "mail", name: "郵便の転居・転送届", kind: "guide", recommend: mRec, dateLabel: "届出の目安日", dateText: jpw(mRec) + "までに届出（目安）", office: "郵便局の窓口・e転居",
+        late: "届出が遅れると、旧住所あての郵便物が転送されません。",
+        notes: ["法定の期限はありません。登録まで3〜7営業日かかるため、引っ越し日の7営業日以上前の届出が目安です。", "転送期間は届出日から1年です。更新は再届出が必要です。"]
+      };
+      var mi = finish(mItem);
+      if (mailDate) {
+        var y2 = +mailDate.slice(0, 4) + 1, m2 = +mailDate.slice(5, 7), d2 = +mailDate.slice(8, 10);
+        if (d2 > daysIn(y2, m2)) d2 = daysIn(y2, m2);
+        var endB = y2 + "-" + pad(m2) + "-" + pad(d2);
+        mi.mailEnd = [addDays(endB, -1), endB];
+        mi.notes.push("届出日（" + jpn(mailDate) + "）の場合、転送の終了は" + jpn(mi.mailEnd[0]) + "〜" + jpn(endB) + "ごろです。終了日の数え方（前日か同日か）は日本郵便の案内に書かれていないため、要確認です。");
+        if (mailDate > mRec) mi.notes.push("届出日が、引っ越し日の7営業日前の目安（" + jpn(mRec) + "）より後です。登録が間に合わない場合があります。");
+      }
+      push(mi);
+    }
+    if (f.pension1) {
+      nonDate({
+        id: "pension", name: "国民年金（第1号被保険者）の住所変更", kind: "guide", dateText: "原則届出不要（条件あり）", office: "市区町村の窓口",
+        notes: ["マイナンバーと基礎年金番号が結びついていれば、原則として届出は不要です。結びついていない場合は、市区町村への変更届が必要です（日数の記載は見当たりません）。日本年金機構の案内をご確認ください（目安）。"]
+      });
+    }
+    if (f.inkan) {
+      nonDate({
+        id: "inkan", name: "印鑑登録", kind: "guide", dateText: "転入届・転居届で自動的に変更（市外は新規登録）", office: "市区町村の窓口",
+        notes: ["市外へ転出すると、転出届で登録が自動的になくなり、転入先で新しく登録します。同じ市区町村内の住所変更は、転居届で自動的に変更されます（自治体の案内で確認してください）。"]
+      });
+    }
+    if (f.boshi) {
+      nonDate({
+        id: "boshi", name: "母子健康手帳・妊婦健診の受診票", kind: "guide", dateText: "法定の期限なし（目安）", office: "市区町村の窓口",
+        notes: ["妊婦健診の受診票などは、転入先で交換が必要な場合があります。自治体の案内を確認してください。"]
+      });
+    }
+    if (f.school) {
+      nonDate({
+        id: "school", name: "転校・転園の手続き", kind: "guide", dateText: "法定の期限なし（目安）", office: "学校・市区町村の窓口",
+        notes: ["在学証明書・転入学通知書などは、自治体と学校の案内に従ってください。"]
+      });
+    }
+
+    /* ---- 並べ替え ---- */
+    items.sort(function (a, b) {
+      var ka = KIND_ORDER[a.kind], kb = KIND_ORDER[b.kind];
+      if (ka !== kb) return ka - kb;
+      if (a.kind === "legal" && a.legal !== b.legal) return a.legal < b.legal ? -1 : 1;
+      if (a.kind === "guide") {
+        var da = a.recommend || "9999-99-99", db = b.recommend || "9999-99-99";
+        if (da !== db) return da < db ? -1 : 1;
+      }
+      return a.order - b.order;
+    });
+
+    var provisional = items.some(function (it) {
+      return (it.raw && it.raw >= "2028-01-01") || (it.legal && it.legal >= "2028-01-01") || (it.recommend && it.recommend >= "2028-01-01");
+    });
+    var notes = ["休日の扱いは、届出先の自治体の休日条例で前後する場合があります。この計算の既定は、土日・祝日・12月29日〜1月3日です。",
+      "過料や罰則を科すかどうかは、裁判所などが個別に判断します。このツールは過料や罰則の有無を断定するものではありません。"];
+    if (provisional) notes.push("2028年以降の祝日は、祝日法の規則から計算した仮の日付です。内閣府の公式一覧が出たあとに変わる可能性があります。");
+
+    var dated = items.filter(function (it) { return it.kind === "legal"; });
+    var summary = {
+      total: items.length, legalCount: dated.length,
+      /* 今日基準の超過（期限日が今日より前）と、予定日基準の超過（今日はまだ期限前だが、入力した届出予定日・申請日が期限を過ぎる）を分けて数える */
+      overCount: items.filter(function (it) { return it.tier === "over" && it.remain < 0; }).length,
+      planOverCount: items.filter(function (it) { return it.tier === "over" && it.remain >= 0; }).length,
+      first: dated.length ? dated[0] : null
+    };
+    return { ok: true, today: today, moveDate: move, moveType: type, items: items, child: child, notes: notes, provisional: provisional, summary: summary };
+  }
+
+  return {
+    parseDate: parseDate, holidaysOf: holidaysOf, isClosed: isClosed, roll: roll, prevOpen: prevOpen, addDays: addDays, diffDays: diffDays,
+    weekday: weekday, jp: jp, jpw: jpw, jpn: jpn, jps: jps, jpYm: jpYm, calc: calc
+  };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  var TEXT_IDS = ["moveDate", "today", "outDate", "todokeDate", "applyDate", "mailDate", "mopedDays"];
+  var SELECT_IDS = ["moveType", "license", "dogChip", "dogSpecial", "disab"];
+  var CHECK_IDS = ["myna", "foreign", "vehNormal", "vehKei", "vehSmall", "vehLight2", "vehMoped", "dog", "childBenefit", "childCivil", "kokuho", "kaigo", "kouki", "disabCross", "mail", "inkan", "pension1", "boshi", "school"];
+  var resultsEl = $("results"), copyBtn = $("copy");
+  var lastText = "";
+
+  function todayYmd() {
+    var d = new Date();
+    var s = d.getFullYear() + "-" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+    return s < "2026-01-01" ? "2026-01-01" : s > "2029-12-31" ? "2029-12-31" : s;
+  }
+
+  function showErr(id, r) {
+    var el = $(id + "-err");
+    if (!el) return;
+    var bad = r && !r.ok && !r.empty && r.field === id;
+    el.textContent = bad ? r.error + r.fix : "";
+    el.hidden = !bad;
+    if (bad) $(id).setAttribute("aria-invalid", "true"); else $(id).removeAttribute("aria-invalid");
+  }
+
+  function readInput() {
+    var v = {};
+    TEXT_IDS.forEach(function (id) { v[id] = $(id).value; });
+    SELECT_IDS.forEach(function (id) { v[id] = $(id).value; });
+    CHECK_IDS.forEach(function (id) { v[id] = $(id).checked; });
+    return v;
+  }
+
+  function toggles(v) {
+    $("outDate-field").hidden = v.moveType !== "other";
+    $("mopedDays-field").hidden = !v.vehMoped;
+    $("dog-sub").hidden = !v.dog;
+    $("dogSpecial-field").hidden = !(v.dog && v.dogChip === "yes");
+    $("childCivil-field").hidden = !v.childBenefit;
+    $("applyDate-field").hidden = !(v.childBenefit && !v.childCivil && v.moveType === "other");
+    $("disabCross-field").hidden = v.disab !== "phys";
+    $("mailDate-field").hidden = !v.mail;
+  }
+
+  function badge(it) {
+    if (it.tier === null) return "";
+    var t;
+    if (it.expired) t = it.expiredLabel || "失効の可能性";
+    else if (it.status === "today") t = it.kind === "legal" ? "本日が期限" : "本日が目安日";
+    else if (it.status === "over") t = it.kind === "legal" ? "超過" + (-it.remain) + "日" : "目安日を" + (-it.remain) + "日過ぎ";
+    else t = it.kind === "legal" ? "あと" + it.remain + "日" : "目安日まであと" + it.remain + "日";
+    return '<span class="badge">' + esc(t) + "</span>";
+  }
+
+  function itemHtml(it) {
+    var h = '<article class="item tier-' + (it.tier || "none") + ' kind-' + it.kind + '"><div class="item-h"><h4>' + esc(it.name) + "</h4>" + badge(it) + "</div>";
+    if (it.kind === "legal" && it.legal) {
+      var same = it.recommend === it.legal;
+      h += '<div class="dates"><div><span class="k">' + esc(it.dateLabel || "法定期限日") + '</span><span class="v">' + esc(C.jpw(it.legal)) +
+        (it.raw !== it.legal ? "<small>休日のため繰延べ後（元は" + esc(C.jps(it.raw)) + "）</small>" : "") + "</span></div>" +
+        '<div><span class="k">安全側の推奨日</span><span class="v">' + esc(C.jpw(it.recommend)) + (same ? "<small>期限日と同じ日</small>" : "<small>直前の開庁日</small>") + "</span></div></div>";
+      if (it.dateText) h += '<p class="datetext">' + esc(it.dateText) + "</p>";
+      if (it.alt) h += '<div class="dates"><div><span class="k">もう一方の数え方（転入日基準）</span><span class="v">' + esc(C.jpw(it.alt.legal)) + "</span></div></div>";
+    } else if (it.recommend) {
+      h += '<div class="dates"><div><span class="k">' + esc(it.dateLabel || "目安日") + '</span><span class="v">' + esc(C.jpw(it.recommend)) + "</span></div></div>";
+      if (it.dateText) h += '<p class="datetext">' + esc(it.dateText) + "</p>";
+    } else if (it.dateText) {
+      h += '<p class="datetext">' + esc(it.dateText) + "</p>";
+    }
+    var facts = "";
+    if (it.office) facts += "<div><dt>届出先</dt><dd>" + esc(it.office) + "</dd></div>";
+    if (it.late) facts += "<div><dt>遅れた場合</dt><dd>" + esc(it.late) + "</dd></div>";
+    if (facts) h += '<dl class="facts">' + facts + "</dl>";
+    if (it.notes.length) h += '<ul class="inotes">' + it.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>";
+    if (it.check.length) h += '<div class="check"><p class="t">要確認</p>' + it.check.map(function (n) { return "<p>" + esc(n) + "</p>"; }).join("") + "</div>";
+    return h + "</article>";
+  }
+
+  var GROUPS = [
+    { kind: "legal", title: "法定の期限がある手続き（期限の早い順）", sub: "期限日は、引っ越し日などの翌日を1日目として数え、休日なら翌開庁日に繰り延べた日付です。" },
+    { kind: "soon", title: "「速やかに」とされる手続き（日数の決まりなし）", sub: "日数の決まりがないため、期限日は出しません。" },
+    { kind: "local", title: "自治体ごとに違う手続き（要確認）", sub: "期限や手続きが自治体や実施機関で違うため、日付を断定しません。" },
+    { kind: "guide", title: "目安・案内（法定の期限なし）", sub: "法定の期限がない手続きです。目安日は計算上の目安です。" }
+  ];
+
+  function childHtml(ch) {
+    var h;
+    if (ch.apply) {
+      if (ch.onTime) {
+        h = '<div class="child"><h3>児童手当の支給開始月</h3><p>申請日（' + esc(C.jpn(ch.apply)) + "）は期限内です。<strong>" + esc(C.jpYm(ch.paidFrom)) + "から</strong>支給される見込みです。</p>";
+      } else {
+        h = '<div class="child bad"><h3>児童手当の支給開始月</h3><p>申請日（' + esc(C.jpn(ch.apply)) + "）は期限（" + esc(C.jpn(ch.legal)) + "）を過ぎています。<strong>" + esc(C.jpYm(ch.paidFrom)) + "から</strong>の支給になり、" +
+          (ch.lost.length ? "<strong>" + ch.lost.map(C.jpYm).map(esc).join("・") + "は受けられません</strong>。" : "受けられない月はありません。") + "</p>";
+      }
+    } else {
+      h = '<div class="child"><h3>児童手当の支給開始月</h3><p>期限内に申請すると、<strong>' + esc(C.jpYm(ch.paidFromOnTime)) + "から</strong>支給される見込みです。申請日を入れると、期限内かどうかを確かめられます。</p>";
+    }
+    h += "<p>異動した月は、早い方の基準日（" + esc(C.jpn(ch.base)) + "）が属する月としています。支給のしくみは、転入先の児童手当担当に確認してください。</p></div>";
+    return h;
+  }
+
+  function buildText(r) {
+    var lines = ["【引っ越し手続きの期限】 今日：" + C.jpw(r.today) + "／引っ越し日：" + C.jpw(r.moveDate)];
+    r.items.forEach(function (it) {
+      var s = "・" + it.name + "：";
+      if (it.kind === "legal" && it.legal) s += "法定期限 " + C.jpw(it.legal) + "（推奨 " + C.jpn(it.recommend) + "）" + (it.remain < 0 ? "・超過" + (-it.remain) + "日" : "・あと" + it.remain + "日");
+      else if (it.recommend) s += "目安 " + C.jpw(it.recommend);
+      else s += it.dateText;
+      if (it.office) s += "／届出先：" + it.office;
+      lines.push(s);
+    });
+    lines.push("※ 目安です。休日の扱いなどは届出先の自治体に確認してください。 https://nhonyx.com/moving-procedures-deadline-calculator/");
+    return lines.join("\n");
+  }
+
+  function render() {
+    var v = readInput();
+    toggles(v);
+    var r = C.calc(v);
+    TEXT_IDS.forEach(function (id) { showErr(id, r); });
+    /* 折りたたみの中の入力が間違っているときは、自動で開いて赤字が見えるようにする */
+    ["todokeDate", "applyDate", "mailDate"].forEach(function (id) {
+      var e = $(id + "-err");
+      if (e && !e.hidden) { var d = $(id).closest("details"); if (d && !d.open) d.open = true; }
+    });
+    if (!r.ok) {
+      lastText = "";
+      copyBtn.disabled = true;
+      resultsEl.innerHTML = r.empty
+        ? '<p class="empty">引っ越し日を入れると、該当する手続きの期限が出ます。</p>'
+        : '<p class="empty">入力の赤字を直すと、結果が出ます。</p>';
+      return;
+    }
+    var s = r.summary, h = "";
+    var f1p = r.items.filter(function (it) { return it.tier === "over" && it.remain >= 0; })[0] || null;
+    h += '<div class="result">';
+    if (s.first) {
+      var f1 = s.first;
+      h += '<div class="result-label">いちばん早い法定の期限</div><span class="result-value">' + esc(f1.name) + "<br><span class=\"dt\">" + esc(C.jpw(f1.legal)) + "</span></span>";
+      h += '<p class="result-sub' + (f1.remain < 0 ? " late" : "") + '">' + (f1.remain < 0 ? "期限を" + (-f1.remain) + "日過ぎています" : f1.remain === 0 ? "本日が期限です" : "あと" + f1.remain + "日") + "（推奨日 " + esc(C.jpn(f1.recommend)) + "）</p>";
+    } else {
+      h += '<span class="result-value none">法定の期限がある手続きはありません。</span>';
+    }
+    h += '<p class="result-sub"><span class="nw">該当 ' + s.total + '件</span>（<span class="nw">法定の期限あり ' + s.legalCount + '件</span>' + (s.overCount ? '・<span class="nw">期限超過 ' + s.overCount + '件</span>' : "") + (s.planOverCount ? '・<span class="nw">予定日が期限超過 ' + s.planOverCount + '件</span>' : "") + "）</p>";
+    if (f1p) h += '<p class="result-sub late">入力した' + esc(f1p.planLabel) + "が期限を過ぎています（今日はまだ期限前です）。下の該当カードを確認してください。</p>";
+    h += "</div>";
+    GROUPS.forEach(function (g) {
+      var list = r.items.filter(function (it) { return it.kind === g.kind; });
+      if (!list.length) return;
+      h += '<div class="group"><h3>' + esc(g.title) + '</h3><p class="gh">' + esc(g.sub) + "</p>" + list.map(itemHtml).join("") + "</div>";
+    });
+    if (r.child) h += childHtml(r.child);
+    h += '<div class="notice">' + r.notes.map(function (n) { return "<p>" + esc(n) + "</p>"; }).join("") + "</div>";
+    resultsEl.innerHTML = h;
+    lastText = buildText(r);
+    copyBtn.disabled = false;
+  }
+
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() {
+      copyBtn.textContent = "コピーしました";
+      setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500);
+    }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+
+  TEXT_IDS.concat(SELECT_IDS).forEach(function (id) { $(id).addEventListener("input", render); $(id).addEventListener("change", render); });
+  CHECK_IDS.forEach(function (id) { $(id).addEventListener("change", render); });
+  $("today").value = todayYmd();
+  render();
+})();
+</script>
+</body>
+</html>
