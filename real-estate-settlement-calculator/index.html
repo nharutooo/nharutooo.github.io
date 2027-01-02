@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>不動産引渡し精算金の計算｜固都税・管理費を検算（無料）</title>
+<meta name="description" content="不動産の引渡し精算金を一括計算。固定資産税・都市計画税の1月起算・4月起算を並べ、管理費・修繕積立金・家賃も合算。仲介会社の提示額との差と、合わない原因の候補まで検算できます。">
+<link rel="canonical" href="https://nhonyx.com/real-estate-settlement-calculator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nhonyx">
+<meta property="og:title" content="不動産引渡し精算金の計算｜固都税・管理費を検算（無料）">
+<meta property="og:description" content="不動産の引渡し精算金を一括計算。固定資産税・都市計画税の1月起算・4月起算を並べ、管理費・修繕積立金・家賃も合算。仲介会社の提示額との差と、合わない原因の候補まで検算できます。">
+<meta property="og:url" content="https://nhonyx.com/real-estate-settlement-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #f5f6f8; --card: #ffffff; --text: #1b1f24; --sub: #5b6470; --line: #dde1e6;
+    --accent: #0b57d0; --accent-weak: #e8f0fe; --err: #c5221f; --err-bg: #fdecea; --radius: 14px;
+    --warn-bg: #fff4d6; --warn-line: #e3b505; --warn-text: #5c4400; --ok: #0b6b3a; --ok-bg: #e6f4ea;
+    --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%235b6470' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15181c; --card: #1f2328; --text: #e8eaed; --sub: #a4acb6; --line: #353b42;
+      --accent: #8ab4f8; --accent-weak: #1d2a40; --err: #f28b82; --err-bg: #3b1f1e;
+      --warn-bg: #3a3118; --warn-line: #b8922a; --warn-text: #f3df9c; --ok: #81c995; --ok-bg: #1b3326;
+      --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23a4acb6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-size: 16px; line-height: 1.75;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+  }
+  .site-header, main, .site-footer { max-width: 800px; margin: 0 auto; padding: 0 16px; }
+  .site-header { padding-top: 4px; font-size: 14px; }
+  .site-header a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); text-decoration: none; }
+  h1 { font-size: 26px; line-height: 1.35; margin: 8px 0 4px; }
+  .lead { color: var(--sub); margin: 0 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card h2.sec { font-size: 17px; margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .card h2.sec:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+  .field { margin-bottom: 14px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; }
+  input[type="text"], select {
+    width: 100%; font: inherit; font-size: 18px; padding: 10px 14px; min-height: 48px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text);
+  }
+  select {
+    -webkit-appearance: none; appearance: none; padding-right: 48px; text-overflow: clip;
+    background-image: var(--arrow); background-repeat: no-repeat; background-position: right 18px center; background-size: 14px 9px;
+  }
+  input:focus, select:focus, summary:focus-visible, button:focus-visible { outline: 3px solid var(--accent-weak); border-color: var(--accent); }
+  input[aria-invalid="true"] { border-color: var(--err); background: var(--err-bg); }
+  .hint { font-size: 14px; color: var(--sub); margin: 6px 0 0; }
+  .err { color: var(--err); font-size: 15px; font-weight: 600; margin: 6px 0 0; }
+  .btn {
+    font: inherit; font-size: 15px; padding: 8px 16px; min-height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--card); color: var(--accent);
+  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.danger { border-color: var(--line); color: var(--sub); }
+  .adds { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; }
+  .fee-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; background: var(--bg); }
+  .fee-row .fee-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .fee-row .fee-head input { flex: 1 1 auto; min-width: 0; font-weight: 600; background: var(--card); }
+  .fee-row .fee-head .btn { flex-shrink: 0; white-space: nowrap; }
+  .fee-row input[type="text"], .fee-row select { background-color: var(--card); }
+  .chk { display: flex; align-items: center; gap: 10px; font-weight: 400; min-height: 44px; margin: 0; cursor: pointer; }
+  .chk input { width: 24px; height: 24px; flex: none; margin: 0; }
+  details { border-top: 1px solid var(--line); padding: 4px 0; }
+  details:first-of-type { margin-top: 8px; }
+  summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; min-height: 48px; font-weight: 700; font-size: 17px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; display: inline-block; width: 1.2em; text-align: center; color: var(--accent); transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(90deg); }
+  summary .tag { font-size: 13px; font-weight: 600; color: var(--sub); }
+  .empty { color: var(--sub); text-align: center; padding: 18px 8px; margin: 0; }
+  .kcards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kcard { border: 2px solid var(--line); border-radius: 12px; padding: 14px; background: var(--card); min-width: 0; }
+  .kcard.sel { border-color: var(--accent); background: var(--accent-weak); }
+  .kcard h3 { font-size: 17px; margin: 0 0 6px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .badge { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--accent); color: var(--card); }
+  .kcard p { margin: 2px 0; font-size: 14px; color: var(--sub); line-height: 1.6; }
+  .kcard .row { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 15px; }
+  .kcard .row b { white-space: nowrap; }
+  .kcard .total { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .kcard .total .dirline { font-size: 14px; font-weight: 700; color: var(--sub); }
+  .kcard .total .big { font-size: 28px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+  .nw { white-space: nowrap; }
+  .diffline { margin: 12px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--bg); font-size: 15px; }
+  .caution { margin-top: 14px; border: 2px solid var(--warn-line); border-radius: 12px; background: var(--warn-bg); color: var(--warn-text); padding: 12px 14px; }
+  .caution h3 { font-size: 16px; margin: 0 0 6px; }
+  .caution ul { margin: 0; padding-left: 1.2em; }
+  .caution li { margin: 4px 0; font-size: 15px; line-height: 1.6; }
+  .caution .dang { color: var(--err); font-weight: 700; }
+  .bd { margin-top: 16px; }
+  .bd h3, .kensan h3 { font-size: 17px; margin: 0 0 6px; }
+  .bd .line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .bd .line .l { min-width: 0; }
+  .bd .line .l small { display: block; color: var(--sub); font-size: 13px; line-height: 1.5; }
+  .bd .line .r { text-align: right; white-space: nowrap; font-weight: 700; }
+  .bd .line .r small { display: block; color: var(--sub); font-size: 13px; font-weight: 400; }
+  .kensan { margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+  .kensan .hit { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--card); border-left: 5px solid var(--line); font-size: 15px; line-height: 1.65; }
+  .kensan .hit.exact { border-left-color: var(--ok); }
+  .kensan .hit.near { border-left-color: var(--warn-line); }
+  .kensan .hit b { font-weight: 700; }
+  .kensan .tagx { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; margin-right: 6px; }
+  .kensan .exact .tagx { background: var(--ok-bg); color: var(--ok); }
+  .kensan .near .tagx { background: var(--warn-bg); color: var(--warn-text); }
+  .tools { display: flex; justify-content: flex-end; margin-top: 14px; }
+  .text { margin: 28px 0 32px; }
+  .text h2, .related-tools h2, .source-links h2 { font-size: 20px; line-height: 1.4; margin: 32px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .text h3, .related-tools h3 { font-size: 17px; margin: 18px 0 4px; }
+  .text p, .text li { margin: 8px 0; }
+  .text table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 8px 0; }
+  .text th, .text td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .text a, .related-tools a, .source-links a { color: var(--accent); }
+  .related-tools ul, .source-links ul { padding-left: 1.2em; }
+  .related-tools li, .source-links li { margin: 8px 0; }
+  .site-footer { padding-top: 16px; padding-bottom: 40px; border-top: 1px solid var(--line); font-size: 14px; color: var(--sub); }
+  .site-footer a { display: inline-block; padding: 10px 0; color: var(--sub); }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 640px) {
+    .grid2, .kcards { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    h1 { font-size: 22px; }
+    .card { padding: 16px; }
+    select, input[type="text"] { font-size: 17px; }
+  }
+</style>
+<!-- structured-data:start -->
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebApplication",
+   "name": "不動産引渡し精算金の計算｜固都税・管理費を検算（無料）",
+   "description": "不動産の引渡し精算金を一括計算。固定資産税・都市計画税の1月起算・4月起算を並べ、管理費・修繕積立金・家賃も合算。仲介会社の提示額との差と、合わない原因の候補まで検算できます。",
+   "url": "https://nhonyx.com/real-estate-settlement-calculator/",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Web",
+   "inLanguage": "ja",
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+   }
+  },
+  {
+   "@type": "FAQPage",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "固定資産税の日割りは、1月1日起算と4月1日起算のどちらが正しいですか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "どちらかが法律で決まっているわけではなく、契約で決まります。関東は1月1日、関西は4月1日が多いといわれますが、公的な資料では確認できていません。このツールは両方を並べて差額を出すので、契約書の条項と見比べてください。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "引渡し精算金は、いくらになりますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "年税額150,000円・引渡し2027年6月15日・当日買主なら、1月起算が82,192円、4月起算が119,262円です。これに管理費等を加え、家賃などがあれば差し引いた額が合計になります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "管理費・修繕積立金はどう精算しますか？",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "引渡し月の分を売主が払っていれば、買主が引渡し日以後の日数分を売主へ払います。月額20,000円・6月15日引渡しなら10,667円です。買主側で払う場合は、売主が前日までの日数分を買主へ払う形に変わります。"
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "仲介会社の提示額が自分の計算と合いません。",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "「提示額の検算」に金額を入れてください。起算日・当日・分母・端数の組み合わせを全部試し、同じ金額になる条件と、1円だけ違う近い条件を表示します。どれにも合わなければ、約何日分のずれかを出し、税額や費目の入力違いの確認を促します。"
+     }
+    }
+   ]
+  }
+ ]
+}
+</script>
+<!-- structured-data:end -->
+</head>
+<body>
+<header class="site-header"><a href="/">nhonyx｜小さなWebツール集</a></header>
+
+<main>
+  <h1>不動産引渡し精算金の計算・検算</h1>
+  <p class="lead">引渡し日を1回入れるだけで、固定資産税・都市計画税（1月起算・4月起算を並べて表示）と管理費・修繕積立金・駐車場使用料を合算。仲介会社の提示額との差もその場で検算できます。</p>
+
+  <section class="card" aria-labelledby="tool-heading">
+    <h2 id="tool-heading" class="sec">1. 引渡し日と固定資産税・都市計画税</h2>
+
+    <div class="field">
+      <label for="date">引渡し日</label>
+      <input id="date" type="text" inputmode="numeric" autocomplete="off" placeholder="例：2027/6/15" aria-describedby="hint-date err-date">
+      <p class="hint" id="hint-date">2027/6/15・2027-06-15・20270615 のどれでも入力できます。</p>
+      <p class="err" id="err-date" role="alert" hidden></p>
+    </div>
+
+    <div class="grid2">
+      <div class="field">
+        <label for="taxCur" id="lab-taxCur">当年度の年税額（円）</label>
+        <input id="taxCur" type="text" inputmode="numeric" autocomplete="off" placeholder="例：150000" aria-describedby="hint-taxCur err-taxCur">
+        <p class="hint" id="hint-taxCur">固定資産税と都市計画税の合計。納税通知書の年税額です。</p>
+        <p class="err" id="err-taxCur" role="alert" hidden></p>
+      </div>
+      <div class="field">
+        <label for="taxPrev" id="lab-taxPrev">前年度の年税額（円・任意）</label>
+        <input id="taxPrev" type="text" inputmode="numeric" autocomplete="off" placeholder="空のままで構いません" aria-describedby="hint-taxPrev err-taxPrev">
+        <p class="hint" id="hint-taxPrev">1〜3月の引渡しで、当年度の通知前に使います。</p>
+        <p class="err" id="err-taxPrev" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <h2 class="sec">2. 契約の条件（契約書の公租公課条項で確認）</h2>
+    <div class="grid2">
+      <div class="field">
+        <label for="kisan">起算日</label>
+        <select id="kisan">
+          <option value="">未選択（両方表示）</option>
+          <option value="jan">1月1日起算</option>
+          <option value="apr">4月1日起算</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="toujitsu">引渡し日当日</label>
+        <select id="toujitsu">
+          <option value="buyer">買主が負担（当日から）</option>
+          <option value="seller">売主が負担（前日まで）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="denom">固都税の分母</label>
+        <select id="denom">
+          <option value="actual">実日数（365/366）</option>
+          <option value="365">365日固定</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rounding">端数処理（1円未満）</label>
+        <select id="rounding">
+          <option value="round">四捨五入</option>
+          <option value="floor">切り捨て</option>
+          <option value="ceil">切り上げ</option>
+        </select>
+      </div>
+    </div>
+
+    <h2 class="sec">3. 管理費・修繕積立金・駐車場代など</h2>
+    <div class="field">
+      <label for="feeBasis">月割りの日数の数え方</label>
+      <select id="feeBasis">
+        <option value="actual">当月の日数</option>
+        <option value="30">30日固定</option>
+      </select>
+    </div>
+    <div id="fees"></div>
+    <div class="adds" id="adds">
+      <button type="button" class="btn" data-add="管理費">＋ 管理費</button>
+      <button type="button" class="btn" data-add="修繕積立金">＋ 修繕積立金</button>
+      <button type="button" class="btn" data-add="駐車場使用料">＋ 駐車場使用料</button>
+      <button type="button" class="btn" data-add="その他の費目">＋ その他</button>
+    </div>
+
+    <details id="det-rent">
+      <summary>賃貸中・敷金・滞納分（任意）</summary>
+      <div class="grid2">
+        <div class="field">
+          <label for="rentAmount">家賃の月額（円）</label>
+          <input id="rentAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="例：100000" aria-describedby="err-rentAmount">
+          <p class="err" id="err-rentAmount" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="rentReceiver">引渡し月の家賃を受け取った人</label>
+          <select id="rentReceiver">
+            <option value="seller">売主が受領済み</option>
+            <option value="buyer">買主が受領</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="deposit">敷金の承継額（円）</label>
+          <input id="deposit" type="text" inputmode="numeric" autocomplete="off" placeholder="例：200000" aria-describedby="hint-deposit err-deposit">
+          <p class="hint" id="hint-deposit">売主から買主へ渡す額として加算します。</p>
+          <p class="err" id="err-deposit" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="arrears">管理費等の滞納額（円）</label>
+          <input id="arrears" type="text" inputmode="numeric" autocomplete="off" placeholder="例：50000" aria-describedby="hint-arrears err-arrears">
+          <p class="hint" id="hint-arrears">計算には入れず、注意表示だけ出します。</p>
+          <p class="err" id="err-arrears" role="alert" hidden></p>
+        </div>
+      </div>
+    </details>
+
+    <details id="det-offer">
+      <summary>提示額の検算（任意）</summary>
+      <div class="grid2">
+        <div class="field">
+          <label for="offer">仲介会社の提示額（円）</label>
+          <input id="offer" type="text" inputmode="numeric" autocomplete="off" placeholder="例：119262" aria-describedby="hint-offer err-offer">
+          <p class="hint" id="hint-offer">買主が売主に払う額。合計の検算では、売主→買主ならマイナスを付けます。</p>
+          <p class="err" id="err-offer" role="alert" hidden></p>
+        </div>
+        <div class="field">
+          <label for="offerScope">提示額の範囲</label>
+          <select id="offerScope">
+            <option value="tax">固都税のみ</option>
+            <option value="total">合計（管理費等を含む）</option>
+          </select>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" aria-labelledby="result-heading">
+    <h2 id="result-heading" class="sec">計算結果</h2>
+    <div id="results" aria-live="polite">
+      <p class="empty">引渡し日と、年税額または管理費等の金額を入れると、ここに精算金が出ます。</p>
+    </div>
+    <div class="tools"><button type="button" class="btn" id="copy" disabled>結果をコピー</button></div>
+  </section>
+
+  <!-- 広告を入れる時は、入力と結果の間には置かない。置けるのはツールの下（この位置）から下だけ（CLAUDE.md） -->
+
+  <section class="text">
+    <h2>使い方</h2>
+    <p>1．引渡し日と、納税通知書の年税額（固定資産税＋都市計画税の合計）を入れます。1〜3月の引渡しで当年度の通知がまだのときは、前年度の年税額だけでも仮計算できます。</p>
+    <p>2．起算日・当日の負担・分母・端数処理を、売買契約書の公租公課の条項に合わせて選びます。分からないときは「未選択」のままで、1月起算と4月起算の両方が並んで出ます。</p>
+    <p>3．管理費・修繕積立金・駐車場使用料の月額を入れます。引渡し月の分を売主が支払済みか、買主側で支払うかを選びます。翌月分を売主の口座から引落し済みなら、チェックを付けます。</p>
+    <p>4．仲介会社の精算書の金額があれば「提示額の検算」に入れます。同じ金額になる条件の組み合わせ（起算日・当日・分母・端数）を全部並べ、一致しなければ「約何日分のずれか」を出します。</p>
+    <p>入力例：引渡し2027年6月15日・年税額150,000円・1月起算・当日買主なら、固都税の精算金は82,192円（買主→売主）です。同じ条件を4月起算にすると119,262円で、37,070円の差が出ます。</p>
+
+    <h2>計算の仕組み</h2>
+    <p>固定資産税・都市計画税は、毎年1月1日時点の登記簿上の所有者に1年分がまとめて課税されます（地方税法343条・359条・702条の6）。年の途中で売買しても月割りの制度はないため、売主と買主の負担の分け方は契約で決まります（宅建業法37条1項12号で契約書面に定めを書くことになっています）。</p>
+    <p>このツールの式は次のとおりです。</p>
+    <ul>
+      <li>固都税の精算金（買主→売主）＝年税額×買主の負担日数÷分母。1月起算の精算期間は1/1〜12/31、4月起算は4/1〜翌3/31です。</li>
+      <li>分母は、期間の実日数（365日または366日）か、365日固定です。端数は整数で計算し、四捨五入・切り捨て・切り上げを選べます。</li>
+      <li>管理費等＝月額×負担日数÷当月の日数（30日固定も選べます）。売主が支払済みなら買主→売主、買主側で支払うなら売主→買主と、向きが逆になります。</li>
+      <li>家賃は、受け取った側から相手へ日割りで渡します（民法89条2項・575条1項）。敷金の承継額は売主から買主への加算です（民法605条の2）。</li>
+    </ul>
+    <p>計算例：年税額150,000円・引渡し2027年6月15日・1月起算は、買主が200日分で150,000×200÷365＝82,191.78円、四捨五入して82,192円です。4月起算は、2027年4月1日〜2028年3月31日が2028年2月29日を含む366日で、買主が291日分、150,000×291÷366＝119,262.30円、四捨五入して119,262円です。</p>
+    <p>管理費20,000円（売主が6月分を支払済み・当日買主）は、買主が16日分で20,000×16÷30＝10,666.67円、四捨五入して10,667円（買主→売主）です。家賃100,000円を売主が6月分受領済みなら、買主の16日分が53,333円（売主→買主）になり、82,192＋10,667−53,333＝39,526円が買主から売主への合計です。</p>
+
+    <h2>注意点</h2>
+    <p>起算日（1月1日か4月1日か）、引渡し日当日の負担者、分母、端数処理、基準にする年度の税額、管理費等の日割りの数え方は、法令で一律には決まっていません。売買契約書の公租公課の条項と、仲介会社の精算書で確認してください。このツールは断定せず、条件を並べて表示します。</p>
+    <p>分母を365日固定にしたまま、うるう年を含む4月起算の期間（366日）で年度の初日に引き渡すと、精算金が年税額を超えます。その場合は警告を出します。</p>
+    <p>1〜3月の引渡しで前年度の税額を使う仮精算や、後日の再精算の有無も契約しだいです。都市計画税がかかる地域かどうかは、納税通知書の合計額を入力してください。</p>
+    <p>修繕積立金や管理費は、管理組合に納めた後は返還請求も分割請求もできません。標準管理規約（令和7年改正・単棟型）の60条7項に「組合員は、納入した管理費等及び使用料について、その返還請求又は分割請求をすることができない。」とあり、当事者間の日割り精算で調整する形になります。翌月分を前月に引き落とす管理組合かどうかは、管理規約や重要事項調査報告書で確認してください。</p>
+    <p>管理費等の滞納分は、区分所有法8条により、買主（特定承継人）にも請求される可能性があります（標準管理規約26条も同じ趣旨です）。引渡し時に売主が清算する取り決めになっているか、確認しておくと安心です。</p>
+    <p>精算金の税務上の扱いは、売主（個人）は譲渡価額に算入、賃貸用の買主は取得価額に算入などとされています（国税庁）。判断は税務署や税理士に確認してください。このツールは目安の計算で、法的な助言ではありません。</p>
+
+    <h2>よくある質問</h2>
+    <h3>固定資産税の日割りは、1月1日起算と4月1日起算のどちらが正しいですか？</h3>
+    <p>どちらかが法律で決まっているわけではなく、契約で決まります。関東は1月1日、関西は4月1日が多いといわれますが、公的な資料では確認できていません。このツールは両方を並べて差額を出すので、契約書の条項と見比べてください。</p>
+    <h3>引渡し精算金は、いくらになりますか？</h3>
+    <p>年税額150,000円・引渡し2027年6月15日・当日買主なら、1月起算が82,192円、4月起算が119,262円です。これに管理費等を加え、家賃などがあれば差し引いた額が合計になります。</p>
+    <h3>管理費・修繕積立金はどう精算しますか？</h3>
+    <p>引渡し月の分を売主が払っていれば、買主が引渡し日以後の日数分を売主へ払います。月額20,000円・6月15日引渡しなら10,667円です。買主側で払う場合は、売主が前日までの日数分を買主へ払う形に変わります。</p>
+    <h3>仲介会社の提示額が自分の計算と合いません。</h3>
+    <p>「提示額の検算」に金額を入れてください。起算日・当日・分母・端数の組み合わせを全部試し、同じ金額になる条件と、1円だけ違う近い条件を表示します。どれにも合わなければ、約何日分のずれかを出し、税額や費目の入力違いの確認を促します。</p>
+  </section>
+<!-- related-tools:start -->
+  <section class="related-tools">
+    <h2>関連ツール</h2>
+    <p>このツールと同じ「暮らし・住まい／不動産関連」の分野で、あわせて確認されることの多い計算・判定ツールです。</p>
+    <ul>
+      <li><a href="/rental-cancellation-calculator/">賃貸解約の通知期限・二重家賃計算</a>：賃貸の解約通知はいつまで？退去したい日から通知期限を逆算し、遅れた時の追加家賃、新居との二重家賃、更新料の注意まで1画面で計算します。</li>
+      <li><a href="/property-depreciable-asset-tax-calculator/">償却資産税の計算</a>：償却資産税の評価額と免税点（令和9年度分から180万円）を、複数の所在地ごとに判定。特例適用後の課税標準額・税額まで無料で計算できます。</li>
+      <li><a href="/inheritance-registration-deadline-calculator/">相続登記 期限計算</a>：相続登記3年・遺産分割3年・住所等変更2年の期限を、複数の不動産まとめて早い順に表示。登録免許税の計算まで一画面で確認できます。</li>
+      <li><a href="/inherited-land-return-calculator/">相続土地国庫帰属の負担金計算</a>：相続土地国庫帰属制度の負担金を、宅地・農地・森林が混ざった複数筆でまとめて計算。隣接地の合算特例や却下・不承認の確認もできます。</li>
+    </ul>
+  </section>
+<!-- related-tools:end -->
+<!-- source-links:start -->
+  <section class="source-links">
+    <h2>出典・公式情報</h2>
+    <p>このツールの計算ルールは、以下の法令・公式情報をもとに組み立てています。制度の詳細や最新の改正内容は、リンク先の公式情報でご確認ください。</p>
+    <ul>
+      <li><a href="https://laws.e-gov.go.jp/law/325AC0000000226" rel="noopener" target="_blank">地方税法（e-Gov法令検索）：343条・359条・702条の6</a></li>
+      <li><a href="https://laws.e-gov.go.jp/law/327AC1000000176" rel="noopener" target="_blank">宅地建物取引業法（e-Gov法令検索）：37条1項12号</a></li>
+      <li><a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/joto/3214.htm" rel="noopener" target="_blank">国税庁 No.3214 土地建物を売ったときの収入金額に含める金額</a></li>
+      <li><a href="https://www.mlit.go.jp/jutakukentiku/house/content/002048165.pdf" rel="noopener" target="_blank">国土交通省 令和7年改正 マンション標準管理規約（単棟型）</a></li>
+      <li><a href="https://www.city.sakai.lg.jp/benri/yokuaru/kurashi/zei_qa/koteishisan.html" rel="noopener" target="_blank">堺市 固定資産税・都市計画税に関する質問</a></li>
+    </ul>
+  </section>
+<!-- source-links:end -->
+</main>
+
+<footer class="site-footer">
+  <p>入力した内容は、お使いの端末のブラウザの中だけで計算し、外部に送信しません。</p>
+  <p><a href="/">ツール一覧</a>｜<a href="/about/">運営者情報</a>｜<a href="/privacy/">プライバシーポリシー</a></p>
+</footer>
+<script>
+/* ================================================================
+   計算ロジック（画面に触れない。node harness/test.js でテストされる）
+   ================================================================ */
+var Calc = (function () {
+  "use strict";
+  var ROUNDS = ["round", "floor", "ceil"];
+  var DENOMS = ["actual", "365"];
+
+  function isLeap(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) { return [31, isLeap(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  /** 通し日数（Date の時差に頼らない）。1970/1/1 が 0 */
+  function dayNum(o) {
+    var y = o.y - (o.m <= 2 ? 1 : 0), era = Math.floor(y / 400), yoe = y - era * 400;
+    var doy = Math.floor((153 * (o.m + (o.m > 2 ? -3 : 9)) + 2) / 5) + o.d - 1;
+    return era * 146097 + yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
+  }
+
+  /** 入力の文字を整える：全角→半角、空白を除く、いろいろなマイナス記号を "-" に */
+  function normalize(s) {
+    s = String(s == null ? "" : s);
+    if (s.normalize) s = s.normalize("NFKC");
+    return s.replace(/\s/g, "").replace(/[‐-―−ー－]/g, "-");
+  }
+
+  function formatYen(n) {
+    var s = String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (n < 0 ? "-" : "") + s + "円";
+  }
+  function formatDate(o) { return o.y + "年" + o.m + "月" + o.d + "日"; }
+
+  var MIN_YEAR = 1990, MAX_YEAR = 2100;
+  /** 日付を読み取る。2027/6/15・2027-06-15・20270615・2027年6月15日 など */
+  function parseDate(s) {
+    var t = normalize(s);
+    if (t === "") return { ok: false, empty: true };
+    t = t.replace(/[年月\-.]/g, "/").replace(/日$/, "").replace(/日/g, "");
+    var m = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(t) || /^(\d{4})(\d{2})(\d{2})$/.exec(t);
+    if (!m) return { ok: false, error: "日付として読み取れません。", fix: "2027/6/15 のように、年/月/日で入力してください。" };
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (y < MIN_YEAR || y > MAX_YEAR) return { ok: false, error: y + "年は対応範囲外です。", fix: MIN_YEAR + "年〜" + MAX_YEAR + "年の日付を入力してください。" };
+    if (mo < 1 || mo > 12) return { ok: false, error: mo + "月はありません。", fix: "月は1〜12で入力してください（例：2027/6/15）。" };
+    var dim = daysInMonth(y, mo);
+    if (d < 1 || d > dim) {
+      return { ok: false, error: y + "年" + mo + "月" + d + "日は存在しません。この年の" + mo + "月は" + dim + "日までです。", fix: "日を1〜" + dim + "で入力してください。" };
+    }
+    return { ok: true, y: y, m: mo, d: d };
+  }
+
+  function limitText(max) {
+    if (max >= 1e8 && max % 1e8 === 0) return (max / 1e8) + "億円";
+    return String(max / 1e4).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "万円";
+  }
+  /** 円の整数を読み取る。opt: { max, allowNeg } */
+  function parseYen(s, opt) {
+    opt = opt || {};
+    var max = opt.max || 1e8;
+    var t = normalize(s).replace(/[,，、]/g, "").replace(/[¥円]/g, "");
+    if (t === "") return { ok: false, empty: true };
+    if (/^-/.test(t) && !opt.allowNeg) return { ok: false, error: "マイナスは使えません。", fix: "0円以上の金額で入力してください。" };
+    var u = t.replace(/^-/, "");
+    if (/^\d*\.\d*$/.test(u) && /\d/.test(u)) return { ok: false, error: "円未満の端数は入力できません。", fix: "円単位の整数で入力してください（例：150000）。" };
+    if (!/^\d+$/.test(u)) return { ok: false, error: "金額として読み取れません。", fix: "数字で入力してください（例：150000）。" };
+    if (u.length > 12) return { ok: false, error: "大きすぎます。", fix: limitText(max) + "以下で入力してください。" };
+    var v = Number(u) * (/^-/.test(t) ? -1 : 1);
+    if (Math.abs(v) > max) return { ok: false, error: "大きすぎます。", fix: limitText(max) + "以下で入力してください。" };
+    return { ok: true, value: v === 0 ? 0 : v };
+  }
+
+  /** 整数の割り算：mode = round（0.5は切り上げ）/ floor / ceil。小数の誤差が出ない */
+  function divide(num, den, mode) {
+    var q = Math.floor(num / den), r = num - q * den;
+    if (r === 0 || mode === "floor") return q;
+    if (mode === "ceil") return q + 1;
+    return 2 * r >= den ? q + 1 : q;
+  }
+
+  /** 精算期間。1月起算＝その年の1/1〜12/31。4月起算＝4/1以後ならその年4/1〜翌3/31、3/31以前なら前年4/1〜その年3/31 */
+  function periodOf(D, kisan) {
+    var S, E;
+    if (kisan === "jan") { S = { y: D.y, m: 1, d: 1 }; E = { y: D.y, m: 12, d: 31 }; }
+    else if (D.m >= 4) { S = { y: D.y, m: 4, d: 1 }; E = { y: D.y + 1, m: 3, d: 31 }; }
+    else { S = { y: D.y - 1, m: 4, d: 1 }; E = { y: D.y, m: 3, d: 31 }; }
+    return { S: S, E: E, days: dayNum(E) - dayNum(S) + 1 };
+  }
+
+  /** 固都税の精算金（買主→売主） */
+  function taxSettle(T, D, kisan, toujitsu, denom, rounding) {
+    var p = periodOf(D, kisan);
+    var B = dayNum(p.E) - dayNum(D) + (toujitsu === "buyer" ? 1 : 0);
+    B = Math.max(0, Math.min(p.days, B));
+    var N = denom === "365" ? 365 : p.days;
+    var amount = divide(T * B, N, rounding);
+    return { amount: amount, raw: T * B / N, buyerDays: B, sellerDays: p.days - B, N: N, periodDays: p.days,
+      S: p.S, E: p.E, exceeds: amount > T, kisan: kisan, toujitsu: toujitsu, denom: denom, rounding: rounding };
+  }
+
+  /** 月割り（管理費・家賃）の日数。basis: actual＝当月の日数／30＝30日固定 */
+  function monthDays(D, toujitsu, basis) {
+    var n = basis === "30" ? 30 : daysInMonth(D.y, D.m);
+    var day = basis === "30" ? Math.min(D.d, 30) : D.d;
+    var B = n - day + (toujitsu === "buyer" ? 1 : 0);
+    B = Math.max(0, Math.min(n, B));
+    return { n: n, buyerDays: B, sellerDays: n - B };
+  }
+
+  /** 管理費等の精算。payer=seller：売主が当月分を支払済み（買主→売主）／buyer：買主側で支払う（売主→買主） */
+  function feeSettle(M, D, o) {
+    var md = monthDays(D, o.toujitsu, o.basis);
+    var out = { n: md.n, buyerDays: md.buyerDays, sellerDays: md.sellerDays, payer: o.payer };
+    if (o.payer === "buyer") {
+      out.amount = divide(M * md.sellerDays, md.n, o.rounding); out.dir = "s2b"; out.base = out.amount; out.nextAmount = 0; out.signed = -out.amount;
+    } else {
+      out.base = divide(M * md.buyerDays, md.n, o.rounding);
+      out.nextAmount = o.next ? M : 0;
+      out.amount = out.base + out.nextAmount; out.dir = "b2s"; out.signed = out.amount;
+    }
+    return out;
+  }
+
+  /** 家賃の精算。receiver=seller：売主が受領済み（売主→買主）／buyer：買主が受領（買主→売主） */
+  function rentSettle(R, D, o) {
+    var md = monthDays(D, o.toujitsu, o.basis);
+    var out = { n: md.n, buyerDays: md.buyerDays, sellerDays: md.sellerDays, receiver: o.receiver };
+    if (o.receiver === "buyer") { out.amount = divide(R * md.sellerDays, md.n, o.rounding); out.dir = "b2s"; out.signed = out.amount; }
+    else { out.amount = divide(R * md.buyerDays, md.n, o.rounding); out.dir = "s2b"; out.signed = -out.amount; }
+    return out;
+  }
+
+  function dirOf(signed) { return signed > 0 ? "b2s" : signed < 0 ? "s2b" : "zero"; }
+
+  /** 検算：起算日×当日×分母×端数×税額（×翌月分）を全通り計算し、提示額と一致・近接する条件を探す */
+  function explain(ctx) {
+    var D = ctx.D, P = ctx.offer, total = ctx.scope === "total";
+    var cands = ctx.cands.length ? ctx.cands : [{ key: "none", value: 0 }];
+    var noTax = !ctx.cands.length;
+    var prepVariants = total && ctx.fees.some(function (f) { return f.payer === "seller" && f.next; }) ? [true, false] : [false];
+    var feeCount = ctx.fees.length + (ctx.rent ? 1 : 0);
+    var tol = total ? (noTax ? 0 : 1) + feeCount : 1;
+    var cache = {};
+    function others(to, r, pp) {
+      var key = to + r + pp;
+      if (cache[key] !== undefined) return cache[key];
+      var sum = 0;
+      ctx.fees.forEach(function (f) { sum += feeSettle(f.amount, D, { toujitsu: to, rounding: r, payer: f.payer, next: pp && f.next, basis: ctx.feeBasis }).signed; });
+      if (ctx.rent) sum += rentSettle(ctx.rent.amount, D, { toujitsu: to, rounding: r, receiver: ctx.rent.receiver, basis: ctx.feeBasis }).signed;
+      sum -= ctx.deposit;
+      return (cache[key] = sum);
+    }
+    var count = 0, groups = {}, order = [];
+    var kisans = noTax ? ["jan"] : ["jan", "apr"], denoms = noTax ? ["actual"] : DENOMS;
+    kisans.forEach(function (k) { ["buyer", "seller"].forEach(function (to) { denoms.forEach(function (den) { ROUNDS.forEach(function (r) {
+      cands.forEach(function (c) { prepVariants.forEach(function (pp) {
+        count++;
+        var v = taxSettle(noTax ? 0 : c.value, D, k, to, den, r);
+        var val = v.amount + (total ? others(to, r, pp) : 0);
+        var diff = P - val, ad = Math.abs(diff);
+        if (ad > tol) return;
+        var kind = diff === 0 ? "exact" : "near";
+        var key = [kind, k, to, c.key, v.N, pp, diff].join("|");
+        var g = groups[key];
+        if (!g) { g = groups[key] = { kind: kind, kisan: k, toujitsu: to, taxKey: c.key, N: v.N, prepaid: pp, diff: diff, value: val, denoms: [], roundings: [] }; order.push(g); }
+        if (g.denoms.indexOf(den) < 0) g.denoms.push(den);
+        if (g.roundings.indexOf(r) < 0) g.roundings.push(r);
+      }); });
+    }); }); }); });
+    order.forEach(function (g) {
+      g.denoms.sort(function (a, b) { return DENOMS.indexOf(a) - DENOMS.indexOf(b); });
+      g.roundings.sort(function (a, b) { return ROUNDS.indexOf(a) - ROUNDS.indexOf(b); });
+      g.conflicts = (ctx.sel.kisan && g.kisan !== ctx.sel.kisan ? 1 : 0) + (g.toujitsu !== ctx.sel.toujitsu ? 1 : 0) +
+        (g.denoms.indexOf(ctx.sel.denom) < 0 ? 1 : 0) + (g.roundings.indexOf(ctx.sel.rounding) < 0 ? 1 : 0);
+    });
+    function byConf(a, b) { return Math.abs(a.diff) - Math.abs(b.diff) || a.conflicts - b.conflicts; }
+    var exact = order.filter(function (g) { return g.kind === "exact"; }).sort(byConf);
+    var near = order.filter(function (g) { return g.kind === "near"; }).sort(byConf);
+    var res = { scope: ctx.scope, offer: P, tolerance: tol, hypothesisCount: count, candidateCount: ctx.cands.length,
+      exact: exact, near: near, baseValue: ctx.baseValue, baseKisan: ctx.baseKisan, diffFromBase: ctx.baseValue == null ? null : P - ctx.baseValue, gap: null };
+    if (!exact.length && !near.length && ctx.baseValue != null && ctx.baseOneDay > 0) {
+      var days = res.diffFromBase / ctx.baseOneDay;
+      res.gap = { days: days, integerLike: Math.abs(days - Math.round(days)) <= 0.1, oneDay: ctx.baseOneDay };
+    }
+    return res;
+  }
+
+  /** 全体の計算。入力はすべて文字列（画面の値そのまま） */
+  function calc(input) {
+    input = input || {};
+    var errors = {}, firstErr = null;
+    function bad(key, r) { errors[key] = { error: r.error, fix: r.fix }; if (!firstErr) firstErr = errors[key]; }
+    var dRes = parseDate(input.date);
+    if (!dRes.ok && !dRes.empty) bad("date", dRes);
+    function yen(key, max, allowNeg) {
+      var r = parseYen(input[key], { max: max, allowNeg: allowNeg });
+      if (!r.ok && !r.empty) bad(key, r);
+      return r;
+    }
+    var cur = yen("taxCur", 1e8), prev = yen("taxPrev", 1e8);
+    var rentR = yen("rentAmount", 1e7), depR = yen("deposit", 1e9), arrR = yen("arrears", 1e9);
+    var scope = input.offerScope === "total" ? "total" : "tax";
+    var offerR = yen("offer", 1e9, scope === "total");
+    var feeRows = [], feeErr = [];
+    (input.fees || []).forEach(function (f, i) {
+      var r = parseYen(f.amount, { max: 1e7 });
+      if (!r.ok && !r.empty) { feeErr[i] = { error: r.error, fix: r.fix }; if (!firstErr) firstErr = feeErr[i]; }
+      else if (r.ok) feeRows.push({ name: String(f.name || "費目").slice(0, 30), amount: r.value, payer: f.payer === "buyer" ? "buyer" : "seller", next: !!f.next, index: i });
+    });
+    if (feeErr.length) errors.fees = feeErr;
+    if (firstErr) return { ok: false, errors: errors, error: firstErr.error, fix: firstErr.fix };
+    if (dRes.empty) return { ok: false, empty: true };
+    var hasTax = cur.ok || prev.ok, hasRent = rentR.ok, hasDep = depR.ok;
+    if (!hasTax && !feeRows.length && !hasRent && !hasDep) return { ok: false, empty: true };
+
+    var D = { y: dRes.y, m: dRes.m, d: dRes.d };
+    var toujitsu = input.toujitsu === "seller" ? "seller" : "buyer";
+    var denom = input.denom === "365" ? "365" : "actual";
+    var rounding = ROUNDS.indexOf(input.rounding) >= 0 ? input.rounding : "round";
+    var feeBasis = input.feeBasis === "30" ? "30" : "actual";
+    var selected = input.kisan === "jan" || input.kisan === "apr" ? input.kisan : "";
+    var warnings = [];
+
+    // 固都税以外の内訳
+    var items = [];
+    feeRows.forEach(function (f) {
+      var s = feeSettle(f.amount, D, { toujitsu: toujitsu, rounding: rounding, payer: f.payer, next: f.next, basis: feeBasis });
+      items.push({ kind: "fee", name: f.name, payer: f.payer, next: f.next && f.payer === "seller", monthly: f.amount, signed: s.signed, amount: s.amount, dir: s.dir,
+        base: s.base, nextAmount: s.nextAmount, buyerDays: s.buyerDays, sellerDays: s.sellerDays, n: s.n, basis: feeBasis });
+    });
+    if (hasRent) {
+      var rs = rentSettle(rentR.value, D, { toujitsu: toujitsu, rounding: rounding, receiver: input.rentReceiver === "buyer" ? "buyer" : "seller", basis: feeBasis });
+      items.push({ kind: "rent", name: "家賃", receiver: rs.receiver, monthly: rentR.value, signed: rs.signed, amount: rs.amount, dir: rs.dir,
+        buyerDays: rs.buyerDays, sellerDays: rs.sellerDays, n: rs.n, basis: feeBasis });
+    }
+    if (hasDep) items.push({ kind: "deposit", name: "敷金承継額", signed: -depR.value, amount: depR.value, dir: depR.value ? "s2b" : "zero" });
+    var otherNet = items.reduce(function (a, b) { return a + b.signed; }, 0);
+
+    // 起算日ごとのカード
+    function card(kisan) {
+      var p = periodOf(D, kisan);
+      var need = p.S.y === D.y ? "cur" : "prev";
+      var T = null, key = null, prov = false;
+      if (need === "cur") {
+        if (cur.ok) { T = cur.value; key = "cur"; }
+        else if (prev.ok) { T = prev.value; key = "prev"; prov = true; }
+      } else if (prev.ok) { T = prev.value; key = "prev"; }
+      if (T === null) return { kisan: kisan, period: p, available: false, skipped: !hasTax, missing: hasTax ? need : null, tax: null, alt: null, provisional: false };
+      var tax = taxSettle(T, D, kisan, toujitsu, denom, rounding);
+      var alt = null;
+      var other = denom === "365" ? "actual" : "365";
+      var a = taxSettle(T, D, kisan, toujitsu, other, rounding);
+      if (a.N !== tax.N) alt = a;
+      return { kisan: kisan, period: p, available: true, skipped: false, missing: null, taxKey: key, taxYear: key === "cur" ? D.y : D.y - 1,
+        taxValue: T, provisional: prov, tax: tax, alt: alt };
+    }
+    var cards = { jan: card("jan"), apr: card("apr") };
+    var totals = {};
+    ["jan", "apr"].forEach(function (k) {
+      var c = cards[k];
+      if (c.available) { var s = c.tax.amount + otherNet; totals[k] = { signed: s, dir: dirOf(s), amount: Math.abs(s) }; }
+      else if (c.skipped) { totals[k] = { signed: otherNet, dir: dirOf(otherNet), amount: Math.abs(otherNet) }; }
+      else totals[k] = null;
+      if (c.available && c.tax.exceeds) { if (warnings.indexOf("exceeds") < 0) warnings.push("exceeds"); }
+      if (c.available && c.provisional && warnings.indexOf("provisional") < 0) warnings.push("provisional");
+      if (c.available && c.alt && warnings.indexOf("leap-denom") < 0) warnings.push("leap-denom");
+      if (!c.available && c.missing && warnings.indexOf("missing-year") < 0) warnings.push("missing-year");
+    });
+    if (arrR.ok && arrR.value > 0) warnings.push("arrears");
+    var diffAprJan = cards.jan.available && cards.apr.available ? cards.apr.tax.amount - cards.jan.tax.amount : null;
+
+    var result = { ok: true, date: D, selected: selected, cards: cards, items: items, otherNet: otherNet, totals: totals, diffAprJan: diffAprJan,
+      warnings: warnings, arrears: arrR.ok ? arrR.value : 0, kensan: null,
+      settings: { toujitsu: toujitsu, denom: denom, rounding: rounding, feeBasis: feeBasis } };
+
+    // 検算
+    if (offerR.ok) {
+      var cands = [];
+      if (cur.ok) cands.push({ key: "cur", value: cur.value });
+      if (prev.ok) cands.push({ key: "prev", value: prev.value });
+      var bk = selected || "jan";
+      var bc = cards[bk].available ? cards[bk] : (cards[bk === "jan" ? "apr" : "jan"].available ? cards[bk === "jan" ? "apr" : "jan"] : null);
+      var baseValue = null, oneDay = 0;
+      if (bc) {
+        baseValue = scope === "total" ? totals[bc.kisan].signed : bc.tax.amount;
+        oneDay = bc.tax.N ? bc.taxValue / bc.tax.N : 0;
+      } else if (scope === "total" && totals[bk]) { baseValue = totals[bk].signed; }
+      result.kensan = explain({ D: D, offer: offerR.value, scope: scope, cands: cands, fees: feeRows, rent: hasRent ? { amount: rentR.value, receiver: input.rentReceiver === "buyer" ? "buyer" : "seller" } : null,
+        deposit: hasDep ? depR.value : 0, feeBasis: feeBasis, sel: { kisan: selected, toujitsu: toujitsu, denom: denom, rounding: rounding },
+        baseValue: baseValue, baseKisan: bc ? bc.kisan : bk, baseOneDay: oneDay });
+    }
+    return result;
+  }
+
+  return { isLeap: isLeap, daysInMonth: daysInMonth, dayNum: dayNum, normalize: normalize, formatYen: formatYen, formatDate: formatDate,
+    parseDate: parseDate, parseYen: parseYen, divide: divide, periodOf: periodOf, taxSettle: taxSettle, feeSettle: feeSettle,
+    rentSettle: rentSettle, explain: explain, calc: calc };
+})();
+if (typeof module !== "undefined") module.exports = Calc;
+
+/* ================================================================
+   画面
+   ================================================================ */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+  var C = Calc;
+  var STORE = "real-estate-settlement-calculator:v1";
+  var $ = function (id) { return document.getElementById(id); };
+  var FIELDS = ["date", "taxCur", "taxPrev", "kisan", "toujitsu", "denom", "rounding", "feeBasis", "rentAmount", "rentReceiver", "deposit", "arrears", "offer", "offerScope"];
+  var ROUND_TEXT = { round: "四捨五入", floor: "切り捨て", ceil: "切り上げ" };
+  var KISAN_TEXT = { jan: "1月1日起算", apr: "4月1日起算" };
+  var results = $("results"), copyBtn = $("copy"), feesBox = $("fees"), lastText = "";
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function yen(n) { return C.formatYen(n); }
+  function md(o, short) { return '<span class="nw">' + (short ? "" : o.y + "年") + o.m + "月" + o.d + "日</span>"; }
+  function nw(s) { return '<span class="nw">' + s + "</span>"; }
+  function sgn(n) { return nw((n > 0 ? "＋" : n < 0 ? "−" : "") + yen(Math.abs(n))); }
+  function dirWord(signed) { return signed > 0 ? "買主 → 売主" : signed < 0 ? "売主 → 買主" : "精算なし"; }
+  function signedText(signed) { return signed === 0 ? "0円（精算なし）" : dirWord(signed) + " " + yen(Math.abs(signed)); }
+  function dirPlain(signed) { return signed > 0 ? "買主→売主" : signed < 0 ? "売主→買主" : "精算なし"; }
+
+  /* ---------- 費目の行 ---------- */
+  var feeSeq = 0;
+  function addFee(name, data) {
+    data = data || {};
+    feeSeq++;
+    var row = document.createElement("div");
+    row.className = "fee-row";
+    row.innerHTML =
+      '<div class="fee-head"><input type="text" class="fee-name" aria-label="費目名" maxlength="30" autocomplete="off">' +
+      '<button type="button" class="btn danger fee-del" aria-label="この費目を削除">削除</button></div>' +
+      '<div class="grid2"><div class="field"><label for="fa' + feeSeq + '">月額（円）</label><input type="text" class="fee-amt" id="fa' + feeSeq + '" inputmode="numeric" autocomplete="off" placeholder="例：20000"></div>' +
+      '<div class="field"><label for="fp' + feeSeq + '">引渡し月の分を</label><select class="fee-payer" id="fp' + feeSeq + '"><option value="seller">売主が支払い済み</option><option value="buyer">買主側で支払う</option></select></div></div>' +
+      '<label class="chk fee-next-wrap"><input type="checkbox" class="fee-next"> 翌月分も売主の口座から引落し済み</label>' +
+      '<p class="err fee-err" role="alert" hidden></p>';
+    row.querySelector(".fee-name").value = name;
+    row.querySelector(".fee-amt").value = data.amount || "";
+    row.querySelector(".fee-payer").value = data.payer === "buyer" ? "buyer" : "seller";
+    row.querySelector(".fee-next").checked = !!data.next;
+    feesBox.appendChild(row);
+    syncFeeRow(row);
+  }
+  function syncFeeRow(row) {
+    var seller = row.querySelector(".fee-payer").value === "seller";
+    row.querySelector(".fee-next-wrap").hidden = !seller;
+  }
+  function readFees() {
+    return Array.prototype.map.call(feesBox.querySelectorAll(".fee-row"), function (row) {
+      return { name: row.querySelector(".fee-name").value, amount: row.querySelector(".fee-amt").value,
+        payer: row.querySelector(".fee-payer").value, next: row.querySelector(".fee-next").checked };
+    });
+  }
+
+  /* ---------- 入力の保存 ---------- */
+  function read() {
+    var v = {};
+    FIELDS.forEach(function (id) { v[id] = $(id).value; });
+    v.fees = readFees();
+    return v;
+  }
+  function save(v) { try { localStorage.setItem(STORE, JSON.stringify(v)); } catch (e) {} }
+  function load() {
+    try {
+      var v = JSON.parse(localStorage.getItem(STORE) || "null");
+      if (!v) return false;
+      FIELDS.forEach(function (id) { if (typeof v[id] === "string") $(id).value = v[id]; });
+      if (v.fees && v.fees.length) v.fees.forEach(function (f) { addFee(String(f.name || "費目"), f); });
+      else return false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function showErr(id, e) {
+    var el = $("err-" + id), inp = $(id);
+    if (!el) return;
+    el.textContent = e ? e.error + e.fix : "";
+    el.hidden = !e;
+    if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+  }
+
+  /* ---------- 表示 ---------- */
+  function updateLabels(r) {
+    var d = C.parseDate($("date").value), y = d.ok ? d.y : null;
+    $("lab-taxCur").textContent = y ? y + "年度の年税額（円）" : "当年度の年税額（円）";
+    $("lab-taxPrev").textContent = y ? (y - 1) + "年度の年税額（円・任意）" : "前年度の年税額（円・任意）";
+    $("hint-taxCur").textContent = y ? y + "年1月1日に課税される年度です。納税通知書の固定資産税と都市計画税の合計を入れます。" : "固定資産税と都市計画税の合計。納税通知書の年税額です。";
+    $("hint-taxPrev").textContent = y ? (y - 1) + "年1月1日に課税された年度です。1〜3月の引渡しで4月起算のときと、当年度の通知前の仮計算に使います。" : "1〜3月の引渡しで、当年度の通知前に使います。";
+  }
+
+  function cardHtml(k, r) {
+    var c = r.cards[k], t = r.totals[k], sel = r.selected === k;
+    var h = '<div class="kcard' + (sel ? " sel" : "") + '"><h3>' + KISAN_TEXT[k] + (sel ? ' <span class="badge">選択中</span>' : "") + "</h3>";
+    h += "<p>精算期間 " + md(c.period.S) + "〜" + md(c.period.E, c.period.E.y === c.period.S.y) + "（" + nw(c.period.days + "日") + "）</p>";
+    if (c.available) {
+      var x = c.tax;
+      h += "<p>買主 " + x.buyerDays + "日／売主 " + x.sellerDays + "日／分母 " + x.N + "日</p>";
+      h += "<p>使う税額：" + c.taxYear + "年度分 " + yen(c.taxValue) + (c.provisional ? "（仮）" : "") + "</p>";
+      h += '<div class="row"><span>固都税の精算金</span><b>' + yen(x.amount) + "</b></div>";
+      if (c.alt) h += "<p>分母を" + (c.alt.N === 365 ? "365日固定" : "実日数（" + c.alt.N + "日）") + "にすると " + nw(yen(c.alt.amount)) + "（" + sgn(c.alt.amount - x.amount) + "）</p>";
+    } else if (c.skipped) {
+      h += "<p>年税額が未入力のため、固都税は含めていません。</p>";
+    } else {
+      h += '<p class="dang" style="color:var(--err);font-weight:700">' + (c.missing === "prev" ? (r.date.y - 1) + "年度" : r.date.y + "年度") + "の年税額を入れると計算できます（この起算日ではその年度の税額を使います）。</p>";
+    }
+    if (r.items.length && (c.available || c.skipped)) h += '<div class="row"><span>管理費等ほか</span><b>' + (r.otherNet === 0 ? "0円" : dirPlain(r.otherNet) + " " + yen(Math.abs(r.otherNet))) + "</b></div>";
+    if (t) h += '<div class="total"><div class="dirline">合計 ' + dirWord(t.signed) + '</div><div class="big">' + (t.signed === 0 ? "0円" : yen(t.amount)) + "</div></div>";
+    return h + "</div>";
+  }
+
+  function itemLine(it, r) {
+    var sub = "";
+    if (it.kind === "fee") {
+      sub = "月額 " + yen(it.monthly) + "／" + (it.payer === "seller" ? "売主が支払い済み" : "買主側で支払う") + "／" + (it.payer === "seller" ? "買主" + it.buyerDays : "売主" + it.sellerDays) + "日分÷" + it.n + "日";
+      if (it.next) sub += "／翌月分 " + yen(it.nextAmount) + " を加算";
+    } else if (it.kind === "rent") {
+      sub = "月額 " + yen(it.monthly) + "／" + (it.receiver === "seller" ? "売主が受領済み" : "買主が受領") + "／" + (it.receiver === "seller" ? "買主" + it.buyerDays : "売主" + it.sellerDays) + "日分÷" + it.n + "日";
+    } else sub = "売主から買主へ渡す額として加算";
+    return '<div class="line"><div class="l">' + esc(it.name) + "<small>" + esc(sub) + '</small></div><div class="r">' + yen(it.amount) + "<small>" + dirPlain(it.signed) + "</small></div></div>";
+  }
+
+  function cautionHtml(r) {
+    var s = r.settings, li = [];
+    var leap = r.warnings.indexOf("leap-denom") >= 0;
+    li.push("<li><b>起算日</b>：1月1日か4月1日かは契約で決まります。確認先：売買契約書の公租公課の条項。</li>");
+    li.push("<li><b>引渡し日当日の負担</b>：今は「" + (s.toujitsu === "buyer" ? "買主が負担（当日から）" : "売主が負担（前日まで）") + "」で計算しています。確認先：売買契約書。</li>");
+    li.push("<li><b>分母・端数</b>：今は「" + (s.denom === "365" ? "365日固定" : "実日数") + "」「" + ROUND_TEXT[s.rounding] + "」です。" + (leap ? "うるう年を含む期間があるため、分母を変えた金額も並べています。" : "") + "確認先：契約書・仲介会社の計算書。</li>");
+    var c1 = r.cards.jan, c2 = r.cards.apr;
+    var prov = [c1, c2].some(function (c) { return c.available && c.provisional; });
+    li.push("<li><b>基準にする税額の年度</b>：" + (prov ? "<b>当年度の税額が未入力のため、前年度の税額で仮計算しています。</b>当年度の通知後に再精算するかどうかは契約しだいです。" : "1月起算は引渡しの年の年度、4月起算で1〜3月の引渡しは前年度の税額を使います。") + "確認先：契約書・仲介会社。</li>");
+    if (r.items.some(function (i) { return i.kind !== "deposit"; })) {
+      li.push("<li><b>管理費等・家賃の日割り</b>：今は「" + (s.feeBasis === "30" ? "30日固定" : "当月の日数") + "」で割っています。分母は契約・管理会社の精算方法で確認してください。確認先：売買契約書の精算条項・仲介会社の精算書・管理規約。</li>");
+    }
+    if (r.items.some(function (i) { return i.kind === "fee" && i.payer === "seller"; })) li.push("<li><b>翌月分の前払い</b>：前月に翌月分を引き落とす管理組合かどうかは組合しだいです。確認先：管理規約・重要事項調査報告書。</li>");
+    if (r.items.some(function (i) { return i.kind === "deposit"; })) li.push("<li><b>敷金</b>：現金で渡すか代金と相殺するかは契約しだいです。確認先：売買契約書。</li>");
+    if (r.warnings.indexOf("missing-year") >= 0) li.push('<li class="dang">年税額の年度が足りない起算日があります。カードの案内どおりに入力してください。</li>');
+    if (r.warnings.indexOf("exceeds") >= 0) li.push('<li class="dang">警告：365日固定の分母では、精算金が年税額を超えています（うるう年を含む期間に年度の初日から買主が負担する場合）。分母の取り決めを契約書で確かめてください。</li>');
+    if (r.warnings.indexOf("arrears") >= 0) li.push('<li class="dang">管理費等の滞納額 ' + yen(r.arrears) + " は計算に入れていません。滞納分は買主（特定承継人）にも請求され得るため、引渡し時に売主が清算する取り決めかを確認してください。</li>");
+    return '<div class="caution" role="note"><h3>要確認（断定できない項目）</h3><ul>' + li.join("") + "</ul></div>";
+  }
+
+  function hypLine(g, k) {
+    var den = g.denoms.length === 2 ? "分母 " + g.N + "日（実日数・365日固定のどちらでも同じ）" : g.denoms[0] === "365" ? "分母 365日固定" : "分母 実日数（" + g.N + "日）";
+    var rd = g.roundings.length === 3 ? "端数処理はどれでも同じ" : "端数：" + g.roundings.map(function (x) { return ROUND_TEXT[x]; }).join("・") + (g.roundings.length > 1 ? "の両方" : "");
+    var s = "<b>" + KISAN_TEXT[g.kisan] + "・当日は" + (g.toujitsu === "buyer" ? "買主" : "売主") + "が負担</b>・" + den;
+    if (k.scope === "total" && g.prepaid) s += "・翌月分の引落し分を加算";
+    if (k.candidateCount > 1) s += "・" + (g.taxKey === "prev" ? "前年度" : "当年度") + "の税額";
+    s += "・" + rd;
+    return s;
+  }
+  function kensanHtml(r) {
+    var k = r.kensan;
+    var h = '<div class="kensan"><h3>提示額の検算</h3>';
+    h += "<p>提示額 " + yen(k.offer) + "（" + (k.scope === "total" ? "合計" : "固都税のみ") + "）。" + k.hypothesisCount + "通りの条件を全部計算しました。</p>";
+    if (k.baseValue != null) h += "<p>いまの設定（" + KISAN_TEXT[k.baseKisan] + "・当日" + (r.settings.toujitsu === "buyer" ? "買主" : "売主") + "）の計算値は " + yen(k.baseValue) + "。提示額との差は " + sgn(k.diffFromBase) + " です。</p>";
+    k.exact.forEach(function (g) { h += '<div class="hit exact"><span class="tagx">一致</span>' + hypLine(g, k) + "で " + nw(yen(g.value)) + " → 提示額と同じです。</div>"; });
+    k.near.forEach(function (g) { h += '<div class="hit near"><span class="tagx">近接</span>' + hypLine(g, k) + "で " + nw(yen(g.value)) + "（提示額との差 " + sgn(g.diff) + "）。1円単位の端数の違いの範囲です。</div>"; });
+    if (!k.exact.length && !k.near.length) {
+      if (k.gap) {
+        var d = k.gap.days, a = Math.abs(d);
+        h += '<div class="hit"><b>一致する条件はありません。</b>提示額は、いまの設定の計算値より約' + (k.gap.integerLike ? Math.round(a) : a.toFixed(1)) + "日分（1日分＝約" + yen(Math.round(k.gap.oneDay)) + "）" + (d > 0 ? "多い" : "少ない") + "金額です。" +
+          (k.gap.integerLike ? "日数の数え方（起算日・当日の扱い）の違いの可能性があります。" : "日数の数え方では説明できない差です。税額（都市計画税の有無・前年度の税額など）や費目の入力を確認してください。") + "</div>";
+      } else h += '<div class="hit"><b>一致する条件はありません。</b>税額や費目の入力を確認してください。</div>';
+    }
+    h += '<p class="hint">ここに出した条件は推定で、断定ではありません。実際の条件は契約書と仲介会社の計算書で確認してください。</p></div>';
+    return h;
+  }
+
+  function summary(r) {
+    var L = ["不動産引渡し精算金（" + C.formatDate(r.date) + "引渡し）"];
+    ["jan", "apr"].forEach(function (k) {
+      var c = r.cards[k], t = r.totals[k];
+      if (r.selected && r.selected !== k) return;
+      var line = KISAN_TEXT[k] + "：";
+      if (c.available) line += "固都税 " + yen(c.tax.amount) + "（買主" + c.tax.buyerDays + "日／分母" + c.tax.N + "）";
+      if (t) line += "／合計 " + signedText(t.signed);
+      L.push(line);
+    });
+    r.items.forEach(function (i) { L.push("・" + i.name + " " + yen(i.amount) + "（" + dirPlain(i.signed) + "）"); });
+    L.push("※起算日・当日・分母・端数は契約書で確認。https://nhonyx.com/real-estate-settlement-calculator/");
+    return L.join("\n");
+  }
+
+  function render() {
+    var v = read();
+    var r = C.calc(v);
+    updateLabels(r);
+    FIELDS.forEach(function (id) { if ($("err-" + id)) showErr(id, r.errors && r.errors[id]); });
+    Array.prototype.forEach.call(feesBox.querySelectorAll(".fee-row"), function (row, i) {
+      var e = r.errors && r.errors.fees && r.errors.fees[i], p = row.querySelector(".fee-err"), inp = row.querySelector(".fee-amt");
+      p.textContent = e ? e.error + e.fix : ""; p.hidden = !e;
+      if (e) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+    if (!r.ok) {
+      results.innerHTML = '<p class="empty">' + (r.empty ? "引渡し日と、年税額または管理費等の金額を入れると、ここに精算金が出ます。" : "入力を直すと、ここに精算金が出ます。") + "</p>";
+      copyBtn.disabled = true; lastText = "";
+    } else {
+      var h = '<div class="kcards">' + cardHtml("jan", r) + cardHtml("apr", r) + "</div>";
+      if (r.diffAprJan !== null) h += '<p class="diffline">1月起算と4月起算の差：4月起算のほうが <b class="nw">' + yen(Math.abs(r.diffAprJan)) + "</b> " + (r.diffAprJan > 0 ? "多くなります" : r.diffAprJan < 0 ? "少なくなります" : "同じ金額です") + "（固都税のみ）。</p>";
+      h += cautionHtml(r);
+      if (r.items.length) h += '<div class="bd"><h3>管理費等・家賃・敷金の内訳</h3>' + r.items.map(function (i) { return itemLine(i, r); }).join("") + "</div>";
+      if (r.kensan) h += kensanHtml(r);
+      results.innerHTML = h;
+      lastText = summary(r); copyBtn.disabled = false;
+    }
+    save(v);
+  }
+
+  /* ---------- 操作 ---------- */
+  document.addEventListener("input", function (e) { if (e.target.closest && e.target.closest(".card")) { if (e.target.classList.contains("fee-payer")) syncFeeRow(e.target.closest(".fee-row")); render(); } });
+  document.addEventListener("change", function (e) { if (e.target.classList && e.target.classList.contains("fee-payer")) syncFeeRow(e.target.closest(".fee-row")); render(); });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    if (b.hasAttribute("data-add")) { addFee(b.getAttribute("data-add")); render(); }
+    else if (b.classList.contains("fee-del")) { b.closest(".fee-row").remove(); render(); }
+  });
+  copyBtn.addEventListener("click", function () {
+    var text = lastText;
+    function done() { copyBtn.textContent = "コピーしました"; setTimeout(function () { copyBtn.textContent = "結果をコピー"; }, 1500); }
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); done(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  });
+
+  if (!load()) { addFee("管理費"); addFee("修繕積立金"); }
+  render();
+})();
+</script>
+</body>
+</html>
